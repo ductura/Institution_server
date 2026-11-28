@@ -7,7 +7,12 @@ import { expect, it, vi } from "vitest";
 
 import { createTestDatabase } from "../../test-support/database/index.ts";
 import { DOMAIN, testSigner } from "../../test-support/pending-receipt/index.ts";
-import { createEvidenceCommitter, createWorkOpener, type WithActor } from "../database/index.ts";
+import {
+  createEvidenceCommitHistory,
+  createEvidenceCommitter,
+  createWorkOpener,
+  type WithActor,
+} from "../database/index.ts";
 import {
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V1,
@@ -22,7 +27,7 @@ import {
   createEditStepsV1Replayer,
   InMemoryEvidencePayloadStore,
 } from "../external/storage/index.ts";
-import { createEvidenceCommitHistory, createEvidenceService } from "./index.ts";
+import { createEvidenceService } from "./index.ts";
 
 const INSTITUTION_FIXTURE = new URL(
   "../../db/main/tests/fixtures/institution.inc",

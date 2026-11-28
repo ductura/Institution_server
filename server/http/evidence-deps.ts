@@ -14,12 +14,8 @@
 // never falls back to the development signer.
 import { KMSClient } from "@aws-sdk/client-kms";
 
-import { createEvidenceCommitter } from "../database/index.ts";
-import {
-  createEvidenceCommitHistory,
-  createEvidenceService,
-  type EvidenceCommitDependencies,
-} from "../evidence/index.ts";
+import { createEvidenceCommitHistory, createEvidenceCommitter } from "../database/index.ts";
+import { createEvidenceService, type EvidenceCommitDependencies } from "../evidence/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,

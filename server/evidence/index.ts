@@ -1,9 +1,7 @@
 // Public interface of server/evidence; other areas import only this file.
 export {
-  createEvidenceCommitHistory,
   createEvidenceService,
   type EvidenceCommitDependencies,
-  type EvidenceCommitHistory,
   type EvidenceCommitRequest,
   type EvidenceCommitRequestOutcome,
   type EvidenceService,

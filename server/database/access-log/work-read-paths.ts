@@ -88,8 +88,8 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // F4S-08: the commit reads the owner's own current document; only the
     // owner's session passes the commit context, and an owner's read is not logged.
     callers: [
+      "server/database/commit-history.ts",
       "server/database/replay-source.ts",
-      "server/evidence/service.ts",
       "server/http/time-machine/store.ts",
     ],
   },

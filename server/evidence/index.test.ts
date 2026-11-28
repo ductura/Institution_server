@@ -21,7 +21,6 @@ describe("server/evidence public interface", () => {
       "blocksOf",
       "compareWorkVersions",
       "createCheckPendingReceiptObject",
-      "createEvidenceCommitHistory",
       "createEvidenceService",
       "createPackageCheckpointRecorder",
       "createReconcilePendingReceipts",
