@@ -55,9 +55,7 @@ function clientMatches(
  * The rpId hash and the flags of authenticator data: user presence and user
  * verification, AT as the ceremony needs it, no extension data, and never
  * backed up without being eligible for backup (WebAuthn Level 3). UV is
- * required (F4S-18): the key is a second factor of an operator, so touching
- * it alone, without its PIN or biometric, is not enough, at registration as
- * at every confirmation.
+ * required (F4S-18), at registration as at every confirmation.
  */
 function headerMatches(data: Buffer, rpId: string, attested: boolean): boolean {
   if (data.length < ASSERTION_DATA_BYTES) return false;

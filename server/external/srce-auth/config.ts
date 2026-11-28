@@ -251,9 +251,8 @@ export function loadAuthConfig(env: Env = process.env): AuthConfig {
   } else if (issuer.protocol !== "http:" && issuer.protocol !== "https:") {
     throw new AuthConfigError("OIDC_ISSUER must be an http(s) URL");
   }
-  // A development or test build never answers on a public https address: it
-  // runs without HSTS and with local-only signers and storage (F4S-16). The
-  // entry point refuses the same at start (settings/non-production.ts).
+  // A development or test build never answers on a public https address
+  // (F4S-16); the entry point refuses the same at start (settings/non-production.ts).
   if (!production && isPublicHttpsAddress(env.OIDC_REDIRECT_URI)) {
     throw new AuthConfigError("OIDC_REDIRECT_URI on a public https host needs a production build");
   }

@@ -63,12 +63,7 @@ export const LOGIN_PATH = "/api/v1/auth/login";
  */
 export const SIGNED_OUT_COOKIE_NAME = "__Secure-ductus_signed_out";
 const SIGNED_OUT_VALUE = "1";
-/**
- * Twelve hours, a working day (F4S-19): the sign-out at the provider goes
- * without id_token_hint (#1245 C6), so its own session may outlive ours, and
- * on a shared computer the next person within the day still gets
- * `prompt=login`. The first login that succeeds drops the mark.
- */
+/** Twelve hours (F4S-19); the first login that succeeds drops the mark. */
 export const SIGNED_OUT_COOKIE_MAX_AGE = 12 * 60 * 60;
 /** Five minutes for one login attempt at the provider. */
 export const LOGIN_COOKIE_MAX_AGE = 300;
@@ -226,9 +221,8 @@ function redirect(location: string, cookies: string[]): Response {
  * (SIGN_IN_FAILURE), so the app shows its own failure state. Only the two
  * codes of that contract are sent; the code says nothing of which check failed.
  * A refusal of the claims or of the account (403 in the route's contract) is
- * sent as `login_failed` too (F4S-19): a page of its own would tell a person
- * who signed in at the provider that this server knows them, or not, and
- * `login_refused` is not in the published sign-in contract.
+ * sent as `login_failed` too (F4S-19), so the callback has one failure
+ * answer; `login_refused` is not in the published sign-in contract.
  */
 function failureRedirect(
   code: SignInFailureCode,

@@ -15,13 +15,11 @@ export function isNonProductionBuild(nodeEnv: string | undefined): boolean {
   return NON_PRODUCTION.has(nodeEnv ?? "");
 }
 
-// F4S-16: NODE_ENV development or test opens more than the fake provider (no
-// HSTS, the development receipt signer, local storage), so it is refused
-// together with a public https address, where only a misplaced value could
-// have put it. Local work and CI run on loopback or on names that never
-// resolve publicly (RFC 2606 and 6761, as the fake provider's issuer rule in
-// external/srce-auth/config.ts); every other https host is public here, an
-// address literal outside loopback included.
+// F4S-16: NODE_ENV development or test is for local work and CI only, so it
+// is refused together with a public https address. Local work and CI run on
+// loopback or on names that never resolve publicly (RFC 2606 and 6761, as the
+// fake provider's issuer rule in external/srce-auth/config.ts); every other
+// https host is public here, an address literal outside loopback included.
 const LOOPBACK_V4 = /^127(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/u;
 const NON_PUBLIC_NAMES = ["localhost", "test", "example", "invalid", "local", "internal"];
 
