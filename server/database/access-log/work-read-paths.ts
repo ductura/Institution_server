@@ -85,7 +85,13 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/089-replay-source.sql",
-    callers: ["server/database/replay-source.ts", "server/http/time-machine/store.ts"],
+    // F4S-08: the commit reads the owner's own current document; only the
+    // owner's session passes the commit context, and an owner's read is not logged.
+    callers: [
+      "server/database/replay-source.ts",
+      "server/evidence/service.ts",
+      "server/http/time-machine/store.ts",
+    ],
   },
   {
     fn: "app.read_replay_resolutions",
