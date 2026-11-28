@@ -7,6 +7,7 @@
 // and profile from the database's context for the document. Each step runs
 // only after the one before it passed.
 import type {
+  WithActor,
   EvidenceAiTransferLink,
   EvidenceCommitOutcome,
   EvidenceCommitSigning,
@@ -14,7 +15,11 @@ import type {
   EvidenceRevisionResolution,
 } from "../database/index.ts";
 import {
+  digestCanonicalDocumentV2,
   EVIDENCE_SEGMENT_SCHEMA_V4,
+  type EvidenceStepReplayerV2,
+  type JcsJsonValue,
+  replayEvidenceSegmentsV2,
   type EvidenceSegment,
   type EvidenceSegmentDescriptorV2,
   evidenceTransactionFormatOfWork,
@@ -61,9 +66,36 @@ export type EvidenceCommitRequestOutcome =
         | "prepare_failed";
     };
 
+/**
+ * F4S-08, F4S-09: what the commit reads of the work's own history, under the
+ * session's RLS. Each read answers null when it cannot tell (nothing kept, a
+ * failed read, a row of another form); the caller decides what that means.
+ */
+export type EvidenceCommitHistory = {
+  /** The canonical body of the work's document with this hash, as the commits kept it. */
+  documentAt(token: string, documentId: string, contentHash: string): Promise<string | null>;
+  /**
+   * Whether a revision in (fromRevision, toRevision] of the document was
+   * accepted from a segment of a session other than `sessionId`.
+   */
+  otherSessionBetween(
+    token: string,
+    query: { documentId: string; fromRevision: number; toRevision: number; sessionId: string },
+  ): Promise<boolean | null>;
+};
+
 export type EvidenceCommitDependencies = {
   committer: EvidenceCommitter;
   payloads: EvidencePayloadStore & EvidencePayloadLocator;
+  /** Absent: the history checks of F4S-08 and F4S-09 are not made (unit tests of other steps). */
+  history?: EvidenceCommitHistory;
+  /**
+   * F4S-08: the replayer of a text work's version (`http` hands over the
+   * storage's own); null for a version without one, whose steps are not checked here.
+   */
+  textReplayerOf?: (documentSchemaVersion: number) => EvidenceStepReplayerV2<unknown> | null;
+  /** The server's clock in ms (F4S-07); absent is Date.now. */
+  now?: () => number;
 };
 
 /** The service `http` commits through; it never throws. */
@@ -76,6 +108,38 @@ export type EvidenceService = {
 };
 
 const MAX_BASE_REVISION = Number.MAX_SAFE_INTEGER - 1;
+
+/**
+ * F4S-07: how far past the server's clock a segment may say it was observed.
+ * The times come from the client, so this is an upper bound, not a proof.
+ */
+export const MAX_OBSERVED_AHEAD_MS = 120_000;
+
+/**
+ * F4S-08: the segment's own steps applied to the document of the current
+ * revision. `refused` only when that document was read whole and hashes to
+ * the state the commit continues, and the steps then fail or end in another
+ * document: a fault of the segment. A document that cannot be read or does
+ * not hash to that state is the store's, never the client's, so the check is
+ * not made and the submission's reconstruction stays the guard (D-11).
+ */
+async function stepsReplayOnCurrent(
+  body: string,
+  currentHash: string,
+  segment: EvidenceSegment,
+  replayer: EvidenceStepReplayerV2<unknown>,
+): Promise<"ok" | "refused" | "not_checked"> {
+  let start: JcsJsonValue;
+  try {
+    start = JSON.parse(body) as JcsJsonValue;
+    const loaded = await digestCanonicalDocumentV2(replayer.toCanonical(replayer.load(start)));
+    if (loaded.sha256 !== currentHash) return "not_checked";
+  } catch {
+    return "not_checked";
+  }
+  const replay = await replayEvidenceSegmentsV2(start, [segment], replayer);
+  return replay.ok && replay.documentSha256 === segment.finalDocumentHash ? "ok" : "refused";
+}
 
 /**
  * F4-EDI-R05-SRV (B3): null, or exactly {kind: "keep_local",
@@ -221,6 +285,11 @@ async function prepareAndCommit(
     payloadBytes: verified.byteLength,
   };
   if (!isEvidenceSegmentDescriptorV2(descriptor)) return { status: "invalid" };
+  // F4S-07: no segment observed after the server's clock plus the bound.
+  const now = (deps.now ?? Date.now)();
+  if (!(Date.parse(s.observedEndedAt) <= now + MAX_OBSERVED_AHEAD_MS)) {
+    return { status: "invalid" };
+  }
 
   // F-099: what the acceptance would refuse for a new key is refused before
   // storage, in its order (t. 9 to 12), against the state the context read.
@@ -237,6 +306,35 @@ async function prepareAndCommit(
       s.initialDocumentHash !== state.documentHash
     ) {
       return { status: "not_continuous", state };
+    }
+    const history = deps.history;
+    // F4S-09: keep_local over a conflict stands only on a revision after M
+    // written from another session; a commit over its own revisions resolved none.
+    if (history !== undefined && resolution !== null) {
+      const other = await history.otherSessionBetween(token, {
+        documentId,
+        fromRevision: resolution.conflictBaseRevision,
+        toRevision: baseRevision,
+        sessionId: s.sessionId,
+      });
+      if (other === null) {
+        return { status: "unavailable", stage: "context", code: "context_failed" };
+      }
+      if (!other) return { status: "invalid" };
+    }
+    // F4S-08: a text segment is signed only when its steps reproduce its document.
+    const replayer =
+      kind === "text" && deps.textReplayerOf !== undefined
+        ? deps.textReplayerOf(context.documentSchemaVersion)
+        : null;
+    if (history !== undefined && replayer !== null) {
+      const body = await history.documentAt(token, documentId, state.documentHash);
+      if (
+        body !== null &&
+        (await stepsReplayOnCurrent(body, state.documentHash, s, replayer)) === "refused"
+      ) {
+        return { status: "invalid" };
+      }
     }
   }
 
@@ -297,6 +395,52 @@ async function prepareAndCommit(
     },
     signing,
   );
+}
+
+const DOCUMENT_AT_SQL = `SELECT body FROM app.read_replay_checkpoints($1, ARRAY[$2]::text[])
+  WHERE content_hash = $2`;
+// Under RLS the session sees only its own segments and receipts; the receipt
+// payload names the revision its commit wrote.
+const OTHER_SESSION_SQL = `SELECT EXISTS (
+  SELECT 1 FROM evidence.receipt r
+    JOIN evidence.segment g ON g.id = r.segment_id AND g.evidence_package_id = r.evidence_package_id
+     AND g.institution_id = r.institution_id
+   WHERE g.document_id = $1
+     AND ((r.receipt_payload)::jsonb ->> 'revision')::bigint > $2::bigint
+     AND ((r.receipt_payload)::jsonb ->> 'revision')::bigint <= $3::bigint
+     AND g.session_id <> $4) AS other`;
+
+/** F4S-08, F4S-09: the history reads over the web role's withActor; a fault is null. */
+export function createEvidenceCommitHistory(withActor: WithActor): EvidenceCommitHistory {
+  return {
+    async documentAt(token, documentId, contentHash) {
+      try {
+        const { rows } = await withActor(token, (tx) =>
+          tx.query<{ body?: unknown }>(DOCUMENT_AT_SQL, [documentId, contentHash]),
+        );
+        const body = rows.length === 1 ? rows[0]?.body : undefined;
+        return typeof body === "string" ? body : null;
+      } catch {
+        return null;
+      }
+    },
+    async otherSessionBetween(token, query) {
+      try {
+        const { rows } = await withActor(token, (tx) =>
+          tx.query<{ other?: unknown }>(OTHER_SESSION_SQL, [
+            query.documentId,
+            query.fromRevision,
+            query.toRevision,
+            query.sessionId,
+          ]),
+        );
+        const other = rows.length === 1 ? rows[0]?.other : undefined;
+        return typeof other === "boolean" ? other : null;
+      } catch {
+        return null;
+      }
+    },
+  };
 }
 
 /** A service over the committer and storage `http` hands over. */

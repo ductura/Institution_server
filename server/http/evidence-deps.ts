@@ -15,8 +15,15 @@
 import { KMSClient } from "@aws-sdk/client-kms";
 
 import { createEvidenceCommitter } from "../database/index.ts";
-import { createEvidenceService } from "../evidence/index.ts";
 import {
+  createEvidenceCommitHistory,
+  createEvidenceService,
+  type EvidenceCommitDependencies,
+} from "../evidence/index.ts";
+import {
+  createEditStepsV1OnV2Replayer,
+  createEditStepsV1Replayer,
+  createEditStepsV3Replayer,
   type EvidencePayloadLocator,
   type EvidencePayloadPresence,
   type EvidencePayloadStore,
@@ -166,6 +173,21 @@ export function evidenceIngestDependencies(
   };
 }
 
+/**
+ * F4S-08: the replayer of a text work's version, the same a submission
+ * reconstructs it with (submission-record.ts); none for v4, whose steps the
+ * commit does not check yet.
+ */
+export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplayerOf"]> = (
+  documentSchemaVersion,
+) => {
+  // DOCUMENT_SCHEMA_VERSION, _V2 and _V3 of server/domain, which `http` does not import.
+  if (documentSchemaVersion === 1) return createEditStepsV1Replayer();
+  if (documentSchemaVersion === 2) return createEditStepsV1OnV2Replayer();
+  if (documentSchemaVersion === 3) return createEditStepsV3Replayer();
+  return null;
+};
+
 /** The commit route over the main database and this process's signer and storage. */
 export function createEvidenceCommitRouteFor(
   main: Databases["main"],
@@ -174,7 +196,13 @@ export function createEvidenceCommitRouteFor(
   const committer = createEvidenceCommitter(main.withActor, deps.signer);
   return createEvidenceCommitRoute({
     actorReader: main.actorReader,
-    evidence: createEvidenceService({ committer, payloads: deps.payloads }),
+    // F4S-08, F4S-09: the commit checks the segment against the work's own history.
+    evidence: createEvidenceService({
+      committer,
+      payloads: deps.payloads,
+      history: createEvidenceCommitHistory(main.withActor),
+      textReplayerOf,
+    }),
     asyncSigning: deps.asyncSigning === true,
   });
 }
