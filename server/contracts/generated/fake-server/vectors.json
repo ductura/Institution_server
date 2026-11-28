@@ -1537,7 +1537,7 @@
         "location": "/",
         "set-cookie": [
           "__Host-ductus_session=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0",
-          "__Secure-ductus_signed_out=1; Path=/api/v1/auth; Secure; HttpOnly; SameSite=Lax; Max-Age=300",
+          "__Secure-ductus_signed_out=1; Path=/api/v1/auth; Secure; HttpOnly; SameSite=Lax; Max-Age=43200",
           "__Host-ductus_login=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"
         ]
       }
@@ -1591,7 +1591,7 @@
         "location": "/",
         "set-cookie": [
           "__Host-ductus_session=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0",
-          "__Secure-ductus_signed_out=1; Path=/api/v1/auth; Secure; HttpOnly; SameSite=Lax; Max-Age=300",
+          "__Secure-ductus_signed_out=1; Path=/api/v1/auth; Secure; HttpOnly; SameSite=Lax; Max-Age=43200",
           "__Host-ductus_login=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"
         ]
       }

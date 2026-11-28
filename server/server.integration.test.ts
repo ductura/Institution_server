@@ -190,6 +190,17 @@ describe("dist/server.js", () => {
       { APP_ORIGIN: `https://${CANARY}.invalid/x` },
       "APP_ORIGIN is not a bare http(s) origin",
     ],
+    // F4S-16: a development or test build never starts on a public https address.
+    [
+      "NODE_ENV test on a public https APP_ORIGIN",
+      { NODE_ENV: "test", APP_ORIGIN: `https://${CANARY}.org` },
+      "NODE_ENV development or test is refused with a public https APP_ORIGIN",
+    ],
+    [
+      "NODE_ENV development on a public https OIDC_REDIRECT_URI",
+      { NODE_ENV: "development", OIDC_REDIRECT_URI: `https://${CANARY}.org/api/v1/auth/callback` },
+      "NODE_ENV development or test is refused with a public https OIDC_REDIRECT_URI",
+    ],
     // S-1H.7 (DAN-938-1): the test mode never starts in production, and an
     // unknown mode never starts at all.
     [

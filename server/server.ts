@@ -206,6 +206,7 @@ import {
   kmsProblems,
   metricsIntervalMs,
   metricsIntervalProblems,
+  nonProductionAddressProblems,
   testModeProblems,
 } from "./settings/index.ts";
 
@@ -226,7 +227,8 @@ installUncaughtCapture(
 //    CIDR ranges) is optional; unset, X-Forwarded-For is never read. The
 //    institutions file built into the server must pass its schema (DAN-911),
 //    and so must every config/faculties/<faculty>/rules.json (SRV-1405).
-//    DUCTURA_MODE=test never starts in production (S-1H.7, DAN-938-1). Any
+//    DUCTURA_MODE=test never starts in production (S-1H.7, DAN-938-1), and
+//    NODE_ENV development or test never on a public https address. Any
 //    DUCTUS_KMS_* variable asks for all three, usable (DAN-963).
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
 const rateLimitConfig = readRateLimitConfig(process.env);
@@ -239,6 +241,8 @@ const problems = [
   ...institutionsProblems(),
   ...facultyRulesProblems(),
   ...testModeProblems(process.env),
+  // F4S-16: NODE_ENV development or test never starts on a public https address.
+  ...nonProductionAddressProblems(process.env),
   ...deploymentProblems(process.env),
   ...rateLimitConfig.problems,
   ...kmsProblems(process.env),

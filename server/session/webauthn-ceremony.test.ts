@@ -138,6 +138,8 @@ describe("with a local signer", () => {
 
   it.each([
     ["no user presence", { flags: 0x04 }],
+    // F4S-18: presence alone, without user verification.
+    ["no user verification", { flags: 0x01 }],
     ["backed up without backup eligibility", { flags: 0x15 }],
     ["attested credential data flag", { flags: 0x45 }],
     ["extension data flag", { flags: 0x85 }],
@@ -353,6 +355,7 @@ describe("verifyRegistration", () => {
     ["crossOrigin true", { client: regClient({ crossOrigin: true }) }],
     ["crossOrigin as text", { client: regClient({ crossOrigin: "true" }) }],
     ["no user presence", { flags: 0x44 }],
+    ["no user verification", { flags: 0x41 }],
     ["extension data", { flags: 0xc5 }],
     ["backed up without backup eligibility", { flags: 0x55 }],
     ["no AT bit on a full layout", { flags: 0x05 }],
