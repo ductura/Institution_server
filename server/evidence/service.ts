@@ -10,11 +10,16 @@ import type {
   EvidenceAiTransferLink,
   EvidenceCommitOutcome,
   EvidenceCommitSigning,
+  EvidenceCommitHistory,
   EvidenceCommitter,
   EvidenceRevisionResolution,
 } from "../database/index.ts";
 import {
+  digestCanonicalDocumentV2,
   EVIDENCE_SEGMENT_SCHEMA_V4,
+  type EvidenceStepReplayerV2,
+  type JcsJsonValue,
+  replayEvidenceSegmentsV2,
   type EvidenceSegment,
   type EvidenceSegmentDescriptorV2,
   evidenceTransactionFormatOfWork,
@@ -64,6 +69,15 @@ export type EvidenceCommitRequestOutcome =
 export type EvidenceCommitDependencies = {
   committer: EvidenceCommitter;
   payloads: EvidencePayloadStore & EvidencePayloadLocator;
+  /** Absent: the history checks of F4S-08 and F4S-09 are not made (unit tests of other steps). */
+  history?: EvidenceCommitHistory;
+  /**
+   * F4S-08: the replayer of a text work's version (`http` hands over the
+   * storage's own); null for a version without one, whose steps are not checked here.
+   */
+  textReplayerOf?: (documentSchemaVersion: number) => EvidenceStepReplayerV2<unknown> | null;
+  /** The server's clock in ms (F4S-07); absent is Date.now. */
+  now?: () => number;
 };
 
 /** The service `http` commits through; it never throws. */
@@ -76,6 +90,38 @@ export type EvidenceService = {
 };
 
 const MAX_BASE_REVISION = Number.MAX_SAFE_INTEGER - 1;
+
+/**
+ * F4S-07: how far past the server's clock a segment may say it was observed.
+ * The times come from the client, so this is an upper bound, not a proof.
+ */
+export const MAX_OBSERVED_AHEAD_MS = 120_000;
+
+/**
+ * F4S-08: the segment's own steps applied to the document of the current
+ * revision. `refused` only when that document was read whole and hashes to
+ * the state the commit continues, and the steps then fail or end in another
+ * document: a fault of the segment. A document that cannot be read or does
+ * not hash to that state is the store's, never the client's, so the check is
+ * not made and the submission's reconstruction stays the guard (D-11).
+ */
+async function stepsReplayOnCurrent(
+  body: string,
+  currentHash: string,
+  segment: EvidenceSegment,
+  replayer: EvidenceStepReplayerV2<unknown>,
+): Promise<"ok" | "refused" | "not_checked"> {
+  let start: JcsJsonValue;
+  try {
+    start = JSON.parse(body) as JcsJsonValue;
+    const loaded = await digestCanonicalDocumentV2(replayer.toCanonical(replayer.load(start)));
+    if (loaded.sha256 !== currentHash) return "not_checked";
+  } catch {
+    return "not_checked";
+  }
+  const replay = await replayEvidenceSegmentsV2(start, [segment], replayer);
+  return replay.ok && replay.documentSha256 === segment.finalDocumentHash ? "ok" : "refused";
+}
 
 /**
  * F4-EDI-R05-SRV (B3): null, or exactly {kind: "keep_local",
@@ -221,6 +267,11 @@ async function prepareAndCommit(
     payloadBytes: verified.byteLength,
   };
   if (!isEvidenceSegmentDescriptorV2(descriptor)) return { status: "invalid" };
+  // F4S-07: no segment observed after the server's clock plus the bound.
+  const now = (deps.now ?? Date.now)();
+  if (!(Date.parse(s.observedEndedAt) <= now + MAX_OBSERVED_AHEAD_MS)) {
+    return { status: "invalid" };
+  }
 
   // F-099: what the acceptance would refuse for a new key is refused before
   // storage, in its order (t. 9 to 12), against the state the context read.
@@ -237,6 +288,35 @@ async function prepareAndCommit(
       s.initialDocumentHash !== state.documentHash
     ) {
       return { status: "not_continuous", state };
+    }
+    const history = deps.history;
+    // F4S-09: keep_local over a conflict stands only on a revision after M
+    // written from another session; a commit over its own revisions resolved none.
+    if (history !== undefined && resolution !== null) {
+      const other = await history.otherSessionBetween(token, {
+        documentId,
+        fromRevision: resolution.conflictBaseRevision,
+        toRevision: baseRevision,
+        sessionId: s.sessionId,
+      });
+      if (other === null) {
+        return { status: "unavailable", stage: "context", code: "context_failed" };
+      }
+      if (!other) return { status: "invalid" };
+    }
+    // F4S-08: a text segment is signed only when its steps reproduce its document.
+    const replayer =
+      kind === "text" && deps.textReplayerOf !== undefined
+        ? deps.textReplayerOf(context.documentSchemaVersion)
+        : null;
+    if (history !== undefined && replayer !== null) {
+      const body = await history.documentAt(token, documentId, state.documentHash);
+      if (
+        body !== null &&
+        (await stepsReplayOnCurrent(body, state.documentHash, s, replayer)) === "refused"
+      ) {
+        return { status: "invalid" };
+      }
     }
   }
 

@@ -28,6 +28,7 @@ import {
   type KmsClientFactory,
   REFUSING_SIGNER,
   STORAGE_NOT_CONFIGURED,
+  textReplayerOf,
 } from "./evidence-deps.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
@@ -460,5 +461,14 @@ describe("evidenceIngestDependencies: one per process", () => {
       status: "unavailable",
       reason: "storage_not_configured",
     });
+  });
+});
+
+describe("textReplayerOf: the commit's step check (F4S-08)", () => {
+  it("is the submission's reader for document v1 to v3 and none for any other version", () => {
+    expect(textReplayerOf(1)?.transactionFormat).toBe("ductus-edit-steps-v1");
+    expect(textReplayerOf(2)?.transactionFormat).toBe("ductus-edit-steps-v1");
+    expect(textReplayerOf(3)?.transactionFormat).toBe("ductus-edit-steps-v3");
+    for (const version of [0, 4, 1.5, Number.NaN]) expect(textReplayerOf(version)).toBeNull();
   });
 });

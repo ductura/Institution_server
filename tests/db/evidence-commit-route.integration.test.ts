@@ -22,6 +22,8 @@ import {
   applySlideSteps,
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
+  type JcsJsonValue,
+  revisionZeroDocument,
   SLIDE_STEP_FORMAT_V1,
   SLIDES_REVISION_ZERO_SHA256,
   slidesRevisionZeroDocument,
@@ -34,6 +36,7 @@ import {
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
+  createEditStepsV1Replayer,
   EVIDENCE_STORAGE_DOMAINS,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
@@ -103,6 +106,23 @@ const { chain } = JSON.parse(
     documentStates: { value: unknown }[];
   };
 };
+
+/**
+ * F4S-08: the commit replays a text segment's steps from the work's current
+ * document, so the first edit is the golden chain's first event applied to
+ * the work's own revision 0 (its paragraph, not the golden one).
+ */
+const replayer = createEditStepsV1Replayer();
+const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
+const firstEvent = {
+  ...chain.segments[0]!.segment.events[0],
+  touchedNodeIds: [zero.nodes[0]!.id],
+};
+const firstEditDocument = canonicalizeJcs(
+  replayer.toCanonical(
+    replayer.apply(replayer.load(zero as unknown as JcsJsonValue), firstEvent as never),
+  ),
+);
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 let app: pg.Pool;
@@ -358,7 +378,7 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
       receiptKeys: EvidenceDomainKey[];
     };
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -372,7 +392,7 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
       evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...firstEvent,
           sequence: 1,
           beforeDocumentHash: documentHash,
           afterDocumentHash: sha256(document),
@@ -561,7 +581,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
       receiptKeys: EvidenceDomainKey[];
     };
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -575,7 +595,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
       evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...firstEvent,
           sequence: 1,
           beforeDocumentHash: documentHash,
           afterDocumentHash: sha256(document),
@@ -750,7 +770,7 @@ describe("the entry point mounts evidence/commit over its own environment", () =
       evidenceProfileId: string;
     };
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -764,7 +784,7 @@ describe("the entry point mounts evidence/commit over its own environment", () =
       evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...firstEvent,
           sequence: 1,
           beforeDocumentHash: documentHash,
           afterDocumentHash: sha256(document),

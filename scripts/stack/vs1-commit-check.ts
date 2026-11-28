@@ -16,8 +16,10 @@ import { SERVER_NODE_FLAGS } from "../build/index.ts";
 import {
   canonicalizeJcs,
   type EvidenceDomainKey,
+  type JcsJsonValue,
   verifySignedEvidenceReceiptV2,
 } from "../../server/domain/index.ts";
+import { createEditStepsV1Replayer } from "../../server/external/storage/index.ts";
 import { INSTITUTION_SLUG } from "./evidence.ts";
 import {
   commandLine,
@@ -145,7 +147,16 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
   };
   const template = chain.segments[0]!.segment;
   const documentHash = opened.documentHash as string;
-  const document = canonicalizeJcs(chain.documentStates[1]!.value);
+  // F4S-08: the commit replays the steps from the work's own revision 0, so the
+  // golden first event is applied to that document (its first paragraph).
+  const start = JSON.parse(
+    Buffer.from(opened.document as string, "base64").toString("utf8"),
+  ) as JcsJsonValue & { nodes: { id: string }[] };
+  const event = { ...template.events[0], touchedNodeIds: [start.nodes[0]!.id] };
+  const replayer = createEditStepsV1Replayer();
+  const document = canonicalizeJcs(
+    replayer.toCanonical(replayer.apply(replayer.load(start), event as never)),
+  );
   const segment = canonicalizeJcs({
     ...template,
     documentId: opened.documentId,
@@ -159,7 +170,7 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
     evidenceProfileId: opened.evidenceProfileId,
     events: [
       {
-        ...template.events[0],
+        ...event,
         sequence: 1,
         beforeDocumentHash: documentHash,
         afterDocumentHash: sha256(document),

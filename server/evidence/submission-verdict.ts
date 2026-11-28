@@ -18,7 +18,9 @@ import type { SubmissionRecord } from "./submission-reconstruction.ts";
  * The database, not the worker, says `verified` or `mismatch`, by comparing
  * that hash with the one the submission was recorded with. An outage (storage,
  * keys, record) keeps no verdict, so the submission is tried again in a later
- * pass. Counts only leave this module: no id, text or hash.
+ * pass; so does a segment payload the storage does not find (F4S-06), since a
+ * permanent `mismatch` would stand on a fault of the environment. Counts only
+ * leave this module: no id, text or hash.
  */
 
 /** One statement on the worker's connection, as the checkpoint store takes it. */
@@ -189,6 +191,12 @@ export async function runSubmissionVerdictPass(
         read.record,
         read.kind,
       );
+      // F4S-06: a payload the storage does not find now may be found later (a
+      // wrong domain, replication): no verdict is kept, the next pass tries again.
+      if (outcome.status === "mismatch" && outcome.reason === "missing_payload") {
+        pass.unavailable += 1;
+        continue;
+      }
       const decision = decideSubmission(outcome);
       if (decision.decision === "retry") {
         pass.unavailable += 1;
