@@ -123,6 +123,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
+  createOpsEventsRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createAdminActionLogRouteFor,
@@ -1992,6 +1993,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // DAN-843-2: the log is an empty stub (MOUNTED below); the route asks the
+  // main database whether the session is live, so the old cookie is its 401.
+  "ops.events.get": {
+    method: "GET",
+    path: "/api/v1/ops/events?from=2026-11-18T00:00:00Z&to=2026-11-18T12:00:00Z",
+    body: () => undefined,
+    live: 200,
+  },
   // SRV-V15-HTTP: the stateless analysis, mounted switched on in this file; the
   // session is read and nothing else of the database, so the old cookie is 401.
   "analysis.catalogue.get": {
@@ -3043,6 +3052,7 @@ const FACTORIES = [
   "createTeacherSubmissionNotesRouteFor",
   "createCourseAggregateRouteFor",
   "createPilotMetricsRouteFor",
+  "createOpsEventsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
@@ -3213,6 +3223,9 @@ const MOUNTED = [
   createTeacherSubmissionNotesRouteFor(databases.main),
   createCourseAggregateRouteFor(databases.main),
   createPilotMetricsRouteFor(databases.main),
+  // DAN-843-2: an empty log instead of the reader login, which this file has
+  // not; the session is still asked of the real main database.
+  createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),

@@ -23,6 +23,7 @@ const ENV: Record<string, string | undefined> = {
   [MAIN]: url("app"),
   [POOLS.auth.variable]: url("auth"),
   [LOGS]: url("logs"),
+  [POOLS.logsReader.variable]: url("logs-reader"),
   [LEGAL]: url("legal"),
 };
 
@@ -84,10 +85,30 @@ describe("registry pools", () => {
 
   it("takes the limit of each pool from POOLS, not from the settings", () => {
     const { registry, byName } = setup();
-    for (const name of ["main", "auth", "logs", "legal"] as const) {
+    for (const name of ["main", "auth", "logs", "logsReader", "legal"] as const) {
       registry.pool(name);
       expect(byName(name)?.config.max).toBe(POOLS[name].max);
     }
+  });
+
+  // DAN-843-2: the reader login is its own pool, never the writer's under another name.
+  it("opens the logs reader only from its own variable, never from LOGS_DATABASE_URL", () => {
+    const { registry, made, byName } = setup({ ...ENV, [POOLS.logsReader.variable]: undefined });
+    expect(POOLS.logsReader.variable).toBe("LOGS_READER_DATABASE_URL");
+    expect(() => registry.pool("logsReader")).toThrow("LOGS_READER_DATABASE_URL is not set");
+    expect(made).toHaveLength(0);
+    const full = setup();
+    full.registry.pool("logs");
+    full.registry.pool("logsReader");
+    expect(full.byName("logsReader")?.config.connectionString).toBe(ENV[POOLS.logsReader.variable]);
+    expect(full.byName("logsReader")?.config.connectionString).not.toBe(ENV[LOGS]);
+    expect(byName("logsReader")).toBeUndefined();
+  });
+
+  it("leaves the logs reader out of health: it is a login, not a database", async () => {
+    const { registry, made } = setup();
+    expect(Object.keys(await registry.health()).sort()).toEqual(["legal", "logs", "main"]);
+    expect(made.map((fake) => fake.config.application_name)).not.toContain("logsReader");
   });
 
   it("refuses an unknown name instead of a default", () => {
