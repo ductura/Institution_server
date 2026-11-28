@@ -257,19 +257,77 @@ export async function reconstructTextSubmission<TV1, TV2, TV3>(
   return reconstructSubmission({ ...dependencies, payloads }, record, version);
 }
 
-function reconstructWith<TDocument>(
+/**
+ * F4S-REPLAY: how long the replay of one submission of a slides or
+ * spreadsheet work may run, from its first event. Each event is bounded by its
+ * own size (`applySlideSteps`, `applySheetSteps`) and the replay yields to
+ * other requests between events (the hash of each event is awaited), so a
+ * long record no longer holds the server; this bound keeps it from taking an
+ * unbounded share of it. Past it the outcome is `unavailable`: the check
+ * could not be made in time, which is never a verdict on the record.
+ */
+export const SUBMISSION_REPLAY_BUDGET_MS = 30_000;
+
+/** The closed reason of a replay stopped at its budget. */
+export const REPLAY_BUDGET_EXCEEDED = "replay_budget_exceeded";
+
+/** A replay budget: a limit in milliseconds and the clock it is read on (tests pass their own). */
+export type SubmissionReplayBudget = { limitMs: number; now: () => number };
+
+const DEFAULT_REPLAY_BUDGET: SubmissionReplayBudget = {
+  limitMs: SUBMISSION_REPLAY_BUDGET_MS,
+  now: () => performance.now(),
+};
+
+/**
+ * The replayer, stopped before an event once the budget is spent. The stop is
+ * a throw, which the replay reports as a refused event; `exceeded` tells the
+ * caller it was the budget, so the outcome becomes `unavailable` instead.
+ */
+function withReplayBudget<TDocument>(
+  replayer: EvidenceStepReplayerV2<TDocument>,
+  budget: SubmissionReplayBudget,
+): { replayer: EvidenceStepReplayerV2<TDocument>; exceeded: () => boolean } {
+  let startedAt: number | null = null;
+  let exceeded = false;
+  return {
+    replayer: {
+      transactionFormat: replayer.transactionFormat,
+      load: (canonical) => replayer.load(canonical),
+      apply(document, event) {
+        const now = budget.now();
+        startedAt ??= now;
+        if (exceeded || now - startedAt > budget.limitMs) {
+          exceeded = true;
+          throw new Error(REPLAY_BUDGET_EXCEEDED);
+        }
+        return replayer.apply(document, event);
+      },
+      toCanonical: (document) => replayer.toCanonical(document),
+    },
+    exceeded: () => exceeded,
+  };
+}
+
+async function reconstructWith<TDocument>(
   replayer: EvidenceStepReplayerV2<TDocument>,
   revisionZeroJcs: string,
-  dependencies: { payloads: EvidencePayloadReader; keys: readonly EvidenceDomainKey[] },
+  dependencies: {
+    payloads: EvidencePayloadReader;
+    keys: readonly EvidenceDomainKey[];
+    budget?: SubmissionReplayBudget;
+  },
   record: SubmissionRecord,
 ): Promise<EvidenceReconstructionOutcome> {
-  return reconstructAndCompareEvidence(
+  const bounded =
+    dependencies.budget === undefined ? null : withReplayBudget(replayer, dependencies.budget);
+  const outcome = await reconstructAndCompareEvidence(
     {
       chain: {
         readChain: async () => ({ status: "found", head: record.head, segments: record.segments }),
       },
       payloads: dependencies.payloads,
-      replayer,
+      replayer: bounded?.replayer ?? replayer,
       receipts: submissionReceiptCheck(record, dependencies.keys),
     },
     {
@@ -278,6 +336,10 @@ function reconstructWith<TDocument>(
       expectedDocumentSha256: record.contentHash,
     },
   );
+  if (bounded?.exceeded()) {
+    return { status: "unavailable", stage: "verification", reason: REPLAY_BUDGET_EXCEEDED };
+  }
+  return outcome;
 }
 
 /**
@@ -286,16 +348,21 @@ function reconstructWith<TDocument>(
  * the sheet step format (a step of another format is a mismatch), and the
  * document the record reproduces is returned with the outcome so it can be
  * checked. The document is only meaningful when the outcome is a match.
+ * The replay runs within `SUBMISSION_REPLAY_BUDGET_MS` (F4S-REPLAY).
  */
 export async function reconstructSheetSubmission(
-  dependencies: { payloads: EvidencePayloadReader; keys: readonly EvidenceDomainKey[] },
+  dependencies: {
+    payloads: EvidencePayloadReader;
+    keys: readonly EvidenceDomainKey[];
+    budget?: SubmissionReplayBudget;
+  },
   record: SubmissionRecord,
 ): Promise<{ outcome: EvidenceReconstructionOutcome; document: SheetDocument | null }> {
   const captured = capturingSheetReplayer();
   const outcome = await reconstructWith(
     captured.replayer,
     canonicalizeJcs(sheetRevisionZeroDocument() as unknown as JcsJsonValue),
-    dependencies,
+    { ...dependencies, budget: dependencies.budget ?? DEFAULT_REPLAY_BUDGET },
     record,
   );
   return { outcome, document: captured.last() };
@@ -306,15 +373,20 @@ export async function reconstructSheetSubmission(
  * revision 0 is the deck's, the steps are replayed with the slide step format
  * (a step of another format is a mismatch). As for text, nothing but the
  * outcome is returned: the replay itself checks each event's hash.
+ * The replay runs within `SUBMISSION_REPLAY_BUDGET_MS` (F4S-REPLAY).
  */
 export function reconstructSlidesSubmission(
-  dependencies: { payloads: EvidencePayloadReader; keys: readonly EvidenceDomainKey[] },
+  dependencies: {
+    payloads: EvidencePayloadReader;
+    keys: readonly EvidenceDomainKey[];
+    budget?: SubmissionReplayBudget;
+  },
   record: SubmissionRecord,
 ): Promise<EvidenceReconstructionOutcome> {
   return reconstructWith(
     slidesStepReplayer,
     canonicalizeJcs(slidesRevisionZeroDocument() as unknown as JcsJsonValue),
-    dependencies,
+    { ...dependencies, budget: dependencies.budget ?? DEFAULT_REPLAY_BUDGET },
     record,
   );
 }
