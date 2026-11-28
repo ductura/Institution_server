@@ -93,7 +93,9 @@ describe("withdraw", () => {
     "not_found",
     "none",
     "pending",
+    "returned",
     "disabled",
+    "limit",
     "after_deadline",
     "key_unavailable",
   ])("refusal %s is an outcome", async (outcome) => {

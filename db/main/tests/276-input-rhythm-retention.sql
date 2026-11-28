@@ -2,7 +2,8 @@
 -- 22. 11. 2026.): the rhythm of typing is kept for 30 days after the
 -- submission. A burst of a work not yet submitted has no date of deletion and
 -- the retention job keeps it; a submission gives every burst of its work the
--- submission's time + 30 days, never a later date than it had; a burst written
+-- submission's time + 30 days, never a later date than it had; a withdrawal or
+-- a return lets the bursts that date set wait for the next submission; a burst written
 -- while a live submission stands gets that date, and none is written once the
 -- date has passed; the rows recorded before the migration are shortened to the
 -- same rule. All people are the invented ones of the shared fixture; no text
@@ -158,15 +159,15 @@ SELECT is((SELECT count(*) FROM evidence.input_rhythm
             WHERE student_id = pg_temp.id('ana') AND delete_after = now() - interval '2 days' + interval '30 days'),
   2::bigint, 'and gets the date of the live submission');
 
--- 5. Returned for revision: the next bursts wait for the next submission; the dates already set stay.
+-- 5. Returned for revision: every burst of the work waits for the next submission (20261220910000).
 DO $$ BEGIN PERFORM pg_temp.give_back((SELECT id FROM s1)); END $$;
 SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[7, 8]) $$), 'true',
   'a burst of the revision is recorded');
 SELECT is((SELECT count(*) FROM evidence.input_rhythm WHERE student_id = pg_temp.id('ana') AND delete_after IS NULL),
-  1::bigint, 'it waits for the next submission');
+  3::bigint, 'every burst of the work waits for the next submission');
 SELECT is((SELECT count(*) FROM evidence.input_rhythm
             WHERE student_id = pg_temp.id('ana') AND delete_after = now() - interval '2 days' + interval '30 days'),
-  2::bigint, 'the return does not bring the earlier bursts back');
+  0::bigint, 'no burst keeps the date of the returned submission');
 
 -- 6. The next submission, 31 days ago: every burst is due, never later than it was; the job deletes them.
 CREATE TEMP TABLE s2 AS SELECT pg_temp.submit(2, now() - interval '31 days') AS id;
