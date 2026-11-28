@@ -24,6 +24,7 @@ export type StoredCredential = { readonly publicKey: Uint8Array; readonly signCo
 export type TakeChallenge = (challenge: unknown) => "ok" | "invalid";
 
 const FLAG_UP = 0x01;
+const FLAG_UV = 0x04;
 const FLAG_BE = 0x08;
 const FLAG_BS = 0x10;
 const FLAG_AT = 0x40;
@@ -51,15 +52,18 @@ function clientMatches(
 }
 
 /**
- * The rpId hash and the flags of authenticator data: user presence, AT as the
- * ceremony needs it, no extension data, and never backed up without being
- * eligible for backup (WebAuthn Level 3). UV is not required.
+ * The rpId hash and the flags of authenticator data: user presence and user
+ * verification, AT as the ceremony needs it, no extension data, and never
+ * backed up without being eligible for backup (WebAuthn Level 3). UV is
+ * required (F4S-18): the key is a second factor of an operator, so touching
+ * it alone, without its PIN or biometric, is not enough, at registration as
+ * at every confirmation.
  */
 function headerMatches(data: Buffer, rpId: string, attested: boolean): boolean {
   if (data.length < ASSERTION_DATA_BYTES) return false;
   if (!data.subarray(0, 32).equals(sha256(Buffer.from(rpId, "utf8")))) return false;
   const flags = data.readUInt8(32);
-  if ((flags & FLAG_UP) === 0 || (flags & FLAG_ED) !== 0) return false;
+  if ((flags & FLAG_UP) === 0 || (flags & FLAG_UV) === 0 || (flags & FLAG_ED) !== 0) return false;
   if (((flags & FLAG_AT) !== 0) !== attested) return false;
   return (flags & FLAG_BS) === 0 || (flags & FLAG_BE) !== 0;
 }
