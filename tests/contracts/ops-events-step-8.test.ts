@@ -706,7 +706,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherSubmissionNotesRouteFor", () => [createTeacherSubmissionNotesRouteFor(STAND_IN)]],
   ["createCourseAggregateRouteFor", () => [createCourseAggregateRouteFor(STAND_IN)]],
   ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
-  ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN)]],
+  ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],

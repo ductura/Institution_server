@@ -52,6 +52,13 @@ const event = (seq: number, change: Partial<Event> = {}): Event => ({
 });
 
 const query = vi.fn<OperatorLogQuery>();
+/** app.current_actor() of the main database: only TOKEN is a live session. */
+const currentActor = vi.fn(async (token: string) =>
+  token === TOKEN
+    ? { userId: "0b9f6a2e-4c1d-4e8a-9f3b-5a6c7d8e9f01", institutionId: null }
+    : { userId: null, institutionId: null },
+);
+const actorReader = { currentActor };
 const seen: string[] = [];
 const servers: Running[] = [];
 let open: Running;
@@ -70,7 +77,7 @@ async function start(
     port: 0,
     layers: createLayers(layers),
     databases: createDatabases(),
-    routes: [createOpsEventsRouteFor({ operatorLog })],
+    routes: [createOpsEventsRouteFor({ operatorLog }, { actorReader })],
   });
   servers.push(running);
   return running;
@@ -114,6 +121,7 @@ afterAll(async () => {
 });
 beforeEach(() => {
   query.mockReset();
+  currentActor.mockClear();
   seen.length = 0;
 });
 afterEach(() => {
@@ -300,6 +308,30 @@ describe("step 8 of the server decides who reaches the read", () => {
     query.mockResolvedValue({ rows: [] });
     expect((await get()).status).toBe(200);
     expect(seen.sort()).toEqual([`factor:${TOKEN}`, `listed:${TOKEN}`]);
+  });
+
+  it("asks the main database whether the session is live, with its token", async () => {
+    query.mockResolvedValue({ rows: [] });
+    expect((await get()).status).toBe(200);
+    expect(currentActor).toHaveBeenCalledExactlyOnceWith(TOKEN);
+  });
+
+  it("401 for a session closed or expired, though step 8 lets it through: nothing read", async () => {
+    const old = "izmisljeni-token-zatvorene-sesije-000000000";
+    const response = await get(`${PATH}${WINDOW}`, { cookie: `__Host-ductus_session=${old}` });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ code: "unauthenticated" });
+    expect(currentActor).toHaveBeenCalledExactlyOnceWith(old);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("503 when the main database cannot say: nothing read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    currentActor.mockRejectedValueOnce(new Error("invented: main down"));
+    const response = await get();
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ code: "unavailable" });
+    expect(query).not.toHaveBeenCalled();
   });
 
   it("401 without a session: no port asked, nothing read", async () => {

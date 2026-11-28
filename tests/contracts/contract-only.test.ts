@@ -530,9 +530,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createPilotMetricsRouteFor(NO_ACTOR).contract.id],
   },
   {
-    call: "createOpsEventsRouteFor(databases.logsReader)",
+    call: "createOpsEventsRouteFor(databases.logsReader, databases.main)",
     ids: ["ops.events.get"],
-    routes: () => [createOpsEventsRouteFor(NO_OPERATOR_LOG).contract.id],
+    routes: () => [
+      createOpsEventsRouteFor(NO_OPERATOR_LOG, { actorReader: NO_READER }).contract.id,
+    ],
   },
   {
     call: "createRetentionRouteFor(databases.main)",

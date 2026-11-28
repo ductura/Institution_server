@@ -6,7 +6,8 @@ Putanja je operaterska (`/api/v1/ops`), pa do rute stiže samo zahtjev koji je p
 
 - `Sec-Fetch-Site` koji nije `same-origin` daje 403 `forbidden`;
 - bez žive sesije u kolačiću 401 `unauthenticated`;
-- prozor: samo `from`, `to` i `after`, svaki najviše jednom, oblik iz ugovora, `from` < `to` i najviše 24 sata (točno 24 dopušteno); inače 422 `invalid_input`, a baza se ne pita.
+- prozor: samo `from`, `to` i `after`, svaki najviše jednom, oblik iz ugovora, `from` < `to` i najviše 24 sata (točno 24 dopušteno); inače 422 `invalid_input`, a baza se ne pita;
+- je li sesija još živa, preko glavne baze (`app.current_actor()` kroz `databases.main.actorReader`), jer baza zapisa sesiju ne poznaje: zatvorena ili istekla sesija daje 401 `unauthenticated` i kad korak 8 dobije portove koji ne pitaju (`tests/db/logout-old-cookie.integration.test.ts`), a greška glavne baze 503.
 
 Čitač je `createDatabases().logsReader.operatorLog` (`server/database/operator-log`) nad zasebnom prijavom `LOGS_READER_DATABASE_URL`. Bez nje, kad baza ne odgovara ili kad jedan redak nije onakav kakav `operator_log` daje, cijela stranica je 503 `unavailable` uz `reportServerError` (samo vrsta greške, nikad token ni vrijednost). Odgovor se prije slanja još jednom provjerava shemom ugovora. `next` je `seq` zadnjeg događaja pune stranice (1000), inače `null`. Odgovor nosi `Cache-Control: no-store`.
 

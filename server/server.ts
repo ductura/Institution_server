@@ -595,7 +595,7 @@ async function main(): Promise<void> {
       createPilotMetricsRouteFor(databases.main),
       // DAN-843-2: the operator's read of the log, behind step 8, over the
       // reader login of the logs database (LOGS_READER_DATABASE_URL); 503 without it.
-      createOpsEventsRouteFor(databases.logsReader),
+      createOpsEventsRouteFor(databases.logsReader, databases.main),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
       ...createAnalysisRoutesFor(databases.main, { enabled: ANALYSIS_LOCAL }),
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their
