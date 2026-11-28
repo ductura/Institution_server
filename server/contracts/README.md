@@ -52,7 +52,7 @@ Ovaj dio samo izjavljuje odredište. Tok prijave ga šalje od DAN-1081-Sb.
   - dnevnik pristupa studenta DAN-904;
   - stanje rada po zadatku DAN-989 (`student.assignment-work.get`, handler u 989-2);
   - manifest preuzimanja DAN-931 (`downloads.manifest.get`; handler je montiran u DAN-932, pa ruta više nije na popisu);
-  - operatorsko čitanje događaja DAN-843-1 (`ops.events.get`, handler u 843-2). Pada ako je na popisu ruta izvan tih popisa, ruta bez ugovora ili ruta montirana u nekom području, te ako ruta s tih popisa s ugovorom i bez handlera nije na popisu (Ductus#1836 c.6905207008, potvrda c.6905290513).
+  - operatorsko čitanje događaja DAN-843-1 (`ops.events.get`; handler je montiran u DAN-843-2, pa ruta više nije na popisu, a popis je od tada prazan). Pada ako je na popisu ruta izvan tih popisa, ruta bez ugovora ili ruta montirana u nekom području, te ako ruta s tih popisa s ugovorom i bez handlera nije na popisu (Ductus#1836 c.6905207008, potvrda c.6905290513).
 
 ## Manifest preuzimanja (DAN-931)
 
@@ -77,7 +77,7 @@ Poslužitelj pokrenut tek nakon pokretanja (na zahtjev ili timer) brojač ne vid
 - `kind` je kao provjera `log_entry_kind_shape`;
 - `fields` je zatvoren rječnik skalarnih vrijednosti (`additionalProperties: false`, jer ga TypeBox inače ne zatvara), s imenima koja `operator_log` zadržava; `ops-events.test.ts` pravilo čita iz same migracije i uspoređuje ga sa shemom na više od 100 imena.
 
-Svaki uzorak je samo ASCII (`[0-9]`, nikad `\d`, ni u klasi) i završava s `(?![\s\S])`. `ops-events.test.ts` provjerava i to, uz svaki dan od 1999. do 2032. i rubove kalendara iz QA #256. Ostalo kaže sažetak, a provodi handler u 843-2: `from` < `to`, granica od 24 h, 422 za ponovljen ili nepoznat parametar i 503 za cijelu stranicu zbog jednog neprovjerenog retka. `access` je `signed_in`, jer `ACCESS` još nema `operator`. Pristup odlučuje pipeline: korak 3 (mreža) i korak 8 (živa sesija, serverski popis operatora i potvrđen drugi faktor, tim redom; DAN-1092-1). Kad korak 8 ne može pitati popis operatora ili drugi faktor, vraća 503, pa vektor `unavailable` daje i on, ne samo handler.
+Svaki uzorak je samo ASCII (`[0-9]`, nikad `\d`, ni u klasi) i završava s `(?![\s\S])`. `ops-events.test.ts` provjerava i to, uz svaki dan od 1999. do 2032. i rubove kalendara iz QA #256. Ostalo kaže sažetak, a provodi handler (`server/http/ops-events`, DAN-843-2): `from` < `to`, granica od 24 h, 422 za ponovljen ili nepoznat parametar i 503 za cijelu stranicu zbog jednog neprovjerenog retka. Handler čita kroz zasebnu prijavu baze zapisa (`LOGS_READER_DATABASE_URL`, član `ductus_logs_reader`); bez nje daje 503 i nikad ne čita kroz prijavu pisača. `access` je `signed_in`, jer `ACCESS` još nema `operator`. Pristup odlučuje pipeline: korak 3 (mreža) i korak 8 (živa sesija, serverski popis operatora i potvrđen drugi faktor, tim redom; DAN-1092-1). Kad korak 8 ne može pitati popis operatora ili drugi faktor, vraća 503, pa vektor `unavailable` daje i on, ne samo handler.
 
 Vektori su zahtjevi i odgovori koje stvarni server može dati (DAN-843-1b, Ductus#2028 c.6981773723). `tests/contracts/ops-events-step-8.test.ts` provjerava sljedeće:
 
@@ -87,6 +87,6 @@ Vektori su zahtjevi i odgovori koje stvarni server može dati (DAN-843-1b, Ductu
 - redak `traffic.request` je ono što piše `createTrafficRecorder` (`anonymous`, `not_checked`, `requestId` kao UUID v4);
 - ostali retci (`authz.operator_denied`, `traffic.ip_denied`) su ono što stvarni koraci 3 i 8 iz `createLayers` zapišu kroz `createOperatorDenialLog` za zahtjev retka `traffic.request` s istim `requestId`, i to sa statusom tog retka. Retci prijave (`authn.login_*`) više nisu u vektoru, jer ih nijedan proizvođač ovog servera ne piše u zapis;
 - prozor svakog vektora osim 422 je onaj koji `operator_log` čita: `from` prije `to`, najviše 24 sata;
-- status retka `traffic.request` je onaj koji ruta može dati: izjavljeni za tu metodu ili 405 za metodu koju nijedna ruta na stazi nema, 404 za rutu `none`, 429, 499 i 500 svugdje, 401, 403 i 503 samo na operatorskoj stazi (`isOpsPath`) te 403 koraka 7 samo gdje ga stvarni sloj porijekla daje (ne na ruti pružatelja identiteta). Model je server s montiranom ovom rutom (843-2); ostale rute iz `CONTRACT_ONLY` router nema, pa npr. `GET /api/v1/settings/values` daje 405. Provjera ide za svaku rutu iz `inventory.ts`.
+- status retka `traffic.request` je onaj koji ruta može dati: izjavljeni za tu metodu ili 405 za metodu koju nijedna ruta na stazi nema, 404 za rutu `none`, 429, 499 i 500 svugdje, 401, 403 i 503 samo na operatorskoj stazi (`isOpsPath`) te 403 koraka 7 samo gdje ga stvarni sloj porijekla daje (ne na ruti pružatelja identiteta). Model je server s rutama koje `server.ts` stvarno montira, među njima i ovom (843-2); `CONTRACT_ONLY` je od 843-2 prazan, a ruta koje router nema daje 405. Provjera ide za svaku rutu iz `inventory.ts`.
 
 TS preslika maske provjerava se na svih 14 slučajeva pgTAP 040. Poznata granica: uzorak `requestId` u tijelima grešaka je zajednički `REQUEST_ID_PATTERN` i završava s `$` (DAN-1098). Test uzoraka ga izuzima samo po točnom tekstu.

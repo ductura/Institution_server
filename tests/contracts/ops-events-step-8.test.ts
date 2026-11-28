@@ -101,6 +101,7 @@ import {
   createOperatorDenialLog,
   createOriginCompositionRoutesFor,
   createPilotMetricsRouteFor,
+  createOpsEventsRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
   createProblemReportInboxRoutesFor,
@@ -705,6 +706,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherSubmissionNotesRouteFor", () => [createTeacherSubmissionNotesRouteFor(STAND_IN)]],
   ["createCourseAggregateRouteFor", () => [createCourseAggregateRouteFor(STAND_IN)]],
   ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
+  ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN)]],
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
@@ -799,8 +801,8 @@ const ENTRY_TEXT = readFileSync(new URL("../../server/server.ts", import.meta.ur
 const ENTRY_IDS: readonly string[] = ENTRY_ROUTES.flatMap(([, routes]) =>
   routes().map((r) => r.contract.id),
 );
-/** What the server mounts, plus ops.events.get, which 843-2 mounts. */
-const MOUNTED = ROUTES.filter((r) => ENTRY_IDS.includes(r.id) || r.id === "ops.events.get");
+/** What the server mounts; ops.events.get among it since 843-2. */
+const MOUNTED = ROUTES.filter((r) => ENTRY_IDS.includes(r.id));
 const NO_ROUTE_PATH = "/api/v1/no-such-route";
 /**
  * The router's template for a path without parameters, whatever the method:
@@ -972,11 +974,12 @@ describe("answerable, for every route of the inventory", () => {
   it("a route only in the contract is not mounted: none answers its own statuses", async () => {
     expect(CONTRACT_ONLY).not.toContain("settings.values.get");
     expect(MOUNTED.map((r) => r.id)).toContain("settings.values.get");
+    // DAN-843-2: the entry point mounts ops.events.get itself.
+    expect(CONTRACT_ONLY).not.toContain("ops.events.get");
+    expect(ENTRY_IDS).toContain("ops.events.get");
     expect(MOUNTED.map((r) => r.id)).toContain("ops.events.get");
-    for (const id of CONTRACT_ONLY)
-      expect(MOUNTED.some((r) => r.id === id)).toBe(id === "ops.events.get");
+    for (const id of CONTRACT_ONLY) expect(MOUNTED.some((r) => r.id === id)).toBe(false);
     for (const route of ROUTES.filter((r) => CONTRACT_ONLY.includes(r.id))) {
-      if (route.id === "ops.events.get") continue;
       const allowed = await answerable(route.method, route.path);
       const other = MOUNTED.some((r) => r.path === route.path);
       expect(allowed.has(405), route.id).toBe(other);
