@@ -1,9 +1,11 @@
 /**
  * The login and callback routes (B-6; docs/BACKEND.md 4.3), as plain Request
  * to Response functions so tests drive them without a server; the HTTP
- * routes over them come in the second PR of S-1E-a. Every failure ends on one neutral Croatian page: the
- * browser learns neither which check failed nor whether an institution
- * exists. Logs carry a stage and an error code, never a value from the
+ * routes over them come in the second PR of S-1E-a. Every failure of the
+ * callback ends the same way, a 303 to the sign-in page with one of two closed
+ * codes (F4S-19; failureRedirect), and the neutral Croatian page answers what
+ * stays on this server: the browser learns neither which check failed nor
+ * whether an institution or an account exists. Logs carry a stage and an error code, never a value from the
  * request or the provider. Ported from Ductus src/server/auth/flow.ts at
  * 078c780 (S-1E-a, DAN-808); logout-all (S-1D-c, DAN-828-1) from 333e163;
  * logout (S-1D-d, DAN-829-1) from 393b8e0.
@@ -61,12 +63,22 @@ export const LOGIN_PATH = "/api/v1/auth/login";
  */
 export const SIGNED_OUT_COOKIE_NAME = "__Secure-ductus_signed_out";
 const SIGNED_OUT_VALUE = "1";
-const SIGNED_OUT_COOKIE_MAX_AGE = 300;
+/**
+ * Twelve hours, a working day (F4S-19): the sign-out at the provider goes
+ * without id_token_hint (#1245 C6), so its own session may outlive ours, and
+ * on a shared computer the next person within the day still gets
+ * `prompt=login`. The first login that succeeds drops the mark.
+ */
+export const SIGNED_OUT_COOKIE_MAX_AGE = 12 * 60 * 60;
+/** Five minutes for one login attempt at the provider. */
+export const LOGIN_COOKIE_MAX_AGE = 300;
 /**
  * The attempt lives no longer than the sign-out mark (INT-20f): an attempt
  * started before a sign-out must not outlast the mark that refuses it.
  */
-const LOGIN_COOKIE_MAX_AGE = SIGNED_OUT_COOKIE_MAX_AGE;
+if (LOGIN_COOKIE_MAX_AGE > SIGNED_OUT_COOKIE_MAX_AGE) {
+  throw new Error("the login attempt must not outlive the sign-out mark");
+}
 const AUTH_ROUTES_PATH = "/api/v1/auth";
 
 const NO_STORE = { "cache-control": "no-store", "referrer-policy": "no-referrer" };
@@ -213,8 +225,10 @@ function redirect(location: string, cookies: string[]): Response {
  * the sign-in page of the configured origin with the closed code in the query
  * (SIGN_IN_FAILURE), so the app shows its own failure state. Only the two
  * codes of that contract are sent; the code says nothing of which check failed.
- * A refusal (403) stays on the neutral page: `login_refused` is not in the
- * published contract, and adding it is the owner's decision.
+ * A refusal of the claims or of the account (403 in the route's contract) is
+ * sent as `login_failed` too (F4S-19): a page of its own would tell a person
+ * who signed in at the provider that this server knows them, or not, and
+ * `login_refused` is not in the published sign-in contract.
  */
 function failureRedirect(
   code: SignInFailureCode,
@@ -229,15 +243,14 @@ function failureRedirect(
   return new Response(null, { status: 303, headers });
 }
 
-/** A login failure: 400 and 503 go to the sign-in page, 403 to the neutral page. */
+/** A login failure: always a 303 to the sign-in page; only an outage has its own code. */
 function loginFailure(
   status: 400 | 403 | 503,
   deps: AuthDeps,
   extraHeaders: Headers = new Headers(),
 ): Response {
-  if (status === 400) return failureRedirect("login_failed", deps, extraHeaders);
   if (status === 503) return failureRedirect("provider_unavailable", deps, extraHeaders);
-  return failurePage(status, extraHeaders);
+  return failureRedirect("login_failed", deps, extraHeaders);
 }
 
 /**

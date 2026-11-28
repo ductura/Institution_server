@@ -85,13 +85,17 @@ async function login() {
 }
 
 /**
- * A failed login (STU-R01): 400 and 503 end as a 303 to the sign-in page with
- * the contract's code (`login_failed`, `provider_unavailable`); 403 stays the
- * neutral page. Either way no session and the attempt cookie cleared.
+ * A failed login (STU-R01): a 303 to the sign-in page with the contract's code
+ * (`login_failed`, `provider_unavailable`); a refusal (403) is `login_failed`
+ * too (F4S-19). Either way no session and the attempt cookie cleared.
  */
-const FAILURE_CODE = { 400: "login_failed", 503: "provider_unavailable" } as const;
+const FAILURE_CODE = {
+  400: "login_failed",
+  403: "login_failed",
+  503: "provider_unavailable",
+} as const;
 
-function expectFailureRedirect(response: Response, status: 400 | 503) {
+function expectFailureRedirect(response: Response, status: 400 | 403 | 503) {
   expect(response.status).toBe(303);
   expect(response.headers.get("location")).toBe(
     `${APP}/aplikacija/prijava?greska=${FAILURE_CODE[status]}`,
@@ -105,12 +109,8 @@ async function expectRefused(response: Response, status: 400 | 403 | 503 = 400) 
   expect(cookies.has(SESSION_COOKIE_NAME)).toBe(false);
   expect(cookies.get(LOGIN_COOKIE_NAME)).toMatch(/Max-Age=0/);
   expect(response.headers.get("cache-control")).toBe("no-store");
-  if (status === 403) {
-    expect(response.status).toBe(403);
-    expect(await response.text()).toContain("Prijava nije dovršena");
-  } else {
-    expectFailureRedirect(response, status);
-  }
+  expectFailureRedirect(response, status);
+  expect(await response.text()).toBe("");
 }
 
 const without = (claims: Record<string, unknown>, key: string) =>
@@ -242,18 +242,26 @@ describe("login", () => {
     await expectRefused(await login());
   });
 
-  it("refuses a login without hrEduPersonUniqueID with the same page as a refused institution", async () => {
+  it("refuses a login without hrEduPersonUniqueID with the same answer as a refused institution and a failed check", async () => {
+    // F4S-19: one 303 for every failure, so the answer never tells which.
+    const answer = (response: Response) => [
+      response.status,
+      response.headers.get("location"),
+      response.headers.get("content-type"),
+    ];
     idp.state.next = { userinfo: (u) => without(u, "hrEduPersonUniqueID") };
     const missing = await login();
-    const missingPage = await missing.clone().text();
+    const missingAnswer = answer(missing);
     await expectRefused(missing, 403);
 
     idp.state.next = {};
     deps.openSession.mockResolvedValueOnce({ ok: false, reason: "refused" });
     const refused = await login();
-    expect(refused.status).toBe(403);
     expect(setCookies(refused).has(SESSION_COOKIE_NAME)).toBe(false);
-    expect(await refused.text()).toBe(missingPage);
+    expect(answer(refused)).toEqual(missingAnswer);
+
+    idp.state.next = { userinfo: (u) => ({ ...u, sub: "sub-other" }) };
+    expect(answer(await login())).toEqual(missingAnswer);
   });
 
   it("#11 shows the unavailable page when the provider is down or failing", async () => {
