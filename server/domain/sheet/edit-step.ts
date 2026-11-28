@@ -23,6 +23,7 @@
 import { canonicalizeJcs } from "../forensics/index.ts";
 
 import {
+  MAX_SHEET_CELLS,
   MAX_SHEET_COLUMNS,
   MAX_SHEET_ROWS,
   MAX_SHEET_SNAPSHOT_BYTES,
@@ -199,13 +200,97 @@ export function applySheetStep(doc: SheetDocument, step: SheetStep): ApplySheetS
   return { ok: true, doc: checked.doc };
 }
 
-/** Applies the steps of one event in order; the first refused step refuses all, with its index. */
-export function applySheetSteps(doc: SheetDocument, steps: readonly SheetStep[]): ApplySheetSteps {
-  let current = doc;
-  for (let index = 0; index < steps.length; index += 1) {
-    const applied = applySheetStep(current, steps[index]!);
-    if (!applied.ok) return { ok: false, error: applied.error, index };
-    current = applied.doc;
+/** JCS bytes of a document with no sheet: the frame every sheet is written into. */
+const FRAME_BYTES = Buffer.byteLength(
+  canonicalizeJcs({ schemaVersion: SHEET_SCHEMA_VERSION, kind: SHEET_KIND, sheets: [] }),
+  "utf8",
+);
+
+/**
+ * JCS bytes of `doc`, without writing it out (F4S-REPLAY). A sheet is its
+ * fields with `cells: {}` plus, inside the braces, one `"<ref>":<cell>` per
+ * cell joined by commas; a reference is A1 (ASCII), so it takes its length
+ * plus two quotes and a colon. A cell object is measured once: steps never
+ * change a cell in place, they put a new one or move the same one.
+ */
+function documentBytes(doc: SheetDocument, measured: WeakMap<SheetCell, number>): number {
+  let total = FRAME_BYTES + Math.max(0, doc.sheets.length - 1);
+  for (const sheet of doc.sheets) {
+    total += Buffer.byteLength(canonicalizeJcs({ ...sheet, cells: {} }), "utf8");
+    let count = 0;
+    for (const ref of Object.keys(sheet.cells)) {
+      const cell = sheet.cells[ref]!;
+      let bytes = measured.get(cell);
+      if (bytes === undefined) {
+        bytes = Buffer.byteLength(canonicalizeJcs(cell), "utf8");
+        measured.set(cell, bytes);
+      }
+      total += ref.length + 3 + bytes;
+      count += 1;
+    }
+    total += Math.max(0, count - 1);
   }
-  return { ok: true, doc: current };
+  return total;
+}
+
+/**
+ * Whether the draft after one step is a document `validateSheetDocument`
+ * accepts, given that it was one before the step (F4S-REPLAY). A step touches
+ * one sheet: its fields, and for `cellSet` the one cell it writes. Moving
+ * cells by an insert or a removal keeps every other cell valid and inside the
+ * new grid (`mutate` bounds the positions), and clearing a cell leaves nothing
+ * to check. So the touched sheet's fields and the written cell are validated
+ * on their own by the same validator, and what ties sheets together over the
+ * whole document: names unique ignoring case, and the filled cell total.
+ */
+function stillValid(draft: SheetDocument, step: SheetStep): boolean {
+  const sheet = draft.sheets.find((candidate) => candidate.id === step.sheetId);
+  if (sheet === undefined) return false;
+  const cells: Record<string, SheetCell> =
+    step.type === "cellSet" ? { [step.ref]: sheet.cells[step.ref]! } : {};
+  const alone = validateSheetDocument({
+    schemaVersion: SHEET_SCHEMA_VERSION,
+    kind: SHEET_KIND,
+    sheets: [{ id: sheet.id, name: sheet.name, rows: sheet.rows, columns: sheet.columns, cells }],
+  });
+  if (!alone.ok) return false;
+  const names = new Set<string>();
+  let filled = 0;
+  for (const each of draft.sheets) {
+    const folded = each.name.toLowerCase();
+    if (names.has(folded)) return false;
+    names.add(folded);
+    filled += Object.keys(each.cells).length;
+  }
+  return filled <= MAX_SHEET_CELLS;
+}
+
+/**
+ * Applies the steps of one event in order; the first refused step refuses
+ * all, with its index. The verdict is the one `applySheetStep` gives step by
+ * step: every intermediate document is still held to the validator and to the
+ * snapshot cap. But the input is validated and copied once, and the result
+ * validated in full once, per call, not per step (F4S-REPLAY): after a step
+ * only what it changed is validated and the size is counted from cached
+ * cell sizes, so one event costs about the size of the event, not its steps
+ * times the size of the document.
+ */
+export function applySheetSteps(doc: SheetDocument, steps: readonly SheetStep[]): ApplySheetSteps {
+  const valid = validateSheetDocument(doc);
+  if (!valid.ok) return { ok: false, error: "document_invalid", index: 0 };
+  if (steps.length === 0) return { ok: true, doc: valid.doc };
+  const draft = valid.doc; // a fresh copy built by the validator
+  const measured = new WeakMap<SheetCell, number>();
+  for (let index = 0; index < steps.length; index += 1) {
+    const step = steps[index]!;
+    const refused = mutate(draft, step);
+    if (refused !== null) return { ok: false, error: refused.error, index };
+    if (!stillValid(draft, step)) return { ok: false, error: "result_invalid", index };
+    if (documentBytes(draft, measured) > MAX_SHEET_SNAPSHOT_BYTES) {
+      return { ok: false, error: "too_large", index };
+    }
+  }
+  const checked = validateSheetDocument(draft);
+  if (!checked.ok) return { ok: false, error: "result_invalid", index: steps.length - 1 };
+  return { ok: true, doc: checked.doc };
 }
