@@ -3,19 +3,24 @@
 // a1) and readBodyWithLimit (part a2, DAN-777). The body tests use a Readable
 // that records how far it was pulled, in place of a Web ReadableStream.
 // Origins below use .invalid and are invented.
+import { readFileSync } from "node:fs";
 import { type IncomingMessage, METHODS, type ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 
 import { describe, expect, it } from "vitest";
 
 import { ROUTES } from "../contracts/index.ts";
+
+import { createInternalInstitutionRoutes } from "./internal-institutions.ts";
 import {
   checkMutationRequest,
   declaredLengthRefusal,
+  INTERNAL_PATH_PREFIX,
   isCanonicalOrigin,
   originLayer,
   readBodyWithLimit,
   SAFE_METHODS,
+  SERVER_TO_SERVER_ROUTES,
 } from "./mutation-request.ts";
 
 const ORIGIN = "https://ductura.invalid";
@@ -434,5 +439,65 @@ describe("routes the origin step lets through (DAN-829-3)", () => {
     expect(provider.map((route) => `${route.id} ${route.method} ${route.path}`)).toEqual([
       "auth.backchannel-logout.post POST /api/v1/auth/backchannel-logout",
     ]);
+  });
+});
+
+describe("originLayer under /internal/v1/ (F4S-15)", () => {
+  /** The layer's answer to a request without Origin: "next" or the status it refused with. */
+  async function withoutOrigin(method: string, url: string): Promise<"next" | number> {
+    let status = 0;
+    const set = new Map<string, string>();
+    const response = {
+      headersSent: false,
+      hasHeader: (key: string) => set.has(key.toLowerCase()),
+      setHeader: (key: string, value: string) => set.set(key.toLowerCase(), value),
+      getHeaderNames: () => [...set.keys()],
+      removeHeader: (key: string) => set.delete(key.toLowerCase()),
+      addTrailers: () => undefined,
+      writeHead(code: number) {
+        status = code;
+      },
+      end: () => undefined,
+    } as unknown as ServerResponse;
+    const req = Object.assign(request(method), { url });
+    const outcome = await originLayer(ORIGIN)(req, response);
+    return outcome === "next" ? "next" : status;
+  }
+
+  it("lets only the named server-to-server route through without Origin", async () => {
+    expect(await withoutOrigin("POST", "/internal/v1/institutions")).toBe("next");
+    expect(await withoutOrigin("POST", "/internal/v1/institutions?x=1")).toBe("next");
+  });
+
+  it.each([
+    ["POST", "/internal/v1/institutions/"],
+    ["POST", "/internal/v1/institutions/izmisljena"],
+    ["PUT", "/internal/v1/institutions"],
+    ["DELETE", "/internal/v1/institutions"],
+    ["POST", "/internal/v1/sessions"],
+    ["POST", "/internal/v1/"],
+    ["POST", "/INTERNAL/v1/institutions"],
+  ])("refuses %s %s without Origin, as any other route", async (method, url) => {
+    expect(await withoutOrigin(method, url)).toBe(403);
+  });
+
+  it("names exactly the state-changing internal routes that are mounted", () => {
+    const mounted = createInternalInstitutionRoutes({ env: {} })
+      .map((route) => route.contract)
+      .filter((contract) => contract.path.startsWith(INTERNAL_PATH_PREFIX))
+      .filter((contract) => !SAFE_METHODS.has(contract.method))
+      .map((contract) => `${contract.method} ${contract.path}`);
+    expect(new Set(mounted)).toEqual(SERVER_TO_SERVER_ROUTES);
+    // An exact path: a parameter would never match a sent path.
+    for (const entry of SERVER_TO_SERVER_ROUTES) expect(entry).not.toMatch(/[{}]/u);
+  });
+
+  it("keeps the module of the exempt routes free of cookies and sessions", () => {
+    const code = readFileSync(new URL("./internal-institutions.ts", import.meta.url), "utf8")
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("//") && !line.trimStart().startsWith("*"))
+      .join("\n");
+    expect(code).not.toMatch(/cookie/iu);
+    expect(code).not.toMatch(/\.\.\/session\//u);
   });
 });
