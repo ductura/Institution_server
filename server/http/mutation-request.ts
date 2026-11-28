@@ -82,8 +82,21 @@ const PROVIDER_ROUTES: ReadonlySet<string> = new Set(
   ),
 );
 
-/** Every path under it is a server-to-server route (internal-institutions.ts). */
+/** The prefix of the server-to-server routes (internal-institutions.ts); it exempts nothing by itself. */
 export const INTERNAL_PATH_PREFIX = "/internal/v1/";
+
+/**
+ * The state-changing server-to-server routes of Aplication_server
+ * (internal-institutions.ts, Ductus#2028 c.6993786629 §2), by method and
+ * exact path, as PROVIDER_ROUTES: no Origin is sent and no cookie is read;
+ * the bearer token is the proof, checked by the route. A closed list, not the
+ * prefix, so a later route under INTERNAL_PATH_PREFIX gets the origin check
+ * until it is named here (mutation-request.test.ts ties the list to the
+ * mounted routes and keeps their module free of cookies).
+ */
+export const SERVER_TO_SERVER_ROUTES: ReadonlySet<string> = new Set([
+  "POST /internal/v1/institutions",
+]);
 
 /** Step 7 of the pipeline; null refuses every state-changing request. */
 export function originLayer(
@@ -97,10 +110,10 @@ export function originLayer(
     if (PROVIDER_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
       return "next";
     }
-    // Server-to-server routes of Aplication_server (internal-institutions.ts,
-    // Ductus#2028 c.6993786629 §2): no Origin is sent and no cookie is read;
-    // the bearer token is the proof, checked by the route.
-    if (routePath(request.url)?.startsWith(INTERNAL_PATH_PREFIX) === true) return "next";
+    // Server-to-server routes of Aplication_server, each by name (F4S-15).
+    if (SERVER_TO_SERVER_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
+      return "next";
+    }
     const check = checkMutationRequest(request, expectedOrigin);
     if (check.ok) return "next";
     // A navigation route's contract gives its own page (vector "forbidden",

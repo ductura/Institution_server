@@ -92,13 +92,12 @@ function expectFailureRedirect(response: Response, status: 400 | 503) {
 }
 
 async function expectRefused(response: Response, status: 400 | 403 | 503 = 400) {
-  if (status === 403) expect(response.status).toBe(403);
-  else expectFailureRedirect(response, status);
+  // F4S-19: a refusal is the same 303 as a failed check.
+  expectFailureRedirect(response, status === 403 ? 400 : status);
   expect(deps.openSession).not.toHaveBeenCalled();
   const cookies = setCookies(response);
   expect(cookies.has(SESSION_COOKIE_NAME)).toBe(false);
   expect(cookies.get(LOGIN_COOKIE_NAME)).toMatch(/Max-Age=0/);
-  if (status === 403) expect(response.headers.get("location")).toBeNull();
   expect(response.headers.get("cache-control")).toBe("no-store");
 }
 
