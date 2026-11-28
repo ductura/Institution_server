@@ -29,7 +29,7 @@ const SAME_ORIGIN = { "sec-fetch-site": "same-origin", origin: APP };
 const CLEARED = "__Host-ductus_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 // The sign-out mark (INT-20b): the next login asks the provider to sign in again.
 const MARK =
-  "__Secure-ductus_signed_out=1; Path=/api/v1/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=300";
+  "__Secure-ductus_signed_out=1; Path=/api/v1/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=43200";
 // A login attempt started before the sign-out is dropped with it (INT-20e).
 const CLEARED_ATTEMPT = "__Host-ductus_login=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 
