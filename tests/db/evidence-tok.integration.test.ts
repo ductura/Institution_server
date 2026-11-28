@@ -520,10 +520,27 @@ describe("SRV-16: the evidence of the seeded work, from open to replay", () => {
     expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 1 });
   });
 
-  it("SRV-33: the same flow over a document v2 with a source and a citation, on a v2 work", async () => {
-    const { start, content } = await wholeFlow(tokenV2, (begin) => cited(written(begin)));
+  it("SRV-33: the same flow over a document v2, on a v2 work", async () => {
+    const { start, content } = await wholeFlow(tokenV2, written);
     expect(start.schemaVersion).toBe(2);
+    expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 2 });
+  });
+
+  // F4S-08: the commit replays the segment's steps from the current document.
+  // A v2 work records edit steps v1, which write no citation and no source, so
+  // a snapshot that has them beyond what the steps write could never be
+  // reconstructed at submission either: it is refused now, before anything is stored.
+  it("SRV-33, F4S-08: a v2 snapshot with a source and a citation its steps do not write is refused and changes nothing", async () => {
+    const opened = await open(tokenV2);
+    const content = cited(written(startOf(opened)));
     expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 2, sources: [SOURCE] });
+    const { answer } = await commitOver(opened, content, sha256(content.document), tokenV2);
+    expect(answer.status).toBe(422);
+    expect(answer.body).toEqual({ status: "invalid" });
+    expect(await open(tokenV2)).toMatchObject({
+      currentRevision: opened.currentRevision,
+      documentHash: opened.documentHash,
+    });
   });
 
   // Each work keeps the version of its revision 0 (document v2 §7 t. 4). Since

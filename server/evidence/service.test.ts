@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   type ActorTransaction,
   createEvidenceCommitter,
+  type EvidenceCommitHistory,
   type ReceiptSigner,
   type WithActor,
 } from "../database/index.ts";
@@ -23,8 +24,14 @@ import {
   REVISION_ZERO_V4_SHA256,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
+import { createEditStepsV1Replayer } from "../external/storage/index.ts";
 
-import { createEvidenceService, type EvidenceCommitRequest } from "./service.ts";
+import {
+  createEvidenceService,
+  type EvidenceCommitDependencies,
+  type EvidenceCommitRequest,
+  MAX_OBSERVED_AHEAD_MS,
+} from "./service.ts";
 
 // The invented first segment of the golden chain and the document it ends in.
 // The domain's golden vectors, read as bytes: another area may import only
@@ -117,6 +124,7 @@ function setup(
   contextRow: Record<string, unknown> = CONTEXT_ROW,
   revisionZero = V1_ZERO,
   workVersion?: number,
+  extra: Partial<EvidenceCommitDependencies> = {},
 ) {
   const queries: { kind: string; values: readonly unknown[] }[] = [];
   const zeroReads: { kind: string; values: readonly unknown[] }[] = [];
@@ -169,7 +177,10 @@ function setup(
           },
         };
   const run = (request: Partial<EvidenceCommitRequest> = {}) =>
-    createEvidenceService({ committer, payloads }).commit("t", { ...REQUEST, ...request });
+    createEvidenceService({ committer, payloads, ...extra }).commit("t", {
+      ...REQUEST,
+      ...request,
+    });
   return { run, queries, payloads, zeroReads };
 }
 
@@ -839,5 +850,118 @@ describe("createEvidenceService().commit signing", () => {
     expect(await service.commit("t", REQUEST, signing)).toEqual({ status: "txid_reused" });
     expect(commit).toHaveBeenCalledTimes(1);
     expect(commit.mock.calls[0]).toEqual(["t", expect.any(Object), expected]);
+  });
+});
+
+// F4-PREGLED-SRV items F4S-07, F4S-08 and F4S-09: the checks of a commit
+// against the server's clock and the work's own history. The answer STALE of
+// the acceptance stands for "the commit went on to the database".
+describe("createEvidenceService().commit against the clock and the work's history", () => {
+  const initial = chain.documentStates.find((state) => state.afterSequence === 0)!.value;
+  // The golden chain is a work of document v1.
+  const textReplayerOf = (version: number) => (version === 1 ? createEditStepsV1Replayer() : null);
+  const ENDED = Date.parse(
+    (golden.segment as unknown as { observedEndedAt: string }).observedEndedAt,
+  );
+  const history = (
+    body: string | null,
+    other: boolean | null = true,
+  ): EvidenceCommitHistory & {
+    documentAt: ReturnType<typeof vi.fn>;
+    otherSessionBetween: ReturnType<typeof vi.fn>;
+  } => ({
+    documentAt: vi.fn(async () => body),
+    otherSessionBetween: vi.fn(async () => other),
+  });
+
+  it("refuses a segment observed after the server's clock plus the bound, before storage (F4S-07)", async () => {
+    const late = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      now: () => ENDED - MAX_OBSERVED_AHEAD_MS - 1,
+    });
+    expect(await late.run()).toEqual({ status: "invalid" });
+    expect(late.payloads.putImmutable).not.toHaveBeenCalled();
+    const atBound = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      now: () => ENDED - MAX_OBSERVED_AHEAD_MS,
+    });
+    expect((await atBound.run()).status).toBe("stale_base");
+  });
+
+  it("goes on when the segment's steps reproduce its document from the current revision (F4S-08)", async () => {
+    const h = history(canonicalizeJcs(initial));
+    const { run } = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: h, textReplayerOf });
+    expect((await run()).status).toBe("stale_base");
+    expect(h.documentAt).toHaveBeenCalledWith(
+      "t",
+      golden.segment.documentId,
+      golden.segment.initialDocumentHash,
+    );
+  });
+
+  it("refuses a segment whose steps do not give the document it names, before storage (F4S-08)", async () => {
+    const [first, ...rest] = golden.segment.events;
+    const steps = (first!.steps as { slice: { content: { text: string }[] } }[]).map((step) => ({
+      ...step,
+      slice: { content: [{ type: "text", text: "Drukčiji izmišljeni tekst. " }] },
+    }));
+    const segment = segmentWith({ events: [{ ...first, steps }, ...rest] });
+    const { run, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      history: history(canonicalizeJcs(initial)),
+      textReplayerOf,
+    });
+    expect(await run({ segment })).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    // Without the history the same segment reaches the acceptance, as before.
+    expect((await setup().run({ segment })).status).toBe("stale_base");
+  });
+
+  it("does not refuse when the current document is not kept or is not the state it continues (F4S-08)", async () => {
+    for (const body of [null, "{not json", canonicalizeJcs({ schemaVersion: 1, nodes: [] })]) {
+      const { run } = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+        history: history(body),
+        textReplayerOf,
+      });
+      expect((await run()).status).toBe("stale_base");
+    }
+  });
+
+  it("refuses keep_local over revisions of the same session only (F4S-09)", async () => {
+    const resolution = { kind: "keep_local" as const, conflictBaseRevision: 1 };
+    const same = history(canonicalizeJcs(initial), false);
+    const refused = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: same });
+    expect(await refused.run({ resolution })).toEqual({ status: "invalid" });
+    expect(same.otherSessionBetween).toHaveBeenCalledWith("t", {
+      documentId: golden.segment.documentId,
+      fromRevision: 1,
+      toRevision: 3,
+      sessionId: (golden.segment as unknown as { sessionId: string }).sessionId,
+    });
+    expect(refused.payloads.putImmutable).not.toHaveBeenCalled();
+
+    const other = history(canonicalizeJcs(initial), true);
+    const accepted = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: other });
+    expect((await accepted.run({ resolution })).status).toBe("stale_base");
+
+    const unknown = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      history: history(canonicalizeJcs(initial), null),
+    });
+    expect(await unknown.run({ resolution })).toEqual({
+      status: "unavailable",
+      stage: "context",
+      code: "context_failed",
+    });
+
+    // No resolution asks nothing about sessions.
+    const plain = history(canonicalizeJcs(initial), false);
+    expect((await setup(CONTEXT_ROW, V1_ZERO, undefined, { history: plain }).run()).status).toBe(
+      "stale_base",
+    );
+    expect(plain.otherSessionBetween).not.toHaveBeenCalled();
+  });
+
+  it("keeps refusing keep_local on the revision the commit is written on (F4S-09)", async () => {
+    const { run } = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: history(null, true) });
+    expect(
+      await run({ resolution: { kind: "keep_local", conflictBaseRevision: REQUEST.baseRevision } }),
+    ).toEqual({ status: "invalid" });
   });
 });

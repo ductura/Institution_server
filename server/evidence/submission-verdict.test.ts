@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
 
 // A test may replace the reconstruction once; by default the real one runs.
-const override = vi.hoisted(() => ({ next: null as null | (() => unknown) }));
+const override = vi.hoisted(() => ({ next: null as null | ((...args: unknown[]) => unknown) }));
 vi.mock("./submission-record.ts", async (original) => {
   const real = await original<typeof import("./submission-record.ts")>();
   return {
@@ -13,7 +13,7 @@ vi.mock("./submission-record.ts", async (original) => {
     ) => {
       const fake = override.next;
       override.next = null;
-      return fake ? fake() : real.reconstructRecordedSubmission(...args);
+      return fake ? fake(...args) : real.reconstructRecordedSubmission(...args);
     },
   };
 });
@@ -21,7 +21,9 @@ vi.mock("./submission-record.ts", async (original) => {
 import { runSubmissionVerdictPass, type VerdictQuery } from "./submission-verdict.ts";
 
 // Invented ids and hashes. The record is well formed but has no stored bytes,
-// so the real reconstruction of it ends in `mismatch` (missing payload).
+// so the real reconstruction of it ends in `mismatch` (missing payload), which
+// the pass leaves for a later one (F4S-06); a verdict of the record itself is
+// the override `brokenRecord`.
 const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
 const SUB1 = "00000000-0000-4000-8000-0000000000f1";
 const SUB2 = "00000000-0000-4000-8000-0000000000f2";
@@ -79,8 +81,12 @@ function setup(options: Options = {}) {
   return { run, calls, readKeys };
 }
 
+/** A record whose bytes were read and do not reproduce the revision. */
+const brokenRecord = () => ({ status: "mismatch", reason: "target_mismatch", index: null });
+
 describe("the worker's second reconstruction of a recorded submission (F4-PM2-R01)", () => {
   it("keeps NULL as the hash when the reconstruction does not match, and counts the database's verdict", async () => {
+    override.next = brokenRecord;
     const { run, calls } = setup();
     expect((await run()).pass).toEqual({ listed: 1, verified: 0, mismatch: 1, unavailable: 0 });
     expect(calls.map((c) => c.kind)).toEqual(["list", "record", "keep"]);
@@ -100,12 +106,31 @@ describe("the worker's second reconstruction of a recorded submission (F4-PM2-R0
   });
 
   it("a slides work is read and reconstructed, not left unavailable (F4-V13-R02)", async () => {
+    const kinds: unknown[] = [];
+    override.next = (...args) => {
+      kinds.push(args[2]);
+      return brokenRecord();
+    };
     const { run } = setup({ record: [{ ...RECORD, documentKind: "slides" }] });
-    // No stored bytes: the real slides reconstruction ends in mismatch, not unavailable.
     expect((await run()).pass).toEqual({ listed: 1, verified: 0, mismatch: 1, unavailable: 0 });
+    expect(kinds).toEqual(["slides"]);
+  });
+
+  it("a payload the storage does not find keeps no verdict and is tried again (F4S-06)", async () => {
+    for (const documentKind of ["text", "slides", "spreadsheet"]) {
+      // The real reconstruction over a store without the segment's bytes.
+      const { run, calls } = setup({ record: [{ ...RECORD, documentKind }] });
+      expect((await run()).pass).toEqual({ listed: 1, verified: 0, mismatch: 0, unavailable: 1 });
+      expect(calls.map((c) => c.kind)).toEqual(["list", "record"]);
+    }
+    override.next = () => ({ status: "mismatch", reason: "missing_payload", index: 0 });
+    const { run, calls } = setup();
+    expect((await run()).pass).toEqual({ listed: 1, verified: 0, mismatch: 0, unavailable: 1 });
+    expect(calls.map((c) => c.kind)).toEqual(["list", "record"]);
   });
 
   it("a verdict that already exists changes no count", async () => {
+    override.next = brokenRecord;
     const { run } = setup({ keep: [{ outcome: "exists" }] });
     expect((await run()).pass).toEqual({ listed: 1, verified: 0, mismatch: 0, unavailable: 0 });
   });

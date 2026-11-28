@@ -14,12 +14,19 @@ import {
   createWithActor,
   createWorkOpener,
 } from "../../server/database/index.ts";
-import { canonicalizeJcs } from "../../server/domain/index.ts";
+import {
+  canonicalizeJcs,
+  type JcsJsonValue,
+  revisionZeroDocument,
+} from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
-import { InMemoryEvidencePayloadStore } from "../../server/external/storage/index.ts";
+import {
+  createEditStepsV1Replayer,
+  InMemoryEvidencePayloadStore,
+} from "../../server/external/storage/index.ts";
 import {
   createDatabases,
   createEvidenceCommitRouteFor,
@@ -95,6 +102,38 @@ const { chain } = JSON.parse(
     documentStates: { value: unknown }[];
   };
 };
+
+/**
+ * F4S-08: the commit replays a text segment's steps from the work's current
+ * document, so the three events are the golden chain's, on the work's own
+ * revision 0: its one paragraph, and the third event inserting at its start.
+ */
+const replayer = createEditStepsV1Replayer();
+const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
+const onZero = (event: Record<string, unknown>) =>
+  "touchedNodeIds" in event ? { ...event, touchedNodeIds: [zero.nodes[0]!.id] } : event;
+const thirdGolden = chain.segments[1]!.segment.events[0]!;
+const events = [
+  onZero(chain.segments[0]!.segment.events[0]!),
+  onZero(chain.segments[0]!.segment.events[1]!),
+  {
+    ...thirdGolden,
+    steps: (thirdGolden.steps as Record<string, unknown>[]).map((step) => ({
+      ...step,
+      from: 1,
+      to: 1,
+    })),
+  },
+];
+const states: string[] = [];
+events.reduce(
+  (document, event) => {
+    const next = replayer.apply(document, event as never);
+    states.push(canonicalizeJcs(replayer.toCanonical(next)));
+    return next;
+  },
+  replayer.load(zero as unknown as JcsJsonValue),
+);
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 let app: pg.Pool;
@@ -296,7 +335,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     documentId = body.documentId;
     start = Buffer.from(body.document, "base64").toString("utf8");
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = states[0]!;
     segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -310,7 +349,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       evidenceProfileId: body.evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...events[0],
           sequence: 1,
           beforeDocumentHash: body.documentHash,
           afterDocumentHash: sha256(document),
@@ -406,8 +445,8 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       segmentCount: number;
     };
     const template = chain.segments[0]!.segment;
-    const before = canonicalizeJcs(chain.documentStates[1]!.value);
-    const after = canonicalizeJcs(chain.documentStates[2]!.value);
+    const before = states[0]!;
+    const after = states[1]!;
     const second = canonicalizeJcs({
       ...template,
       documentId,
@@ -421,7 +460,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       evidenceProfileId: (JSON.parse(segment) as { evidenceProfileId: string }).evidenceProfileId,
       events: [
         {
-          ...template.events[1],
+          ...events[1],
           sequence: 2,
           beforeDocumentHash: sha256(before),
           afterDocumentHash: sha256(after),
@@ -489,12 +528,13 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       segmentCount: number;
     };
     const template = chain.segments[1]!.segment;
-    const before = canonicalizeJcs(chain.documentStates[2]!.value);
-    const after = canonicalizeJcs(chain.documentStates[3]!.value);
+    const before = states[1]!;
+    const after = states[2]!;
     const third = canonicalizeJcs({
       ...template,
       documentId,
-      sessionId: `sesija-${suffix}`,
+      // F4S-09: keep_local over a conflict stands on a revision another session wrote.
+      sessionId: `sesija-${suffix}-druga`,
       segmentId: `segment-${suffix}-3`,
       sequenceFrom: 3,
       sequenceTo: 3,
@@ -504,7 +544,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       evidenceProfileId: first.evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...events[2],
           sequence: 3,
           beforeDocumentHash: sha256(before),
           afterDocumentHash: sha256(after),

@@ -41,3 +41,5 @@ export { InMemoryEvidencePayloadStore } from "./in-memory-evidence-payload-store
 export { createEditStepsV1Replayer } from "./edit-steps-v1-replayer.ts";
 // SRV-1703: the comparison of a review reads records in document v3 too.
 export { createEditStepsV3Replayer } from "./edit-steps-v2-replayer.ts";
+// F4S-08: the commit checks a v2 work's steps with the reader a submission uses.
+export { createEditStepsV1OnV2Replayer } from "./edit-steps-v2-replayer.ts";
