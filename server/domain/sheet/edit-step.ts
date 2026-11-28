@@ -78,33 +78,107 @@ function fail(error: ApplySheetStepErrorCode): Fail {
   return { error };
 }
 
-/** The cells of one row or column of a sheet, keyed by A1 reference (the removed content). */
+/**
+ * The parsed and formatted A1 references, read once per reference (F4S-REPLAY):
+ * a row or column step moves every cell of the sheet, and parsing each
+ * reference again with the pattern made that the cost of a step. The grid is
+ * bounded (26 columns, 200 rows), so both tables are small and fixed.
+ */
+const PARSED = new Map<string, { column: number; row: number } | null>();
+
+function cellAt(ref: string): { column: number; row: number } | null {
+  let at = PARSED.get(ref);
+  if (at === undefined) {
+    at = parseCellRef(ref);
+    // Only references the pattern reads are kept, so the table stays bounded.
+    if (at !== null) PARSED.set(ref, at);
+  }
+  return at;
+}
+
+const FORMATTED: (string | null)[][] = [];
+
+function refAt(column: number, row: number): string | null {
+  const known = FORMATTED[column]?.[row];
+  if (known !== undefined) return known;
+  const ref = formatCellRef(column, row);
+  if (
+    Number.isInteger(column) &&
+    column >= 1 &&
+    column <= MAX_SHEET_COLUMNS &&
+    Number.isInteger(row) &&
+    row >= 1 &&
+    row <= MAX_SHEET_ROWS
+  ) {
+    (FORMATTED[column] ??= [])[row] = ref;
+  }
+  return ref;
+}
+
+/**
+ * The cells of one row or column of a sheet, keyed by A1 reference (the
+ * removed content). Every cell of a valid sheet is inside its grid, so only
+ * the references of that line are looked up, not every cell of the sheet.
+ */
 function lineCells(sheet: Sheet, axis: "row" | "column", position: number) {
   const out: Record<string, SheetCell> = {};
-  for (const [ref, cell] of Object.entries(sheet.cells)) {
-    const at = parseCellRef(ref)!;
-    if ((axis === "row" ? at.row : at.column) === position) out[ref] = cell;
+  const length = axis === "row" ? sheet.columns : sheet.rows;
+  for (let other = 1; other <= length; other += 1) {
+    const ref = axis === "row" ? refAt(other, position) : refAt(position, other);
+    if (ref !== null && Object.hasOwn(sheet.cells, ref)) out[ref] = sheet.cells[ref]!;
   }
   return out;
 }
 
+/** The sum of the lengths of a sheet's cell references and their number, after a step moved them. */
+type RefTotals = { refs: number; count: number };
+
+/** Whether a plain object inherits an enumerable key, so that `for…in` would list more than its own keys. */
+function inheritsEnumerable(): boolean {
+  let inherited = 0;
+  for (const key in {}) if (typeof key === "string") inherited += 1;
+  return inherited > 0;
+}
+
 /** Moves every cell at or after `position` on the axis by `delta`, dropping those on `position` when removing. */
-function shiftCells(sheet: Sheet, axis: "row" | "column", position: number, delta: 1 | -1): void {
+function shiftCells(
+  sheet: Sheet,
+  axis: "row" | "column",
+  position: number,
+  delta: 1 | -1,
+  out?: RefTotals,
+): void {
   const next: Record<string, SheetCell> = {};
-  for (const [ref, cell] of Object.entries(sheet.cells)) {
-    const at = parseCellRef(ref)!;
+  let refs = 0;
+  let count = 0;
+  const cells = sheet.cells;
+  const move = (ref: string): void => {
+    const at = cellAt(ref)!;
     const coordinate = axis === "row" ? at.row : at.column;
-    if (delta === -1 && coordinate === position) continue;
+    if (delta === -1 && coordinate === position) return;
     const moved = coordinate >= position ? coordinate + delta : coordinate;
-    const target = axis === "row" ? formatCellRef(at.column, moved) : formatCellRef(moved, at.row);
+    const target = axis === "row" ? refAt(at.column, moved) : refAt(moved, at.row);
     // A cell pushed off the grid cannot happen: the grid grows with an insert.
-    if (target !== null) next[target] = cell;
-  }
+    if (target !== null) {
+      next[target] = cells[ref]!;
+      refs += target.length;
+      count += 1;
+    }
+  };
+  // `cells` is a plain object, so `for…in` lists its own keys only, and it is
+  // the fastest walk; should anything make an inherited key enumerable, the
+  // own keys are read instead.
+  if (inheritsEnumerable()) for (const ref of Object.keys(cells)) move(ref);
+  else for (const ref in cells) move(ref);
   sheet.cells = next;
+  if (out !== undefined) {
+    out.refs = refs;
+    out.count = count;
+  }
 }
 
 /** Applies one step to a draft (a deep copy that the caller owns). */
-function mutate(doc: SheetDocument, step: SheetStep): Fail | null {
+function mutate(doc: SheetDocument, step: SheetStep, moved?: RefTotals): Fail | null {
   const sheet = doc.sheets.find((candidate) => candidate.id === step.sheetId);
   if (sheet === undefined) return fail("sheet_not_found");
 
@@ -141,7 +215,7 @@ function mutate(doc: SheetDocument, step: SheetStep): Fail | null {
       if (step.row > sheet.rows + 1 || sheet.rows + 1 > MAX_SHEET_ROWS) {
         return fail("index_out_of_range");
       }
-      shiftCells(sheet, "row", step.row, 1);
+      shiftCells(sheet, "row", step.row, 1, moved);
       sheet.rows += 1;
       return null;
     }
@@ -150,7 +224,7 @@ function mutate(doc: SheetDocument, step: SheetStep): Fail | null {
       if (sheetCellsSha256(lineCells(sheet, "row", step.row)) !== step.removedSha256) {
         return fail("hash_mismatch");
       }
-      shiftCells(sheet, "row", step.row, -1);
+      shiftCells(sheet, "row", step.row, -1, moved);
       sheet.rows -= 1;
       return null;
     }
@@ -158,7 +232,7 @@ function mutate(doc: SheetDocument, step: SheetStep): Fail | null {
       if (step.column > sheet.columns + 1 || sheet.columns + 1 > MAX_SHEET_COLUMNS) {
         return fail("index_out_of_range");
       }
-      shiftCells(sheet, "column", step.column, 1);
+      shiftCells(sheet, "column", step.column, 1, moved);
       sheet.columns += 1;
       return null;
     }
@@ -169,7 +243,7 @@ function mutate(doc: SheetDocument, step: SheetStep): Fail | null {
       if (sheetCellsSha256(lineCells(sheet, "column", step.column)) !== step.removedSha256) {
         return fail("hash_mismatch");
       }
-      shiftCells(sheet, "column", step.column, -1);
+      shiftCells(sheet, "column", step.column, -1, moved);
       sheet.columns -= 1;
       return null;
     }
@@ -206,31 +280,46 @@ const FRAME_BYTES = Buffer.byteLength(
   "utf8",
 );
 
+/** JCS bytes of one cell. */
+function cellBytes(cell: SheetCell): number {
+  return Buffer.byteLength(canonicalizeJcs(cell), "utf8");
+}
+
 /**
- * JCS bytes of `doc`, without writing it out (F4S-REPLAY). A sheet is its
- * fields with `cells: {}` plus, inside the braces, one `"<ref>":<cell>` per
- * cell joined by commas; a reference is A1 (ASCII), so it takes its length
- * plus two quotes and a colon. A cell object is measured once: steps never
- * change a cell in place, they put a new one or move the same one.
+ * JCS bytes of the cells a step takes out of its sheet, read before the step:
+ * the cell it replaces or clears, or the row or column it removes.
  */
-function documentBytes(doc: SheetDocument, measured: WeakMap<SheetCell, number>): number {
-  let total = FRAME_BYTES + Math.max(0, doc.sheets.length - 1);
-  for (const sheet of doc.sheets) {
-    total += Buffer.byteLength(canonicalizeJcs({ ...sheet, cells: {} }), "utf8");
-    let count = 0;
-    for (const ref of Object.keys(sheet.cells)) {
-      const cell = sheet.cells[ref]!;
-      let bytes = measured.get(cell);
-      if (bytes === undefined) {
-        bytes = Buffer.byteLength(canonicalizeJcs(cell), "utf8");
-        measured.set(cell, bytes);
-      }
-      total += ref.length + 3 + bytes;
-      count += 1;
+function bytesTakenOut(sheet: Sheet, step: SheetStep): number {
+  switch (step.type) {
+    case "cellSet":
+    case "cellClear":
+      return Object.hasOwn(sheet.cells, step.ref) ? cellBytes(sheet.cells[step.ref]!) : 0;
+    case "rowRemove":
+    case "columnRemove": {
+      const line =
+        step.type === "rowRemove"
+          ? lineCells(sheet, "row", step.row)
+          : lineCells(sheet, "column", step.column);
+      let total = 0;
+      for (const cell of Object.values(line)) total += cellBytes(cell);
+      return total;
     }
-    total += Math.max(0, count - 1);
+    default:
+      return 0;
   }
-  return total;
+}
+
+/**
+ * JCS bytes of a sheet, without writing it out (F4S-REPLAY): its fields with
+ * `cells: {}` plus, inside the braces, one `"<ref>":<cell>` per cell joined by
+ * commas. A reference is A1 (ASCII), so it takes its length plus two quotes
+ * and a colon. The caller keeps the totals up to date step by step: `cells`
+ * (the cells' own JCS bytes, which moving a cell does not change), `refs`
+ * (the lengths of the references) and `filled` (their number).
+ */
+function sheetBytes(sheet: Sheet, size: { cells: number; refs: number; filled: number }): number {
+  const fields = Buffer.byteLength(canonicalizeJcs({ ...sheet, cells: {} }), "utf8");
+  return fields + size.cells + size.refs + 3 * size.filled + Math.max(0, size.filled - 1);
 }
 
 /**
@@ -243,7 +332,7 @@ function documentBytes(doc: SheetDocument, measured: WeakMap<SheetCell, number>)
  * on their own by the same validator, and what ties sheets together over the
  * whole document: names unique ignoring case, and the filled cell total.
  */
-function stillValid(draft: SheetDocument, step: SheetStep): boolean {
+function stillValid(draft: SheetDocument, step: SheetStep, filled: number): boolean {
   const sheet = draft.sheets.find((candidate) => candidate.id === step.sheetId);
   if (sheet === undefined) return false;
   const cells: Record<string, SheetCell> =
@@ -255,12 +344,10 @@ function stillValid(draft: SheetDocument, step: SheetStep): boolean {
   });
   if (!alone.ok) return false;
   const names = new Set<string>();
-  let filled = 0;
   for (const each of draft.sheets) {
     const folded = each.name.toLowerCase();
     if (names.has(folded)) return false;
     names.add(folded);
-    filled += Object.keys(each.cells).length;
   }
   return filled <= MAX_SHEET_CELLS;
 }
@@ -271,8 +358,7 @@ function stillValid(draft: SheetDocument, step: SheetStep): boolean {
  * step: every intermediate document is still held to the validator and to the
  * snapshot cap. But the input is validated and copied once, and the result
  * validated in full once, per call, not per step (F4S-REPLAY): after a step
- * only what it changed is validated and the size is counted from cached
- * cell sizes, so one event costs about the size of the event, not its steps
+ * only what it changed is validated and measured, so one event costs about the size of the event, not its steps
  * times the size of the document.
  */
 export function applySheetSteps(doc: SheetDocument, steps: readonly SheetStep[]): ApplySheetSteps {
@@ -280,15 +366,58 @@ export function applySheetSteps(doc: SheetDocument, steps: readonly SheetStep[])
   if (!valid.ok) return { ok: false, error: "document_invalid", index: 0 };
   if (steps.length === 0) return { ok: true, doc: valid.doc };
   const draft = valid.doc; // a fresh copy built by the validator
-  const measured = new WeakMap<SheetCell, number>();
+  // Per sheet: the totals `sheetBytes` reads. Only the sheet a step touches
+  // changes them; steps never add or drop a sheet.
+  const sizes = new Map<string, { cells: number; refs: number; filled: number }>();
+  for (const sheet of draft.sheets) {
+    const size = { cells: 0, refs: 0, filled: 0 };
+    for (const [ref, cell] of Object.entries(sheet.cells)) {
+      size.cells += cellBytes(cell);
+      size.refs += ref.length;
+      size.filled += 1;
+    }
+    sizes.set(sheet.id, size);
+  }
+  const moved: RefTotals = { refs: 0, count: 0 };
   for (let index = 0; index < steps.length; index += 1) {
     const step = steps[index]!;
-    const refused = mutate(draft, step);
+    const before = draft.sheets.find((sheet) => sheet.id === step.sheetId);
+    const takenOut = before === undefined ? 0 : bytesTakenOut(before, step);
+    const had =
+      before !== undefined &&
+      (step.type === "cellSet" || step.type === "cellClear") &&
+      Object.hasOwn(before.cells, step.ref);
+    moved.count = -1;
+    const refused = mutate(draft, step, moved);
     if (refused !== null) return { ok: false, error: refused.error, index };
-    if (!stillValid(draft, step)) return { ok: false, error: "result_invalid", index };
-    if (documentBytes(draft, measured) > MAX_SHEET_SNAPSHOT_BYTES) {
-      return { ok: false, error: "too_large", index };
+    const touched = draft.sheets.find((sheet) => sheet.id === step.sheetId)!;
+    const size = sizes.get(touched.id)!;
+    if (step.type === "cellSet") {
+      size.cells += cellBytes(touched.cells[step.ref]!) - takenOut;
+      if (!had) {
+        size.refs += step.ref.length;
+        size.filled += 1;
+      }
+    } else if (step.type === "cellClear") {
+      size.cells -= takenOut;
+      size.refs -= step.ref.length;
+      size.filled -= 1;
+    } else if (moved.count !== -1) {
+      size.cells -= takenOut;
+      size.refs = moved.refs;
+      size.filled = moved.count;
     }
+    let bytes = FRAME_BYTES + Math.max(0, draft.sheets.length - 1);
+    let filled = 0;
+    for (const [id, each] of sizes) {
+      bytes += sheetBytes(
+        id === touched.id ? touched : draft.sheets.find((sheet) => sheet.id === id)!,
+        each,
+      );
+      filled += each.filled;
+    }
+    if (!stillValid(draft, step, filled)) return { ok: false, error: "result_invalid", index };
+    if (bytes > MAX_SHEET_SNAPSHOT_BYTES) return { ok: false, error: "too_large", index };
   }
   const checked = validateSheetDocument(draft);
   if (!checked.ok) return { ok: false, error: "result_invalid", index: steps.length - 1 };
