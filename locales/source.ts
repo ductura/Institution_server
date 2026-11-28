@@ -295,17 +295,7 @@ export function withoutAdditions<T>(table: T): T {
  * cannot go stale.
  */
 export function withSourceTexts<T>(table: T, language: "hr" | "en"): T {
-  const copy = withoutAdditions(table);
-  for (const removal of SOURCE_KEY_REMOVALS) {
-    const keys = removal.path.split(".");
-    const last = keys.pop() ?? "";
-    let node: unknown = copy;
-    for (const key of keys)
-      node = isObject(node) && Object.hasOwn(node, key) ? node[key] : undefined;
-    if (!isObject(node) || Object.hasOwn(node, last))
-      throw new Error(`no removed text at ${language} ${removal.path}`);
-    node[last] = removal[language];
-  }
+  const copy = withSourceKeys(table, language);
   for (const change of SOURCE_TEXT_CHANGES.filter((each) => each.language === language)) {
     const keys = change.path.split(".");
     const last = keys.pop() ?? "";
@@ -316,6 +306,26 @@ export function withSourceTexts<T>(table: T, language: "hr" | "en"): T {
     if (!isObject(parent) || !Object.hasOwn(parent, last) || parent[last] !== change.port)
       throw new Error(`no recorded text at ${language} ${change.path}`);
     parent[last] = change.source;
+  }
+  return copy;
+}
+
+/**
+ * A copy of `table` with the keys of the source: without the additions and
+ * with each text of `SOURCE_KEY_REMOVALS` put back in `language`. Throws when
+ * a removed path is still there, so the list cannot go stale.
+ */
+export function withSourceKeys<T>(table: T, language: "hr" | "en"): T {
+  const copy = withoutAdditions(table);
+  for (const removal of SOURCE_KEY_REMOVALS) {
+    const keys = removal.path.split(".");
+    const last = keys.pop() ?? "";
+    let node: unknown = copy;
+    for (const key of keys)
+      node = isObject(node) && Object.hasOwn(node, key) ? node[key] : undefined;
+    if (!isObject(node) || Object.hasOwn(node, last))
+      throw new Error(`no removed text at ${language} ${removal.path}`);
+    node[last] = removal[language];
   }
   return copy;
 }
