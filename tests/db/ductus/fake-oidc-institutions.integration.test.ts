@@ -173,6 +173,10 @@ afterAll(async () => {
     ISSUER,
     subjects,
   ]);
+  await admin.query(`DELETE FROM identity.student_affiliation WHERE user_id IN (${mine})`, [
+    ISSUER,
+    subjects,
+  ]);
   await admin.query(`DELETE FROM identity.session WHERE user_id IN (${mine})`, [ISSUER, subjects]);
   await admin.query(
     "DELETE FROM identity.user_account WHERE oidc_issuer = $1 AND oidc_subject = ANY($2)",

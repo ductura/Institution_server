@@ -70,6 +70,11 @@ async function seed(): Promise<void> {
        VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
       [token[name], id, homeOf(name)],
     );
+    // F4S-V4-STUDENT: a login with the student affiliation, which a roster enrolment needs.
+    await q("INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES ($1, $2)", [
+      id,
+      homeOf(name),
+    ]);
   }
   await q(
     `INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_by, confirmed_at)
@@ -138,6 +143,7 @@ afterAll(async () => {
       "institution.course",
       "institution.institution_role",
       "identity.session",
+      "identity.student_affiliation",
       "identity.user_account",
     ]) {
       await admin.query(`DELETE FROM ${table} WHERE institution_id = ANY ($1)`, [insts]);

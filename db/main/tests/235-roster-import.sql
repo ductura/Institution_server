@@ -161,6 +161,7 @@ INSERT INTO person VALUES ('mila', '00000000-0000-4000-8000-000000000111', pg_te
 INSERT INTO ref VALUES ('mila', '00000000-0000-4000-8000-000000000111');
 INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
 VALUES (pg_temp.id('mila'), pg_temp.id('fak_a'), 'https://issuer.test', 'sub-mila', 'mila@fak-a.example');
+INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES (pg_temp.id('mila'), pg_temp.id('fak_a'));
 CREATE TEMP TABLE twice AS
 SELECT pg_temp.preview('iva', '{k1}', 'merlin', jsonb_build_array(pg_temp.row('mila@fak-a.example', 'Mila', 'I')))::jsonb ->> 'import_id' AS a,
        pg_temp.preview('iva', '{k1}', 'isvu', jsonb_build_array(pg_temp.row('mila@fak-a.example', 'Mila', 'I')))::jsonb ->> 'import_id' AS b;
@@ -223,6 +224,8 @@ INSERT INTO ref SELECT name, id::text FROM person WHERE name IN ('zora', 'eno', 
 INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
 SELECT p.id, p.institution_id, 'https://issuer.test', 'sub-' || p.name, p.name || '@fak-a.example'
   FROM person p WHERE p.name IN ('zora', 'eno', 'rade', 'sara', 'tea');
+INSERT INTO identity.student_affiliation (user_id, institution_id)
+SELECT p.id, p.institution_id FROM person p WHERE p.name IN ('zora', 'eno', 'rade', 'sara', 'tea');
 -- Zora an administrator, appointed but not yet confirmed; Eno an engineer;
 -- Rade's appointment revoked.
 INSERT INTO institution.institution_role (institution_id, user_id, role)

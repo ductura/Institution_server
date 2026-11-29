@@ -127,6 +127,11 @@ async function insertFixture() {
          VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
         [tokens[name as Person], id, institutionId],
       );
+      // F4S-V4-STUDENT: a login with the student affiliation, which enrolment needs.
+      await client.query(
+        "INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES ($1, $2)",
+        [id, institutionId],
+      );
     }
     for (const teacher of [people.vesna, people.marko, people.nina]) {
       await client.query(

@@ -104,6 +104,11 @@ it("seeds only the local demo settings and preserves configuration and enrollmen
          VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
         [tokens[i], users[i], i === 4 ? otherId : demoId],
       );
+      // F4S-V4-STUDENT: a login with the student affiliation, which enrolment needs.
+      await admin.query(
+        "INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES ($1, $2)",
+        [users[i], i === 4 ? otherId : demoId],
+      );
     }
     // DAN-525: the administrator only through the operator procedure, on an invented request.
     await admin.query("SELECT institution.appoint_institution_admin($1, $2)", [
@@ -267,6 +272,7 @@ it("seeds only the local demo settings and preserves configuration and enrollmen
     await admin.query("DELETE FROM institution.institution_role WHERE user_id = ANY($1)", [users]);
     await admin.query("DELETE FROM identity.session WHERE user_id = ANY($1)", [users]);
     await admin.query("DELETE FROM identity.teacher_eligibility WHERE user_id = ANY($1)", [users]);
+    await admin.query("DELETE FROM identity.student_affiliation WHERE user_id = ANY($1)", [users]);
     await admin.query("DELETE FROM identity.user_account WHERE id = ANY($1)", [users]);
     if (demoId) {
       await admin.query("DELETE FROM institution.institution_settings WHERE institution_id = $1", [
