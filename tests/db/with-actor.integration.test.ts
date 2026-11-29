@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -520,6 +520,11 @@ describe("withActor refuses what could outlive its transaction", () => {
       "replaces the token for the session",
       "SELECT set_config('app.session_token', $1, false)",
       () => [tokenA],
+    ],
+    [
+      "replaces the session key for the transaction",
+      "SELECT set_config('app.session_token_hash', $1, true)",
+      () => [createHash("sha256").update(tokenA, "utf8").digest("hex")],
     ],
     ["switches role for the session", "SELECT set_config('role', 'ductus_app', false)", () => []],
   ])("does not commit and closes the connection when fn %s", async (_name, statement, values) => {
