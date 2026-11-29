@@ -95,6 +95,7 @@ import {
   createStudentNoticeRouteFor,
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentAccessLogRouteFor,
   createStudentConversationsRouteFor,
   createStudentWriteRoutesFor,
@@ -1323,6 +1324,13 @@ const SESSION_ROUTES = {
   "student.mentored-assignments.get": {
     method: "GET",
     path: "/api/v1/student/mentored-assignments",
+    body: () => undefined,
+    live: 200,
+  },
+  // FUN-ROKOVI-LJUSKA-SRV: the nearest deadlines of the shell.
+  "profile.upcoming-deadlines.get": {
+    method: "GET",
+    path: "/api/v1/me/upcoming-deadlines",
     body: () => undefined,
     live: 200,
   },
@@ -3092,6 +3100,7 @@ const FACTORIES = [
   "createStudentNoticeRouteFor",
   "createStudentAssignmentsRouteFor",
   "createStudentMentoredAssignmentsRouteFor",
+  "createUpcomingDeadlinesRouteFor",
   "createStudentAccessLogRouteFor",
   "createStudentWriteRoutesFor",
   "createMeRouteFor",
@@ -3269,6 +3278,7 @@ const MOUNTED = [
   createStudentNoticeRouteFor(databases.main),
   createStudentAssignmentsRouteFor(databases.main),
   createStudentMentoredAssignmentsRouteFor(databases.main),
+  createUpcomingDeadlinesRouteFor(databases.main),
   createStudentAccessLogRouteFor(databases.main),
   ...createStudentWriteRoutesFor(databases.main),
   createMeRouteFor(databases.main),

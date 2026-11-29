@@ -458,6 +458,11 @@ export {
   createStudentMentoredAssignmentsRoute,
   createStudentMentoredAssignmentsRouteFor,
 } from "./student-assignments.ts";
+// FUN-ROKOVI-LJUSKA-SRV: the caller's nearest deadlines for the shell.
+export {
+  createUpcomingDeadlinesRoute,
+  createUpcomingDeadlinesRouteFor,
+} from "./upcoming-deadlines.ts";
 export {
   createStudentWriteRoutes,
   createStudentWriteRoutesFor,

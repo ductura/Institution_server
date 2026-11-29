@@ -1753,6 +1753,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "profile.upcoming-deadlines.get:query": (() => {
+  const local0 = /^[1-5]$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['limit'] !== undefined ? ((typeof value['limit'] === 'string') && local0.test(value['limit'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['limit'].includes(key))
+    )
+  }
+  })(),
   "projection.process-summary-details.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

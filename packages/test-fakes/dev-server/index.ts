@@ -67,6 +67,7 @@ import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts"
 import { LATE_SUBMISSION_HANDLERS } from "./late-submission-routes.ts";
 import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
 import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
+import { UPCOMING_DEADLINES_HANDLERS } from "./upcoming-deadlines-routes.ts";
 import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.ts";
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
@@ -201,6 +202,7 @@ export const DEV_HANDLERS: Handlers = {
   ...LATE_SUBMISSION_HANDLERS,
   ...COURSE_ASSISTANT_HANDLERS,
   ...PRACTICE_FEEDBACK_HANDLERS,
+  ...UPCOMING_DEADLINES_HANDLERS,
   ...QUALITATIVE_MATERIALS_HANDLERS,
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,

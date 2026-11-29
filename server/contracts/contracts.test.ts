@@ -451,6 +451,7 @@ describe("route inventory", () => {
       "institution.assistant-request-limit.get: app/api/institution/assistant/request-limit/route.ts is not in the inventory",
       "institution.assistant-request-limit.put: app/api/institution/assistant/request-limit/route.ts is not in the inventory",
       "student.practice-feedback.post: app/api/student/assignments/[assignmentId]/practice-feedback/route.ts is not in the inventory",
+      "profile.upcoming-deadlines.get: app/api/me/upcoming-deadlines/route.ts is not in the inventory",
       "student.questionnaires.get: app/api/student/questionnaires/route.ts is not in the inventory",
       "student.questionnaire.get: app/api/student/questionnaires/[id]/route.ts is not in the inventory",
       "student.questionnaire-responses.post: app/api/student/questionnaires/[id]/responses/route.ts is not in the inventory",
