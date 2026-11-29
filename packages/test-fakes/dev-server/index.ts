@@ -34,6 +34,7 @@ import { WORK_PLAN_HANDLERS } from "./work-plan-routes.ts";
 import { SELF_NOTE_SEALED_HANDLERS } from "./self-note-sealed-routes.ts";
 import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
+import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
@@ -172,6 +173,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COMMENTS_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
+  ...CLOUD_IMPORT_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,

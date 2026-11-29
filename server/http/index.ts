@@ -514,6 +514,14 @@ export {
   createImportRoutesFor,
 } from "./import/index.ts";
 export {
+  cloudImportProblems,
+  createCloudImportRoutes,
+  createCloudImportRoutesFor,
+  createCloudSessionStore,
+  type CloudImportDeps,
+  type CloudSessionStore,
+} from "./cloud-import/index.ts";
+export {
   createStudentSubmissionRoutes,
   createStudentSubmissionRoutesFor,
 } from "./student-submission.ts";
