@@ -481,6 +481,14 @@ export {
   type RubricCriterion,
 } from "./assignment-rubric/index.ts";
 export {
+  createAssignmentMilestonesStore,
+  type AssignmentMilestoneChange,
+  type AssignmentMilestoneRow,
+  type AssignmentMilestonesAnswer,
+  type AssignmentMilestonesRefusal,
+  type AssignmentMilestonesStore,
+} from "./assignment-milestones/index.ts";
+export {
   createAssignmentCodeTests,
   type AssignmentCodeTestsRevision,
   type AssignmentCodeTestsStore,

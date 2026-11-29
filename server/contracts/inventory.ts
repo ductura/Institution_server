@@ -1119,6 +1119,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146991992",
   },
+  // FUN-PLANER-SRV (Ductus#2063): the milestones of a course assignment; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/milestones/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261319349",
+  },
   // SRV-V21-KOD-TESTOVI-RUTA (Ductus#2058, val 21): the code tests of an assignment; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/code-tests/route.ts": {
     methods: ["GET", "PUT"],
