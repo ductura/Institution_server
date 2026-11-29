@@ -8678,6 +8678,7 @@
         "headSegmentHash": "3c7e9a1f3c7e9a1f3c7e9a1f3c7e9a1f3c7e9a1f3c7e9a1f3c7e9a1f3c7e9a1f",
         "lastSequenceTo": 9,
         "schemaVersion": 3,
+        "workSchemaVersion": 3,
         "revisionZeroHash": "b6d1831785f40ae90b5a44a70d28b401913eecd347f02961f14874734fcd9141",
         "document": "eyJub2RlcyI6W3siY2hpbGRyZW4iOlt7Im1hcmtzIjpbXSwidGV4dCI6Ikl6bWnFoWxqZW5pIG9kbG9tYWsgbyBrb21wb3N0aXJhbmp1LiIsInR5cGUiOiJ0ZXh0In0seyJ0ZXh0IjoiSXptacWhbGplbm8gb2JqYcWhbmplbmplLiIsInR5cGUiOiJmb290bm90ZSJ9XSwiaWQiOiI1ZjBjMWU4YS0zYjdkLTRjMmUtOWE2MS0wZDRlOGIyZjdjMTMiLCJ0eXBlIjoicGFyYWdyYXBoIn1dLCJzY2hlbWFWZXJzaW9uIjozLCJzb3VyY2VzIjpbXX0=",
         "receiptKeys": [
@@ -41738,7 +41739,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.194.0",
+        "apiVersion": "1.195.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -41754,7 +41755,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.194.0",
+        "apiVersion": "1.195.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
