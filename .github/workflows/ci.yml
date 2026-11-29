@@ -61,9 +61,9 @@ jobs:
       # split the vitest unit and integration projects by measured time
       # (.github/workflows/shard-plan.ts, timings in shard-timings.json;
       # every file on exactly one leg, one the table does not know costs the
-      # median), leg i/4. The property tests run once per run on their own leg,
-      # svojstveni, in parallel with the others (Daniel, 29 Nov; was twice, on
-      # legs 3/4 and 4/4). All legs are one job, so ci-ok, which knows exactly
+      # median), leg i/4. The property tests run twice per run (two fast-check
+      # seeds, as before on legs 3/4 and 4/4), one after the other on their own
+      # leg, svojstveni, in parallel with the others. All legs are one job, so ci-ok, which knows exactly
       # scope, checks and database, sees one result for them, failed when any
       # leg failed. Every check still runs on every run.
       fail-fast: false
@@ -122,7 +122,10 @@ jobs:
       - name: Test jednakosti prikaza (R-07)
         if: matrix.leg == 'provjere'
         run: pnpm test:equality
-      - name: Svojstveni testovi
+      - name: Svojstveni testovi (1/2)
+        if: matrix.leg == 'svojstveni'
+        run: pnpm test:property
+      - name: Svojstveni testovi (2/2)
         if: matrix.leg == 'svojstveni'
         run: pnpm test:property
       - name: Integracijski testovi

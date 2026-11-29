@@ -250,8 +250,19 @@ describe("ci.yml", () => {
           `          pnpm ${script} "\${FILES[@]}"\n`,
       );
     }
-    // Each static check runs on the static leg, the property tests on two test
-    // legs (two seeds per run, as before); the sharded tests on every test leg.
+    // The property tests run twice per run (two fast-check seeds, as before on legs 3/4 and
+    // 4/4), both times on their own leg.
+    const propertyRuns = [...checks.matchAll(/\n {8}run: pnpm test:property\n/g)].map((m) =>
+      checks.slice(checks.lastIndexOf("\n      - ", m.index), m.index + 1),
+    );
+    expect(propertyRuns).toHaveLength(2);
+    // No test leg also runs the property tests, so none is planned with a reserved load.
+    expect(CI).not.toContain("--reserve");
+    for (const step of propertyRuns) {
+      expect(step).toContain(`\n        if: matrix.leg == '${PROPERTY_LEG}'\n`);
+    }
+    // Each static check runs on the static leg, the property tests on their own leg
+    // (both runs checked above); the sharded tests on every test leg.
     // SRV-CI-UBRZANJE: the static leg runs in parallel with the test legs;
     // every check still runs once per run, as on leg 1 before (ZEL-CI-SRV).
     const onStatic = `matrix.leg == '${STATIC_LEG}'`;
