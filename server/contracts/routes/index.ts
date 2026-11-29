@@ -193,6 +193,12 @@ export {
   PRACTICE_FEEDBACK_OUTCOMES,
   practiceFeedbackRoutes,
 } from "./practice-feedback.ts";
+export {
+  UPCOMING_DEADLINES_LIMIT,
+  UpcomingDeadlinesBody,
+  upcomingDeadlinesGet,
+  upcomingDeadlinesRoutes,
+} from "./upcoming-deadlines.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
