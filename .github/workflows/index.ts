@@ -16,9 +16,10 @@
 //   prints the files of that project on the leg, one per line, relative to the repo root.
 // Import and startup cost per file that the test time does not show.
 export const FILE_OVERHEAD_MS = 150;
-// The property tests (68 files, about 73 s of test time, run in parallel with
-// less gain than the others) weigh like this on the legs that run them.
-export const RESERVED_LOAD_MS = 100_000;
+// The property tests (68 files) run beside the others with less gain. Measured over 8 CI
+// runs on 29 Nov, legs 3 and 4 ran 30-60 s longer than 1 and 2 at 100_000, so they weigh
+// more on the legs that run them.
+export const RESERVED_LOAD_MS = 170_000;
 // A file this slow keeps a leg's CPU busy for a long time; tests that run beside
 // it get slow too and can pass their testTimeout (CI run 45938010744, dynamic-load
 // beside check-breaking). Such files go on different legs while there are legs
