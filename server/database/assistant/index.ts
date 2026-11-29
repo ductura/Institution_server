@@ -14,3 +14,8 @@ export {
   type WorkerQuery,
 } from "./assistant-requests.ts";
 export { SWEEP_DUE_MAX, sweepDue, type SweepDue } from "./assistant-sweep.ts";
+export {
+  createPracticeFeedbackPort,
+  type PracticeFeedbackAvailability,
+  type PracticeFeedbackPort,
+} from "./practice-feedback.ts";

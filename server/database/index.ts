@@ -962,6 +962,11 @@ export {
 } from "./assistant/index.ts";
 export * from "./assistant-tools/index.ts";
 export { SWEEP_DUE_MAX, sweepDue, type SweepDue } from "./assistant/index.ts";
+export {
+  createPracticeFeedbackPort,
+  type PracticeFeedbackAvailability,
+  type PracticeFeedbackPort,
+} from "./assistant/index.ts";
 
 export {
   checkExternalAttachmentBytes,

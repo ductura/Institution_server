@@ -230,3 +230,36 @@ export function parseAssistantRequest(input: {
     },
   };
 }
+
+/**
+ * FUN-ASISTENT-POVRATNA-SRV: the body of a request for feedback on a practice
+ * assignment, exactly `{paragraph}` under the same byte, decoding and
+ * paragraph rules as an assistant request, or the first rule it breaks. The
+ * assignment comes from the path, the purpose and its catalogue version from
+ * the server, never from the body.
+ */
+export function parsePracticeFeedbackBody(
+  body: Uint8Array,
+): { readonly ok: true; readonly paragraph: string } | ({ readonly ok: false } & RequestRefusal) {
+  const failed = (rule: RequestRule) => ({
+    ok: false as const,
+    outcome: "invalid_request" as const,
+    rule,
+  });
+  if (body.byteLength > MAX_REQUEST_BODY_BYTES) return failed("body_too_large");
+  const decoded = decodeBody(body);
+  if (!decoded.ok) return failed(decoded.rule);
+  const value = decoded.value;
+  if (!isPlainObject(value)) return failed("body_not_object");
+  if (!hasOnlyKeys(value, new Set(["paragraph"]))) {
+    const keys = Reflect.ownKeys(value);
+    return failed(
+      keys.some((key) => typeof key === "string" && CLIENT_CONTROLLED_KEYS.includes(key))
+        ? "client_controlled_field"
+        : "unknown_key",
+    );
+  }
+  if (!Object.prototype.hasOwnProperty.call(value, "paragraph")) return failed("missing_key");
+  const paragraph = parseParagraph(ownProperty(value, "paragraph"));
+  return paragraph.ok ? { ok: true, paragraph: paragraph.text } : failed(paragraph.rule);
+}

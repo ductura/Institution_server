@@ -2,10 +2,12 @@
 // SRV-1904, P-D4): the teacher of the source and of the target course gets a
 // new assignment at version 1 with the source's current content and, if sent,
 // new dates. Nothing about students is copied: no acknowledgment, read,
-// work language exception or work. The real rules are
+// work language exception or work. The rubric of the source's latest version
+// is carried as version 1 of the copy's own. The real rules are
 // institution.copy_assignment (20261202190400).
 import { randomUUID } from "node:crypto";
 
+import { copyAssignmentRubric } from "./assignment-rubric-routes.ts";
 import type { Handlers } from "./server.ts";
 import { parseInstant, teachesCourse, type State } from "./state.ts";
 
@@ -65,6 +67,7 @@ export const ASSIGNMENT_COPY_HANDLERS: Handlers = {
       read: new Map(),
       studentLanguage: new Map(),
     });
+    copyAssignmentRubric(state, source.id, id);
     return { status: 201, body: { id, versionNo: 1 } };
   },
 };

@@ -3,6 +3,7 @@ import {
   DOCUMENT_SCHEMA_VERSION,
   DOCUMENT_SCHEMA_VERSION_V2,
   DOCUMENT_SCHEMA_VERSION_V3,
+  DOCUMENT_SCHEMA_VERSION_V4,
 } from "../domain/document/schema.ts";
 import {
   REVISION_ZERO_JCS,
@@ -11,6 +12,8 @@ import {
   REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_JCS,
   REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V4_SHA256,
 } from "../domain/document/revision-zero.ts";
 import {
   digestEvidenceReceiptPayloadV2,
@@ -165,17 +168,20 @@ export function submissionReceiptCheck(
  * Each replayer reads the one step format a work of its version records
  * (`evidenceTransactionFormatOfWork`, v4 §9 t. 9): `v1` and `v2` read
  * `ductus-edit-steps-v1`, `v2` over document v2
- * (`createEditStepsV1OnV2Replayer`, SRV-33C), and `v3` reads `-v3`. Every
+ * (`createEditStepsV1OnV2Replayer`, SRV-33C), `v3` reads `-v3` and `v4`
+ * reads `-v4` from the v4 revision 0 (KR-V4-SRV, v4 §11; a caller without a
+ * v4 replayer reads a v4 work as `unavailable`, as before). Every
  * segment's recorded format is compared with the replayer's, so a segment of
  * any other format is refused, never read by a reader it was not written for.
  */
-export function reconstructSubmission<TV1, TV2, TV3>(
+export function reconstructSubmission<TV1, TV2, TV3, TV4 = unknown>(
   dependencies: {
     payloads: EvidencePayloadReader;
     replayers: {
       v1: EvidenceStepReplayerV2<TV1>;
       v2: EvidenceStepReplayerV2<TV2>;
       v3: EvidenceStepReplayerV2<TV3>;
+      v4?: EvidenceStepReplayerV2<TV4> | undefined;
     };
     keys: readonly EvidenceDomainKey[];
   },
@@ -193,6 +199,10 @@ export function reconstructSubmission<TV1, TV2, TV3>(
     // so this path is reached only once that step opens v3 works.
     return reconstructWith(dependencies.replayers.v3, REVISION_ZERO_V3_JCS, dependencies, record);
   }
+  if (documentSchemaVersion === DOCUMENT_SCHEMA_VERSION_V4 && dependencies.replayers.v4) {
+    // KR-V4-SRV: a work opened at the v4 revision 0 (app.open_student_work).
+    return reconstructWith(dependencies.replayers.v4, REVISION_ZERO_V4_JCS, dependencies, record);
+  }
   return Promise.resolve({
     status: "unavailable",
     stage: "verification",
@@ -205,6 +215,7 @@ const VERSION_OF_REVISION_ZERO: ReadonlyMap<string, number> = new Map([
   [REVISION_ZERO_SHA256, DOCUMENT_SCHEMA_VERSION],
   [REVISION_ZERO_V2_SHA256, DOCUMENT_SCHEMA_VERSION_V2],
   [REVISION_ZERO_V3_SHA256, DOCUMENT_SCHEMA_VERSION_V3],
+  [REVISION_ZERO_V4_SHA256, DOCUMENT_SCHEMA_VERSION_V4],
 ]);
 
 /**
@@ -224,8 +235,8 @@ const VERSION_OF_REVISION_ZERO: ReadonlyMap<string, number> = new Map([
  * cannot be read or verified, or one that starts at no revision 0 keeps the
  * v1 path as before, where the reconstruction reports what is wrong with it.
  */
-export async function reconstructTextSubmission<TV1, TV2, TV3>(
-  dependencies: Parameters<typeof reconstructSubmission<TV1, TV2, TV3>>[0],
+export async function reconstructTextSubmission<TV1, TV2, TV3, TV4 = unknown>(
+  dependencies: Parameters<typeof reconstructSubmission<TV1, TV2, TV3, TV4>>[0],
   record: SubmissionRecord,
 ): Promise<EvidenceReconstructionOutcome> {
   const firstHash = record.segments[0]?.segmentHash;
