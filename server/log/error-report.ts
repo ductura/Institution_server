@@ -31,6 +31,8 @@ const VERSION_RE = /^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(?:[-+][0-9A-Za-z.-]{1,24
 
 export const ERROR_REPORT_TIMEOUT_MS = 3_000;
 export const ERROR_REPORT_MAX_GROUPS = 200;
+/** The closed lists of client.error.post allow 3 x 5 x 15 = 225 groups; they never use the room of the server's own. */
+export const ERROR_REPORT_MAX_CLIENT_GROUPS = 300;
 
 export type ErrorReportGroup = {
   readonly origin: string;
@@ -123,6 +125,7 @@ export function createErrorReporter(options: ErrorReporterOptions): ErrorReporte
   const windowMs = options.windowMs ?? UNCAUGHT_WINDOW_MS;
   const timeoutMs = options.timeoutMs ?? ERROR_REPORT_TIMEOUT_MS;
   const sent = new Map<string, number>();
+  const sentClient = new Map<string, number>();
   const inFlight = new Set<Promise<void>>();
 
   return {
@@ -131,13 +134,18 @@ export function createErrorReporter(options: ErrorReporterOptions): ErrorReporte
         const closed = closedGroup(group);
         const key = `${closed.origin}:${closed.errorClass}:${closed.site}`;
         const at = now();
-        const last = sent.get(key);
+        // Browser reports have a room of their own: anonymous traffic can never
+        // fill the one a crash of this process needs.
+        const isClient = closed.origin.startsWith("client_");
+        const book = isClient ? sentClient : sent;
+        const max = isClient ? ERROR_REPORT_MAX_CLIENT_GROUPS : ERROR_REPORT_MAX_GROUPS;
+        const last = book.get(key);
         if (last !== undefined && at - last < windowMs) return false;
-        if (sent.size >= ERROR_REPORT_MAX_GROUPS) {
-          for (const [old, time] of sent) if (at - time >= windowMs) sent.delete(old);
-          if (sent.size >= ERROR_REPORT_MAX_GROUPS) return false;
+        if (book.size >= max) {
+          for (const [old, time] of book) if (at - time >= windowMs) book.delete(old);
+          if (book.size >= max) return false;
         }
-        sent.set(key, at);
+        book.set(key, at);
         const body = buildEnvelope(closed, {
           release: options.release,
           environment: options.environment,

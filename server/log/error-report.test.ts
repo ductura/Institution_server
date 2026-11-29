@@ -170,6 +170,23 @@ describe("one send per group and window", () => {
   });
 });
 
+describe("room of the groups", () => {
+  it("lets no number of browser groups silence a crash of the process", async () => {
+    const { r } = reporter({ windowMs: 60_000 });
+    const word = (n: number) => String.fromCharCode(97 + (n % 26), 97 + (Math.floor(n / 26) % 26));
+    let started = 0;
+    for (let i = 0; i < 400; i += 1) {
+      if (r.report({ origin: "client_error", errorClass: "other", site: `page:${word(i)}` })) {
+        started += 1;
+      }
+    }
+    expect(started).toBe(300);
+    expect(r.report(GROUP)).toBe(true);
+    expect(r.report({ ...GROUP, origin: "unhandled_rejection" })).toBe(true);
+    await r.drain(100);
+  });
+});
+
 describe("a failing send", () => {
   it("never throws, rejects or leaves the reporter pending", async () => {
     for (const fetchFake of [

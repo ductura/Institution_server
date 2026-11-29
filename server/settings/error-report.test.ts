@@ -25,6 +25,14 @@ describe("SENTRY_DSN", () => {
     expect(errorReportProblems(dsnEnv(DSN))).toEqual([]);
   });
 
+  it("accepts a long Sentry project number", () => {
+    const long = "https://abcd1234abcd1234@monitor.example.invalid/4501234567890123";
+    expect(errorReportSettings(dsnEnv(long))?.endpoint).toBe(
+      "https://monitor.example.invalid/api/4501234567890123/envelope/",
+    );
+    expect(errorReportProblems(dsnEnv(long))).toEqual([]);
+  });
+
   it("refuses anything else by variable name only, never by value", () => {
     for (const bad of [
       "",

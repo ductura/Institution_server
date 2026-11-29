@@ -18,7 +18,7 @@ export type ErrorReportSettings = {
   readonly publicKey: string;
 };
 
-const DSN_RE = /^https:\/\/([0-9A-Za-z]{8,64})@([A-Za-z0-9.-]{1,253})\/([1-9][0-9]{0,11})$/u;
+const DSN_RE = /^https:\/\/([0-9A-Za-z]{8,64})@([A-Za-z0-9.-]{1,253})\/([1-9][0-9]{0,31})$/u;
 
 function ownValue(env: Env): string | null | undefined {
   const descriptor = Object.getOwnPropertyDescriptor(env, ERROR_REPORT_VARIABLE);

@@ -71,6 +71,7 @@ export {
   CLIENT_REPORT_ORIGINS,
   closedGroup,
   createErrorReporter,
+  ERROR_REPORT_MAX_CLIENT_GROUPS,
   ERROR_REPORT_MAX_GROUPS,
   ERROR_REPORT_TIMEOUT_MS,
   exitAfterReports,
