@@ -20,7 +20,8 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { Encryptor, Launch, LaunchedProcess } from "./age-encryptor.ts";
-import { createDatabaseBackup, type BackupDatabase } from "./create-database-backup.ts";
+import { BackupError } from "./age-encryptor.ts";
+import { connection, createDatabaseBackup, type BackupDatabase } from "./create-database-backup.ts";
 
 const dirs: string[] = [];
 const temp = (): string => {
@@ -279,5 +280,18 @@ describe("createDatabaseBackup", () => {
     await createDatabaseBackup(options);
     await expect(createDatabaseBackup(options)).rejects.toMatchObject({ code: "set_exists" });
     expect(readdirSync(join(directory, "ductura-backup-20261129T031507Z"))).toHaveLength(4);
+  });
+});
+
+describe("connection", () => {
+  it("refuses a URL with a fragment, which libpq would read as parameters", () => {
+    // Codex P1 on #1083: `#?host=...` is outside URL's query but not libpq's.
+    expect(() => connection("postgres://u@localhost/db#?host=prod.example.com", undefined)).toThrow(
+      new BackupError("target_invalid"),
+    );
+    expect(connection("postgres://u@localhost/db?sslmode=disable", "p")).toEqual({
+      url: "postgres://u@localhost/db?sslmode=disable",
+      env: { PGPASSWORD: "p" },
+    });
   });
 });

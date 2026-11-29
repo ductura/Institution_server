@@ -87,6 +87,8 @@ export function connection(
   url: string,
   password: string | undefined,
 ): { url: string; env: ProcessEnv } {
+  // libpq reads parameters after a `#` that URL keeps out of the query.
+  if (url.includes("#")) throw new BackupError("target_invalid");
   let parsed: URL;
   try {
     parsed = new URL(url);

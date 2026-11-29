@@ -136,4 +136,36 @@ describe("splitPassword", () => {
     expect(splitPassword("nope")).toBeNull();
     expect(splitPassword("postgres://u:%E0%A4%A@localhost/db")).toBeNull();
   });
+
+  // libpq percent-decodes the query only; URLSearchParams would read `+` as a
+  // space and re-encode the other parameters (Codex P2 on #1083).
+  it("keeps a plus in a query password and the other parameters as written", () => {
+    expect(splitPassword("postgres://u@localhost/db?password=a+b")).toEqual({
+      url: "postgres://u@localhost/db",
+      password: "a+b",
+    });
+    expect(
+      splitPassword(
+        "postgres://u@localhost/db?options=-c%20statement_timeout%3D5000&password=p%2Bq&sslmode=disable",
+      ),
+    ).toEqual({
+      url: "postgres://u@localhost/db?options=-c%20statement_timeout%3D5000&sslmode=disable",
+      password: "p+q",
+    });
+    expect(splitPassword("postgres://u@localhost/db?options=-c%20a%3Db+c")).toEqual({
+      url: "postgres://u@localhost/db?options=-c%20a%3Db+c",
+      password: undefined,
+    });
+    expect(splitPassword("postgres://u@localhost/db?pass%77ord=x")).toEqual({
+      url: "postgres://u@localhost/db",
+      password: "x",
+    });
+    expect(splitPassword("postgres://u@localhost/db?password=a&password=b")).toBeNull();
+    expect(splitPassword("postgres://u@localhost/db?password=%E0%A4%A")).toBeNull();
+  });
+
+  it("refuses a URL with a fragment, which libpq would read as parameters", () => {
+    expect(splitPassword("postgres://u@localhost/db#?host=prod.example.com")).toBeNull();
+    expect(splitPassword("postgres://u@localhost/db?password=x#")).toBeNull();
+  });
 });

@@ -106,6 +106,10 @@ describe("restoreTargetProblem", () => {
     ["postgres://u@localhost/a%2Fb", "target_invalid"],
     ["mysql://u@localhost/db", "target_invalid"],
     ["not a url", "target_invalid"],
+    // libpq reads host and dbname after a `#`; URL keeps them in `hash` (Codex P1 on #1083).
+    ["postgres://u@localhost/scratch#?host=prod.example.com&dbname=production", "target_invalid"],
+    ["postgres://u@localhost/scratch?sslmode=disable#&hostaddr=10.0.0.5", "target_invalid"],
+    ["postgres://u@localhost/scratch#", "target_invalid"],
   ])("%s → %s", (url, problem) => {
     expect(restoreTargetProblem(url)).toBe(problem);
   });
@@ -128,6 +132,13 @@ describe("restoreTargetProblem", () => {
     // libpq would take dbname over the path: refused even when confirmed (Codex P2 on #1075).
     expect(
       restoreTargetProblem("postgres://u@db.example.com/scratch?dbname=production", {
+        requested: true,
+        confirmation: "scratch",
+      }),
+    ).toBe("target_invalid");
+    // A confirmed name is of the path; a fragment could point libpq elsewhere.
+    expect(
+      restoreTargetProblem("postgres://u@db.example.com/scratch#?dbname=production", {
         requested: true,
         confirmation: "scratch",
       }),

@@ -53,6 +53,10 @@ export function restoreTargetProblem(
   url: string,
   remote: RemoteRestore = { requested: false, confirmation: undefined },
 ): "target_invalid" | "target_not_local" | "remote_not_confirmed" | null {
+  // libpq does not know URI fragments: in `.../scratch#?host=prod&dbname=x`
+  // it reads host and dbname from after the `#`, where URL puts them in
+  // `hash`, outside searchParams (Codex P1 on #1083). Any `#` is refused.
+  if (url.includes("#")) return "target_invalid";
   let parsed: URL;
   try {
     parsed = new URL(url);
