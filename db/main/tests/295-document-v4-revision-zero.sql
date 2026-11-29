@@ -51,7 +51,7 @@ SELECT ok(NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'),
 
 -- 3. KR-V4-SRV (20261221170000, contract §10 "a later step of the
 -- database"): the opener writes this revision 0 for a new text work; no work
--- of the fixture is v4 before it is opened (db/main/tests/301-open-work-v4.sql).
+-- of the fixture is v4 before it is opened (db/main/tests/302-open-work-v4.sql).
 SELECT ok(
   (SELECT p.prosrc FROM pg_proc p
     WHERE p.oid = 'app.open_student_work(uuid, boolean)'::regprocedure) LIKE '%revision_zero_document_v4()%',

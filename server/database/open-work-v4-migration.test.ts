@@ -2,7 +2,7 @@
 // v4 revision 0 (docs/contracts/document-schema-v4.md §10). The newest
 // app.open_student_work is the body of 20261221080000 with that one change,
 // and the way down restores that body. The pgTAP side is
-// db/main/tests/301-open-work-v4.sql.
+// db/main/tests/302-open-work-v4.sql.
 import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
