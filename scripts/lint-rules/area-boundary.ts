@@ -24,6 +24,10 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   "external/storage": ["settings", "log", "metrics", "domain"],
   "external/keys": ["settings", "log", "metrics", "domain"],
   "external/email": ["settings", "log", "metrics"],
+  "external/assistant": ["domain"],
+  "external/assistant-tools": ["domain"],
+  "external/isvu": [],
+  "external/tsa": [],
   traffic: ["settings", "log", "metrics"],
   session: ["settings", "log", "metrics", "domain", "database", "external/srce-auth"],
   roles: ["settings", "log", "metrics", "domain", "contracts", "database"],
@@ -41,6 +45,12 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   profile: ["settings", "log", "metrics", "domain", "database"],
   institution: ["settings", "log", "metrics", "domain", "database"],
   support: ["settings", "log", "metrics", "domain", "database"],
+  "source-lookup": [],
+  "public-verification": ["domain", "database"],
+  assistant: ["domain", "database"],
+  worker: ["log", "database", "evidence", "external/storage"],
+  identity: ["domain"],
+  import: ["domain", "contracts"],
   http: [
     ...["settings", "log", "metrics", "contracts", "traffic", "session", "roles", "legal"],
     ...[
@@ -51,13 +61,23 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
       "profile",
       "institution",
       "support",
+      "source-lookup",
+      "public-verification",
       "database",
     ],
     ...["external/srce-auth", "external/storage", "external/keys", "external/email"],
+    "external/assistant",
+    "external/assistant-tools",
+    "external/isvu",
+    "identity",
+    "import",
+    // The composition of the worker process (F4-PM2-R01B, D-71, D-102); the web process builds no worker.
+    "worker",
   ],
   "test-server": ["http", "settings"],
+  tests: ["domain", "downloads"],
 };
-/** The entry point: files directly in server/ (server.ts; today index.ts and app.ts). */
+/** The entry point: files directly in server/ (server.ts). */
 export const ENTRY = "(entry)";
 const ENTRY_IMPORTS: readonly string[] = ["http", "settings", "config"];
 /** routes.ts imports only these areas (http only as a type) and its own ./service.ts. */
@@ -88,11 +108,10 @@ const SCHEME_RE = /^(?!node:)[a-z][a-z0-9+.-]*:/iu;
 const ABSOLUTE_RE = /^(?:[/\\]|[a-z]:[/\\])/iu;
 
 /**
- * The only import by path out of server/ (S-1E-a, DAN-808; decision on
- * Ductus#1836 c.6906402529): the neutral login failure page shows interface
+ * The login failure page (DAN-808) and receipt PDF (SRV-9C) use interface
  * text from locales/. The key is the exact repository path of the file, the
  * specifier is matched as written (no other spelling of the same path), and
- * the import must be a value import of exactly the named `messagesHr`.
+ * the import must be a value import of exactly the allowed export.
  */
 export const LOCALE_IMPORT_ALLOWED: Readonly<
   Record<string, { readonly specifier: string; readonly name: string }>
@@ -100,6 +119,43 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
   "server/http/auth-flow.ts": Object.freeze({
     specifier: "../../locales/index.ts",
     name: "messagesHr",
+  }),
+  "server/http/receipt-pdf.ts": Object.freeze({
+    specifier: "../../locales/index.ts",
+    name: "receiptPdfHr",
+  }),
+  "server/http/merlin-roster/index.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "merlinHr",
+  }),
+  "server/http/work-export/index.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "merlinHr",
+  }),
+  // SRV-V13-RUTA-IZVOZ: the words the .pptx of a slides work prints.
+  "server/http/work-export-slides/index.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "messagesHr",
+  }),
+  // SRV-1531: the PDF of the interview preparation of a work.
+  "server/http/work-interview/pdf/index.ts": Object.freeze({
+    specifier: "../../../../locales/index.ts",
+    name: "interviewPdfHr",
+  }),
+  // SRV-1312: the receipt PDF inside the portable record has the same labels.
+  "server/http/portable-record/index.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "receiptPdfHr",
+  }),
+  // SRV-1807: the confirmation for the registrar is the same receipt PDF.
+  "server/http/export/submission-package.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "receiptPdfHr",
+  }),
+  // SRV-1902: the receipt PDF of every submission in the ZIP of an assignment.
+  "server/http/teacher-submissions-bulk/index.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "receiptPdfHr",
   }),
 });
 

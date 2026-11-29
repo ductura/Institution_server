@@ -24,7 +24,11 @@ export type Database = {
 export const DATABASES: readonly Database[] = Object.freeze([
   Object.freeze({
     name: "main",
-    database: "ductus",
+    // SRV-BAZA-IME-DUCTURA (owner decision): the main database is named
+    // ductura, as the Render blueprints, CI and the local stacks create it.
+    // The staging instance was renamed from ductus on 29. 11. 2026, so the old
+    // name is no longer accepted anywhere (SRV-ALSONAMED-UKLONI).
+    database: "ductura",
     migrationsDir: "db/main/migrations",
     ledger: "db/main/migrations.sum",
     testsDir: "db/main/tests",

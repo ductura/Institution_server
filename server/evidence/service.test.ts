@@ -11,17 +11,38 @@ import { describe, expect, it, vi } from "vitest";
 import {
   type ActorTransaction,
   createEvidenceCommitter,
+  type EvidenceCommitHistory,
   type ReceiptSigner,
   type WithActor,
 } from "../database/index.ts";
 import {
+  applySheetSteps,
+  applySlideSteps,
   canonicalizeJcs,
   isEvidenceSegment,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
   MAX_EVIDENCE_SEGMENT_BYTES,
+  parseEditSteps,
+  parseSheetSteps,
+  parseSlideSteps,
+  REVISION_ZERO_V4_SHA256,
+  SHEET_STEP_FORMAT_V1,
+  sheetRevisionZeroDocument,
+  SLIDE_STEP_FORMAT_V1,
+  slidesRevisionZeroDocument,
+  type SheetDocument,
+  type SlidesDocument,
+  verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
+import { createEditStepsV1Replayer } from "../external/storage/index.ts";
 
-import { createEvidenceService, type EvidenceCommitRequest } from "./service.ts";
+import {
+  COMMIT_STEP_CHECK_BUDGET_MS,
+  createEvidenceService,
+  type EvidenceCommitDependencies,
+  type EvidenceCommitRequest,
+  MAX_OBSERVED_AHEAD_MS,
+} from "./service.ts";
 
 // The invented first segment of the golden chain and the document it ends in.
 // The domain's golden vectors, read as bytes: another area may import only
@@ -59,6 +80,10 @@ const final = chain.documentStates.find(
 );
 const DOCUMENT = new TextEncoder().encode(canonicalizeJcs(final?.value));
 const INSTITUTION = "00000000-0000-4000-8000-0000000000a1";
+// SRV-7F: the revision 0 hashes as contracts v1, v2 and v3 write them.
+const V1_ZERO = "a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b";
+const V2_ZERO = "8f8aa5047daa07e8d68f4952aa70ab3c671eccdf6191bfaf6dcba591735f2618";
+const V3_ZERO = "b6d1831785f40ae90b5a44a70d28b401913eecd347f02961f14874734fcd9141";
 /** A context row as the database names it; written in camelCase, sent in snake_case. */
 const CONTEXT_ROW = {
   outcome: "ok",
@@ -102,14 +127,45 @@ const snake = (row: Record<string, unknown>) =>
     ]),
   );
 
-function setup(contextRow: Record<string, unknown> = CONTEXT_ROW) {
+/**
+ * `workVersion` stands in for the version the database lane reads from the
+ * revision 0 (SRV-10E); since KR-V4-SRV the lane also reads the v4 one, and
+ * a test ties the stand-in to it. It still names versions no lane reads (5).
+ */
+function setup(
+  contextRow: Record<string, unknown> = CONTEXT_ROW,
+  revisionZero = V1_ZERO,
+  workVersion?: number,
+  extra: Partial<EvidenceCommitDependencies> = {},
+) {
   const queries: { kind: string; values: readonly unknown[] }[] = [];
+  const zeroReads: { kind: string; values: readonly unknown[] }[] = [];
+  const kindReads: { kind: string; values: readonly unknown[] }[] = [];
   const withActor: WithActor = async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(text, values = []) {
-        const kind = text.includes("evidence_commit_context") ? "context" : "commit";
-        queries.push({ kind, values });
-        const rows = [snake(kind === "context" ? contextRow : STALE)] as never[];
+        const kind = text.includes("evidence_commit_context")
+          ? "context"
+          : text.includes("evidence.document_revision")
+            ? "revision0"
+            : text.includes("document_kind")
+              ? "kind"
+              : "commit";
+        // The reads of revision 0 and of the work's kind (SRV-V14-SHEET-COMMIT)
+        // are kept apart, so `queries` stays context and commit.
+        (kind === "revision0" ? zeroReads : kind === "kind" ? kindReads : queries).push({
+          kind,
+          values,
+        });
+        const row =
+          kind === "context"
+            ? snake(contextRow)
+            : kind === "revision0"
+              ? { content_hash: revisionZero }
+              : kind === "kind"
+                ? snake({ documentKind: "text" })
+                : snake(STALE);
+        const rows = [row] as never[];
         return { rows, rowCount: 1 };
       },
     };
@@ -119,12 +175,25 @@ function setup(contextRow: Record<string, unknown> = CONTEXT_ROW) {
     putImmutable: vi.fn(async () => ({ status: "stored" as const, storageRef: "memory:put-ref" })),
     storageRefFor: vi.fn(async () => ({ status: "ok" as const, storageRef: "memory:known-ref" })),
   };
+  const real = createEvidenceCommitter(withActor, refusingSigner);
+  const committer: typeof real =
+    workVersion === undefined
+      ? real
+      : {
+          ...real,
+          async readContext(...args) {
+            const read = await real.readContext(...args);
+            if (read.status !== "ok") return read;
+            const documentSchemaVersion = workVersion as typeof read.context.documentSchemaVersion;
+            return { ...read, context: { ...read.context, documentSchemaVersion } };
+          },
+        };
   const run = (request: Partial<EvidenceCommitRequest> = {}) =>
-    createEvidenceService({
-      committer: createEvidenceCommitter(withActor, refusingSigner),
-      payloads,
-    }).commit("t", { ...REQUEST, ...request });
-  return { run, queries, payloads };
+    createEvidenceService({ committer, payloads, ...extra }).commit("t", {
+      ...REQUEST,
+      ...request,
+    });
+  return { run, queries, payloads, zeroReads };
 }
 
 const segmentWith = (change: Record<string, unknown>) =>
@@ -160,6 +229,22 @@ describe("createEvidenceService().commit", () => {
       golden.segmentHash,
       "memory:put-ref",
       new TextDecoder().decode(DOCUMENT),
+      null,
+      // F4-EDI-R05-SRV: no resolution sent, none passed on.
+      null,
+    ]);
+  });
+
+  it("passes the client's resolution to the commit, a copy of exactly its two keys (F4-EDI-R05-SRV B3)", async () => {
+    const { run, queries } = setup();
+    for (const conflictBaseRevision of [0, 2]) {
+      await run({ resolution: { kind: "keep_local", conflictBaseRevision } });
+    }
+    await run({ resolution: null });
+    expect(queries.filter((q) => q.kind === "commit").map((q) => q.values.at(-1))).toEqual([
+      JSON.stringify({ kind: "keep_local", conflictBaseRevision: 0 }),
+      JSON.stringify({ kind: "keep_local", conflictBaseRevision: 2 }),
+      null,
     ]);
   });
 
@@ -256,11 +341,37 @@ describe("createEvidenceService().commit", () => {
     ["a base revision with no next revision", { baseRevision: Number.MAX_SAFE_INTEGER }],
     ["a segment that is no byte array", { segment: "{}" as unknown as Uint8Array }],
     ["a document id that is no text", { documentId: 7 as unknown as string }],
-  ])("refuses %s as invalid before reading any state", async (_, change) => {
-    const { run, queries } = setup();
-    expect(await run(change)).toEqual({ status: "invalid" });
-    expect(queries).toEqual([]);
-  });
+    // F4-EDI-R05-SRV (B3): the resolution is checked with the form, M below baseRevision.
+    ...(
+      [
+        ["a resolution with the base equal to baseRevision", { conflictBaseRevision: 3 }],
+        ["a resolution with the base above baseRevision", { conflictBaseRevision: 4 }],
+        ["a resolution with a negative base", { conflictBaseRevision: -1 }],
+        ["a resolution with a fractional base", { conflictBaseRevision: 1.5 }],
+        ["a resolution of another kind", { kind: "keep_remote", conflictBaseRevision: 1 }],
+        ["a resolution with a third key", { conflictBaseRevision: 1, note: "x" }],
+      ] as const
+    ).map(([name, change]): [string, Partial<EvidenceCommitRequest>] => [
+      name,
+      {
+        resolution: {
+          kind: "keep_local",
+          ...change,
+        } as unknown as NonNullable<EvidenceCommitRequest["resolution"]>,
+      },
+    ]),
+    [
+      "a resolution that is no object",
+      { resolution: "keep_local" as unknown as NonNullable<EvidenceCommitRequest["resolution"]> },
+    ],
+  ] as [string, Partial<EvidenceCommitRequest>][])(
+    "refuses %s as invalid before reading any state",
+    async (_, change) => {
+      const { run, queries } = setup();
+      expect(await run(change)).toEqual({ status: "invalid" });
+      expect(queries).toEqual([]);
+    },
+  );
 
   it.each([
     ["a segment over D-96", { segment: new Uint8Array(MAX_EVIDENCE_SEGMENT_BYTES + 1) }],
@@ -375,6 +486,253 @@ describe("createEvidenceService().commit", () => {
   });
 });
 
+// SRV-33 (Ductus#2028 c.7009695691): the snapshot may be of schema 2; it goes
+// to the acceptance as received, whose database keeps a work at the version
+// of its revision 0. An unknown field is still refused before storage (B-8).
+describe("createEvidenceService().commit with a document v2", () => {
+  const SRC = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const v2 = (source: Record<string, unknown>) =>
+    canonicalizeJcs({
+      schemaVersion: 2,
+      nodes: [
+        {
+          type: "paragraph",
+          id: "11111111-1111-4111-8111-111111111111",
+          children: [
+            { type: "text", text: "Izmišljeni odlomak.", marks: [] },
+            { type: "citation", sourceId: SRC, locator: "str. 12" },
+          ],
+        },
+      ],
+      sources: [source],
+    });
+  const book = {
+    type: "book",
+    id: SRC,
+    authors: [{ kind: "person", family: "Prezime", given: "Ime" }],
+    year: 2020,
+    title: "Izvor 1",
+    place: "Zagreb",
+    publisher: "Nakladnik",
+  };
+  /** The golden segment, its last event and the segment ending in `text`. */
+  const ending = (text: string) => {
+    const hash = createHash("sha256").update(text, "utf8").digest("hex");
+    const events = golden.segment.events.map((event, i, all) =>
+      i === all.length - 1 ? { ...event, afterDocumentHash: hash } : event,
+    );
+    return {
+      segment: segmentWith({ finalDocumentHash: hash, events }),
+      document: new TextEncoder().encode(text),
+    };
+  };
+
+  it("commits a v2 snapshot byte for byte", async () => {
+    const text = v2(book);
+    const { run, queries, payloads } = setup(CONTEXT_ROW, V2_ZERO);
+    expect((await run(ending(text))).status).toBe("stale_base");
+    expect(payloads.putImmutable).toHaveBeenCalledOnce();
+    expect(queries.find((q) => q.kind === "commit")?.values[8]).toBe(text);
+  });
+
+  it("refuses a v2 snapshot with an unknown field before anything is stored", async () => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, V2_ZERO);
+    expect(await run(ending(v2({ ...book, note: "x" })))).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    expect(queries.some((q) => q.kind === "commit")).toBe(false);
+  });
+});
+
+// SRV-7F (docs/contracts/document-schema-v3.md §5 t. 7, §7): the step format
+// and the snapshot are judged against the version of the work's revision 0,
+// before anything is stored. Steps of the golden segment, recorded under
+// ductus-edit-steps-v3, are valid v3 steps.
+describe("createEvidenceService().commit by the version of the work", () => {
+  const V3_DOCUMENT = canonicalizeJcs({
+    schemaVersion: 3,
+    nodes: [
+      {
+        type: "paragraph",
+        id: "11111111-1111-4111-8111-111111111111",
+        children: [
+          { type: "text", text: "Izmišljeni odlomak.", marks: [] },
+          { type: "footnote", text: "Izmišljeno objašnjenje." },
+        ],
+      },
+    ],
+    sources: [],
+  });
+  const V1_TEXT = new TextDecoder().decode(DOCUMENT);
+  /** The golden segment under `format`, ending in `text`. */
+  const ending = (text: string, format: string) => {
+    const hash = createHash("sha256").update(text, "utf8").digest("hex");
+    const events = golden.segment.events.map((event, i, all) =>
+      i === all.length - 1 ? { ...event, afterDocumentHash: hash } : event,
+    );
+    return {
+      segment: segmentWith({
+        finalDocumentHash: hash,
+        events,
+        captureContext: { editorModel: "prosemirror", transactionFormat: format },
+      }),
+      document: new TextEncoder().encode(text),
+    };
+  };
+  const V1_STEPS = "ductus-edit-steps-v1";
+  const V3_STEPS = "ductus-edit-steps-v3";
+
+  it("commits v3 steps and a v3 snapshot on a v3 work", async () => {
+    const { run, queries, payloads, zeroReads } = setup(CONTEXT_ROW, V3_ZERO);
+    expect((await run(ending(V3_DOCUMENT, V3_STEPS))).status).toBe("stale_base");
+    expect(payloads.putImmutable).toHaveBeenCalledOnce();
+    expect(zeroReads.map((q) => q.values)).toEqual([[REQUEST.documentId]]);
+    expect(queries.find((q) => q.kind === "commit")?.values[8]).toBe(V3_DOCUMENT);
+  });
+
+  it.each([
+    ["v3 steps on a v1 work", V1_ZERO, V3_DOCUMENT, V3_STEPS],
+    ["v3 steps and a v1 snapshot on a v1 work", V1_ZERO, V1_TEXT, V3_STEPS],
+    ["v3 steps on a v2 work", V2_ZERO, V3_DOCUMENT, V3_STEPS],
+    ["v1 steps on a v3 work", V3_ZERO, V3_DOCUMENT, V1_STEPS],
+    ["v3 steps and a v1 snapshot on a v3 work", V3_ZERO, V1_TEXT, V3_STEPS],
+    ["v1 steps and a v3 snapshot on a v1 work", V1_ZERO, V3_DOCUMENT, V1_STEPS],
+    ["v1 steps and a v1 snapshot on a v2 work", V2_ZERO, V1_TEXT, V1_STEPS],
+    ["v2 steps on a v2 work", V2_ZERO, V1_TEXT, "ductus-edit-steps-v2"],
+  ])("refuses %s as invalid before anything is stored", async (_, zero, text, format) => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, zero);
+    expect(await run(ending(text, format))).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    expect(queries.some((q) => q.kind === "commit")).toBe(false);
+  });
+
+  it("is unavailable, storing nothing, when the work's revision 0 names no version", async () => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, "c".repeat(64));
+    expect(await run()).toEqual({
+      status: "unavailable",
+      stage: "context",
+      code: "context_malformed",
+    });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    expect(queries.some((q) => q.kind === "commit")).toBe(false);
+  });
+});
+
+// SRV-10E (docs/contracts/document-schema-v4.md §9 t. 9, §10): v4 steps and a
+// v4 snapshot only on a v4 work, and a v4 work takes no other; each refusal
+// comes before anything is stored. The steps of the golden segment are text,
+// so under -v4 they pass exactly when the document's v4 parser reads them.
+describe("createEvidenceService().commit by the version of the work, v4", () => {
+  const { documentsV4 } = JSON.parse(
+    readFileSync(new URL("../domain/document/golden-vectors-v4.json", import.meta.url), "latin1"),
+  ) as { documentsV4: { name: string; utf8Hex: string }[] };
+  const V4_DOCUMENTS = documentsV4.map((d) => Buffer.from(d.utf8Hex, "hex").toString("utf8"));
+  const V4_DOCUMENT = V4_DOCUMENTS.at(-1)!;
+  const V3_DOCUMENT = canonicalizeJcs({
+    schemaVersion: 3,
+    nodes: [
+      {
+        type: "paragraph",
+        id: "11111111-1111-4111-8111-111111111111",
+        children: [{ type: "text", text: "Izmišljeni odlomak.", marks: [] }],
+      },
+    ],
+    sources: [],
+  });
+  const V1_TEXT = new TextDecoder().decode(DOCUMENT);
+  const ending = (text: string, format: string) => {
+    const hash = createHash("sha256").update(text, "utf8").digest("hex");
+    const events = golden.segment.events.map((event, i, all) =>
+      i === all.length - 1 ? { ...event, afterDocumentHash: hash } : event,
+    );
+    return {
+      segment: segmentWith({
+        finalDocumentHash: hash,
+        events,
+        captureContext: { editorModel: "prosemirror", transactionFormat: format },
+      }),
+      document: new TextEncoder().encode(text),
+    };
+  };
+  const V1_STEPS = "ductus-edit-steps-v1";
+  const V3_STEPS = "ductus-edit-steps-v3";
+  const V4_STEPS = "ductus-edit-steps-v4";
+  const goldenStepsAreV4 = golden.segment.events.every(
+    (event) => parseEditSteps(V4_STEPS, event.steps).ok,
+  );
+
+  it("has golden v4 documents the domain takes", async () => {
+    expect(V4_DOCUMENTS.length).toBeGreaterThan(0);
+    for (const text of V4_DOCUMENTS) {
+      const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(text));
+      expect(verified.ok && verified.document.schemaVersion).toBe(4);
+    }
+  });
+
+  it.each([
+    ["v4 steps on a v1 work", V1_ZERO, 1, V1_TEXT, V4_STEPS],
+    ["v4 steps on a v2 work", V2_ZERO, 2, V1_TEXT, V4_STEPS],
+    ["v4 steps on a v3 work", V3_ZERO, 3, V3_DOCUMENT, V4_STEPS],
+    ["v4 steps and a v4 snapshot on a v3 work", V3_ZERO, 3, V4_DOCUMENT, V4_STEPS],
+    ["v1 steps and a v4 snapshot on a v1 work", V1_ZERO, 1, V4_DOCUMENT, V1_STEPS],
+    ["v1 steps and a v4 snapshot on a v2 work", V2_ZERO, 2, V4_DOCUMENT, V1_STEPS],
+    ["v3 steps and a v4 snapshot on a v3 work", V3_ZERO, 3, V4_DOCUMENT, V3_STEPS],
+    ["v1 steps on a v4 work", V1_ZERO, 4, V4_DOCUMENT, V1_STEPS],
+    ["v3 steps on a v4 work", V1_ZERO, 4, V4_DOCUMENT, V3_STEPS],
+    ["v4 steps and a v3 snapshot on a v4 work", V1_ZERO, 4, V3_DOCUMENT, V4_STEPS],
+    ["v4 steps and a v1 snapshot on a v4 work", V1_ZERO, 4, V1_TEXT, V4_STEPS],
+    ["v1 steps on a work of version 5", V1_ZERO, 5, V1_TEXT, V1_STEPS],
+  ])("refuses %s as invalid before anything is stored", async (_, zero, version, text, format) => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, zero, version);
+    expect(await run(ending(text, format))).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    expect(queries.some((q) => q.kind === "commit")).toBe(false);
+  });
+
+  it.each(V4_DOCUMENTS.map((text, i) => [documentsV4[i]!.name, text]))(
+    "takes v4 steps and the v4 snapshot %s on a v4 work exactly when the steps are v4",
+    async (_, text) => {
+      const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, 4);
+      const outcome = await run(ending(text, V4_STEPS));
+      if (goldenStepsAreV4) {
+        expect(outcome.status).toBe("stale_base");
+        expect(payloads.putImmutable).toHaveBeenCalledOnce();
+        expect(queries.find((q) => q.kind === "commit")?.values[8]).toBe(text);
+      } else {
+        // Until the document reads ductus-edit-steps-v4 (SRV-10A §11 t. 5).
+        expect(outcome).toEqual({ status: "invalid" });
+        expect(payloads.putImmutable).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  // KR-V4-SRV (contract v4 §10): the database lane names a work v4 by its v4
+  // revision 0, so the real lane, not a stand-in version, judges it as the
+  // stand-in above does; until the document reads ductus-edit-steps-v4 the
+  // segment is invalid and nothing is stored.
+  it("reads a v4 revision 0 as a v4 work and judges it as one, storing nothing until v4 steps are read", async () => {
+    const real = setup(CONTEXT_ROW, REVISION_ZERO_V4_SHA256);
+    const standIn = setup(CONTEXT_ROW, V1_ZERO, 4);
+    const outcome = await real.run(ending(V4_DOCUMENT, V4_STEPS));
+    expect(outcome).toEqual(await standIn.run(ending(V4_DOCUMENT, V4_STEPS)));
+    expect(outcome).not.toMatchObject({ code: "context_malformed" });
+    if (!goldenStepsAreV4) {
+      expect(outcome).toEqual({ status: "invalid" });
+      expect(real.payloads.putImmutable).not.toHaveBeenCalled();
+      expect(real.queries.some((q) => q.kind === "commit")).toBe(false);
+    }
+  });
+
+  it.each([
+    ["v1 steps", V1_TEXT, V1_STEPS],
+    ["v3 steps", V3_DOCUMENT, V3_STEPS],
+  ])("refuses %s on a work whose revision 0 is v4, storing nothing", async (_, text, format) => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, REVISION_ZERO_V4_SHA256);
+    expect(await run(ending(text, format))).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    expect(queries.some((q) => q.kind === "commit")).toBe(false);
+  });
+});
+
 // DAN-343 (contract on #896): the server takes a v3 segment and names v3 in
 // the descriptor it commits; citation-form in a v2 segment is refused before
 // anything is stored.
@@ -484,8 +842,15 @@ describe("createEvidenceService().commit signing", () => {
   function spying() {
     const withActor: WithActor = async (_token, fn) => {
       const tx: ActorTransaction = {
-        async query() {
-          return { rows: [snake(CONTEXT_ROW)] as never[], rowCount: 1 };
+        async query(text) {
+          // SRV-7F: the context's read of revision 0 names a v1 work, and its
+          // read of the kind a text work (SRV-V14-SHEET-COMMIT).
+          const row = text.includes("evidence.document_revision")
+            ? { content_hash: V1_ZERO }
+            : text.includes("document_kind")
+              ? snake({ documentKind: "text" })
+              : snake(CONTEXT_ROW);
+          return { rows: [row] as never[], rowCount: 1 };
         },
       };
       return fn(tx);
@@ -512,5 +877,318 @@ describe("createEvidenceService().commit signing", () => {
     expect(await service.commit("t", REQUEST, signing)).toEqual({ status: "txid_reused" });
     expect(commit).toHaveBeenCalledTimes(1);
     expect(commit.mock.calls[0]).toEqual(["t", expect.any(Object), expected]);
+  });
+});
+
+// F4-PREGLED-SRV items F4S-07, F4S-08 and F4S-09: the checks of a commit
+// against the server's clock and the work's own history. The answer STALE of
+// the acceptance stands for "the commit went on to the database".
+describe("createEvidenceService().commit against the clock and the work's history", () => {
+  const initial = chain.documentStates.find((state) => state.afterSequence === 0)!.value;
+  // The golden chain is a work of document v1.
+  const textReplayerOf = (version: number) => (version === 1 ? createEditStepsV1Replayer() : null);
+  const ENDED = Date.parse(
+    (golden.segment as unknown as { observedEndedAt: string }).observedEndedAt,
+  );
+  const history = (
+    body: string | null,
+    other: boolean | null = true,
+  ): EvidenceCommitHistory & {
+    documentAt: ReturnType<typeof vi.fn>;
+    otherSessionBetween: ReturnType<typeof vi.fn>;
+  } => ({
+    documentAt: vi.fn(async () => body),
+    otherSessionBetween: vi.fn(async () => other),
+  });
+
+  it("refuses a segment observed after the server's clock plus the bound, before storage (F4S-07)", async () => {
+    const late = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      now: () => ENDED - MAX_OBSERVED_AHEAD_MS - 1,
+    });
+    expect(await late.run()).toEqual({ status: "invalid" });
+    expect(late.payloads.putImmutable).not.toHaveBeenCalled();
+    const atBound = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      now: () => ENDED - MAX_OBSERVED_AHEAD_MS,
+    });
+    expect((await atBound.run()).status).toBe("stale_base");
+  });
+
+  it("goes on when the segment's steps reproduce its document from the current revision (F4S-08)", async () => {
+    const h = history(canonicalizeJcs(initial));
+    const { run } = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: h, textReplayerOf });
+    expect((await run()).status).toBe("stale_base");
+    expect(h.documentAt).toHaveBeenCalledWith(
+      "t",
+      golden.segment.documentId,
+      golden.segment.initialDocumentHash,
+    );
+  });
+
+  it("refuses a segment whose steps do not give the document it names, before storage (F4S-08)", async () => {
+    const [first, ...rest] = golden.segment.events;
+    const steps = (first!.steps as { slice: { content: { text: string }[] } }[]).map((step) => ({
+      ...step,
+      slice: { content: [{ type: "text", text: "Drukčiji izmišljeni tekst. " }] },
+    }));
+    const segment = segmentWith({ events: [{ ...first, steps }, ...rest] });
+    const { run, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      history: history(canonicalizeJcs(initial)),
+      textReplayerOf,
+    });
+    expect(await run({ segment })).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    // Without the history the same segment reaches the acceptance, as before.
+    expect((await setup().run({ segment })).status).toBe("stale_base");
+  });
+
+  it("does not refuse when the current document is not kept or is not the state it continues (F4S-08)", async () => {
+    for (const body of [null, "{not json", canonicalizeJcs({ schemaVersion: 1, nodes: [] })]) {
+      const { run } = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+        history: history(body),
+        textReplayerOf,
+      });
+      expect((await run()).status).toBe("stale_base");
+    }
+  });
+
+  it("refuses keep_local over revisions of the same session only (F4S-09)", async () => {
+    const resolution = { kind: "keep_local" as const, conflictBaseRevision: 1 };
+    const same = history(canonicalizeJcs(initial), false);
+    const refused = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: same });
+    expect(await refused.run({ resolution })).toEqual({ status: "invalid" });
+    expect(same.otherSessionBetween).toHaveBeenCalledWith("t", {
+      documentId: golden.segment.documentId,
+      fromRevision: 1,
+      toRevision: 3,
+      sessionId: (golden.segment as unknown as { sessionId: string }).sessionId,
+    });
+    expect(refused.payloads.putImmutable).not.toHaveBeenCalled();
+
+    const other = history(canonicalizeJcs(initial), true);
+    const accepted = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: other });
+    expect((await accepted.run({ resolution })).status).toBe("stale_base");
+
+    const unknown = setup(CONTEXT_ROW, V1_ZERO, undefined, {
+      history: history(canonicalizeJcs(initial), null),
+    });
+    expect(await unknown.run({ resolution })).toEqual({
+      status: "unavailable",
+      stage: "context",
+      code: "context_failed",
+    });
+
+    // No resolution asks nothing about sessions.
+    const plain = history(canonicalizeJcs(initial), false);
+    expect((await setup(CONTEXT_ROW, V1_ZERO, undefined, { history: plain }).run()).status).toBe(
+      "stale_base",
+    );
+    expect(plain.otherSessionBetween).not.toHaveBeenCalled();
+  });
+
+  it("keeps refusing keep_local on the revision the commit is written on (F4S-09)", async () => {
+    const { run } = setup(CONTEXT_ROW, V1_ZERO, undefined, { history: history(null, true) });
+    expect(
+      await run({ resolution: { kind: "keep_local", conflictBaseRevision: REQUEST.baseRevision } }),
+    ).toEqual({ status: "invalid" });
+  });
+});
+
+// F4S-V4-REPLAY: the step check of a commit for slides and spreadsheet works,
+// from a kept checkpoint or from revision 0, within its bound. Invented
+// decks, sheets and ids only.
+describe("createEvidenceService().commit checks the steps of every kind (F4S-V4-REPLAY)", () => {
+  const SLIDE = "00000000-0000-4000-8000-0000000000b1";
+  const SHEET = sheetRevisionZeroDocument().sheets[0]!.id;
+  const sha = (doc: unknown) => createHash("sha256").update(canonicalizeJcs(doc)).digest("hex");
+
+  type Kind = "slides" | "spreadsheet";
+  const zeroOf = (kind: Kind): unknown =>
+    kind === "slides" ? slidesRevisionZeroDocument() : sheetRevisionZeroDocument();
+  const format = (kind: Kind) => (kind === "slides" ? SLIDE_STEP_FORMAT_V1 : SHEET_STEP_FORMAT_V1);
+  const goodSteps = (kind: Kind): unknown[] =>
+    kind === "slides"
+      ? [{ type: "slideAdd", slideId: SLIDE, layout: "title", index: 1 }]
+      : [{ type: "cellSet", sheetId: SHEET, ref: "A1", value: "Izmisljeno" }];
+  const apply = (kind: Kind, doc: unknown, steps: unknown[]): unknown => {
+    if (kind === "slides") {
+      const parsed = parseSlideSteps(steps);
+      if (!parsed.ok) throw new Error("fixture steps");
+      const applied = applySlideSteps(doc as SlidesDocument, parsed.steps);
+      if (!applied.ok) throw new Error("fixture refused");
+      return applied.doc;
+    }
+    const parsed = parseSheetSteps(steps);
+    if (!parsed.ok) throw new Error("fixture steps");
+    const applied = applySheetSteps(doc as SheetDocument, parsed.steps);
+    if (!applied.ok) throw new Error("fixture refused");
+    return applied.doc;
+  };
+
+  /** One segment of events from `start`: each event's steps, and the document it claims to end in. */
+  function segmentOf(kind: Kind, start: unknown, events: { steps: unknown[]; after: unknown }[]) {
+    let before = sha(start);
+    const out = events.map((event, index) => {
+      const after = sha(event.after);
+      const built = {
+        sequence: index + 1,
+        source: "editor",
+        steps: event.steps,
+        touchedNodeIds: [kind === "slides" ? SLIDE : SHEET],
+        beforeDocumentHash: before,
+        afterDocumentHash: after,
+      };
+      before = after;
+      return built;
+    });
+    const last = events.at(-1)!.after;
+    return {
+      segment: new TextEncoder().encode(
+        canonicalizeJcs({
+          ...golden.segment,
+          sequenceFrom: 1,
+          sequenceTo: events.length,
+          predecessorSegmentHash: null,
+          initialDocumentHash: sha(start),
+          finalDocumentHash: sha(last),
+          events: out,
+          captureContext: { editorModel: "prosemirror", transactionFormat: format(kind) },
+        }),
+      ),
+      document: new TextEncoder().encode(canonicalizeJcs(last)),
+    };
+  }
+
+  function service(
+    kind: Kind,
+    start: unknown,
+    kept: string | null,
+    extra: Partial<EvidenceCommitDependencies> = {},
+  ) {
+    const readContext = vi.fn().mockResolvedValue({
+      status: "ok",
+      context: {
+        evidencePackageId: "paket-izmisljeni-1",
+        institutionId: INSTITUTION,
+        evidenceDomainId: "00000000-0000-4000-8000-0000000000d1",
+        evidenceProfileId: golden.segment.evidenceProfileId,
+        maxPayloadBytes: 262144,
+        transactionKnown: false,
+        documentSchemaVersion: 1,
+        documentKind: kind,
+        state: {
+          currentRevision: 0,
+          documentHash: sha(start),
+          headSegmentHash: null,
+          lastSequenceTo: 0,
+        },
+      },
+    });
+    const commit = vi.fn().mockResolvedValue({ status: "stale_base" });
+    const payloads = {
+      putImmutable: vi.fn(async () => ({ status: "stored" as const, storageRef: "memory:ref" })),
+      storageRefFor: vi.fn(),
+    };
+    const history = {
+      documentAt: vi.fn(async () => kept),
+      otherSessionBetween: vi.fn(async () => true),
+    };
+    const evidence = createEvidenceService({
+      committer: { readContext, commit } as never,
+      payloads: payloads as never,
+      history,
+      now: () => Date.parse("2026-10-12T09:00:00.000Z"),
+      ...extra,
+    });
+    const run = (body: { segment: Uint8Array; document: Uint8Array }) =>
+      evidence.commit("t", {
+        documentId: golden.segment.documentId,
+        clientTransactionId: "tx-izmisljeni-1",
+        baseRevision: 0,
+        ...body,
+      });
+    return { run, commit, payloads, history };
+  }
+
+  for (const kind of ["slides", "spreadsheet"] as const) {
+    it(`commits a ${kind} segment whose steps give its document, from revision 0`, async () => {
+      const zero = zeroOf(kind);
+      const after = apply(kind, zero, goodSteps(kind));
+      const { run, commit, history } = service(kind, zero, null);
+      expect(await run(segmentOf(kind, zero, [{ steps: goodSteps(kind), after }]))).toEqual({
+        status: "stale_base",
+      });
+      expect(commit).toHaveBeenCalledTimes(1);
+      expect(history.documentAt).toHaveBeenCalledWith("t", golden.segment.documentId, sha(zero));
+    });
+
+    it(`refuses a ${kind} segment whose steps do not give the document it names, before storage`, async () => {
+      const zero = zeroOf(kind);
+      // A valid document of the kind, but not the one the steps make.
+      const other = apply(kind, apply(kind, zero, goodSteps(kind)), [
+        kind === "slides"
+          ? { type: "notesSet", slideId: SLIDE, notes: "Izmisljene biljeske" }
+          : {
+              type: "cellSet",
+              sheetId: SHEET,
+              ref: "B2",
+              value: 7,
+            },
+      ]);
+      for (const kept of [null, canonicalizeJcs(zero)]) {
+        const { run, commit, payloads } = service(kind, zero, kept);
+        expect(
+          await run(segmentOf(kind, zero, [{ steps: goodSteps(kind), after: other }])),
+        ).toEqual({ status: "invalid" });
+        expect(payloads.putImmutable).not.toHaveBeenCalled();
+        expect(commit).not.toHaveBeenCalled();
+      }
+    });
+
+    it(`checks a later ${kind} commit from the kept document of the current revision`, async () => {
+      const zero = zeroOf(kind);
+      const current = apply(kind, zero, goodSteps(kind));
+      const steps =
+        kind === "slides"
+          ? [{ type: "notesSet", slideId: SLIDE, notes: "Izmisljene biljeske" }]
+          : [{ type: "cellSet", sheetId: SHEET, ref: "B2", value: 7 }];
+      const good = segmentOf(kind, current, [{ steps, after: apply(kind, current, steps) }]);
+      const bad = segmentOf(kind, current, [{ steps, after: current }]);
+      expect((await service(kind, current, canonicalizeJcs(current)).run(good)).status).toBe(
+        "stale_base",
+      );
+      expect(await service(kind, current, canonicalizeJcs(current)).run(bad)).toEqual({
+        status: "invalid",
+      });
+      // Not kept and not revision 0: the check is not made, as before (D-11).
+      expect((await service(kind, current, null).run(bad)).status).toBe("stale_base");
+    });
+
+    it(`stops the ${kind} check at its bound and leaves the segment to the submission`, async () => {
+      const zero = zeroOf(kind);
+      const first = apply(kind, zero, goodSteps(kind));
+      const steps =
+        kind === "slides"
+          ? [{ type: "notesSet", slideId: SLIDE, notes: "Izmisljene biljeske" }]
+          : [{ type: "cellSet", sheetId: SHEET, ref: "B2", value: 7 }];
+      // The second event is wrong, but the bound is spent before it.
+      const body = segmentOf(kind, zero, [
+        { steps: goodSteps(kind), after: first },
+        { steps, after: first },
+      ]);
+      let clock = 0;
+      const spent = { limitMs: 10, now: () => (clock += 11) - 11 };
+      expect((await service(kind, zero, null, { stepCheckBudget: spent }).run(body)).status).toBe(
+        "stale_base",
+      );
+      // Within the bound the same segment is refused.
+      const ample = { limitMs: 10, now: () => 0 };
+      expect(await service(kind, zero, null, { stepCheckBudget: ample }).run(body)).toEqual({
+        status: "invalid",
+      });
+    });
+  }
+
+  it("keeps the default bound of the check", () => {
+    expect(COMMIT_STEP_CHECK_BUDGET_MS).toBe(2_000);
   });
 });

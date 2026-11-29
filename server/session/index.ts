@@ -27,6 +27,8 @@ export type {
   WithActor,
 } from "../database/index.ts";
 export {
+  ACCOUNT_SESSION_TAG_LABEL,
+  accountSessionTag,
   PRINCIPAL_SCOPE_LABEL,
   principalScope,
   SESSION_TAG_LABEL,
@@ -52,7 +54,7 @@ export {
   SESSION_STATES,
   type SessionState,
 } from "./state.ts";
-export { DEFAULT_RETURN_TO, safeReturnTo } from "./return-to.ts";
+export { DEFAULT_RETURN_TO, SIGNED_OUT_PATH, safeReturnTo } from "./return-to.ts";
 export {
   CHALLENGE_CAPACITY,
   type ChallengePurpose,
@@ -84,3 +86,8 @@ export {
   sessionCookieOptions,
   type SessionCookieOptions,
 } from "./session-token.ts";
+export {
+  purgeEndedSessionsJob,
+  PURGE_ENDED_SESSIONS_JOB,
+  registerPurgeEndedSessions,
+} from "./purge-ended/index.ts";

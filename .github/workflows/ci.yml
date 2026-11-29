@@ -1,12 +1,15 @@
 name: CI
 on:
-  push: { branches: [main] }
+  push: { branches: [main, migracija/kopija-ductus-backend] }
   pull_request:
 permissions:
   contents: read
+# CI-BRZINA: a newer push to a pull request or to the migration base cancels
+# the older run (its result is stale and it holds org runners); a push to
+# main never, each main run has its own group.
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}
 # DAN-867: every run step is bash -eo pipefail (scripts/ci/shell.ts); without
 # it GitHub runs bash -e {0}, and a failed command in a pipe passes.
 defaults:
@@ -25,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.ref == 'main' && github.event.pull_request.base.sha || 'main' }}
+          ref: ${{ (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'migracija/kopija-ductus-backend') && github.event.pull_request.base.sha || 'main' }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -38,7 +41,7 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "$EVENT_NAME" != pull_request ] || [ "$PR_BASE_REF" != main ]; then
+          if [ "$EVENT_NAME" != pull_request ] || { [ "$PR_BASE_REF" != main ] && [ "$PR_BASE_REF" != migracija/kopija-ductus-backend ]; }; then
             echo 'profile=full' >> "$GITHUB_OUTPUT"
           elif [ ! -f scripts/ci/scope.ts ] || [ -L scripts/ci/scope.ts ]; then
             echo 'profile=full' >> "$GITHUB_OUTPUT"
@@ -49,8 +52,23 @@ jobs:
           fi
 
   checks:
-    name: Provjere i testovi
+    name: Provjere i testovi (${{ matrix.leg }})
     runs-on: ubuntu-latest
+    strategy:
+      # SRV-CI-UBRZANJE: leg "provjere" runs every static check (types,
+      # ledger, lint, format, equality, the release dry run, the contract
+      # check and both images) in parallel with the tests, and four legs
+      # split the vitest unit and integration projects by measured time
+      # (.github/workflows/shard-plan.ts, timings in shard-timings.json;
+      # every file on exactly one leg, one the table does not know costs the
+      # median), leg i/4. The property tests run twice per run (two fast-check
+      # seeds, as before on legs 3/4 and 4/4), one after the other on their own
+      # leg, svojstveni, in parallel with the others. All legs are one job, so ci-ok, which knows exactly
+      # scope, checks and database, sees one result for them, failed when any
+      # leg failed. Every check still runs on every run.
+      fail-fast: false
+      matrix:
+        leg: [provjere, svojstveni, 1/4, 2/4, 3/4, 4/4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,12 +80,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Provjera tipova
+        if: matrix.leg == 'provjere'
         run: pnpm typecheck
       # D-91 (1), S-0.13: db/main/migrations.sum matches the files, and no
       # migration of the base (PR base, or main before this push) changed or
       # disappeared. On a PR the checkout is the merge commit, so main's newer
       # migrations count. Ported from the Ductus step "Migration ledger (D-91)".
       - name: Knjiga migracija (D-91)
+        if: matrix.leg == 'provjere'
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
@@ -83,25 +103,50 @@ jobs:
             node scripts/db/migrations-ledger.ts
           fi
       - name: Lint
+        if: matrix.leg == 'provjere'
         run: pnpm lint
       - name: Formatiranje
+        if: matrix.leg == 'provjere'
         run: pnpm format:check
       - name: Unit testovi
-        run: pnpm test:unit
-      - name: Svojstveni testovi
+        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
+        env:
+          SHARD: ${{ matrix.leg }}
+        run: |
+          mapfile -t FILES < <(node .github/workflows/shard-plan.ts unit "$SHARD")
+          [ "${#FILES[@]}" -gt 0 ]
+          pnpm test:unit "${FILES[@]}"
+      # SRV-1512 (plan M7.9, R-07): the text of an invented work in the API, the
+      # export snapshot and the DOCX must be the same; a difference fails the build.
+      # Its own step, so the check is visible and stays required through ci-ok.
+      - name: Test jednakosti prikaza (R-07)
+        if: matrix.leg == 'provjere'
+        run: pnpm test:equality
+      - name: Svojstveni testovi (1/2)
+        if: matrix.leg == 'svojstveni'
+        run: pnpm test:property
+      - name: Svojstveni testovi (2/2)
+        if: matrix.leg == 'svojstveni'
         run: pnpm test:property
       - name: Integracijski testovi
-        run: pnpm test:integration
+        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
+        env:
+          SHARD: ${{ matrix.leg }}
+        run: |
+          mapfile -t FILES < <(node .github/workflows/shard-plan.ts integration "$SHARD")
+          [ "${#FILES[@]}" -gt 0 ]
+          pnpm test:integration "${FILES[@]}"
       # U10-b (DAN-742): the whole path of publish.yml except the upload, with
       # no token: stage and check, pack, check the unpacked tarball, and a dry
       # run of `npm publish` of each tarball.
       - name: Probna objava
+        if: matrix.leg == 'provjere'
         run: |
           pnpm release:check
           pnpm release:tarball contracts test-fakes
           for file in dist/release/tarball/*.tgz; do npm publish --dry-run --ignore-scripts "$file"; done
       - name: Zaštita od lomljenja ugovora
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.leg == 'provjere'
         run: |
           git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF"
           pnpm contracts:breaking FETCH_HEAD
@@ -110,9 +155,10 @@ jobs:
       # checks, not a job of its own: ci-ok runs from main and refuses an
       # unknown job. Also on the docs profile, an accepted cost.
       - name: Slika web procesa (DAN-893)
+        if: matrix.leg == 'provjere'
         run: |
           docker build -f infra/web/Dockerfile -t ductura-web:ci .
-          [ "$(docker run --rm --entrypoint find ductura-web:ci /app | sort | tr '\n' ' ')" = "/app /app/dist /app/dist/server.js " ]
+          [ "$(docker run --rm --entrypoint find ductura-web:ci /app | sort | tr '\n' ' ')" = "/app /app/config /app/config/faculties /app/config/faculties/demo-fakultet /app/config/faculties/demo-fakultet/declaration /app/config/faculties/demo-fakultet/declaration/1.json /app/dist /app/dist/pdf-import-worker.js /app/dist/server.js /app/dist/worker.js " ]
           [ "$(docker run --rm --entrypoint id ductura-web:ci -u)" != 0 ]
           docker image inspect ductura-web:ci \
             | jq -e '[.[0].Config.Env[] | split("=")[0]] - ["PATH", "NODE_VERSION", "YARN_VERSION", "HOST", "PORT"] == []'
@@ -130,9 +176,10 @@ jobs:
           docker stop ductura-web
           [ "$(docker inspect -f '{{.State.ExitCode}}' ductura-web)" = 0 ]
       - name: Slika testnog servera (DAN-938)
+        if: matrix.leg == 'provjere'
         run: |
           docker build -f infra/web/Dockerfile --target test-server -t ductura-test-server:ci .
-          [ "$(docker run --rm --entrypoint find ductura-test-server:ci /app | sort | tr '\n' ' ')" = "/app /app/dist /app/dist/server.js " ]
+          [ "$(docker run --rm --entrypoint find ductura-test-server:ci /app | sort | tr '\n' ' ')" = "/app /app/config /app/config/faculties /app/config/faculties/demo-fakultet /app/config/faculties/demo-fakultet/declaration /app/config/faculties/demo-fakultet/declaration/1.json /app/dist /app/dist/pdf-import-worker.js /app/dist/server.js /app/dist/worker.js " ]
           [ "$(docker run --rm --entrypoint id ductura-test-server:ci -u)" != 0 ]
           docker image inspect ductura-test-server:ci \
             | jq -e '[.[0].Config.Env[] | select(test("^(PATH|NODE_VERSION|YARN_VERSION)=") | not)] | sort
@@ -149,12 +196,53 @@ jobs:
           curl -fsS "http://127.0.0.1:4001/api/v1/health"
           docker stop ductura-test-server
           [ "$(docker inspect -f '{{.State.ExitCode}}' ductura-test-server)" = 0 ]
+      # CI-RED-SBOM (Daniel 27. 11. 2026: CI waits for runners, not for work):
+      # the SBOM and the build without source maps, before a workflow of their
+      # own (sbom.yml, one more runner on every pull request push). The leg
+      # already has the install, so this adds only the SBOM and two builds.
+      # pnpm 11 provides the SBOM command; installs and builds still use the
+      # repo's pnpm pin. In the workspace, not the runner's temp directory: no
+      # runner context in expressions.
+      - name: SBOM iz zaključanih produkcijskih ovisnosti
+        if: matrix.leg == 'provjere'
+        run: |
+          mkdir -p sbom-out
+          npm exec --yes --package=pnpm@11.28.13 -- pnpm --pm-on-fail=ignore sbom \
+            --filter @ductura/institution-server --sbom-format cyclonedx --sbom-type application \
+            --prod --lockfile-only --out sbom-out/sbom.cdx.json
+      - if: matrix.leg == 'provjere'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: institution-server-sbom
+          path: sbom-out/sbom.cdx.json
+          if-no-files-found: error
+      - name: Produkcijski build bez source mapa
+        if: matrix.leg == 'provjere'
+        run: |
+          pnpm build
+          mkdir -p dist/source-map-check
+          probe=dist/source-map-check/probe.js.map
+          trap 'rm -f -- "$probe"' EXIT
+          touch "$probe"
+          if pnpm build > "$RUNNER_TEMP/build-with-map.log" 2>&1; then
+            echo 'Build je prihvatio .map datoteku.' >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/build-with-map.log"
+          grep -F 'Production build contains source maps: source-map-check/probe.js.map' "$RUNNER_TEMP/build-with-map.log"
 
   database:
-    name: PostgreSQL i pgTAP
+    name: PostgreSQL i pgTAP (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: scope
     if: needs.scope.outputs.profile == 'full'
     runs-on: ubuntu-latest
+    strategy:
+      # Three legs split the vitest database and integration-pg projects by
+      # file (vitest --shard) and the pgTAP files of the main database
+      # (scripts/db/native-db.ts, SHARD); everything else runs on every leg.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     env:
       PGBIN: /usr/lib/postgresql/17/bin
       PGPORT: "5499"
@@ -201,7 +289,7 @@ jobs:
           pg_prove --psql-bin "$PGBIN/psql" --failures "${files[@]}"
       # S-0.13 (DAN-726): the migration tests in tests/db, ported from Ductus
       # tests/integration, need the database of the Ductus local stack and CI:
-      # 127.0.0.1:54329, database and superuser ductus with the public
+      # 127.0.0.1:54329, database ductura, superuser ductus, with the public
       # local-only password of Ductus compose.yaml (no secret). A second
       # cluster of the same PostgreSQL 17, so the pgTAP smoke test above keeps
       # its own. The roles come from db/main/local/migrator.sql, then every
@@ -223,10 +311,10 @@ jobs:
           "$PGBIN/pg_ctl" -D "$RUNNER_TEMP/main-data" -l "$RUNNER_TEMP/main.log" -w start \
             -o "-p 54329 -k $RUNNER_TEMP -c listen_addresses=127.0.0.1"
           "$PGBIN/psql" "postgres://ductus:$MAIN_PASSWORD@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 \
-            -c 'CREATE DATABASE ductus'
+            -c 'CREATE DATABASE ductura'
       - name: Uloge i migracije (migrate-locked)
         env:
-          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus
+          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
         run: |
           "$PGBIN/psql" "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f db/main/local/migrator.sql
           node scripts/db/migrate-locked.ts --url "$DATABASE_URL?sslmode=disable&role=ductus_migrator"
@@ -234,7 +322,7 @@ jobs:
           # (APP_DATABASE_URL of the database project in vitest.config.ts), as
           # Ductus `pnpm db:migrate` provisions it. The file refuses TCP, so it
           # runs over this cluster's socket.
-          "$PGBIN/psql" -h "$RUNNER_TEMP" -p 54329 -U ductus -d ductus -v ON_ERROR_STOP=1 -q -f db/main/local/app-login.sql
+          "$PGBIN/psql" -h "$RUNNER_TEMP" -p 54329 -U ductus -d ductura -v ON_ERROR_STOP=1 -q -f db/main/local/app-login.sql
           applied="$("$PGBIN/psql" "$DATABASE_URL" -tAc 'SELECT count(*) FROM public.schema_migrations')"
           files="$(find db/main/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           echo "Primijenjeno $applied od $files migracija."
@@ -245,7 +333,7 @@ jobs:
       # --database legal` as ductus_legal_migrator.
       - name: Baza pravnih tekstova (migrate-locked --database legal)
         env:
-          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus
+          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
           LEGAL_DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus_legal
         run: |
           "$PGBIN/psql" "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f db/legal/local/create-database.sql
@@ -298,17 +386,52 @@ jobs:
             -o "-p $DUCTUS_NATIVE_PGPORT -k $RUNNER_TEMP -c listen_addresses=127.0.0.1"
           PATH="$PGBIN:$PATH" pnpm db:up:native
           PATH="$PGBIN:$PATH" pnpm db:up:native
+      # ZEL-S1 (Ductus#2028 c.7020129567): the local S3 of the copied Ductus
+      # tests in pnpm test:database (tests/db/ductus/*payload*, *storage*), as
+      # Ductus runs it: RustFS 1.0.0 on 127.0.0.1:9100 with the public
+      # local-only keys of Ductus compose.yaml (no secret). Natively, as Ductus
+      # scripts/local/native/up.mjs starts it, so S-0.14 holds. The archive is
+      # checked against the published SHA-256 before it is unpacked or run.
+      - name: Lokalni S3 (RustFS 1.0.0, nativno)
+        env:
+          RUSTFS_URL: https://github.com/rustfs/rustfs/releases/download/1.0.0/rustfs-linux-x86_64-gnu-v1.0.0.zip
+          RUSTFS_SHA256: 2d5059501745682664c3d345b22274b66079c952fbec7e1ce66980ef4515cd42
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/rustfs.zip" "$RUSTFS_URL"
+          echo "$RUSTFS_SHA256  $RUNNER_TEMP/rustfs.zip" | sha256sum -c --strict -
+          unzip -q "$RUNNER_TEMP/rustfs.zip" rustfs -d "$RUNNER_TEMP/rustfs"
+          mkdir -p "$RUNNER_TEMP/rustfs-data"
+          RUSTFS_ACCESS_KEY=ductus-local RUSTFS_SECRET_KEY=ductus-local-only RUSTFS_CONSOLE_ENABLE=false \
+            nohup "$RUNNER_TEMP/rustfs/rustfs" server --address 127.0.0.1:9100 "$RUNNER_TEMP/rustfs-data" \
+            > "$RUNNER_TEMP/rustfs.log" 2>&1 &
+          # Ready only when the S3 layer refuses anonymous listing (403), as Ductus checks it.
+          # Each probe is bounded, so a listener that never answers cannot hold the 30 s limit.
+          deadline=$((SECONDS + 30))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if [ "$(curl -s --max-time 2 -o /dev/null -w '%{http_code}' http://127.0.0.1:9100/)" = 403 ]; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/rustfs.log" >&2
+          exit 1
       - name: Testovi migracija
         env:
-          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus
+          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
           LOGS_DATABASE_URL: postgres://ductus:ductus-logs-local-only@127.0.0.1:54330/ductus_logs
-        run: pnpm test:database
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        # pnpm test:database split in its two vitest runs, so each gets the shard.
+        run: |
+          pnpm exec vitest run --project database --shard="$SHARD"
+          pnpm test:integration:pg --shard="$SHARD"
       # S-0.15 (DAN-728): the pgTAP matrix ported from Ductus db/tests
       # (db/main/tests) against the migrated and provisioned native main
       # database from `pnpm db:up:native` above, as Ductus runs
       # `pg_prove --recurse --ext .sql` after `pnpm db:migrate`. The smoke step
       # above globs only db/tests, so the matrix never runs on its empty database.
+      # ZEL-CI-SRV: each leg runs its share of the files (SHARD); every leg
+      # checks that the legs together run each file exactly once.
       - name: pgTAP glavne baze (pnpm test:db:native)
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: PATH="$PGBIN:$PATH" pnpm test:db:native
       # S-1F-d (DAN-797): the pgTAP of the logs and legal databases, each over
       # its own migrated database from the steps above, as the superuser over
@@ -343,14 +466,35 @@ jobs:
           # receipt and an object in the local S3; the same build under production is 503.
           PATH="$PGBIN:$PATH" node scripts/stack/vs1-commit-check.ts
           # Health reads no database: check that the server's own login reaches it.
-          "$PGBIN/psql" "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54360/ductus" -tAc 'SELECT 1'
+          "$PGBIN/psql" "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:25360/ductura" -tAc 'SELECT 1'
+      # ZEL-SRV-PGCTL: diagnostics only. `pg_ctl: could not start server` does not
+      # say why; the postmaster logs of every cluster of this job do. Also the
+      # listeners and the ephemeral port range: 54329 and 54330 lie inside it
+      # (32768-60999), so an outgoing connection can hold such a port. The VS-1
+      # PostgreSQL therefore listens on 25360, below the range (SRV-CI-VS1-PORT:
+      # runs 45839389209 and 45841997971 failed with the old default port taken).
+      - name: Dijagnostika PostgreSQL-a (zadnjih 100 redaka loga)
+        if: failure()
+        run: |
+          for log in "$RUNNER_TEMP/pg.log" "$RUNNER_TEMP/main.log" "$RUNNER_TEMP/logs.log" "$RUNNER_TEMP/native.log" "$GITHUB_WORKSPACE/.stack/vs1/postgres.log"; do
+            echo "::group::$log"
+            if [ -f "$log" ]; then tail -n 100 "$log"; else echo "(no such log)"; fi
+            echo "::endgroup::"
+          done
+          echo "::group::clusters, ports, shared memory"
+          show() { "$@" || echo "($* exited $?)"; }
+          show pgrep -a postgres
+          show cat /proc/sys/net/ipv4/ip_local_port_range
+          show ss -tanp
+          show ipcs -m
+          echo "::endgroup::"
       # Also after a failed up, but not when the job stopped before it (then
       # nothing of the stack runs and pnpm may not even be installed).
       - name: Gašenje stoga VS-1 (pnpm stack:vs1 down)
         if: always() && steps.vs1-up.outcome != 'skipped'
         run: |
           PATH="$PGBIN:$PATH" pnpm stack:vs1 down
-          for port in 54360 4100 4180 4191; do
+          for port in 25360 4100 4180 4191; do
             if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then echo "port $port still answers" >&2; exit 1; fi
           done
           if pgrep -f "$GITHUB_WORKSPACE/(dist/server.js|.stack/vs1/pgdata|packages/test-fakes/oidc/server.ts|scripts/stack/local-s3.ts)"; then
@@ -365,7 +509,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.ref == 'main' && github.event.pull_request.base.sha || 'main' }}
+          ref: ${{ (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'migracija/kopija-ductus-backend') && github.event.pull_request.base.sha || 'main' }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

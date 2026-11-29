@@ -7,8 +7,10 @@ import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { type EvidenceSetup, type S3Credentials, serverEvidenceEnv } from "../stack/index.ts";
+
 /** The ports of contract §1. */
-export const PORTS = Object.freeze({ edge: 8000, server: 4000, oidc: 8090 });
+export const PORTS = Object.freeze({ edge: 8000, server: 4000, oidc: 8090, s3: 4192 });
 /** The issuer of the simulator; db/main/local/seed.sql stores the same spelling. */
 export const ISSUER = `http://localhost:${PORTS.oidc}`;
 /** The browser's one origin, the edge proxy of the Preloader (contract §1). */
@@ -16,7 +18,7 @@ export const EDGE_ORIGIN = `http://localhost:${PORTS.edge}`;
 /** The origin with `--izravno`: the browser talks to the server itself, without the edge. */
 export const DIRECT_ORIGIN = `http://localhost:${PORTS.server}`;
 /** The database every migration and login of the main database names (scripts/db/databases.ts). */
-export const DATABASE = "ductus";
+export const DATABASE = "ductura";
 /** The fake provider's one client, public local-only values (packages/test-fakes/oidc/server.ts). */
 export const LOCAL_OIDC_CLIENT = Object.freeze({ id: "ductus-local", secret: "ductus-local-only" });
 
@@ -42,13 +44,13 @@ export type AdminTarget = {
 
 /**
  * DATABASE_URL: a superuser of a PostgreSQL on this machine. Its database may
- * be empty, `postgres` or `ductus`; the stack always uses `ductus`, so the
+ * be empty, `postgres` or `ductura`; the stack always uses `ductura`, so the
  * migrator never takes over another database. Errors never echo the value.
  */
 export function adminTarget(raw: string | undefined): AdminTarget {
   if (raw === undefined || raw.trim() === "")
     throw new Error(
-      "DATABASE_URL is not set (example: postgres://postgres:<password>@localhost:5432/ductus); see docs/LOKALNO.md",
+      "DATABASE_URL is not set (example: postgres://postgres:<password>@localhost:5432/ductura); see docs/LOKALNO.md",
     );
   let url: URL;
   try {
@@ -103,6 +105,26 @@ const SECRETS_FILE = "lokalno-tajne.json";
 export const TOKEN_FILE = "provisioning-token";
 /** The simulator's named accounts (packages/test-fakes/oidc/simulated-accounts.ts). */
 export const ACCOUNTS_FILE = "oidc-racuni.json";
+/**
+ * The committed accounts of the local seed (SRV-01 and SRV-17),
+ * relative to the repository root.
+ */
+export const SEED_ACCOUNTS_FILE = "db/main/local/lazni-oidc-racuni.json";
+
+/**
+ * The accounts file the simulator gets: .local/oidc-racuni.json when the
+ * developer keeps one (it replaces the seed's), else the seed's committed file.
+ */
+export function accountsFileFor(
+  root: string,
+  localDir: string,
+  exists: (path: string) => boolean,
+): string | undefined {
+  const local = join(localDir, ACCOUNTS_FILE);
+  if (exists(local)) return local;
+  const seed = join(root, SEED_ACCOUNTS_FILE);
+  return exists(seed) ? seed : undefined;
+}
 
 const SECRET_RE = /^[A-Za-z0-9_-]{32,128}$/u;
 const newSecret = (): string => randomBytes(32).toString("base64url");
@@ -162,9 +184,13 @@ export type StackOptions = {
 };
 
 /** The default options of contract §1. */
-export function stackOptions(direct: boolean, accountsFile?: string): StackOptions {
+export function stackOptions(
+  direct: boolean,
+  accountsFile?: string,
+  origin?: string,
+): StackOptions {
   return {
-    origin: direct ? DIRECT_ORIGIN : EDGE_ORIGIN,
+    origin: origin ?? (direct ? DIRECT_ORIGIN : EDGE_ORIGIN),
     serverPort: PORTS.server,
     oidcPort: PORTS.oidc,
     issuer: ISSUER,
@@ -175,7 +201,7 @@ export function stackOptions(direct: boolean, accountsFile?: string): StackOptio
 // Variables a child never takes from the caller: database and login steering,
 // and NODE_ENV, which each child gets from here.
 const STEERING =
-  /^(?:PG|PSQL|DBMATE_|DATABASE_URL$|APP_|AUTH_|OIDC_|DUCTUS_|DUCTURA_|NODE_ENV$|NODE_OPTIONS$|HOST$|PORT$|ISSUER$|REDIRECT_URI$|POST_LOGOUT_REDIRECT_URI$|BACKCHANNEL_LOGOUT_URI$|FAKE_OIDC_)/iu;
+  /^(?:PG|PSQL|DBMATE_|DATABASE_URL$|APP_|AUTH_|OIDC_|DUCTUS_|DUCTURA_|NODE_ENV$|NODE_OPTIONS$|HOST$|PORT$|ISSUER$|REDIRECT_URI$|POST_LOGOUT_REDIRECT_URI$|BACKCHANNEL_LOGOUT_URI$|FAKE_OIDC_|EVIDENCE_|VS1_)/iu;
 
 /**
  * The caller's environment without anything that steers a database, a login
@@ -208,11 +234,27 @@ export function oidcEnv(options: StackOptions): Record<string, string> {
   };
 }
 
-/** The server's own variables: the fake provider, both logins and the provisioning token. */
+/**
+ * The evidence storage and receipt key of the local stack (INT-08): the
+ * institution of the seed, the signing seed file outside the checkout and the
+ * credentials of this run's local S3 (scripts/stack/evidence.ts).
+ */
+export type LocalEvidence = EvidenceSetup & {
+  readonly s3Port: number;
+  readonly credentials: S3Credentials;
+};
+
+/**
+ * The server's own variables: the fake provider, both logins and the
+ * provisioning token; with `evidence` also EVIDENCE_STORAGE_DOMAINS, the S3
+ * credentials and DUCTUS_DEV_SIGNING_KEY_FILE, so that a commit reaches the
+ * storage and the signer instead of answering 503.
+ */
 export function serverEnv(
   options: StackOptions,
   database: Pick<AdminTarget, "host" | "port">,
   secrets: LocalSecrets,
+  evidence?: LocalEvidence,
 ): Record<string, string> {
   return {
     NODE_ENV: "development",
@@ -227,6 +269,30 @@ export function serverEnv(
     OIDC_CLIENT_SECRET: LOCAL_OIDC_CLIENT.secret,
     OIDC_REDIRECT_URI: callback(options.origin),
     DUCTURA_PROVISIONING_TOKEN: secrets.provisioningToken,
+    ...(evidence === undefined
+      ? {}
+      : serverEvidenceEnv(evidence, evidence.s3Port, evidence.credentials)),
+  };
+}
+
+/** The only renderer origins the server accepts (server/downloads/export/pdf/slides-pdf.ts). */
+const LOOPBACK_ORIGIN = /^http:\/\/(?:127\.0\.0\.1|\[::1\]):[1-9][0-9]{0,4}$/u;
+
+/**
+ * The local-only switches the caller may hand to the server. baseEnv drops every
+ * DUCTUS_* and DUCTURA_* variable, so the analysis switch of SRV-ANALIZA-LOKALNO
+ * (server/http/analysis/index.ts) passes only here, and only as exactly "1";
+ * the server still checks its own local stack marker. The local PDF renderer
+ * (LOK-SRV-PDF-ORIGIN, Gotenberg started by the local tooling) passes only as a
+ * loopback origin, the same form the server itself requires.
+ */
+export function localSwitches(env: Env): Record<string, string> {
+  const renderer = env.DUCTURA_PDF_RENDERER_ORIGIN;
+  return {
+    ...(env.DUCTUS_ANALYSIS_LOCAL === "1" ? { DUCTUS_ANALYSIS_LOCAL: "1" } : {}),
+    ...(renderer !== undefined && LOOPBACK_ORIGIN.test(renderer)
+      ? { DUCTURA_PDF_RENDERER_ORIGIN: renderer }
+      : {}),
   };
 }
 

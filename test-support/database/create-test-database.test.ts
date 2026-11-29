@@ -107,7 +107,8 @@ describe("vitest.config.ts", () => {
     expect(project("integration")).toMatch(/exclude: \[DATABASE, PG\],/u);
     expect(project("integration")).toContain('env: { DUCTURA_TEST_DATABASE: "pglite" }');
     expect(project("database")).toMatch(/exclude: \[PG\],/u);
-    expect(project("unit")).toMatch(/exclude: \[PROPERTY, INTEGRATION\],/u);
+    // The unit project also leaves out the copied tests that wait for their task (ZEL-S4).
+    expect(project("unit")).toMatch(/exclude: \[PROPERTY, INTEGRATION, \.\.\.PENDING_TESTS\],/u);
     // Only integration-pg names postgres; the PG glob is included nowhere else.
     expect(CONFIG.match(/DUCTURA_TEST_DATABASE: "postgres"/gu)).toHaveLength(1);
     expect(CONFIG.match(/include: \[[^\]]*\bPG\b/gu)).toHaveLength(1);
@@ -123,8 +124,9 @@ describe("vitest.config.ts", () => {
     expect(scripts["test:database"]).toBe(
       "vitest run --project database && pnpm test:integration:pg",
     );
+    // CI runs the same two vitest runs, each split by the matrix leg.
     expect(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8")).toMatch(
-      /run: pnpm test:database\n/u,
+      /run: \|\n {10}pnpm exec vitest run --project database --shard="\$SHARD"\n {10}pnpm test:integration:pg --shard="\$SHARD"\n/u,
     );
   });
 });
@@ -165,7 +167,7 @@ describe("tests of authority", () => {
 describe("adminUrl", () => {
   it("takes the local superuser and port of the entry's compose service", () => {
     const url = (name: string) => new URL(adminUrl(testDatabaseNamed(name, DATABASES), COMPOSE));
-    expect([url("main").port, url("main").pathname]).toEqual(["54329", "/ductus"]);
+    expect([url("main").port, url("main").pathname]).toEqual(["54329", "/ductura"]);
     expect([url("logs").port, url("logs").pathname]).toEqual(["54330", "/ductus_logs"]);
     expect([url("legal").port, url("legal").pathname]).toEqual(["54329", "/ductus_legal"]);
   });

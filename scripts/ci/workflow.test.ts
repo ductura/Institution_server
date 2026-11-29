@@ -1,13 +1,31 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATABASES } from "../db/index.ts";
+import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
 import { jobsFor, POSTGRES_MAJOR } from "./index.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const CI = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
 const SMOKE = readFileSync(resolve(ROOT, "db/tests/00-environment.sql"), "utf8");
 const ALL_JOBS = ["scope", ...jobsFor("full")];
+// The vitest projects split across the legs of a job matrix (vitest --shard).
+const SHARD_ENV = "\n          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}\n";
+const MATRIX = (legs: string) =>
+  `\n      fail-fast: false\n      matrix:\n        shard: [${legs}]\n`;
+// database runs three legs; checks runs the static leg and four test legs.
+const LEGS: Readonly<Record<string, string>> = { database: "1, 2, 3" };
+const LEG_NAME = /^ {4}name: .+ \(\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\}\)$/;
+// SRV-CI-UBRZANJE: the legs of checks, each test leg its own vitest shard i/n.
+const STATIC_LEG = "provjere";
+const PROPERTY_LEG = "svojstveni";
+const TEST_LEGS = ["1/4", "2/4", "3/4", "4/4"];
+const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: [${[STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS].join(", ")}]\n`;
+const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
+const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
+// pnpm test:database as its two vitest runs, each with the leg's shard.
+const DATABASE_TESTS =
+  /\n {8}run: \|\n {10}pnpm exec vitest run --project database --shard="\$SHARD"\n {10}pnpm test:integration:pg --shard="\$SHARD"\n/;
 
 /** The text of one top-level job, up to the next job. */
 function job(name: string): string {
@@ -16,6 +34,130 @@ function job(name: string): string {
   const next = CI.slice(start + 1).search(/\n {2}[a-z][a-z0-9-]*:\n/);
   return next < 0 ? CI.slice(start) : CI.slice(start, start + 1 + next);
 }
+
+// CI-BRZINA: a newer push to a pull request or the migration base cancels the
+// older run; a push to main never (its group is the run id).
+const CONCURRENCY = (prefix: string) =>
+  `\nconcurrency:\n  group: ${prefix}-\${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}\n`;
+
+describe("concurrency", () => {
+  it("cancels older pull request and migration base runs, never main", () => {
+    const verapdf = readFileSync(resolve(ROOT, ".github/workflows/verapdf.yml"), "utf8");
+    for (const [prefix, text] of [
+      ["ci", CI],
+      ["verapdf", verapdf],
+    ] as const) {
+      expect(text).toContain(CONCURRENCY(prefix));
+      expect([...text.matchAll(/^concurrency:/gm)]).toHaveLength(1);
+      expect(text).not.toMatch(/cancel-in-progress:.*refs\/heads\/main/);
+    }
+  });
+});
+
+// The pull_request path filter of verapdf.yml must cover every file its jobs depend on, or a
+// change that breaks PDF/A export would not run the workflow on its pull request.
+const VERAPDF_ENTRIES = [
+  "server/tests/equality",
+  "server/http/export/work-pdf.pg.integration.test.ts",
+  "scripts/db/migrate-locked.ts",
+  "tests/db/setup.ts",
+  "vitest.config.ts",
+  "spikes/pdf-a",
+];
+// Files the workflow reads without importing them: the database it starts and its configs.
+const VERAPDF_UNIMPORTED = [
+  "compose.yaml",
+  "infra/postgres/Dockerfile",
+  "tsconfig.json",
+  "db/main",
+];
+
+const filesUnder = (path: string): string[] =>
+  statSync(path).isDirectory()
+    ? readdirSync(path).flatMap((name) => filesUnder(join(path, name)))
+    : [path];
+
+const importClosure = (entries: readonly string[]): string[] => {
+  const seen = new Set<string>();
+  const stack = entries
+    .flatMap((entry) => filesUnder(resolve(ROOT, entry)))
+    .filter((file) => file.endsWith(".ts"));
+  while (stack.length > 0) {
+    const file = stack.pop()!;
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
+      const base = resolve(dirname(file), match[1]!);
+      const target = [base, `${base}.ts`, join(base, "index.ts")].find(
+        (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
+      );
+      if (target !== undefined) stack.push(target);
+    }
+  }
+  return [...seen].map((file) => relative(ROOT, file).replaceAll("\\", "/"));
+};
+
+const matchesFilter = (file: string, pattern: string): boolean => {
+  if (pattern.endsWith("/**")) return file.startsWith(pattern.slice(0, -2));
+  if (pattern.includes("*")) {
+    const [head, tail] = pattern.split("*");
+    return !file.includes("/") && file.startsWith(head!) && file.endsWith(tail!);
+  }
+  return file === pattern;
+};
+
+describe("verapdf.yml", () => {
+  const text = readFileSync(resolve(ROOT, ".github/workflows/verapdf.yml"), "utf8");
+  const filter = [
+    ...text
+      .split("\n  pull_request:\n    paths:\n")[1]!
+      .split("\n  push:\n")[0]!
+      .matchAll(/^ {6}- "([^"]+)"$/gm),
+  ].map((match) => match[1]!);
+
+  it("runs on a pull request for every file its jobs import", () => {
+    const closure = importClosure(VERAPDF_ENTRIES);
+    expect(closure.length).toBeGreaterThan(100);
+    expect(
+      closure.filter((file) => !filter.some((pattern) => matchesFilter(file, pattern))),
+    ).toEqual([]);
+  });
+
+  it("runs on a pull request for the database, the configs and itself", () => {
+    for (const file of [
+      ...VERAPDF_UNIMPORTED,
+      "package.json",
+      "pnpm-lock.yaml",
+      ".github/workflows/verapdf.yml",
+    ]) {
+      expect(existsSync(resolve(ROOT, file)), file).toBe(true);
+      const probe = statSync(resolve(ROOT, file)).isDirectory() ? `${file}/x.sql` : file;
+      expect(
+        filter.some((pattern) => matchesFilter(probe, pattern)),
+        file,
+      ).toBe(true);
+    }
+  });
+
+  it("names only paths that exist", () => {
+    for (const pattern of filter) {
+      const fixed = pattern.replace(/\/\*\*$/, "");
+      if (fixed.includes("*")) {
+        expect(
+          readdirSync(ROOT).some((name) => matchesFilter(name, pattern)),
+          pattern,
+        ).toBe(true);
+      } else {
+        expect(existsSync(resolve(ROOT, fixed)), pattern).toBe(true);
+      }
+    }
+  });
+
+  it("filters pull requests only, never pushes", () => {
+    expect(text.split("\n  push:\n")[1]!.split("\npermissions:")[0]).not.toMatch(/paths/);
+  });
+});
 
 describe("ci.yml", () => {
   it("has exactly the jobs ci-ok knows, plus ci-ok", () => {
@@ -52,7 +194,7 @@ describe("ci.yml", () => {
     );
     for (const name of ["scope", "ci-ok"]) {
       expect(job(name)).toContain(
-        "ref: ${{ github.event.pull_request.base.ref == 'main' && github.event.pull_request.base.sha || 'main' }}",
+        "ref: ${{ (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'migracija/kopija-ductus-backend') && github.event.pull_request.base.sha || 'main' }}",
       );
     }
   });
@@ -75,14 +217,14 @@ describe("ci.yml", () => {
       'node scripts/db/migrate-locked.ts --url "$DATABASE_URL?sslmode=disable&role=ductus_migrator"',
     );
     const count = database.indexOf('[ "$applied" -eq "$files" ]');
-    const tests = database.search(/\n {8}run: pnpm test:database\n/);
+    const tests = database.search(DATABASE_TESTS);
     expect(migrator).toBeGreaterThan(database.indexOf("pg_prove"));
     expect(migrate).toBeGreaterThan(migrator);
     expect(count).toBeGreaterThan(migrate);
     expect(tests).toBeGreaterThan(count);
     expect(database).toContain('-o "-p 54329 -k $RUNNER_TEMP -c listen_addresses=127.0.0.1"');
     expect(database).toContain(
-      "DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+      "DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
     );
     expect(database).toContain("run: pnpm install --frozen-lockfile");
     expect(job("checks")).not.toContain("test:database");
@@ -107,7 +249,7 @@ describe("ci.yml", () => {
       'node scripts/db/migrate-locked.ts --database logs --url "$LOGS_DATABASE_URL?sslmode=disable&role=ductus_logs_migrator"',
     );
     const count = database.indexOf("find db/logs/migrations -maxdepth 1 -name '*.sql'");
-    const tests = database.search(/\n {8}run: pnpm test:database\n/);
+    const tests = database.search(DATABASE_TESTS);
     expect(cluster).toBeGreaterThan(database.indexOf('[ "$applied" -eq "$files" ]'));
     expect(bootstrap).toBeGreaterThan(cluster);
     expect(migrate).toBeGreaterThan(bootstrap);
@@ -129,12 +271,37 @@ describe("ci.yml", () => {
       'node scripts/db/migrate-locked.ts --database legal --url "$LEGAL_DATABASE_URL?sslmode=disable&role=ductus_legal_migrator"',
     );
     const count = database.indexOf("find db/legal/migrations -maxdepth 1 -name '*.sql'");
-    const tests = database.search(/\n {8}run: pnpm test:database\n/);
+    const tests = database.search(DATABASE_TESTS);
     expect(create).toBeGreaterThan(database.indexOf("-f db/main/local/app-login.sql"));
     expect(bootstrap).toBeGreaterThan(create);
     expect(migrate).toBeGreaterThan(bootstrap);
     expect(count).toBeGreaterThan(migrate);
     expect(tests).toBeGreaterThan(count);
+  });
+
+  // SRV-CI-VS1-PORT: a listener inside the ephemeral range can find its port
+  // held by an outgoing connection of the same job (runs 45839389209 and
+  // 45841997971: the old default port already taken). The VS-1 steps use the stack
+  // default, which lies below that range, and name it nowhere else.
+  it("the database job runs the VS-1 stack on its default PostgreSQL port, outside the ephemeral range", () => {
+    const database = job("database");
+    const port = DEFAULT_PORTS.postgres;
+    expect(port < EPHEMERAL_PORTS.from || port > EPHEMERAL_PORTS.to).toBe(true);
+    expect(database).toContain(`@127.0.0.1:${port}/ductura" -tAc 'SELECT 1'`);
+    expect(database).toContain(`for port in ${port} 4100 4180 4191`);
+    expect(database).not.toContain("54360");
+  });
+
+  // ZEL-SRV-PGCTL: `pg_ctl: could not start server` names no reason; the job
+  // prints the last lines of every postmaster log of it when it fails.
+  it("the database job prints the postmaster logs of every cluster when it fails", () => {
+    const database = job("database");
+    const step = database.slice(database.indexOf("- name: Dijagnostika PostgreSQL-a"));
+    expect(step).toMatch(/if: failure\(\)/);
+    for (const log of ["pg.log", "main.log", "logs.log", "native.log", ".stack/vs1/postgres.log"]) {
+      expect(step.slice(0, step.indexOf("\n      #"))).toContain(log);
+    }
+    expect(step).toContain("tail -n 100");
   });
 
   // S-1F-d (DAN-797): the pgTAP of every database runs in the database job,
@@ -173,16 +340,111 @@ describe("ci.yml", () => {
 
   it("checks run every repository check and test project", () => {
     const checks = job("checks");
-    for (const script of [
-      "typecheck",
-      "lint",
-      "format:check",
-      "test:unit",
-      "test:property",
-      "test:integration",
-    ]) {
+    for (const script of ["typecheck", "lint", "format:check", "test:equality", "test:property"]) {
       expect(checks).toMatch(new RegExp(`\\n {8}run: pnpm ${script}\\n`));
     }
+    // SRV-CI-SHARD-PO-VREMENU: the unit and integration files of a leg come from
+    // the time-based plan (was vitest --shard by file count); an empty plan fails
+    // instead of running every file.
+    for (const script of ["test:unit", "test:integration"]) {
+      const project = script.slice("test:".length);
+      expect(checks).toContain(
+        `${CHECKS_SHARD_ENV}        run: |\n` +
+          `          mapfile -t FILES < <(node .github/workflows/shard-plan.ts ${project} "$SHARD")\n` +
+          `          [ "\${#FILES[@]}" -gt 0 ]\n` +
+          `          pnpm ${script} "\${FILES[@]}"\n`,
+      );
+    }
+    // The property tests run twice per run (two fast-check seeds, as before on legs 3/4 and
+    // 4/4), both times on their own leg.
+    const propertyRuns = [...checks.matchAll(/\n {8}run: pnpm test:property\n/g)].map((m) =>
+      checks.slice(checks.lastIndexOf("\n      - ", m.index), m.index + 1),
+    );
+    expect(propertyRuns).toHaveLength(2);
+    // No test leg also runs the property tests, so none is planned with a reserved load.
+    expect(CI).not.toContain("--reserve");
+    for (const step of propertyRuns) {
+      expect(step).toContain(`\n        if: matrix.leg == '${PROPERTY_LEG}'\n`);
+    }
+    // Each static check runs on the static leg, the property tests on their own leg
+    // (both runs checked above); the sharded tests on every test leg.
+    // SRV-CI-UBRZANJE: the static leg runs in parallel with the test legs;
+    // every check still runs once per run, as on leg 1 before (ZEL-CI-SRV).
+    const onStatic = `matrix.leg == '${STATIC_LEG}'`;
+    const legs: Record<string, string> = {
+      "pnpm typecheck": onStatic,
+      "node scripts/db/migrations-ledger.ts --base": onStatic,
+      "pnpm lint": onStatic,
+      "pnpm format:check": onStatic,
+      "pnpm test:property": `matrix.leg == '${PROPERTY_LEG}'`,
+      "pnpm test:equality": onStatic,
+      "pnpm release:check": onStatic,
+      "pnpm contracts:breaking FETCH_HEAD": `github.event_name == 'pull_request' && ${onStatic}`,
+      "docker build -f infra/web/Dockerfile -t ductura-web:ci .": onStatic,
+      "docker build -f infra/web/Dockerfile --target test-server": onStatic,
+      'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
+      'pnpm test:integration "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
+    };
+    for (const [command, leg] of Object.entries(legs)) {
+      const at = checks.indexOf(command);
+      const step = checks.slice(checks.lastIndexOf("\n      - ", at), at);
+      expect(at, command).toBeGreaterThan(0);
+      expect(step, command).toContain(`\n        if: ${leg}\n`);
+    }
+    // Every condition names a leg of the matrix: a step on a leg that does not exist would never run.
+    const conditions = [...checks.matchAll(/matrix\.leg [!=]= '([^']+)'/g)];
+    expect(conditions.length).toBeGreaterThan(0);
+    for (const leg of conditions) {
+      expect([STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS], leg[0]).toContain(leg[1]);
+    }
+    expect(checks).not.toContain("matrix.shard");
+  });
+
+  // Both test jobs run as legs (checks four test legs and a static one, database three). Each leg runs its
+  // share of the files of the unit, integration, database and integration-pg
+  // projects, and in database its share of the main pgTAP files (ZEL-CI-SRV,
+  // scripts/db/native-db.ts); database runs every other step (migrations, the
+  // other pgTAP, VS-1) on every leg, checks each other step on one or two
+  // legs. ci-ok sees one result per job, failed when any leg failed.
+  it("splits the vitest projects across the legs of checks and database, nothing else", () => {
+    for (const [name, matrixText, legName] of [
+      ["checks", CHECKS_MATRIX, CHECKS_LEG_NAME],
+      ["database", MATRIX(LEGS["database"]!), LEG_NAME],
+    ] as const) {
+      const body = job(name);
+      const matrix = body.indexOf(matrixText);
+      expect(body.split("\n")[2], name).toMatch(legName);
+      expect(matrix, name).toBeGreaterThan(body.indexOf("\n    strategy:\n"));
+      expect(matrix, name).toBeLessThan(body.indexOf("\n    steps:\n"));
+      // checks plans its files by time (shard-plan.ts, SRV-CI-SHARD-PO-VREMENU),
+      // so vitest --shard stays only in database.
+      expect([...body.matchAll(/--shard="\$SHARD"/g)], name).toHaveLength(
+        name === "checks" ? 0 : 2,
+      );
+    }
+    expect([...CI.matchAll(/strategy:|--shard=/g)]).toHaveLength(4);
+    expect([...job("checks").matchAll(/SHARD: /g)]).toHaveLength(2);
+    const database = job("database");
+    const tests = database.search(DATABASE_TESTS);
+    expect(database.slice(database.indexOf("- name: Testovi migracija"), tests)).toContain(
+      SHARD_ENV,
+    );
+    // The main pgTAP gets the leg too; native-db.ts splits its files by SHARD.
+    const pgtap = database.indexOf('run: PATH="$PGBIN:$PATH" pnpm test:db:native\n');
+    expect(database.slice(database.indexOf("- name: pgTAP glavne baze"), pgtap)).toContain(
+      `\n        env:${SHARD_ENV}        `,
+    );
+    expect([...database.matchAll(/SHARD: /g)]).toHaveLength(2);
+    // The two runs are exactly what `pnpm test:database` runs locally.
+    const scripts = (
+      JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
+        scripts: Record<string, string>;
+      }
+    ).scripts;
+    expect(scripts["test:database"]).toBe(
+      "vitest run --project database && pnpm test:integration:pg",
+    );
+    expect(scripts["test:integration:pg"]).toBe("vitest run --project integration-pg");
   });
 
   it("installs PostgreSQL with the production major version and runs pgTAP", () => {
@@ -203,5 +465,56 @@ describe("ci.yml", () => {
       `/ 10000, ${POSTGRES_MAJOR}, 'PostgreSQL major version matches production'`,
     );
     expect(SMOKE).toMatch(/SELECT plan\(2\);/);
+  });
+});
+
+// CI-RED-SBOM: the SBOM and the production build without source maps run in
+// the static leg of checks, not in a workflow of their own (one runner less on
+// every pull request push).
+describe("SBOM in the static leg", () => {
+  it("has no separate SBOM workflow", () => {
+    expect(existsSync(resolve(ROOT, ".github/workflows/sbom.yml"))).toBe(false);
+  });
+
+  it("builds the SBOM from the locked production dependencies and keeps it", () => {
+    const checks = job("checks");
+    const sbom = checks.indexOf("      - name: SBOM iz zaključanih produkcijskih ovisnosti\n");
+    expect(sbom).toBeGreaterThan(checks.indexOf("      - run: pnpm install --frozen-lockfile\n"));
+    const steps = checks.slice(sbom);
+    expect(steps).toContain(
+      "npm exec --yes --package=pnpm@11.28.13 -- pnpm --pm-on-fail=ignore sbom",
+    );
+    expect(steps).toContain("--sbom-format cyclonedx --sbom-type application");
+    expect(steps).toContain("--prod --lockfile-only --out sbom-out/sbom.cdx.json");
+    expect(steps).toMatch(
+      /name: institution-server-sbom\n {10}path: sbom-out\/sbom\.cdx\.json\n {10}if-no-files-found: error\n/,
+    );
+  });
+
+  it("fails when the production build accepts a source map", () => {
+    const checks = job("checks");
+    const build = checks.slice(
+      checks.indexOf("      - name: Produkcijski build bez source mapa\n"),
+    );
+    expect(build).toMatch(
+      /^ {6}- name: Produkcijski build bez source mapa\n {8}if: matrix\.leg == 'provjere'\n/,
+    );
+    expect(build).toContain('touch "$probe"');
+    expect(build).toMatch(
+      /if pnpm build > "\$RUNNER_TEMP\/build-with-map\.log" 2>&1; then\n.*\n {12}exit 1\n/,
+    );
+    expect(build).toContain(
+      "grep -F 'Production build contains source maps: source-map-check/probe.js.map'",
+    );
+  });
+
+  it("runs every SBOM step only in the static leg", () => {
+    const checks = job("checks");
+    const tail = checks.slice(
+      checks.indexOf("      - name: SBOM iz zaključanih produkcijskih ovisnosti\n"),
+    );
+    const steps = tail.split(/\n(?= {6}- )/);
+    expect(steps).toHaveLength(3);
+    for (const step of steps) expect(step).toContain("if: matrix.leg == 'provjere'");
   });
 });

@@ -11,6 +11,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import {
   type ActorReader,
+  type ActorTransaction,
+  createWorkOpener,
   OPEN_WORK_DATABASE_ERROR,
   OPEN_WORK_NOT_ACCEPTING,
   OPEN_WORK_NOT_CONFIGURED,
@@ -19,6 +21,7 @@ import {
   OPEN_WORK_ROW_MALFORMED,
   OPEN_WORK_UNAUTHENTICATED,
   type OpenWorkResult,
+  type WithActor,
   type WorkOpener,
 } from "../database/index.ts";
 
@@ -260,5 +263,198 @@ describe("E. failures of the opener", () => {
     next = async () => ({ ok: true, value: { ...open.value, snapshot } });
     const answer = await post(`{"assignmentId":"${A1}"}`);
     expect(Buffer.from(JSON.parse(answer.body).document, "base64").toString("utf8")).toBe(snapshot);
+  });
+});
+
+// Ductus src/server/evidence/open-route.test.ts tested the route and its SQL
+// as one module. Ductura splits them (this route, server/database/open-work.ts);
+// the cases that only held across both run here: this route over the real
+// opener and a scripted transaction. Every value is invented.
+describe("Ductus open-route: the route over the real opener", () => {
+  const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
+  const OPENED = {
+    outcome: "opened",
+    document_id: "dokument-izmisljeni-1",
+    evidence_profile_id: "standard-v1",
+    current_revision: "2",
+    document_hash: "a".repeat(64),
+    head_segment_hash: "b".repeat(64),
+    last_sequence_to: "7",
+    snapshot: '{"nodes":[],"naslov":"Izmišljeni"}',
+  };
+  const KEY = {
+    key_id: "kljuc-r",
+    key_version: "1",
+    evidence_domain_id: DOMAIN,
+    purpose: "receipt",
+    algorithm: "Ed25519",
+    key_base64url: "MCowBQYDK2VwAyEA" + "A".repeat(43),
+    valid_from: "2026-11-01T10:00:00.000Z",
+    valid_to: null,
+    revoked_at: null,
+  };
+  // SRV-7F: the v3 revision 0 as contract v3 §6 writes it.
+  const V3_ZERO = "b6d1831785f40ae90b5a44a70d28b401913eecd347f02961f14874734fcd9141";
+  const SLIDES_REVISION_ZERO_SHA256 =
+    "f593200307d93c988cc050521ab02853510a424d59763d575de83fda1cf8a0d8";
+  const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
+  function realOpener(
+    submitted: Record<string, unknown>[],
+    revisionZero: Record<string, unknown>[] = [{ content_hash: V3_ZERO }],
+    kind = "text",
+  ) {
+    seen.length = 0;
+    const withActor = (async (_token, fn) => {
+      const tx: ActorTransaction = {
+        async query(text, values) {
+          seen.push({ text, values });
+          const rows = text.includes("open_student_work")
+            ? [OPENED]
+            : text.includes("work_submitted")
+              ? submitted
+              : text.includes("document_kind")
+                ? [{ ["document_kind"]: kind }]
+                : text.includes("evidence.document_revision")
+                  ? revisionZero
+                  : text.includes("evidence.package")
+                    ? [{ evidence_domain_id: DOMAIN, last_signed_at: "2026-11-20T09:41:00.000Z" }]
+                    : [KEY];
+          return { rows: rows as never[], rowCount: rows.length };
+        },
+      };
+      return fn(tx);
+    }) as WithActor;
+    const real = createWorkOpener(withActor);
+    next = () => {
+      const call = calls.at(-1)!;
+      return real.openWork(call.token, call.assignmentId, call.start);
+    };
+  }
+
+  it("opens with its state and keys; package and institution never go on the wire", async () => {
+    realOpener([{ submitted: false }]);
+    const answer = await post(`{"assignmentId":"${A1}"}`);
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body).toMatchObject({
+      status: "opened",
+      documentId: "dokument-izmisljeni-1",
+      currentRevision: 2,
+      headSegmentHash: "b".repeat(64),
+      lastSequenceTo: 7,
+      schemaVersion: 3,
+      workSchemaVersion: 3,
+      revisionZeroHash: V3_ZERO,
+      receiptKeys: [expect.objectContaining({ keyId: "kljuc-r", purpose: "receipt" })],
+      submitted: false,
+      lastSignedAt: "2026-11-20T09:41:00.000Z",
+    });
+    expect(answer.body).not.toMatch(/package|institution/i);
+    expect(seen.map((q) => q.values)).toEqual([
+      [A1, false],
+      [A1],
+      ["dokument-izmisljeni-1"],
+      ["dokument-izmisljeni-1"],
+      ["dokument-izmisljeni-1"],
+      [DOMAIN],
+    ]);
+    expect(seen[0]?.text).toMatch(/app\.open_student_work\(\$1::uuid, \$2::boolean\)/);
+    expect(seen[1]?.text).toMatch(/app\.work_submitted\(\$1::uuid\)/);
+  });
+
+  // F4-V13-R01: a slides work opens with its kind and the version of the slides model.
+  it("opens a slides work with workKind slides and slidesSchemaVersion 1", async () => {
+    realOpener([{ submitted: false }], [{ content_hash: SLIDES_REVISION_ZERO_SHA256 }], "slides");
+    const answer = await post(`{"assignmentId":"${A1}","start":true}`);
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body);
+    expect(body.workKind).toBe("slides");
+    expect(body.slidesSchemaVersion).toBe(1);
+    expect(body.schemaVersion).toBe(1);
+    expect(body).not.toHaveProperty("workSchemaVersion");
+    expect(body.revisionZeroHash).toBe(SLIDES_REVISION_ZERO_SHA256);
+  });
+
+  // KR-V4-SRV (contract v4 §10): a v4 work names its version in workSchemaVersion
+  // alone; schemaVersion stays 1 to 3 (contracts:breaking).
+  it("opens a v4 text work with workSchemaVersion 4 and no schemaVersion", async () => {
+    const V4_ZERO = "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5";
+    realOpener([{ submitted: false }], [{ content_hash: V4_ZERO }]);
+    const answer = await post(`{"assignmentId":"${A1}","start":true}`);
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body).not.toHaveProperty("schemaVersion");
+    expect(body).toMatchObject({
+      workSchemaVersion: 4,
+      revisionZeroHash: V4_ZERO,
+      workKind: "text",
+    });
+  });
+
+  it.each([
+    [1, "a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b"],
+    [2, "8f8aa5047daa07e8d68f4952aa70ab3c671eccdf6191bfaf6dcba591735f2618"],
+  ])("opens a v%s text work with the same version in both fields", async (version, hash) => {
+    realOpener([{ submitted: false }], [{ content_hash: hash }]);
+    const body = JSON.parse((await post(`{"assignmentId":"${A1}"}`)).body) as Record<
+      string,
+      unknown
+    >;
+    expect(body).toMatchObject({ schemaVersion: version, workSchemaVersion: version });
+  });
+
+  it.each([true, false])(
+    "carries submitted exactly as the database answers it (%s)",
+    async (value) => {
+      realOpener([{ submitted: value }]);
+      const answer = await post(`{"assignmentId":"${A1}","start":true}`);
+      expect(answer.status).toBe(200);
+      expect(JSON.parse(answer.body).submitted).toBe(value);
+      expect(seen[0]?.values).toEqual([A1, true]);
+    },
+  );
+
+  // SRV-7F: a revision 0 that names no version is no answer, never a guessed one.
+  it.each([
+    ["no revision 0", []],
+    ["a hash that is no revision 0", [{ content_hash: "c".repeat(64) }]],
+  ])("is 503 context when the work has %s", async (_name, rows) => {
+    realOpener([{ submitted: false }], rows);
+    const answer = await post(`{"assignmentId":"${A1}"}`);
+    expect(answer.status).toBe(503);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+  });
+
+  it.each([
+    ["a string", [{ submitted: "true" }]],
+    ["a number", [{ submitted: 0 }]],
+    ["null", [{ submitted: null }]],
+    ["no column", [{}]],
+    ["no row", []],
+    ["two rows", [{ submitted: true }, { submitted: true }]],
+  ])("is 503 context when submitted is %s, never false by assumption", async (_name, rows) => {
+    realOpener(rows);
+    const answer = await post(`{"assignmentId":"${A1}"}`);
+    expect(answer.status).toBe(503);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+  });
+
+  // DAN-518: protocol 2 is the commit route's alone; open takes only "1".
+  it.each([
+    ["Ductus-Protocol 2", { "ductus-protocol": "2" }],
+    ["Ductus-Protocol 0", { "ductus-protocol": "0" }],
+  ])("refuses %s as 426 before the opener", async (_name, headers) => {
+    expect(OPEN_PROTOCOLS).toEqual(["1"]);
+    const answer = await post(`{"assignmentId":"${A1}"}`, headers);
+    expect(answer.status).toBe(426);
+    expect(JSON.parse(answer.body)).toEqual({ status: "upgrade_required" });
+    expect(calls).toEqual([]);
+  });
+
+  it("never lets the database default decide: the opener names both arguments", () => {
+    const source = readFileSync(new URL("../database/open-work.ts", import.meta.url), "utf8");
+    expect(source.match(/open_student_work\([^)]*\)/g)).toEqual([
+      "open_student_work($1::uuid, $2::boolean)",
+    ]);
   });
 });

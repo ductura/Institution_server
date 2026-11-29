@@ -16,8 +16,10 @@ import { SERVER_NODE_FLAGS } from "../build/index.ts";
 import {
   canonicalizeJcs,
   type EvidenceDomainKey,
+  type JcsJsonValue,
   verifySignedEvidenceReceiptV2,
 } from "../../server/domain/index.ts";
+import { createEditStepsV1Replayer } from "../../server/external/storage/index.ts";
 import { INSTITUTION_SLUG } from "./evidence.ts";
 import {
   commandLine,
@@ -114,6 +116,8 @@ INSERT INTO institution.course (id, institution_id, name, academic_year, ai_poli
 VALUES (:'course', :'inst', 'Kolegij (test)', '2026/2027', 'partially_allowed', :'teacher');
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (:'course', :'inst', :'teacher', 'teacher'), (:'course', :'inst', :'student', 'student');
+-- F4S-V4-STUDENT: the student's last login released the student affiliation.
+INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES (:'student', :'inst');
 INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
 SELECT a, :'course', :'inst', 1, :'teacher'
   FROM unnest(ARRAY[:'assignment', :'second', :'control']::uuid[]) AS a;
@@ -128,7 +132,7 @@ COMMIT;
 `;
   execFileSync(
     "psql",
-    ["-h", socket, "-p", String(port), "-U", "ductus", "-d", "ductus", "-X", "-q"],
+    ["-h", socket, "-p", String(port), "-U", "ductus", "-d", "ductura", "-X", "-q"],
     { input: sql, env: { PATH: process.env.PATH ?? "" }, stdio: ["pipe", "ignore", "inherit"] },
   );
   return { assignmentId: ids.assignment, second: ids.second, control: ids.control };
@@ -145,7 +149,16 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
   };
   const template = chain.segments[0]!.segment;
   const documentHash = opened.documentHash as string;
-  const document = canonicalizeJcs(chain.documentStates[1]!.value);
+  // F4S-08: the commit replays the steps from the work's own revision 0, so the
+  // golden first event is applied to that document (its first paragraph).
+  const start = JSON.parse(
+    Buffer.from(opened.document as string, "base64").toString("utf8"),
+  ) as JcsJsonValue & { nodes: { id: string }[] };
+  const event = { ...template.events[0], touchedNodeIds: [start.nodes[0]!.id] };
+  const replayer = createEditStepsV1Replayer();
+  const document = canonicalizeJcs(
+    replayer.toCanonical(replayer.apply(replayer.load(start), event as never)),
+  );
   const segment = canonicalizeJcs({
     ...template,
     documentId: opened.documentId,
@@ -159,7 +172,7 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
     evidenceProfileId: opened.evidenceProfileId,
     events: [
       {
-        ...template.events[0],
+        ...event,
         sequence: 1,
         beforeDocumentHash: documentHash,
         afterDocumentHash: sha256(document),

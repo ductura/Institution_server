@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-import { type EvidenceCheck, type EvidenceVerifyReport, verifyEvidencePackage } from "./verify.ts";
+import { type EvidenceCheck, type EvidenceVerifyReport, verifyEvidencePackage } from "./package.ts";
 
 const CHECK_LABELS: Record<EvidenceCheck["check"], string> = {
   package: "Oblik paketa",
@@ -36,7 +36,7 @@ export async function main(args: readonly string[]): Promise<{ code: number; out
   if (paths.length !== 2 || args.length - paths.length > 1) {
     return {
       code: 2,
-      output: "Upotreba: pnpm evidence:verify <paket.json> <povjerenje.json> [--json]\n",
+      output: "Upotreba: pnpm evidence:package <paket.json> <povjerenje.json> [--json]\n",
     };
   }
   let files: unknown[];

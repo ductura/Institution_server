@@ -2,12 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   assertNoParameterLogging,
+  DURATION_FLOOR_MS,
   LOG_SETTINGS,
   LOG_SETTINGS_SQL,
   parameterLoggingSetting,
   withLogCheck,
 } from "./log-settings.ts";
-import type { WithActor } from "./with-actor.ts";
+import { ENTER_TIMEOUT_MS, type WithActor } from "./with-actor.ts";
 
 // PostgreSQL defaults, as pg_settings shows them to the app login of the
 // local stack and CI (no extension loaded).
@@ -23,6 +24,13 @@ const DEFAULTS: Record<string, string> = {
   debug_print_parse: "off",
   debug_print_rewritten: "off",
   debug_print_plan: "off",
+};
+// A managed database whose superuser settings the owner cannot change: every
+// statement slower than two seconds is logged with its parameters.
+const RENDER: Record<string, string> = {
+  ...DEFAULTS,
+  log_min_duration_statement: "2000",
+  log_parameter_max_length: "-1",
 };
 const settings = (over: Record<string, string> = {}, base = DEFAULTS) =>
   new Map(Object.entries({ ...base, ...over }).filter(([, value]) => value !== "<absent>"));
@@ -43,8 +51,30 @@ describe("parameterLoggingSetting", () => {
     [{ debug_print_plan: "on" }, "debug_print_plan"],
     [{ debug_print_parse: "on" }, "debug_print_parse"],
     [{ debug_print_rewritten: "on" }, "debug_print_rewritten"],
+    // Below the floor a duration threshold could still write the entry statement.
+    [{ log_min_duration_statement: String(ENTER_TIMEOUT_MS) }, "log_min_duration_statement"],
+    [{ log_min_duration_statement: String(DURATION_FLOOR_MS - 1) }, "log_min_duration_statement"],
+    [{ log_min_duration_sample: String(DURATION_FLOOR_MS - 1) }, "log_min_duration_sample"],
+    // Logging not bound to duration stays refused next to a threshold that passes.
+    [{ ...RENDER, log_statement: "all" }, "log_statement"],
+    [{ ...RENDER, log_transaction_sample_rate: "0.01" }, "log_transaction_sample_rate"],
+    [{ ...RENDER, log_parameter_max_length_on_error: "-1" }, "log_parameter_max_length_on_error"],
+    [{ ...RENDER, "auto_explain.log_min_duration": "5000" }, "auto_explain.log_min_duration"],
+    [{ ...RENDER, "pgaudit.log_parameter": "on" }, "pgaudit.log_parameter"],
   ])("refuses %o and names %s", (over, name) => {
     expect(parameterLoggingSetting(settings(over))).toBe(name);
+  });
+
+  // SRV-WITHACTOR-LOG: the managed database logs every statement slower than
+  // two seconds with its parameters, and its owner cannot change that. The
+  // entry statement is cancelled before it, so this passes.
+  it.each<Record<string, string>>([
+    RENDER,
+    { log_min_duration_statement: String(DURATION_FLOOR_MS) },
+    { log_min_duration_sample: String(DURATION_FLOOR_MS) },
+  ])("passes %o, a duration threshold at or above the floor", (over) => {
+    expect(DURATION_FLOOR_MS).toBe(2 * ENTER_TIMEOUT_MS);
+    expect(parameterLoggingSetting(settings(over))).toBeNull();
   });
 
   it.each<Record<string, string>>([
@@ -139,11 +169,15 @@ describe("assertNoParameterLogging", () => {
 
   it("names the setting and never its value", async () => {
     const error = await assertNoParameterLogging(
-      pool({ ...DEFAULTS, log_min_duration_statement: "4321" }),
+      pool({ ...DEFAULTS, log_min_duration_statement: "1234" }),
     ).catch((e: Error) => e);
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toContain("log_min_duration_statement");
-    expect((error as Error).message).not.toContain("4321");
+    expect((error as Error).message).not.toContain("1234");
+  });
+
+  it("passes the settings of a managed database that logs statements slower than two seconds", async () => {
+    await expect(assertNoParameterLogging(pool(RENDER))).resolves.toBeUndefined();
   });
 });
 

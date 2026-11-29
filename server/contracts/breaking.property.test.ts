@@ -39,6 +39,10 @@ describe("breaking changes on the real contract", () => {
     expect(fields.length).toBeGreaterThan(5);
   });
 
+  // One run edits and compares the whole published contract, so the time grows
+  // with the number of routes; the default 5 s was exceeded on CI (runs
+  // 44803706644, 44805251704). An explicit limit as the oneOf test below has;
+  // no run is dropped and every route is still covered.
   it("removing any route is reported", () => {
     fc.assert(
       fc.property(fc.constantFrom(...operations), ({ path, method }) => {
@@ -48,7 +52,7 @@ describe("breaking changes on the real contract", () => {
         );
       }),
     );
-  });
+  }, 30_000);
 
   it("removing any field of a success body is reported", () => {
     fc.assert(
@@ -68,7 +72,7 @@ describe("breaking changes on the real contract", () => {
         );
       }),
     );
-  });
+  }, 30_000);
 });
 
 // DAN-791: every oneOf of the published document has a discriminator, so a new
@@ -117,7 +121,8 @@ describe("a new field in a oneOf branch of the real contract", () => {
   // Each run edits and compares the whole published contract twice, so the
   // time grows with the contract: 3 s locally on main, 5.2 to 5.7 s on CI
   // runners (DAN-826-2b, ductura/server#196). An explicit limit, as
-  // shutdown.property.test.ts has; no run is dropped.
+  // shutdown.property.test.ts has; no run is dropped. SRV-ED42-PRIJEDLOZI:
+  // the contract has grown to about 30 s on CI runners, so the limit is 60 s.
   it("an optional one is safe, a required one is reported", () => {
     fc.assert(
       fc.property(
@@ -140,5 +145,5 @@ describe("a new field in a oneOf branch of the real contract", () => {
         },
       ),
     );
-  }, 30_000);
+  }, 60_000);
 });

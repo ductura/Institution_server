@@ -5,6 +5,8 @@
 // bounds of higher levels; this catalogue decides what a key may hold.
 import type { AppError, Result } from "../index.ts";
 
+import { LEKTA_PROFILE_IDS } from "./lekta-profiles.ts";
+
 /** Levels, lowest first, as in settings.value.level. */
 export const SETTING_LEVELS = [
   "personal",
@@ -79,13 +81,15 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   define({ key: "notifications.email", levels: ["personal"], kind: "boolean", default: true }),
   // D-298, personal: display.
   define({ key: "display.reduced_motion", levels: ["personal"], kind: "boolean", default: false }),
-  // D-298, network and security: session length. 120 is today's idle limit of
-  // the database (two hours), so the default changes nothing.
+  // D-298, network and security: session length. 30 is the idle limit the
+  // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
+  // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
+  // what a session gets. The database keeps its own ceiling of two hours.
   define({
     key: "network.session_idle_minutes",
     levels: ["network_security"],
     kind: "integer",
-    default: 120,
+    default: 30,
     min: 15,
     max: 120,
   }),
@@ -131,6 +135,21 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   threshold("paste_event_chars", 200, 100_000),
   threshold("teacher_refresh_minutes", 5, 60),
   threshold("short_assignment_hours", 24, 168),
+  // C-12; the editor prototype uses these style IDs and defaults to FPZG.
+  define({
+    key: "citation.style",
+    levels: ["institution"],
+    kind: "enum",
+    default: "fpzg",
+    values: ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"],
+  }),
+  define({
+    key: "lekta.profile",
+    levels: ["institution"],
+    kind: "enum",
+    default: "fpzg-opci-akademski-rad",
+    values: LEKTA_PROFILE_IDS,
+  }),
 ]);
 
 const BY_KEY: ReadonlyMap<string, SettingDefinition> = new Map(

@@ -37,6 +37,14 @@ function sources(dir: string): string[] {
 }
 
 const LOADER = path.join(ROOT, "forensics", "golden-vectors", "load.ts");
+// Test data outside the folder that copied Ductus tests read, never code:
+// the forbidden-terms dictionary (Ductus docs/PRODUCT.md §5) and the revision
+// text cases shared with tests/db/ductus/revision-input-agreement.
+const TEST_FILES_OUTSIDE = new Set(
+  ["scripts/forbidden-terms/terms.ts", "tests/unit/revision-text-cases.ts"].map((file) =>
+    path.resolve(ROOT, "..", "..", file),
+  ),
+);
 const URL_REF = /new URL\(\s*["'`]([^"'`$]+)["'`]\s*,\s*import\.meta\.url\s*\)/g;
 
 function inside(file: string, spec: string): boolean {
@@ -53,17 +61,41 @@ describe("server/domain imports nothing outside itself", () => {
     );
     expect([...folders].sort()).toEqual([
       "",
+      "ai-match",
+      "analysis",
       "assignment",
+      "assistant",
+      "assistant-match",
+      "citation",
       "collaboration",
+      "course-team",
+      "declaration",
       "document",
       "evidence",
+      "export-snapshot",
       "forensics",
       "jobs",
       "json",
+      "lekta",
+      "notice",
+      "ops",
+      "peer-review",
+      "practice-journal",
+      "privacy",
       "profile",
+      "projection",
+      "provenance-share",
+      "qualitative-coding",
+      "questionnaire",
+      "retention",
       "settings",
+      "sheet",
+      "slides",
       "support",
       "sync",
+      "text",
+      "time",
+      "work-team",
     ]);
   });
 
@@ -72,8 +104,12 @@ describe("server/domain imports nothing outside itself", () => {
     const allowed = file.endsWith(".test.ts") || file === LOADER ? TEST_PACKAGES : CODE_PACKAGES;
     const specs = ts.preProcessFile(text, true, true).importedFiles.map((ref) => ref.fileName);
     for (const spec of specs) {
-      if (spec.startsWith(".")) expect(inside(file, spec), spec).toBe(true);
-      else expect(allowed.has(spec), spec).toBe(true);
+      if (spec.startsWith(".")) {
+        const testData =
+          file.endsWith(".test.ts") &&
+          TEST_FILES_OUTSIDE.has(path.resolve(path.dirname(file), spec));
+        expect(testData || inside(file, spec), spec).toBe(true);
+      } else expect(allowed.has(spec), spec).toBe(true);
     }
     for (const [, spec] of text.matchAll(URL_REF)) {
       if (spec !== undefined) expect(inside(file, spec), spec).toBe(true);
@@ -131,5 +167,16 @@ describe("golden vectors keep LF on every platform", () => {
   it("no file holds a carriage return", () => {
     for (const file of files)
       expect(readFileSync(path.join(repo, file)).includes(0x0d), file).toBe(false);
+  });
+
+  it("checks the declaration form fixture out with eol=lf too (SRV-1210)", () => {
+    const file = "server/domain/declaration/testdata/test-izjava.v1.json";
+    const out = execFileSync("git", ["check-attr", "text", "eol", "--", file], {
+      cwd: repo,
+      encoding: "utf8",
+    });
+    expect(out).toContain(`${file}: eol: lf
+`);
+    expect(readFileSync(path.join(repo, file)).includes(0x0d)).toBe(false);
   });
 });

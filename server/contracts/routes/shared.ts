@@ -1,3 +1,5 @@
+import { Type } from "@sinclair/typebox";
+
 import { error } from "../schema/index.ts";
 
 /**
@@ -16,3 +18,33 @@ export const MUTATION_GUARD = [
   error(400, "content_length_mismatch"),
   error(400, "body_stream_error"),
 ] as const;
+
+/**
+ * SRV-V13-UGOVOR-VRSTA: the kind of document of an assignment or work, "text" or "slides"
+ * (docs/contracts/slides-v1.md). Optional only because a new required field is a breaking
+ * change (contracts:breaking); a client without it treats the work as text.
+ */
+export const DocumentKind = Type.Union([Type.Literal("text"), Type.Literal("slides")]);
+
+/**
+ * SRV-V14-KIND-ENUM: the kind of work with the value DocumentKind cannot take. Widening
+ * DocumentKind to "spreadsheet" is refused by contracts:breaking, so it stays text|slides and
+ * every route that carries documentKind carries this optional workKind beside it. The rule
+ * for a client: kind = workKind ?? documentKind ?? "text". The server always sends workKind;
+ * documentKind only for "text" and "slides". A request naming both with different values
+ * is the existing 422.
+ */
+export const WorkKind = Type.Union([
+  Type.Literal("text"),
+  Type.Literal("slides"),
+  Type.Literal("spreadsheet"),
+]);
+
+/**
+ * The confirmation code of a bound submission receipt (20261220530000): 16
+ * characters of Crockford base32 without I, L, O and U, in 4 groups of 4,
+ * upper case, as the database's CHECK and the receipt print it.
+ */
+export const ConfirmationCode = Type.String({
+  pattern: "^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$",
+});

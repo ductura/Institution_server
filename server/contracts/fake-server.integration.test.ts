@@ -11,6 +11,7 @@ import {
   type FakeVector,
 } from "./generated/fake-server/index.ts";
 import { createClient } from "./generated/index.ts";
+import { ROUTES } from "./index.ts";
 
 const server = createFakeServer();
 let port = 0;
@@ -32,7 +33,7 @@ function send(
   method: string,
   path: string,
   headers: Record<string, string> = {},
-  body = "",
+  body: string | Buffer = "",
 ): Promise<Reply> {
   return new Promise((resolve, reject) => {
     const req = request({ host: "127.0.0.1", port, method, path, headers }, (res) => {
@@ -42,13 +43,44 @@ function send(
         resolve({
           status: res.statusCode ?? 0,
           headers: res.headers,
-          body: Buffer.concat(chunks).toString("utf8"),
+          // A JPEG or DOCX answer (SRV-1102, SRV-1310) is compared in Base64, as the vector writes it.
+          body: Buffer.concat(chunks).toString(
+            res.headers["content-type"] === "image/jpeg" ||
+              res.headers["content-type"] === "text/csv" ||
+              res.headers["content-type"] === "application/pdf" ||
+              String(res.headers["content-type"]).startsWith(
+                "application/vnd.openxmlformats-officedocument.",
+              )
+              ? "base64"
+              : "utf8",
+          ),
         }),
       );
     });
     req.on("error", reject);
     req.end(body);
   });
+}
+
+/** A multipart body (SRV-1102): a contentMediaType field is a file part, Base64 in the vector. */
+function multipartOf(v: FakeVector, body: Record<string, string>): Buffer {
+  const boundary = /boundary=([^;]+)/u.exec(v.request.headers?.["content-type"] ?? "")?.[1];
+  const schema = ROUTES.find((r) => r.id === v.route)?.request.body as
+    { properties?: Record<string, { contentMediaType?: string }> } | undefined;
+  const parts = Object.entries(body).map(([name, value]) => {
+    const type = schema?.properties?.[name]?.contentMediaType;
+    const head =
+      type === undefined
+        ? `Content-Disposition: form-data; name="${name}"`
+        : `Content-Disposition: form-data; name="${name}"; filename="isjecak.jpg"\r\nContent-Type: ${type}`;
+    const bytes = type === undefined ? Buffer.from(value) : Buffer.from(value, "base64");
+    return Buffer.concat([
+      Buffer.from(`--${boundary}\r\n${head}\r\n\r\n`),
+      bytes,
+      Buffer.from("\r\n"),
+    ]);
+  });
+  return Buffer.concat([...parts, Buffer.from(`--${boundary}--\r\n`)]);
 }
 
 function sendVector(v: FakeVector): Promise<Reply> {
@@ -62,11 +94,13 @@ function sendVector(v: FakeVector): Promise<Reply> {
   const { body, rawBody } = v.request;
   const text =
     rawBody ??
-    (body === undefined
-      ? ""
-      : route.body === "application/x-www-form-urlencoded"
-        ? new URLSearchParams(body as Record<string, string>).toString()
-        : JSON.stringify(body));
+    (body !== undefined && route.body === "multipart/form-data"
+      ? multipartOf(v, body as Record<string, string>)
+      : body === undefined
+        ? ""
+        : route.body === "application/x-www-form-urlencoded"
+          ? new URLSearchParams(body as Record<string, string>).toString()
+          : JSON.stringify(body));
   return send(route.method, path, { ...v.request.headers, [FAKE_VECTOR_HEADER]: v.name }, text);
 }
 
@@ -81,8 +115,98 @@ describe("fake server over HTTP", () => {
     // the client context (DAN-846) has four (no session, so no unauthorized vector);
     // the client error (DAN-1568) has four, as the client context;
     // the three WebAuthn routes (DAN-840-1) have four each, framing only: timeout, length twice, stream;
-    // teacher.assignment-submissions.post (DAN-903-1) five, as the fast path.
-    expect(VECTORS.length - overHttp.length).toBe(135);
+    // teacher.assignment-submissions.post (DAN-903-1) five, as the fast path;
+    // student.enrollments.post and student.notice-read.post (SRV-02) five each;
+    // the four mutation routes of SRV-03 five each; student.submission-notes.post (SRV-19) five;
+    // sources.lookup.post (SRV-7D) five, plus the work-source mutations (SRV-7C);
+    // the detailed process summary (SRV-9D) adds five more.
+    // public.verification.post (SRV-9B) four.
+    // teacher.mentorship-request-decision.post (SRV-27) five.
+    // work.consultation-records.post and work.consultation-additions.post (SRV-1105) five each.
+    // student.source-proofs.post (SRV-1102) five.
+    // teacher.deadline-extension.post (SRV-1108) five.
+    // SRV-1105 has five framing vectors per mutation.
+    // SRV-1104 has two content-length vectors per mutation.
+    // teacher.merlin-packages.post (SRV-1110) five.
+    // work.messages.post (SRV-1106) five.
+    // work.milestones.patch (SRV-1103) five, teacher.working-criterion.put (SRV-1107) five.
+    // student.assistant-request.post (SRV-1204) five.
+    // work.direct-edit.put (SRV-1702) five.
+    // Declaration save and upload have five framing vectors each.
+    // F4-EDI-R20-SRV: work.comment-drafts-second.post five.
+    // SRV-1703: work.comment-drafts.post, work.comment-draft.delete, work.comments.publish.post,
+    // teacher.comment-bank.post, teacher.comment-bank.delete and work.review.post five each.
+    // SRV-1407: the four mentorship request moves five each.
+    // SRV-1408: five framing vectors each for the two membership writes.
+    // SRV-1413: creating a mentor note has five framing vectors.
+    // SRV-1701: five framing vectors for marking a notification read.
+    // SRV-1601 adds five framing vectors for each of the three mutations.
+    // SRV-1814: five framing vectors for the minimal problem report.
+    // work.imports.post and work.imports.confirm.post (SRV-1803) five each.
+    // teacher.assignment-copy.post (SRV-1904) five.
+    // institution.config-versions.post (SRV-1406) five.
+    // SRV-1903: the student's withdrawal and the teacher's switch five each.
+    // student-work.start.post (SRV-1412) five.
+    // SRV-1306: five framing vectors each for the three legal hold routes.
+    // SRV-1308: five framing vectors each for the two student data export mutations.
+    // work.event-disputes.post (SRV-1315) five.
+    // institution.faculty-rules.post (SRV-2001) five.
+    // SRV-1520: five framing vectors each for details, delete, submit, request-revision and approve.
+    // SRV-1521: five framing vectors each for the milestone template PUT and the plan POST (add), and five for apply-template.
+    // SRV-1530: work.interview-* have eight framing vectors in all (the bodies of five mutations).
+    // SRV-V17-TEMPLATE-ADMIN: five framing vectors for the work template PUT.
+    // SRV-V17-TEMPLATE-ASSIGN: five framing vectors for the assignment template PUT.
+    // SRV-V17-FORMAT-RULES: a GET, so no framing vectors.
+    // SRV-1606: five framing vectors for work.return-for-revision.post.
+    // SRV-1230: work.assistant-match.post five.
+    // PIL-P1-RITAM-SRV: work.input-rhythm.post, .delete and teacher.input-rhythm.put five each.
+    // PIL-K-RAZGOVOR-SRV: work.interview-notes.post two.
+    // INT-21 C: work.restore.post five.
+    // PIL-K-IZJAVA-SRV: teacher.declaration-required.put five, submission.submit-second.post two (as submit).
+    // work.comments.publish-selected.post five.
+    // PIL-P1-RITAM-PREDMET-SRV: teacher.input-rhythm.delete and teacher.course-input-rhythm.put five each.
+    // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: work.assistant-match-explanation.post five.
+    // SRV-MENTOR-2: the five thesis writes (forms, setting, form state, consent, stage) five each.
+    // SRV-V16-TEMA-PRIJEDLOG: work.thesis-topic.put and work.thesis-topic-decision.post five each.
+    // SRV-V16-POVJERENSTVO-ZAPIS: work.thesis-committee.put five.
+    // SRV-ED43-DORADA-POSALJI: collaboration.revision-send.post five.
+    // SRV-IZJAVA-PITANJE: teacher.declaration-question.put five.
+    // SRV-ADMIN-1: support.problem-report-status.post five.
+    // SRV-ADMIN-2: institution.roster-imports.post and institution.roster-import-confirm.post five each.
+    // SRV-V22-ISVU-POPIS: institution.isvu-roster-imports.post five.
+    // SRV-MENTOR-1: mentorship.open.post, work.consultation-slot-requests.post,
+    // work.consultation-slot-close.post, work.consultation-tasks.post and
+    // work.consultation-task-mark.post five each.
+    // SRV-MENTOR-3: work.self-note.put/.delete, work.reading-place.put/.delete and work.seen.post five each.
+    // SRV-NF6-SIFRA: work.sealed-self-note.put/.delete and profile.self-note-key.put/.delete five each.
+    // SRV-NF6-SIFRA-2: profile.self-note-key-checked.delete five.
+    // SRV-KARTA-RASPON-RUTA: work.origin-segments.post five.
+    // SRV-V17-RUBRIC-DEF: teacher.assignment-rubric.put five.
+    // SRV-V17-RUBRIC-LEVEL: teacher.work-rubric-mark.put five.
+    // SRV-V17-BANK-EDIT: teacher.comment-bank-entry.put five.
+    // SRV-V19-DNEVNIK-UGOVOR: practice.placements.post, practice.entries.post and practice.signoffs.post five each.
+    // SRV-V19-RECENZIJA-UGOVOR: peer-review.round.put, peer-review.allocate.post, peer-review.review-withdrawal.post and student.peer-review.post five each.
+    // SRV-V19-GRUPA-UGOVOR: four mutating team routes five each.
+    // SRV-NF4-KASNA-POLJE: institution.assignment-late-submission.put five.
+    // SRV-ASIST-PREKIDAC: teacher.course-assistant.put five.
+    // SRV-NF4-IZNIMKA-ZAPIS: teacher.late-exception.post five.
+    // SRV-V15-UGOVOR: analysis.runs.post five.
+    // SRV-V21-KOD-TESTOVI-RUTA: teacher.assignment-code-tests.put five.
+    // SRV-ASIST-LIMIT-ADMIN: institution.assistant-request-limit.put five.
+    // SRV-V18-KODIRANJE-GRADIVO: student.qual-materials.post and student.qual-material.delete five each.
+    // SRV-V18-UPITNIK-AUTOR: teacher.questionnaires.post, teacher.questionnaire.patch and teacher.questionnaire-state.post five each.
+    // SRV-V18-UPITNIK-ISPUNJAVANJE: student.questionnaire-responses.post and teacher.questionnaire-manual-responses.post five each.
+    // SRV-V18-KODIRANJE-GRADIVO: student.qual-materials.post and student.qual-material.delete five each.
+    // SRV-V18-KODIRANJE-SIFRARNIK: student.qual-codes.post, student.qual-code.patch and student.qual-code.delete five each.
+    // SRV-V18-KODIRANJE-OZNAKE: student.qual-segments.post and student.qual-segment.delete five each.
+    // SRV-ED42-PRIJEDLOZI: the four suggestion routes five each.
+    // SRV-F4-PM2-R15: work.plan.put five.
+    // F4-PM2-R08-SRV: student.accommodation.put five.
+    // F4-PRE-R02-SRV: student.declaration-second.put five, as student.declaration.put.
+    // SRV-1809: work.ai-transfer.post five; F4-MEN-R09-SRV: mentorship.working-style.put five.
+    // AI-RECORDED-5000: student.declaration-third.put five, as student.declaration-second.put.
+    // DIZAJN-27-11 1.1 (3): public.verification-code.post four, as public.verification.post.
+    expect(VECTORS.length - overHttp.length).toBe(959);
   });
 
   it.each(overHttp.map((v) => [`${v.route} ${v.name}`, v] as const))(
@@ -256,6 +380,45 @@ describe("fake server over HTTP", () => {
       "in_progress",
       "not_started",
       "submitted",
+    ]);
+    expect(await as("ready-empty")(route, none)).toEqual({
+      ok: true,
+      status: 200,
+      body: { assignments: [] },
+      headers: {},
+    });
+    for (const [name, status, code] of [
+      ["signed-out", 401, "unauthorized"],
+      ["unavailable", 503, "unavailable"],
+    ] as const)
+      expect(await as(name)(route, none)).toEqual({ ok: false, status, code });
+  });
+
+  it("the generated client reads when each own submission was confirmed (SRV-NF1-PREDANO)", async () => {
+    const route = "student.assignment-submissions.get";
+    const vector = (name: string) => {
+      const v = VECTORS.find((x) => x.route === route && x.name === name);
+      if (v === undefined) throw new Error(`no vector ${name}`);
+      return v;
+    };
+    const as = (name: string) =>
+      createClient(`http://127.0.0.1:${port}`, (async (url: URL, init: RequestInit) =>
+        fetch(url, {
+          ...init,
+          headers: { ...vector(name).request.headers, [FAKE_VECTOR_HEADER]: name },
+        })) as typeof fetch);
+    const none = { params: undefined, query: undefined, body: undefined };
+    const ready = await as("ready")(route, none);
+    expect(ready).toEqual({
+      ok: true,
+      status: 200,
+      body: vector("ready").response.body,
+      headers: {},
+    });
+    expect(ready.ok ? ready.body.assignments.map((row) => row.afterDeadline) : []).toEqual([
+      null,
+      false,
+      true,
     ]);
     expect(await as("ready-empty")(route, none)).toEqual({
       ok: true,

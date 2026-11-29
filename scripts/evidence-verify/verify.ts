@@ -1,197 +1,115 @@
-// DAN-1563: checks one evidence package from files alone, with no database
-// and no network. Every check is a call of server/domain/forensics; nothing
-// here hashes, canonicalizes or verifies a signature itself.
+// SRV-1311 (plan M3.9, B5): the offline check of a signed daily root of the
+// evidence log. Reads three files and nothing else: the stored record
+// { day, root, count, keyId, signature } (root.json), the entries of that day,
+// one JSON object { receiptId, acceptedAt, digest } per line (entries.ndjson),
+// and the Ed25519 public key as PEM (key.pem). No network, no database. The
+// answer is exit code 0 (the record is signed by the key and commits to
+// exactly these entries) or 1 (anything else); a failure names a closed code,
+// never an input value.
 import {
-  type EvidenceDomainKey,
-  evidenceLogLeafHash,
-  isEvidenceDomainId,
-  isPlainObject,
-  isSignedEvidenceReceiptV2,
-  type SignedEvidenceReceiptV2,
-  verifyCanonicalEvidencePayloadV2,
-  verifyEvidenceChainV2,
-  verifyEvidenceLogInclusion,
-  verifySignedEvidenceReceiptV2,
-} from "../../server/domain/index.ts";
+  dailyRootPublicKey,
+  verifyDailyRoot,
+  type DailyRootProblem,
+} from "../../server/evidence/daily-root/index.ts";
 
-export const EVIDENCE_VERIFY_PACKAGE_SCHEMA = "ductura-evidence-verify-package-v1" as const;
+export const USAGE =
+  "Upotreba: node scripts/evidence-verify/index.ts --root root.json --entries entries.ndjson --public-key key.pem";
 
-/** What the party under check hands over: the record and its receipts. */
-export type EvidenceVerifyPackage = {
-  packageSchema: typeof EVIDENCE_VERIFY_PACKAGE_SCHEMA;
-  /** Canonical JCS text of every segment, in chain order. */
-  segments: string[];
-  /** One signed receipt v2 per segment, in the same order. */
-  receipts: unknown[];
-  /** Where each receipt sits in the receipt log; needed only with `trust.log`. */
-  inclusions?: { index: number; proofHex: string[] }[];
+/** Upper bounds of the files, asked before they are parsed. */
+export const MAX_ROOT_FILE_BYTES = 4096;
+export const MAX_KEY_FILE_BYTES = 4096;
+export const MAX_ENTRIES_FILE_BYTES = 512 * 1024 * 1024;
+
+const OPTIONS = ["--root", "--entries", "--public-key"] as const;
+type Option = (typeof OPTIONS)[number];
+
+export type VerifyProblem = DailyRootProblem | "usage" | "file_unreadable" | "file_too_large";
+
+export type VerifyOutcome = {
+  exitCode: 0 | 1;
+  /** One line for the person who runs the check. */
+  line: string;
+  problem: VerifyProblem | null;
 };
 
-/** What the verifying party brings itself and never reads from the package. */
-export type EvidenceVerifyTrust = {
-  evidenceDomainId: string;
-  keys: EvidenceDomainKey[];
-  /** Published root of the receipt log and its size, if one is known. */
-  log?: { treeSize: number; rootHex: string };
-};
+/** Reads one file; the CLI passes node:fs, tests a map. Returns null when it cannot. */
+export type ReadFile = (path: string, maxBytes: number) => Promise<Uint8Array | "too_large" | null>;
 
-export type EvidenceCheckName = "package" | "chain" | "receipts" | "log" | "replay";
-
-export type EvidenceCheck = {
-  check: EvidenceCheckName;
-  status: "ok" | "failed" | "skipped";
-  /** Machine-readable cause; absent for `ok`. */
-  reason?: string;
-  /** Zero-based index of the segment (and receipt) at which the check stopped. */
-  index?: number;
-};
-
-export type EvidenceVerifyReport = { ok: boolean; checks: EvidenceCheck[] };
-
-const HASH_HEX = /^[0-9a-f]{64}$/u;
-const fromHex = (hex: string) => new Uint8Array(Buffer.from(hex, "hex"));
-const failed = (check: EvidenceCheckName, reason: string, index?: number): EvidenceCheck =>
-  index === undefined
-    ? { check, status: "failed", reason }
-    : { check, status: "failed", reason, index };
-
-function isPackage(value: unknown): value is EvidenceVerifyPackage {
-  return (
-    isPlainObject(value) &&
-    value.packageSchema === EVIDENCE_VERIFY_PACKAGE_SCHEMA &&
-    Array.isArray(value.segments) &&
-    value.segments.length > 0 &&
-    value.segments.every((segment) => typeof segment === "string") &&
-    Array.isArray(value.receipts) &&
-    value.receipts.length === value.segments.length &&
-    (value.inclusions === undefined ||
-      (Array.isArray(value.inclusions) &&
-        value.inclusions.length === value.segments.length &&
-        value.inclusions.every(
-          (entry) =>
-            isPlainObject(entry) &&
-            Number.isSafeInteger(entry.index) &&
-            Array.isArray(entry.proofHex) &&
-            entry.proofHex.every((hash) => typeof hash === "string" && HASH_HEX.test(hash)),
-        )))
-  );
-}
-
-function isTrust(value: unknown): value is EvidenceVerifyTrust {
-  return (
-    isPlainObject(value) &&
-    isEvidenceDomainId(value.evidenceDomainId) &&
-    Array.isArray(value.keys) &&
-    (value.log === undefined ||
-      (isPlainObject(value.log) &&
-        Number.isSafeInteger(value.log.treeSize) &&
-        typeof value.log.rootHex === "string" &&
-        HASH_HEX.test(value.log.rootHex)))
-  );
-}
-
-/**
- * The receipt of segment `index`: signed by a trusted receipt key of the
- * expected domain, and a receipt of exactly these segment bytes.
- */
-async function checkReceipt(
-  receipt: unknown,
-  segmentText: string,
-  trust: EvidenceVerifyTrust,
-): Promise<{ ok: true; receipt: SignedEvidenceReceiptV2 } | { ok: false; reason: string }> {
-  const stored = await verifyCanonicalEvidencePayloadV2(segmentText);
-  if (!stored.ok || !isSignedEvidenceReceiptV2(receipt)) {
-    return { ok: false, reason: "receipt_malformed" };
-  }
-  // The commit (transaction and revision) is known only from the receipt; the
-  // document comes from the segment and the domain from the verifying party.
-  const verified = await verifySignedEvidenceReceiptV2(
-    receipt,
-    {
-      documentId: stored.segment.documentId,
-      clientTransactionId: receipt.payload.clientTransactionId,
-      revision: receipt.payload.revision,
-      evidenceDomainId: trust.evidenceDomainId,
-    },
-    trust.keys,
-  );
-  if (!verified.ok) return { ok: false, reason: verified.reason };
-  const { payload } = verified;
-  const sameSegment =
-    payload.segmentHash === stored.sha256 &&
-    payload.segmentId === stored.segment.segmentId &&
-    payload.predecessorSegmentHash === stored.segment.predecessorSegmentHash &&
-    payload.sequenceFrom === stored.segment.sequenceFrom &&
-    payload.eventCount === stored.segment.events.length &&
-    payload.payloadBytes === stored.byteLength;
-  return sameSegment ? { ok: true, receipt } : { ok: false, reason: "segment_mismatch" };
-}
-
-/**
- * Runs every check and never stops at the first failed one, so the report
- * names each break. `ok` is true only when no check failed; a skipped check
- * is listed as skipped and proves nothing.
- */
-export async function verifyEvidencePackage(
-  evidencePackage: unknown,
-  trust: unknown,
-): Promise<EvidenceVerifyReport> {
-  if (!isTrust(trust)) return { ok: false, checks: [failed("package", "trust_malformed")] };
-  if (!isPackage(evidencePackage)) {
-    return { ok: false, checks: [failed("package", "package_malformed")] };
-  }
-  const { segments, receipts, inclusions } = evidencePackage;
-  const checks: EvidenceCheck[] = [{ check: "package", status: "ok" }];
-
-  let receiptCheck: EvidenceCheck = { check: "receipts", status: "ok" };
-  const signed: SignedEvidenceReceiptV2[] = [];
-  for (let index = 0; index < segments.length && receiptCheck.status === "ok"; index++) {
-    const result = await checkReceipt(receipts[index], segments[index]!, trust);
-    if (result.ok) signed.push(result.receipt);
-    else receiptCheck = failed("receipts", result.reason, index);
-  }
-
-  // The head is the one the last signed receipt commits to; without a valid
-  // last receipt there is no head to compare the chain with.
-  const last = signed.length === segments.length ? signed.at(-1) : undefined;
-  if (last === undefined) {
-    checks.push(failed("chain", "head_unknown"));
-  } else {
-    const chain = await verifyEvidenceChainV2(segments, {
-      segmentHash: last.payload.segmentHash,
-      segmentCount: segments.length,
-    });
-    const gap = chain.ok ? chain.discontinuities[0] : undefined;
-    if (!chain.ok) checks.push(failed("chain", chain.reason, chain.index ?? undefined));
-    else if (gap !== undefined) {
-      checks.push(
-        failed("chain", gap.documentHashBreak ? "document_hash_break" : gap.sequence, gap.index),
-      );
-    } else checks.push({ check: "chain", status: "ok" });
-  }
-  checks.push(receiptCheck);
-
-  if (trust.log === undefined) {
-    checks.push({ check: "log", status: "skipped", reason: "no_log_root" });
-  } else if (inclusions === undefined || last === undefined) {
-    checks.push(failed("log", "no_inclusion_proofs"));
-  } else {
-    let logCheck: EvidenceCheck = { check: "log", status: "ok" };
-    for (let index = 0; index < signed.length && logCheck.status === "ok"; index++) {
-      const included = await verifyEvidenceLogInclusion({
-        leafHash: await evidenceLogLeafHash(fromHex(signed[index]!.payloadDigestSha256)),
-        index: inclusions[index]!.index,
-        treeSize: trust.log.treeSize,
-        proof: inclusions[index]!.proofHex.map(fromHex),
-        root: fromHex(trust.log.rootHex),
-      });
-      if (!included) logCheck = failed("log", "not_in_log", index);
+/** The three paths, each given exactly once, or null. */
+export function parseArgs(argv: readonly string[]): Record<Option, string> | null {
+  const found = new Map<Option, string>();
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = argv[i] as Option;
+    const value = argv[i + 1];
+    if (!OPTIONS.includes(name) || found.has(name) || value === undefined || value === "") {
+      return null;
     }
-    checks.push(logCheck);
+    found.set(name, value);
   }
+  if (found.size !== OPTIONS.length) return null;
+  return Object.fromEntries(found) as Record<Option, string>;
+}
 
-  // No step replayer exists in this repository, and a second one written
-  // here would be a second implementation of the editor's rules.
-  checks.push({ check: "replay", status: "skipped", reason: "no_step_replayer" });
-  return { ok: checks.every((check) => check.status !== "failed"), checks };
+/** The entries of an NDJSON text: one object per non-empty line, or null. */
+export function parseEntries(text: string): unknown[] | null {
+  const entries: unknown[] = [];
+  for (const line of text.split("\n")) {
+    const trimmed = line.endsWith("\r") ? line.slice(0, -1) : line;
+    if (trimmed.trim() === "") continue;
+    try {
+      entries.push(JSON.parse(trimmed));
+    } catch {
+      return null;
+    }
+  }
+  return entries;
+}
+
+function decode(bytes: Uint8Array): string | null {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function refuse(problem: VerifyProblem): VerifyOutcome {
+  const line = problem === "usage" ? USAGE : `NEISPRAVNO: ${problem}`;
+  return { exitCode: 1, line, problem };
+}
+
+export async function runEvidenceVerify(
+  argv: readonly string[],
+  readFile: ReadFile,
+): Promise<VerifyOutcome> {
+  const args = parseArgs(argv);
+  if (args === null) return refuse("usage");
+
+  const files = await Promise.all([
+    readFile(args["--root"], MAX_ROOT_FILE_BYTES),
+    readFile(args["--entries"], MAX_ENTRIES_FILE_BYTES),
+    readFile(args["--public-key"], MAX_KEY_FILE_BYTES),
+  ]);
+  if (files.includes(null)) return refuse("file_unreadable");
+  if (files.includes("too_large")) return refuse("file_too_large");
+  const [rootBytes, entriesBytes, keyBytes] = files as [Uint8Array, Uint8Array, Uint8Array];
+
+  const keyText = decode(keyBytes);
+  const key = keyText === null ? null : dailyRootPublicKey(keyText);
+  if (key === null) return refuse("key_invalid");
+
+  const entriesText = decode(entriesBytes);
+  const entries = entriesText === null ? null : parseEntries(entriesText);
+  if (entries === null) return refuse("entries_malformed");
+
+  // The record goes in as its bytes: whitespace around the JSON is allowed,
+  // as a person may have saved it by hand; the signature covers its fields.
+  const verification = await verifyDailyRoot(rootBytes, entries, key);
+  if (!verification.ok) return refuse(verification.problem);
+  const record = JSON.parse(decode(rootBytes)!) as { day: string; count: number };
+  return {
+    exitCode: 0,
+    line: `ISPRAVNO: dan ${record.day}, unosa ${record.count}`,
+    problem: null,
+  };
 }

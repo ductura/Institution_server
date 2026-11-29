@@ -19,7 +19,10 @@ const VectorSchema = closed({
     params: Type.Optional(Type.Record(Type.String(), Type.String())),
     query: Type.Optional(Type.Record(Type.String(), Type.String())),
     headers: Type.Optional(Headers),
-    /** A JSON body or form fields, as the route's content type says. */
+    /**
+     * A JSON body or form fields, as the route's content type says; a
+     * multipart file part (contentMediaType) is written in Base64.
+     */
     body: Type.Optional(Type.Unknown()),
     /** Bytes sent as they are, for a body that is not valid by design. */
     rawBody: Type.Optional(Type.String()),
@@ -27,7 +30,16 @@ const VectorSchema = closed({
   response: closed({
     status: Type.Integer({ minimum: 200, maximum: 599 }),
     contentType: Type.Optional(
-      Type.Union([Type.Literal("application/json"), Type.Literal("text/html")]),
+      Type.Union([
+        Type.Literal("application/json"),
+        Type.Literal("text/html"),
+        Type.Literal("image/jpeg"),
+        Type.Literal("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        Type.Literal("text/csv"),
+        Type.Literal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+        Type.Literal("application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+        Type.Literal("application/pdf"),
+      ]),
     ),
     headers: Type.Optional(
       Type.Record(Type.String(), Type.Union([Type.String(), Type.Array(Type.String())])),
@@ -55,7 +67,16 @@ export type Vector = {
   };
   readonly response: {
     readonly status: number;
-    readonly contentType?: "application/json" | "text/html";
+    /** image/jpeg and DOCX: `body` is the bytes in Base64. */
+    readonly contentType?:
+      | "application/json"
+      | "text/html"
+      | "image/jpeg"
+      | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      | "text/csv"
+      | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      | "application/pdf";
     readonly headers?: Readonly<Record<string, string | readonly string[]>>;
     readonly body?: unknown;
   };
@@ -134,16 +155,25 @@ function checkVector(
     if (vector.code !== undefined) problems.push("a success vector carries a code");
     // A success is reached only by a valid request.
     for (const part of ["params", "query", "body"] as const) {
-      // Raw bytes are for requests the contract refuses, never for a success.
+      // Routes without a structured request schema can carry bounded raw bytes.
       const valid =
         part === "body" && request.rawBody !== undefined
-          ? false
+          ? route.request.body === undefined &&
+            request.body === undefined &&
+            route.request.maxBodyBytes !== undefined &&
+            new TextEncoder().encode(request.rawBody).byteLength <= route.request.maxBodyBytes
           : validRequestPart(part, route.request[part], request[part], check);
       if (!valid) problems.push(`request ${part} does not match the contract`);
     }
     const spec = route.responses.find((s) => s.status === response.status);
     if (!spec) return [...problems, `status ${response.status} is not a contract success`];
-    problems.push(...checkBody(spec.body ?? "none", response, check));
+    // A success that may answer with several binary types is checked against the one it sent.
+    const binary = spec.contentType === undefined ? undefined : [spec.contentType].flat();
+    const expected =
+      binary === undefined
+        ? (spec.body ?? "none")
+        : (binary.find((type) => type === response.contentType) ?? binary[0]!);
+    problems.push(...checkBody(expected, response, check));
     for (const header of spec.headers ?? []) {
       if (!present(response.headers?.[header])) problems.push(`missing header ${header}`);
     }
@@ -157,11 +187,76 @@ function checkVector(
   return problems;
 }
 
+/** Base64 of bytes that start with the JPEG marker FF D8 FF. */
+const JPEG_BASE64 = /^\/9j\/[A-Za-z0-9+/]*={0,2}$/u;
+
+const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+/** Base64 of bytes that start with "%PDF-" (JVBERi0). */
+const PDF_BASE64 = /^JVBERi0[A-Za-z0-9+/]*={0,2}$/u;
+/** Base64 of bytes that start with the ZIP marker "PK" 03 04 (a DOCX is a ZIP). */
+const ZIP_BASE64 = /^UEsDB[A-Za-z0-9+/]*={0,2}$/u;
+
+/** Base64 of bytes that start with the UTF-8 byte order mark EF BB BF (the CSV of a sheet). */
+const BOM_BASE64 = /^77u\/[A-Za-z0-9+/]*={0,2}$/u;
+
 function checkBody(
-  expected: TSchema | "none" | "html",
+  expected:
+    | TSchema
+    | "none"
+    | "html"
+    | "image/jpeg"
+    | typeof DOCX_TYPE
+    | "text/csv"
+    | typeof XLSX_TYPE
+    | typeof PPTX_TYPE
+    | "application/pdf",
   response: Vector["response"],
   check: SchemaCheck,
 ): string[] {
+  if (expected === "image/jpeg") {
+    return response.contentType === "image/jpeg" &&
+      typeof response.body === "string" &&
+      JPEG_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with JPEG bytes"];
+  }
+  if (expected === DOCX_TYPE) {
+    return response.contentType === DOCX_TYPE &&
+      typeof response.body === "string" &&
+      ZIP_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with DOCX bytes"];
+  }
+  if (expected === XLSX_TYPE) {
+    return response.contentType === XLSX_TYPE &&
+      typeof response.body === "string" &&
+      ZIP_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with .xlsx bytes"];
+  }
+  if (expected === PPTX_TYPE) {
+    return response.contentType === PPTX_TYPE &&
+      typeof response.body === "string" &&
+      ZIP_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with .pptx bytes"];
+  }
+  if (expected === "application/pdf") {
+    return response.contentType === "application/pdf" &&
+      typeof response.body === "string" &&
+      PDF_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with PDF bytes"];
+  }
+  if (expected === "text/csv") {
+    return response.contentType === "text/csv" &&
+      typeof response.body === "string" &&
+      BOM_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with CSV bytes"];
+  }
   if (expected === "none") {
     return response.body === undefined && response.contentType === undefined
       ? []

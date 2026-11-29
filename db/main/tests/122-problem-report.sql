@@ -15,8 +15,8 @@ SELECT is(
    FROM pg_attribute a WHERE a.attrelid = 'identity.problem_report'::regclass AND a.attnum > 0 AND NOT a.attisdropped),
   'id uuid not null, reference text not null, institution_id uuid not null, user_id uuid not null, category text not null, '
   'description text not null, route text, app_version text not null, browser_family text not null, browser_major integer, '
-  'sync_state text, created_at timestamp with time zone not null',
-  'problem_report has no column for a title, a paragraph, a work or a journal'
+  'sync_state text, created_at timestamp with time zone not null, course_id uuid',
+  'problem_report has no column for a title, a paragraph, a work or a journal (SRV-ADMIN-1 adds only the course key)'
 );
 SELECT is(
   (SELECT string_agg(a.attname, ',' ORDER BY a.attnum)
@@ -39,20 +39,31 @@ SELECT is(
           || CASE WHEN has_function_privilege('public', p.oid, 'EXECUTE') THEN ' public' ELSE '' END, ' | ' ORDER BY p.proname)
    FROM pg_proc p
    WHERE p.proname LIKE '%problem\_report%'),
-  'submit_problem_report(p_category text, p_description text, p_route text, p_app_version text, p_browser_family text, '
+  'problem_report_reader(OUT user_id uuid, OUT institution_id uuid, OUT is_admin boolean, OUT is_engineer boolean, '
+  'OUT is_teacher boolean) record s search_path="" | problem_report_routed_to(p_category text, p_course_id uuid, '
+  'p_user_id uuid, p_is_admin boolean, p_is_engineer boolean) text s search_path="" | routed_problem_reports() '
+  'TABLE(reference text, category text, routed_to text, course_id uuid, description text, route text, app_version text, '
+  'browser_family text, browser_major integer, sync_state text, created_at timestamp with time zone, status text, '
+  'status_changed_at timestamp with time zone, status_changed_by_role text, status_changed_by_me boolean) s definer '
+  'search_path="" app | set_problem_report_status(p_reference text, p_status text) timestamp with time zone v definer '
+  'search_path="" app | submit_course_problem_report(p_course_id uuid, p_description text, p_route text, '
+  'p_app_version text, p_browser_family text, p_browser_major integer, p_sync_state text) text v definer search_path="" app'
+  ' | submit_problem_report(p_category text, p_description text, p_route text, p_app_version text, p_browser_family text, '
   'p_browser_major integer, p_sync_state text) text v definer search_path="" app',
-  'one call for ductus_app, with no argument for a user, an institution or a work, and PUBLIC calls it not'
+  'the calls for ductus_app (submit, the course report, and since SRV-ADMIN-1 the routed read and the state) take no '
+  'user, institution or work, the two helpers are the owner''s, and PUBLIC calls none'
 );
 SELECT ok(
   (SELECT c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
    FROM pg_class c WHERE c.oid = 'identity.problem_report'::regclass),
   'problem_report has ENABLE and FORCE ROW LEVEL SECURITY and belongs to ductus_identity'
 );
-SELECT is(
-  (SELECT string_agg(pol.polname || ' ' || pol.polcmd::text || ' ' || array_to_string(pol.polroles::regrole[], ','), ' | ')
-   FROM pg_policy pol WHERE pol.polrelid = 'identity.problem_report'::regclass),
-  'problem_report_owner * ductus_identity',
-  'the only policy is the owner''s'
+SELECT bag_eq(
+  $$ SELECT pol.polname || ' ' || pol.polcmd::text || ' ' || array_to_string(pol.polroles::regrole[], ',')
+     FROM pg_policy pol WHERE pol.polrelid = 'identity.problem_report'::regclass $$,
+  ARRAY['problem_report_operator_read r ductus_problem_report_reader',
+        'problem_report_own_read r ductus_app', 'problem_report_owner * ductus_identity'],
+  'the owner and the two read-only policies are the only policies'
 );
 SELECT is(
   (SELECT string_agg(t.tgname, ',') FROM pg_trigger t WHERE t.tgrelid = 'identity.problem_report'::regclass AND NOT t.tgisinternal),
@@ -81,7 +92,8 @@ END
 $$;
 SELECT is(pg_temp.probe(r.role, o.op), r.expect[o.n], format('%s: %s on problem_report', r.role, o.op))
 FROM (VALUES
-  ('ductus_app', ARRAY['no table privilege', 'no table privilege', 'no table privilege', 'no table privilege']),
+  ('ductus_app', ARRAY['rows=0', 'no table privilege', 'no table privilege', 'no table privilege']),
+  ('ductus_problem_report_reader', ARRAY['rows=0', 'no table privilege', 'no table privilege', 'no table privilege']),
   ('ductus_auth', ARRAY['no table privilege', 'no table privilege', 'no table privilege', 'no table privilege']),
   ('ductus_evidence', ARRAY['no schema privilege', 'no schema privilege', 'no schema privilege', 'no schema privilege']),
   ('ductus_migrator', ARRAY['no table privilege', 'no table privilege', 'no table privilege', 'no table privilege']),
@@ -139,7 +151,7 @@ FROM (VALUES
   ('empty description', 'technical', '', '/', '1.0.0', 'chromium', 1, 'SYNCED'),
   ('description of spaces and line breaks', 'technical', E' \n\t ', '/', '1.0.0', 'chromium', 1, 'SYNCED'),
   ('description of a no-break and a zero width space', 'technical', chr(160) || chr(8203), '/', '1.0.0', 'chromium', 1, 'SYNCED'),
-  ('description of 1001 characters', 'technical', repeat('a', 1001), '/', '1.0.0', 'chromium', 1, 'SYNCED'),
+  ('description of 2001 characters', 'technical', repeat('a', 2001), '/', '1.0.0', 'chromium', 1, 'SYNCED'),
   ('description with a control character', 'technical', 'a' || chr(1) || 'b', '/', '1.0.0', 'chromium', 1, 'SYNCED'),
   ('description with DEL', 'technical', 'a' || chr(127) || 'b', '/', '1.0.0', 'chromium', 1, 'SYNCED'),
   ('description with a bidi override', 'technical', 'a' || chr(8238) || 'b', '/', '1.0.0', 'chromium', 1, 'SYNCED'),
@@ -161,8 +173,8 @@ FROM (VALUES
 ) AS c (what, category, description, route, app_version, family, major, sync);
 SELECT is(pg_temp.submit('ana', 'technical', 'Opis.', '/', '1.0.0', 'chromium', 3000000000, 'SYNCED'),
           '22003: value "3000000000" is out of range for type integer', 'a browser major beyond integer is refused before the call');
-SELECT is(pg_temp.submit('ana', 'account', repeat('ž', 1000), '/', '1.0.0', 'safari', 0, NULL) ~ '^PR-[0-9A-F]{10}$', true,
-  '1000 characters, not bytes, is the limit');
+SELECT is(pg_temp.submit('ana', 'account', repeat('ž', 2000), '/', '1.0.0', 'safari', 0, NULL) ~ '^PR-[0-9A-F]{10}$', true,
+  '2000 characters, not bytes, is the database limit');
 -- DAN-429: the public status page /stanje is a page in the shell, so its
 -- route is in the set; the same migration carries /kako-radi (DAN-431, #1973)
 -- and the access log route (DAN-294, #1969). DAN-386 (#1836 c.6858305983):

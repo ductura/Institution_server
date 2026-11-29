@@ -10,9 +10,58 @@ import {
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
+import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
 
+export {
+  createOperatorLogReader,
+  OPERATOR_LOG_PAGE,
+  type OperatorLogQuery,
+  type OperatorLogReader,
+  type OperatorLogRow,
+  type OperatorLogWindow,
+} from "./operator-log/index.ts";
+
+export { createConsultationSlotStore } from "./consultation-slots/index.ts";
+export { createWorkInterviewStore } from "./work-interview/index.ts";
+export { createMentorshipRequestStore } from "./mentorship/index.ts";
+export { createStudentMentorshipReader } from "./mentorship/index.ts";
+export {
+  createMentorshipConsultationStore,
+  type SlotPreparation,
+} from "./mentorship-consultations/index.ts";
+export {
+  createStudentWorkStarter,
+  createStudentWorksReader,
+  type StartWorkOutcome,
+} from "./student-work/index.ts";
+export { createTeachingTeam } from "./teaching-team/index.ts";
+export { createMentorNotesStore } from "./mentor-notes/index.ts";
+export { createMentorWorkingStyleStore } from "./mentor-working-style/index.ts";
+export { createPracticeJournalStore } from "./practice-journal/index.ts";
+export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnaire/index.ts";
+export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
+export { createWorkTeamStore, type ContributionSource } from "./work-team/index.ts";
+export { createPeerReviewStore } from "./peer-review/index.ts";
+export { createThesisStore, type ThesisStore } from "./thesis/index.ts";
+export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
+export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
+export {
+  createThesisOverviewStore,
+  decodeThesisOverviewCursor,
+  encodeThesisOverviewCursor,
+  type ThesisOverviewStore,
+} from "./thesis-overview/index.ts";
+export {
+  createInstitutionConfigStore,
+  facultyRulesProblems,
+  loadFacultyRules,
+  type FacultyRules,
+  type FacultyRulesCatalog,
+  type InstitutionConfigStore,
+  type InstitutionConfigVersion,
+} from "./institution-config/index.ts";
 export type {
   BackchannelLogout,
   BackchannelLogoutInput,
@@ -35,14 +84,17 @@ export type {
   EvidenceCommitState,
 } from "./commit-context.ts";
 export type {
+  EvidenceAiTransferLink,
   EvidenceCommitFault,
   EvidenceCommitInput,
   EvidenceCommitOutcome,
   EvidenceCommitSigning,
   EvidenceCommitter,
+  EvidenceRevisionResolution,
   ReceiptSigner,
 } from "./commit-evidence.ts";
 export type { OpenedWork, OpenWorkResult, ReceiptKey, WorkOpener } from "./open-work.ts";
+export type { DocumentSchemaVersion, WorkVersion } from "./evidence-work-version.ts";
 export type { InterfaceLocaleStore } from "./interface-locale.ts";
 export {
   createProblemReportStore,
@@ -62,6 +114,33 @@ export type {
   EnrollmentCodeRevokeOutcome,
   InstitutionCourses,
 } from "./institution-courses.ts";
+export type {
+  InstitutionMembers,
+  StudentRemovalOutcome,
+  StudentReturnOutcome,
+} from "./institution-members.ts";
+export type {
+  AssignmentSubmission,
+  AssignmentSubmissionsOutcome,
+  AssignmentSubmissionsReader,
+} from "./assignment-submissions.ts";
+export type {
+  NoticeAcknowledgmentOutcome,
+  NoticeAcknowledgments,
+} from "./notice-acknowledgment.ts";
+export type { LivePublishOutcome, LiveReadOutcome, LiveStates } from "./live-state.ts";
+export type {
+  MentoredWork,
+  MentoredWorkOutcome,
+  MentoredWorksOutcome,
+  MentoredWorksReader,
+} from "./mentored-works.ts";
+export type {
+  AssignmentWorkLanguageOutcome,
+  WorkLanguageOutcome,
+  WorkLanguageReadOutcome,
+  WorkLanguages,
+} from "./work-language.ts";
 export type { Enrollment, InstitutionEnrollment } from "./institution-enrollment.ts";
 export type {
   AccessLogCursor,
@@ -85,6 +164,9 @@ export type {
 export type {
   ReplayCheckpointsResult,
   ReplayHead,
+  ReplayResolutionMark,
+  ReplayResolutionReader,
+  ReplayResolutionsResult,
   ReplaySource,
   ReplaySourceResult,
 } from "./replay-source.ts";
@@ -116,8 +198,65 @@ export { createActorReader } from "./current-actor.ts";
 export { createOpenSession } from "./open-session.ts";
 export { createInstitutionProvisioning } from "./institution-provisioning.ts";
 export { createMyAccountReader, MY_ACCOUNT_ROLES } from "./my-account.ts";
+// SRV-1403: the caller's own staff affiliation (identity.my_staff_affiliation).
+export {
+  createMyStaffAffiliationReader,
+  STAFF_AFFILIATION_MISSING_CODE,
+  STAFF_AFFILIATION_SOURCE_NAMES,
+  type MyStaffAffiliation,
+  type MyStaffAffiliationReader,
+  type MyStaffAffiliationResult,
+} from "./staff-affiliation.ts";
+export {
+  createSchemaReadinessReader,
+  MIGRATION_LOCK_KEY,
+  type SchemaReadiness,
+  type SchemaReadinessReader,
+} from "./schema-readiness.ts";
+export { createInstitutionAssignments } from "./institution-assignments.ts";
+export { createInstitutionGroups } from "./institution-groups.ts";
+export { createAdminCourses } from "./admin-courses.ts";
+export type { AdminCourseInput, AdminCourseOutcome, AdminCourses } from "./admin-courses.ts";
+export { createRosterImports } from "./roster-imports.ts";
+export type {
+  RosterConfirmOutcome,
+  RosterDatabaseStatus,
+  RosterImportCandidate,
+  RosterImports,
+  RosterPreviewOutcome,
+} from "./roster-imports.ts";
+export type {
+  CourseGroup,
+  CourseGroupsOutcome,
+  CourseGroupTeacher,
+  GroupCreateOutcome,
+  GroupTeacherOutcome,
+  InstitutionGroups,
+} from "./institution-groups.ts";
+export type {
+  AssignmentContent,
+  AssignmentCreateOutcome,
+  AssignmentDocumentKind,
+  AssignmentPublishOutcome,
+  AssignmentSetup,
+  InstitutionAssignments,
+} from "./institution-assignments.ts";
+export {
+  createTeacherAccessReader,
+  createTeacherCoursesReader,
+  teacherCoursesOf,
+} from "./teacher-reads.ts";
+export type {
+  TeacherAccessReader,
+  TeacherAccessResult,
+  TeacherAssignment,
+  TeacherCourse,
+  TeacherCoursesReader,
+  TeacherCoursesResult,
+} from "./teacher-reads.ts";
 export { createCommitContextReader } from "./commit-context.ts";
 export { createEvidenceCommitter } from "./commit-evidence.ts";
+export { createEvidenceCommitHistory, type EvidenceCommitHistory } from "./commit-history.ts";
 export {
   createWorkOpener,
   OPEN_WORK_DATABASE_ERROR,
@@ -147,6 +286,36 @@ export {
 } from "./my-assignment-work.ts";
 export type { AssignmentWork, MyAssignmentWorkReader, WorkState } from "./my-assignment-work.ts";
 export {
+  createMySubmissionStateReader,
+  MY_SUBMISSION_STATE_DATABASE_ERROR,
+  MY_SUBMISSION_STATE_ERRORS,
+  MY_SUBMISSION_STATE_NOT_FOUND,
+  MY_SUBMISSION_STATE_ROW_MALFORMED,
+  MY_SUBMISSION_STATE_UNAUTHENTICATED,
+} from "./my-submission-state.ts";
+export type {
+  MySubmissionStateReader,
+  StoredSubmissionState,
+  StoredWordRange,
+} from "./my-submission-state.ts";
+export { createMyAssignmentSubmissionsReader } from "./my-assignment-submissions.ts";
+export { createMySubmissionConfirmationCodeReader } from "./my-submission-confirmation-code.ts";
+export type { MySubmissionConfirmationCodeReader } from "./my-submission-confirmation-code.ts";
+export type {
+  MyAssignmentSubmissionsReader,
+  StoredAssignmentSubmission,
+} from "./my-assignment-submissions.ts";
+export {
+  createStudentNoticeReader,
+  STUDENT_NOTICE_DATABASE_ERROR,
+  STUDENT_NOTICE_ERRORS,
+  STUDENT_NOTICE_NOT_FOUND,
+  STUDENT_NOTICE_ROW_MALFORMED,
+  STUDENT_NOTICE_UNAUTHENTICATED,
+  type StoredNotice,
+  type StudentNoticeReader,
+} from "./student-notice.ts";
+export {
   createInterfaceLocaleStore,
   INTERFACE_LOCALE_DATABASE_ERROR,
   INTERFACE_LOCALE_ERRORS,
@@ -162,21 +331,362 @@ export { readReceiptKeys } from "./receipt-keys.ts";
 // The worker's receipt store: the key read and the attach of a signature
 // (820b-2b-2), same login and owner.
 export { createPendingReceiptStore } from "./pending-receipt-store.ts";
-export { createReplaySource } from "./replay-source.ts";
+// The worker's read of the segment object a pending receipt names (SRV-1502).
+export {
+  createPendingReceiptObjectSource,
+  type PendingReceiptObject,
+  type PendingReceiptObjectRead,
+  type PendingReceiptObjectSource,
+} from "./receipts/index.ts";
+export { createReplayResolutionReader, createReplaySource } from "./replay-source.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
+export {
+  createIdleMinutesFor,
+  readSettingsValues,
+  readTextCheckConfig,
+  settingsCatalogue,
+  type TextCheckConfig,
+} from "./settings/index.ts";
+export {
+  createWorkSources,
+  isWorkSourceDoi,
+  isWorkSourceIsbn,
+  type WorkSource,
+  type WorkSourceInput,
+  type WorkSourceList,
+  type WorkSourceRemove,
+  type WorkSourceRequirement,
+  type WorkSourceSave,
+  type WorkSources,
+} from "./work-sources/index.ts";
+export {
+  createTeacherSources,
+  type ProofImage,
+  type ProofRequestInput,
+  type RecommendationInput,
+  type SourceGuidanceInput,
+  type TeacherSources,
+} from "./teacher-sources/index.ts";
+export { createSourceNotebook, type SourceNoteFields } from "./source-notebook/index.ts";
+export {
+  createSourceProofs,
+  isSourceProofJpeg,
+  SOURCE_PROOF_MAX_BYTES,
+  type SourceProof,
+  type SourceProofs,
+} from "./source-proofs/index.ts";
+export {
+  createWorkAttachments,
+  isWorkAttachmentMediaType,
+  WORK_ATTACHMENT_MAX_BYTES,
+  WORK_ATTACHMENT_MEDIA_TYPES,
+  type WorkAttachment,
+  type WorkAttachmentAdd,
+  type WorkAttachmentInput,
+  type WorkAttachmentList,
+  type WorkAttachmentMediaType,
+  type WorkAttachmentRead,
+  type WorkAttachmentRecord,
+  type WorkAttachments,
+} from "./work-attachments/index.ts";
+export {
+  createDeadlineExtensions,
+  type DeadlineExtension,
+  type DeadlineExtensionAdd,
+  type DeadlineExtensionInput,
+  type DeadlineExtensionList,
+  type DeadlineExtensions,
+} from "./deadline-extensions/index.ts";
+export {
+  createEventDisputes,
+  EVENT_DISPUTE_KINDS,
+  type EventDispute,
+  type EventDisputeAdd,
+  type EventDisputeInput,
+  type EventDisputeKind,
+  type EventDisputeList,
+  type EventDisputes,
+} from "./event-disputes/index.ts";
+export {
+  createSubmissionWithdrawals,
+  type StoredWithdrawalReceipt,
+  type SubmissionHistoryEvent,
+  type SubmissionWithdrawals,
+} from "./submission-withdrawal/index.ts";
+export {
+  createAssignmentCopy,
+  type AssignmentCopy,
+  type AssignmentCopyInput,
+  type AssignmentCopyResult,
+} from "./assignment-copy/index.ts";
+export {
+  createSubmittedWorksReader,
+  type SubmittedWorkSource,
+  type SubmittedWorksOutcome,
+  type SubmittedWorksReader,
+} from "./submitted-works/index.ts";
+export {
+  createMerlinPackages,
+  type MerlinPackageDownload,
+  type MerlinPackageRead,
+  type MerlinPackageRequest,
+  type MerlinPackages,
+  type MerlinPackageState,
+  type MerlinPackageStatus,
+  type MerlinPackageWrite,
+} from "./merlin-packages/index.ts";
+export {
+  createWorkVersionsReader,
+  pageOf as workVersionsPageOf,
+  WORK_VERSIONS_PAGE_SIZE,
+  type WorkVersionsItem,
+  type WorkVersionsPage,
+  type WorkVersionsReader,
+} from "./work-versions/index.ts";
+export {
+  createWorkExportReader,
+  type WorkExportReader,
+  type WorkExportSource,
+} from "./work-export/index.ts";
+export {
+  createPortableRecordReader,
+  type PortableRecordRead,
+  type PortableRecordReader,
+  type PortableRecordRows,
+} from "./portable-record/index.ts";
+export {
+  createConsultationRecords,
+  isCalendarDate,
+  recordsOf,
+  type AddAnswer,
+  type Addition,
+  type ConsultationRecord,
+  type ConsultationRecords,
+  type CreateAnswer,
+  type ListAnswer,
+  type RecordInput,
+} from "./consultation-records/index.ts";
+export { createWorkMilestones } from "./work-milestones/index.ts";
+export {
+  createMilestoneTemplate,
+  type MilestoneTemplate,
+  type MilestoneTemplateItem,
+  type MilestoneTemplateVersion,
+} from "./milestone-template/index.ts";
+export {
+  createAssignmentRubric,
+  defaultRubricCriteria,
+  type AssignmentRubric,
+  type AssignmentRubricStore,
+  type RubricCriterion,
+} from "./assignment-rubric/index.ts";
+export {
+  createAssignmentCodeTests,
+  type AssignmentCodeTestsRevision,
+  type AssignmentCodeTestsStore,
+  type StoredCodeTest,
+} from "./assignment-code-tests/index.ts";
+export {
+  createWorkRubric,
+  type WorkRubricLevel,
+  type WorkRubricMark,
+  type WorkRubricMarks,
+  type WorkRubricRefusal,
+  type WorkRubricStore,
+} from "./work-rubric/index.ts";
+export {
+  createWorkTemplate,
+  type WorkTemplate,
+  type WorkTemplateContent,
+  type WorkTemplateSection,
+  type WorkTemplateTitleField,
+  type WorkTemplateVersion,
+} from "./work-template/index.ts";
+export {
+  createAssignmentTemplate,
+  type AssignmentTemplate,
+  type AssignmentTemplateReadResult,
+  type AssignmentTemplateSetResult,
+  type FrozenAssignmentTemplate,
+} from "./assignment-template/index.ts";
+export { createReturnForRevision } from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
+export { createInstitutionMembers } from "./institution-members.ts";
+export { createWorkLanguages } from "./work-language.ts";
+export { createAssignmentSubmissionsReader, submissionOf } from "./assignment-submissions.ts";
+export {
+  createTeacherSubmissionReader,
+  type TeacherSubmissionReader,
+} from "./teacher-submissions/index.ts";
+export {
+  createTeacherDeclarationConversationReader,
+  createTeacherDeclarationReader,
+  type TeacherDeclarationConversation,
+  type TeacherDeclarationConversationReader,
+  type TeacherDeclaration,
+  type TeacherDeclarationReader,
+} from "./teacher-declaration/index.ts";
+export {
+  createLegalHolds,
+  type LegalHold,
+  type LegalHolds,
+  type LegalHoldSubjectType,
+} from "./legal-hold/index.ts";
+export {
+  createStudentDataExports,
+  createStudentDataExportWorker,
+  type StudentDataExportContents,
+  type StudentDataExportRow,
+  type StudentDataExports,
+  type StudentDataExportState,
+  type StudentDataExportWorkerPort,
+} from "./student-data-export/index.ts";
+export {
+  createTeacherSubmissionNotesReader,
+  type TeacherSubmissionNote,
+  type TeacherSubmissionNotesReader,
+} from "./teacher-submission-notes/index.ts";
+export { createMentoredWorksReader } from "./mentored-works.ts";
+export { createLiveStates } from "./live-state.ts";
+export { createNoticeAcknowledgments } from "./notice-acknowledgment.ts";
 export {
   createInstitutionEnrollment,
   ENROLLMENT_DATABASE_ERROR,
   ENROLLMENT_ERRORS,
+  ENROLLMENT_EXPIRED_CODE,
   ENROLLMENT_FORBIDDEN,
   ENROLLMENT_REFUSED,
   ENROLLMENT_ROW_MALFORMED,
   ENROLLMENT_TOO_MANY_ATTEMPTS,
   ENROLLMENT_UNAUTHENTICATED,
 } from "./institution-enrollment.ts";
-export { createWithActor, leadingKeyword } from "./with-actor.ts";
+export {
+  createStudentAssignmentsReader,
+  createStudentMentoredAssignmentsReader,
+} from "./student-assignments.ts";
+export type {
+  StudentAssignmentRow,
+  StudentAssignmentsRead,
+  StudentAssignmentsReader,
+  StudentMentoredAssignmentRow,
+  StudentMentoredAssignmentsRead,
+  StudentMentoredAssignmentsReader,
+} from "./student-assignments.ts";
+export { createStudentNoticeRead } from "./student-notice-read.ts";
+export {
+  type ConversationSummary,
+  createStudentConversationsReader,
+  STUDENT_CONVERSATIONS_DATABASE_ERROR,
+  STUDENT_CONVERSATIONS_NOT_FOUND,
+  STUDENT_CONVERSATIONS_ROW_MALFORMED,
+  STUDENT_CONVERSATIONS_UNAUTHENTICATED,
+  type StudentConversationsReader,
+} from "./student-assistant-conversations.ts";
+export type { NoticeReadOutcome, StudentNoticeRead } from "./student-notice-read.ts";
+export {
+  createTeacherWork,
+  type TeacherWork,
+  type TeacherWorkOutcome,
+  type TeacherWorkRead,
+  type TeacherWorkState,
+} from "./teacher-work/index.ts";
+export {
+  createTeacherSubmittedVersion,
+  type SubmittedVersionOutcome,
+  type TeacherSubmittedVersion,
+} from "./teacher-submitted-version/index.ts";
+export {
+  createOriginKind,
+  type OriginCompositionOutcome,
+  type OriginExplainOutcome,
+  type OriginKind,
+  type OriginKindName,
+  type OriginPart,
+  type OriginRecordOutcome,
+  type OriginSegment,
+  type OriginSegmentInput,
+  type OriginSegmentsOutcome,
+  type OriginSegmentsRecordOutcome,
+} from "./origin-kind/index.ts";
+export {
+  createDeclarationQuestionPort,
+  createDeclarationRequiredSwitch,
+  createSubmissionDeclarationGate,
+  type DeclarationQuestionPort,
+  type DeclarationQuestionSetting,
+  type DeclarationRequiredSetting,
+  type DeclarationRequiredSwitch,
+  type SubmissionDeclarationGate,
+  type SubmissionDeclarationGateAnswer,
+} from "./declaration/index.ts";
+export {
+  createLateSubmissionPort,
+  type LateSubmissionPort,
+  type LateSubmissionSetting,
+} from "./late-submission.ts";
+export {
+  createSubmissionReconstructionPort,
+  type SubmissionReconstructionPort,
+  type SubmissionReconstructionRead,
+  type SubmissionReconstructionState,
+} from "./submission-reconstruction.ts";
+export {
+  createCourseAssistantPort,
+  type AssistantAvailability,
+  type AssistantRequestCount,
+  type AssistantRequestLimit,
+  type CourseAssistantPort,
+  type CourseAssistantSwitch,
+} from "./course-assistant.ts";
+export {
+  createInputRhythm,
+  RHYTHM_MAX_GAPS_PER_BURST,
+  type InputRhythm,
+  type RhythmBurst,
+} from "./input-rhythm/index.ts";
+export {
+  createRevisionRestore,
+  RESTORE_MAX_FROM,
+  type RestoreOutcome,
+  type RestoreRecord,
+  type RevisionRestore,
+} from "./revision-restore/index.ts";
+export {
+  createAssistantMatch,
+  type AssistantMatch,
+  type AssistantMatchCheckOutcome,
+  type AssistantMatchFinding,
+  type AssistantMatchFound,
+  type AssistantMatchListOutcome,
+} from "./assistant-match/index.ts";
+export {
+  createAiTransfers,
+  type AiTransferCreated,
+  type AiTransferCreateOutcome,
+  type AiTransfers,
+} from "./ai-transfer/index.ts";
+export {
+  createFacultyThresholds,
+  THRESHOLD_ORIGINS,
+  type FacultyThresholds,
+  type Threshold,
+  type ThresholdComparison,
+  type ThresholdOrigin,
+  type ThresholdState,
+} from "./faculty-thresholds/index.ts";
+export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
+export {
+  createTeacherWorkingCriteria,
+  WORKING_CRITERIA,
+  type Assessment as WorkingCriterionAssessment,
+  type TeacherWorkingCriteria,
+  type WorkingCriterion,
+  type WorkingCriterionId,
+} from "./teacher-working-criteria/index.ts";
+export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
+export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+export { createWithActor, ENTER_TIMEOUT_MS, leadingKeyword } from "./with-actor.ts";
 export { findRefusedLabels, MIGRATION, readRule, report } from "./plain-label-check.ts";
 // A registry over an environment of the caller's own, for tests/db; in the
 // server only this file makes one (registry-boundary.test.ts).
@@ -330,6 +840,17 @@ export const institutionProvisioning: InstitutionProvisioning = {
 };
 
 /**
+ * The pool of the worker process (WORKER_DATABASE_URL, a login of ductus_worker
+ * and nothing else; F4-PM2-R01B, D-71, D-102): only server/worker-main.ts
+ * reaches it, through the worker composition. The web process never calls it,
+ * so it never opens this pool. Asked on every call, so that after closePools
+ * nothing reaches the pool.
+ */
+export function workerDatabase(): Pick<pg.Pool, "query"> {
+  return registry.pool("worker");
+}
+
+/**
  * The metric_sample port of the metrics collector over the logs database
  * (LOGS_DATABASE_URL, a login of ductus_logs_writer; DAN-834-5a). The pool
  * opens on the first write; without the variable, or after closePools, the
@@ -340,6 +861,17 @@ export const metricSampleStore = Object.freeze({
   query: async (text: string, values: unknown[]): Promise<unknown> =>
     registry.pool("logs").query(text, values),
 });
+
+/**
+ * The operator's read of the logs database (DAN-843-2): public.operator_log
+ * over LOGS_READER_DATABASE_URL, a login of ductus_logs_reader, never over the
+ * writer's LOGS_DATABASE_URL. Without the variable, or after closePools, the
+ * read rejects and the route answers 503.
+ */
+export const operatorLogReader: OperatorLogReader = createOperatorLogReader(
+  // async, so a missing variable or a closed registry rejects, never throws.
+  async (text, values) => registry.pool("logsReader").query(text, [...values]),
+);
 
 /**
  * The state of each database (main, logs, legal), checked apart and at the
@@ -359,3 +891,150 @@ export function databaseHealth(): Promise<HealthReport> {
 export async function closePools(): Promise<void> {
   await registry.close();
 }
+export {
+  createCommentDelay,
+  type CommentDelay,
+  type CommentKind,
+  type CommentDelayRefusal,
+  type CommentDelayResult,
+  type CommentDraft,
+  type WorkReviewState,
+} from "./comment-delay/index.ts";
+export {
+  createWorkMessages,
+  type WorkMessage,
+  type WorkMessageCreated,
+  type WorkMessageList,
+  type WorkMessageRefusal,
+  type WorkMessages,
+} from "./work-messages/index.ts";
+export {
+  createMentorshipFollow,
+  SEEN_READ_LIMIT,
+  type FollowRefusal,
+  type MentorshipFollow,
+  type MentorStudent,
+  type SeenKind,
+  type SeenMark,
+  type SelfNoteState,
+  type WorkPlace,
+} from "./mentorship-follow/index.ts";
+export {
+  createWorkPlanStore,
+  type PlanPurpose,
+  type PlanTerm,
+  type WorkPlan,
+  type WorkPlanAnswer,
+  type WorkPlanInput,
+  type WorkPlanRefusal,
+  type WorkPlanStore,
+} from "./work-plan/index.ts";
+export {
+  createSelfNoteSealed,
+  type SealedNote,
+  type SealedRefusal,
+  type SelfNoteKeyWrite,
+  type SelfNoteSealed,
+} from "./self-note-sealed/index.ts";
+export { createNotifications } from "./notifications/index.ts";
+export {
+  ASSISTANT_REQUEST_STATES,
+  createAssistantRequests,
+  sweepAndSettle,
+  type AssistantFailReason,
+  type AssistantMessage,
+  type AssistantRefusal,
+  type AssistantRejectReason,
+  type AssistantRequestState,
+  type AssistantRequests,
+  type BeginRequestInput,
+  type BegunRequest,
+  type CostConfigInput,
+  type WorkerQuery,
+} from "./assistant/index.ts";
+export * from "./assistant-tools/index.ts";
+export { SWEEP_DUE_MAX, sweepDue, type SweepDue } from "./assistant/index.ts";
+
+export {
+  checkExternalAttachmentBytes,
+  createStatementPort,
+  incompleteFields,
+  isDeclarationQuestion,
+  isExternalFormat,
+  parseDeclarationFormFile,
+  parseDeclarationMismatchExplanation,
+  parseDeclarationPutBody,
+  parseDeclarationQuestionAnswer,
+  type FormReader,
+  type StatementOperation,
+  type StatementPort,
+  type StatementRefusal,
+} from "./statement/index.ts";
+export {
+  createDirectEdits,
+  type DirectEditEntry,
+  type DirectEditMode,
+  type DirectEditRefusal,
+  type DirectEdits,
+  type DirectEditSet,
+  type DirectEditState,
+  type TeacherEditOutcome,
+} from "./direct-edit/index.ts";
+export {
+  applySuggestionToLive,
+  createSuggestions,
+  type SuggestionAnchorInput,
+  type SuggestionRefusal,
+  type SuggestionRow,
+  type Suggestions,
+  type SuggestionState,
+  type SuggestionToApply,
+} from "./suggestions/index.ts";
+export {
+  createImports,
+  type ImportConfirmed,
+  type ImportConfirmRejection,
+  type ImportGate,
+  type ImportPrepared,
+  type ImportRefusal,
+  type Imports,
+  type PrepareImportInput,
+} from "./import/index.ts";
+export { createCourseAggregateReader } from "./course-aggregate/index.ts";
+export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
+export { createPilotMetricsReader, type PilotMetricsResult } from "./pilot-metrics/index.ts";
+export {
+  createProblemReportInbox,
+  type ProblemReportInbox,
+  type ProblemReportStatus,
+  type RoutedProblemReportRow,
+} from "./problem-report-inbox/index.ts";
+export {
+  createAdminActionLog,
+  type AdminActionLog,
+  type AdminActionRow,
+} from "./admin-action-log/index.ts";
+export {
+  classesAwaitingDecision,
+  createRetentionDryRunReader,
+  retentionPeriodStatus,
+  withPeriodStatus,
+  type RetentionClassEntry,
+  type RetentionDryRunResult,
+  type RetentionPeriodStatus,
+} from "./retention-dry-run/index.ts";
+export {
+  createWorkAccessReader,
+  NOT_A_PERSON_READ,
+  WORK_READ_PATHS,
+  type WorkAccessPage,
+  type WorkAccessReader,
+} from "./access-log/index.ts";
+// SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
+export {
+  ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,
+  analysisSpecOf,
+  DATASET_LIMITS,
+  runAnalysis,
+  type AnalysisRunOutcome,
+} from "../domain/index.ts";

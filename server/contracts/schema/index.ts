@@ -16,10 +16,13 @@ export const ACCESS = [
   "student_owner",
   "student_enrolled",
   "owner_or_course_teacher",
+  "owner_or_mentor",
   "teacher",
   "course_teacher",
   "mentor_teacher",
   "institution_admin",
+  // An account on the server's operator list with a confirmed second factor (step 8, /api/v1/ops).
+  "operator",
 ] as const;
 export type Access = (typeof ACCESS)[number];
 
@@ -41,11 +44,25 @@ export type ErrorSpec = {
   readonly body?: TSchema | "none" | "html";
 };
 
+/** The binary media types a success can answer with. */
+export type BinaryContentType =
+  | "image/jpeg"
+  | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  | "text/csv"
+  | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  | "application/pdf";
+
 export type SuccessSpec = {
   readonly status: number;
   readonly description: string;
-  /** JSON body; omitted means no body. */
+  /** JSON body; omitted means no body, unless contentType names a binary one. */
   readonly body?: TSchema;
+  /**
+   * A binary body of this media type instead of JSON (SRV-1102: the JPEG of a
+   * source proof; SRV-1310: the DOCX of a work). Such an answer has no `body` schema.
+   */
+  readonly contentType?: BinaryContentType | readonly BinaryContentType[];
   /** Response headers the caller relies on. */
   readonly headers?: readonly string[];
 };
@@ -58,7 +75,12 @@ export type RequestSpec = {
    * the body (collaboration.comments.post {action}).
    */
   readonly body?: TObject | TUnion<TObject[]>;
-  readonly contentType?: "application/json" | "application/x-www-form-urlencoded";
+  /**
+   * multipart/form-data (SRV-1102): `body` names the form fields; a field with
+   * `contentMediaType` is a file part holding those bytes.
+   */
+  readonly contentType?:
+    "application/json" | "application/x-www-form-urlencoded" | "multipart/form-data";
   readonly maxBodyBytes?: number;
 };
 

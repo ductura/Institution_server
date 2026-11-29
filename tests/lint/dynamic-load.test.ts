@@ -12,6 +12,7 @@ import {
   NODE_IMPORTS_ALLOWED,
   TEST_ONLY_RE,
 } from "../../scripts/lint-rules/index.ts";
+import { PENDING_TESTS } from "../../scripts/pending-tests/index.ts";
 
 // S-1A-c (DAN-770): server code loads modules only by a static import, through
 // an allow-list (contract Ductus#1836 c.6891713609). The fixtures cover every
@@ -47,13 +48,28 @@ const importForms = (spec: string): string[] => [
 ];
 
 // DAN-822-4 (orchestrator decision A, Ductus#1836 c.6948159989): the watch
-// thread of the attempt fence, the one file that may import node:worker_threads
+// thread of the attempt fence, which may import node:worker_threads
 // (only workerData) and use process.hrtime, kill and pid.
 const WATCH = "server/database/queue/attempt-fence-watch.ts";
 const WATCH_CODE = readFileSync(path.join(ROOT, WATCH), "utf8");
 const WT = "node:worker_threads";
+const PDF_WORKER = "server/import/pdf/worker.ts";
+const PDF_IMPORT = `import { Worker } from "${WT}";\n`;
 
 const failing: Case[] = [
+  ...at("server/import/pdf/other.ts", "module", [PDF_IMPORT]),
+  ...at("server/import/pdf/Worker.ts", "module", [PDF_IMPORT]),
+  ...at(PDF_WORKER, "nodeExport", [
+    `${PDF_IMPORT}export { Worker };\n`,
+    `import { parentPort } from "${WT}";\nexport { parentPort };\n`,
+    `${PDF_IMPORT}export async function anotherWorker() { return Worker; }\n`,
+  ]),
+  ...at(PDF_WORKER, "global", [
+    'new URL("./other.ts", import.meta.url);\n',
+    'const file = "./worker.ts";\nnew URL(file, import.meta.url);\n',
+    "const base = import.meta.url;\n",
+  ]),
+  ...at("server/import/pdf/other.ts", "global", ['new URL("./worker.ts", import.meta.url);\n']),
   // The same code in any other file, the fence's own file included.
   ...[
     "server/database/queue/attempt-fence.ts",
@@ -501,9 +517,11 @@ describe("local/no-dynamic-load (DAN-770)", () => {
 const DATA_EXTENSIONS = new Set([".md", ".json", ".txt"]);
 
 describe("the rule covers the whole of server/", () => {
+  // Copied files of PENDING_TESTS are out of lint, tsc and vitest until their
+  // task; scripts/pending-tests checks that nothing else imports them.
   const tracked = execFileSync("git", ["ls-files", "-z", "server"], { cwd: ROOT, encoding: "utf8" })
     .split("\0")
-    .filter(Boolean);
+    .filter((file) => file !== "" && !PENDING_TESTS.includes(file));
 
   it("lints every production file and leaves out only test files that production cannot import", async () => {
     const production: string[] = [];
@@ -566,14 +584,15 @@ describe("the rule covers the whole of server/", () => {
     }
   });
 
-  // DAN-794: this lints every file in server/ (313 files at a3d28ea) with the
-  // repository config, so its time grows with server/. Measured on 4 cores with
-  // the ESLint instance already warm: about 2-3 s alone, and 5.1 s in a loaded
-  // CI run (43776818601), just over the default 5 s. Nothing here parses
-  // server/ to share, an ESLint ruleFilter saves about 6 %, and worker
-  // concurrency about 20 % while competing with vitest's own workers. So this
-  // one test gets its own budget; the global testTimeout is unchanged.
-  const LINT_SERVER_TIMEOUT_MS = 30_000;
+  // DAN-794: this lints every tracked file in server/ with the repository
+  // config, so its time grows with server/. That was 313 files at a3d28ea (5 s
+  // in a loaded CI run); it is about 2,670 files now. Measured in CI (jobs of
+  // 27-28 Nov 2026): 21-25 s in passing runs and 30.2 s and 31.1 s in two runs
+  // that timed out at the old 30 s budget, so the budget sat inside the normal
+  // spread of a runner. Nothing here parses server/ to share, so this one test
+  // gets a budget of about three times the passing time; the global
+  // testTimeout is unchanged. The assertion is untouched.
+  const LINT_SERVER_TIMEOUT_MS = 90_000;
   it(
     "passes on the code in server/ as it is",
     async () => {

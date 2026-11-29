@@ -78,16 +78,6 @@
   "operatorAudit": {
     "operator_audit_refused": "Radnja nije izvršena jer se za nju ne može napraviti ispravan zapis u revizijskom tragu."
   },
-  "app": {
-    "login_required": "Prijava je obavezna.",
-    "not_found": "Nije pronađeno.",
-    "document_not_found": "Dokument ne postoji.",
-    "document_read_forbidden": "Nemate pristup ovom dokumentu.",
-    "document_write_forbidden": "Nemate pravo mijenjati ovaj dokument.",
-    "method_not_allowed": "Metoda nije podržana.",
-    "invalid_json": "Tijelo zahtjeva nije ispravan JSON objekt.",
-    "body_too_large": "Tijelo zahtjeva je preveliko."
-  },
   "openWork": {
     "unauthenticated": "Prijava nije valjana. Prijavite se ponovno.",
     "not_found": "Ovaj zadatak nije pronađen.",
@@ -117,10 +107,17 @@
     "row_malformed": "Stanje vaših radova trenutačno nije moguće prikazati. Pokušajte ponovno.",
     "database_error": "Stanje vaših radova trenutačno nije dostupno. Pokušajte ponovno."
   },
+  "mySubmissionState": {
+    "unauthenticated": "Prijava nije valjana. Prijavite se ponovno.",
+    "not_found": "Ovaj zadatak nije pronađen.",
+    "row_malformed": "Stanje predaje trenutačno nije moguće prikazati. Pokušajte ponovno.",
+    "database_error": "Stanje predaje trenutačno nije dostupno. Pokušajte ponovno."
+  },
   "enrollment": {
     "unauthenticated": "Prijava nije valjana. Prijavite se ponovno.",
     "forbidden": "Upis u kolegij nije dopušten.",
     "refused": "Kôd nije prihvaćen. Provjerite kôd i pokušajte ponovno.",
+    "expired_code": "Kôd više ne vrijedi. Zatražite novi kôd od nastavnika kolegija.",
     "too_many_attempts": "Previše pokušaja upisa. Pokušajte ponovno kasnije.",
     "row_malformed": "Upis trenutačno nije moguće potvrditi. Pokušajte ponovno.",
     "database_error": "Upis trenutačno nije dostupan. Pokušajte ponovno."
@@ -138,6 +135,26 @@
     "analysis_threshold_invalid": "Prag analize zapisa nije ispravan: prozor i najmanji broj zapisa moraju biti cijeli brojevi veći od nule, a prozor najviše 24 sata.",
     "analysis_entries_invalid": "Zapisi za analizu nisu ispravan popis ili ih je previše, pa analiza nije pokrenuta."
   },
+  "assignmentRubric": {
+    "levelLow": "Treba doraditi",
+    "levelMid": "Dobro",
+    "levelHigh": "Vrlo dobro"
+  },
+  "workingCriteria": {
+    "topic": "Tema, cilj i istraživačko pitanje",
+    "structure": "Struktura i logika izlaganja",
+    "sources": "Izvori i citiranje",
+    "method": "Metoda i analiza",
+    "language": "Jezik i stil",
+    "formatting": "Tehnička obrada"
+  },
+  "facultyRules": {
+    "faculty_rules_unreadable": "Datoteka pravila fakulteta ne može se pročitati kao obična datoteka.",
+    "faculty_rules_too_large": "Datoteka pravila fakulteta veća je od dopuštenih 16 KiB.",
+    "faculty_rules_not_json": "Datoteka pravila fakulteta nije ispravan JSON.",
+    "faculty_rules_schema": "Datoteka pravila fakulteta ne odgovara shemi ductura-faculty-rules-v1.",
+    "faculty_rules_faculty_mismatch": "Datoteka pravila navodi drugi fakultet od onoga u čijoj je mapi."
+  },
   "labels": {
     "labels_invalid_yaml": "Zapis labela nije ispravan YAML ili koristi nedopuštene oblike (BOM, direktive, oznake, aliase, više dokumenata).",
     "labels_not_a_list": "Zapis labela mora biti neprazan popis labela.",
@@ -147,5 +164,25 @@
     "label_invalid_color": "Boja labele nije ispravna: šest heksadecimalnih znamenki bez znaka #.",
     "label_no_description": "Labela nema opis: opis mora biti tekst koji nije prazan.",
     "label_duplicate_name": "Labela s tim imenom već postoji u zapisu."
+  },
+  "tsa": {
+    "digest_invalid": "Otisak za žig vremena mora imati točno 32 bajta (SHA-256).",
+    "config_invalid": "Popis pružatelja žiga vremena nije ispravan.",
+    "anchors_invalid": "Korijenski certifikati pružatelja žiga vremena nisu ispravni ili nedostaju.",
+    "timeout": "Pružatelj žiga vremena nije odgovorio na vrijeme.",
+    "unavailable": "Pružatelj žiga vremena trenutačno nije dostupan.",
+    "http_status": "Pružatelj žiga vremena vratio je neočekivan HTTP status.",
+    "malformed": "Odgovor pružatelja žiga vremena nije ispravan DER zapis žiga.",
+    "rejected": "Pružatelj žiga vremena odbio je zahtjev.",
+    "imprint_algorithm": "Žig vremena nije izdan nad otiskom SHA-256.",
+    "imprint_mismatch": "Žig vremena izdan je nad drugim otiskom.",
+    "nonce_mismatch": "Žig vremena ne nosi jednokratni broj ovog zahtjeva.",
+    "gen_time": "Vrijeme u žigu nije unutar dopuštenog razmaka od vremena zahtjeva.",
+    "signer_certificate_missing": "Odgovor ne sadrži certifikat koji je potpisao žig.",
+    "ess_cert_id": "Potpisani atribut ESSCertIDv2 ne odgovara certifikatu koji je potpisao žig.",
+    "certificate_expired": "Certifikat koji je potpisao žig nije vrijedio u trenutku žiga.",
+    "eku": "Certifikat koji je potpisao žig nije namijenjen samo za žigove vremena.",
+    "signature": "Potpis žiga vremena nije ispravan.",
+    "chain": "Certifikat koji je potpisao žig ne vodi do pouzdanog korijenskog certifikata u trenutku žiga."
   }
 }

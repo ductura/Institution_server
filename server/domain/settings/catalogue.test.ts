@@ -76,7 +76,7 @@ describe("settingOf and defaultOf", () => {
     expect(settingOf("notifications.email")?.kind).toBe("boolean");
     expect(defaultOf("notifications.email")).toBe(true);
     expect(defaultOf("display.reduced_motion")).toBe(false);
-    expect(defaultOf("network.session_idle_minutes")).toBe(120);
+    expect(defaultOf("network.session_idle_minutes")).toBe(30);
   });
 
   it.each([
@@ -441,9 +441,8 @@ describe("institution thresholds", () => {
         kind: "integer",
         ...LIMITS[key],
       });
-    // No other key reaches the institution level.
     const atInstitution = SETTINGS_CATALOGUE.filter((d) => d.levels.includes("institution"));
-    expect(atInstitution.map((d) => d.key)).toEqual(KEYS);
+    expect(atInstitution.map((d) => d.key)).toEqual([...KEYS, "citation.style", "lekta.profile"]);
   });
 
   it.each([

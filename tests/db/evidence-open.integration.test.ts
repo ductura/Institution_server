@@ -25,7 +25,7 @@ import {
 // token and key is random and synthetic; the login exists only while this
 // file runs.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_evidence_open_app";
 const ORIGIN = "https://ductura.example.invalid";
 const password = randomBytes(24).toString("hex");
@@ -129,8 +129,12 @@ async function fixture(): Promise<void> {
       [course, institution, teacher],
     );
     await q(
-      `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-       SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'`,
+      `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+       SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
       [course, institution, teacher, students],
     );
     await q(
@@ -288,6 +292,10 @@ describe("evidence/open over real PostgreSQL with RLS", () => {
       headSegmentHash: null,
       lastSequenceTo: 0,
       submitted: false,
+      // SRV-7F: a new work is v1, and at revision 0 the server's record of
+      // revision 0 is the document the work opens with.
+      schemaVersion: 1,
+      revisionZeroHash: first.body.documentHash,
     });
     expect(first.body.receiptKeys).toEqual([
       expect.objectContaining({

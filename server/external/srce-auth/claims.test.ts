@@ -14,6 +14,7 @@ const ANA_IDENTITY = {
   uniqueId: "ana.demo@demo-fakultet.test",
   homeOrg: "demo-fakultet.test",
   teacherEligible: false,
+  studentEligible: false,
 };
 
 describe("identityFromClaims", () => {
@@ -265,18 +266,28 @@ describe("identityFromClaims with AAI@EduHr arrays", () => {
   // identity is the same for every value, and only the fact of the right
   // follows the value.
   it("A11 A12 keeps the identity whatever hrEduPersonAffiliation holds, and only teacherEligible follows it", () => {
-    for (const [affiliation, teacherEligible] of [
-      [["djelatnik"], true],
-      [["employee"], false],
-      [["student", "djelatnik"], true],
-      [[], false],
-      ["djelatnik", true],
-      [42, false],
-      [undefined, false],
+    for (const [affiliation, teacherEligible, studentEligible] of [
+      [["djelatnik"], true, false],
+      [["employee"], false, false],
+      [["student", "djelatnik"], true, true],
+      [["student"], false, true],
+      [[], false, false],
+      ["djelatnik", true, false],
+      ["student", false, true],
+      [42, false, false],
+      [undefined, false, false],
     ] as const) {
       expect(identityFromClaims({ ...AAI, hrEduPersonAffiliation: affiliation })).toStrictEqual({
         ok: true,
-        identity: { ...ANA_IDENTITY, teacherEligible },
+        // SRV-1403: a true fact carries the attribute it rests on.
+        identity: teacherEligible
+          ? {
+              ...ANA_IDENTITY,
+              teacherEligible,
+              studentEligible,
+              staffAffiliation: { source: "hrEduPersonAffiliation" },
+            }
+          : { ...ANA_IDENTITY, teacherEligible, studentEligible },
       });
     }
   });
@@ -425,14 +436,18 @@ describe("teacherEligible from hrEduPersonAffiliation", () => {
     });
     expect(unnamed).toStrictEqual({
       ok: true,
-      identity: { ...ANA_IDENTITY, teacherEligible: true },
+      identity: {
+        ...ANA_IDENTITY,
+        teacherEligible: true,
+        staffAffiliation: { source: "hrEduPersonAffiliation" },
+      },
     });
   });
 
   it("item 21: no value of the attribute is kept in the identity", () => {
     for (const value of [["djelatnik"], ["student"], "vanjski suradnik", [["x"]]]) {
       const result = identityFromClaims({ ...AAI, hrEduPersonAffiliation: value });
-      expect(JSON.stringify(result)).not.toMatch(/djelatnik|student|suradnik|"x"/);
+      expect(JSON.stringify(result)).not.toMatch(/"(?:djelatnik|student|vanjski suradnik|x)"/);
     }
   });
 });
@@ -479,5 +494,66 @@ describe("sid from the ID token", () => {
       ok: true,
       identity: { ...ANA_IDENTITY, sid: "sid-ana-001" },
     });
+  });
+});
+
+// F4S-V4-STUDENT: the student fact rests on hrEduPersonAffiliation `student`
+// alone, compared exactly; it never refuses a login.
+describe("studentEligible from hrEduPersonAffiliation", () => {
+  const AAI = {
+    sub: ANA.sub,
+    hrEduPersonUniqueID: [ANA.hrEduPersonUniqueID],
+    hrEduPersonHomeOrg: [ANA.hrEduPersonHomeOrg],
+  };
+  const student = (claims: Record<string, unknown>, userinfo?: Record<string, unknown>) => {
+    const result = identityFromClaims({ ...AAI, ...claims }, userinfo);
+    expect(result.ok).toBe(true);
+    return result.ok && result.identity.studentEligible;
+  };
+
+  it("is true for a member exactly student, as a string or in a list", () => {
+    expect(student({ hrEduPersonAffiliation: "student" })).toBe(true);
+    expect(student({ hrEduPersonAffiliation: ["student"] })).toBe(true);
+    expect(student({ hrEduPersonAffiliation: ["djelatnik", "student"] })).toBe(true);
+  });
+
+  it("is false for a staff member only, another value or no attribute, and the login stands", () => {
+    for (const value of [["djelatnik"], ["vanjski suradnik"], ["alum"], [], undefined, null])
+      expect(student({ hrEduPersonAffiliation: value })).toBe(false);
+  });
+
+  it("compares exactly: no case folding, trimming or near value counts", () => {
+    for (const value of ["Student", " student", "student ", "STUDENT", "studen", "student\u200b"])
+      expect(student({ hrEduPersonAffiliation: [value] })).toBe(false);
+  });
+
+  it("reads no other attribute: eduPerson and scoped values give nothing", () => {
+    expect(student({ eduPersonAffiliation: ["student"] })).toBe(false);
+    expect(student({ eduPersonScopedAffiliation: ["student@demo-fakultet.test"] })).toBe(false);
+  });
+
+  it("refuses a malformed list as no member at all", () => {
+    expect(student({ hrEduPersonAffiliation: [["student"]] })).toBe(false);
+    expect(student({ hrEduPersonAffiliation: [42, "student"] })).toBe(true);
+    const holed: string[] = Object.assign(new Array<string>(2), { 1: "student" });
+    expect(student({ hrEduPersonAffiliation: holed })).toBe(false);
+    expect(student({ hrEduPersonAffiliation: Array.from({ length: 33 }, () => "student") })).toBe(
+      false,
+    );
+  });
+
+  it("takes userinfo over the ID token, as for every attribute", () => {
+    expect(
+      student(
+        { hrEduPersonAffiliation: ["student"] },
+        { sub: ANA.sub, hrEduPersonAffiliation: ["djelatnik"] },
+      ),
+    ).toBe(false);
+    expect(
+      student(
+        { hrEduPersonAffiliation: ["djelatnik"] },
+        { sub: ANA.sub, hrEduPersonAffiliation: ["student"] },
+      ),
+    ).toBe(true);
   });
 });

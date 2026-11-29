@@ -3,11 +3,13 @@
 // is checked on the real Dockerfile and on mutations of it that must fail.
 // Since DAN-938-2 the stages are build, test-server and the final one; the
 // rules of a runtime stage hold for both, and a mutation hits each of them.
-import { readFileSync } from "node:fs";
-import { matchesGlob, resolve } from "node:path";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, matchesGlob, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SERVER_NODE_FLAGS } from "../../scripts/build/index.ts";
 import { ROUTES } from "../../server/contracts/index.ts";
+import { createFormReader, DECLARATION_FORMS_ROOT } from "../../server/http/statement/index.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const DOCKERFILE = readFileSync(resolve(import.meta.dirname, "Dockerfile"), "utf8");
@@ -15,6 +17,26 @@ const IGNORE = readFileSync(resolve(import.meta.dirname, "Dockerfile.dockerignor
 const CI = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
 const HEALTH = ROUTES.find((route) => route.id === "platform.health.get")!.path;
 const CMD = ["node", ...SERVER_NODE_FLAGS, "dist/server.js"];
+const PDF_WORKER_COPY = "--from=build /src/dist/pdf-import-worker.js dist/pdf-import-worker.js";
+const WORKER_PROCESS_COPY = "--from=build /src/dist/worker.js dist/worker.js";
+/** The image's working directory, against which the statement route resolves its forms. */
+const WORKDIR = "/app";
+/**
+ * Every `<slug>/declaration` folder of versioned forms in the repository (SRV#1055):
+ * a new institution's folder without its COPY in both runtime stages fails here.
+ */
+const FORM_FOLDERS = readdirSync(resolve(ROOT, DECLARATION_FORMS_ROOT), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `${DECLARATION_FORMS_ROOT}/${entry.name}/declaration`)
+  .filter((folder) => existsSync(resolve(ROOT, folder)))
+  .sort();
+const FORM_COPIES = FORM_FOLDERS.map((folder) => `--from=build /src/${folder} ${folder}`);
+const RUNTIME_COPIES = [
+  "--from=build /src/dist/server.js dist/server.js",
+  PDF_WORKER_COPY,
+  WORKER_PROCESS_COPY,
+  ...FORM_COPIES,
+];
 /** Instructions this Dockerfile may use; any other (SHELL, a misspelling) is refused. */
 const KNOWN = new Set(
   "FROM WORKDIR RUN COPY ADD ENV EXPOSE USER HEALTHCHECK CMD ENTRYPOINT ARG ONBUILD LABEL".split(
@@ -86,9 +108,22 @@ function runtimeProblems(body: Instruction[]): string[] {
     .at(-1)
     ?.args.split(":")[0];
   if (user === undefined || user === "root" || /^0+$/.test(user)) out.push("root");
+  if (
+    body
+      .filter((i) => i.op === "WORKDIR")
+      .map((i) => i.args)
+      .join() !== WORKDIR
+  )
+    out.push("workdir");
   const copies = body.filter((i) => i.op === "COPY" || i.op === "ADD");
-  const onlyBundle = /^--from=build\s+\S+\/dist\/server\.js\s+dist\/server\.js$/;
-  if (copies.length !== 1 || !copies.every((i) => i.op === "COPY" && onlyBundle.test(i.args))) {
+  const copied = new Set(copies.map((i) => `${i.op} ${i.args.replace(/\s+/g, " ")}`));
+  if (FORM_COPIES.some((form) => !copied.has(`COPY ${form}`))) out.push("declaration forms");
+  if (
+    copies.length !== RUNTIME_COPIES.length ||
+    copies.some(
+      (i, index) => i.op !== "COPY" || i.args.replace(/\s+/g, " ") !== RUNTIME_COPIES[index],
+    )
+  ) {
     out.push("final copies more than the bundle");
   }
   if (body.some((i) => i.op === "RUN")) out.push("final runs a command");
@@ -170,6 +205,12 @@ describe("infra/web/Dockerfile", () => {
       "final copies more than the bundle",
     ],
     ["the whole context", before("COPY . ."), "final copies more than the bundle"],
+    ["no PDF worker", replace(`COPY ${PDF_WORKER_COPY}`, ""), "final copies more than the bundle"],
+    [
+      "no worker process",
+      replace(`COPY ${WORKER_PROCESS_COPY}`, ""),
+      "final copies more than the bundle",
+    ],
     [
       "ADD of the bundle",
       replace("COPY --from=build /src/dist", "ADD --from=build /src/dist"),
@@ -194,6 +235,24 @@ describe("infra/web/Dockerfile", () => {
     ["an NBSP for the space", before("USER\u00A0root"), "unknown instruction"],
     ["a misspelt instruction", before("UZER root"), "unknown instruction"],
     ["COPY .env", before("COPY .env .env"), "environment file"],
+    // SRV#1055: without the forms the statement route answers every save 409 form_outdated.
+    ["no declaration forms", replace(`COPY ${FORM_COPIES[0]}\n`, ""), "declaration forms"],
+    [
+      "the forms at another path",
+      replace(`COPY ${FORM_COPIES[0]}`, `COPY ${FORM_COPIES[0]!.replace(/ config\//, " forms/")}`),
+      "declaration forms",
+    ],
+    [
+      "an ADD of the forms",
+      replace(`COPY ${FORM_COPIES[0]}`, `ADD ${FORM_COPIES[0]}`),
+      "declaration forms",
+    ],
+    [
+      "the whole config folder",
+      before("COPY --from=build /src/config config"),
+      "final copies more than the bundle",
+    ],
+    ["another working directory", replace("WORKDIR /app", "WORKDIR /srv"), "workdir"],
   ];
 
   it.each(
@@ -295,6 +354,48 @@ describe("infra/web/Dockerfile", () => {
     expect(problems(DOCKERFILE.replace(/\n/g, "\r\n"))).toEqual([]);
   });
 
+  it("copies every versioned declaration form folder, the demo institution's among them", () => {
+    expect(FORM_FOLDERS).toContain(`${DECLARATION_FORMS_ROOT}/demo-fakultet/declaration`);
+    for (const stage of stages(instructions(DOCKERFILE)).slice(1)) {
+      const args = stage.body.filter((i) => i.op === "COPY").map((i) => i.args);
+      expect(args).toEqual(expect.arrayContaining(FORM_COPIES));
+    }
+  });
+
+  // SRV#1055: lay the files out as the runtime stages' COPY lines do, under a
+  // stand-in for /app, and read the form there as the route does in the image.
+  it("the statement route finds the demo form in the image layout, at the local path", async () => {
+    const app = mkdtempSync(join(tmpdir(), "ductura-image-"));
+    try {
+      const final = stages(instructions(DOCKERFILE)).at(-1)!;
+      for (const copy of final.body.filter((i) => i.op === "COPY")) {
+        const [, from = "", to = ""] = /^--from=build \/src\/(\S+) (\S+)$/.exec(copy.args) ?? [];
+        expect(from, copy.args).not.toBe("");
+        if (from.startsWith("dist/")) continue;
+        cpSync(resolve(ROOT, from), resolve(app, to), { recursive: true });
+      }
+      const inImage = await createFormReader(resolve(app, DECLARATION_FORMS_ROOT))("demo-fakultet");
+      const local = await createFormReader(resolve(ROOT, DECLARATION_FORMS_ROOT))("demo-fakultet");
+      expect(inImage).not.toBeNull();
+      expect(inImage).toEqual(local);
+    } finally {
+      rmSync(app, { recursive: true, force: true });
+    }
+  });
+
+  it("CI expects every form file in both images", () => {
+    const files = FORM_FOLDERS.flatMap((folder) =>
+      readdirSync(resolve(ROOT, folder)).map((name) => `${WORKDIR}/${folder}/${name}`),
+    );
+    expect(files.length).toBeGreaterThan(0);
+    const listings = [...CI.matchAll(/--entrypoint find \S+ \/app \| sort .*= "([^"]*)" \]/g)];
+    expect(listings).toHaveLength(2);
+    for (const [, listing = ""] of listings) {
+      const paths = listing.trim().split(" ");
+      for (const file of files) expect(paths, file).toContain(file);
+    }
+  });
+
   it("the build context leaves out local state and every .env", () => {
     const lines = IGNORE.split("\n").filter((line) => line !== "" && !line.startsWith("#"));
     expect(lines).toEqual(expect.arrayContaining([".git", "**/node_modules", "dist", ".stack"]));
@@ -331,7 +432,11 @@ describe("infra/web/Dockerfile", () => {
     expect(step).toContain('"DUCTURA_MODE=test", "HOST=0.0.0.0", "NODE_ENV=test", "PORT=4000"');
     expect(step).toContain("= healthy ]");
     expect(step).toContain("docker inspect -f '{{.State.ExitCode}}' ductura-test-server)\" = 0 ]");
-    expect(step).not.toMatch(/\n {8}if:|continue-on-error|\|\| true|set \+e/);
+    // ZEL-CI-SRV: once per run, on the leg provjere of checks; no other condition.
+    expect(step).toContain("\n        if: matrix.leg == 'provjere'\n");
+    expect(step.replaceAll("\n        if: matrix.leg == 'provjere'\n", "\n")).not.toMatch(
+      /\n {8}if:|continue-on-error|\|\| true|set \+e/,
+    );
   });
 
   it("CI builds the image and smoke tests it in the job checks, which ci-ok requires", () => {
@@ -341,6 +446,10 @@ describe("infra/web/Dockerfile", () => {
     expect(step).toContain("docker run -d");
     expect(step).toContain("= healthy ]");
     expect(step).toContain(`curl -fsS "http://127.0.0.1:4000${HEALTH}"`);
-    expect(step).not.toMatch(/\n {8}if:|continue-on-error|\|\| true|set \+e/);
+    // ZEL-CI-SRV: once per run, on the leg provjere of checks; no other condition.
+    expect(step).toContain("\n        if: matrix.leg == 'provjere'\n");
+    expect(step.replaceAll("\n        if: matrix.leg == 'provjere'\n", "\n")).not.toMatch(
+      /\n {8}if:|continue-on-error|\|\| true|set \+e/,
+    );
   });
 });

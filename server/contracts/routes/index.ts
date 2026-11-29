@@ -1,5 +1,8 @@
 export { authRoutes, readSignInFailure, SIGN_IN_FAILURE, type SignInFailureCode } from "./auth.ts";
+export { attachmentRoutes, workAttachmentGet, workAttachmentPost } from "./attachments.ts";
 export { downloadsRoutes } from "./downloads.ts";
+export { receiptPdfRoutes } from "./receipt-pdf.ts";
+export { workExportRoutes } from "./work-export.ts";
 export {
   CLIENT_APP_VERSION_PATTERN,
   CLIENT_CONTEXT_VALUES,
@@ -13,19 +16,354 @@ export {
   INTERNAL,
   METHOD_NOT_ALLOWED,
   platformRoutes,
+  SESSION_IDLE_EXPIRED,
   SHARED_ERROR_HEADERS,
   SHARED_ERRORS,
   TOO_MANY_REQUESTS,
 } from "./platform.ts";
 export { profileRoutes } from "./profile.ts";
-export { studentRoutes } from "./student.ts";
+export { StudentSubmissionState, studentRoutes } from "./student.ts";
+export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
+export { sourceNotebookRoutes } from "./source-notebook.ts";
+export { SourceProof, sourceProofsRoutes } from "./source-proofs.ts";
 export { teacherRoutes } from "./teacher.ts";
+export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
+export { RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
+export { workExportDocxRoutes } from "./work-export-docx.ts";
+export { workExportSheetCsvRoutes } from "./work-export-sheet-csv.ts";
+export { workExportSheetXlsxRoutes } from "./work-export-sheet-xlsx.ts";
+export { workExportSlidesRoutes } from "./work-export-slides.ts";
+export { portableRecordRoutes } from "./portable-record.ts";
+export { submissionPackageRoutes } from "./submission-package.ts";
+export { teacherSubmissionsBulkRoutes } from "./teacher-submissions-bulk.ts";
+export { workVersionGet } from "./time-machine.ts";
+export { workMessagesRoutes } from "./work-messages.ts";
+export {
+  WORK_PLAN_DEFINITION_MAX,
+  WORK_PLAN_MAX_ITEMS,
+  WORK_PLAN_PURPOSE_MAX,
+  WORK_PLAN_QUESTION_MAX,
+  WORK_PLAN_TERM_KINDS,
+  WORK_PLAN_TERM_MAX,
+  workPlanGet,
+  workPlanPut,
+  workPlanRoutes,
+  WorkPlanInput,
+  WorkPlanState,
+} from "./work-plan.ts";
+export {
+  mentorshipFollowRoutes,
+  ReadingPlaceInput,
+  SeenInput,
+  SEEN_MARKS_MAX,
+  SelfNoteInput,
+  SelfNoteState,
+  WorkPlace,
+} from "./mentorship-follow.ts";
+export {
+  KDF_ITERATIONS,
+  SEALED_LENGTHS,
+  SealedSelfNoteInput,
+  SealedSelfNoteState,
+  SelfNoteKeyCheckedParams,
+  SelfNoteKeyCheckedQuery,
+  SelfNoteKeyInput,
+  SelfNoteKeyState,
+  selfNoteSealedRoutes,
+} from "./self-note-sealed.ts";
+export {
+  NotificationId,
+  NotificationsPage,
+  RevisionNotificationsPage,
+  MessageSlotNotificationsPage,
+  NOTIFICATIONS_PAGE_SIZE,
+  notificationsRoutes,
+} from "./notifications.ts";
+export { commentsRoutes } from "./comments.ts";
+export { workCompareRoutes } from "./work-compare.ts";
+export { directEditRoutes } from "./direct-edit.ts";
+export { importRoutes } from "./import.ts";
+export {
+  WorkMilestoneApprovalInput,
+  WorkMilestoneChangeInput,
+  WorkMilestoneDueInput,
+  WorkMilestoneId,
+  WorkMilestoneRevisionInput,
+  workMilestonesRoutes,
+} from "./work-milestones.ts";
+export {
+  MilestoneTemplateInput,
+  WorkMilestoneAddInput,
+  milestoneTemplateRoutes,
+} from "./milestone-template.ts";
+export {
+  WORK_TEMPLATE_TYPES,
+  WorkTemplateInput,
+  WorkTemplateType,
+  workTemplateRoutes,
+} from "./work-template.ts";
+export { AssignmentTemplateInput, assignmentTemplateRoutes } from "./assignment-template.ts";
+export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
+export {
+  ReturnForRevisionInput,
+  ReturnForRevisionResult,
+  returnForRevisionRoutes,
+} from "./return-for-revision.ts";
+export {
+  MentorConsentInput,
+  THESIS_FORM_STATES,
+  THESIS_STAGES,
+  THESIS_WORK_TYPES,
+  ThesisFormCode,
+  ThesisFormInput,
+  ThesisSettingInput,
+  ThesisStageInput,
+  WorkThesisFormInput,
+  thesisRoutes,
+} from "./thesis.ts";
+export {
+  THESIS_TOPIC_DECISIONS,
+  THESIS_TOPIC_STATES,
+  ThesisTopicDecisionInput,
+  ThesisTopicInput,
+  thesisTopicRoutes,
+} from "./thesis-topic.ts";
+export {
+  THESIS_COMMITTEE_MAX_MEMBERS,
+  THESIS_COMMITTEE_ROLES,
+  ThesisCommitteeInput,
+  thesisCommitteeRoutes,
+} from "./thesis-committee.ts";
+export {
+  THESIS_OVERVIEW_DEFAULT_LIMIT,
+  THESIS_OVERVIEW_MAX_LIMIT,
+  institutionThesisOverviewGet,
+  thesisOverviewRoutes,
+} from "./thesis-overview.ts";
 export { settingsRoutes } from "./settings.ts";
 export { supportRoutes } from "./support.ts";
+export {
+  PROBLEM_REPORTS_PAGE,
+  ProblemReportInput,
+  problemReportStatusPost,
+  problemReportsGet,
+  problemReportsPost,
+  RoutedProblemReport,
+} from "./problem-report.ts";
+export {
+  ADMIN_ACTION_KINDS,
+  ADMIN_ACTIONS_PAGE,
+  ADMIN_ACTOR_ROLES,
+  ADMIN_SUBJECT_ROLES,
+  AdminActionEntry,
+  adminActionLogRoutes,
+  adminActionsGet,
+} from "./admin-action-log.ts";
+export { sourceLookupPost } from "./source-lookup.ts";
+export {
+  publicVerificationCodePost,
+  publicVerificationPost,
+  publicVerificationRoutes,
+} from "./public-verification.ts";
 export { collaborationRoutes } from "./collaboration.ts";
 export { projectionRoutes } from "./projection.ts";
 export { liveRoutes } from "./live.ts";
 export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
-export { opsRoutes } from "./ops.ts";
+export { opsEventsGet, opsRoutes } from "./ops.ts";
 export { webauthnRoutes } from "./webauthn.ts";
+export { textCheckConfigRoutes } from "./text-check-config.ts";
+export { consultationRecordsRoutes } from "./consultation-records.ts";
+export { eventDisputesRoutes } from "./event-disputes.ts";
+export { teacherSourcesRoutes } from "./teacher-sources.ts";
+export { teacherWorkRoutes } from "./teacher-work.ts";
+export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
+export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";
+export { assistantMatchRoutes } from "./assistant-match.ts";
+export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
+export { inputRhythmRoutes, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./input-rhythm.ts";
+export { declarationRequiredRoutes } from "./declaration-required.ts";
+export { declarationQuestionRoutes } from "./declaration-question.ts";
+export { workAccommodationRoutes } from "./work-accommodation.ts";
+export { lateSubmissionRoutes } from "./late-submission.ts";
+export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
+export { courseAssistantRoutes } from "./course-assistant.ts";
+export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
+export { questionnaireExportRoutes } from "./questionnaire-export.ts";
+export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
+export { qualitativeMaterialsRoutes } from "./qualitative-materials.ts";
+export {
+  QUAL_EXPORT_SEGMENTS_MAX,
+  QUAL_MEMO_MAX,
+  QUAL_QUOTE_MAX,
+  QUAL_SEGMENTS_MAX,
+  QUALITATIVE_EXPORT_SCHEMA,
+  qualitativeSegmentsRoutes,
+  studentQualExportGet,
+  studentQualSegmentDelete,
+  studentQualSegmentsGet,
+  studentQualSegmentsPost,
+} from "./qualitative-segments.ts";
+export { originThresholdsRoutes } from "./origin-thresholds.ts";
+export { facultyRulesRoutes } from "./faculty-rules.ts";
+export {
+  AssistantSetting,
+  assistantSettingGet,
+  assistantSettingRoutes,
+} from "./assistant-setting.ts";
+export { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY } from "./student-data-export.ts";
+export { teacherWorkingCriteriaRoutes, WORKING_CRITERION_IDS } from "./teacher-working-criteria.ts";
+export { workRevisionDueRoutes } from "./work-revision-due.ts";
+export { workRubricRoutes } from "./work-rubric.ts";
+export {
+  AssignmentRubricInput,
+  assignmentRubricRoutes,
+  RUBRIC_LEVELS,
+  RUBRIC_MAX_CRITERIA,
+} from "./assignment-rubric.ts";
+export {
+  Questionnaire,
+  QuestionnaireInput,
+  QUESTIONNAIRE_KINDS,
+  QUESTIONNAIRE_MAX_BYTES,
+  QUESTIONNAIRE_STATES,
+  questionnaireRoutes,
+} from "./questionnaires.ts";
+export {
+  AssignmentCodeTestsInput,
+  assignmentCodeTestsRoutes,
+  CODE_TESTS_MAX,
+  CODE_TESTS_MAX_BYTES,
+} from "./assignment-code-tests.ts";
+export {
+  courseAggregateGet,
+  CourseAggregateParams,
+  type CourseAggregate,
+} from "./course-aggregate.ts";
+export {
+  ANALYSIS_IDS,
+  ANALYSIS_LIMITS,
+  ANALYSIS_MAX_COLUMN_NAME,
+  ANALYSIS_MAX_FREQUENCY_VALUES,
+  AnalysisCatalogue,
+  AnalysisRunInput,
+  AnalysisRunResult,
+  analysisCatalogueGet,
+  analysisRoutes,
+  analysisRunsPost,
+  type AnalysisId,
+} from "./analysis.ts";
+export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./pilot-metrics.ts";
+export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
+export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
+export { legalHoldRoutes } from "./legal-hold.ts";
+export {
+  SignedWithdrawalReceipt,
+  submissionsRoutes,
+  WITHDRAWAL_RECEIPT_SCHEMA,
+} from "./submissions.ts";
+export { AssignmentCopyInput, assignmentCopyRoutes } from "./assignment-copy.ts";
+export {
+  InstitutionConfigInput,
+  InstitutionConfigVersion,
+  InstitutionRules,
+  institutionConfigRoutes,
+} from "./institution-config.ts";
+export { consultationSlotRoutes } from "./consultation-slots.ts";
+export {
+  WORK_INTERVIEW_DRAFT_DAYS,
+  WORK_INTERVIEW_NOTE_MAX_BYTES,
+  workInterviewRoutes,
+} from "./work-interview.ts";
+export { workInterviewPdfRoutes } from "./work-interview-pdf.ts";
+export { mentorshipRoutes } from "./mentorship.ts";
+export { mentorshipStudentRoutes } from "./mentorship-student.ts";
+export {
+  MENTOR_WORKING_STYLE_MAX,
+  MentorWorkingStyleInput,
+  MentorWorkingStyleParams,
+  mentorWorkingStyleGet,
+  mentorWorkingStylePut,
+  mentorWorkingStyleRoutes,
+} from "./mentor-working-style.ts";
+export {
+  MentorshipNotificationsPage,
+  mentorshipConsultationRoutes,
+} from "./mentorship-consultations.ts";
+export { StudentWork, studentWorkRoutes } from "./student-work.ts";
+export { KeyDatesBody, KeyDatesParams, keyDatesGet } from "./key-dates.ts";
+export { teachingTeamRoutes } from "./teaching-team.ts";
+export {
+  institutionAssignmentTeamSettingPut,
+  studentWorkTeamContributionGet,
+  studentWorkTeamPost,
+  teacherWorkTeamContributionGet,
+  teacherWorkTeamMemberPost,
+  WORK_TEAM_CATEGORIES,
+  WORK_TEAM_FORMATIONS,
+  WORK_TEAM_NOTICE,
+  WORK_TEAM_SIZE_MAX,
+  WORK_TEAM_SIZE_MIN,
+  WORK_TEAM_WORK_STATES,
+  workTeamRoutes,
+} from "./work-team.ts";
+export {
+  MentorNoteInput,
+  MentorshipNoteParams,
+  mentorNotesGet,
+  mentorNotesPost,
+} from "./mentor-notes.ts";
+export { merlinRosterRoutes } from "./merlin-roster.ts";
+export {
+  ROSTER_IMPORT_MAX_CSV_LENGTH,
+  ROSTER_IMPORT_MAX_ROWS,
+  ROSTER_IMPORT_REASONS,
+  ROSTER_IMPORT_SOURCES,
+  rosterImportRoutes,
+} from "./roster-import.ts";
+export {
+  ISVU_COURSES_MAX,
+  isvuCoursesGet,
+  isvuRosterImportsPost,
+  isvuSourceRoutes,
+} from "./isvu-source.ts";
+export { MERLIN_PACKAGE_STATES, merlinPackageRoutes } from "./merlin-packages.ts";
+export { assistantRoutes } from "./assistant.ts";
+export { statementRoutes } from "./statement.ts";
+export { STAFF_AFFILIATION_SOURCES, staffAffiliationRoutes } from "./staff-affiliation.ts";
+export {
+  accessLogRoutes,
+  WORK_ACCESS_ROLES,
+  WORK_ACCESS_SURFACES,
+  workAccessGet,
+} from "./access-log.ts";
+export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";
+export {
+  PRACTICE_ENTRIES_MAX,
+  PRACTICE_PLACEMENTS_MAX,
+  PRACTICE_SIGNOFFS_MAX,
+  practiceEntriesPost,
+  practiceJournalRoutes,
+  practicePlacementsPost,
+  practiceSignoffsPost,
+} from "./practice-journal.ts";
+export {
+  QUAL_CODES_MAX,
+  QUAL_CODE_DESCRIPTION_MAX,
+  QUAL_CODE_NAME_MAX,
+  qualitativeCodesRoutes,
+  studentQualCodeDelete,
+  studentQualCodePatch,
+  studentQualCodesGet,
+  studentQualCodesPost,
+} from "./qualitative-codes.ts";
+export {
+  PEER_REVIEW_ALLOCATIONS_MAX,
+  PEER_REVIEW_RUBRICS_MAX,
+  PEER_REVIEW_MIN_SUBMISSIONS,
+  PEER_REVIEW_PER_STUDENT,
+  peerReviewMinSubmissions,
+  peerReviewRoundPut,
+  peerReviewRoutes,
+  studentPeerReviewPost,
+} from "./peer-review.ts";

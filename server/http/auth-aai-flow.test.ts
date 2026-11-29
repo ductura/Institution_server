@@ -93,8 +93,13 @@ async function complete(attempt: Awaited<ReturnType<typeof begin>>) {
   );
 }
 
-async function expectRefused(response: Response, status = 403) {
-  expect(response.status).toBe(status);
+async function expectRefused(response: Response, status: 400 | 403 | 503 = 403) {
+  // STU-R01: a 303 to the sign-in page with the contract's code; a refusal
+  // (403) is `login_failed` as well (F4S-19).
+  expect(response.status).toBe(303);
+  expect(response.headers.get("location")).toContain(
+    `/aplikacija/prijava?greska=${status === 503 ? "provider_unavailable" : "login_failed"}`,
+  );
   expect(deps.openSession).not.toHaveBeenCalled();
   expect(cookieOf(response, SESSION_COOKIE_NAME)).toBeUndefined();
   expect(cookieOf(response, LOGIN_COOKIE_NAME)).toMatch(/Max-Age=0/);
@@ -136,9 +141,13 @@ describe("login against an AAI@EduHr-shaped provider", () => {
       givenName: ACCOUNT.givenName,
       familyName: ACCOUNT.familyName,
       teacherEligible: true,
+      // SRV-1403: the attribute the fact rests on, never its value.
+      staffAffiliation: { source: "hrEduPersonAffiliation" },
+      // F4S-V4-STUDENT: the student fact, never the value.
+      studentEligible: true,
       tokenHash: hashSessionToken(token),
     });
-    expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/djelatnik|student/);
+    expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/"(?:djelatnik|student)"/);
     expect(deps.closeSession).not.toHaveBeenCalled();
   });
 
@@ -209,6 +218,18 @@ describe("login against an AAI@EduHr-shaped provider", () => {
     idp.state.account = { ...ACCOUNT, affiliation: ["student"] };
     expect((await complete(await begin())).status).toBe(303);
     expect(deps.openSession.mock.calls[1]![0]).toMatchObject({ teacherEligible: false });
+  });
+
+  it("F4S-V4-STUDENT gives the student fact for student and none for djelatnik only", async () => {
+    idp.state.account = { ...ACCOUNT, affiliation: ["student"] };
+    expect((await complete(await begin())).status).toBe(303);
+    expect(deps.openSession.mock.calls[0]![0]).toMatchObject({ studentEligible: true });
+    idp.state.account = { ...ACCOUNT, affiliation: ["djelatnik"] };
+    expect((await complete(await begin())).status).toBe(303);
+    expect(deps.openSession.mock.calls[1]![0]).toMatchObject({
+      teacherEligible: true,
+      studentEligible: false,
+    });
   });
 
   it.each([

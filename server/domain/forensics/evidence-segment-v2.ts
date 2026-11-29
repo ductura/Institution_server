@@ -1,4 +1,6 @@
-import { EDIT_STEP_FORMAT_V1, parseEditSteps } from "../document/index.ts";
+import { EDIT_STEP_FORMAT_V1, EDIT_STEP_FORMAT_V3, parseEditSteps } from "../document/index.ts";
+import { parseSheetSteps } from "../sheet/model/index.ts";
+import { parseSlideSteps } from "../slides/model/index.ts";
 import { sha256WebCrypto } from "./crypto.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "./jcs.ts";
 
@@ -79,9 +81,86 @@ export type EvidenceEventV2 = {
   afterDocumentHash: string;
 };
 
+/**
+ * The step format of a work of document v4 (docs/contracts/document-schema-v4.md
+ * §9, SRV-10E). Its steps are read by the document's own `parseEditSteps`,
+ * never by a second reader here: until that parser takes the format (SRV-10A,
+ * §11 t. 5), every event under it is refused, so the check stays closed.
+ */
+export const EVIDENCE_TRANSACTION_FORMAT_V4 = "ductus-edit-steps-v4" as const;
+
+/**
+ * The step formats a segment may name (SRV-7F, SRV-10E): `ductus-edit-steps-v1`,
+ * `ductus-edit-steps-v3` of a work of document v3 (docs/contracts/
+ * document-schema-v3.md §5 t. 7, §7) and `ductus-edit-steps-v4` of a work of
+ * document v4. Which of them a work takes is the server's acceptance's to
+ * decide against the version of the work's revision 0, with
+ * `evidenceTransactionFormatOfWork`, never this check's.
+ * `ductus-edit-steps-v2` is not taken here yet.
+ */
+export const EVIDENCE_TRANSACTION_FORMATS = [
+  EDIT_STEP_FORMAT_V1,
+  EDIT_STEP_FORMAT_V3,
+  EVIDENCE_TRANSACTION_FORMAT_V4,
+] as const;
+
+export type EvidenceTransactionFormat = (typeof EVIDENCE_TRANSACTION_FORMATS)[number];
+
+/**
+ * The step format of a spreadsheet work (SRV-V14-SHEET-COMMIT t. 1). Its steps
+ * are read by the spreadsheet's own `parseSheetSteps`, never by a second reader
+ * here. Written out, not imported: server/domain/sheet imports this folder, so
+ * a constant read from it while the modules load could still be unset. A test
+ * ties it to `SHEET_STEP_FORMAT_V1`.
+ */
+export const EVIDENCE_SHEET_TRANSACTION_FORMAT_V1 = "ductus-sheet-steps-v1" as const;
+
+/** The step format of a slides work, read by `parseSlideSteps`; as above, tied to `SLIDE_STEP_FORMAT_V1`. */
+export const EVIDENCE_SLIDE_TRANSACTION_FORMAT_V1 = "ductus-slide-steps-v1" as const;
+
+/**
+ * Every step format a segment may name: the text formats above and the
+ * spreadsheet and slides formats (SRV-V14-PARSERI-BEZ-NODE). One check for the
+ * client and the server: the readers carry no Node module, so the browser
+ * bundle holds them too (granica 8, #638). Which format a work takes is still
+ * the server's acceptance's to decide by the kind of the work
+ * (server/evidence/service.ts), never this check's: a text work takes only its
+ * own text format, a spreadsheet work only the spreadsheet one.
+ */
+export const EVIDENCE_SEGMENT_TRANSACTION_FORMATS = [
+  ...EVIDENCE_TRANSACTION_FORMATS,
+  EVIDENCE_SHEET_TRANSACTION_FORMAT_V1,
+  EVIDENCE_SLIDE_TRANSACTION_FORMAT_V1,
+] as const;
+
+export type EvidenceSegmentTransactionFormat =
+  (typeof EVIDENCE_SEGMENT_TRANSACTION_FORMATS)[number];
+
+/** The one step format a work of each document version takes (v4 §9 t. 9). */
+const FORMAT_OF_WORK: ReadonlyMap<unknown, EvidenceTransactionFormat> = new Map<
+  unknown,
+  EvidenceTransactionFormat
+>([
+  [1, EDIT_STEP_FORMAT_V1],
+  [2, EDIT_STEP_FORMAT_V1],
+  [3, EDIT_STEP_FORMAT_V3],
+  [4, EVIDENCE_TRANSACTION_FORMAT_V4],
+]);
+
+/**
+ * The step format a work takes, by the document version of its revision 0:
+ * `ductus-edit-steps-v1` for v1 and v2, `-v3` for v3 and `-v4` for v4. Any
+ * other version takes none (`null`), so a segment of it is refused.
+ */
+export function evidenceTransactionFormatOfWork(
+  schemaVersion: unknown,
+): EvidenceTransactionFormat | null {
+  return FORMAT_OF_WORK.get(schemaVersion) ?? null;
+}
+
 export type EvidenceCaptureContextV2 = {
   editorModel: (typeof EVIDENCE_EDITOR_MODELS_V2)[number];
-  transactionFormat: typeof EDIT_STEP_FORMAT_V1;
+  transactionFormat: EvidenceSegmentTransactionFormat;
 };
 
 export type EvidenceSegmentV2 = {
@@ -286,6 +365,7 @@ const EVENT_KEYS = new Set([
   "afterDocumentHash",
 ]);
 const CAPTURE_CONTEXT_KEYS = new Set(["editorModel", "transactionFormat"]);
+const TRANSACTION_FORMATS: ReadonlySet<unknown> = new Set(EVIDENCE_SEGMENT_TRANSACTION_FORMATS);
 /** v4 event keys allowed only with one source, and required with it. */
 const BINDING_KEYS_V4: ReadonlyMap<unknown, readonly string[]> = new Map([
   ["import", ["importId", "importManifestSha256"]],
@@ -339,11 +419,18 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * The steps of one event are read with the closed format, and the answer is
- * yes or no. The parser builds a clean copy; it is never used, since the hash
- * is over the bytes that were sent and a cleaned copy is not what was sent.
+ * yes or no: the text formats by the document's reader, the spreadsheet and
+ * slides formats by their own. The parser builds a clean copy; it is never
+ * used, since the hash is over the bytes that were sent and a cleaned copy is
+ * not what was sent.
  */
-function areSteps(value: unknown): value is EvidenceStepV2[] {
-  return parseEditSteps(EDIT_STEP_FORMAT_V1, value).ok;
+function areSteps(
+  value: unknown,
+  format: EvidenceSegmentTransactionFormat,
+): value is EvidenceStepV2[] {
+  if (format === EVIDENCE_SHEET_TRANSACTION_FORMAT_V1) return parseSheetSteps(value).ok;
+  if (format === EVIDENCE_SLIDE_TRANSACTION_FORMAT_V1) return parseSlideSteps(value).ok;
+  return parseEditSteps(format, value).ok;
 }
 
 function isSortedUniqueStrings(value: unknown): value is string[] {
@@ -400,6 +487,7 @@ function isEvent(
   value: unknown,
   expectedSequence: number,
   version: SegmentVersion,
+  format: EvidenceSegmentTransactionFormat,
 ): value is EvidenceEvent {
   if (!isPlainObject(value) || !hasEventKeys(value, version)) return false;
   if (
@@ -410,7 +498,7 @@ function isEvent(
     RESERVED_SOURCES.has(value.source) ||
     !version.sources.has(value.source) ||
     (version.v4 && !hasV4Fields(value)) ||
-    !areSteps(value.steps) ||
+    !areSteps(value.steps, format) ||
     !isSha256(value.beforeDocumentHash) ||
     !isSha256(value.afterDocumentHash)
   ) {
@@ -478,10 +566,11 @@ function isSegmentUnguarded(value: unknown, schemas: VersionsBySchema): boolean 
     !hasOnlyKeys(value.captureContext, CAPTURE_CONTEXT_KEYS) ||
     typeof value.captureContext.editorModel !== "string" ||
     !EDITOR_MODELS.has(value.captureContext.editorModel) ||
-    value.captureContext.transactionFormat !== EDIT_STEP_FORMAT_V1
+    !TRANSACTION_FORMATS.has(value.captureContext.transactionFormat)
   ) {
     return false;
   }
+  const format = value.captureContext.transactionFormat as EvidenceSegmentTransactionFormat;
 
   const sequenceFrom = Number(value.sequenceFrom);
   const sequenceTo = Number(value.sequenceTo);
@@ -495,7 +584,7 @@ function isSegmentUnguarded(value: unknown, schemas: VersionsBySchema): boolean 
   for (let index = 0; index < value.events.length; index++) {
     const event = value.events[index];
     if (
-      !isEvent(event, sequenceFrom + index, version) ||
+      !isEvent(event, sequenceFrom + index, version, format) ||
       event.beforeDocumentHash !== previousAfter
     ) {
       return false;

@@ -2,7 +2,8 @@
 // Ductus src/server/evidence/open-route.ts at 078c780: the student's work for
 // one assignment, made only on `"start": true`, with its current state, the
 // snapshot of the current revision and the public receipt keys of its
-// evidence domain. Package and institution never leave the server. Method is
+// evidence domain. SRV-7F: also the work's confirmed document version and the
+// server's hash of its revision 0, at every revision (contract v3 §7). Package and institution never leave the server. Method is
 // the router's and Origin pipeline step 7 (docs/vs1-rute.md).
 import { ROUTES } from "../contracts/index.ts";
 import {
@@ -73,9 +74,19 @@ function answerOf(opened: OpenWorkResult): EvidenceAnswer | { readonly body: unk
     documentHash: work.documentHash,
     headSegmentHash: work.headSegmentHash,
     lastSequenceTo: work.lastSequenceTo,
+    // KR-V4-SRV: schemaVersion takes 1 to 3 only; a v4 work names its version in
+    // workSchemaVersion alone (version = workSchemaVersion ?? schemaVersion).
+    ...(work.schemaVersion === 4 ? {} : { schemaVersion: work.schemaVersion }),
+    ...((work.workKind ?? "text") === "text" ? { workSchemaVersion: work.schemaVersion } : {}),
+    revisionZeroHash: work.revisionZeroHash,
     document: Buffer.from(snapshot, "utf8").toString("base64"),
     receiptKeys: work.receiptKeys,
     submitted: work.submitted,
+    lastSignedAt: work.lastSignedAt,
+    // SRV-V14-KIND-ENUM: always sent; documentKind is not (kind = workKind ?? documentKind ?? "text").
+    workKind: work.workKind ?? "text",
+    ...(work.workKind === "spreadsheet" ? { sheetSchemaVersion: 1 } : {}),
+    ...(work.workKind === "slides" ? { slidesSchemaVersion: 1 } : {}),
   };
   return { body };
 }

@@ -18,6 +18,10 @@ export const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   "hr.ts": { lang: "hr", table: "messagesHr" },
   "en.ts": { lang: "en", table: "messagesEn" },
   "hr.json": { lang: "hr" },
+  "receipt-pdf.ts": { lang: "hr", table: "receiptPdfHr" },
+  "interview-pdf.ts": { lang: "hr", table: "interviewPdfHr" },
+  "merlin.ts": { lang: "hr", table: "merlinHr" },
+  "work-export.ts": { lang: "hr", table: "workExportHr" },
 };
 
 /** Files under locales/ that are not interface text, with the reason. `*.test.ts` are tests. */

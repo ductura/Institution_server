@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadAuthConfig } from "./config.ts";
 import {
@@ -20,6 +20,9 @@ import {
   createTestIdp,
   ISSUER,
 } from "../../../test-support/test-idp/index.ts";
+
+// The in-process provider generates real RSA keys and signs ID tokens.
+vi.setConfig({ testTimeout: 30_000 });
 
 // Direct tests of oidc.ts (DAN-307): the relying party against the real
 // openid-client and the in-process provider, one misbehaviour at a time.
@@ -234,6 +237,32 @@ describe("createOidcClient", () => {
     );
     expect(url.href).not.toContain(checks.codeVerifier);
     expect(url.href).not.toContain(CLIENT_SECRET);
+  });
+
+  it("asks for prompt=login only when told to (INT-20b)", async () => {
+    const checks = newLoginChecks();
+    const plain = await oidc.authorizationUrl(checks);
+    expect(plain.searchParams.has("prompt")).toBe(false);
+    expect((await oidc.authorizationUrl(checks, {})).searchParams.has("prompt")).toBe(false);
+    const again = await oidc.authorizationUrl(checks, { prompt: "login" });
+    expect(again.searchParams.getAll("prompt")).toEqual(["login"]);
+    again.searchParams.delete("prompt");
+    expect([...again.searchParams].sort()).toEqual([...plain.searchParams].sort());
+  });
+
+  it("sends max_age=0 only when told to (INT-20d)", async () => {
+    const checks = newLoginChecks();
+    const plain = await oidc.authorizationUrl(checks);
+    expect(plain.searchParams.has("max_age")).toBe(false);
+    expect(
+      (await oidc.authorizationUrl(checks, { prompt: "login" })).searchParams.has("max_age"),
+    ).toBe(false);
+    const fresh = await oidc.authorizationUrl(checks, { prompt: "login", maxAge: 0 });
+    expect(fresh.searchParams.getAll("max_age")).toEqual(["0"]);
+    expect(fresh.searchParams.getAll("prompt")).toEqual(["login"]);
+    fresh.searchParams.delete("max_age");
+    fresh.searchParams.delete("prompt");
+    expect([...fresh.searchParams].sort()).toEqual([...plain.searchParams].sort());
   });
 
   it("discovers once for many logins", async () => {
@@ -503,5 +532,32 @@ describe("endSessionUrl", () => {
   it("rejects when the provider is down, as login does", async () => {
     idp.state.next = { down: true };
     await refused(oidc.endSessionUrl(), true);
+  });
+});
+
+// Direct tests of the two discovery-backed readers the logout verifier uses.
+describe("discoveredIssuer and jwks", () => {
+  const withJwks = (client: OidcClient) =>
+    client as OidcClient & {
+      discoveredIssuer(): Promise<string>;
+      jwks(): Promise<unknown[]>;
+    };
+
+  it("discoveredIssuer is the issuer string the provider published", async () => {
+    expect(await withJwks(oidc).discoveredIssuer()).toBe(ISSUER);
+  });
+
+  it("jwks returns the provider key set from the discovered jwks_uri", async () => {
+    const keys = await withJwks(oidc).jwks();
+    expect(Array.isArray(keys)).toBe(true);
+    expect(keys.length).toBeGreaterThan(0);
+    expect(idp.requests).toContain("/jwks");
+  });
+
+  it("jwks rejects when the provider is down", async () => {
+    const client = withJwks(oidc);
+    await client.discoveredIssuer();
+    idp.state.next = { down: true };
+    await expect(client.jwks()).rejects.toBeInstanceOf(Error);
   });
 });

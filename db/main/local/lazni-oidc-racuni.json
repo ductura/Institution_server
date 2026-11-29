@@ -1,0 +1,32 @@
+{
+  "racuni": [
+    {
+      "korisnik": "demo-admin",
+      "domena": "demo.ductus.test",
+      "uloga": "nastavnik",
+      "ime": "Vesna",
+      "prezime": "Upravić"
+    },
+    {
+      "korisnik": "demo-bez-uloge",
+      "domena": "demo.ductus.test",
+      "uloga": "nastavnik",
+      "ime": "Iva",
+      "prezime": "Neimenić"
+    },
+    {
+      "korisnik": "demo-student-3",
+      "domena": "demo.ductus.test",
+      "uloga": "student",
+      "ime": "Lana",
+      "prezime": "Brezik"
+    },
+    {
+      "korisnik": "demo-student-4",
+      "domena": "demo.ductus.test",
+      "uloga": "student",
+      "ime": "Niko",
+      "prezime": "Rastović"
+    }
+  ]
+}

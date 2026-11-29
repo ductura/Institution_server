@@ -8,19 +8,33 @@
 // or shared bucket and no fake in production. Protocol 2 (DAN-518, the
 // worker signs) only under the process's own DUCTUS_EVIDENCE_ASYNC_SIGNING
 // exactly "1" (DAN-821-3); off by default, so no unsigned acceptance.
-import { createEvidenceCommitter } from "../database/index.ts";
-import { createEvidenceService } from "../evidence/index.ts";
+// DAN-963: a complete DUCTUS_KMS_* configuration (server/settings/kms.ts)
+// selects the AWS KMS signer in every NODE_ENV, over the official SDK client;
+// any KMS variable that is not usable refuses (server.ts does not start), and
+// never falls back to the development signer.
+import { KMSClient } from "@aws-sdk/client-kms";
+
+import { createEvidenceCommitHistory, createEvidenceCommitter } from "../database/index.ts";
+import { createEvidenceService, type EvidenceCommitDependencies } from "../evidence/index.ts";
 import {
+  createEditStepsV1OnV2Replayer,
+  createEditStepsV1Replayer,
+  createEditStepsV3Replayer,
   type EvidencePayloadLocator,
+  type EvidencePayloadPresence,
   type EvidencePayloadStore,
   type InstitutionEvidencePayloadReader,
   InstitutionRoutedPayloadStore,
   loadEvidenceStorageConfig,
 } from "../external/storage/index.ts";
 import {
+  AwsKmsEd25519SigningKeyProvider,
+  AwsSdkKmsEd25519Transport,
+  type KmsCommandSender,
   PersistentDevelopmentEd25519SigningKeyProvider,
   type SigningKeyProvider,
 } from "../external/keys/index.ts";
+import { kmsProblems, kmsSettings, type KmsSettings } from "../settings/index.ts";
 
 import type { Databases } from "./databases.ts";
 import { createEvidenceCommitRoute } from "./evidence-commit.ts";
@@ -29,7 +43,10 @@ import type { Route } from "./router.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 /** The storage of every institution: written by commit, read by replay (DAN-818). */
-type Payloads = EvidencePayloadStore & EvidencePayloadLocator & InstitutionEvidencePayloadReader;
+type Payloads = EvidencePayloadStore &
+  EvidencePayloadLocator &
+  InstitutionEvidencePayloadReader &
+  EvidencePayloadPresence;
 
 export type EvidenceIngestDependencies = {
   readonly signer: Pick<SigningKeyProvider, "sign">;
@@ -47,14 +64,62 @@ export const STORAGE_NOT_CONFIGURED: Payloads = Object.freeze({
   putImmutable: async () => notConfigured,
   storageRefFor: async () => notConfigured,
   readImmutable: async () => notConfigured,
+  headImmutable: async () => notConfigured,
 });
 
-/** A signer that never signs: the commit answers 503 signing and keeps nothing. */
-export const REFUSING_SIGNER: Pick<SigningKeyProvider, "sign"> = Object.freeze({
+/**
+ * A signer that never signs: the commit and the submission answer 503
+ * signing and keep nothing.
+ */
+export const REFUSING_SIGNER: SigningKeyProvider = Object.freeze({
   sign: () => Promise.reject(new Error("signing_key_unavailable")),
+  verify: () => Promise.reject(new Error("signing_key_unavailable")),
+  publicVerificationKey: () => Promise.reject(new Error("signing_key_unavailable")),
 });
 
-function signerOf(env: Env, repositoryRoot: string): Pick<SigningKeyProvider, "sign"> {
+/** The deadline of one KMS call (Sign, Verify, GetPublicKey); on expiry 503 signing. */
+export const KMS_CALL_TIMEOUT_MS = 5_000;
+
+/** Makes the KMS client of a complete configuration; tests hand in the fake KMS. */
+export type KmsClientFactory = (settings: KmsSettings) => KmsCommandSender;
+
+/**
+ * The official SDK client in the configured region. Credentials come from the
+ * SDK's default chain of the running host (role), never from this repository.
+ */
+const sdkKmsClient: KmsClientFactory = (settings) => new KMSClient({ region: settings.region });
+
+export type EvidenceIngestOptions = {
+  /** The KMS client of a complete configuration; absent is the SDK's own. */
+  readonly kmsClient?: KmsClientFactory;
+};
+
+function kmsSignerOf(settings: KmsSettings, kmsClient: KmsClientFactory): SigningKeyProvider {
+  const transport = new AwsSdkKmsEd25519Transport(kmsClient(settings), {
+    timeoutMs: KMS_CALL_TIMEOUT_MS,
+  });
+  // The configured key ARN is the one trusted version (kms.ts takes no alias):
+  // a signature of any other key neither signs nor verifies here.
+  return new AwsKmsEd25519SigningKeyProvider(transport, settings.keyId, [settings.keyId]);
+}
+
+function signerOf(
+  env: Env,
+  repositoryRoot: string,
+  options: EvidenceIngestOptions,
+): SigningKeyProvider {
+  const kms = kmsSettings(env);
+  if (kms !== null) {
+    try {
+      return kmsSignerOf(kms, options.kmsClient ?? sdkKmsClient);
+    } catch {
+      // A client that cannot be made: no signature, and no development key instead.
+      return REFUSING_SIGNER;
+    }
+  }
+  // Some KMS variable is set but not usable: the server does not start
+  // (server.ts, kmsProblems); here, too, it is never the development signer.
+  if (kmsProblems(env).length > 0) return REFUSING_SIGNER;
   try {
     return new PersistentDevelopmentEd25519SigningKeyProvider(env, repositoryRoot);
   } catch {
@@ -81,18 +146,43 @@ function payloadsOf(env: Env): Payloads {
   }
 }
 
-/** The signer and storage of this process; `repositoryRoot` is where the server runs from. */
+/**
+ * The signer and storage of this process; `repositoryRoot` is where the
+ * server runs from. The signer is the whole provider: a
+ * submission (submission.ts, SRV-18) also reads its public key and checks
+ * its signature; commit uses only `sign`.
+ */
 export function evidenceIngestDependencies(
   env: Env,
   repositoryRoot: string,
-): EvidenceIngestDependencies {
+  options: EvidenceIngestOptions = {},
+): EvidenceIngestDependencies & { readonly signer: SigningKeyProvider } {
   // A copy, as Ductus handed over: later changes of the process environment change nothing.
   const own: Env = { ...env };
   // Only the process's own value: Ductus read env.X === "1", which an
   // inherited value (or a polluted Object.prototype) would also satisfy.
   const asyncSigning = Object.hasOwn(own, ASYNC_SIGNING_FLAG) && own[ASYNC_SIGNING_FLAG] === "1";
-  return { signer: signerOf(own, repositoryRoot), payloads: payloadsOf(own), asyncSigning };
+  return {
+    signer: signerOf(own, repositoryRoot, options),
+    payloads: payloadsOf(own),
+    asyncSigning,
+  };
 }
+
+/**
+ * F4S-08: the replayer of a text work's version, the same a submission
+ * reconstructs it with (submission-record.ts); none for v4, whose steps the
+ * commit does not check yet.
+ */
+export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplayerOf"]> = (
+  documentSchemaVersion,
+) => {
+  // DOCUMENT_SCHEMA_VERSION, _V2 and _V3 of server/domain, which `http` does not import.
+  if (documentSchemaVersion === 1) return createEditStepsV1Replayer();
+  if (documentSchemaVersion === 2) return createEditStepsV1OnV2Replayer();
+  if (documentSchemaVersion === 3) return createEditStepsV3Replayer();
+  return null;
+};
 
 /** The commit route over the main database and this process's signer and storage. */
 export function createEvidenceCommitRouteFor(
@@ -102,7 +192,13 @@ export function createEvidenceCommitRouteFor(
   const committer = createEvidenceCommitter(main.withActor, deps.signer);
   return createEvidenceCommitRoute({
     actorReader: main.actorReader,
-    evidence: createEvidenceService({ committer, payloads: deps.payloads }),
+    // F4S-08, F4S-09: the commit checks the segment against the work's own history.
+    evidence: createEvidenceService({
+      committer,
+      payloads: deps.payloads,
+      history: createEvidenceCommitHistory(main.withActor),
+      textReplayerOf,
+    }),
     asyncSigning: deps.asyncSigning === true,
   });
 }

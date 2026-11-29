@@ -63,7 +63,7 @@ test("each db:migrate:<name> migrates its own database as its own migrator throu
     (scripts["db:provision:legal"] ?? "")
       .split(" && ")
       .map((step) => step.replace(/^.* -d (\S+) .* < (\S+)$/, "$1 $2")),
-    ["ductus db/legal/local/create-database.sql", "ductus_legal db/legal/local/migrator.sql"],
+    ["ductura db/legal/local/create-database.sql", "ductus_legal db/legal/local/migrator.sql"],
   );
   assert.match(
     scripts["db:provision:logs"] ?? "",
@@ -82,7 +82,7 @@ test("migrate-locked refuses an unknown database, a URL of another database and 
   assert.match(String(parseArgs(["--url", good, "--database", "logs"])), /usage/);
   assert.match(String(parseArgs(["--database", "logs"])), /usage/);
   const cases: [string, RegExp][] = [
-    [good.replace("/ductus_logs?", "/ductus?"), /does not name the database ductus_logs/],
+    [good.replace("/ductus_logs?", "/ductura?"), /does not name the database ductus_logs/],
     [good.replace("role=ductus_logs_migrator", "role=ductus_migrator"), /must run as/],
     [good.replace("&role=ductus_logs_migrator", ""), /must run as/],
     [`${good}&role=ductus`, /must run as/],
@@ -102,7 +102,52 @@ test("migrate-locked refuses an unknown database, a URL of another database and 
     assert.ok(!(urlMismatch(url, logs) ?? "").includes("u:p@"), "the URL is never echoed");
   }
   // Without --database it is main, and a logs URL is refused.
-  assert.match(String(parseArgs(["--url", good])), /does not name the database ductus /);
+  assert.match(String(parseArgs(["--url", good])), /does not name the database ductura /);
+});
+
+// SRV-CI-IME-DUCTURA: the main database is named ductura everywhere. The old
+// name ductus was accepted until the staging instance was renamed on
+// 29. 11. 2026 (SRV-ALSONAMED-UKLONI); now only ductura passes.
+test("migrate-locked takes the main database only as ductura", () => {
+  const main = databaseNamed("main");
+  assert.equal(main.database, "ductura");
+  for (const entry of DATABASES) assert.equal("alsoNamed" in entry, false, entry.name);
+  const url = (name: string) =>
+    `postgres://u:p@127.0.0.1:54329/${name}?sslmode=disable&role=ductus_migrator`;
+  for (const name of ["ductura"]) {
+    assert.equal(urlMismatch(url(name), main), null, name);
+    assert.deepEqual(parseArgs(["--database", "main", "--url", url(name)]), {
+      database: main,
+      url: url(name),
+    });
+  }
+  for (const name of [
+    "ductus",
+    "Ductus",
+    "Ductura",
+    "ductura2",
+    "ductur",
+    "ductus_logs",
+    "ductus_legal",
+    "postgres",
+    "",
+  ]) {
+    assert.match(
+      urlMismatch(url(name), main) ?? "",
+      /^the URL does not name the database ductura of --database main$/,
+      name,
+    );
+  }
+  // Neither ductura nor the old name ductus is a name of logs or legal.
+  for (const other of ["logs", "legal"]) {
+    for (const name of ["ductura", "ductus"]) {
+      assert.match(
+        urlMismatch(url(name), databaseNamed(other)) ?? "",
+        /does not name the database ductus_/,
+        `${other} ${name}`,
+      );
+    }
+  }
 });
 
 // S-1F-c a2: the legal and the main database share a cluster, a host and a
@@ -110,7 +155,7 @@ test("migrate-locked refuses an unknown database, a URL of another database and 
 test("migrate-locked never runs legal migrations in the main database, or main ones in the legal database", () => {
   const legal =
     "postgres://u:p@127.0.0.1:54329/ductus_legal?sslmode=disable&role=ductus_legal_migrator";
-  const main = "postgres://u:p@127.0.0.1:54329/ductus?sslmode=disable&role=ductus_migrator";
+  const main = "postgres://u:p@127.0.0.1:54329/ductura?sslmode=disable&role=ductus_migrator";
   assert.deepEqual(parseArgs(["--database", "legal", "--url", legal]), {
     database: databaseNamed("legal"),
     url: legal,
@@ -121,14 +166,14 @@ test("migrate-locked never runs legal migrations in the main database, or main o
   );
   assert.match(
     String(
-      parseArgs(["--database", "legal", "--url", legal.replace("/ductus_legal?", "/ductus?")]),
+      parseArgs(["--database", "legal", "--url", legal.replace("/ductus_legal?", "/ductura?")]),
     ),
     /does not name the database ductus_legal/,
   );
-  assert.match(String(parseArgs(["--url", legal])), /does not name the database ductus /);
+  assert.match(String(parseArgs(["--url", legal])), /does not name the database ductura /);
   assert.match(
-    String(parseArgs(["--url", main.replace("/ductus?", "/ductus_legal?")])),
-    /does not name the database ductus /,
+    String(parseArgs(["--url", main.replace("/ductura?", "/ductus_legal?")])),
+    /does not name the database ductura /,
   );
   assert.match(
     String(

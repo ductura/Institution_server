@@ -27,7 +27,7 @@ import {
 // administrator of institution C can change only C. Every institution,
 // person, course and token is random and synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_institution_thresholds_app";
 const ORIGIN = "https://ductura.example.invalid";
 const KEY = "thresholds.session_gap_minutes";

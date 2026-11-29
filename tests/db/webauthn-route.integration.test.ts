@@ -24,7 +24,7 @@ import { newSessionToken } from "../../server/session/index.ts";
 // holds, so exactly one wins (#180). Every person, token, key and password is
 // random and synthetic; the auth login lives only here.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const AUTH_LOGIN = "it_webauthn_route_auth";
 const ORIGIN = "https://ductura.example.invalid";
 const RP_ID = "ductura.example.invalid";

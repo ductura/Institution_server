@@ -19,8 +19,14 @@ import {
   createWorkOpener,
 } from "../../server/database/index.ts";
 import {
+  applySlideSteps,
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
+  type JcsJsonValue,
+  revisionZeroDocument,
+  SLIDE_STEP_FORMAT_V1,
+  SLIDES_REVISION_ZERO_SHA256,
+  slidesRevisionZeroDocument,
   type EvidenceDomainKey,
   type EvidenceReceiptPayloadV2,
   verifySignedEvidenceReceiptV2,
@@ -30,6 +36,7 @@ import {
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
+  createEditStepsV1Replayer,
   EVIDENCE_STORAGE_DOMAINS,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
@@ -49,7 +56,7 @@ import {
 // rewritten for this run's document. Every institution, person, token and
 // key is random and synthetic; the login exists only while this file runs.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_evidence_commit_route_app";
 const ORIGIN = "https://ductura.example.invalid";
 const ROOT = join(import.meta.dirname, "../..");
@@ -63,6 +70,8 @@ const id = {
   iva: randomUUID(),
   k1: randomUUID(),
   z1: randomUUID(),
+  /** F4-V13-R04: a slides assignment of the same course. */
+  z2: randomUUID(),
   domainA: randomUUID(),
 };
 const token = randomBytes(32).toString("base64url");
@@ -97,6 +106,23 @@ const { chain } = JSON.parse(
     documentStates: { value: unknown }[];
   };
 };
+
+/**
+ * F4S-08: the commit replays a text segment's steps from the work's current
+ * document, so the first edit is the golden chain's first event applied to
+ * the work's own revision 0 (its paragraph, not the golden one).
+ */
+const replayer = createEditStepsV1Replayer();
+const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
+const firstEvent = {
+  ...chain.segments[0]!.segment.events[0],
+  touchedNodeIds: [zero.nodes[0]!.id],
+};
+const firstEditDocument = canonicalizeJcs(
+  replayer.toCanonical(
+    replayer.apply(replayer.load(zero as unknown as JcsJsonValue), firstEvent as never),
+  ),
+);
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 let app: pg.Pool;
@@ -163,8 +189,12 @@ async function fixture(): Promise<void> {
     [id.k1, id.a, id.vesna],
   );
   await q(
-    `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'`,
+    `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
     [id.k1, id.a, id.vesna, [id.ana, id.iva, ...ENTRY_CASES.map((name) => entry[name].user)]],
   );
   await q(
@@ -183,6 +213,23 @@ async function fixture(): Promise<void> {
     `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
      SELECT $1::uuid, 1, unnest($2::uuid[]), $3::uuid`,
     [id.z1, [id.ana, id.iva, ...ENTRY_CASES.map((name) => entry[name].user)], id.a],
+  );
+  await q(
+    `INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by, document_kind)
+     VALUES ($1, $2, $3, 1, $4, 'slides')`,
+    [id.z2, id.k1, id.a, id.vesna],
+  );
+  await q(
+    `INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type,
+       opens_at, due_at, ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+     VALUES ($1, 1, 'Prezentacija (test)', 'Upute za izmišljenu prezentaciju.', 'essay', now(),
+       now() + interval '30 days', 'partially_allowed', '{proofreading}', 'basic', true, $2)`,
+    [id.z2, id.vesna],
+  );
+  await q(
+    `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+     VALUES ($1, 1, $2, $3)`,
+    [id.z2, id.ana, id.a],
   );
   await q(
     "INSERT INTO evidence.domain (id, institution_id, region) VALUES ($1, $2, 'eu-central-1')",
@@ -335,7 +382,7 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
       receiptKeys: EvidenceDomainKey[];
     };
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -349,7 +396,7 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
       evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...firstEvent,
           sequence: 1,
           beforeDocumentHash: documentHash,
           afterDocumentHash: sha256(document),
@@ -371,6 +418,7 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
       revision: 1,
       receipt: { status: "signed" },
     });
+    expect(committed.body).not.toHaveProperty("duplicate");
     const signedReceipt = (committed.body.receipt as { signedReceipt: unknown }).signedReceipt;
     const verified = await verifySignedEvidenceReceiptV2(
       signedReceipt,
@@ -387,11 +435,20 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
 
     const again = await post("/api/v1/evidence/commit", request);
     expect(again.status).toBe(200);
-    expect(again.body.status).toBe("duplicate");
+    expect(again.body).toStrictEqual({
+      ...committed.body,
+      status: "duplicate",
+      duplicate: true,
+    });
     expect(JSON.stringify((again.body.receipt as { signedReceipt: unknown }).signedReceipt)).toBe(
       JSON.stringify(signedReceipt),
     );
     expect(payloads.size).toBe(1);
+    const segments = await admin.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM evidence.segment WHERE document_id = $1",
+      [documentId],
+    );
+    expect(segments.rows).toEqual([{ count: 1 }]);
 
     const reopened = await post("/api/v1/evidence/open", { assignmentId: id.z1 });
     expect(reopened.body).toMatchObject({
@@ -401,6 +458,96 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
       documentHash: sha256(document),
       headSegmentHash: sha256(segment),
       lastSequenceTo: 1,
+    });
+    expect(Buffer.from(String(reopened.body.document), "base64").toString("utf8")).toBe(document);
+  });
+});
+
+// F4-V13-R04: a slides work commits through the same route. The commit context
+// named no slides kind, so a slides commit was a 503 before any check.
+describe("evidence/commit of a slides work through a real server over real PostgreSQL", () => {
+  it("commits a slide step segment on the slides revision 0, signed, and open reports the revision", async () => {
+    const opened = await post("/api/v1/evidence/open", { assignmentId: id.z2, start: true });
+    expect(opened.status).toBe(200);
+    expect(opened.body).toMatchObject({ workKind: "slides", slidesSchemaVersion: 1 });
+    const { documentId, documentHash, evidenceProfileId, receiptKeys } = opened.body as {
+      documentId: string;
+      documentHash: string;
+      evidenceProfileId: string;
+      receiptKeys: EvidenceDomainKey[];
+    };
+    expect(documentHash).toBe(SLIDES_REVISION_ZERO_SHA256);
+    const step = {
+      type: "slideAdd",
+      slideId: "11111111-1111-4111-8111-111111111111",
+      layout: "title",
+      index: 1,
+    } as const;
+    const applied = applySlideSteps(slidesRevisionZeroDocument(), [step]);
+    if (!applied.ok) throw new Error("slide step");
+    const document = canonicalizeJcs(applied.doc);
+    const template = chain.segments[0]!.segment;
+    const segment = canonicalizeJcs({
+      ...template,
+      documentId,
+      sessionId: `sesija-${suffix}-slajd`,
+      segmentId: `segment-${suffix}-slajd-1`,
+      sequenceFrom: 1,
+      sequenceTo: 1,
+      initialDocumentHash: documentHash,
+      finalDocumentHash: sha256(document),
+      predecessorSegmentHash: null,
+      evidenceProfileId,
+      captureContext: {
+        ...(template.captureContext as Record<string, unknown>),
+        transactionFormat: SLIDE_STEP_FORMAT_V1,
+      },
+      events: [
+        {
+          sequence: 1,
+          source: template.events[0]!.source,
+          steps: [step],
+          beforeDocumentHash: documentHash,
+          afterDocumentHash: sha256(document),
+        },
+      ],
+    });
+    const request = {
+      documentId,
+      clientTransactionId: `tx-${suffix}-slajd-1`,
+      baseRevision: 0,
+      segments: [Buffer.from(segment, "utf8").toString("base64")],
+      document: Buffer.from(document, "utf8").toString("base64"),
+    };
+
+    const committed = await post("/api/v1/evidence/commit", request);
+    expect(committed.status).toBe(200);
+    expect(committed.body).toMatchObject({
+      status: "committed",
+      revision: 1,
+      receipt: { status: "signed" },
+    });
+    const verified = await verifySignedEvidenceReceiptV2(
+      (committed.body.receipt as { signedReceipt: unknown }).signedReceipt,
+      {
+        documentId,
+        clientTransactionId: request.clientTransactionId,
+        revision: 1,
+        evidenceDomainId: id.domainA,
+      },
+      receiptKeys,
+    );
+    expect(verified.ok).toBe(true);
+
+    const reopened = await post("/api/v1/evidence/open", { assignmentId: id.z2 });
+    expect(reopened.body).toMatchObject({
+      status: "opened",
+      documentId,
+      currentRevision: 1,
+      documentHash: sha256(document),
+      headSegmentHash: sha256(segment),
+      lastSequenceTo: 1,
+      workKind: "slides",
     });
     expect(Buffer.from(String(reopened.body.document), "base64").toString("utf8")).toBe(document);
   });
@@ -438,7 +585,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
       receiptKeys: EvidenceDomainKey[];
     };
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -452,7 +599,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
       evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...firstEvent,
           sequence: 1,
           beforeDocumentHash: documentHash,
           afterDocumentHash: sha256(document),
@@ -484,7 +631,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
     expect(first.body).toStrictEqual({ status: "committed", ...pending });
     const second = await commit("2");
     expectVector(second, "duplicate-pending-signature");
-    expect(second.body).toStrictEqual({ status: "duplicate", ...pending });
+    expect(second.body).toStrictEqual({ status: "duplicate", duplicate: true, ...pending });
     expect(await stored()).toEqual([{ status: "pending_signature", signature: null }]);
     expect(webSigns).toBe(0);
 
@@ -511,6 +658,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
     expectVector(after, "duplicate-signed-after-pending");
     expect(after.body).toMatchObject({
       status: "duplicate",
+      duplicate: true,
       revision: 1,
       receipt: { status: "signed" },
     });
@@ -626,7 +774,7 @@ describe("the entry point mounts evidence/commit over its own environment", () =
       evidenceProfileId: string;
     };
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -640,7 +788,7 @@ describe("the entry point mounts evidence/commit over its own environment", () =
       evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...firstEvent,
           sequence: 1,
           beforeDocumentHash: documentHash,
           afterDocumentHash: sha256(document),

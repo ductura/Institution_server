@@ -1,9 +1,11 @@
 /**
  * The login and callback routes (B-6; docs/BACKEND.md 4.3), as plain Request
  * to Response functions so tests drive them without a server; the HTTP
- * routes over them come in the second PR of S-1E-a. Every failure ends on one neutral Croatian page: the
- * browser learns neither which check failed nor whether an institution
- * exists. Logs carry a stage and an error code, never a value from the
+ * routes over them come in the second PR of S-1E-a. Every failure of the
+ * callback ends the same way, a 303 to the sign-in page with one of two closed
+ * codes (F4S-19; failureRedirect), and the neutral Croatian page answers what
+ * stays on this server: the browser learns neither which check failed nor
+ * whether an institution or an account exists. Logs carry a stage and an error code, never a value from the
  * request or the provider. Ported from Ductus src/server/auth/flow.ts at
  * 078c780 (S-1E-a, DAN-808); logout-all (S-1D-c, DAN-828-1) from 333e163;
  * logout (S-1D-d, DAN-829-1) from 393b8e0.
@@ -18,10 +20,12 @@ import {
   type OidcClient,
 } from "../external/srce-auth/index.ts";
 
+import { SIGN_IN_FAILURE, type SignInFailureCode } from "../contracts/index.ts";
 import type { OpenSession } from "../database/index.ts";
 import {
   clearedSessionSetCookie,
   DEFAULT_RETURN_TO,
+  SIGNED_OUT_PATH,
   newSessionToken,
   previousSessionToken,
   safeReturnTo,
@@ -43,13 +47,34 @@ export type AuthDeps = {
 
 /** The pending login attempt: state, nonce, PKCE verifier and where to go after. */
 export const LOGIN_COOKIE_NAME = "__Host-ductus_login";
-const LOGIN_COOKIE_MAX_AGE = 600;
 const RANDOM_VALUE = /^[A-Za-z0-9_-]{43}$/;
 /** The longest attempt cookie value finishLogin reads. */
 const MAX_ATTEMPT_CHARS = 1024;
 
 /** Where the neutral page sends a new attempt (the contract path of auth.login.get). */
 export const LOGIN_PATH = "/api/v1/auth/login";
+
+/**
+ * The mark of an explicit sign-out (INT-20b): logout and logout-all set it,
+ * and the next login asks the provider for `prompt=login`, so the provider
+ * signs the person in again even if its own session outlived the sign-out.
+ * `__Secure-` and not `__Host-`, as it is sent to the auth routes alone; the
+ * value is a constant and says nothing of the person.
+ */
+export const SIGNED_OUT_COOKIE_NAME = "__Secure-ductus_signed_out";
+const SIGNED_OUT_VALUE = "1";
+/** Twelve hours (F4S-19); the first login that succeeds drops the mark. */
+export const SIGNED_OUT_COOKIE_MAX_AGE = 12 * 60 * 60;
+/** Five minutes for one login attempt at the provider. */
+export const LOGIN_COOKIE_MAX_AGE = 300;
+/**
+ * The attempt lives no longer than the sign-out mark (INT-20f): an attempt
+ * started before a sign-out must not outlast the mark that refuses it.
+ */
+if (LOGIN_COOKIE_MAX_AGE > SIGNED_OUT_COOKIE_MAX_AGE) {
+  throw new Error("the login attempt must not outlive the sign-out mark");
+}
+const AUTH_ROUTES_PATH = "/api/v1/auth";
 
 const NO_STORE = { "cache-control": "no-store", "referrer-policy": "no-referrer" };
 
@@ -58,21 +83,63 @@ function cookie(name: string, value: string, attributes: string): string {
   return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; ${attributes}`;
 }
 
-function readCookie(request: Request, name: string): string | undefined {
+function signedOutCookie(value: string, attributes: string): string {
+  return `${SIGNED_OUT_COOKIE_NAME}=${value}; Path=${AUTH_ROUTES_PATH}; HttpOnly; Secure; SameSite=Lax; ${attributes}`;
+}
+
+/** The Set-Cookie of the sign-out mark. */
+export const signedOutSetCookie = () =>
+  signedOutCookie(SIGNED_OUT_VALUE, `Max-Age=${SIGNED_OUT_COOKIE_MAX_AGE}`);
+/** The Set-Cookie that drops the sign-out mark. */
+export const clearedSignedOutSetCookie = () => signedOutCookie("", "Max-Age=0");
+
+/** Every value the Cookie header carries under this name, in order. */
+function readCookies(request: Request, name: string): string[] {
+  const values: string[] = [];
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
     const at = part.indexOf("=");
-    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+    if (at > 0 && part.slice(0, at).trim() === name) values.push(part.slice(at + 1).trim());
   }
-  return undefined;
+  return values;
+}
+
+function readCookie(request: Request, name: string): string | undefined {
+  return readCookies(request, name)[0];
+}
+
+/**
+ * The sign-out mark counts wherever it appears in the Cookie header
+ * (INT-20f), not only first: another cookie of the same name sent before it
+ * cannot hide it.
+ */
+function hasSignedOutMark(request: Request): boolean {
+  return readCookies(request, SIGNED_OUT_COOKIE_NAME).includes(SIGNED_OUT_VALUE);
 }
 
 type Attempt = LoginChecks & {
   returnTo: string;
+  /**
+   * The second the attempt started (INT-20g). The callback refuses an
+   * attempt older than its cookie may live, so its age does not rest on the
+   * browser dropping the cookie in time.
+   */
+  startedAt: number;
+  /**
+   * Set only for an attempt started with the sign-out mark (INT-20d): the
+   * second the attempt started. Its callback then needs an ID token whose
+   * `auth_time` is not before it (within the clock tolerance). An attempt
+   * without the mark carries no such field and is read as before.
+   */
+  freshSince?: number;
 };
 
 function encodeAttempt(attempt: Attempt): string {
   return Buffer.from(JSON.stringify({ v: 1, ...attempt })).toString("base64url");
 }
+
+/** A whole number of seconds since the epoch, as `auth_time` and `iat` are. */
+const isEpochSeconds = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
 // The cookie is not signed: it is __Host- and HttpOnly, so whoever can write
 // it already controls this origin. It is still parsed as untrusted input.
@@ -81,16 +148,23 @@ function decodeAttempt(value: string | undefined): Attempt | undefined {
   try {
     const raw: unknown = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
     if (typeof raw !== "object" || raw === null) return undefined;
-    const { v, state, nonce, codeVerifier, returnTo } = raw as Record<string, unknown>;
+    const { v, state, nonce, codeVerifier, returnTo, startedAt, freshSince } = raw as Record<
+      string,
+      unknown
+    >;
     if (v !== 1) return undefined;
     for (const random of [state, nonce, codeVerifier]) {
       if (typeof random !== "string" || !RANDOM_VALUE.test(random)) return undefined;
     }
+    if (!isEpochSeconds(startedAt)) return undefined;
+    if (freshSince !== undefined && !isEpochSeconds(freshSince)) return undefined;
     return {
       state: state as string,
       nonce: nonce as string,
       codeVerifier: codeVerifier as string,
       returnTo: safeReturnTo(returnTo),
+      startedAt,
+      ...(freshSince === undefined ? {} : { freshSince }),
     };
   } catch {
     return undefined;
@@ -141,24 +215,102 @@ function redirect(location: string, cookies: string[]): Response {
   return new Response(null, { status: 303, headers });
 }
 
+/**
+ * Where a failed login ends for the browser (DAN-1081-Sb, STU-R01): a 303 to
+ * the sign-in page of the configured origin with the closed code in the query
+ * (SIGN_IN_FAILURE), so the app shows its own failure state. Only the two
+ * codes of that contract are sent; the code says nothing of which check failed.
+ * A refusal of the claims or of the account (403 in the route's contract) is
+ * sent as `login_failed` too (F4S-19), so the callback has one failure
+ * answer; `login_refused` is not in the published sign-in contract.
+ */
+function failureRedirect(
+  code: SignInFailureCode,
+  deps: AuthDeps,
+  extraHeaders: Headers = new Headers(),
+): Response {
+  const target = new URL(SIGN_IN_FAILURE.page, deps.config.redirectUri.origin);
+  target.searchParams.set(SIGN_IN_FAILURE.param, code);
+  const headers = new Headers(extraHeaders);
+  headers.set("location", target.href);
+  for (const [k, v] of Object.entries(NO_STORE)) headers.set(k, v);
+  return new Response(null, { status: 303, headers });
+}
+
+/** A login failure: always a 303 to the sign-in page; only an outage has its own code. */
+function loginFailure(
+  status: 400 | 403 | 503,
+  deps: AuthDeps,
+  extraHeaders: Headers = new Headers(),
+): Response {
+  if (status === 503) return failureRedirect("provider_unavailable", deps, extraHeaders);
+  return failureRedirect("login_failed", deps, extraHeaders);
+}
+
+/**
+ * Why `auth_time` does not show a sign-in at the provider made at or after
+ * `sinceSeconds` (INT-20d), or undefined when it does: it must be present, a
+ * whole number of seconds, not earlier than that less the allowed clock skew
+ * ("stale"), and not later than this clock plus the same skew ("future",
+ * INT-20e), as `iat` is bounded by `issuedWithinSkew`.
+ */
+export function authTimeRefusal(
+  authTime: unknown,
+  sinceSeconds: number,
+  toleranceSeconds: number,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): "missing" | "stale" | "future" | undefined {
+  // "missing" also covers a value that is no time at all.
+  if (!isEpochSeconds(authTime)) return "missing";
+  if (authTime < sinceSeconds - toleranceSeconds) return "stale";
+  if (authTime > nowSeconds + toleranceSeconds) return "future";
+  return undefined;
+}
+
+/**
+ * Whether an attempt started at `startedAt` may still finish (INT-20g): not
+ * older than its cookie may live and not started in the future, each within
+ * the allowed clock skew.
+ */
+export function attemptExpired(
+  startedAt: number,
+  toleranceSeconds: number,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): boolean {
+  return (
+    nowSeconds - startedAt > LOGIN_COOKIE_MAX_AGE + toleranceSeconds ||
+    startedAt > nowSeconds + toleranceSeconds
+  );
+}
+
 /** GET /api/v1/auth/login?returnTo=/path */
 export async function startLogin(request: Request, deps: AuthDeps): Promise<Response> {
   const returnTo = safeReturnTo(new URL(request.url).searchParams.get("returnTo"));
   const checks = newLoginChecks();
+  // After an explicit sign-out the provider is asked to sign in again. The
+  // mark stays until a login succeeds, so an abandoned attempt does not
+  // spend it. `max_age=0` (INT-20d) makes the provider report when the
+  // person signed in, and the attempt keeps its start to compare (finishLogin).
+  const signedOut = hasSignedOutMark(request);
+  const startedAt = Math.floor(Date.now() / 1000);
+  const fresh = signedOut ? { freshSince: startedAt } : {};
   let location: URL;
   try {
-    location = await deps.oidc.authorizationUrl(checks);
+    location = await deps.oidc.authorizationUrl(
+      checks,
+      signedOut ? { prompt: "login", maxAge: 0 } : {},
+    );
   } catch (error) {
     logFailure("authorize", errorCode(error));
-    return failurePage(503);
+    return loginFailure(503, deps);
   }
   // A return path that normalizes past the decoder's limit (a long
   // non-ASCII path, percent-encoded by URL) would give an attempt that
   // finishLogin refuses; such an attempt returns to the default page instead
   // (Codex on #104; the same gap is in Ductus flow.ts at 078c780).
-  let attempt = encodeAttempt({ ...checks, returnTo });
+  let attempt = encodeAttempt({ ...checks, returnTo, startedAt, ...fresh });
   if (attempt.length > MAX_ATTEMPT_CHARS) {
-    attempt = encodeAttempt({ ...checks, returnTo: DEFAULT_RETURN_TO });
+    attempt = encodeAttempt({ ...checks, returnTo: DEFAULT_RETURN_TO, startedAt, ...fresh });
   }
   return redirect(location.href, [
     cookie(LOGIN_COOKIE_NAME, attempt, `Max-Age=${LOGIN_COOKIE_MAX_AGE}`),
@@ -175,7 +327,24 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
   const attempt = decodeAttempt(readCookie(request, LOGIN_COOKIE_NAME));
   if (!attempt) {
     logFailure("callback", "no_attempt");
-    return failurePage(400, cleared);
+    return loginFailure(400, deps, cleared);
+  }
+  // The server bounds the attempt's age itself (INT-20g), before the
+  // provider is asked: a browser that keeps the cookie past Max-Age, or a
+  // stale copy of it sent again later, does not finish an old attempt. The
+  // cookie is not signed, so this bounds a stale cookie, not one the browser
+  // rewrites itself.
+  if (attemptExpired(attempt.startedAt, deps.config.clockToleranceSeconds)) {
+    logFailure("callback", "attempt_expired");
+    return loginFailure(400, deps, cleared);
+  }
+  // While the sign-out mark is there, only an attempt started with it counts
+  // (INT-20e): an attempt without its start is refused before the provider
+  // is asked, and the mark stays for the next attempt.
+  const signedOut = hasSignedOutMark(request);
+  if (signedOut && attempt.freshSince === undefined) {
+    logFailure("callback", "attempt_without_start");
+    return loginFailure(400, deps, cleared);
   }
 
   let verified;
@@ -183,13 +352,28 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
     verified = await deps.oidc.verify(new URL(request.url), attempt);
   } catch (error) {
     logFailure("verify", errorCode(error));
-    return failurePage(isProviderUnavailable(error) ? 503 : 400, cleared);
+    return loginFailure(isProviderUnavailable(error) ? 503 : 400, deps, cleared);
+  }
+
+  // An attempt started after a sign-out (INT-20d) counts only a sign-in at
+  // the provider made after the attempt began and not after now; the
+  // sign-out mark stays when it fails.
+  if (attempt.freshSince !== undefined) {
+    const refusal = authTimeRefusal(
+      verified.idToken.auth_time,
+      attempt.freshSince,
+      deps.config.clockToleranceSeconds,
+    );
+    if (refusal) {
+      logFailure("auth_time", refusal);
+      return loginFailure(400, deps, cleared);
+    }
   }
 
   const claims = identityFromClaims(verified.idToken, verified.userinfo);
   if (!claims.ok) {
     logFailure("claims", claims.reason);
-    return failurePage(403, cleared);
+    return loginFailure(403, deps, cleared);
   }
 
   const { token, tokenHash } = newSessionToken();
@@ -198,11 +382,11 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
     opened = await deps.openSession({ issuer: verified.issuer, ...claims.identity, tokenHash });
   } catch (error) {
     logFailure("open_session", errorCode(error));
-    return failurePage(503, cleared);
+    return loginFailure(503, deps, cleared);
   }
   if (!opened.ok) {
     logFailure("open_session", opened.reason);
-    return failurePage(opened.reason === "refused" ? 403 : 400, cleared);
+    return loginFailure(opened.reason === "refused" ? 403 : 400, deps, cleared);
   }
 
   // A session cookie the browser already had (another user's, or one planted
@@ -217,6 +401,11 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
   return redirect(new URL(attempt.returnTo, deps.config.redirectUri.origin).href, [
     clearedLoginCookie(),
     sessionSetCookie(token, opened.expires),
+    // The sign-out mark has done its work once an attempt started with it
+    // succeeded (INT-20e); a failed callback keeps it for the next attempt.
+    ...(attempt.freshSince !== undefined && readCookies(request, SIGNED_OUT_COOKIE_NAME).length > 0
+      ? [clearedSignedOutSetCookie()]
+      : []),
   ]);
 }
 
@@ -273,13 +462,19 @@ async function endSessions(
   }
   // Only then the provider (DAN-212), also without a live session: its own
   // may still be open (D-200 P2). Without an endpoint, or when the provider
-  // fails, the local sign-out stands and "/" follows.
-  let location = new URL(DEFAULT_RETURN_TO, deps.config.redirectUri.origin).href;
+  // fails, the local sign-out stands and "/" follows. Either way the next
+  // login asks the provider to sign in again (INT-20b), and a login attempt
+  // started before the sign-out is dropped with its cookie (INT-20e).
+  let location = new URL(SIGNED_OUT_PATH, deps.config.redirectUri.origin).href;
   try {
     const endSession = await deps.oidc.endSessionUrl();
     if (endSession) location = endSession.href;
   } catch (error) {
     logFailure("end_session", errorCode(error));
   }
-  return redirect(location, [clearedSessionSetCookie()]);
+  return redirect(location, [
+    clearedSessionSetCookie(),
+    signedOutSetCookie(),
+    clearedLoginCookie(),
+  ]);
 }

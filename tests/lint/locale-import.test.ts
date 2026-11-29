@@ -5,10 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { LOCALE_IMPORT_ALLOWED } from "../../scripts/lint-rules/index.ts";
 
-// S-1E-a (DAN-808; decision Ductus#1836 c.6906402529, N2): the one import by
-// path out of server/ is `import { messagesHr } from "../../locales/index.ts"`
-// in server/http/auth-flow.ts, for the text of the neutral login failure
-// page. Any other file, other name, other form or other spelling of the path
+// The login failure page (DAN-808), receipt PDF (SRV-9C) and Merlin roster (SRV-1109) each have a
+// named import of their catalogue. Any other file, name, form or spelling
 // still fails both local/area-boundary and local/no-dynamic-load. Fixtures are
 // linted under virtual paths with the repository's own config.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -19,6 +17,14 @@ const eslint = new ESLint({
 });
 
 const FLOW = "server/http/auth-flow.ts";
+const RECEIPT = "server/http/receipt-pdf.ts";
+const MERLIN = "server/http/merlin-roster/index.ts";
+const WORK_EXPORT = "server/http/work-export/index.ts";
+const PORTABLE_RECORD = "server/http/portable-record/index.ts";
+const SUBMISSION_PACKAGE = "server/http/export/submission-package.ts";
+const SUBMISSIONS_BULK = "server/http/teacher-submissions-bulk/index.ts";
+const INTERVIEW_PDF = "server/http/work-interview/pdf/index.ts";
+const WORK_EXPORT_SLIDES = "server/http/work-export-slides/index.ts";
 const RULES = ["local/area-boundary", "local/no-dynamic-load"];
 
 async function ruleIds(file: string, code: string): Promise<string[]> {
@@ -31,12 +37,51 @@ async function ruleIds(file: string, code: string): Promise<string[]> {
 
 const use = "\nexport const n = String(m);\n";
 
-describe("the locales import of the login page", () => {
-  it("is one exact file, one exact specifier and one name", () => {
+describe("the locales imports of the login page and receipt PDF", () => {
+  it("is an exact file, specifier and name for each allowed import", () => {
     expect(LOCALE_IMPORT_ALLOWED).toEqual({
       [FLOW]: { specifier: "../../locales/index.ts", name: "messagesHr" },
+      [RECEIPT]: { specifier: "../../locales/index.ts", name: "receiptPdfHr" },
+      [MERLIN]: { specifier: "../../../locales/index.ts", name: "merlinHr" },
+      [WORK_EXPORT]: { specifier: "../../../locales/index.ts", name: "merlinHr" },
+      [INTERVIEW_PDF]: { specifier: "../../../../locales/index.ts", name: "interviewPdfHr" },
+      [WORK_EXPORT_SLIDES]: { specifier: "../../../locales/index.ts", name: "messagesHr" },
+      [PORTABLE_RECORD]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
+      [SUBMISSION_PACKAGE]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
+      [SUBMISSIONS_BULK]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
     });
     expect(Object.isFrozen(LOCALE_IMPORT_ALLOWED)).toBe(true);
+  });
+
+  it("allows the Croatian PDF labels in the receipt adapter", async () => {
+    const code = 'import { receiptPdfHr as m } from "../../locales/index.ts";' + use;
+    expect(await ruleIds(RECEIPT, code)).toEqual([]);
+  });
+
+  it("allows the receipt PDF labels in the portable record adapter, and nothing else there", async () => {
+    const code = 'import { receiptPdfHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(PORTABLE_RECORD, code)).toEqual([]);
+    const other = 'import { messagesHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(PORTABLE_RECORD, other)).not.toEqual([]);
+  });
+
+  it("allows the receipt PDF labels in the submission package adapter, and nothing else there", async () => {
+    const code = 'import { receiptPdfHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(SUBMISSION_PACKAGE, code)).toEqual([]);
+    const other = 'import { messagesHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(SUBMISSION_PACKAGE, other)).not.toEqual([]);
+  });
+
+  it("allows the receipt PDF labels in the bulk submissions adapter, and nothing else there", async () => {
+    const code = 'import { receiptPdfHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(SUBMISSIONS_BULK, code)).toEqual([]);
+    const other = 'import { messagesHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(SUBMISSIONS_BULK, other)).not.toEqual([]);
+  });
+
+  it("allows the Croatian roster labels in the Merlin roster adapter", async () => {
+    const code = 'import { merlinHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(MERLIN, code)).toEqual([]);
   });
 
   it.each([
@@ -53,6 +98,10 @@ describe("the locales import of the login page", () => {
     ["server/session/flow.ts", 'import { messagesHr as m } from "../../locales/index.ts";' + use],
     // The same file with another name or more than the one name.
     [FLOW, 'import { messagesEn as m } from "../../locales/index.ts";' + use],
+    [FLOW, 'import { receiptPdfHr as m } from "../../locales/index.ts";' + use],
+    [RECEIPT, 'import { messagesHr as m } from "../../locales/index.ts";' + use],
+    [MERLIN, 'import { messagesHr as m } from "../../../locales/index.ts";' + use],
+    [MERLIN, 'import { merlinHr as m } from "../../locales/index.ts";' + use],
     [FLOW, 'import { messagesHr, textOf as m } from "../../locales/index.ts";' + use],
     [FLOW, 'import * as m from "../../locales/index.ts";' + use],
     [FLOW, 'import m from "../../locales/index.ts";' + use],

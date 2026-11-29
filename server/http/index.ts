@@ -3,6 +3,126 @@
 // DAN-1567: server.ts imports only http, settings and config.
 export { installUncaughtCapture } from "../log/index.ts";
 export { createAuthRoutes } from "./auth.ts";
+export { createStudentNotesRoutesFor } from "./student-notes.ts";
+export { createWorkSourceRoutesFor } from "./work-sources/index.ts";
+export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
+export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
+export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
+export {
+  createRevisionRequestsRouteFor,
+  createRevisionSendRouteFor,
+} from "./revision-requests/index.ts";
+export { createConsultationSlotRoutesFor } from "./consultation-slots/index.ts";
+export { createWorkInterviewRoutesFor } from "./work-interview/index.ts";
+export { createWorkInterviewPdfRouteFor } from "./work-interview/pdf/index.ts";
+export { createMentorshipRequestRoutesFor } from "./mentorship/index.ts";
+export { createMentorshipStudentRoutesFor } from "./mentorship/index.ts";
+export { createMentorshipConsultationRoutesFor } from "./mentorship-consultations/index.ts";
+export { createStudentWorkRoutesFor } from "./student-work/index.ts";
+export { createKeyDatesRoutesFor } from "./key-dates/index.ts";
+export { createTeachingTeamRoutesFor } from "./teaching-team/index.ts";
+export { createMentorNotesRoutesFor } from "./mentor-notes/index.ts";
+export { createMentorWorkingStyleRoutesFor } from "./mentor-working-style/index.ts";
+export { createPracticeJournalRoutesFor } from "./practice-journal/index.ts";
+export { createWorkTeamRoutesFor } from "./work-team/index.ts";
+export { createPeerReviewRoutesFor } from "./peer-review/index.ts";
+export { createQualitativeCodesRoutesFor } from "./qualitative-codes.ts";
+export { createThesisRoutesFor } from "./thesis/index.ts";
+export { createThesisTopicRoutesFor } from "./thesis-topic/index.ts";
+export { createThesisCommitteeRoutesFor } from "./thesis-committee/index.ts";
+export { createThesisOverviewRoutesFor } from "./thesis-overview/index.ts";
+export {
+  createConsultationRecordRoutes,
+  createConsultationRecordRoutesFor,
+} from "./consultation-records/index.ts";
+export { createEventDisputeRoutes, createEventDisputeRoutesFor } from "./event-disputes/index.ts";
+export { createAttachmentRoutesFor } from "./attachments/index.ts";
+export {
+  createStudentDataExportRoutes,
+  createStudentDataExportRoutesFor,
+  studentDataExportStorage,
+} from "./student-data-export/index.ts";
+export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
+export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
+export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export { createAssignmentCodeTestsRoutesFor } from "./assignment-code-tests/index.ts";
+export { createQuestionnaireRoutesFor } from "./questionnaires/index.ts";
+export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
+export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
+export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
+export { createFormatRulesRoutesFor } from "./format-rules/index.ts";
+export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts";
+export { createTextCheckConfigRoute } from "./text-check-config/index.ts";
+export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
+export { createTeacherSubmittedVersionRoutesFor } from "./teacher-submitted-version/index.ts";
+export { createTeacherSourceRoutesFor } from "./teacher-sources/index.ts";
+export { createFacultyThresholdRoutesFor } from "./faculty-thresholds/index.ts";
+export { createOriginCompositionRoutesFor } from "./origin-composition/index.ts";
+export { createAssistantMatchRoutesFor } from "./assistant-match/index.ts";
+export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
+export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
+export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
+export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
+export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
+export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
+export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
+export { createPilotMetricsRouteFor } from "./pilot-metrics/index.ts";
+export { createOpsEventsRouteFor } from "./ops-events/index.ts";
+export {
+  ANALYSIS_ENABLED,
+  ANALYSIS_LOCAL_VARIABLE,
+  analysisEnabledFor,
+  createAnalysisRoutesFor,
+} from "./analysis/index.ts";
+export {
+  createProblemReportInboxRoutes,
+  createProblemReportInboxRoutesFor,
+} from "./problem-report-inbox/index.ts";
+export {
+  createAdminActionLogRoute,
+  createAdminActionLogRouteFor,
+} from "./admin-action-log/index.ts";
+export { createRetentionRouteFor } from "./retention/index.ts";
+export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
+export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
+export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
+export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
+export {
+  createDeadlineExtensionRoutes,
+  createDeadlineExtensionRoutesFor,
+} from "./deadline-extensions/index.ts";
+export { createStudentDeadlineHistoryRouteFor } from "./student-deadline-history.ts";
+export {
+  createSubmissionWithdrawalRoutes,
+  createSubmissionWithdrawalRoutesFor,
+} from "./submissions/index.ts";
+export {
+  createAssignmentCopyRoute,
+  createAssignmentCopyRouteFor,
+} from "./assignment-copy/index.ts";
+export { createTeacherSubmissionDetailRouteFor } from "./teacher-submissions/index.ts";
+export {
+  createTeacherDeclarationConversationRouteFor,
+  createTeacherDeclarationRouteFor,
+  createTeacherDeclarationV2RouteFor,
+  createTeacherDeclarationV3RouteFor,
+} from "./teacher-declaration/index.ts";
+export { createTeacherSubmissionNotesRouteFor } from "./teacher-submission-notes/index.ts";
+export { createMerlinRosterRoutes, createMerlinRosterRoutesFor } from "./merlin-roster/index.ts";
+export {
+  createMerlinPackageRoutes,
+  createMerlinPackageRoutesFor,
+} from "./merlin-packages/index.ts";
+export {
+  createAssistantRoutes,
+  createAssistantRoutesFor,
+  openAiProviderFrom,
+  type OpenAiEnv,
+} from "./assistant/index.ts";
+// AI-EU-ADRESA: the OpenAI base address from a closed list, Europe by default.
+export { openAiBaseUrlOf, openAiBaseUrlProblems } from "../external/assistant/index.ts";
+export { createSourceLookupRouteFor } from "./source-lookup.ts";
+export { createPublicVerificationRoutesFor } from "./public-verification.ts";
 export {
   CLIENT_CONTEXT_MAX_BYTES,
   createClientContextRoute,
@@ -18,6 +138,20 @@ export {
   type ClientErrorOptions,
 } from "./client-error.ts";
 export { createDownloadsManifestRoute } from "./downloads-manifest.ts";
+export {
+  createTeacherSubmissionsBulkRoutes,
+  createTeacherSubmissionsBulkRoutesFor,
+  type TeacherSubmissionsBulkDeps,
+} from "./teacher-submissions-bulk/index.ts";
+export {
+  createSubmissionPackageRoutes,
+  createSheetCsvRoute,
+  createSheetCsvRouteFor,
+  createSubmissionPackageRoutesFor,
+  createSheetXlsxRouteFor,
+  createWorkPdfRouteFor,
+  type SubmissionPackageRouteDeps,
+} from "./export/index.ts";
 export {
   finishLogin,
   LOGIN_COOKIE_NAME,
@@ -83,9 +217,83 @@ export { CHECK_DEADLINE_MS, createHealthRoute, type HealthState } from "./health
 export {
   createInstitutionCourseRoutes,
   createInstitutionCourseRoutesFor,
+  decodeOnce,
   INSTITUTION_BODY_TIMEOUT_MS,
+  readInstitutionJson,
   type InstitutionCourseRouteOptions,
 } from "./institution-courses.ts";
+export {
+  ACKNOWLEDGMENT_BODY_TIMEOUT_MS,
+  type AcknowledgmentRouteOptions,
+  createAcknowledgmentRoute,
+  createAcknowledgmentRouteFor,
+} from "./acknowledgment.ts";
+export {
+  createLiveRoutes,
+  createLiveRoutesFor,
+  LIVE_BODY_TIMEOUT_MS,
+  LIVE_STATE_HEADER,
+  type LiveRouteOptions,
+} from "./live.ts";
+export {
+  createSubmissionRoute,
+  createSubmissionRouteFor,
+  SUBMISSION_MAX_BYTES,
+  SUBMISSION_TIMEOUT_MS,
+  submissionAnswer,
+  type SubmissionOutcome,
+  type SubmissionMajor,
+  type SubmissionRouteOptions,
+  type SubmitWork,
+} from "./submission.ts";
+export {
+  createDeclarationRequiredRoutes,
+  createDeclarationRequiredRoutesFor,
+} from "./declaration-required.ts";
+export {
+  createWorkAccommodationRoutes,
+  createWorkAccommodationRoutesFor,
+  type WorkAccommodationPort,
+} from "./work-accommodation.ts";
+export { createLateSubmissionRoutes, createLateSubmissionRoutesFor } from "./late-submission.ts";
+export {
+  createSubmissionReconstructionRoutes,
+  createSubmissionReconstructionRoutesFor,
+} from "./submission-reconstruction.ts";
+export { createCourseAssistantRoutes, createCourseAssistantRoutesFor } from "./course-assistant.ts";
+export { createQualitativeMaterialsRoutesFor } from "./qualitative-materials.ts";
+export { createQualitativeSegmentsRoutesFor } from "./qualitative-segments.ts";
+export {
+  createQuestionnaireResponsesRoutes,
+  createQuestionnaireResponsesRoutesFor,
+  type QuestionnaireResponsesPort,
+} from "./questionnaire-responses.ts";
+export {
+  createQuestionnaireExportRoutes,
+  createQuestionnaireExportRoutesFor,
+  type QuestionnaireExportPort,
+} from "./questionnaire-export.ts";
+export {
+  createDeclarationQuestionRoutes,
+  createDeclarationQuestionRoutesFor,
+} from "./declaration-question.ts";
+export {
+  createProcessSummaryDetailsRouteFor,
+  createProcessSummaryRoute,
+  createProcessSummaryRouteFor,
+  parseProcessSummaryBody,
+  PROCESS_SUMMARY_TIMEOUT_MS,
+  type ProcessSummaryRouteOptions,
+  type ReadProcessSummary,
+} from "./process-summary.ts";
+export {
+  createTeacherFastPathRoute,
+  createTeacherFastPathRouteFor,
+  parseTeacherFastPathBody,
+  TEACHER_FAST_PATH_TIMEOUT_MS,
+  type ReadTeacherFastPath,
+  type TeacherFastPathRouteOptions,
+} from "./teacher-fast-path.ts";
 export {
   declaredLengthRefusal,
   readBodyWithLimit,
@@ -94,11 +302,16 @@ export {
 export {
   knownError,
   problemOf,
+  sendBareRefusal,
   sendHtmlProblem,
+  sendDeclaredResponse,
   sendProblem,
+  sendProblemWith,
   sendRouteRefusal,
   type Problem,
 } from "./problem.ts";
+export { createStatusRouteFor } from "./status/index.ts";
+export { singleFlight } from "./ready-outcomes.ts";
 export {
   createReadyCheck,
   READY_TIMEOUT_MS,
@@ -110,12 +323,51 @@ export {
   type ReadyStatus,
 } from "./ready.ts";
 export { createReadyRoute, type ReadyRouteOptions } from "./ready-route.ts";
+export {
+  CAPABILITY_TIMEOUT_MS,
+  loggedReadyCheck,
+  MIGRATIONS_MISSING,
+  MIGRATIONS_RUNNING,
+  readinessCapabilities,
+  readinessCheckFor,
+  type ReadinessDependencies,
+} from "./ready-capabilities.ts";
+export { logStartupFailed, logStartupRefused } from "./startup-log.ts";
+// The worker process's composition (F4-PM2-R01B); only server/worker-main.ts uses it.
+export {
+  createWorkerProcess,
+  WORKER_EVIDENCE_DOMAIN_VARIABLE,
+  workerEnvironmentProblems,
+  type WorkerProcess,
+} from "./worker-composition.ts";
 export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
-export { createRouter, routePath, type Handler, type Route, type Router } from "./router.ts";
+export { parseJson } from "./request-json.ts";
+export { refuse } from "./security-headers.ts";
+export { createRateLimitLog } from "./rate-limit-layer.ts";
+export {
+  createAccountRateLimiter,
+  createAddressRateLimiter,
+  readRateLimitConfig,
+} from "./rate-limit/index.ts";
+export {
+  enforceSecurityHeaders,
+  guardIdleSessions,
+  PRODUCTION_SECURITY,
+  type SecurityMode,
+} from "./security/index.ts";
+export {
+  createRouter,
+  routePath,
+  type Handler,
+  type Route,
+  type Router,
+  sendJson,
+} from "./router.ts";
 export {
   createLayers,
   createPipeline,
   PIPELINE_STEPS,
+  trafficLogFor,
   type App,
   type Layer,
   type Layers,
@@ -136,12 +388,14 @@ export {
   type SecondFactor,
 } from "./operator-policy-layer.ts";
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
+export { createIdleMinutesFor, facultyRulesProblems } from "../database/index.ts";
 export {
   createSettingsValuesPutRoute,
   SETTINGS_PUT_MAX_BYTES,
   SETTINGS_PUT_TIMEOUT_MS,
   type SettingsValuesPutOptions,
 } from "./settings-values.ts";
+export { createSettingsReadRoutes } from "./settings/index.ts";
 export {
   createInterfaceLocaleRoutes,
   createInterfaceLocaleRoutesFor,
@@ -150,6 +404,121 @@ export {
   type InterfaceLocaleRouteOptions,
 } from "./profile-interface-locale.ts";
 export { createMeRoute, createMeRouteFor } from "./profile-me.ts";
+export {
+  createStaffAffiliationRoute,
+  createStaffAffiliationRouteFor,
+} from "./staff-affiliation.ts";
+export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.ts";
+export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
+export {
+  createRosterImportRoutes,
+  createRosterImportRoutesFor,
+  previewAnswer as rosterPreviewAnswer,
+} from "./roster-imports.ts";
+export { createIsvuSourceRoutes, createIsvuSourceRoutesFor } from "./isvu-source/index.ts";
+export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export {
+  createInstitutionGroupRoutes,
+  createInstitutionGroupRoutesFor,
+} from "./institution-groups.ts";
+export {
+  createInstitutionAssignmentRoutes,
+  createInstitutionAssignmentRoutesFor,
+} from "./institution-assignments.ts";
+export { createAssignmentCurrentVersionRouteFor } from "./assignment-current-version.ts";
+export { createEnrollmentCodeStateRouteFor } from "./enrollment-code-state.ts";
+export { createAssignmentGradeRouteFor, excludePracticeAssignment } from "./assignments/index.ts";
+export {
+  createTeacherAccessRoute,
+  createTeacherCoursesRoute,
+  createTeacherReadRoutes,
+  createTeacherReadRoutesFor,
+  MAX_ASSIGNMENT_IDS,
+  parseAssignmentIdsBody,
+  type TeacherReadOptions,
+} from "./teacher-reads.ts";
+export { createTeacherRosterRoutesFor } from "./teacher-roster.ts";
+export { createInstitutionReadRoutesFor } from "./institution-reads.ts";
+export { createTeacherMentorshipRequestRoutesFor } from "./teacher-mentorship-requests.ts";
+export {
+  createStudentAssignmentsRoute,
+  createStudentAssignmentsRouteFor,
+  createStudentMentoredAssignmentsRoute,
+  createStudentMentoredAssignmentsRouteFor,
+} from "./student-assignments.ts";
+export {
+  createStudentWriteRoutes,
+  createStudentWriteRoutesFor,
+  STUDENT_WRITE_TIMEOUT_MS,
+} from "./student-writes.ts";
+export {
+  createStudentAccessLogRoute,
+  createStudentAccessLogRouteFor,
+} from "./student-access-log.ts";
+export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
+export { createWorkExportRoute, createWorkExportRouteFor } from "./work-export/index.ts";
+export {
+  createWorkExportSlidesRoute,
+  createWorkExportSlidesRouteFor,
+  type SlideImageReader,
+} from "./work-export-slides/index.ts";
+export {
+  createPortableRecordRoute,
+  createPortableRecordRouteFor,
+} from "./portable-record/index.ts";
+export { createWorkVersionRouteFor } from "./time-machine/index.ts";
+export { createWorkCompareRoute, createWorkCompareRouteFor } from "./work-compare/index.ts";
+export {
+  createCommentBankRoutes,
+  createCommentDraftRoutes,
+  createCommentRoutesFor,
+  createWorkReviewRoutes,
+} from "./comments/index.ts";
+export {
+  createWorkMessagesGetRoute,
+  createWorkMessagesPostRoute,
+  createWorkMessagesRoutesFor,
+} from "./work-messages/index.ts";
+export {
+  createMentorshipFollowRoutes,
+  createMentorshipFollowRoutesFor,
+} from "./mentorship-follow/index.ts";
+export { createWorkPlanRoutes, createWorkPlanRoutesFor } from "./work-plan/index.ts";
+export {
+  createSelfNoteSealedRoutes,
+  createSelfNoteSealedRoutesFor,
+} from "./self-note-sealed/index.ts";
+export { createNotificationsRoutesFor } from "./notifications/index.ts";
+export {
+  createDirectEditGetRoute,
+  createDirectEditPutRoute,
+  createDirectEditRoutesFor,
+} from "./direct-edit/index.ts";
+export { createSuggestionRoutesFor } from "./suggestions/index.ts";
+export {
+  createImportConfirmRoute,
+  createImportListRoute,
+  createImportPostRoute,
+  createImportRoutesFor,
+} from "./import/index.ts";
+export {
+  createStudentSubmissionRoutes,
+  createStudentSubmissionRoutesFor,
+} from "./student-submission.ts";
+export { createStudentNoticeRoute, createStudentNoticeRouteFor } from "./student-notice.ts";
+export { createReceiptPdfRoutesFor } from "./receipt-pdf.ts";
+export {
+  codeForRecord,
+  createSubmissionConfirmationCode,
+  createSubmissionConfirmationCodeFor,
+  showsReceiptOf,
+  type SubmissionConfirmationCode,
+  type SubmissionConfirmationCodeRefusal,
+} from "./submission-confirmation-code.ts";
+export {
+  createStudentConversationsRoute,
+  createStudentConversationsRouteFor,
+} from "./student-assistant-conversations.ts";
 export {
   bearerMatches,
   checkProvisionBody,
@@ -172,6 +541,7 @@ export {
   type ProblemReportFaultRecord,
   type ProblemReportRouteOptions,
 } from "./support-problem-report.ts";
+export { createProblemReportsRouteFor } from "./problem-report/index.ts";
 export {
   createWebAuthnRoutes,
   createWebAuthnRoutesFor,
@@ -185,7 +555,7 @@ export {
   type WebAuthnFaultRecord,
   webauthnRpId,
 } from "./webauthn.ts";
-export { startServer, type Running, type StartOptions } from "./start.ts";
+export { createIdleTracker, startServer, type Running, type StartOptions } from "./start.ts";
 export {
   createMetricsSampling,
   type MetricsSampling,
@@ -200,3 +570,4 @@ export {
   type ShutdownCoordinator,
   type ShutdownHook,
 } from "./shutdown.ts";
+export { createStatementRoutesFor } from "./statement/index.ts";

@@ -24,7 +24,7 @@
 DO $guard$
 BEGIN
   IF pg_catalog.inet_server_addr() IS NOT NULL
-     OR pg_catalog.current_database() <> 'ductus'
+     OR pg_catalog.current_database() <> 'ductura'
      OR session_user <> 'ductus' THEN
     RAISE EXCEPTION 'K-3 demo data is local compose only';
   END IF;
@@ -61,7 +61,8 @@ BEGIN
   -- 1. Sign-in: the function the login callback calls after the OIDC check,
   -- with the callback's role. The account is created on the first call. A
   -- token has the cookie's format and never leaves this transaction.
-  -- DAN-304: the eight-argument form is the only one the login role keeps.
+  -- F4S-V4-STUDENT: the eleven-argument form, with the student affiliation of
+  -- the two students, which enrolment as a student needs.
   -- The fake provider's teacher affiliation gives the right to have a role
   -- confirmed (DAN-483), never the role; this script records none of the
   -- three as eligible, and the demo teacher's role is the operator grant of
@@ -72,7 +73,8 @@ BEGIN
     v_tokens := v_tokens || rtrim(translate(encode(
       sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), 'base64'), '+/', '-_'), '=');
     PERFORM identity.open_session(c_issuer, v_subject, v_subject || '@' || c_home_org, c_home_org,
-                                  sha256(convert_to(v_tokens[i], 'UTF8')), c_given[i], c_family[i], false);
+                                  sha256(convert_to(v_tokens[i], 'UTF8')), c_given[i], c_family[i], NULL, NULL, NULL,
+                                  v_subject <> 'demo-teacher');
   END LOOP;
   RESET ROLE;
 

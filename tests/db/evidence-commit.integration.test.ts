@@ -26,7 +26,7 @@ import {
 // segment bytes are not checked here (that is part b): the descriptor is
 // built as the route builds it, and the snapshot hashes to its final hash.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_evidence_commit_app";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
@@ -120,8 +120,12 @@ async function fixture(): Promise<void> {
     [id.k1, id.a, id.vesna],
   );
   await q(
-    `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'`,
+    `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
     [id.k1, id.a, id.vesna, students.map((name) => id[name])],
   );
   await q(
@@ -237,6 +241,8 @@ function inputOf(context: EvidenceCommitContext, work: Work, step: Step): Eviden
     },
     storageRef: `local-test:v2/${context.institutionId}/${context.evidencePackageId}/${segmentHash}.json`,
     snapshot,
+    aiTransferLinks: null,
+    resolution: null,
   };
 }
 
@@ -536,6 +542,10 @@ describe("evidence commit context over real PostgreSQL with RLS", () => {
         evidenceProfileId: "standard-v1",
         maxPayloadBytes: expect.any(Number),
         transactionKnown: false,
+        // SRV-V14-SHEET-COMMIT: the kind of the work, read from evidence.document.
+        documentKind: "text",
+        // SRV-7F: a work opened today is v1, read from its revision 0.
+        documentSchemaVersion: 1,
         state: {
           currentRevision: 0,
           documentHash: mia.documentHash,
@@ -550,6 +560,25 @@ describe("evidence commit context over real PostgreSQL with RLS", () => {
     );
     expect(read.status === "ok" && read.context.evidencePackageId).toBe(pkg.rows[0]?.id);
     expect(read.status === "ok" && read.context.maxPayloadBytes).toBe(pkg.rows[0]?.limit);
+  });
+
+  it("SRV-V14-SHEET-COMMIT: a spreadsheet kind on a text revision 0 is malformed, never a guess", async () => {
+    // Nothing makes a spreadsheet work yet (app.open_student_work), so the
+    // owner sets the kind of a text work for this read and puts it back.
+    await admin.query("UPDATE evidence.document SET document_kind = 'spreadsheet' WHERE id = $1", [
+      mia.documentId,
+    ]);
+    try {
+      expect(await readContext(token.mia, mia.documentId, `tx-${suffix}-k`)).toEqual({
+        status: "unavailable",
+        stage: "context",
+        code: "context_malformed",
+      });
+    } finally {
+      await admin.query("UPDATE evidence.document SET document_kind = 'text' WHERE id = $1", [
+        mia.documentId,
+      ]);
+    }
   });
 
   it("D9: another student's, an unknown and the teacher's document are the same not_found", async () => {

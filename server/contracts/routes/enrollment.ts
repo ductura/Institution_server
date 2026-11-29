@@ -9,7 +9,9 @@ import { MUTATION_GUARD } from "./shared.ts";
 // (enrolment with a course code), acknowledgment-route.ts (the assignment
 // notice, DAN-306) and work-language-route.ts with mutation-route.ts (the
 // language of the works, DAN-386). Who may do what is the RPC's decision; the
-// caller comes only from the session. No handler yet (CONTRACT_ONLY).
+// caller comes only from the session. The work language routes are served
+// by server/http/institution-courses.ts and the acknowledgment by
+// server/http/acknowledgment.ts; enrolment by server/http/student-writes.ts.
 
 /** A UUID in any case (mutation-route.ts, acknowledgment-route.ts UUID /i). */
 const Uuid = Type.String({
@@ -39,6 +41,51 @@ export const enrollmentsPost = defineRoute({
     error(400, "invalid_json"),
     error(422, "invalid_input"),
     error(422, "refused"),
+    error(429, "too_many_attempts"),
+    error(403, "forbidden"),
+    error(503, "unavailable"),
+  ],
+});
+
+// SRV-02 (Ductus#2028 c.7008147932, answer A-2): enrolment with every outcome
+// told apart. A route of its own, because a new error of
+// institution.enrollments.post would break its clients on API v1
+// (server/contracts/breaking.ts); that route stays as it is.
+export const studentEnrollmentsPost = defineRoute({
+  id: "student.enrollments.post",
+  method: "POST",
+  path: "/api/v1/student/enrollments",
+  inventory: "app/api/student/enrollments/route.ts",
+  access: "signed_in",
+  summary:
+    "Enrols the caller in the course of a code. The body is exactly {code}, at most 64 UTF-16 units and 1 KiB, sent as application/json (charset utf-8 only). The server normalizes the code (white space and hyphens removed, upper case); what is left must be 8 to 32 letters and digits, else it is invalid_code. outcome: enrolled; already_enrolled, the caller is a student of that course already and nothing changed; enrolled_no_assignment, enrolled in a course without an assignment yet. A code no course of the caller's institution has is 422 invalid_code; a code whose validity has ended is 422 expired_code. Too many guesses are 429 too_many_attempts, and each invalid or expired guess counts. The identity comes from the session only.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ code: Type.String({ maxLength: 64 }) }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "enrolled, already enrolled, or enrolled in a course without an assignment",
+      body: closed({
+        outcome: Type.Union([
+          Type.Literal("enrolled"),
+          Type.Literal("already_enrolled"),
+          Type.Literal("enrolled_no_assignment"),
+        ]),
+        courseId: Uuid,
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(422, "invalid_code"),
+    error(422, "expired_code"),
     error(429, "too_many_attempts"),
     error(403, "forbidden"),
     error(503, "unavailable"),
@@ -164,10 +211,43 @@ export const workWorkLanguagePost = defineRoute({
   errors: [...LANGUAGE_ERRORS],
 });
 
+export const workWorkLanguageGet = defineRoute({
+  id: "institution.work-work-language.get",
+  method: "GET",
+  path: "/api/v1/institution/assignments/{assignmentId}/works/{documentId}/work-language",
+  inventory:
+    "app/api/institution/assignments/[assignmentId]/works/[documentId]/work-language/route.ts",
+  access: "course_teacher",
+  summary:
+    "What the page for one work's language shows a teacher: the work's title, the language of its assignment and the work's own exception (null when it follows the assignment). Keyed by the document id so the student's id never reaches the browser. A document that is not a work of this teacher's assignment, another teacher's or another institution's assignment and a missing one all read alike (403); a malformed assignment or document id is 422.",
+  request: {
+    params: closed({ assignmentId: Uuid, documentId: WorkId }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the work's title, its assignment's language and its exception",
+      body: closed({
+        title: Type.String({ minLength: 1 }),
+        assignmentLanguage: Language,
+        exception: Type.Union([Language, Type.Null()]),
+      }),
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const enrollmentRoutes = [
   enrollmentsPost,
+  studentEnrollmentsPost,
   acknowledgmentPost,
   workLanguagePost,
   studentWorkLanguagePost,
   workWorkLanguagePost,
+  workWorkLanguageGet,
 ] as const;

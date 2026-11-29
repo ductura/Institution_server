@@ -18,7 +18,7 @@ import { newSessionToken } from "../../server/session/index.ts";
 // ductus_app login, as in production. Every identifier, token and password
 // is random and synthetic; the logins exist only while this file runs.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const AUTH_LOGIN = "it_evidence_session_auth";
 const APP_LOGIN = "it_evidence_session_app";
 const password = randomBytes(24).toString("hex");

@@ -33,6 +33,7 @@ const CONTEXT: EvidenceCommitContext = {
   evidenceProfileId: "standard-v1",
   maxPayloadBytes: 262144,
   transactionKnown: false,
+  documentSchemaVersion: 1,
   state: {
     currentRevision: 4,
     documentHash: "e".repeat(64),
@@ -68,6 +69,8 @@ const INPUT: EvidenceCommitInput = {
   descriptor: DESCRIPTOR,
   storageRef: "local-demo:v2/x/pkg-1/b.json",
   snapshot: "{}",
+  aiTransferLinks: null,
+  resolution: null,
 };
 const PAYLOAD: EvidenceReceiptPayloadV2 = {
   receiptSchema: "ductus-evidence-receipt-v2",
@@ -647,6 +650,48 @@ describe("commit", () => {
   });
 });
 
+describe("a revision of another document version (SRV-33B)", () => {
+  /** A transaction whose acceptance fails as the version trigger does: ZD422, no message read. */
+  function refusing(code: string) {
+    const ended: string[] = [];
+    const withActor: WithActor = async (_token, fn) => {
+      const tx: ActorTransaction = {
+        async query() {
+          throw Object.assign(new Error("revision of another document version"), { code });
+        },
+      };
+      try {
+        return await fn(tx);
+      } catch (error) {
+        ended.push("rollback");
+        throw error;
+      }
+    };
+    return { withActor, ended };
+  }
+
+  it("answers invalid (422), not unavailable, when the database refuses the schemaVersion", async () => {
+    const s = signer();
+    const db = refusing("ZD422");
+    expect(await createEvidenceCommitter(db.withActor, s.provider).commit("t", INPUT)).toEqual({
+      status: "invalid",
+    });
+    expect(db.ended).toEqual(["rollback"]);
+    expect(s.calls).toHaveLength(0);
+  });
+
+  it("keeps every other database code a closed repository fault", async () => {
+    for (const code of ["ZD409", "23514", "zd422", "ZD4220"]) {
+      expect(
+        await createEvidenceCommitter(refusing(code).withActor, signer().provider).commit(
+          "t",
+          INPUT,
+        ),
+      ).toEqual({ status: "unavailable", stage: "repository", code: "commit_failed" });
+    }
+  });
+});
+
 describe("statement parameters", () => {
   it("presents the token to withActor only, never as a parameter of a statement", async () => {
     const token = "izmisljeni-token-commita-00000000000000001";
@@ -678,5 +723,64 @@ describe("statement parameters", () => {
       expect(call.token).toBe(token);
       expect(JSON.stringify(call.values)).not.toContain(token);
     }
+  });
+
+  // SRV-1809: the 10-argument acceptance takes the links as jsonb.
+  describe("AI transfer links", () => {
+    const LINK = {
+      aiTransferId: "00000000-0000-4000-8000-0000000000a2",
+      aiTransferSha256: "2".repeat(64),
+    };
+
+    async function commitValues(input: EvidenceCommitInput) {
+      const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
+      const withActor = (async (_token, fn) =>
+        fn({
+          async query(text, values) {
+            seen.push({ text, values });
+            return { rows: [{ outcome: "invalid" }] as never[], rowCount: 1 };
+          },
+        })) as WithActor;
+      await createEvidenceCommitter(withActor, signer().provider).commit("t", input);
+      return seen.find((call) => call.text.includes("commit_evidence_segment"));
+    }
+
+    it("calls the 11-argument acceptance with null links for a v2 or v3 segment", async () => {
+      const call = await commitValues(INPUT);
+      expect(call?.text).toContain("$9, $10::jsonb, $11::jsonb)");
+      expect(call?.values).toHaveLength(11);
+      expect(call?.values?.[9]).toBeNull();
+    });
+
+    it("sends SQL null when the revision resolves no conflict", async () => {
+      const call = await commitValues(INPUT);
+      expect(call?.values?.[10]).toBeNull();
+    });
+
+    it("sends only the two keys of a resolution", async () => {
+      const resolution = { kind: "keep_local", conflictBaseRevision: 3, note: "x" } as const;
+      const call = await commitValues({ ...INPUT, baseRevision: 4, resolution });
+      expect(call?.values?.[10]).toBe('{"kind":"keep_local","conflictBaseRevision":3}');
+    });
+
+    it("sends the links of a v4 segment as a JSON array, in their order", async () => {
+      const other = {
+        aiTransferId: "00000000-0000-4000-8000-0000000000a3",
+        aiTransferSha256: "3".repeat(64),
+      };
+      const call = await commitValues({ ...INPUT, aiTransferLinks: [LINK, other, LINK] });
+      expect(JSON.parse(call?.values?.[9] as string)).toEqual([LINK, other, LINK]);
+    });
+
+    it("sends an empty array for a v4 segment that names no transfer", async () => {
+      const call = await commitValues({ ...INPUT, aiTransferLinks: [] });
+      expect(call?.values?.[9]).toBe("[]");
+    });
+
+    it("sends only the two keys of a link", async () => {
+      const extra = { ...LINK, note: "x" } as typeof LINK;
+      const call = await commitValues({ ...INPUT, aiTransferLinks: [extra] });
+      expect(JSON.parse(call?.values?.[9] as string)).toEqual([LINK]);
+    });
   });
 });

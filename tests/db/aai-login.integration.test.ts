@@ -31,7 +31,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // institutions. The fake provider never leaves this process (D-09). Every
 // institution, account and name is random and synthetic.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The AAI login test runs only against a loopback database (DATABASE_URL).",
 );
 const suffix = randomBytes(4).toString("hex");
@@ -166,10 +166,18 @@ describe("AAI-shaped login into identity.open_session", () => {
     expect(await accountsOf(ivo.sub)).toEqual([B.id]);
   });
 
+  // F4S-19: a refusal is the same 303 to the sign-in page as any failed login.
+  const expectRefusedAnswer = (response: Response) => {
+    expect(response.status).toBe(303);
+    expect(new URL(response.headers.get("location") ?? "", "http://x.invalid").search).toBe(
+      "?greska=login_failed",
+    );
+  };
+
   it("A19 refuses an account of B whose unique id is in the realm of A", async () => {
     const mixed = account(`sub-mix-${suffix}`, "mia", B.homeOrg, A.homeOrg);
     const response = await signIn(mixed);
-    expect(response.status).toBe(403);
+    expectRefusedAnswer(response);
     expect(
       response.headers
         .getSetCookie()
@@ -180,7 +188,7 @@ describe("AAI-shaped login into identity.open_session", () => {
 
   it("A19 refuses a home organisation no institution has", async () => {
     const stranger = account(`sub-none-${suffix}`, "eva", `aai-c-${suffix}.ductus.test`);
-    expect((await signIn(stranger)).status).toBe(403);
+    expectRefusedAnswer(await signIn(stranger));
     expect(await accountsOf(stranger.sub)).toEqual([]);
   });
 
@@ -189,7 +197,7 @@ describe("AAI-shaped login into identity.open_session", () => {
     const response = await signIn(both, {
       userinfo: (u) => ({ ...u, hrEduPersonHomeOrg: [A.homeOrg, B.homeOrg] }),
     });
-    expect(response.status).toBe(403);
+    expectRefusedAnswer(response);
     expect(await accountsOf(both.sub)).toEqual([]);
   });
 

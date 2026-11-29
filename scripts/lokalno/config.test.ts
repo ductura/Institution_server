@@ -9,13 +9,21 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { loadAuthConfig } from "../../server/external/srce-auth/index.ts";
 import {
+  demoAccountClaims,
+  parseSimulatedAccountsFile,
+} from "../../packages/test-fakes/oidc/index.ts";
+import {
+  accountsFileFor,
   adminTarget,
   assertLocal,
   baseEnv,
+  PORTS,
   ensureSecrets,
   ISSUER,
+  localSwitches,
   loginUrl,
   oidcEnv,
+  SEED_ACCOUNTS_FILE,
   seedStatements,
   serverEnv,
   stackOptions,
@@ -37,6 +45,49 @@ afterEach(() => {
   dir = undefined;
 });
 const tempDir = (): string => (dir = mkdtempSync(join(tmpdir(), "lokalno-")));
+
+describe("local switches (SRV-ANALIZA-LOKALNO)", () => {
+  it("passes the analysis switch only as exactly 1, which baseEnv would drop", () => {
+    expect(baseEnv({ DUCTUS_ANALYSIS_LOCAL: "1" })).not.toHaveProperty("DUCTUS_ANALYSIS_LOCAL");
+    expect(localSwitches({ DUCTUS_ANALYSIS_LOCAL: "1" })).toEqual({ DUCTUS_ANALYSIS_LOCAL: "1" });
+    for (const value of [undefined, "", "0", "true", " 1"])
+      expect(localSwitches({ DUCTUS_ANALYSIS_LOCAL: value })).toEqual({});
+    expect(localSwitches({ DUCTUS_AUTH_PROVIDER: "fake-oidc", DUCTURA_DEPLOYMENT: "x" })).toEqual(
+      {},
+    );
+  });
+
+  it("passes the PDF renderer origin only as a loopback origin (LOK-SRV-PDF-ORIGIN)", () => {
+    for (const origin of ["http://127.0.0.1:8095", "http://[::1]:3000"]) {
+      expect(baseEnv({ DUCTURA_PDF_RENDERER_ORIGIN: origin })).not.toHaveProperty(
+        "DUCTURA_PDF_RENDERER_ORIGIN",
+      );
+      expect(localSwitches({ DUCTURA_PDF_RENDERER_ORIGIN: origin })).toEqual({
+        DUCTURA_PDF_RENDERER_ORIGIN: origin,
+      });
+    }
+    for (const origin of [
+      undefined,
+      "",
+      "http://gotenberg.example:3000",
+      "http://10.0.0.5:3000",
+      "https://127.0.0.1:8095",
+      "http://127.0.0.1:8095/",
+      "http://127.0.0.1",
+      "http://127.0.0.1:0",
+      "http://127.0.0.1.example:8095",
+      "http://localhost:8095",
+    ])
+      expect(localSwitches({ DUCTURA_PDF_RENDERER_ORIGIN: origin })).toEqual({});
+    expect(
+      localSwitches({
+        DUCTUS_ANALYSIS_LOCAL: "1",
+        DUCTURA_PDF_RENDERER_ORIGIN: "http://127.0.0.1:8095",
+        DUCTURA_DEPLOYMENT: "x",
+      }),
+    ).toEqual({ DUCTUS_ANALYSIS_LOCAL: "1", DUCTURA_PDF_RENDERER_ORIGIN: "http://127.0.0.1:8095" });
+  });
+});
 
 describe("contract §1: ports, issuer and origin", () => {
   it("the provider and the server agree on the issuer and the callback of the edge origin", () => {
@@ -80,7 +131,37 @@ describe("contract §1: ports, issuer and origin", () => {
     expect(() => parseFlags(["--x"])).toThrow("usage");
   });
 
-  it("the logins are the local app and auth roles of the database ductus", () => {
+  it("INT-08: serverEnv with evidence names the storage domain, the S3 credentials and the signing seed", () => {
+    const credentials = { keyId: "vs1abc", secret: "s".repeat(40) };
+    const server = serverEnv(stackOptions(false), { host: "127.0.0.1", port: "5432" }, SECRETS, {
+      institutionId: "11111111-1111-4111-8111-111111111111",
+      seed: "/home/x/.ductura/seed",
+      s3Port: PORTS.s3,
+      credentials,
+    });
+    expect(server).toMatchObject({
+      NODE_ENV: "development",
+      EVIDENCE_S3_VS1_KEY_ID: "vs1abc",
+      EVIDENCE_S3_VS1_SECRET: credentials.secret,
+      DUCTUS_DEV_SIGNING_KEY_FILE: "/home/x/.ductura/seed",
+    });
+    const domains = JSON.parse(server.EVIDENCE_STORAGE_DOMAINS ?? "") as {
+      domains: { endpoint: string; institutionId: string }[];
+    };
+    expect(domains.domains).toHaveLength(1);
+    expect(domains.domains[0]).toMatchObject({
+      endpoint: `http://127.0.0.1:${PORTS.s3}`,
+      institutionId: "11111111-1111-4111-8111-111111111111",
+    });
+    // Without evidence none of it is set; and the caller's EVIDENCE_* never reaches a child.
+    const plain = serverEnv(stackOptions(false), { host: "127.0.0.1", port: "5432" }, SECRETS);
+    expect(plain).not.toHaveProperty("EVIDENCE_STORAGE_DOMAINS");
+    expect(baseEnv({ EVIDENCE_STORAGE_DOMAINS: "x", VS1_S3_ROOT: "/x", keep: "1" })).toEqual({
+      keep: "1",
+    });
+  });
+
+  it("the logins are the local app and auth roles of the database ductura", () => {
     const server = serverEnv(stackOptions(false), { host: "[::1]", port: "5433" }, SECRETS);
     const app = new URL(server.APP_DATABASE_URL ?? "");
     const auth = new URL(server.AUTH_DATABASE_URL ?? "");
@@ -88,7 +169,7 @@ describe("contract §1: ports, issuer and origin", () => {
       "ductus_app_local",
       "[::1]",
       "5433",
-      "/ductus",
+      "/ductura",
     ]);
     expect([auth.username, auth.password]).toEqual(["ductus_auth_local", SECRETS.authPassword]);
     expect(localLogins(SECRETS).map(([login, group]) => [login, group])).toEqual([
@@ -110,9 +191,63 @@ describe("contract §1: ports, issuer and origin", () => {
   });
 });
 
+describe("the simulator's accounts file (SRV-01)", () => {
+  it("is .local/oidc-racuni.json when it exists, else the seed's committed file", () => {
+    const local = join("/r/.local", "oidc-racuni.json");
+    const seed = join("/r", SEED_ACCOUNTS_FILE);
+    expect(accountsFileFor("/r", "/r/.local", () => true)).toBe(local);
+    expect(accountsFileFor("/r", "/r/.local", (path) => path === seed)).toBe(seed);
+    expect(accountsFileFor("/r", "/r/.local", () => false)).toBeUndefined();
+  });
+
+  it("the committed file names the local roles and both submission students", () => {
+    const text = readFileSync(join(ROOT, SEED_ACCOUNTS_FILE), "utf8");
+    const accounts = parseSimulatedAccountsFile(JSON.parse(text));
+    expect(accounts.map((a) => [a.user, a.domain, a.role])).toEqual([
+      ["demo-admin", "demo.ductus.test", "nastavnik"],
+      ["demo-bez-uloge", "demo.ductus.test", "nastavnik"],
+      ["demo-student-3", "demo.ductus.test", "student"],
+      ["demo-student-4", "demo.ductus.test", "student"],
+    ]);
+    const seed = readFileSync(join(ROOT, "db/main/local/seed.sql"), "utf8");
+    // The administrator's subject is the simulator's account id; the account
+    // without a role is never made by the seed.
+    expect(seed).toContain("'sim:nastavnik:demo-admin@demo.ductus.test'");
+    expect(seed).not.toContain("'sim:nastavnik:demo-bez-uloge@demo.ductus.test'");
+  });
+
+  // SEED-OIDC-OPERATER: the operator is an account of the fake OIDC provider
+  // itself (accounts.ts), not of the accounts file, so it signs in whatever
+  // file is passed. The seed stores the provider's subject and names, and
+  // appoints exactly that subject an administrator.
+  it("the seed's operator is the fake OIDC account demo-operater, same subject and names", () => {
+    const claims = demoAccountClaims("demo-operater");
+    expect(claims).toBeDefined();
+    const seed = readFileSync(join(ROOT, "db/main/local/seed.sql"), "utf8");
+    const array = (name: string): string[] => {
+      const pattern = new RegExp(`${name} constant \\w+\\[\\] := ARRAY\\[([^\\]]*)\\]`, "u");
+      const found = pattern.exec(seed);
+      if (found?.[1] === undefined) throw new Error(`seed.sql: ${name} not found`);
+      return found[1].split(",").map((item) => item.trim().replace(/^'(.*)'$/su, "$1"));
+    };
+    const at = array("c_subjects").indexOf(claims?.sub ?? "");
+    expect(at).toBeGreaterThan(-1);
+    expect(array("c_users")[at]).toBe("demo-operater");
+    expect(array("c_given")[at]).toBe(claims?.given_name);
+    expect(array("c_family")[at]).toBe(claims?.family_name);
+    expect(array("c_eligible")[at]).toBe("true");
+    expect(seed).toContain(`appoint_institution_admin(v_ids[${at + 1}], 'lokalni-seed')`);
+    expect(seed).not.toContain("sim:nastavnik:demo-operater@");
+    const file = parseSimulatedAccountsFile(
+      JSON.parse(readFileSync(join(ROOT, SEED_ACCOUNTS_FILE), "utf8")),
+    );
+    expect(file.map((account) => account.user)).not.toContain("demo-operater");
+  });
+});
+
 describe("DATABASE_URL", () => {
   it("names a superuser on this machine; the database is always ductus", () => {
-    expect(adminTarget("postgres://postgres:p%40ss@localhost/ductus")).toEqual({
+    expect(adminTarget("postgres://postgres:p%40ss@localhost/ductura")).toEqual({
       host: "localhost",
       port: "5432",
       user: "postgres",
@@ -126,12 +261,12 @@ describe("DATABASE_URL", () => {
     [undefined, "not set"],
     [" ", "not set"],
     ["nije url", "not a URL"],
-    ["mysql://u:p@localhost/ductus", "not a postgres URL"],
-    ["postgres://u:p@db.example.org/ductus", "localhost"],
-    ["postgres://u:p@10.0.0.2/ductus", "localhost"],
-    ["postgres://u:p@localhost/drugo", "the database ductus"],
-    ["postgres://u:p@localhost/ductus?host=/tmp", "only sslmode"],
-    ["postgres://localhost/ductus", "no user"],
+    ["mysql://u:p@localhost/ductura", "not a postgres URL"],
+    ["postgres://u:p@db.example.org/ductura", "localhost"],
+    ["postgres://u:p@10.0.0.2/ductura", "localhost"],
+    ["postgres://u:p@localhost/drugo", "the database ductura"],
+    ["postgres://u:p@localhost/ductura?host=/tmp", "only sslmode"],
+    ["postgres://localhost/ductura", "no user"],
   ])("refuses %j without echoing it", (raw, message) => {
     let error: unknown;
     try {
@@ -146,8 +281,8 @@ describe("DATABASE_URL", () => {
   it("comes from the environment, else from .local/database-url", () => {
     const local = tempDir();
     expect(databaseUrl({}, local)).toBeUndefined();
-    writeFileSync(join(local, "database-url"), "postgres://u:p@localhost/ductus\n");
-    expect(databaseUrl({}, local)).toBe("postgres://u:p@localhost/ductus");
+    writeFileSync(join(local, "database-url"), "postgres://u:p@localhost/ductura\n");
+    expect(databaseUrl({}, local)).toBe("postgres://u:p@localhost/ductura");
     expect(databaseUrl({ DATABASE_URL: "postgres://e@localhost" }, local)).toBe(
       "postgres://e@localhost",
     );
@@ -155,7 +290,7 @@ describe("DATABASE_URL", () => {
 
   it("loginUrl escapes the user and the password", () => {
     const url = new URL(
-      loginUrl({ host: "localhost", port: "5432" }, "a b", "p:@/", "ductus", "r"),
+      loginUrl({ host: "localhost", port: "5432" }, "a b", "p:@/", "ductura", "r"),
     );
     expect(decodeURIComponent(url.password)).toBe("p:@/");
     expect(url.searchParams.get("role")).toBe("r");

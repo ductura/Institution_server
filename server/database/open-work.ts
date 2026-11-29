@@ -12,6 +12,11 @@
 // (review FAIL c.6947022168 on ductura/server#242).
 import { type AppError, isEvidenceDomainId, isSha256Hex, type Result } from "../domain/index.ts";
 
+import {
+  type DocumentSchemaVersion,
+  readWorkVersion,
+  type RevisionZeroKind,
+} from "./evidence-work-version.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 /** A public receipt key of the work's evidence domain, as the contract sends it. */
@@ -35,10 +40,24 @@ export type OpenedWork = {
   documentHash: string;
   headSegmentHash: string | null;
   lastSequenceTo: number;
+  /** SRV-7F: the version of revision 0, and so of the work (contract v3 §7). */
+  schemaVersion: DocumentSchemaVersion;
+  /** SRV-7F: SHA-256 of revision 0 as the database recorded it, at every revision. */
+  revisionZeroHash: string;
   /** The snapshot of currentRevision as the database holds it (JCS text). */
   snapshot: string;
   receiptKeys: ReceiptKey[];
   submitted: boolean;
+  /**
+   * IZV-RUTE-1a: `acceptedAt` of the newest signed receipt of the work's package (the signed
+   * minute, as the receipt carries it), or null while no receipt of the work is signed.
+   */
+  lastSignedAt: string | null;
+  /**
+   * SRV-V14-KIND-ENUM: the kind of the work as the database recorded it when the work started
+   * (evidence.document.document_kind). app.open_student_work opens text, slides and spreadsheet.
+   */
+  workKind?: "text" | "slides" | "spreadsheet";
 };
 
 const error = (code: string, messageKey: string): AppError => ({ code, messageKey });
@@ -86,11 +105,33 @@ export type WorkOpener = {
 const OPEN_SQL = `SELECT outcome, document_id, evidence_profile_id, current_revision, document_hash,
        head_segment_hash, last_sequence_to, snapshot
   FROM app.open_student_work($1::uuid, $2::boolean)`;
+// Under RLS the session sees only its own institution's own documents; the kind is written
+// once, when the work starts, and never updated.
+const KIND_SQL = "SELECT document_kind FROM evidence.document WHERE id = $1";
+// A Map, not an object: a value such as `__proto__` is no kind.
+const OPENED_KINDS = new Map<unknown, RevisionZeroKind>([
+  ["text", "text"],
+  ["slides", "slides"],
+  ["spreadsheet", "spreadsheet"],
+]);
 // DAN-289 O2: whether the caller's own work for the assignment is submitted.
 const SUBMITTED_SQL = "SELECT app.work_submitted($1::uuid) AS submitted";
 // Under RLS the session sees only its own packages; the first one, as the open RPC picks it.
-const DOMAIN_SQL = `SELECT evidence_domain_id::text AS evidence_domain_id FROM evidence.package
- WHERE document_id = $1 ORDER BY created_at, id LIMIT 1`;
+// IZV-RUTE-1a: with it, the signed minute of that package's newest signed receipt (by the
+// sequence its segment ends at); a receipt still pending signature is not counted.
+const DOMAIN_SQL = `SELECT p.evidence_domain_id::text AS evidence_domain_id,
+       (SELECT r.receipt_payload::jsonb->>'acceptedAt'
+          FROM evidence.receipt r
+          JOIN evidence.segment s
+            ON s.id = r.segment_id AND s.evidence_package_id = r.evidence_package_id
+           AND s.institution_id = r.institution_id
+         WHERE r.evidence_package_id = p.id AND r.institution_id = p.institution_id
+           AND r.status = 'signed'
+         ORDER BY s.sequence_to DESC LIMIT 1) AS last_signed_at
+  FROM evidence.package p
+ WHERE p.document_id = $1 ORDER BY p.created_at, p.id LIMIT 1`;
+/** The receipt's own form of `acceptedAt`: UTC, to the minute. */
+const SIGNED_MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/;
 // ISO 8601 in UTC with milliseconds, formatted by the database, never by a driver's time zone.
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
 const iso = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', ${ISO})`;
@@ -200,10 +241,26 @@ async function open(
   const submittedRows = await tx.query<Row>(SUBMITTED_SQL, [assignmentId]);
   const submitted = submittedRows.rows.length === 1 ? submittedRows.rows[0]?.submitted : undefined;
   if (typeof submitted !== "boolean") return malformed();
+  // SRV-7F: the version is the server's record of revision 0; at revision 0
+  // the snapshot the work opens with is that revision, so the hashes agree.
+  const kindRows = await tx.query<Row>(KIND_SQL, [row.document_id]);
+  const kind =
+    kindRows.rows.length === 1 ? OPENED_KINDS.get(kindRows.rows[0]?.document_kind) : undefined;
+  if (kind === undefined) return malformed();
+  const version = await readWorkVersion(tx, row.document_id, kind);
+  if (version === null) return malformed();
+  if (currentRevision === 0 && row.document_hash !== version.revisionZeroHash) return malformed();
   const domain = await tx.query<Row>(DOMAIN_SQL, [row.document_id]);
   const domainId = domain.rows[0]?.evidence_domain_id;
   // The id comes from the server's own package row; another form is a fault.
   if (!isEvidenceDomainId(domainId)) return malformed();
+  const lastSignedAt = domain.rows[0]?.last_signed_at;
+  if (!(
+    lastSignedAt === null ||
+    (typeof lastSignedAt === "string" && SIGNED_MINUTE.test(lastSignedAt))
+  )) {
+    return malformed();
+  }
   const keys = await receiptKeys(tx, domainId);
   if (keys === null) return malformed();
   return {
@@ -215,9 +272,13 @@ async function open(
       documentHash: row.document_hash,
       headSegmentHash: row.head_segment_hash,
       lastSequenceTo,
+      schemaVersion: version.schemaVersion,
+      revisionZeroHash: version.revisionZeroHash,
       snapshot: row.snapshot,
       receiptKeys: keys,
       submitted,
+      lastSignedAt,
+      workKind: kind,
     },
   };
 }

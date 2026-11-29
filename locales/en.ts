@@ -1629,7 +1629,8 @@ const en = {
     lead: "The faculty's default rule for each type of work and all of its published versions. This screen is read-only. A published version does not change; a new version is added next to it.",
     currentHeading: "Rules in force",
     currentNote: "For each type of work the latest published version applies.",
-    versionOf: "Version {n} · published {date}",
+    version: "Version {n}",
+    publishedOn: "published {date}",
     aiPolicy: "AI assistance",
     policies: {
       prohibited: "Not allowed",
@@ -1718,7 +1719,6 @@ const en = {
     older: "Show older days",
     newest: "Show the newest days",
     noOlder: "There are no older openings.",
-    notFound: "The access log is not available to this account.",
     notStarted: "The work has not been started yet, so no one has opened it.",
     signInFirst: "Sign in to see the access log.",
     signIn: "Sign in",
@@ -2020,13 +2020,27 @@ const en = {
     crossSite: "A request from another site is not allowed.",
     documentMismatch: "The text of the work does not match the changes sent. Load the work again.",
     draining: "The server is restarting. Please try again in a few seconds.",
+    expiredCode: "The enrolment code has expired. Ask your teacher for a new one.",
     forbidden: "You do not have access to this action.",
+    importExpired: "The import preview has expired. Load the file again.",
+    importManifestMismatch: "The import changed since the preview. Load the file again.",
+    importNotAllowed: "Importing a file is not allowed for this assignment.",
+    importNotFound: "The import was not found.",
+    importRevisionChanged: "The work changed since the import preview. Load the file again.",
     internal: "An unexpected error occurred on the server. Please try again.",
     invalid: "The data sent is not valid.",
     invalidAssignmentId: "The assignment is not specified correctly.",
+    invalidCode: "The enrolment code does not exist. Check it with your teacher.",
     invalidDocument: "The text of the work is not in a valid form.",
+    pdfNoTextLayer: "This PDF has no text layer. Choose a PDF that contains text.",
     invalidInput: "The data sent is not valid.",
     invalidJson: "The body of the request is not valid JSON.",
+    invalidWorkType: "The work type is not valid.",
+    invalidAiPolicy: "The artificial intelligence rule is not valid.",
+    invalidAiPurposes: "The artificial intelligence purposes do not fit the chosen rule.",
+    invalidEvidenceProfile: "The evidence profile is not valid.",
+    invalidCodeTests:
+      "The code tests are not valid: at most 10 tests with different ids, 16 KiB in all.",
     invalidLogoutToken: "The sign-out request is not valid.",
     loginFailed: "Signing in did not succeed. Please try again.",
     loginRefused: "Signing in was refused.",
@@ -2046,6 +2060,7 @@ const en = {
       "The request does not say which version of the work it changes. Load the work again.",
     recordChanged: "The record of the work has changed in the meantime. Load it again.",
     refused: "The code does not exist or has expired. Check it with your teacher.",
+    sessionIdleExpired: "Your sign-in expired after a period of inactivity. Please sign in again.",
     staleBase: "The work has changed in the meantime. Load the latest version.",
     staleRevision:
       "There is a newer version of the text on the server. Reload it before submitting.",
@@ -2062,6 +2077,33 @@ const en = {
     upgradeRequired: "A newer version of the app is needed. Refresh the page.",
     versionConflict:
       "The assignment has changed in the meantime. Load the latest version and try again.",
+    practiceAssignment: "Practice assignments are ungraded.",
+    placementClosed: "The date of the entry is outside the period of the placement.",
+    nothingToSign: "There are no entries to sign up to the chosen date.",
+    alreadyAllocated: "The reviews are already allocated, so the round can no longer be changed.",
+    alreadyReviewed: "This work has already been reviewed.",
+    closed: "The time for this action has passed.",
+    unknownAnalysisVersion:
+      "This version of the analysis is no longer available. Choose an analysis from the list.",
+    tooFewSubmissions:
+      "Too few works are submitted for the review to stay anonymous. Wait for more submissions.",
+    alreadySubmitted:
+      "The work has already been submitted, so the declaration can no longer be changed.",
+    attachmentStale: "An attached conversation has changed in the meantime. Attach it again.",
+    attachmentsTooLarge: "The declaration attachments are too large in total.",
+    declarationConflict: "The declaration has changed in the meantime. Load it again.",
+    declarationRequired:
+      "This assignment requires a confirmed declaration for this version of the work. Confirm the declaration, then submit again.",
+    formOutdated: "The declaration form has changed in the meantime. Load the new form.",
+    incomplete: "The declaration is not complete. Fill in all required fields.",
+    invalidAttachment: "The attachment was not found or does not belong to this work.",
+    mandatoryAttachmentMissing:
+      "A required conversation attachment is missing. Attach it and try again.",
+    tooManyAttachments: "The declaration already has the maximum number of attachments.",
+    rosterColumnsMissing:
+      "The first line of the file lacks the columns identifikator, ime and prezime. Check the export and upload it again.",
+    rosterTooManyRows: "The list has too many rows. Split it into smaller files.",
+    rosterMalformed: "The file is not valid CSV: a quote was left open.",
   },
   // Texts of the error catalogue the server's contract does not answer (S-1M-c, DAN-802); added after the port.
   clientErrors: {
@@ -2069,6 +2111,19 @@ const en = {
       "The server is not answering correctly at the moment. Please try again in a few seconds.",
     gatewayTimeout: "The server did not answer in time. Please try again.",
     sessionExpired: "Your sign-in has expired. Please sign in again.",
+  },
+  adminSettings: {
+    exportAlreadyOpen:
+      "There is already an open data export request for this student. Follow its state in the list of requests instead of submitting a new one.",
+    retentionPeriod: {
+      decided: "The retention period is set.",
+      awaitingDecision: "The retention period is not set; the faculty sets it.",
+      neverDeleted: "Not deleted: it proves the submission even after the content is deleted.",
+    },
+  },
+  slidesExport: {
+    slide: "Slide",
+    presentation: "Presentation",
   },
 } as const satisfies Messages;
 

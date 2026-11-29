@@ -7,20 +7,40 @@
 // and profile from the database's context for the document. Each step runs
 // only after the one before it passed.
 import type {
+  EvidenceAiTransferLink,
   EvidenceCommitOutcome,
   EvidenceCommitSigning,
+  EvidenceCommitHistory,
   EvidenceCommitter,
+  EvidenceRevisionResolution,
 } from "../database/index.ts";
 import {
+  canonicalizeJcs,
+  digestCanonicalDocumentV2,
+  EVIDENCE_SEGMENT_SCHEMA_V4,
+  type EvidenceStepReplayerV2,
+  type JcsJsonValue,
+  replayEvidenceSegmentsV2,
+  type EvidenceSegment,
   type EvidenceSegmentDescriptorV2,
+  evidenceTransactionFormatOfWork,
   exceedsEvidenceSegmentLimit,
   isEvidenceSegmentDescriptorV2,
   isReceiptClientTransactionId,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
+  REVISION_ZERO_JCS,
+  REVISION_ZERO_V2_JCS,
+  REVISION_ZERO_V3_JCS,
+  sheetRevisionZeroDocument,
+  SLIDES_REVISION_ZERO_JCS,
   verifyCanonicalEvidencePayloadV2,
-  verifyDocumentSnapshot,
+  verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
 import type { EvidencePayloadLocator, EvidencePayloadStore } from "../external/storage/index.ts";
+
+import { workKindOfContext } from "./ingest/index.ts";
+import { sheetStepReplayer, verifySheetCommit } from "./sheet/index.ts";
+import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
 export type EvidenceCommitRequest = {
   documentId: string;
@@ -30,6 +50,11 @@ export type EvidenceCommitRequest = {
   segment: Uint8Array;
   /** Exact JCS bytes of the document after the segment's last event, as received. */
   document: Uint8Array;
+  /**
+   * F4-EDI-R05-SRV (B3): the commit keeps the local text, written on
+   * conflictBaseRevision, over a conflict; absent or null when it resolves none.
+   */
+  resolution?: EvidenceRevisionResolution | null;
 };
 
 export type EvidenceCommitRequestOutcome =
@@ -50,7 +75,21 @@ export type EvidenceCommitRequestOutcome =
 export type EvidenceCommitDependencies = {
   committer: EvidenceCommitter;
   payloads: EvidencePayloadStore & EvidencePayloadLocator;
+  /** Absent: the history checks of F4S-08 and F4S-09 are not made (unit tests of other steps). */
+  history?: EvidenceCommitHistory;
+  /**
+   * F4S-08: the replayer of a text work's version (`http` hands over the
+   * storage's own); null for a version without one, whose steps are not checked here.
+   */
+  textReplayerOf?: (documentSchemaVersion: number) => EvidenceStepReplayerV2<unknown> | null;
+  /** The server's clock in ms (F4S-07); absent is Date.now. */
+  now?: () => number;
+  /** F4S-V4-REPLAY: the bound of the step check (tests pass their own); absent is the default. */
+  stepCheckBudget?: CommitStepCheckBudget;
 };
+
+/** A bound of the step check: a limit in milliseconds and the clock it is read on. */
+export type CommitStepCheckBudget = { limitMs: number; now: () => number };
 
 /** The service `http` commits through; it never throws. */
 export type EvidenceService = {
@@ -63,6 +102,142 @@ export type EvidenceService = {
 
 const MAX_BASE_REVISION = Number.MAX_SAFE_INTEGER - 1;
 
+/**
+ * F4S-07: how far past the server's clock a segment may say it was observed.
+ * The times come from the client, so this is an upper bound, not a proof.
+ */
+export const MAX_OBSERVED_AHEAD_MS = 120_000;
+
+/**
+ * F4S-V4-REPLAY: how long the commit may spend applying one segment's steps
+ * to the current document. One event costs about its own size (the step
+ * appliers of every kind), and the replay yields between events; past this
+ * bound the check is not made, as when the document cannot be read (D-11),
+ * so a long segment never holds the process and is never refused for it.
+ */
+export const COMMIT_STEP_CHECK_BUDGET_MS = 2_000;
+
+const DEFAULT_STEP_CHECK_BUDGET: CommitStepCheckBudget = {
+  limitMs: COMMIT_STEP_CHECK_BUDGET_MS,
+  now: () => performance.now(),
+};
+
+/** The stop of a step check at its bound; never a verdict on the segment. */
+const STEP_CHECK_BUDGET_EXCEEDED = "step_check_budget_exceeded";
+
+/**
+ * The replayer, stopped before an event once the bound is spent. The first
+ * event always runs; `exceeded` tells the caller the stop was the bound.
+ */
+function withinBudget<TDocument>(
+  replayer: EvidenceStepReplayerV2<TDocument>,
+  budget: CommitStepCheckBudget,
+): { replayer: EvidenceStepReplayerV2<TDocument>; exceeded: () => boolean } {
+  let startedAt: number | null = null;
+  let exceeded = false;
+  return {
+    replayer: {
+      transactionFormat: replayer.transactionFormat,
+      load: (canonical) => replayer.load(canonical),
+      apply(document, event) {
+        const now = budget.now();
+        startedAt ??= now;
+        if (exceeded || now - startedAt > budget.limitMs) {
+          exceeded = true;
+          throw new Error(STEP_CHECK_BUDGET_EXCEEDED);
+        }
+        return replayer.apply(document, event);
+      },
+      toCanonical: (document) => replayer.toCanonical(document),
+    },
+    exceeded: () => exceeded,
+  };
+}
+
+/**
+ * F4S-08: the segment's own steps applied to the document of the current
+ * revision. `refused` only when that document was read whole and hashes to
+ * the state the commit continues, and the steps then fail or end in another
+ * document: a fault of the segment. A document that cannot be read or does
+ * not hash to that state is the store's, never the client's, so the check is
+ * not made and the submission's reconstruction stays the guard (D-11); the
+ * same when the check runs past its bound (F4S-V4-REPLAY).
+ */
+async function stepsReplayOnCurrent<TDocument>(
+  body: string,
+  currentHash: string,
+  segment: EvidenceSegment,
+  replayer: EvidenceStepReplayerV2<TDocument>,
+  budget: CommitStepCheckBudget,
+): Promise<"ok" | "refused" | "not_checked"> {
+  let start: JcsJsonValue;
+  try {
+    start = JSON.parse(body) as JcsJsonValue;
+    const loaded = await digestCanonicalDocumentV2(replayer.toCanonical(replayer.load(start)));
+    if (loaded.sha256 !== currentHash) return "not_checked";
+  } catch {
+    return "not_checked";
+  }
+  const bounded = withinBudget(replayer, budget);
+  const replay = await replayEvidenceSegmentsV2(start, [segment], bounded.replayer);
+  if (bounded.exceeded()) return "not_checked";
+  return replay.ok && replay.documentSha256 === segment.finalDocumentHash ? "ok" : "refused";
+}
+
+/**
+ * F4S-V4-REPLAY: revision 0 of a work of this kind and version, the document
+ * its first commit continues. It is fixed, so the first commit is checked
+ * without a kept checkpoint; it counts only when it hashes to the state.
+ */
+function revisionZeroOf(kind: "text" | "slides" | "spreadsheet", version: number): string | null {
+  if (kind === "slides") return SLIDES_REVISION_ZERO_JCS;
+  if (kind === "spreadsheet") return canonicalizeJcs(sheetRevisionZeroDocument());
+  if (version === 1) return REVISION_ZERO_JCS;
+  if (version === 2) return REVISION_ZERO_V2_JCS;
+  if (version === 3) return REVISION_ZERO_V3_JCS;
+  return null;
+}
+
+/**
+ * F4-EDI-R05-SRV (B3): null, or exactly {kind: "keep_local",
+ * conflictBaseRevision: M} with M an integer, 0 <= M < baseRevision. M equal
+ * to baseRevision would be the revision the commit is written on, so no
+ * conflict was resolved; that is refused as invalid like any other value.
+ */
+export function isRevisionResolution(
+  value: unknown,
+  baseRevision: number,
+): value is EvidenceRevisionResolution | null {
+  if (value === null) return true;
+  if (typeof value !== "object" || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  if (keys.length !== 2 || !keys.includes("kind") || !keys.includes("conflictBaseRevision")) {
+    return false;
+  }
+  const { kind, conflictBaseRevision } = value as Record<string, unknown>;
+  return (
+    kind === "keep_local" &&
+    Number.isSafeInteger(conflictBaseRevision) &&
+    (conflictBaseRevision as number) >= 0 &&
+    (conflictBaseRevision as number) < baseRevision
+  );
+}
+
+/**
+ * SRV-1809: the AI transfer records a segment's events name, in event order,
+ * for the 10-argument acceptance: an array for v4 (empty when it names none),
+ * null for v2 and v3. A record named twice stays twice, so the database, which
+ * checks each against its record, refuses the segment rather than this hiding it.
+ */
+export function aiTransferLinksOf(segment: EvidenceSegment): EvidenceAiTransferLink[] | null {
+  if (segment.evidenceSchema !== EVIDENCE_SEGMENT_SCHEMA_V4) return null;
+  return segment.events.flatMap((event) =>
+    event.source === "ai-transfer"
+      ? [{ aiTransferId: event.aiTransferId, aiTransferSha256: event.aiTransferSha256 }]
+      : [],
+  );
+}
+
 async function prepareAndCommit(
   deps: EvidenceCommitDependencies,
   token: string,
@@ -71,6 +246,7 @@ async function prepareAndCommit(
 ): Promise<EvidenceCommitRequestOutcome> {
   // t. 3.1: the form and the size limits, before any state is read.
   const { documentId, clientTransactionId, baseRevision, segment, document } = request;
+  const resolution = request.resolution ?? null;
   if (
     typeof documentId !== "string" ||
     !isReceiptClientTransactionId(clientTransactionId) ||
@@ -78,7 +254,8 @@ async function prepareAndCommit(
     baseRevision < 0 ||
     baseRevision > MAX_BASE_REVISION ||
     !(segment instanceof Uint8Array) ||
-    !(document instanceof Uint8Array)
+    !(document instanceof Uint8Array) ||
+    !isRevisionResolution(resolution, baseRevision)
   ) {
     return { status: "invalid" };
   }
@@ -102,11 +279,49 @@ async function prepareAndCommit(
     return { status: "invalid" };
   }
   if (verified.byteLength > context.maxPayloadBytes) return { status: "too_large" };
+  // SRV-V13-EVIDENCE-SLAJD: the kind of the work decides the validator. A
+  // slides work is judged by the slides validator and step format; a text work
+  // takes the checks below, unchanged.
+  const kind = workKindOfContext(context);
+  if (kind === null) return { status: "invalid" };
+  let snapshotText: string;
+  if (kind === "slides") {
+    const verdict = verifySlidesCommit({
+      transactionFormat: s.captureContext.transactionFormat,
+      document,
+      finalDocumentHash: s.finalDocumentHash,
+    });
+    if (verdict.status !== "ok") return { status: verdict.status };
+    snapshotText = verdict.text;
+  } else if (kind === "spreadsheet") {
+    // SRV-V14-SHEET-EVIDENCE: the same, by the spreadsheet validator and step format.
+    const verdict = verifySheetCommit({
+      transactionFormat: s.captureContext.transactionFormat,
+      document,
+      finalDocumentHash: s.finalDocumentHash,
+    });
+    if (verdict.status !== "ok") return { status: verdict.status };
+    snapshotText = verdict.text;
+  } else {
+    // SRV-7F, SRV-10E (contract v3 §5 t. 7, §7; v4 §9 t. 9): the step format is
+    // the work's, judged against its revision 0: ductus-edit-steps-v1 on a v1 or
+    // v2 work, -v3 only on a v3 work and -v4 only on a v4 work; none takes another.
+    const stepFormat = evidenceTransactionFormatOfWork(context.documentSchemaVersion);
+    if (stepFormat === null || s.captureContext.transactionFormat !== stepFormat) {
+      return { status: "invalid" };
+    }
 
-  // t. 3.4: the snapshot is the document the segment ends in.
-  const snapshot = await verifyDocumentSnapshot(document);
-  if (!snapshot.ok) return { status: snapshot.reason };
-  if (snapshot.sha256 !== s.finalDocumentHash) return { status: "document_mismatch" };
+    // t. 3.4: the snapshot is the document the segment ends in, of schema 1 to
+    // 4, and of the work's own version (SRV-7F, SRV-10E): refused here, before
+    // storage, as the database would refuse it at the end (document v2 §7 t. 4).
+    const snapshot = await verifyVersionedDocumentSnapshot(document);
+    if (!snapshot.ok) return { status: snapshot.reason };
+    if (snapshot.document.schemaVersion !== context.documentSchemaVersion) {
+      return { status: "invalid" };
+    }
+    if (snapshot.sha256 !== s.finalDocumentHash) return { status: "document_mismatch" };
+    snapshotText = snapshot.text;
+  }
 
   const descriptor: EvidenceSegmentDescriptorV2 = {
     evidencePackageId: context.evidencePackageId,
@@ -127,6 +342,11 @@ async function prepareAndCommit(
     payloadBytes: verified.byteLength,
   };
   if (!isEvidenceSegmentDescriptorV2(descriptor)) return { status: "invalid" };
+  // F4S-07: no segment observed after the server's clock plus the bound.
+  const now = (deps.now ?? Date.now)();
+  if (!(Date.parse(s.observedEndedAt) <= now + MAX_OBSERVED_AHEAD_MS)) {
+    return { status: "invalid" };
+  }
 
   // F-099: what the acceptance would refuse for a new key is refused before
   // storage, in its order (t. 9 to 12), against the state the context read.
@@ -143,6 +363,53 @@ async function prepareAndCommit(
       s.initialDocumentHash !== state.documentHash
     ) {
       return { status: "not_continuous", state };
+    }
+    const history = deps.history;
+    // F4S-09: keep_local over a conflict stands only on a revision after M
+    // written from another session; a commit over its own revisions resolved none.
+    if (history !== undefined && resolution !== null) {
+      const other = await history.otherSessionBetween(token, {
+        documentId,
+        fromRevision: resolution.conflictBaseRevision,
+        toRevision: baseRevision,
+        sessionId: s.sessionId,
+      });
+      if (other === null) {
+        return { status: "unavailable", stage: "context", code: "context_failed" };
+      }
+      if (!other) return { status: "invalid" };
+    }
+    // F4S-08, F4S-V4-REPLAY: a segment of any kind is signed only when its
+    // steps reproduce its document from the current revision.
+    if (history !== undefined) {
+      const budget = deps.stepCheckBudget ?? DEFAULT_STEP_CHECK_BUDGET;
+      const check = async (
+        run: (body: string) => Promise<"ok" | "refused" | "not_checked">,
+      ): Promise<boolean> => {
+        const body =
+          (await history.documentAt(token, documentId, state.documentHash)) ??
+          revisionZeroOf(kind, context.documentSchemaVersion);
+        return body !== null && (await run(body)) === "refused";
+      };
+      const textReplayer =
+        kind === "text" && deps.textReplayerOf !== undefined
+          ? deps.textReplayerOf(context.documentSchemaVersion)
+          : null;
+      let refused = false;
+      if (kind === "slides") {
+        refused = await check((body) =>
+          stepsReplayOnCurrent(body, state.documentHash, s, slidesStepReplayer, budget),
+        );
+      } else if (kind === "spreadsheet") {
+        refused = await check((body) =>
+          stepsReplayOnCurrent(body, state.documentHash, s, sheetStepReplayer, budget),
+        );
+      } else if (textReplayer !== null) {
+        refused = await check((body) =>
+          stepsReplayOnCurrent(body, state.documentHash, s, textReplayer, budget),
+        );
+      }
+      if (refused) return { status: "invalid" };
     }
   }
 
@@ -193,7 +460,13 @@ async function prepareAndCommit(
       finalDocumentHash: s.finalDocumentHash,
       descriptor,
       storageRef,
-      snapshot: snapshot.text,
+      snapshot: snapshotText,
+      aiTransferLinks: aiTransferLinksOf(s),
+      // F4-EDI-R05-SRV (B3): the client's resolution, checked in t. 3.1.
+      resolution:
+        resolution === null
+          ? null
+          : { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },
     },
     signing,
   );

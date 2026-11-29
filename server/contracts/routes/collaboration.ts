@@ -7,8 +7,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // Literal port of Ductus 078c780 app/api/comments/[action]/route.ts and
 // src/server/collaboration/comments.ts (B-10). Reads are POST too, so a work
 // id never lands in a URL. Identity, role, institution and author are never
-// in the body: the RPCs take them from the session. No handler yet
-// (CONTRACT_ONLY).
+// in the body: the RPCs take them from the session.
 
 const literals = <T extends string>(values: readonly T[]) =>
   Type.Union(values.map((value) => Type.Literal(value)));
@@ -32,6 +31,22 @@ const CommentBody = Type.String({
 const anchorText = (max: number) =>
   Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,${max}}${END}` });
 const Hint = Type.Integer({ minimum: 0, maximum: 1_000_000 });
+/**
+ * INT-15-SRV: the revision of the work a new thread is written on, optional
+ * in the schema so older bodies stay valid. A teacher must name one, the
+ * owning student may; it must exist for the document and be one the caller
+ * may read (422 otherwise, one answer for both cases). A reply has its
+ * thread's revision.
+ */
+const Revision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+const NewThreadRevision = Type.Optional(
+  Type.Integer({
+    minimum: 1,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description:
+      "The revision of the work the thread is written on: required of a teacher, optional for the owning student. It must exist for the document and be one the caller may read (a teacher's: up to the newest standing submission, or the current revision before there is one; not only the newest); otherwise 422.",
+  }),
+);
 
 /** isTextAnchorInput: exactly six fields; startHint < endHint is the server's (422). */
 const TextAnchor = closed({
@@ -48,11 +63,22 @@ const TextAnchor = closed({
 
 /** One body per action; the action in the path picks which one the server reads. */
 const COMMENT_BODIES = [
-  closed({ anchor: TextAnchor, body: CommentBody, documentId: WorkId }),
+  closed({
+    anchor: TextAnchor,
+    body: CommentBody,
+    documentId: WorkId,
+    revision: NewThreadRevision,
+  }),
   closed({ body: CommentBody, threadId: Id }),
   closed({ threadId: Id }),
   closed({ commentId: Id }),
   closed({ documentId: WorkId }),
+  closed({
+    anchor: Type.Null(),
+    body: CommentBody,
+    documentId: WorkId,
+    revision: NewThreadRevision,
+  }),
 ] as const;
 
 const Window = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" });
@@ -69,6 +95,20 @@ const commentView = (standing: boolean) =>
     state: literals(["open", "answered", "resolved"]),
     createdWindow: Window,
     deletedWindow: standing ? Type.Null() : Window,
+    /** Optional in the schema only so older clients stay valid; the server always sends it (null = no kind). */
+    kind: Type.Optional(
+      Type.Union([literals(["must", "sugg", "q", "praise"]), Type.Null()], {
+        description:
+          "The kind a teacher gave the comment when writing it (must, sugg, q, praise; EDI-R20); null for a comment without one and for every student's.",
+      }),
+    ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    revision: Type.Optional(
+      Type.Union([Revision, Type.Null()], {
+        description:
+          "The revision of the work the thread was written on; a reply has its thread's. Null for a thread written before revisions were recorded.",
+      }),
+    ),
   });
 
 export const commentsPost = defineRoute({
@@ -284,4 +324,42 @@ export const revisionRequestsPost = defineRoute({
   ],
 });
 
-export const collaborationRoutes = [commentsPost, revisionRequestsPost] as const;
+// SRV-ED43-DORADA-POSALJI (Ductus#2058, BLOK ED-43; owner approval in chat on
+// 26 Nov 2026): "Pošalji doradu". The student owner sends the revision to the
+// teacher for review: the next round of the work and an optional message. A
+// route of its own, beside the actions of revision-requests, because a new
+// action would change that route's existing schemas (contracts:breaking).
+// Database: collaboration.revision_send and collaboration.send_revision
+// (20261220180000).
+
+/** The round of a sent revision of one work: 1, 2, 3 … */
+const Round = Type.Integer({ minimum: 1, maximum: 1000 });
+
+export const revisionSendPost = defineRoute({
+  id: "collaboration.revision-send.post",
+  method: "POST",
+  path: "/api/v1/revision-send",
+  inventory: "app/api/revision-send/route.ts",
+  access: "student_owner",
+  summary:
+    "The student owner of a work sends the revision to the teacher for review (BLOK ED-43): the body is the exact JCS bytes of {documentId, message}, the message to the teacher a revision text or null. The answer is 200 {round}, the next round of the work (1, 2, 3 ...). A round needs a revision request opened or reopened since the previous round, so a repeated send never skips a round: 409 not_allowed otherwise, also on a submitted work. The teacher of the work is 403; anybody else, an unknown work and a malformed id are 404.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: closed({ documentId: WorkId, message: Type.Union([RevisionText, Type.Null()]) }),
+  },
+  responses: [{ status: 200, description: "the round sent", body: closed({ round: Round }) }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(403, "forbidden"),
+    error(409, "not_allowed"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const collaborationRoutes = [commentsPost, revisionRequestsPost, revisionSendPost] as const;

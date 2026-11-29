@@ -2,7 +2,9 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
+import { assignmentGradeGet } from "./assignments.ts";
+import { Name } from "./teacher.ts";
 
 // Literal port of Ductus 078c780: src/server/institution/create-course.ts,
 // assignment-version-route.ts with create-assignment.ts (the content of a
@@ -10,7 +12,8 @@ import { MUTATION_GUARD } from "./shared.ts";
 // student-removal-route.ts, student-return-route.ts and the two teacher role
 // routes, all in front of mutation-route.ts. Who may do what is the decision
 // of the SECURITY DEFINER RPC behind each; the caller comes only from the
-// session. No handler yet (CONTRACT_ONLY).
+// session. The handlers are server/http/institution-courses.ts; the two
+// teacher role routes are server/http/teacher-roles (SRV-ULOGA-POTVRDA-OPOZIV).
 
 /** A UUID in any case (mutation-route.ts UUID /i). */
 const Uuid = Type.String({
@@ -97,6 +100,47 @@ const Instant = Type.String({
   pattern: `^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|[+-](?:(?:0\\d|1[0-3]):[0-5]\\d|14:00))${END}`,
 });
 
+/** The content of an assignment version (create-assignment.ts parseAssignmentInput). */
+const ASSIGNMENT_CONTENT = {
+  title: Type.String({ pattern: `^(?:${codePoint("\\u0000")}){1,200}${END}` }),
+  instructions: Type.String({ pattern: `^(?:${codePoint("\\u0000")}){0,20000}${END}` }),
+  workType: Type.Union(
+    [
+      "short_paper",
+      "essay",
+      "seminar_paper",
+      "bachelor_thesis",
+      "master_thesis",
+      "specialist_thesis",
+      "doctoral_thesis",
+    ].map((type) => Type.Literal(type)),
+  ),
+  opensAt: Instant,
+  dueAt: Instant,
+  aiPolicy: AiPolicy,
+  aiPurposes: Type.Array(
+    Type.Union(
+      ["formatting", "proofreading", "literature_search", "transcription", "translation"].map(
+        (purpose) => Type.Literal(purpose),
+      ),
+    ),
+    // Repeated purposes are the server's 422: TypeBox checks uniqueItems with a hash the
+    // generated validator does not carry.
+    { maxItems: 5 },
+  ),
+  evidenceProfile: Type.Union([Type.Literal("basic"), Type.Literal("extended")]),
+  importAllowed: Type.Boolean(),
+  wordMin: WordBound,
+  wordMax: WordBound,
+};
+
+/** What the two writes add to the content (SRV-V13-VRSTA-POST); the reads carry it already. */
+const ASSIGNMENT_KIND = {
+  /** The kind of document the assignment asks for; absent means text, as in the reads. */
+  documentKind: Type.Optional(DocumentKind),
+  workKind: Type.Optional(WorkKind),
+};
+
 export const assignmentVersionsPost = defineRoute({
   id: "institution.assignment-versions.post",
   method: "POST",
@@ -111,36 +155,8 @@ export const assignmentVersionsPost = defineRoute({
     maxBodyBytes: 90_000,
     body: closed({
       expectedVersion: Type.Integer({ minimum: 1, maximum: MAX_VERSION }),
-      title: Type.String({ pattern: `^(?:${codePoint("\\u0000")}){1,200}${END}` }),
-      instructions: Type.String({ pattern: `^(?:${codePoint("\\u0000")}){0,20000}${END}` }),
-      workType: Type.Union(
-        [
-          "short_paper",
-          "essay",
-          "seminar_paper",
-          "bachelor_thesis",
-          "master_thesis",
-          "specialist_thesis",
-          "doctoral_thesis",
-        ].map((type) => Type.Literal(type)),
-      ),
-      opensAt: Instant,
-      dueAt: Instant,
-      aiPolicy: AiPolicy,
-      aiPurposes: Type.Array(
-        Type.Union(
-          ["formatting", "proofreading", "literature_search", "transcription", "translation"].map(
-            (purpose) => Type.Literal(purpose),
-          ),
-        ),
-        // Repeated purposes are the server's 422: TypeBox checks uniqueItems with a hash the
-        // generated validator does not carry.
-        { maxItems: 5 },
-      ),
-      evidenceProfile: Type.Union([Type.Literal("basic"), Type.Literal("extended")]),
-      importAllowed: Type.Boolean(),
-      wordMin: WordBound,
-      wordMax: WordBound,
+      ...ASSIGNMENT_CONTENT,
+      ...ASSIGNMENT_KIND,
     }),
   },
   responses: [
@@ -262,6 +278,366 @@ export const roleRevocationPost = defineRoute({
   errors: [...MUTATION_ERRORS],
 });
 
+// SRV-03 (Ductus#2028 c.7008147932, wave 4): the administrator creates a
+// course with its holder and groups (A-7), the course team keeps its seminar
+// groups (C-7), and a teacher of the course creates an assignment (the
+// contract of the PENDING course-assignments route). The two course routes
+// are new routes, not a change of institution.courses.post: who may call it
+// and its body are part of API v1 (server/contracts/breaking.ts). Who may do
+// what is the decision of the SECURITY DEFINER RPC behind each; the caller
+// comes only from the session. No handler yet (CONTRACT_ONLY).
+
+/** institution.is_plain_label: 1 to 200 UTF-16 units, no space at either end. */
+const Label = (maxLength: number) =>
+  Type.String({ minLength: 1, maxLength, pattern: `^(?!\\s)[\\s\\S]*(?<!\\s)${END}` });
+/** A lowercase UUID, as PostgreSQL writes uuid. */
+const LowerUuid = Type.String({
+  pattern: `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}${END}`,
+});
+
+export const adminCoursesPost = defineRoute({
+  id: "institution.admin-courses.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/courses",
+  inventory: "app/api/institution/admin/courses/route.ts",
+  access: "institution_admin",
+  summary:
+    "An administrator of the institution creates a course: exactly {name, academicYear, aiPolicy, holderId, groups}, at most 8 KiB, sent as application/json (charset utf-8 only). holderId is a confirmed teacher of the same institution, who becomes the course's holder and a teacher of it; groups are the names of its seminar groups (0 to 20, distinct, each 1 to 80 UTF-16 units with no space at either end). The name is 1 to 160 UTF-16 units with no space at either end; the academic year is two consecutive years such as 2026/2027. A teacher who is not an administrator is 403. The same course (institution, academic year, name) sent again with the same content answers its id; with other content it is 409 conflict.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 8192,
+    body: closed({
+      name: Label(160),
+      academicYear: Type.String({ pattern: `^[0-9]{4}/[0-9]{4}${END}` }),
+      aiPolicy: AiPolicy,
+      holderId: Uuid,
+      groups: Type.Array(Label(80), { maxItems: 20 }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the course",
+      body: closed({
+        id: LowerUuid,
+        groups: Type.Array(closed({ id: LowerUuid, name: Type.String({ minLength: 1 }) })),
+      }),
+    },
+  ],
+  errors: [...MUTATION_ERRORS, error(409, "conflict")],
+});
+
+const GroupTeacher = closed({ id: LowerUuid, givenName: Name, familyName: Name });
+
+export const courseGroupsGet = defineRoute({
+  id: "institution.course-groups.get",
+  method: "GET",
+  path: "/api/v1/institution/courses/{courseId}/groups",
+  inventory: "app/api/institution/courses/[courseId]/groups/route.ts",
+  access: "course_teacher",
+  summary:
+    "The seminar groups of a course, for a teacher of its team or an administrator of its institution: by name (hr collation), then id, each with its open teachers (by family and given name, hr collation, then id) and the number of its open students; no student is named. A malformed course id is 422. Another institution's course and an unknown one are the same 403 (C-23).",
+  request: { params: closed({ courseId: Uuid }) },
+  responses: [
+    {
+      status: 200,
+      description: "the groups, possibly none",
+      body: closed({
+        groups: Type.Array(
+          closed({
+            id: LowerUuid,
+            name: Type.String({ minLength: 1 }),
+            teachers: Type.Array(GroupTeacher),
+            students: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+          }),
+        ),
+      }),
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const courseGroupsPost = defineRoute({
+  id: "institution.course-groups.post",
+  method: "POST",
+  path: "/api/v1/institution/courses/{courseId}/groups",
+  inventory: "app/api/institution/courses/[courseId]/groups/route.ts",
+  access: "course_teacher",
+  summary:
+    "The holder, a collaborator of the course team (C-7) or an administrator of the institution adds a seminar group: exactly {name}, 1 to 80 UTF-16 units with no space at either end, at most 1 KiB. A group of the same name answers its id; nothing is made twice. A student is 403.",
+  request: {
+    params: closed({ courseId: Uuid }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ name: Label(80) }),
+  },
+  responses: [{ status: 200, description: "the group", body: closed({ id: LowerUuid }) }],
+  errors: [...MUTATION_ERRORS],
+});
+
+export const courseGroupTeachersPost = defineRoute({
+  id: "institution.course-group-teachers.post",
+  method: "POST",
+  path: "/api/v1/institution/groups/{groupId}/teachers",
+  inventory: "app/api/institution/groups/[groupId]/teachers/route.ts",
+  access: "course_teacher",
+  summary:
+    "A teacher of the course team or an administrator of the institution assigns a confirmed teacher of the institution to a seminar group: exactly {teacherId}, at most 1 KiB. The teacher joins the course team through the group. assigned is false when they already teach the group. A teacher who is not confirmed is 422.",
+  request: {
+    params: closed({ groupId: Uuid }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ teacherId: Uuid }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "assigned now or before",
+      body: closed({ assigned: Type.Boolean() }),
+    },
+  ],
+  errors: [...MUTATION_ERRORS],
+});
+
+// UGOVORI-API (Daniel 19. 11. 2026. 22:58, c.7023243284; N-02/N-03 zs-2 and
+// zs-3, c.7020129951): the creation of an assignment names the course's groups
+// it is for, its rule on outside tools and the AI mode "samo sažimanje". Each is
+// optional, so a body without them keeps its meaning. The mounted route stores
+// externalToolsAllowed and aiSummaryOnly on the assignment (SRV-ZAD-POSTAVKE,
+// migration 20261219210000), and links groupIds to it in the same transaction
+// (F4 wave 2 #5, institution.create_assignment_with_groups, migration
+// 20261220800000: a replayed requestKey with another set of groups is 409).
+const ASSIGNMENT_SETUP = {
+  /** zs-2: the course's seminar groups it is for, distinct; absent or empty is the whole course. */
+  groupIds: Type.Optional(
+    Type.Array(Uuid, {
+      maxItems: 20,
+      description:
+        "The course's seminar groups the assignment is for, each once in any case; absent or empty is the whole course. Stored with the assignment in one transaction: a group of another course, an unknown one or one named twice is 422 and nothing is stored; the same requestKey with other groups is 409.",
+    }),
+  ),
+  /** zs-3 "vanjski alati": the student may use tools outside Ductura (A-14); absent is false. */
+  externalToolsAllowed: Type.Optional(Type.Boolean()),
+  /** zs-3 "samo sažimanje": the AI assistant only summarises; absent is false. */
+  aiSummaryOnly: Type.Optional(Type.Boolean()),
+};
+
+export const courseAssignmentsPost = defineRoute({
+  id: "institution.course-assignments.post",
+  method: "POST",
+  path: "/api/v1/institution/courses/{courseId}/assignments",
+  inventory: "app/api/institution/courses/[courseId]/assignments/route.ts",
+  access: "course_teacher",
+  summary:
+    "A teacher of the course creates and publishes an assignment (version 1) with its rules on AI tools (aiPolicy and aiPurposes, A-14): {requestKey} and the whole content, at most 90 000 bytes, sent as application/json (charset utf-8 only). requestKey is a UUID the client makes once per form, in the body so the generated client sends it. The same key with the same content answers the same id; with other content it is 409 conflict. A malformed course id or key, a tightening the course forbids, an AI purpose under a prohibited policy, wordMin above wordMax or an impossible date is 422. Publishing sends nothing to anyone (C-17): students see it in student.assignments.get. Optional: groupIds, the course's seminar groups it is for (absent or empty: the whole course); externalToolsAllowed (outside tools, absent false); aiSummaryOnly (the AI assistant only summarises, absent false). A group of another course or one named twice, and aiSummaryOnly under a prohibited policy or with any aiPurposes, are 422.",
+  request: {
+    params: closed({ courseId: Uuid }),
+    contentType: "application/json",
+    maxBodyBytes: 90_000,
+    body: closed({
+      requestKey: Uuid,
+      ...ASSIGNMENT_CONTENT,
+      ...ASSIGNMENT_SETUP,
+      ...ASSIGNMENT_KIND,
+      isPractice: Type.Optional(Type.Boolean({ default: false })),
+    }),
+  },
+  responses: [{ status: 201, description: "created", body: closed({ id: LowerUuid }) }],
+  errors: [...MUTATION_ERRORS, error(409, "conflict")],
+});
+
+// UGOVORI-API (Ductus#2028 c.7020597404, SRV-AV): the teacher's form for the
+// next version (N-02/N-03, WEB-19) starts from the current one and sends its
+// number as expectedVersion. No handler yet (CONTRACT_ONLY).
+/** An instant as Date.toISOString writes it (what the server stores, in UTC). */
+const IsoInstant = Type.String({
+  pattern: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z${END}`,
+});
+/** The reads of this area: the session, the id, the relation (C-23), the database. */
+const READ_ERRORS = [
+  error(401, "unauthorized"),
+  error(403, "forbidden"),
+  error(422, "invalid_input"),
+  error(404, "not_found"),
+  error(503, "unavailable"),
+] as const;
+
+export const assignmentGet = defineRoute({
+  id: "institution.assignment.get",
+  method: "GET",
+  path: "/api/v1/institution/assignments/{assignmentId}",
+  inventory: "app/api/institution/assignments/[assignmentId]/route.ts",
+  access: "course_teacher",
+  summary:
+    "The current version of an assignment, for a teacher of its course: its number and whole content as institution.assignment-versions.post takes it, instants as Date.toISOString writes them. groupIds, externalToolsAllowed and aiSummaryOnly are those of the creation, absent until the server stores them. Sec-Fetch-Site, when sent, other than same-origin is 403; a malformed id is 422; another course's assignment, an unknown one and any caller who is not a teacher of its course are the same 404 (C-23). A row the read cannot vouch for makes the whole answer 503.",
+  request: { params: closed({ assignmentId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the current version",
+      body: closed({
+        assignmentId: LowerUuid,
+        courseId: LowerUuid,
+        versionNo: Type.Integer({ minimum: 1, maximum: MAX_VERSION }),
+        ...ASSIGNMENT_CONTENT,
+        opensAt: IsoInstant,
+        dueAt: IsoInstant,
+        groupIds: Type.Optional(
+          Type.Array(LowerUuid, {
+            maxItems: 20,
+            description:
+              "The groups stored with the assignment at its creation (institution.assignment_groups); absent when it is for the whole course.",
+          }),
+        ),
+        externalToolsAllowed: Type.Optional(Type.Boolean()),
+        aiSummaryOnly: Type.Optional(Type.Boolean()),
+        isPractice: Type.Optional(Type.Boolean()),
+      }),
+    },
+  ],
+  errors: [...READ_ERRORS],
+});
+
+// UGOVORI-API (Ductus#2028 c.7019844365, wweb18): whether the course has a
+// code after the page is reloaded. The code is shown once, when issued (A-8),
+// and only its hash is stored, so this read never carries it. A route of its
+// own: a GET on the enrolment-code file would change an inventory file.
+export const enrollmentCodeStateGet = defineRoute({
+  id: "institution.enrollment-code-state.get",
+  method: "GET",
+  path: "/api/v1/institution/courses/{courseId}/enrollment-code/state",
+  inventory: "app/api/institution/courses/[courseId]/enrollment-code/state/route.ts",
+  access: "course_teacher",
+  summary:
+    "Whether the course has an enrolment code, for a teacher of the course: current is the code last issued and not revoked, with its validUntil (Date.toISOString), or null when none was issued or it was revoked. A current code past validUntil is still current: the client shows it as expired. The code itself is never sent (A-8). Sec-Fetch-Site, when sent, other than same-origin is 403; a malformed id is 422; another institution's course, an unknown one and any caller who is not a teacher of the course are the same 404 (C-23).",
+  request: { params: closed({ courseId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the state of the code",
+      body: closed({ current: Type.Union([closed({ validUntil: IsoInstant }), Type.Null()]) }),
+    },
+  ],
+  errors: [...READ_ERRORS],
+});
+
+// LOK-SRV-2 (Ductus#1091 c.6692590206 and c.6674850230, screens A-02 and
+// A-03): the administrator's reads over institution.institution_courses,
+// institution_academic_years and teacher_roles (server/institution). The
+// database answers only a confirmed, unrevoked administrator of the session's
+// institution; everyone else is the same 403. Handler:
+// server/http/institution-reads.ts.
+
+const AcademicYear = Type.String({ pattern: `^[0-9]{4}/[0-9]{4}${END}` });
+const PersonName = Type.Union([closed({ givenName: Name, familyName: Name }), Type.Null()]);
+const CoursePerson = closed({ personId: LowerUuid, name: PersonName });
+const Students = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
+const ADMIN_READ_ERRORS = [
+  error(401, "unauthorized"),
+  error(403, "forbidden"),
+  error(422, "invalid_input"),
+  error(503, "unavailable"),
+];
+
+export const adminCoursesGet = defineRoute({
+  id: "institution.admin-courses.get",
+  method: "GET",
+  path: "/api/v1/institution/admin/courses",
+  inventory: "app/api/institution/admin/courses/route.ts",
+  access: "institution_admin",
+  summary:
+    "The courses of the session's institution in one academic year (exactly one academicYear=YYYY/YYYY, the second year the first plus one), for its administrator: by name (hr collation), then id, each with its number of open students, its holder, its team and its groups (each with its open students and teachers); people by family and given name (hr collation), then id, those without a name last. No student is named. Any other query is 422; anyone who is not a confirmed administrator is 403.",
+  request: {
+    query: closed({ academicYear: AcademicYear }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the courses, possibly none",
+      body: closed({
+        academicYear: AcademicYear,
+        courses: Type.Array(
+          closed({
+            courseId: LowerUuid,
+            name: Type.String({ minLength: 1 }),
+            students: Students,
+            holder: Type.Union([CoursePerson, Type.Null()]),
+            team: Type.Array(CoursePerson),
+            groups: Type.Array(
+              closed({
+                groupId: LowerUuid,
+                name: Type.String({ minLength: 1 }),
+                students: Students,
+                teachers: Type.Array(CoursePerson),
+              }),
+            ),
+          }),
+        ),
+      }),
+    },
+  ],
+  errors: ADMIN_READ_ERRORS,
+});
+
+export const academicYearsGet = defineRoute({
+  id: "institution.academic-years.get",
+  method: "GET",
+  path: "/api/v1/institution/admin/academic-years",
+  inventory: "app/api/institution/admin/academic-years/route.ts",
+  access: "institution_admin",
+  summary:
+    "The academic years in which the session's institution has a course, newest first, for its administrator. No query; any query is 422. Anyone who is not a confirmed administrator is 403.",
+  request: { query: Type.Object({}, { maxProperties: 0 }) },
+  responses: [
+    {
+      status: 200,
+      description: "the years, possibly none",
+      body: closed({ years: Type.Array(AcademicYear) }),
+    },
+  ],
+  errors: ADMIN_READ_ERRORS,
+});
+
+export const teacherRolesGet = defineRoute({
+  id: "institution.teacher-roles.get",
+  method: "GET",
+  path: "/api/v1/institution/teachers",
+  inventory: "app/api/institution/teachers/route.ts",
+  access: "institution_admin",
+  summary:
+    "The teacher roles of the session's institution, for its administrator: pending (whom a role confirmation would confirm, with the time of an earlier revocation or null) and confirmed (with the time of confirmation and forReview, no current teacher right at the last login, D-200), each by family and given name (hr collation), then id, those without a name last. No time of the last login. No query; any query is 422. Anyone who is not a confirmed administrator is 403.",
+  request: { query: Type.Object({}, { maxProperties: 0 }) },
+  responses: [
+    {
+      status: 200,
+      description: "the two lists, possibly empty",
+      body: closed({
+        pending: Type.Array(
+          closed({
+            personId: LowerUuid,
+            name: PersonName,
+            revokedAt: Type.Union([Instant, Type.Null()]),
+          }),
+        ),
+        confirmed: Type.Array(
+          closed({
+            personId: LowerUuid,
+            name: PersonName,
+            confirmedAt: Instant,
+            forReview: Type.Boolean(),
+          }),
+        ),
+      }),
+    },
+  ],
+  errors: ADMIN_READ_ERRORS,
+});
+
 export const institutionRoutes = [
   coursesPost,
   assignmentVersionsPost,
@@ -271,4 +647,15 @@ export const institutionRoutes = [
   studentReturnPost,
   roleConfirmationPost,
   roleRevocationPost,
+  adminCoursesPost,
+  courseGroupsGet,
+  courseGroupsPost,
+  courseGroupTeachersPost,
+  courseAssignmentsPost,
+  assignmentGet,
+  assignmentGradeGet,
+  enrollmentCodeStateGet,
+  adminCoursesGet,
+  academicYearsGet,
+  teacherRolesGet,
 ] as const;

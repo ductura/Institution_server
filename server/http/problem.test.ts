@@ -22,7 +22,14 @@ import {
   SHARED_ERRORS,
 } from "../contracts/index.ts";
 import { sendJson } from "./json.ts";
-import { knownError, problemOf, sendBareRefusal, sendProblem } from "./problem.ts";
+import {
+  knownError,
+  problemOf,
+  sendBareRefusal,
+  sendDeclaredResponse,
+  sendProblem,
+  sendProblemWith,
+} from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
 
 const ID = "0f0e0d0c-0b0a-4908-8706-050403020100";
@@ -76,8 +83,27 @@ const CODE_IN_STATUS = new Set([
   "evidence.open.post",
   "evidence.commit.post",
   "submission.submit.post",
+  // PIL-K-IZJAVA-SRV: the second major of the submission answers as the first.
+  "submission.submit-second.post",
   "evidence.replay.post",
 ]);
+
+// Problem bodies that also name what the client must reload or attach
+// (declaration-v1 §7.3), with sample values for the extra fields. A closed list.
+const WITH_FIELDS: Record<string, Record<string, unknown>> = {
+  "student.declaration.put declaration_conflict": { currentVersion: 3 },
+  "student.declaration.put stale_revision": { currentRevision: 2 },
+  "student.declaration.put mandatory_attachment_missing": { conversationIds: [ID] },
+  "student.declaration.put attachment_stale": { conversationIds: [ID] },
+  "student.declaration-second.put declaration_conflict": { currentVersion: 3 },
+  "student.declaration-second.put stale_revision": { currentRevision: 2 },
+  "student.declaration-second.put mandatory_attachment_missing": { conversationIds: [ID] },
+  "student.declaration-second.put attachment_stale": { conversationIds: [ID] },
+  "student.declaration-third.put declaration_conflict": { currentVersion: 3 },
+  "student.declaration-third.put stale_revision": { currentRevision: 2 },
+  "student.declaration-third.put mandatory_attachment_missing": { conversationIds: [ID] },
+  "student.declaration-third.put attachment_stale": { conversationIds: [ID] },
+};
 
 function properties(schema: TSchema): Record<string, TSchema> {
   return (schema as TObject).properties;
@@ -103,7 +129,9 @@ describe("every route in the inventory", () => {
     expect(props["status"]).toMatchObject({ const: status });
     expect(props["requestId"]).toMatchObject({ type: "string", pattern: REQUEST_ID_PATTERN });
     // The answer problem.ts gives is valid against the route's own schema.
-    expect(Value.Check(spec.body as TSchema, problemOf(status, code, ID))).toBe(true);
+    const fields = WITH_FIELDS[`${id} ${code}`] ?? {};
+    const answer = { ...problemOf(status, code, ID), ...fields };
+    expect(Value.Check(spec.body as TSchema, answer)).toBe(true);
   });
 
   it("the shared errors, the fallback and 405 have the default problem body", () => {
@@ -222,6 +250,42 @@ describe("problemOf and sendProblem", () => {
   });
 });
 
+describe("sendProblemWith", () => {
+  const found = SERVER_ERRORS.find(
+    (spec) => spec.code === "declaration_conflict" && typeof spec.body === "object",
+  );
+  if (found === undefined) throw new Error("declaration_conflict is not a server error");
+  const stale: ErrorSpec = found;
+
+  it("adds the fields the route's own spec declares", () => {
+    const { response, answer } = fakeResponse();
+    sendProblemWith(response, stale, { currentVersion: 3 });
+    expect(answer.status).toBe(409);
+    expect(JSON.parse(answer.body ?? "")).toMatchObject({
+      error: "declaration_conflict",
+      code: "declaration_conflict",
+      currentVersion: 3,
+    });
+  });
+
+  it.each([
+    ["a field the spec does not declare", { currentVersion: 3, extra: "x" }],
+    ["a field of the wrong type", { currentVersion: "3" }],
+    ["a missing field", {}],
+  ])("answers 500 without the fields for %s", (_, fields) => {
+    const { response, answer } = fakeResponse();
+    sendProblemWith(response, stale, fields);
+    expect(answer.status).toBe(INTERNAL.error.status);
+    expect(answer.body).not.toContain("currentVersion");
+  });
+
+  it("answers 500 for a spec that is not a server error", () => {
+    const { response, answer } = fakeResponse();
+    sendProblemWith(response, { ...stale }, { currentVersion: 3 });
+    expect(answer.status).toBe(INTERNAL.error.status);
+  });
+});
+
 describe("requestIdOf", () => {
   it("is one UUID v4 per response, the same on every call", () => {
     const [a, b] = [fakeResponse(), fakeResponse()];
@@ -245,8 +309,6 @@ describe("sendJson", () => {
 
 // Only these files write JSON with writeJson: sendJson and sendProblem.
 const WRITERS = ["server/http/json.ts", "server/http/problem.ts"];
-// The transitional HTTP server is a smoke test only (docs/server-map.md, "Prelazno stanje").
-const LEGACY = ["server/app.ts"];
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -274,11 +336,7 @@ describe("server code", () => {
   it("never spells the old error body {error: ...} where it answers HTTP", () => {
     const old = files.filter((file) => {
       const text = readFileSync(join(root, file), "utf8");
-      return (
-        !LEGACY.includes(file) &&
-        /["']node:http["']/u.test(text) &&
-        /[{,]\s*error:\s*["'`]/u.test(text)
-      );
+      return /["']node:http["']/u.test(text) && /[{,]\s*error:\s*["'`]/u.test(text);
     });
     expect(old).toEqual([]);
   });
@@ -303,6 +361,35 @@ describe("sendBareRefusal", () => {
   ])("answers 500 internal for %s %s, which has no bare error", (id, status) => {
     const { response, answer } = fakeResponse();
     sendBareRefusal(response, route(id), status);
+    expect(answer.status).toBe(500);
+    expect(JSON.parse(answer.body ?? "{}")).toMatchObject({ code: INTERNAL.error.code });
+  });
+});
+
+describe("sendDeclaredResponse", () => {
+  const put = ROUTES.find((r) => r.id === "live.document.put")!;
+  const TOKEN = "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9";
+
+  it("answers a response of 400 or more the contract declares, with its body", () => {
+    for (const token of [TOKEN, null]) {
+      const { response, answer } = fakeResponse();
+      response.setHeader("etag", '"x"');
+      sendDeclaredResponse(response, put, 409, { outcome: "conflict", token });
+      expect(answer.status).toBe(409);
+      expect(JSON.parse(answer.body!)).toEqual({ outcome: "conflict", token });
+      expect(answer.headers["cache-control"]).toBe("no-store");
+      expect(answer.headers.etag).toBeUndefined();
+    }
+  });
+
+  it.each<[string, number, Record<string, unknown>]>([
+    ["a body the schema refuses", 409, { outcome: "conflict", token: "nije-uuid" }],
+    ["an extra field", 409, { outcome: "conflict", token: TOKEN, revision: 1 }],
+    ["a status the contract does not declare", 410, { outcome: "conflict", token: TOKEN }],
+    ["a success status", 200, { outcome: "accepted", token: TOKEN }],
+  ])("answers 500 internal for %s", (_name, status, body) => {
+    const { response, answer } = fakeResponse();
+    sendDeclaredResponse(response, put, status, body);
     expect(answer.status).toBe(500);
     expect(JSON.parse(answer.body ?? "{}")).toMatchObject({ code: INTERNAL.error.code });
   });

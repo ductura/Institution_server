@@ -16,17 +16,20 @@ import { hashSessionToken, SESSION_COOKIE_NAME } from "../session/index.ts";
 
 import { createFakeOidc, type FakeOidcMode } from "../../packages/test-fakes/oidc/index.ts";
 import { createAuthRoutes } from "./auth.ts";
-import { type AuthDeps, LOGIN_COOKIE_NAME } from "./auth-flow.ts";
+import { type AuthDeps, LOGIN_COOKIE_NAME, SIGNED_OUT_COOKIE_NAME } from "./auth-flow.ts";
 import { createDatabases } from "./databases.ts";
 import { sendHtmlProblem } from "./problem.ts";
-import { createLayers } from "./pipeline.ts";
+import { createLayers, type Layers } from "./pipeline.ts";
 import { type Running, startServer } from "./start.ts";
 
 const EXPIRES = new Date("2030-01-01T12:00:00Z");
+const OIDC_ISSUED_AT_MS = Date.parse("2026-11-25T12:00:00.000Z");
+const OIDC_EXPIRES_AT_MS = OIDC_ISSUED_AT_MS + 1_000; // One-second TTL in expired mode.
 
 let app: Running | undefined;
 let provider: Server | undefined;
 afterEach(async () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   await app?.close();
   if (provider) await new Promise<void>((done) => provider?.close(() => done()));
@@ -43,10 +46,19 @@ type Stack = {
 
 /**
  * The server first (its port names the callback), then the provider that
- * knows that callback. `delayUserinfo` holds the userinfo request back, so
- * the tokens of the expired mode are past their lifetime when they are used.
+ * knows that callback. `userinfoAtMs` freezes Date for the app and provider
+ * during issuance and explicitly sets the time of the real /me request.
+ * Network I/O and timers still run normally.
+ * `checkOrigin` gives the origin check of POST routes the server's own
+ * origin (the sign-out tests); every other test keeps `expectedOrigin: null`.
  */
-async function stack(mode: FakeOidcMode, delayUserinfo = 0): Promise<Stack> {
+async function stack(
+  mode: FakeOidcMode,
+  { checkOrigin = false, userinfoAtMs }: { checkOrigin?: boolean; userinfoAtMs?: number } = {},
+): Promise<Stack> {
+  if (userinfoAtMs !== undefined) {
+    vi.useFakeTimers({ toFake: ["Date"], now: OIDC_ISSUED_AT_MS });
+  }
   const opened: OpenSessionInput[] = [];
   const closed: string[] = [];
   const logged: string[] = [];
@@ -57,16 +69,16 @@ async function stack(mode: FakeOidcMode, delayUserinfo = 0): Promise<Stack> {
   const env: Record<string, string | undefined> = { NODE_ENV: "test" };
   const load = (): AuthDeps => {
     const config = loadAuthConfig(env);
-    const slow: typeof fetch = async (input, init) => {
-      const url = new URL(input instanceof Request ? input.url : String(input));
-      if (delayUserinfo > 0 && url.pathname === "/me") {
-        await new Promise((done) => setTimeout(done, delayUserinfo));
+    const fetchAtUserinfoTime: typeof fetch = (input, init) => {
+      if (userinfoAtMs !== undefined) {
+        const url = new URL(input instanceof Request ? input.url : String(input));
+        if (url.pathname === "/me") vi.setSystemTime(userinfoAtMs);
       }
       return fetch(input, init);
     };
     return {
       config,
-      oidc: createOidcClient(config, slow),
+      oidc: createOidcClient(config, fetchAtUserinfoTime),
       openSession: async (input) => {
         opened.push(input);
         return { ok: true, expires: EXPIRES };
@@ -78,14 +90,22 @@ async function stack(mode: FakeOidcMode, delayUserinfo = 0): Promise<Stack> {
       closeAllSessions: async () => undefined,
     };
   };
+  // The server listens on port 0 and the system names the port, so no port
+  // is probed and then bound. The origin check is built once that port is
+  // known; the pipeline calls it through `originCheck` below, and no request
+  // reaches it before then.
+  const base = createLayers({ expectedOrigin: null });
+  let originCheck = base.originCheck;
+  const layers: Layers = { ...base, originCheck: (req, res) => originCheck(req, res) };
   app = await startServer({
     host: "127.0.0.1",
     port: 0,
-    layers: createLayers({ expectedOrigin: null }),
+    layers,
     databases: createDatabases(),
     routes: createAuthRoutes(env, load),
   });
   const origin = `http://127.0.0.1:${app.port}`;
+  if (checkOrigin) originCheck = createLayers({ expectedOrigin: origin }).originCheck;
   const callback = `${origin}/api/v1/auth/callback`;
 
   const server = createServer();
@@ -117,7 +137,7 @@ function browser() {
   const jar = new Map<string, string>();
   const get = async (
     url: string,
-    init: { method?: string; form?: Record<string, string> } = {},
+    init: { method?: string; form?: Record<string, string>; headers?: Record<string, string> } = {},
   ) => {
     const response = await fetch(url, {
       method: init.method ?? "GET",
@@ -125,6 +145,7 @@ function browser() {
       headers: {
         cookie: [...jar].map(([name, value]) => `${name}=${value}`).join("; "),
         ...(init.form ? { "content-type": "application/x-www-form-urlencoded" } : {}),
+        ...init.headers,
       },
       ...(init.form ? { body: new URLSearchParams(init.form).toString() } : {}),
     });
@@ -132,7 +153,7 @@ function browser() {
       const [pair = ""] = cookie.split(";");
       const at = pair.indexOf("=");
       const name = pair.slice(0, at);
-      if (/Max-Age=0/u.test(cookie)) jar.delete(name);
+      if (/Max-Age=0|expires=Thu, 01 Jan 1970/iu.test(cookie)) jar.delete(name);
       else jar.set(name, pair.slice(at + 1));
     }
     return response;
@@ -149,7 +170,7 @@ function location(response: Response, base: string): string {
 /** Login on the server, the account form on the provider, and back: the callback answer. */
 async function signIn(origin: string, account = "demo-student") {
   const b = browser();
-  const start = await b.get(`${origin}/api/v1/auth/login?returnTo=/radovi`);
+  const start = await b.get(`${origin}/api/v1/auth/login?returnTo=/aplikacija/radovi`);
   expect(start.status).toBe(303);
   expect(b.jar.has(LOGIN_COOKIE_NAME)).toBe(true);
   const authorize = location(start, origin);
@@ -160,22 +181,26 @@ async function signIn(origin: string, account = "demo-student") {
   );
   const back = location(await b.get(resume), resume);
   expect(back.startsWith(`${origin}/api/v1/auth/callback?`)).toBe(true);
-  return { answer: await b.get(back), jar: b.jar };
+  return { answer: await b.get(back), jar: b.jar, browser: b };
 }
 
-/** The neutral page: the contract's HTML error, no cache, the attempt cleared, no session. */
-async function expectPage(answer: Response, status: number, logged: string[]) {
-  expect(answer.status).toBe(status);
-  expect(answer.headers.get("content-type")).toBe("text/html; charset=utf-8");
+/**
+ * A failed login (STU-R01): a 303 to the sign-in page with the contract's
+ * code, no cache, no session cookie, and no value from the provider or the
+ * request in the logs.
+ */
+async function expectFailureRedirect(
+  answer: Response,
+  code: "login_failed" | "provider_unavailable",
+  origin: string,
+  logged: string[],
+) {
+  expect(answer.status).toBe(303);
+  expect(answer.headers.get("location")).toBe(`${origin}/aplikacija/prijava?greska=${code}`);
   expect(answer.headers.get("cache-control")).toBe("no-store");
-  expect(answer.headers.get("x-request-id")).toEqual(expect.any(String));
-  expect(answer.headers.get("location")).toBeNull();
   const cookies = answer.headers.getSetCookie();
   expect(cookies.some((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`))).toBe(false);
-  const body = await answer.text();
-  expect(body).toMatch(/^<!doctype html>\n<html lang="hr">/u);
-  expect(body).toContain("Prijava nije dovršena");
-  expect(body).toContain('href="/api/v1/auth/login"');
+  expect(await answer.text()).toBe("");
   // Logs carry a stage and a code, never a value from the provider or the request.
   expect(logged.join("\n")).not.toMatch(/demo-student|code=|state=/u);
   return cookies;
@@ -186,7 +211,7 @@ describe("login against the fake OIDC provider in each of its modes", () => {
     const { origin, opened, closed } = await stack("success");
     const { answer, jar } = await signIn(origin);
     expect(answer.status).toBe(303);
-    expect(answer.headers.get("location")).toBe(`${origin}/radovi`);
+    expect(answer.headers.get("location")).toBe(`${origin}/aplikacija/radovi`);
     expect(answer.headers.get("cache-control")).toBe("no-store");
     const cookies = answer.headers.getSetCookie();
     expect(cookies).toContain(
@@ -202,10 +227,10 @@ describe("login against the fake OIDC provider in each of its modes", () => {
     expect(closed).toEqual([]);
   });
 
-  it("refuse: access_denied ends on the 400 page, with no session", async () => {
+  it("refuse: access_denied ends on the sign-in page as login_failed, with no session", async () => {
     const { origin, opened, logged } = await stack("refuse");
     const { answer, jar } = await signIn(origin);
-    const cookies = await expectPage(answer, 400, logged);
+    const cookies = await expectFailureRedirect(answer, "login_failed", origin, logged);
     expect(cookies).toEqual([
       `${LOGIN_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
     ]);
@@ -215,10 +240,10 @@ describe("login against the fake OIDC provider in each of its modes", () => {
   });
 
   it("expired: tokens past their lifetime when used end on the 400 page, with no session", async () => {
-    const { origin, opened, logged } = await stack("expired", 1_500);
+    const { origin, opened, logged } = await stack("expired", { userinfoAtMs: OIDC_EXPIRES_AT_MS });
     const { answer } = await signIn(origin, "demo-teacher");
     // Refused where the tokens are used (userinfo answers 401), not anywhere earlier.
-    const cookies = await expectPage(answer, 400, logged);
+    const cookies = await expectFailureRedirect(answer, "login_failed", origin, logged);
     expect(cookies).toEqual([
       `${LOGIN_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
     ]);
@@ -229,14 +254,11 @@ describe("login against the fake OIDC provider in each of its modes", () => {
     expect(opened).toEqual([]);
   });
 
-  it("unavailable: the login itself ends on the 503 page, with no attempt cookie", async () => {
+  it("unavailable: the login itself ends on the sign-in page as provider_unavailable, with no attempt cookie", async () => {
     const { origin, opened, logged } = await stack("unavailable");
     const answer = await fetch(`${origin}/api/v1/auth/login`, { redirect: "manual" });
-    const cookies = await expectPage(answer, 503, logged);
+    const cookies = await expectFailureRedirect(answer, "provider_unavailable", origin, logged);
     expect(cookies).toEqual([]);
-    expect(await (await fetch(`${origin}/api/v1/auth/login`)).text()).toContain(
-      "Prijava preko AAI@EduHr trenutačno ne odgovara.",
-    );
     expect(opened).toEqual([]);
   });
 });
@@ -256,7 +278,7 @@ describe("the login routes over HTTP", () => {
   it("build the callback URL from the configuration, never from Host", async () => {
     const { origin, opened } = await stack("success");
     const b = browser();
-    const start = await b.get(`${origin}/api/v1/auth/login?returnTo=/radovi`);
+    const start = await b.get(`${origin}/api/v1/auth/login?returnTo=/aplikacija/radovi`);
     const authorize = location(start, origin);
     const interaction = location(await b.get(authorize), authorize);
     const resume = location(
@@ -275,7 +297,7 @@ describe("the login routes over HTTP", () => {
       },
     });
     expect(answer.status).toBe(303);
-    expect(answer.headers.get("location")).toBe(`${origin}/radovi`);
+    expect(answer.headers.get("location")).toBe(`${origin}/aplikacija/radovi`);
     expect(opened).toHaveLength(1);
   });
 
@@ -291,23 +313,137 @@ describe("the login routes over HTTP", () => {
     );
     const back = location(await b.get(resume), resume);
     expect((await b.get(back)).status).toBe(303);
-    expect((await b.get(back)).status).toBe(400);
+    const replay = await b.get(back);
+    expect(replay.status).toBe(303);
+    expect(replay.headers.get("location")).toBe(`${origin}/aplikacija/prijava?greska=login_failed`);
     expect(opened).toHaveLength(1);
   });
 
   it("expired, used at once: the same mode signs in, so only the lifetime refuses above", async () => {
-    const { origin, opened } = await stack("expired");
+    const { origin, opened } = await stack("expired", { userinfoAtMs: OIDC_EXPIRES_AT_MS - 1 });
     const { answer } = await signIn(origin, "demo-teacher");
     expect(answer.status).toBe(303);
     expect(opened).toHaveLength(1);
   });
 });
 
+// INT-20b: signing out of Ductura also ends the session at the provider, and
+// the first login after it asks the provider to sign in again.
+describe("signing out against the fake OIDC provider", () => {
+  type Browser = ReturnType<typeof browser>;
+  const signOut = (b: Browser, origin: string) =>
+    b.get(`${origin}/api/v1/auth/logout`, {
+      method: "POST",
+      headers: { origin, "sec-fetch-site": "same-origin" },
+    });
+  /** Starts a login; the authorize URL and where the provider sends the browser from it. */
+  async function startAgain(b: Browser, origin: string) {
+    const start = await b.get(`${origin}/api/v1/auth/login`);
+    expect(start.status).toBe(303);
+    const authorize = new URL(location(start, origin));
+    const next = location(await b.get(authorize.href), authorize.href);
+    return { authorize, next };
+  }
+  const silent = (origin: string, next: string) =>
+    next.startsWith(`${origin}/api/v1/auth/callback?`);
+
+  it("signing in twice without a sign-out is silent the second time", async () => {
+    const { origin } = await stack("success");
+    const { answer, browser: b } = await signIn(origin);
+    expect(answer.status).toBe(303);
+    const { authorize, next } = await startAgain(b, origin);
+    expect(authorize.searchParams.has("prompt")).toBe(false);
+    expect(silent(origin, next)).toBe(true);
+  });
+
+  it("the sign-out goes on to end the provider session, so the next login asks again", async () => {
+    const { origin, closed } = await stack("success", { checkOrigin: true });
+    const { browser: b, issuer } = await signedIn(origin);
+    const out = await signOut(b, origin);
+    expect(out.status).toBe(303);
+    expect(closed).toHaveLength(1);
+    const end = new URL(location(out, origin));
+    expect(end.origin).toBe(issuer);
+    expect(end.searchParams.get("post_logout_redirect_uri")).toBe(`${origin}/`);
+    expect(end.searchParams.get("client_id")).toBe("ductus-local");
+
+    // The provider's confirmation page, answered as its own script would.
+    const page = await b.get(end.href);
+    const html = await page.text();
+    const action = /<form[^>]*action="([^"]+)"/u.exec(html)?.[1];
+    expect(action).toBeDefined();
+    const inputs = Object.fromEntries(
+      [...html.matchAll(/<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"/gu)].map((m) => [
+        m[1]!,
+        m[2]!,
+      ]),
+    );
+    let step = await b.get(new URL(action!, issuer).href, {
+      method: "POST",
+      form: { ...inputs, logout: "yes" },
+    });
+    let target = location(step, issuer);
+    while (target.startsWith(issuer)) {
+      step = await b.get(target);
+      target = location(step, issuer);
+    }
+    expect(target).toBe(`${origin}/`);
+
+    // INT-20d: without the sign-out mark, so that what asks again is the
+    // provider whose session ended, not the prompt=login the mark adds.
+    expect(b.jar.get(SIGNED_OUT_COOKIE_NAME)).toBe("1");
+    b.jar.delete(SIGNED_OUT_COOKIE_NAME);
+    const { authorize, next } = await startAgain(b, origin);
+    expect(authorize.searchParams.has("prompt")).toBe(false);
+    expect(authorize.searchParams.has("max_age")).toBe(false);
+    expect(silent(origin, next)).toBe(false);
+    expect(new URL(next).pathname).toMatch(/^\/interaction\//u);
+  });
+
+  it("a sign-out that never reaches the provider still makes the next login ask again, once", async () => {
+    const { origin, opened } = await stack("success", { checkOrigin: true });
+    const { browser: b } = await signedIn(origin);
+    // INT-20e: the login attempt signedIn left in the jar goes with the sign-out.
+    expect(b.jar.has(LOGIN_COOKIE_NAME)).toBe(true);
+    expect((await signOut(b, origin)).status).toBe(303);
+    expect(b.jar.has(LOGIN_COOKIE_NAME)).toBe(false);
+
+    const { authorize, next } = await startAgain(b, origin);
+    expect(authorize.searchParams.getAll("prompt")).toEqual(["login"]);
+    expect(authorize.searchParams.getAll("max_age")).toEqual(["0"]);
+    expect(silent(origin, next)).toBe(false);
+    const resume = location(
+      await b.get(`${next}/login`, { method: "POST", form: { account: "demo-student" } }),
+      next,
+    );
+    const back = location(await b.get(resume), resume);
+    const answer = await b.get(back);
+    // The callback of this attempt needs an auth_time from after it began
+    // (INT-20d); the fake provider sends one, as max_age was asked for.
+    expect(answer.status).toBe(303);
+    expect(opened).toHaveLength(2);
+    expect(b.jar.has(SIGNED_OUT_COOKIE_NAME)).toBe(false);
+
+    // That login cleared the mark: the one after it is silent again.
+    const after = await startAgain(b, origin);
+    expect(after.authorize.searchParams.has("prompt")).toBe(false);
+    expect(silent(origin, after.next)).toBe(true);
+  });
+
+  async function signedIn(origin: string) {
+    const { answer, browser: b } = await signIn(origin);
+    expect(answer.status).toBe(303);
+    const start = await b.get(`${origin}/api/v1/auth/login`);
+    const issuer = new URL(location(start, origin)).origin;
+    return { browser: b, issuer };
+  }
+});
+
 describe("a login configuration that does not load", () => {
   // Ported from Ductus tests/unit/auth/routes.test.ts at 078c780 ("ends on
   // the neutral page, naming no variable"), over the real routes here.
   it.each([["production"], [undefined]])(
-    "D-09: the fake provider with NODE_ENV %s ends on the 503 page, naming no variable",
+    "D-09: the fake provider with NODE_ENV %s ends on the sign-in page as provider_unavailable, naming no variable",
     async (nodeEnv) => {
       const logged: string[] = [];
       vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {

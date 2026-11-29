@@ -2,6 +2,8 @@ import { Type, type TSchema } from "@sinclair/typebox";
 
 import { closed, defineRoute, type ErrorSpec, messageKeyOf } from "../schema/index.ts";
 
+import { DocumentKind, WorkKind } from "./shared.ts";
+
 // Port of Ductus src/server/evidence/{open,commit}-route.ts and ingest-http.ts at
 // d52a92c3 (docs/BACKEND.md 4.13). These two routes answer every refusal as
 // {status: <code>}, not {error: <code>}: the browser client of that revision
@@ -157,12 +159,45 @@ export const open = defineRoute({
         documentId: Type.String({ minLength: 1 }),
         evidenceProfileId: Text(120),
         ...WorkState,
+        // SRV-7F (docs/contracts/document-schema-v3.md §7): the version of the work, which is
+        // the schemaVersion of its revision 0, and the server's SHA-256 of that revision, at
+        // every revision. The server always sends both; they are optional only so that a
+        // client of an earlier minor stays valid, and a client that lacks them treats the
+        // work as unconfirmed (no v3).
+        schemaVersion: Type.Optional(
+          Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
+        ),
+        // KR-V4-SRV (docs/contracts/document-schema-v4.md §10): widening schemaVersion to 4
+        // is refused by contracts:breaking (as DocumentKind and WorkKind, SRV-V14-KIND-ENUM),
+        // so the version of a text work, 1 to 4, is also sent here. The server always sends it
+        // for a text work, beside schemaVersion for 1 to 3; for a v4 work schemaVersion is
+        // absent. The rule for a client: version = workSchemaVersion ?? schemaVersion; a
+        // client without this field sees a v4 work as unconfirmed.
+        workSchemaVersion: Type.Optional(
+          Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3), Type.Literal(4)]),
+        ),
+        revisionZeroHash: Type.Optional(Sha256),
+        // SRV-V13-UGOVOR-VRSTA: the kind of the work, fixed at its start; the server always
+        // sends it, optional only for contracts:breaking. For "slides" the version of the
+        // slides schema is slidesSchemaVersion and schemaVersion is absent.
+        documentKind: Type.Optional(DocumentKind),
+        workKind: Type.Optional(WorkKind),
+        slidesSchemaVersion: Type.Optional(Type.Literal(1)),
+        // SRV-V14-KIND: for "spreadsheet" the version of the sheet model is sheetSchemaVersion
+        // (1) and schemaVersion is absent; sent only together with workKind "spreadsheet".
+        // SRV-V14-KIND-ENUM: workKind is the kind of the work, always sent; documentKind is
+        // sent only for "text" and "slides" (kind = workKind ?? documentKind ?? "text").
+        sheetSchemaVersion: Type.Optional(Type.Literal(1)),
         /** Exact JCS bytes of the snapshot of currentRevision. */
         document: Base64,
         // The receipt keys of the work's evidence domain; the route sends [] when the domain
         // has none, and the client then treats the work as unavailable (openedWorkFrom).
         receiptKeys: Type.Array(ReceiptKey),
         submitted: Type.Boolean(),
+        // IZV-RUTE-1a (ED-22): acceptedAt of the newest signed receipt of the work, the minute
+        // the receipt signs; null while none is signed. The server always sends it; optional
+        // only so that a client of an earlier minor stays valid.
+        lastSignedAt: Type.Optional(Type.Union([Minute, Type.Null()])),
       }),
     },
   ],
@@ -170,6 +205,12 @@ export const open = defineRoute({
 });
 
 const Accepted = Type.Union([Type.Literal("committed"), Type.Literal("duplicate")]);
+/**
+ * M3.6 (D-212): a repeated commit (same documentId and clientTransactionId, same segment) is
+ * answered with the first answer's revision and `duplicate: true`, and writes no new row. The
+ * key is present only on a duplicate; `status: "duplicate"` stays for existing clients.
+ */
+const DuplicateMark = Type.Optional(Type.Literal(true));
 
 export const commit = defineRoute({
   id: "evidence.commit.post",
@@ -189,6 +230,25 @@ export const commit = defineRoute({
       baseRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 }),
       segments: Type.Array(Base64, { minItems: 1, maxItems: 1 }),
       document: Base64,
+      // F4-EDI-R05-SRV (B3): the client resolved a stale_base by keeping its own text.
+      resolution: Type.Optional(
+        Type.Object(
+          {
+            kind: Type.Literal("keep_local"),
+            conflictBaseRevision: Type.Integer({
+              minimum: 0,
+              maximum: Number.MAX_SAFE_INTEGER - 2,
+            }),
+          },
+          {
+            additionalProperties: false,
+            description:
+              "Only when this commit keeps the local text over a conflict: conflictBaseRevision is " +
+              "the revision that text was written on, below baseRevision (422 invalid otherwise). " +
+              "A retry sends the same resolution, or none if the first had none.",
+          },
+        ),
+      ),
     }),
   },
   responses: [
@@ -197,6 +257,7 @@ export const commit = defineRoute({
       description: "stored and signed",
       body: closed({
         status: Accepted,
+        duplicate: DuplicateMark,
         revision: Count,
         receipt: closed({ status: Type.Literal("signed"), signedReceipt: SignedReceipt }),
       }),
@@ -207,6 +268,7 @@ export const commit = defineRoute({
       headers: ["retry-after"],
       body: closed({
         status: Accepted,
+        duplicate: DuplicateMark,
         revision: Count,
         receipt: closed({ status: Type.Literal("pending_signature") }),
       }),
@@ -236,7 +298,7 @@ const Microsecond = Type.String({
 });
 
 /** SignedSubmissionReceiptV2 (Ductus src/domain/forensics/submission-receipt-v2.ts). */
-const SignedSubmissionReceipt = closed({
+export const SignedSubmissionReceipt = closed({
   payload: closed({
     receiptSchema: Type.Literal("ductus-submission-receipt-v2"),
     submissionId: Uuid,
@@ -272,21 +334,10 @@ const SignedSubmissionReceipt = closed({
   }),
 });
 
-export const submit = defineRoute({
-  id: "submission.submit.post",
-  method: "POST",
-  path: "/api/v1/submission",
-  inventory: "app/api/submission/route.ts",
-  access: "student_owner",
-  summary:
-    "The student submits the revision they saw: exactly {documentId, revision}, at most 1 KiB; " +
-    "no time, text of the work or hash comes from the client. Same Origin, `ductus-protocol: 1`. The " +
-    "database clock at the click is the time; the revision is reconstructed and, only when it " +
-    "matches, the submission is recorded and its signed receipt returned. The first click binds: " +
-    "another revision later is 409 already_requested. Another student's or a missing work is " +
-    "404. 503 carries the stage and `retry-after: 5`.",
+/** The request and the answers of a submission, the same in both majors of the route. */
+const SUBMIT_SHAPE = {
   request: {
-    contentType: "application/json",
+    contentType: "application/json" as const,
     maxBodyBytes: 1024,
     body: closed({
       documentId: Type.String({ minLength: 1 }),
@@ -302,38 +353,80 @@ export const submit = defineRoute({
       body: closed({ status: Type.Literal("submitted"), receipt: SignedSubmissionReceipt }),
     },
   ],
-  errors: [
-    refusal(403, "forbidden"),
-    refusal(426, "upgrade_required"),
-    refusal(415, "unsupported_media_type"),
-    refusal(401, "unauthenticated"),
-    refusal(413, "too_large"),
-    refusal(408, "timeout"),
-    refusal(400, "bad_request"),
-    refusal(422, "invalid"),
-    refusal(404, "not_found"),
-    refusal(409, "blocked", {
-      reason: Type.Union(
-        ["segment_unsigned", "record_mismatch", "record_discontinuous", "no_evidence"].map((r) =>
-          Type.Literal(r),
-        ),
+};
+const SUBMIT_ERRORS = [
+  refusal(403, "forbidden"),
+  refusal(426, "upgrade_required"),
+  refusal(415, "unsupported_media_type"),
+  refusal(401, "unauthenticated"),
+  refusal(413, "too_large"),
+  refusal(408, "timeout"),
+  refusal(400, "bad_request"),
+  refusal(422, "invalid"),
+  refusal(404, "not_found"),
+  refusal(409, "blocked", {
+    reason: Type.Union(
+      ["segment_unsigned", "record_mismatch", "record_discontinuous", "no_evidence"].map((r) =>
+        Type.Literal(r),
       ),
-    }),
-    refusal(409, "stale_revision", { currentRevision: Count }),
-    refusal(409, "already_requested", { revision: Positive }),
-    refusal(409, "not_acknowledged"),
-    refusal(409, "not_open"),
-    unavailable([
-      "context",
-      "request",
-      "record",
-      "chain",
-      "storage",
-      "verification",
-      "submission",
-      "signing",
-    ]),
-  ],
+    ),
+  }),
+  refusal(409, "stale_revision", { currentRevision: Count }),
+  refusal(409, "already_requested", { revision: Positive }),
+  refusal(409, "not_acknowledged"),
+  refusal(409, "not_open"),
+  unavailable([
+    "context",
+    "request",
+    "record",
+    "chain",
+    "storage",
+    "verification",
+    "submission",
+    "signing",
+  ]),
+];
+
+export const submit = defineRoute({
+  id: "submission.submit.post",
+  method: "POST",
+  path: "/api/v1/submission",
+  inventory: "app/api/submission/route.ts",
+  access: "student_owner",
+  summary:
+    "The student submits the revision they saw: exactly {documentId, revision}, at most 1 KiB; " +
+    "no time, text of the work or hash comes from the client. Same Origin, `ductus-protocol: 1`. The " +
+    "database clock at the click is the time; the revision is reconstructed and, only when it " +
+    "matches, the submission is recorded and its signed receipt returned. The first click binds: " +
+    "another revision later is 409 already_requested. Another student's or a missing work is " +
+    "404. 503 carries the stage and `retry-after: 5`.",
+  ...SUBMIT_SHAPE,
+  errors: SUBMIT_ERRORS,
+});
+
+// PIL-K-IZJAVA-SRV (owner decision of 23. 11. 2026; orchestrator review
+// c.7090474307 on ductura/Institution_server#646): the refusal of a submission whose assignment
+// requires a declaration the student has not confirmed for the submitted
+// revision is 409 declaration_required, never 503. A new answer of
+// submission.submit.post breaks its clients (scripts/check-breaking.ts), so it
+// is the next major of the route under its own path; the first major stays as
+// it was and refuses the same case with its 503 request. Nothing is written for
+// a refused submission, and the receipt (submission-receipt-v2) is the same.
+export const submitV2 = defineRoute({
+  id: "submission.submit-second.post",
+  method: "POST",
+  path: "/api/v1/submission/v2",
+  inventory: "app/api/submission/v2/route.ts",
+  access: "student_owner",
+  summary:
+    "The second major of submission.submit.post: the same body, guards, answers and receipt, and " +
+    "one more answer. While the assignment requires a declaration (declarationRequired in " +
+    "student.declaration.get) and none is confirmed for the submitted revision, the submission is " +
+    "refused with 409 declaration_required and nothing is written; the student confirms the " +
+    "declaration and submits again. A retry alone never changes it, so it has no `retry-after`. " +
+    "submission.submit.post answers the same case with 503 request.",
+  ...SUBMIT_SHAPE,
+  errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
 });
 
 // Port of Ductus src/server/evidence/replay-route.ts and
@@ -391,6 +484,22 @@ export const replay = defineRoute({
         resumeDocuments: Type.Record(Type.String({ pattern: "^[0-9a-f]{64}$" }), Type.String(), {
           additionalProperties: false,
         }),
+        // F4-EDI-R05-SRV (B2): per segment on this page committed over a conflict.
+        // Optional for clients of older versions; this server always sends it.
+        resolutions: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ kind: Type.Literal("keep_local"), conflictBaseRevision: Count }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose revision was committed over a conflict: " +
+                "the text of the committing device was kept over revision conflictBaseRevision. " +
+                "A segment without an entry resolved no conflict; the same for owner and teacher. " +
+                "Sent on every page since 1.193.0.",
+            },
+          ),
+        ),
       }),
     },
   ],
@@ -409,4 +518,4 @@ export const replay = defineRoute({
   ],
 });
 
-export const evidenceRoutes = [open, commit, submit, replay] as const;
+export const evidenceRoutes = [open, commit, submit, submitV2, replay] as const;

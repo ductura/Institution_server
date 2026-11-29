@@ -7,6 +7,7 @@ import {
   checkFolders,
   listAreaFolders,
   readAreas,
+  readCopiedFolders,
   readCallers,
   readImports,
   readTable,
@@ -24,6 +25,13 @@ const REQUIRED_AREAS = [
   "external/storage",
   "external/keys",
   "external/email",
+  // SRV-1201 (Ductus ai-request-v1, M9.0-S2 step 1): the AI assistant port's adapter.
+  "external/assistant",
+  "external/assistant-tools",
+  // SRV-V22-ISVU-PORT (val 22): the ISVU source port and its synthetic adapter.
+  "external/isvu",
+  // ISTR-2 steps 1-2 (M3.9a, D-72, D-209): the RFC 3161 time-stamp port.
+  "external/tsa",
   "database",
   "log",
   "metrics",
@@ -42,9 +50,22 @@ const REQUIRED_AREAS = [
   "institution",
   // PLAN.md §3 area, made by DAN-851-2b (S-M-2, problem report).
   "support",
+  "source-lookup",
+  // SRV-9B (Ductus#2028 c.7041664094, ✓ C-6): the public check of a receipt.
+  "public-verification",
+  // SRV-1205 (Ductus ai-request-v1 step 5): the worker's sweep of assistant requests.
+  "assistant",
+  // SRV-1502 (M3.2, B-9): the worker process, first its receipt signing.
+  "worker",
+  // SRV-1401 (DAN-296, M1.6): idle expiry of a session.
+  "identity",
+  // SRV-1803 (M8.2, Ductus#2052 c.7062877544): the DOCX import reader.
+  "import",
   "contracts",
   "domain",
   "test-server",
+  // SRV-1512 (plan M7.9, R-07): checks across areas that are a condition of the build.
+  "tests",
 ];
 
 describe("readTable and readAreas", () => {
@@ -144,6 +165,28 @@ describe("checkFolders", () => {
   });
 });
 
+describe("copied folders", () => {
+  it("reads the copied-folder table and lets only those folders stay unmapped", () => {
+    const md = [
+      "### Kopirane mape izvan karte",
+      "",
+      "| Mapa | Sadržaj |",
+      "|---|---|",
+      "| `server/copied` | x |",
+      "| `server/http` | y |",
+      "| `server/gone` | z |",
+    ].join("\n");
+    const copied = readCopiedFolders(md);
+    expect(copied).toEqual(["copied", "http", "gone"]);
+    const areas = [{ key: "http", dir: "server/http", status: "postoji" }] as const;
+    expect(checkFolders([...areas], ["copied", "http", "stray"], copied)).toEqual([
+      "server/http is an area: take it off the copied folders",
+      "server/gone is listed as copied but is missing",
+      "server/stray is not in docs/server-map.md",
+    ]);
+  });
+});
+
 describe("docs/server-map.md", () => {
   const { areas, problems } = readAreas(MAP);
   const keys = areas.map((a) => a.key);
@@ -160,7 +203,7 @@ describe("docs/server-map.md", () => {
   // folders marked postoji, and that no folder exists unmapped or still planned.
   it("matches the folders under server/", () => {
     expect(areas.filter((a) => a.status === "postoji").length).toBeGreaterThan(0);
-    expect(checkFolders(areas, listAreaFolders(ROOT))).toEqual([]);
+    expect(checkFolders(areas, listAreaFolders(ROOT), readCopiedFolders(MAP))).toEqual([]);
   });
 
   it("has an import row for every area, naming only known areas", () => {
@@ -181,8 +224,15 @@ describe("docs/server-map.md", () => {
     expect(importers("test-server")).toEqual([]);
     // Adapters reach only the shared infrastructure; storage and keys may also
     // use domain (Ductus#87 c.6884683623), still inward, as database does.
+    // The assistant adapter implements the port type held in domain the same
+    // way (SRV-1201, ai-request-v1 "Port i sintetički adapter").
     const infrastructure = ["settings", "log", "metrics"];
-    const mayUseDomain = ["external/storage", "external/keys"];
+    const mayUseDomain = [
+      "external/storage",
+      "external/keys",
+      "external/assistant",
+      "external/assistant-tools",
+    ];
     for (const area of keys.filter((k) => k.startsWith("external/"))) {
       const allowed = mayUseDomain.includes(area) ? [...infrastructure, "domain"] : infrastructure;
       expect(
@@ -192,7 +242,7 @@ describe("docs/server-map.md", () => {
     }
   });
 
-  it("lets only storage and keys among the adapters import domain", () => {
+  it("lets only storage, keys, the assistant and its tools among the adapters import domain", () => {
     expect(imports.get("external/storage")).toContain("domain");
     expect(imports.get("external/keys")).toContain("domain");
     expect(imports.get("external/srce-auth")).not.toContain("domain");
@@ -201,7 +251,12 @@ describe("docs/server-map.md", () => {
       importers("domain")
         .filter((a) => a.startsWith("external/"))
         .sort(),
-    ).toEqual(["external/keys", "external/storage"]);
+    ).toEqual([
+      "external/assistant",
+      "external/assistant-tools",
+      "external/keys",
+      "external/storage",
+    ]);
   });
 
   it("names as callers exactly the areas that may import each area", () => {

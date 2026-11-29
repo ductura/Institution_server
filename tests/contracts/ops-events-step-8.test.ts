@@ -21,30 +21,173 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTRACT_ONLY, INVENTORY, ROUTES, SERVER_SOURCES } from "../../server/contracts/index.ts";
 import {
   AREA_NAMES,
+  createAcknowledgmentRouteFor,
+  createAdminActionLogRouteFor,
+  createAdminCourseRouteFor,
+  createAiTransferRoutesFor,
+  createAssignmentCopyRouteFor,
+  createAssignmentCurrentVersionRouteFor,
+  createEnrollmentCodeStateRouteFor,
+  createTeacherRoleRoutesFor,
+  createAssignmentGradeRouteFor,
+  createAssistantMatchRoutesFor,
+  createAssistantRoutesFor,
+  createAssistantSettingRouteFor,
+  createAttachmentRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
   createClientErrorRoute,
+  createCollaborationCommentsRouteFor,
+  createCommentRoutesFor,
+  createConsultationRecordRoutesFor,
+  createConsultationSlotRoutesFor,
+  createCourseAggregateRouteFor,
+  createDeadlineExtensionRoutesFor,
+  createDeclarationQuestionRoutesFor,
+  createLateSubmissionRoutesFor,
+  createSubmissionReconstructionRoutesFor,
+  createCourseAssistantRoutesFor,
+  createQuestionnaireResponsesRoutesFor,
+  createQuestionnaireExportRoutesFor,
+  createQualitativeMaterialsRoutesFor,
+  createQualitativeSegmentsRoutesFor,
+  createDeclarationRequiredRoutesFor,
+  createDirectEditRoutesFor,
+  createSuggestionRoutesFor,
   createDownloadsManifestRoute,
+  createEventDisputeRoutesFor,
   createEvidenceCommitRouteFor,
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
+  createFacultyRuleRoutesFor,
+  createFacultyThresholdRoutesFor,
   createHealthRoute,
+  createImportRoutesFor,
+  createInputRhythmRoutesFor,
+  createInstitutionAssignmentRoutesFor,
+  createInstitutionConfigRoutesFor,
   createInstitutionCourseRoutesFor,
+  createInstitutionGroupRoutesFor,
+  createInstitutionReadRoutesFor,
   createInterfaceLocaleRoutesFor,
   createInternalInstitutionRoutes,
+  createKeyDatesRoutesFor,
   createLayers,
+  createLegalHoldRoutesFor,
+  createLiveRoutesFor,
+  createMentorNotesRoutesFor,
+  createMentorWorkingStyleRoutesFor,
+  createPracticeJournalRoutesFor,
+  createWorkTeamRoutesFor,
+  createPeerReviewRoutesFor,
+  createQualitativeCodesRoutesFor,
+  createMentorshipConsultationRoutesFor,
+  createMentorshipFollowRoutesFor,
+  createWorkPlanRoutesFor,
+  createMentorshipRequestRoutesFor,
+  createMentorshipStudentRoutesFor,
+  createMerlinPackageRoutesFor,
+  createMerlinRosterRoutesFor,
   createMeRouteFor,
+  createMilestoneTemplateRoutesFor,
+  createAssignmentRubricRoutesFor,
+  createAssignmentCodeTestsRoutesFor,
+  createQuestionnaireRoutesFor,
+  createWorkRubricRoutesFor,
+  createWorkTemplateRoutesFor,
+  createAssignmentTemplateRoutesFor,
+  createFormatRulesRoutesFor,
+  createNotificationsRoutesFor,
   createOperatorDenialLog,
+  createOriginCompositionRoutesFor,
+  createPilotMetricsRouteFor,
+  createOpsEventsRouteFor,
+  createAnalysisRoutesFor,
+  createPortableRecordRouteFor,
+  createProblemReportInboxRoutesFor,
   createProblemReportRouteFor,
+  createProblemReportsRouteFor,
+  createProcessSummaryDetailsRouteFor,
+  createProcessSummaryRouteFor,
+  createPublicVerificationRoutesFor,
+  createReadyRoute,
+  createRetentionRouteFor,
+  createReturnForRevisionRoutesFor,
+  createRevisionRequestsRouteFor,
+  createRevisionSendRouteFor,
+  createRevisionRestoreRouteFor,
+  createRosterImportRoutesFor,
+  createIsvuSourceRoutesFor,
+  createSelfNoteSealedRoutesFor,
+  createSettingsReadRoutes,
   createSettingsValuesPutRoute,
+  createSourceLookupRouteFor,
+  createSourceNotebookRoutesFor,
+  createSourceProofRoutesFor,
+  createStaffAffiliationRouteFor,
+  createStatementRoutesFor,
+  createStatusRouteFor,
+  createStudentAccessLogRouteFor,
+  createStudentConversationsRouteFor,
+  createStudentAssignmentsRouteFor,
+  createStudentAssignmentWorkRouteFor,
+  createStudentDataExportRoutesFor,
+  createStudentDeadlineHistoryRouteFor,
+  createStudentMentoredAssignmentsRouteFor,
+  createStudentNotesRoutesFor,
+  createStudentNoticeRouteFor,
+  createStudentSubmissionRoutesFor,
+  createReceiptPdfRoutesFor,
+  createStudentWorkRoutesFor,
+  createStudentWriteRoutesFor,
+  createSubmissionPackageRoutesFor,
+  createSubmissionRouteFor,
+  createSubmissionWithdrawalRoutesFor,
+  createTeacherDeclarationRouteFor,
+  createTeacherDeclarationV2RouteFor,
+  createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationConversationRouteFor,
+  createTeacherSubmissionNotesRouteFor,
+  createTeacherFastPathRouteFor,
+  createTeacherMentorshipRequestRoutesFor,
+  createTeacherReadRoutesFor,
+  createTeacherRosterRoutesFor,
+  createTeacherSourceRoutesFor,
+  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionsBulkRoutesFor,
+  createTeacherWorkingCriteriaRoutesFor,
+  createWorkRevisionDueRoutesFor,
+  createTeacherWorkRoutesFor,
+  createTeacherSubmittedVersionRoutesFor,
+  createTeachingTeamRoutesFor,
+  createTextCheckConfigRoute,
+  createThesisRoutesFor,
+  createThesisTopicRoutesFor,
+  createThesisCommitteeRoutesFor,
+  createThesisOverviewRoutesFor,
   createWebAuthnRoutesFor,
+  createWorkAccessRouteFor,
+  createWorkCompareRouteFor,
+  createWorkExportRouteFor,
+  createSheetCsvRouteFor,
+  createSheetXlsxRouteFor,
+  createWorkExportSlidesRouteFor,
+  createWorkInterviewPdfRouteFor,
+  createWorkInterviewRoutesFor,
+  createWorkMessagesRoutesFor,
+  createWorkMilestonesRoutesFor,
+  createWorkPdfRouteFor,
+  createWorkSourceRoutesFor,
+  createWorkVersionRouteFor,
+  createWorkVersionsRouteFor,
   INTERNAL_INSTITUTION_GET,
   INTERNAL_INSTITUTIONS_POST,
-  operatorPolicyLayer,
   type OperatorList,
+  operatorPolicyLayer,
   type Route,
   routesOf,
   type SecondFactor,
+  createWorkAccommodationRoutesFor,
 } from "../../server/http/index.ts";
 import { checkEvent } from "../../server/log/index.ts";
 import { newSessionToken, sessionTokenFromCookie } from "../../server/session/index.ts";
@@ -400,29 +543,221 @@ const CONTRACT_PATHS: ReadonlySet<string> = new Set(ROUTES.map((r) => r.path));
  * mount) is no path of the router (PREDPROVJERA and QA self-check on #337).
  */
 const STAND_IN = {} as never;
-const ENTRY_ROUTES: Readonly<Record<string, () => readonly Route[]>> = {
-  createHealthRoute: () => [createHealthRoute({ health: STAND_IN, serverVersion: "0.0.0" })],
-  createClientContextRoute: () => [createClientContextRoute()],
-  createClientErrorRoute: () => [createClientErrorRoute()],
-  createEvidenceOpenRoute: () => [createEvidenceOpenRoute(STAND_IN)],
-  createDownloadsManifestRoute: () => [createDownloadsManifestRoute()],
-  createSettingsValuesPutRoute: () => [createSettingsValuesPutRoute({ writer: STAND_IN })],
-  createInterfaceLocaleRoutesFor: () => createInterfaceLocaleRoutesFor(STAND_IN),
-  createProblemReportRouteFor: () => [createProblemReportRouteFor(STAND_IN)],
-  createInstitutionCourseRoutesFor: () => createInstitutionCourseRoutesFor(STAND_IN),
-  createWebAuthnRoutesFor: () =>
-    createWebAuthnRoutesFor({ withActor: STAND_IN, webauthnCredentials: STAND_IN }, null),
-  createEvidenceCommitRouteFor: () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN)],
-  createEvidenceReplayRouteFor: () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)],
-  createMeRouteFor: () => [createMeRouteFor(STAND_IN)],
-  createInternalInstitutionRoutes: () => createInternalInstitutionRoutes({ env: {} }),
-  createAuthRoutes: () => createAuthRoutes({}),
-  routesOf: () => routesOf(AREA_NAMES),
-};
+// An ordered list, not a record: the entry point calls one factory twice
+// (createSubmissionRouteFor, protocol 1 and 2). F4-SYNC-SRV: the table of the
+// migration base, where many more areas are mounted than on main.
+const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
+  ["createHealthRoute", () => [createHealthRoute({ health: STAND_IN, serverVersion: "0.0.0" })]],
+  ["createReadyRoute", () => [createReadyRoute({ check: STAND_IN, draining: STAND_IN })]],
+  ["createStatusRouteFor", () => [createStatusRouteFor(STAND_IN, STAND_IN, STAND_IN)]],
+  ["createClientContextRoute", () => [createClientContextRoute()]],
+  ["createClientErrorRoute", () => [createClientErrorRoute()]],
+  ["createEvidenceOpenRoute", () => [createEvidenceOpenRoute(STAND_IN)]],
+  ["createStudentAssignmentWorkRouteFor", () => [createStudentAssignmentWorkRouteFor(STAND_IN)]],
+  ["createStudentNotesRoutesFor", () => createStudentNotesRoutesFor(STAND_IN)],
+  ["createWorkSourceRoutesFor", () => createWorkSourceRoutesFor(STAND_IN)],
+  ["createSourceNotebookRoutesFor", () => createSourceNotebookRoutesFor(STAND_IN)],
+  ["createSourceProofRoutesFor", () => createSourceProofRoutesFor(STAND_IN)],
+  ["createTextCheckConfigRoute", () => [createTextCheckConfigRoute(STAND_IN)]],
+  ["createTeacherWorkRoutesFor", () => createTeacherWorkRoutesFor(STAND_IN)],
+  [
+    "createTeacherSubmittedVersionRoutesFor",
+    () => createTeacherSubmittedVersionRoutesFor(STAND_IN),
+  ],
+  ["createOriginCompositionRoutesFor", () => createOriginCompositionRoutesFor(STAND_IN)],
+  ["createAssistantMatchRoutesFor", () => createAssistantMatchRoutesFor(STAND_IN)],
+  ["createAiTransferRoutesFor", () => createAiTransferRoutesFor(STAND_IN)],
+  ["createInputRhythmRoutesFor", () => createInputRhythmRoutesFor(STAND_IN)],
+  ["createRevisionRestoreRouteFor", () => [createRevisionRestoreRouteFor(STAND_IN)]],
+  ["createFacultyThresholdRoutesFor", () => createFacultyThresholdRoutesFor(STAND_IN)],
+  ["createTeacherSourceRoutesFor", () => createTeacherSourceRoutesFor(STAND_IN)],
+  ["createTeacherWorkingCriteriaRoutesFor", () => createTeacherWorkingCriteriaRoutesFor(STAND_IN)],
+  ["createWorkRevisionDueRoutesFor", () => createWorkRevisionDueRoutesFor(STAND_IN)],
+  ["createSourceLookupRouteFor", () => [createSourceLookupRouteFor(STAND_IN, {})]],
+  ["createPublicVerificationRoutesFor", () => createPublicVerificationRoutesFor(STAND_IN)],
+  ["createDownloadsManifestRoute", () => [createDownloadsManifestRoute()]],
+  ["createSettingsValuesPutRoute", () => [createSettingsValuesPutRoute({ writer: STAND_IN })]],
+  ["createSettingsReadRoutes", () => createSettingsReadRoutes(STAND_IN)],
+  ["createInterfaceLocaleRoutesFor", () => createInterfaceLocaleRoutesFor(STAND_IN)],
+  ["createProblemReportRouteFor", () => [createProblemReportRouteFor(STAND_IN)]],
+  ["createProblemReportsRouteFor", () => [createProblemReportsRouteFor(STAND_IN)]],
+  ["createInstitutionCourseRoutesFor", () => createInstitutionCourseRoutesFor(STAND_IN)],
+  ["createEnrollmentCodeStateRouteFor", () => [createEnrollmentCodeStateRouteFor(STAND_IN)]],
+  ["createTeacherRoleRoutesFor", () => createTeacherRoleRoutesFor(STAND_IN)],
+  ["createInstitutionAssignmentRoutesFor", () => createInstitutionAssignmentRoutesFor(STAND_IN)],
+  [
+    "createAssignmentCurrentVersionRouteFor",
+    () => [createAssignmentCurrentVersionRouteFor(STAND_IN)],
+  ],
+  ["createAssignmentGradeRouteFor", () => [createAssignmentGradeRouteFor(STAND_IN)]],
+  ["createInstitutionGroupRoutesFor", () => createInstitutionGroupRoutesFor(STAND_IN)],
+  ["createAdminCourseRouteFor", () => [createAdminCourseRouteFor(STAND_IN)]],
+  ["createRosterImportRoutesFor", () => createRosterImportRoutesFor(STAND_IN)],
+  ["createIsvuSourceRoutesFor", () => createIsvuSourceRoutesFor(STAND_IN)],
+  ["createLiveRoutesFor", () => createLiveRoutesFor(STAND_IN)],
+  ["createCollaborationCommentsRouteFor", () => [createCollaborationCommentsRouteFor(STAND_IN)]],
+  ["createRevisionRequestsRouteFor", () => [createRevisionRequestsRouteFor(STAND_IN)]],
+  ["createRevisionSendRouteFor", () => [createRevisionSendRouteFor(STAND_IN)]],
+  ["createWorkMessagesRoutesFor", () => createWorkMessagesRoutesFor(STAND_IN)],
+  ["createMentorshipFollowRoutesFor", () => createMentorshipFollowRoutesFor(STAND_IN)],
+  ["createWorkPlanRoutesFor", () => createWorkPlanRoutesFor(STAND_IN)],
+  ["createSelfNoteSealedRoutesFor", () => createSelfNoteSealedRoutesFor(STAND_IN)],
+  ["createNotificationsRoutesFor", () => createNotificationsRoutesFor(STAND_IN, STAND_IN)],
+  ["createCommentRoutesFor", () => createCommentRoutesFor(STAND_IN, STAND_IN)],
+  ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
+  ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
+  ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],
+  ["createConsultationRecordRoutesFor", () => createConsultationRecordRoutesFor(STAND_IN)],
+  ["createEventDisputeRoutesFor", () => createEventDisputeRoutesFor(STAND_IN)],
+  ["createWorkMilestonesRoutesFor", () => createWorkMilestonesRoutesFor(STAND_IN)],
+  ["createMilestoneTemplateRoutesFor", () => createMilestoneTemplateRoutesFor(STAND_IN)],
+  ["createAssignmentRubricRoutesFor", () => createAssignmentRubricRoutesFor(STAND_IN)],
+  ["createAssignmentCodeTestsRoutesFor", () => createAssignmentCodeTestsRoutesFor(STAND_IN)],
+  ["createQuestionnaireRoutesFor", () => createQuestionnaireRoutesFor(STAND_IN)],
+  ["createWorkRubricRoutesFor", () => createWorkRubricRoutesFor(STAND_IN)],
+  ["createWorkTemplateRoutesFor", () => createWorkTemplateRoutesFor(STAND_IN)],
+  ["createAssignmentTemplateRoutesFor", () => createAssignmentTemplateRoutesFor(STAND_IN)],
+  ["createFormatRulesRoutesFor", () => createFormatRulesRoutesFor(STAND_IN)],
+  ["createReturnForRevisionRoutesFor", () => createReturnForRevisionRoutesFor(STAND_IN)],
+  ["createAcknowledgmentRouteFor", () => [createAcknowledgmentRouteFor(STAND_IN)]],
+  [
+    "createWebAuthnRoutesFor",
+    () => createWebAuthnRoutesFor({ withActor: STAND_IN, webauthnCredentials: STAND_IN }, null),
+  ],
+  ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN)]],
+  ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
+  ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],
+  ["createWorkExportRouteFor", () => [createWorkExportRouteFor(STAND_IN)]],
+  ["createSheetCsvRouteFor", () => [createSheetCsvRouteFor(STAND_IN)]],
+  ["createSheetXlsxRouteFor", () => [createSheetXlsxRouteFor(STAND_IN)]],
+  [
+    "createWorkExportSlidesRouteFor",
+    () => [createWorkExportSlidesRouteFor(STAND_IN, {}, process.cwd())],
+  ],
+  ["createPortableRecordRouteFor", () => [createPortableRecordRouteFor(STAND_IN, STAND_IN)]],
+  ["createSubmissionPackageRoutesFor", () => createSubmissionPackageRoutesFor(STAND_IN, STAND_IN)],
+  ["createWorkPdfRouteFor", () => [createWorkPdfRouteFor(STAND_IN, undefined)]],
+  ["createWorkVersionRouteFor", () => [createWorkVersionRouteFor(STAND_IN, STAND_IN)]],
+  ["createWorkCompareRouteFor", () => [createWorkCompareRouteFor(STAND_IN, STAND_IN)]],
+  ["createConsultationSlotRoutesFor", () => createConsultationSlotRoutesFor(STAND_IN)],
+  ["createWorkInterviewRoutesFor", () => createWorkInterviewRoutesFor(STAND_IN)],
+  ["createWorkInterviewPdfRouteFor", () => [createWorkInterviewPdfRouteFor(STAND_IN)]],
+  ["createMentorshipRequestRoutesFor", () => createMentorshipRequestRoutesFor(STAND_IN)],
+  ["createMentorshipStudentRoutesFor", () => createMentorshipStudentRoutesFor(STAND_IN)],
+  ["createMentorshipConsultationRoutesFor", () => createMentorshipConsultationRoutesFor(STAND_IN)],
+  ["createStudentWorkRoutesFor", () => createStudentWorkRoutesFor(STAND_IN)],
+  ["createKeyDatesRoutesFor", () => createKeyDatesRoutesFor(STAND_IN)],
+  ["createTeachingTeamRoutesFor", () => createTeachingTeamRoutesFor(STAND_IN)],
+  ["createMentorNotesRoutesFor", () => createMentorNotesRoutesFor(STAND_IN)],
+  ["createMentorWorkingStyleRoutesFor", () => createMentorWorkingStyleRoutesFor(STAND_IN)],
+  ["createPracticeJournalRoutesFor", () => createPracticeJournalRoutesFor(STAND_IN)],
+  ["createWorkTeamRoutesFor", () => createWorkTeamRoutesFor(STAND_IN)],
+  ["createPeerReviewRoutesFor", () => createPeerReviewRoutesFor(STAND_IN)],
+  ["createQualitativeCodesRoutesFor", () => createQualitativeCodesRoutesFor(STAND_IN)],
+  ["createThesisRoutesFor", () => createThesisRoutesFor(STAND_IN)],
+  ["createThesisTopicRoutesFor", () => createThesisTopicRoutesFor(STAND_IN)],
+  ["createThesisCommitteeRoutesFor", () => createThesisCommitteeRoutesFor(STAND_IN)],
+  ["createThesisOverviewRoutesFor", () => createThesisOverviewRoutesFor(STAND_IN)],
+  ["createAttachmentRoutesFor", () => createAttachmentRoutesFor(STAND_IN, {}, process.cwd())],
+  ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],
+  ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 2)]],
+  ["createDeclarationRequiredRoutesFor", () => createDeclarationRequiredRoutesFor(STAND_IN)],
+  ["createDeclarationQuestionRoutesFor", () => createDeclarationQuestionRoutesFor(STAND_IN)],
+  ["createLateSubmissionRoutesFor", () => createLateSubmissionRoutesFor(STAND_IN)],
+  [
+    "createSubmissionReconstructionRoutesFor",
+    () => createSubmissionReconstructionRoutesFor(STAND_IN),
+  ],
+  ["createCourseAssistantRoutesFor", () => createCourseAssistantRoutesFor(STAND_IN)],
+  ["createQuestionnaireResponsesRoutesFor", () => createQuestionnaireResponsesRoutesFor(STAND_IN)],
+  ["createQuestionnaireExportRoutesFor", () => createQuestionnaireExportRoutesFor(STAND_IN)],
+  ["createQualitativeMaterialsRoutesFor", () => createQualitativeMaterialsRoutesFor(STAND_IN)],
+  ["createQualitativeSegmentsRoutesFor", () => createQualitativeSegmentsRoutesFor(STAND_IN)],
+  ["createProcessSummaryRouteFor", () => [createProcessSummaryRouteFor(STAND_IN, STAND_IN, {})]],
+  [
+    "createProcessSummaryDetailsRouteFor",
+    () => [createProcessSummaryDetailsRouteFor(STAND_IN, STAND_IN, {})],
+  ],
+  ["createTeacherFastPathRouteFor", () => [createTeacherFastPathRouteFor(STAND_IN, STAND_IN, {})]],
+  ["createStudentSubmissionRoutesFor", () => createStudentSubmissionRoutesFor(STAND_IN)],
+  ["createReceiptPdfRoutesFor", () => createReceiptPdfRoutesFor(STAND_IN, null)],
+  ["createStudentNoticeRouteFor", () => [createStudentNoticeRouteFor(STAND_IN)]],
+  ["createStudentAssignmentsRouteFor", () => [createStudentAssignmentsRouteFor(STAND_IN)]],
+  [
+    "createStudentMentoredAssignmentsRouteFor",
+    () => [createStudentMentoredAssignmentsRouteFor(STAND_IN)],
+  ],
+  ["createStudentAccessLogRouteFor", () => [createStudentAccessLogRouteFor(STAND_IN)]],
+  ["createStudentWriteRoutesFor", () => createStudentWriteRoutesFor(STAND_IN)],
+  ["createMeRouteFor", () => [createMeRouteFor(STAND_IN)]],
+  ["createStaffAffiliationRouteFor", () => [createStaffAffiliationRouteFor(STAND_IN)]],
+  ["createTeacherReadRoutesFor", () => createTeacherReadRoutesFor(STAND_IN)],
+  [
+    "createTeacherSubmissionDetailRouteFor",
+    () => [createTeacherSubmissionDetailRouteFor(STAND_IN)],
+  ],
+  ["createTeacherDeclarationRouteFor", () => [createTeacherDeclarationRouteFor(STAND_IN)]],
+  ["createTeacherDeclarationV2RouteFor", () => [createTeacherDeclarationV2RouteFor(STAND_IN)]],
+  ["createTeacherDeclarationV3RouteFor", () => [createTeacherDeclarationV3RouteFor(STAND_IN)]],
+  [
+    "createTeacherDeclarationConversationRouteFor",
+    () => [createTeacherDeclarationConversationRouteFor(STAND_IN)],
+  ],
+  ["createTeacherSubmissionNotesRouteFor", () => [createTeacherSubmissionNotesRouteFor(STAND_IN)]],
+  ["createCourseAggregateRouteFor", () => [createCourseAggregateRouteFor(STAND_IN)]],
+  ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
+  ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],
+  ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
+  ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
+  ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
+  ["createRetentionRouteFor", () => [createRetentionRouteFor(STAND_IN)]],
+  ["createFacultyRuleRoutesFor", () => createFacultyRuleRoutesFor(STAND_IN)],
+  ["createAssistantSettingRouteFor", () => [createAssistantSettingRouteFor(STAND_IN)]],
+  ["createInstitutionConfigRoutesFor", () => createInstitutionConfigRoutesFor(STAND_IN)],
+  ["createWorkAccessRouteFor", () => [createWorkAccessRouteFor(STAND_IN)]],
+  ["createTeacherRosterRoutesFor", () => createTeacherRosterRoutesFor(STAND_IN)],
+  ["createInstitutionReadRoutesFor", () => createInstitutionReadRoutesFor(STAND_IN)],
+  ["createDeadlineExtensionRoutesFor", () => createDeadlineExtensionRoutesFor(STAND_IN)],
+  ["createLegalHoldRoutesFor", () => createLegalHoldRoutesFor(STAND_IN)],
+  [
+    "createStudentDataExportRoutesFor",
+    () => createStudentDataExportRoutesFor(STAND_IN, {}, process.cwd()),
+  ],
+  ["createStudentDeadlineHistoryRouteFor", () => [createStudentDeadlineHistoryRouteFor(STAND_IN)]],
+  [
+    "createSubmissionWithdrawalRoutesFor",
+    () => createSubmissionWithdrawalRoutesFor(STAND_IN, STAND_IN),
+  ],
+  ["createAssignmentCopyRouteFor", () => [createAssignmentCopyRouteFor(STAND_IN)]],
+  ["createMerlinRosterRoutesFor", () => createMerlinRosterRoutesFor(STAND_IN)],
+  ["createMerlinPackageRoutesFor", () => createMerlinPackageRoutesFor(STAND_IN)],
+  [
+    "createTeacherSubmissionsBulkRoutesFor",
+    () => createTeacherSubmissionsBulkRoutesFor(STAND_IN, STAND_IN),
+  ],
+  ["createAssistantRoutesFor", () => createAssistantRoutesFor(STAND_IN)],
+  ["createStudentConversationsRouteFor", () => [createStudentConversationsRouteFor(STAND_IN)]],
+  ["createStatementRoutesFor", () => createStatementRoutesFor(STAND_IN)],
+  [
+    "createTeacherMentorshipRequestRoutesFor",
+    () => createTeacherMentorshipRequestRoutesFor(STAND_IN),
+  ],
+  ["createWorkAccommodationRoutesFor", () => createWorkAccommodationRoutesFor(STAND_IN)],
+  ["createInternalInstitutionRoutes", () => createInternalInstitutionRoutes({ env: {} })],
+  ["createAuthRoutes", () => createAuthRoutes({})],
+  ["routesOf", () => routesOf(AREA_NAMES)],
+];
 /** The factories the routes: [...] of server.ts calls, without its comments. */
 function entryFactories(entry: string): string[] {
-  return entryTable(entry).calls.map((call) => /^\w+/u.exec(call)![0]);
+  return entryTable(entry).calls.map((call) => /\b(?:create\w+|routesOf)\b/u.exec(call)![0]);
 }
+/**
+ * The one wrapper of the base's table (SRV-PROBNI): a route that does not
+ * answer for a practice assignment. It wraps a factory call, or maps over
+ * one with exactly this postfix; anything else stays in rest.
+ */
+const WRAPPER = "excludePracticeAssignment";
+const WRAPPED_MAP = ".map((route) => excludePracticeAssignment(route, databases.main))";
 /**
  * The calls of that table, each with its balanced arguments, and what is
  * left between them: only commas, spreads and space when every route is a
@@ -434,23 +769,40 @@ function entryTable(entry: string): { calls: string[]; rest: string } {
   const calls: string[] = [];
   let rest = "";
   let at = 0;
-  for (const match of table.matchAll(/\b(?:create\w+|routesOf)\(/gu)) {
+  for (const match of table.matchAll(
+    /\b(?:create\w+|routesOf|excludePracticeAssignment)\(|\.map\(/gu,
+  )) {
     if (match.index < at) continue;
     let end = match.index + match[0].length;
     for (let depth = 1; depth > 0 && end < table.length; end += 1)
       depth += table[end] === "(" ? 1 : table[end] === ")" ? -1 : 0;
-    rest += table.slice(at, match.index);
-    calls.push(table.slice(match.index, end).replace(/\s+/gu, " "));
+    const call = table
+      .slice(match.index, end)
+      .replace(/\s+/gu, " ")
+      .replace(/,\s*\)/gu, ")");
+    const between = table.slice(at, match.index);
+    // A map counts only right after a call, and only as the wrapper's postfix.
+    if (match[0] === ".map(") {
+      if (call !== WRAPPED_MAP || calls.length === 0 || between.trim() !== "") continue;
+      calls[calls.length - 1] += call;
+      at = end;
+      continue;
+    }
+    // The wrapper counts only around one factory call.
+    if (call.startsWith(WRAPPER) && !/^excludePracticeAssignment\( ?create\w+\(/u.test(call))
+      continue;
+    rest += between;
+    calls.push(call);
     at = end;
   }
   return { calls, rest: rest + table.slice(at) };
 }
 const ENTRY_TEXT = readFileSync(new URL("../../server/server.ts", import.meta.url), "utf8");
-const ENTRY_IDS: readonly string[] = Object.values(ENTRY_ROUTES).flatMap((routes) =>
+const ENTRY_IDS: readonly string[] = ENTRY_ROUTES.flatMap(([, routes]) =>
   routes().map((r) => r.contract.id),
 );
-/** What the server mounts, plus ops.events.get, which 843-2 mounts. */
-const MOUNTED = ROUTES.filter((r) => ENTRY_IDS.includes(r.id) || r.id === "ops.events.get");
+/** What the server mounts; ops.events.get among it since 843-2. */
+const MOUNTED = ROUTES.filter((r) => ENTRY_IDS.includes(r.id));
 const NO_ROUTE_PATH = "/api/v1/no-such-route";
 /**
  * The router's template for a path without parameters, whatever the method:
@@ -617,19 +969,29 @@ describe("answerable, for every route of the inventory", () => {
     }
   });
 
-  it("a route only in the contract is not mounted: GET settings values is 405", async () => {
-    const get = await answerable("GET", "/api/v1/settings/values");
-    expect(CONTRACT_ONLY).toContain("settings.values.get");
-    expect([get.has(200), get.has(405)]).toEqual([false, true]);
+  // F4-SYNC-SRV: on the migration base settings.values.get is mounted (SRV-7E),
+  // so every route still only in the contract is checked, not one example.
+  it("a route only in the contract is not mounted: none answers its own statuses", async () => {
+    expect(CONTRACT_ONLY).not.toContain("settings.values.get");
+    expect(MOUNTED.map((r) => r.id)).toContain("settings.values.get");
+    // DAN-843-2: the entry point mounts ops.events.get itself.
+    expect(CONTRACT_ONLY).not.toContain("ops.events.get");
+    expect(ENTRY_IDS).toContain("ops.events.get");
     expect(MOUNTED.map((r) => r.id)).toContain("ops.events.get");
-    for (const id of CONTRACT_ONLY)
-      expect(MOUNTED.some((r) => r.id === id)).toBe(id === "ops.events.get");
+    for (const id of CONTRACT_ONLY) expect(MOUNTED.some((r) => r.id === id)).toBe(false);
+    for (const route of ROUTES.filter((r) => CONTRACT_ONLY.includes(r.id))) {
+      const allowed = await answerable(route.method, route.path);
+      const other = MOUNTED.some((r) => r.path === route.path);
+      expect(allowed.has(405), route.id).toBe(other);
+      for (const r of route.responses) expect(allowed.has(r.status), route.id).toBe(false);
+    }
   });
 
-  // QA self-check on #337: ready and status have a contract and no mount, so
-  // a row of either is the router's 404 (route none), never a 200.
-  it("the table is the entry point's: GET ready and GET status are not mounted", async () => {
-    expect(entryFactories(ENTRY_TEXT)).toEqual(Object.keys(ENTRY_ROUTES));
+  // QA self-check on #337: on main, ready and status had a contract and no
+  // mount. F4-SYNC-SRV: the migration base mounts both (SRV-1812), so a row of
+  // either is the route's own answer; a route only in the contract stays 404.
+  it("the table is the entry point's: GET ready and GET status are mounted", async () => {
+    expect(entryFactories(ENTRY_TEXT)).toEqual(ENTRY_ROUTES.map(([name]) => name));
     const { calls, rest } = entryTable(ENTRY_TEXT);
     expect(rest).toMatch(/^[\s,.]*$/u);
     expect(calls.at(-1)).toBe("routesOf(AREAS)");
@@ -647,20 +1009,35 @@ describe("answerable, for every route of the inventory", () => {
       ).toBe(!internal.includes(id));
     for (const path of ["/api/v1/ready", "/api/v1/status"]) {
       expect(ROUTES.some((r) => r.path === path)).toBe(true);
-      expect((await answerable("GET", path)).size, path).toBe(0);
+      expect((await answerable("GET", path)).has(200), path).toBe(true);
     }
+    // The wrapper counts around a factory call and as its exact map postfix only.
+    const wrappedFactories = entryFactories(ENTRY_TEXT);
+    expect(wrappedFactories).toContain("createWorkPdfRouteFor");
+    expect(wrappedFactories).toContain("createMerlinRosterRoutesFor");
+    const otherMap = ENTRY_TEXT.replace(
+      /\.map\(\(route\) =>\s*excludePracticeAssignment\(route, databases\.main\),?\s*\)/u,
+      ".map((route) => route)",
+    );
+    expect(otherMap).not.toBe(ENTRY_TEXT);
+    expect(entryTable(otherMap).rest).not.toMatch(/^[\s,.]*$/u);
+    const bare = ENTRY_TEXT.replace(
+      "...routesOf(AREAS),",
+      "...routesOf(AREAS),\n      excludePracticeAssignment(held, databases.main),",
+    );
+    expect(entryTable(bare).rest).not.toMatch(/^[\s,.]*$/u);
     expect((await answerable("GET", "/api/v1/health")).has(200)).toBe(true);
     // A factory called but missing here, or a comment that names one, is told apart.
     const extra = ENTRY_TEXT.replace(
       "...routesOf(AREAS),",
-      "...routesOf(AREAS),\n      createReadyRoute(x),",
+      "...routesOf(AREAS),\n      createNoSuchRoute(x),",
     );
-    expect(entryFactories(extra)).toContain("createReadyRoute");
+    expect(entryFactories(extra)).toContain("createNoSuchRoute");
     const commented = ENTRY_TEXT.replace(
       "...routesOf(AREAS),",
-      "...routesOf(AREAS),\n      // createReadyRoute(x),",
+      "...routesOf(AREAS),\n      // createNoSuchRoute(x),",
     );
-    expect(entryFactories(commented)).toEqual(Object.keys(ENTRY_ROUTES));
+    expect(entryFactories(commented)).toEqual(ENTRY_ROUTES.map(([name]) => name));
   });
 
   it("a path outside the contract gives nothing; route none its own set", async () => {

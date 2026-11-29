@@ -14,12 +14,19 @@ import {
   createWithActor,
   createWorkOpener,
 } from "../../server/database/index.ts";
-import { canonicalizeJcs } from "../../server/domain/index.ts";
+import {
+  canonicalizeJcs,
+  type JcsJsonValue,
+  revisionZeroDocument,
+} from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
-import { InMemoryEvidencePayloadStore } from "../../server/external/storage/index.ts";
+import {
+  createEditStepsV1Replayer,
+  InMemoryEvidencePayloadStore,
+} from "../../server/external/storage/index.ts";
 import {
   createDatabases,
   createEvidenceCommitRouteFor,
@@ -39,7 +46,7 @@ import {
 // Every institution, person, token and key is random and synthetic; the
 // login exists only while this file runs.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_evidence_replay_route_app";
 const ORIGIN = "https://ductura.example.invalid";
 const ROOT = join(import.meta.dirname, "../..");
@@ -96,6 +103,38 @@ const { chain } = JSON.parse(
   };
 };
 
+/**
+ * F4S-08: the commit replays a text segment's steps from the work's current
+ * document, so the three events are the golden chain's, on the work's own
+ * revision 0: its one paragraph, and the third event inserting at its start.
+ */
+const replayer = createEditStepsV1Replayer();
+const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
+const onZero = (event: Record<string, unknown>) =>
+  "touchedNodeIds" in event ? { ...event, touchedNodeIds: [zero.nodes[0]!.id] } : event;
+const thirdGolden = chain.segments[1]!.segment.events[0]!;
+const events = [
+  onZero(chain.segments[0]!.segment.events[0]!),
+  onZero(chain.segments[0]!.segment.events[1]!),
+  {
+    ...thirdGolden,
+    steps: (thirdGolden.steps as Record<string, unknown>[]).map((step) => ({
+      ...step,
+      from: 1,
+      to: 1,
+    })),
+  },
+];
+const states: string[] = [];
+events.reduce(
+  (document, event) => {
+    const next = replayer.apply(document, event as never);
+    states.push(canonicalizeJcs(replayer.toCanonical(next)));
+    return next;
+  },
+  replayer.load(zero as unknown as JcsJsonValue),
+);
+
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 let app: pg.Pool;
 let server: Running;
@@ -148,8 +187,12 @@ async function fixture(): Promise<void> {
     [id.k1, id.a, id.vesna],
   );
   await q(
-    `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'`,
+    `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
     [id.k1, id.a, id.vesna, [id.ana, id.ivo]],
   );
   await q(
@@ -296,7 +339,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     documentId = body.documentId;
     start = Buffer.from(body.document, "base64").toString("utf8");
     const template = chain.segments[0]!.segment;
-    const document = canonicalizeJcs(chain.documentStates[1]!.value);
+    const document = states[0]!;
     segment = canonicalizeJcs({
       ...template,
       documentId,
@@ -310,7 +353,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       evidenceProfileId: body.evidenceProfileId,
       events: [
         {
-          ...template.events[0],
+          ...events[0],
           sequence: 1,
           beforeDocumentHash: body.documentHash,
           afterDocumentHash: sha256(document),
@@ -343,6 +386,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       startDocument: start,
       segments: [segment],
       resumeDocuments: {},
+      resolutions: {},
     });
     expect(page.text).toBe(canonicalizeJcs(page.body));
   });
@@ -405,8 +449,8 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       segmentCount: number;
     };
     const template = chain.segments[0]!.segment;
-    const before = canonicalizeJcs(chain.documentStates[1]!.value);
-    const after = canonicalizeJcs(chain.documentStates[2]!.value);
+    const before = states[0]!;
+    const after = states[1]!;
     const second = canonicalizeJcs({
       ...template,
       documentId,
@@ -420,7 +464,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       evidenceProfileId: (JSON.parse(segment) as { evidenceProfileId: string }).evidenceProfileId,
       events: [
         {
-          ...template.events[1],
+          ...events[1],
           sequence: 2,
           beforeDocumentHash: sha256(before),
           afterDocumentHash: sha256(after),
@@ -451,5 +495,115 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     const head = fresh.body.head;
     const later = await replay({ documentId, from: 1, head }, tokens.vesna);
     expect(later.body).toMatchObject({ from: 1, segments: [second], startDocument: null });
+  });
+  it("F4-EDI-R05-SRV (B2): a stored resolution is on the page of its segment, the same bytes for owner and teacher", async () => {
+    // Written as the commit with a resolution writes it (B1): revision 2, kept over revision 0.
+    const second = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
+      segmentHash: string;
+      segmentCount: number;
+    };
+    const written = await admin.query(
+      `INSERT INTO evidence.revision_resolution (receipt_id, evidence_package_id, institution_id,
+         principal_id, document_id, revision, conflict_base_revision, kind, created_at)
+       SELECT r.id, r.evidence_package_id, r.institution_id, $3, $1, 2, 0, 'keep_local', now()
+         FROM evidence.receipt r WHERE r.institution_id = $2 AND r.payload_sha256 = $4`,
+      [documentId, id.a, id.ana, second.segmentHash],
+    );
+    expect(written.rowCount).toBe(1);
+    const resolved = { [second.segmentHash]: { kind: "keep_local", conflictBaseRevision: 0 } };
+    const owner = await replay({ documentId, from: 0 }, tokens.ana);
+    const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
+    expect(owner.status).toBe(200);
+    expect(owner.body.resolutions).toEqual(resolved);
+    expect(teacher.text).toBe(owner.text);
+    expect(owner.text).toBe(canonicalizeJcs(owner.body));
+    // A later page names its own segment.
+    const later = await replay({ documentId, from: 1, head: second }, tokens.vesna);
+    expect(later.body).toMatchObject({ from: 1, resolutions: resolved });
+    // A reader who may not see the work still gets the answer of a missing one.
+    for (const who of [tokens.ivo, tokens.petra, tokens.marko]) {
+      expect((await replay({ documentId, from: 0 }, who)).status).toBe(404);
+    }
+  });
+  it("F4-EDI-R05-SRV (B3): a commit with a resolution through the route is on the replay page; a wrong base or a changed retry writes nothing", async () => {
+    const first = JSON.parse(segment) as { evidenceProfileId: string };
+    const head = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
+      segmentHash: string;
+      segmentCount: number;
+    };
+    const template = chain.segments[1]!.segment;
+    const before = states[1]!;
+    const after = states[2]!;
+    const third = canonicalizeJcs({
+      ...template,
+      documentId,
+      // F4S-09: keep_local over a conflict stands on a revision another session wrote.
+      sessionId: `sesija-${suffix}-druga`,
+      segmentId: `segment-${suffix}-3`,
+      sequenceFrom: 3,
+      sequenceTo: 3,
+      initialDocumentHash: sha256(before),
+      finalDocumentHash: sha256(after),
+      predecessorSegmentHash: head.segmentHash,
+      evidenceProfileId: first.evidenceProfileId,
+      events: [
+        {
+          ...events[2],
+          sequence: 3,
+          beforeDocumentHash: sha256(before),
+          afterDocumentHash: sha256(after),
+        },
+      ],
+    });
+    const body = (resolution: unknown) => ({
+      documentId,
+      clientTransactionId: `tx-${suffix}-3`,
+      baseRevision: 2,
+      segments: [Buffer.from(third, "utf8").toString("base64")],
+      document: Buffer.from(after, "utf8").toString("base64"),
+      ...(resolution === undefined ? {} : { resolution }),
+    });
+    // The base the commit is written on resolves no conflict: 422, and nothing is stored.
+    const equal = await post(
+      "/api/v1/evidence/commit",
+      body({ kind: "keep_local", conflictBaseRevision: 2 }),
+      tokens.ana,
+    );
+    expect(equal).toMatchObject({ status: 422, body: { status: "invalid" } });
+    expect((await replay({ documentId, from: 0 }, tokens.ana)).body.segmentCount).toBe(2);
+
+    const keep = { kind: "keep_local", conflictBaseRevision: 1 };
+    const committed = await post("/api/v1/evidence/commit", body(keep), tokens.ana);
+    expect(committed).toMatchObject({ status: 200, body: { status: "committed", revision: 3 } });
+    // The same request again is the same answer; without the resolution, or with another
+    // base M, it is another request: 409, and the stored resolution stays as it was.
+    const again = await post("/api/v1/evidence/commit", body(keep), tokens.ana);
+    expect(again).toMatchObject({ status: 200, body: { duplicate: true, revision: 3 } });
+    const changed = await post("/api/v1/evidence/commit", body(undefined), tokens.ana);
+    expect(changed).toMatchObject({ status: 409, body: { status: "txid_reused" } });
+    const otherBase = await post(
+      "/api/v1/evidence/commit",
+      body({ kind: "keep_local", conflictBaseRevision: 0 }),
+      tokens.ana,
+    );
+    expect(otherBase).toMatchObject({ status: 409, body: { status: "txid_reused" } });
+    expect((await replay({ documentId, from: 0 }, tokens.ana)).body.segmentCount).toBe(3);
+
+    const stored = await admin.query(
+      `SELECT revision::int AS revision, conflict_base_revision::int AS base, kind FROM evidence.revision_resolution
+        WHERE document_id = $1 AND revision >= 3`,
+      [documentId],
+    );
+    expect(stored.rows).toEqual([{ revision: 3, base: 1, kind: "keep_local" }]);
+
+    const owner = await replay({ documentId, from: 0 }, tokens.ana);
+    const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
+    expect(owner.body).toMatchObject({ segmentCount: 3, head: { segmentHash: sha256(third) } });
+    expect(owner.body.resolutions).toEqual({
+      [head.segmentHash]: { kind: "keep_local", conflictBaseRevision: 0 },
+      [sha256(third)]: keep,
+    });
+    expect(teacher.text).toBe(owner.text);
+    expect(owner.text).toBe(canonicalizeJcs(owner.body));
   });
 });

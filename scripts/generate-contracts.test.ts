@@ -49,6 +49,20 @@ describe("compileValidator", () => {
     expect(check({ n: 0, list: ["a", "a"] })).toBe(false);
     expect(check({ n: 0, list: ["a"], extra: 1 })).toBe(false);
   });
+  it("checks bounded integer items of an array, typed before the bounds are read", () => {
+    const schema = Type.Object(
+      { gaps: Type.Array(Type.Integer({ minimum: 0, maximum: 9 }), { minItems: 1 }) },
+      { additionalProperties: false },
+    );
+    const code = compileValidator(schema, "test:body");
+    expect(code).toContain("(typeof value === 'number' && Number.isInteger(value))");
+    const check = run(code);
+    expect(check({ gaps: [0, 9] })).toBe(true);
+    expect(check({ gaps: [10] })).toBe(false);
+    expect(check({ gaps: [-1] })).toBe(false);
+    expect(check({ gaps: [1.5] })).toBe(false);
+    expect(check({ gaps: ["1"] })).toBe(false);
+  });
   it("checks a closed object one level inside the body without reading past a failed test", () => {
     const inner = Type.Object(
       {
@@ -71,6 +85,33 @@ describe("compileValidator", () => {
     expect(check({ browser: { family: "safari", major: 9 } })).toBe(false);
     for (const value of [null, undefined, 1, "x", [], {}, { browser: null }, { browser: [] }])
       expect(check(value)).toBe(false);
+  });
+
+  it("checks a closed object beside an array of strings (F4-EDI-R05-SRV B3, evidence.commit.post)", () => {
+    const schema = Type.Object(
+      {
+        list: Type.Array(Type.String({ minLength: 1 }), { minItems: 1, maxItems: 1 }),
+        pick: Type.Optional(
+          Type.Object(
+            { kind: Type.Literal("keep_local"), base: Type.Integer({ minimum: 0 }) },
+            { additionalProperties: false },
+          ),
+        ),
+      },
+      { additionalProperties: false },
+    );
+    const code = compileValidator(schema, "test:beside");
+    expect(code).toContain("nestedPick['kind']");
+    const check = run(code);
+    expect(check({ list: ["a"] })).toBe(true);
+    expect(check({ list: ["a"], pick: { kind: "keep_local", base: 0 } })).toBe(true);
+    expect(check({ list: ["a"], pick: { kind: "keep_local", base: -1 } })).toBe(false);
+    expect(check({ list: ["a"], pick: { kind: "keep_local", base: 1.5 } })).toBe(false);
+    expect(check({ list: ["a"], pick: { kind: "other", base: 0 } })).toBe(false);
+    expect(check({ list: ["a"], pick: { kind: "keep_local", base: 0, x: 1 } })).toBe(false);
+    expect(check({ list: ["a"], pick: null })).toBe(false);
+    expect(check({ list: [""], pick: { kind: "keep_local", base: 0 } })).toBe(false);
+    expect(check({ list: [1] })).toBe(false);
   });
 
   it("refuses a nested object two levels deep or inside an array", () => {
@@ -98,5 +139,12 @@ describe("typeScriptOf", () => {
       '{ "a": number }',
     );
     expect(typeScriptOf(Type.Object({}))).toBe("{ [key: string]: unknown }");
+  });
+
+  it("writes any JSON value as unknown, and still refuses a schema it does not know (SRV-V21-KOD-TESTOVI-RUTA)", () => {
+    expect(
+      typeScriptOf(Type.Object({ input: Type.Unknown() }, { additionalProperties: false })),
+    ).toBe('{ "input": unknown }');
+    expect(() => typeScriptOf(Type.Any({ description: "x" }))).toThrow(/unsupported schema/u);
   });
 });

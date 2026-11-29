@@ -1616,7 +1616,8 @@ export const hr = {
     lead: "Polazno pravilo fakulteta za svaku vrstu rada i sve njegove objavljene verzije. Zaslon je samo za čitanje. Objavljena verzija se ne mijenja; nova verzija dolazi uz nju.",
     currentHeading: "Pravila na snazi",
     currentNote: "Za svaku vrstu rada vrijedi zadnja objavljena verzija.",
-    versionOf: "Verzija {n} · objavljena {date}",
+    version: "Verzija {n}",
+    publishedOn: "objavljena {date}",
     aiPolicy: "AI pomoć",
     policies: {
       prohibited: "Nije dopuštena",
@@ -1704,7 +1705,6 @@ export const hr = {
     older: "Prikaži starije dane",
     newest: "Prikaži najnovije dane",
     noOlder: "Starijih otvaranja nema.",
-    notFound: "Dnevnik pristupa nije dostupan ovom računu.",
     notStarted: "Rad još nije započet, pa ga nitko nije otvorio.",
     signInFirst: "Za dnevnik pristupa prijavite se.",
     signIn: "Prijava",
@@ -2002,13 +2002,27 @@ export const hr = {
     crossSite: "Zahtjev s druge stranice nije dopušten.",
     documentMismatch: "Tekst rada ne odgovara poslanim izmjenama. Učitajte rad ponovno.",
     draining: "Poslužitelj se ponovno pokreće. Pokušajte za nekoliko sekundi.",
+    expiredCode: "Kod za upis je istekao. Zatražite novi od nastavnika.",
     forbidden: "Nemate pristup ovoj radnji.",
+    importExpired: "Pregled uvoza je istekao. Učitajte datoteku ponovno.",
+    importManifestMismatch: "Uvoz se promijenio od pregleda. Učitajte datoteku ponovno.",
+    importNotAllowed: "Uvoz datoteke nije dopušten za ovaj zadatak.",
+    importNotFound: "Uvoz nije pronađen.",
+    importRevisionChanged: "Rad se promijenio od pregleda uvoza. Učitajte datoteku ponovno.",
     internal: "Dogodila se neočekivana greška na poslužitelju. Pokušajte ponovno.",
     invalid: "Poslani podaci nisu ispravni.",
     invalidAssignmentId: "Zadatak nije ispravno naveden.",
+    invalidCode: "Kod za upis ne postoji. Provjerite ga s nastavnikom.",
     invalidDocument: "Tekst rada nije u ispravnom obliku.",
+    pdfNoTextLayer: "PDF nema tekstni sloj. Odaberite PDF koji sadrži tekst.",
     invalidInput: "Poslani podaci nisu ispravni.",
     invalidJson: "Tijelo zahtjeva nije ispravan JSON.",
+    invalidWorkType: "Vrsta rada nije ispravna.",
+    invalidAiPolicy: "Pravilo o umjetnoj inteligenciji nije ispravno.",
+    invalidAiPurposes: "Namjene umjetne inteligencije nisu ispravne za odabrano pravilo.",
+    invalidEvidenceProfile: "Profil dokaza nije ispravan.",
+    invalidCodeTests:
+      "Testovi uz zadatak nisu ispravni: najviše 10 testova s različitim oznakama, ukupno do 16 KiB.",
     invalidLogoutToken: "Zahtjev za odjavu nije ispravan.",
     loginFailed: "Prijava nije uspjela. Pokušajte ponovno.",
     loginRefused: "Prijava je odbijena.",
@@ -2027,6 +2041,7 @@ export const hr = {
     preconditionRequired: "Zahtjev ne navodi koju verziju rada mijenja. Učitajte rad ponovno.",
     recordChanged: "Zapis rada se u međuvremenu promijenio. Učitajte ga ponovno.",
     refused: "Kod ne postoji ili je istekao. Provjerite ga s nastavnikom.",
+    sessionIdleExpired: "Prijava je istekla zbog neaktivnosti. Prijavite se ponovno.",
     staleBase: "Rad je u međuvremenu promijenjen. Učitajte zadnju verziju.",
     staleRevision: "Na poslužitelju je novija verzija teksta. Učitajte je ponovno prije predaje.",
     timeout: "Zahtjev je trajao predugo. Pokušajte ponovno.",
@@ -2044,6 +2059,32 @@ export const hr = {
     upgradeRequired: "Potrebna je novija verzija aplikacije. Osvježite stranicu.",
     versionConflict:
       "Zadatak je u međuvremenu promijenjen. Učitajte zadnju verziju pa pokušajte ponovno.",
+    practiceAssignment: "Probni zadatak nema ocjenu.",
+    placementClosed: "Datum zapisa nije unutar razdoblja prakse.",
+    nothingToSign: "Do odabranog datuma nema zapisa za potpis.",
+    alreadyAllocated: "Recenzije su već dodijeljene, pa se krug više ne može mijenjati.",
+    alreadyReviewed: "Recenzija ovog rada je već napisana.",
+    closed: "Rok za ovu radnju je istekao.",
+    unknownAnalysisVersion: "Ta verzija analize više nije dostupna. Odaberite analizu iz popisa.",
+    tooFewSubmissions:
+      "Predanih radova je premalo da bi recenzija ostala anonimna. Pričekajte više predaja.",
+    alreadySubmitted: "Rad je već predan, pa se izjava više ne može mijenjati.",
+    attachmentStale: "Priloženi razgovor se u međuvremenu promijenio. Priložite ga ponovno.",
+    attachmentsTooLarge: "Prilozi izjave zajedno su preveliki.",
+    declarationConflict: "Izjava je u međuvremenu promijenjena. Učitajte je ponovno.",
+    declarationRequired:
+      "Za predaju ovog zadatka potrebna je potvrđena izjava za ovu verziju rada. Potvrdite izjavu pa predajte ponovno.",
+    formOutdated: "Obrazac izjave se u međuvremenu promijenio. Učitajte novi obrazac.",
+    incomplete: "Izjava nije potpuna. Ispunite sva obavezna polja.",
+    invalidAttachment: "Prilog nije pronađen ili ne pripada ovom radu.",
+    mandatoryAttachmentMissing:
+      "Nedostaje obavezni prilog razgovora. Priložite ga pa pokušajte ponovno.",
+    tooManyAttachments: "Izjava već ima najveći dopušteni broj priloga.",
+    // SRV-ADMIN-2 (NF-7 OA-10): uvoz popisa studenata.
+    rosterColumnsMissing:
+      "U prvom retku datoteke nedostaju stupci identifikator, ime i prezime. Provjerite izvoz pa ga učitajte ponovno.",
+    rosterTooManyRows: "Popis ima previše redaka. Podijelite ga na manje datoteke.",
+    rosterMalformed: "Datoteka nije ispravan CSV: navodnik je ostao otvoren.",
   },
   // Texts of the error catalogue that the server's contract does not answer
   // (server/http/error-catalog.ts, S-1M-c, DAN-802); added after the port.
@@ -2052,6 +2093,21 @@ export const hr = {
       "Poslužitelj trenutačno ne odgovara ispravno. Pokušajte ponovno za nekoliko sekundi.",
     gatewayTimeout: "Poslužitelj nije odgovorio na vrijeme. Pokušajte ponovno.",
     sessionExpired: "Prijava je istekla. Prijavite se ponovno.",
+  },
+  adminSettings: {
+    exportAlreadyOpen:
+      "Za ovog studenta već postoji otvoren zahtjev za izvoz podataka. Pratite njegovo stanje na popisu zahtjeva umjesto da podnosite novi.",
+    retentionPeriod: {
+      decided: "Rok čuvanja je određen.",
+      awaitingDecision: "Rok čuvanja nije određen; određuje ga fakultet.",
+      neverDeleted: "Ne briše se: dokazuje predaju i nakon brisanja sadržaja.",
+    },
+  },
+  // Words printed by the .pptx of a slides work (server/downloads/export/pptx.ts,
+  // SRV-V13-IZVOZ-PPTX); added after the port.
+  slidesExport: {
+    slide: "Slajd",
+    presentation: "Prezentacija",
   },
 } as const;
 

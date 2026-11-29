@@ -5,19 +5,40 @@ export {
   type EvidenceCommitRequest,
   type EvidenceCommitRequestOutcome,
   type EvidenceService,
+  isRevisionResolution,
 } from "./service.ts";
+// The closed JSON object of an evidence body, a repeated key refused (M3.1, N-19).
+export { objectKeysWritten, parseClosedJsonObject } from "./ingest/index.ts";
 export {
+  isReplayDocumentId,
   MAX_REPLAY_PAGE_SEGMENTS,
   readReplayPage,
   REPLAY_FORMAT,
   type ReplayPage,
   type ReplayReadResult,
   type ReplayReaderDeps,
+  type ReplayResolution,
 } from "./replay.ts";
+// SRV-9A: the versions of a work, the same page for its owner and its teacher.
+export { answerWorkVersions, type WorkVersionsAnswer } from "./versions/index.ts";
 // The worker's signing of a pending receipt v2 (DAN-820, 820c); only the
 // worker process builds it, over its own store and signer (D-71, D-102).
 export { createSignPendingReceipt, type SignPendingReceiptDeps } from "./sign-pending-receipt.ts";
 export type { PendingReceiptObjectCheck } from "./object-check.ts";
+// The worker process composes these (SRV-1502, M3.2): the object check before
+// a receipt is signed (DAN-301) and the sweep of every pending receipt.
+export {
+  createCheckPendingReceiptObject,
+  type CheckPendingReceiptObjectDeps,
+} from "./check-pending-receipt-object.ts";
+export {
+  createReconcilePendingReceipts,
+  MAX_RECONCILE_BATCH,
+  MAX_RECONCILE_DOMAINS,
+  MAX_RECONCILE_GRACE_MS,
+  type ReconcileDeps,
+  type ReconcileSummary,
+} from "./reconcile-pending-receipts.ts";
 // What the worker does after one attempt and the loop of attempts (DAN-822-1, 822-2).
 export {
   createSignPendingReceiptWithRetry,
@@ -39,3 +60,53 @@ export {
   DUCTUS_PROTOCOL_VERSION,
   MAX_COMMIT_REQUEST_BYTES,
 } from "../domain/index.ts";
+// A student's submission (B-12 step 4b2, SRV-18): the request with the
+// database clock, the reconstruction of that revision and the signed receipt v2.
+export { type SubmissionDependencies, type SubmissionOutcome, submitWork } from "./submission.ts";
+
+// The snapshot check of the live view (B-LIVE, server/http/live.ts), as the
+// domain states it: the exact JCS bytes of a valid document, at most 2 MiB.
+export {
+  type DocumentSnapshotVerification,
+  MAX_DOCUMENT_SNAPSHOT_BYTES,
+  verifyDocumentSnapshot,
+} from "../domain/index.ts";
+
+// The comparison of two versions of a work (SRV-9E): both texts reconstructed
+// from the record by the replayers the caller gives, the difference by blocks.
+export {
+  compareWorkVersions,
+  type CompareDeps,
+  type CompareEntry,
+  type CompareResult,
+} from "./compare/index.ts";
+export { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "./compare/index.ts";
+export {
+  verifyCanonicalEvidencePayloadV2,
+  verifyVersionedDocumentSnapshot,
+} from "../domain/index.ts";
+
+// The reconstruction checkpoints the worker writes (SRV-1503, F4-PM2-R02): its
+// reads of the due packages and of one chain, the per-package recorder and the
+// store of the checkpoints themselves. Only the worker process composes them.
+export {
+  createPackageCheckpointRecorder,
+  createWorkerEvidenceChainSource,
+  createWorkerReconstructionCheckpointStore,
+  type DuePackagesResult,
+  type PackageCheckpointRecorder,
+  type PackageCheckpointRecorderDeps,
+  type PackagePassOutcome,
+  type ReconstructionCheckpointStore,
+  type WorkerEvidenceChainSource,
+  type WorkerReconstructionQuery,
+} from "./reconstruction/index.ts";
+// F4-PM2-R01: the worker's second reconstruction of a recorded submission and
+// the verdict it asks the database to keep.
+export {
+  runSubmissionVerdictPass,
+  type SubmissionVerdictDeps,
+  type SubmissionVerdictPass,
+  type VerdictKeysRead,
+  type VerdictQuery,
+} from "./submission-verdict.ts";

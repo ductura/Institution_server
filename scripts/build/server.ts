@@ -1,14 +1,18 @@
-// Builds the one entry point server/server.ts into one file, dist/server.js
-// (S-1B-a, DAN-775). Dependencies are bundled, so the file runs with node and
-// nothing else; pg-native stays out because pg loads it only on request.
+// Bundles the server, its static PDF import worker and the worker process into adjacent files.
+// pg-native stays out because pg loads it only on request.
 import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { build, type Plugin } from "esbuild";
+import { build, type BuildOptions, type Plugin } from "esbuild";
 
 export const ENTRY = "server/server.ts";
 export const OUTFILE = "dist/server.js";
+/** The worker process (F4-PM2-R01B, D-71, D-102): its own entry point and file next to the server's. */
+export const WORKER_ENTRY = "server/worker-main.ts";
+export const WORKER_OUTFILE = "worker.js";
+const PDF_WORKER_ENTRY = "server/import/pdf/worker.ts";
+export const PDF_WORKER_OUTFILE = "pdf-import-worker.js";
 
 /**
  * Bundles the entry into `outfile`; the root is the repository. `plugins` is
@@ -20,22 +24,28 @@ export async function buildServer(
   outfile: string = OUTFILE,
   plugins: readonly Plugin[] = [],
 ): Promise<void> {
-  await build({
+  const options: BuildOptions = {
     absWorkingDir: root,
-    entryPoints: [ENTRY],
-    outfile,
     bundle: true,
     platform: "node",
     format: "esm",
     target: "node24",
     external: ["pg-native"],
     // CommonJS dependencies (pg) call require; an ES module has none of its own.
+    // esbuild does not see the banner, so its import is aliased: a bundled ES module
+    // that imports createRequire itself (fflate's node entry) must not collide with it.
     banner: {
-      js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);',
+      js: 'import { createRequire as __bannerCreateRequire } from "node:module"; const require = __bannerCreateRequire(import.meta.url);',
     },
     logLevel: "warning",
-    plugins: [...plugins],
-  });
+  };
+  const workerOutfile = resolve(root, dirname(outfile), PDF_WORKER_OUTFILE);
+  const processOutfile = resolve(root, dirname(outfile), WORKER_OUTFILE);
+  await Promise.all([
+    build({ ...options, entryPoints: [ENTRY], outfile, plugins: [...plugins] }),
+    build({ ...options, entryPoints: [PDF_WORKER_ENTRY], outfile: workerOutfile }),
+    build({ ...options, entryPoints: [WORKER_ENTRY], outfile: processOutfile }),
+  ]);
 }
 
 // argv[1] keeps a symlinked path, import.meta.url is the real one. An

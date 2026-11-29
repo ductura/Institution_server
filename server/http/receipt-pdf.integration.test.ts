@@ -1,0 +1,206 @@
+import { readFileSync } from "node:fs";
+
+import { PDFDocument } from "pdf-lib";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { receiptPdfHr } from "../../locales/index.ts";
+import { MY_SUBMISSION_STATE_DATABASE_ERROR } from "../database/index.ts";
+import { renderReceiptPdf } from "../downloads/index.ts";
+import type { StudentSubmissionAnswer } from "../institution/index.ts";
+
+import { createDatabases } from "./databases.ts";
+import { createLayers } from "./pipeline.ts";
+import { createReceiptPdfRoutes } from "./receipt-pdf.ts";
+import { type Running, startServer } from "./start.ts";
+
+type AnswerBody = Extract<StudentSubmissionAnswer, { status: 200 }>["body"];
+type Confirmed = Extract<AnswerBody, { state: "potvrdeno" }>;
+const vectors = JSON.parse(
+  readFileSync(
+    new URL("../contracts/vectors/student.submission.get.json", import.meta.url),
+    "utf8",
+  ),
+) as { vectors: { response: { body: AnswerBody } }[] };
+const CONFIRMED = vectors.vectors.find(({ response }) => response.body.state === "potvrdeno")
+  ?.response.body as Confirmed;
+const { assignmentId, principalId } = CONFIRMED.receipt.payload;
+const STUDENT = `/api/v1/student/assignments/${assignmentId}/submission/pdf`;
+const TEACHER = `/api/v1/teacher/assignments/${assignmentId}/submissions/${principalId}/pdf`;
+const ORIGIN = "https://demo-fakultet.invalid";
+const TOKEN = "a".repeat(43);
+const SESSION = { cookie: `__Host-ductus_session=${TOKEN}` };
+
+type Read = Parameters<typeof createReceiptPdfRoutes>[0];
+type ReadCode = Parameters<typeof createReceiptPdfRoutes>[1];
+/** An invented confirmation code (Crockford, uppercase). */
+const CODE = "DK7M-4Q9P-X2HT-R8VN";
+let running: Running | undefined;
+
+async function start(
+  read: Read,
+  origin: string | null = ORIGIN,
+  readCode: ReadCode = vi.fn<ReadCode>().mockResolvedValue({ ok: true, value: null }),
+): Promise<string> {
+  running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    routes: createReceiptPdfRoutes(read, readCode, origin),
+  });
+  return `http://127.0.0.1:${running.port}`;
+}
+
+afterEach(async () => {
+  await running?.close();
+  running = undefined;
+});
+
+describe("receipt PDF downloads", () => {
+  it("uses the session for each read and returns the same private PDF for both readers", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const host = await start(read);
+    const student = await fetch(host + STUDENT, { headers: SESSION });
+    const teacher = await fetch(host + TEACHER, { headers: SESSION });
+    // Each receipt is read again after the code, with the same session.
+    expect(read.mock.calls).toEqual([
+      [TOKEN, assignmentId, undefined],
+      [TOKEN, assignmentId, undefined],
+      [TOKEN, assignmentId, principalId],
+      [TOKEN, assignmentId, principalId],
+    ]);
+    for (const response of [student, teacher]) {
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(response.headers.has("set-cookie")).toBe(false);
+    }
+    const pdf = (await student.json()) as { filename: string; pdfBase64: string };
+    expect(await teacher.json()).toEqual(pdf);
+    expect(pdf.filename).toBe("potvrda-predaje.pdf");
+    expect((await PDFDocument.load(Buffer.from(pdf.pdfBase64, "base64"))).getPageCount()).toBe(1);
+  });
+
+  it("puts the bound confirmation code under the QR for both readers, read with the session", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const readCode = vi.fn<ReadCode>().mockResolvedValue({ ok: true, value: CODE });
+    const host = await start(read, ORIGIN, readCode);
+    const student = await fetch(host + STUDENT, { headers: SESSION });
+    const teacher = await fetch(host + TEACHER, { headers: SESSION });
+    expect(readCode.mock.calls).toEqual([
+      [TOKEN, assignmentId, undefined],
+      [TOKEN, assignmentId, principalId],
+    ]);
+    const pdf = (await student.json()) as { pdfBase64: string };
+    expect(await teacher.json()).toEqual(pdf);
+    const bytes = Buffer.from(pdf.pdfBase64, "base64");
+    expect(bytes).toEqual(
+      Buffer.from(await renderReceiptPdf(CONFIRMED.receipt, ORIGIN, receiptPdfHr, CODE)),
+    );
+    expect(bytes).not.toEqual(
+      Buffer.from(await renderReceiptPdf(CONFIRMED.receipt, ORIGIN, receiptPdfHr)),
+    );
+  });
+
+  const other = {
+    ...CONFIRMED,
+    receipt: {
+      ...CONFIRMED.receipt,
+      payload: {
+        ...CONFIRMED.receipt.payload,
+        submissionId: "00000000-0000-4000-8000-000000000009",
+      },
+    },
+  } as Confirmed;
+  it.each([
+    ["withdrawn", { state: "none" } as AnswerBody],
+    ["submitted again", other],
+  ])(
+    "answers 503, never the PDF with another's code, when the submission is %s as the code is read",
+    async (_case, after) => {
+      for (const path of [STUDENT, TEACHER]) {
+        let codeRead = false;
+        // app.*_confirmation_code picks the live submission: the code read
+        // after the change, the receipt read before it.
+        const read = vi.fn<Read>(async () => ({
+          status: 200,
+          body: codeRead ? after : CONFIRMED,
+        }));
+        const readCode = vi.fn<ReadCode>(
+          async () => ((codeRead = true), { ok: true, value: CODE }),
+        );
+        const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        try {
+          const response = await fetch((await start(read, ORIGIN, readCode)) + path, {
+            headers: SESSION,
+          });
+          expect(response.status).toBe(503);
+          expect(await response.json()).not.toHaveProperty("pdfBase64");
+        } finally {
+          error.mockRestore();
+          await running?.close();
+          running = undefined;
+        }
+      }
+    },
+  );
+
+  it("answers 503 without PDF data when the code cannot be read", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const readCode = vi
+      .fn<ReadCode>()
+      .mockResolvedValue({ ok: false, error: MY_SUBMISSION_STATE_DATABASE_ERROR });
+    const response = await fetch((await start(read, ORIGIN, readCode)) + STUDENT, {
+      headers: SESSION,
+    });
+    expect(response.status).toBe(503);
+    expect(await response.json()).not.toHaveProperty("pdfBase64");
+  });
+
+  it.each([
+    [STUDENT, {}, 401],
+    [TEACHER, { ...SESSION, "sec-fetch-site": "cross-site" }, 403],
+    [STUDENT.replace(assignmentId, "nije-uuid"), SESSION, 404],
+    [TEACHER.replace(principalId, "nije-uuid"), SESSION, 404],
+  ] as const)("refuses invalid requests before reading (%s)", async (path, headers, status) => {
+    const read = vi.fn<Read>();
+    const response = await fetch((await start(read)) + path, { headers });
+    expect(response.status).toBe(status);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ status: 401 }, 401],
+    [{ status: 404 }, 404],
+    [{ status: 503 }, 503],
+    [{ status: 200, body: { state: "none" } }, 404],
+    [
+      { status: 200, body: { state: "ceka", revision: 7, requestedAt: "2026-11-20T10:00:00Z" } },
+      404,
+    ],
+  ] as const satisfies readonly [StudentSubmissionAnswer, number][])(
+    "answers a refusal without PDF data (%j)",
+    async (result, status) => {
+      const read = vi.fn<Read>().mockResolvedValue(result);
+      const response = await fetch((await start(read)) + TEACHER, { headers: SESSION });
+      expect(response.status).toBe(status);
+      expect(await response.json()).not.toHaveProperty("pdfBase64");
+    },
+  );
+
+  it("refuses a receipt for the wrong student", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const other = TEACHER.replace(principalId, "00000000-0000-4000-8000-0000000000ff");
+    const response = await fetch((await start(read)) + other, { headers: SESSION });
+    expect(response.status).toBe(503);
+    expect(await response.json()).not.toHaveProperty("pdfBase64");
+  });
+
+  it("refuses to derive the verification origin from request headers", async () => {
+    const read = vi.fn<Read>();
+    const response = await fetch((await start(read, null)) + STUDENT, {
+      headers: { ...SESSION, "x-forwarded-host": "druga-ustanova.invalid" },
+    });
+    expect(response.status).toBe(503);
+    expect(read).not.toHaveBeenCalled();
+  });
+});

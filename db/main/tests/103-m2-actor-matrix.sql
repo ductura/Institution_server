@@ -40,12 +40,22 @@ SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
 SELECT 'project-' || w.id, pg_temp.id(w.faculty), pg_temp.id(w.assignment), pg_temp.id(w.owner) FROM work w;
-INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
-SELECT w.id, pg_temp.id(w.faculty), 'project-' || w.id, pg_temp.id(w.owner), repeat('a', 64) FROM work w;
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_revision, current_content_hash)
+SELECT w.id, pg_temp.id(w.faculty), 'project-' || w.id, pg_temp.id(w.owner),
+       CASE WHEN w.id = 'doc-ana-zm1' THEN 1 ELSE 0 END, repeat('a', 64) FROM work w;
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
 SELECT w.id, pg_temp.id(w.faculty), 0, pg_temp.id(w.owner), repeat('a', 64) FROM work w;
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+VALUES ('doc-ana-zm1', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), repeat('a', 64));
 SET CONSTRAINTS ALL IMMEDIATE;
 RESET ROLE;
+
+-- The live committee grants in this matrix refer to a submitted thesis (SRV-1409).
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-ana-zm1', 1) $$),
+  'requested', 'fixture: Ana requests submission of her thesis');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.record_submission(
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-ana-zm1'), repeat('a', 64)) $$),
+  'recorded', 'fixture: Ana submits her thesis');
 
 -- 1. The M2 state, made through the RPCs: Vesna holds K1 and gives it group
 -- GA with Goran as its teacher and Ana as its student; Petra does the same
@@ -251,8 +261,11 @@ FROM (VALUES
   ('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k3}, {vesna}) $$, 'ZD403', 'holder of a course of another institution'),
   ('vesna', $$ SELECT 'ok' FROM institution.create_seminar_group({k1}, 'Grupa C') $$, 'ok', 'a group in her own course'),
   ('marko', $$ SELECT 'ok' FROM institution.create_seminar_group({k1}, 'Grupa D') $$, 'ZD403', 'a group in a course of someone else'),
-  ('goran', $$ SELECT 'ok' FROM institution.create_seminar_group({k1}, 'Grupa D') $$, 'ZD403', 'a group in the course of his group'),
-  ('iva', $$ SELECT 'ok' FROM institution.create_seminar_group({k1}, 'Grupa D') $$, 'ZD403', 'a group as administrator'),
+  -- SRV-15, owner decision "A opcija" (Ductus#2028 c.7016215710): a collaborator
+  -- of the course team only adds a group; an administrator of the course's
+  -- institution manages them all.
+  ('goran', $$ SELECT 'ok' FROM institution.create_seminar_group({k1}, 'Grupa D') $$, 'ok', 'a group in the course of his group'),
+  ('iva', $$ SELECT 'ok' FROM institution.create_seminar_group({k1}, 'Grupa E') $$, 'ok', 'a group as administrator'),
   ('petra', $$ SELECT 'ok' FROM institution.create_seminar_group({k1}, 'Grupa D') $$, 'ZD403', 'a group in a course of another institution'),
   ('vesna', $$ SELECT 'ok' FROM institution.create_seminar_group({k3}, 'Grupa D') $$, 'ZD403', 'a group in a course of another institution'),
   ('vesna', $$ SELECT 'ok' FROM institution.assign_group_student({ga}, {dora}) $$, 'ok', 'a student of her course into her group'),
@@ -261,9 +274,11 @@ FROM (VALUES
   ('vesna', $$ SELECT 'ok' FROM institution.assign_group_student({ga}, {tomo}) $$, 'ZD422', 'a student of another institution into her group'),
   ('vesna', $$ SELECT 'ok' FROM institution.assign_group_student({gb}, {tomo}) $$, 'ZD403', 'a student into a group of another institution'),
   ('petra', $$ SELECT 'ok' FROM institution.assign_group_teacher({ga}, {petra}) $$, 'ZD403', 'herself into a group of another institution'),
+  ('goran', $$ SELECT 'ok' FROM institution.assign_group_teacher({ga}, {hana}) $$, 'ZD403', 'a teacher into the group he teaches'),
   ('vesna', $$ SELECT 'ok' FROM institution.assign_group_teacher({ga}, {petra}) $$, 'ZD422', 'a teacher of another institution into her group'),
   ('vesna', $$ SELECT 'ok' FROM institution.end_group_assignment({gb}, {tomo}) $$, 'ZD403', 'ends a place in a group of another institution'),
   ('marko', $$ SELECT 'ok' FROM institution.end_group_assignment({ga}, {ana}) $$, 'ZD403', 'ends a place in a group of someone else'),
+  ('goran', $$ SELECT 'ok' FROM institution.end_group_assignment({ga}, {ana}) $$, 'ZD403', 'ends a place in the group he teaches'),
   ('vesna', $$ SELECT 'ok' FROM institution.end_group_assignment({ga}, {dora}) $$, 'ok', 'ends a place in her own group'),
   ('anon', $$ SELECT institution.grant_work_access({zm1}, {ana}, {vesna}, 'committee', '{read_text}', NULL, now() + interval '1 day')::text $$, 'ZD401', 'a grant without a session'),
   ('ana', $$ SELECT institution.grant_work_access({zm1}, {ana}, {vesna}, 'committee', '{read_text}', NULL, now() + interval '1 day')::text $$, 'ZD403', 'a grant on her own work'),

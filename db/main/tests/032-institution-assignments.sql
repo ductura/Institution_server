@@ -286,16 +286,141 @@ ALTER TABLE evidence.submission DISABLE TRIGGER evidence_submission_no_truncate;
 ALTER TABLE evidence.submission_receipt_issuance DISABLE TRIGGER submission_receipt_issuance_no_truncate;
 ALTER TABLE evidence.submission_receipt DISABLE TRIGGER submission_receipt_no_truncate;
 ALTER TABLE evidence.document_checkpoint DISABLE TRIGGER evidence_checkpoint_no_truncate;
+-- A reconstruction checkpoint (SRV-1503) references the package and is append-only.
+ALTER TABLE evidence.reconstruction_checkpoint DISABLE TRIGGER reconstruction_checkpoint_no_truncate;
 -- The access log (080) references the assignment too and is append-only.
 ALTER TABLE audit.access_log DISABLE TRIGGER access_log_no_truncate;
+-- The notice read mark (SRV-06) references the assignment and is append-only.
+ALTER TABLE institution.notice_read DISABLE TRIGGER notice_read_no_truncate;
+-- A student's note (SRV-21) references the assignment and is append-only.
+ALTER TABLE evidence.submission_note DISABLE TRIGGER submission_note_no_truncate;
+ALTER TABLE evidence.submission_reconstruction DISABLE TRIGGER submission_reconstruction_no_truncate;
+-- A student's amendment or dispute of an event (SRV-1314) references the assignment and is append-only.
+ALTER TABLE evidence.event_dispute DISABLE TRIGGER event_dispute_no_truncate;
+-- The kind of origin of a change (SRV-0910) references the assignment and is append-only.
+ALTER TABLE evidence.origin_change DISABLE TRIGGER origin_change_no_truncate;
+-- The findings of the match with the assistant (SRV-1230) reference the assignment and are append-only.
+ALTER TABLE evidence.assistant_match_finding DISABLE TRIGGER assistant_match_finding_no_truncate;
+ALTER TABLE evidence.assistant_match_attachment DISABLE TRIGGER assistant_match_attachment_no_truncate;
+ALTER TABLE evidence.assistant_match_explanation DISABLE TRIGGER assistant_match_explanation_no_truncate;
+-- A work's attachment (SRV-10B) references the assignment and is append-only.
+ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
+-- A deadline extension (SRV-1108) references the assignment and is append-only.
+ALTER TABLE institution.deadline_extension DISABLE TRIGGER deadline_extension_no_truncate;
+-- A late-submission exception (SRV-NF4-IZNIMKA-ZAPIS) and its audit event reference the assignment and are append-only.
+ALTER TABLE institution.late_submission_exception DISABLE TRIGGER late_submission_exception_no_truncate;
+ALTER TABLE audit.late_submission_exception_event DISABLE TRIGGER late_submission_exception_event_no_truncate;
+-- The Merlin package (SRV-1110) and the record of its downloads reference the assignment and refuse TRUNCATE.
+ALTER TABLE institution.merlin_package DISABLE TRIGGER merlin_package_no_truncate;
+ALTER TABLE institution.merlin_package_download DISABLE TRIGGER merlin_package_download_no_truncate;
+-- The assistant's conversations and requests (SRV-1202) reference the
+-- assignment, their messages and ledger rows the requests; none is truncated.
+ALTER TABLE assistant.conversation DISABLE TRIGGER conversation_no_truncate;
+ALTER TABLE assistant.request DISABLE TRIGGER request_no_truncate;
+ALTER TABLE assistant.message DISABLE TRIGGER message_no_truncate;
+ALTER TABLE assistant.cost_ledger DISABLE TRIGGER cost_ledger_no_truncate;
+-- The tool setting of an assignment, its trail, the tool steps and the loop
+-- reservations of the requests (SRV-1207) refuse TRUNCATE too.
+ALTER TABLE assistant.assignment_tool_setting DISABLE TRIGGER assignment_tool_setting_no_truncate;
+ALTER TABLE audit.assistant_tool_setting_event DISABLE TRIGGER assistant_tool_setting_event_no_truncate;
+ALTER TABLE assistant.tool_step DISABLE TRIGGER tool_step_no_truncate;
+ALTER TABLE assistant.tool_loop_reservation DISABLE TRIGGER tool_loop_reservation_no_truncate;
+-- SRV-1809: a transfer record references the conversation and is append-only.
+ALTER TABLE assistant.ai_transfer DISABLE TRIGGER ai_transfer_no_truncate;
+-- SRV-1809: the links of a segment to transfer records reference the segment; append-only.
+ALTER TABLE evidence.segment_ai_transfer DISABLE TRIGGER segment_ai_transfer_no_truncate;
+-- Declarations, their uploads and conversation attachments reference evidence projects of the assignment.
+ALTER TABLE declaration.statement DISABLE TRIGGER statement_no_truncate;
+ALTER TABLE declaration.external_attachment DISABLE TRIGGER attachment_no_truncate;
+ALTER TABLE declaration.conversation_attachment DISABLE TRIGGER conversation_attachment_no_truncate;
+-- SRV-1903: the withdrawal switch references the assignment; a withdrawal and
+-- its bound signature reference the submission. All three are append-only.
+ALTER TABLE institution.submission_withdrawal_setting DISABLE TRIGGER submission_withdrawal_setting_no_truncate;
+ALTER TABLE evidence.submission_withdrawal DISABLE TRIGGER evidence_submission_withdrawal_no_truncate;
+ALTER TABLE evidence.submission_withdrawal_receipt DISABLE TRIGGER evidence_submission_withdrawal_receipt_no_truncate;
+-- SRV-1606: a return of a work references the submission; append-only.
+ALTER TABLE evidence.submission_return DISABLE TRIGGER evidence_submission_return_no_truncate;
+-- The record of an import (SRV-1803) references the assignment; it is append only.
+ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
+ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
+-- The events of a milestone (SRV-1520) reference the assignment through work_milestone; append only.
+ALTER TABLE institution.work_milestone_event DISABLE TRIGGER work_milestone_event_no_truncate;
+-- The trail of an interview preparation (SRV-1530) references the assignment through the interview; it is append only.
+ALTER TABLE audit.work_interview_event DISABLE TRIGGER work_interview_event_no_truncate;
+-- The trail of the teacher's switch of the rhythm (PIL-P1-RITAM-SRV) references the assignment; it is append only.
+ALTER TABLE audit.input_rhythm_switch_event DISABLE TRIGGER input_rhythm_switch_event_no_truncate;
+-- The trail of the teacher's declaration switch (PIL-K-IZJAVA-SRV) references the assignment; it is append only.
+ALTER TABLE audit.declaration_required_event DISABLE TRIGGER declaration_required_event_no_truncate;
+-- The trail of the teacher's declaration question (SRV-IZJAVA-PITANJE) references the assignment; it is append only.
+ALTER TABLE audit.declaration_question_event DISABLE TRIGGER declaration_question_event_no_truncate;
+ALTER TABLE declaration.question_answer DISABLE TRIGGER question_answer_no_truncate;
+ALTER TABLE declaration.mismatch_explanation DISABLE TRIGGER mismatch_explanation_no_truncate;
+-- The record of a restore (INT-21) references the revisions of a work; it is append only.
+ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_truncate;
+-- The ranges of origin of a revision (SRV-KARTA-RASPON) reference the revisions of a work; append only.
+ALTER TABLE evidence.origin_segment DISABLE TRIGGER origin_segment_no_truncate;
+-- The resolution of a revision committed over a conflict (F4-EDI-R05-SRV) references the revisions and receipts; append only.
+ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_truncate;
+-- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
+ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
+ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
+-- The versions of the rubric of an assignment (SRV-V17-RUBRIC-DEF) reference the assignment; they are append only.
+ALTER TABLE institution.assignment_rubric_version DISABLE TRIGGER assignment_rubric_version_no_truncate;
+-- The teams of an assignment (SRV-V19-GRUPA-BAZA) reference the assignment; they are append only.
+ALTER TABLE institution.assignment_team_setting DISABLE TRIGGER assignment_team_setting_no_truncate;
+ALTER TABLE institution.work_team DISABLE TRIGGER work_team_no_truncate;
+ALTER TABLE institution.work_team_member_event DISABLE TRIGGER work_team_member_event_no_truncate;
+-- The anonymous peer review of an assignment (SRV-V19-RECENZIJA-BAZA) references the assignment; it is append only.
+ALTER TABLE institution.peer_review_round DISABLE TRIGGER peer_review_round_no_truncate;
+ALTER TABLE institution.peer_review_allocation DISABLE TRIGGER peer_review_allocation_no_truncate;
+ALTER TABLE institution.peer_review DISABLE TRIGGER peer_review_no_truncate;
+ALTER TABLE institution.peer_review_withdrawal DISABLE TRIGGER peer_review_withdrawal_no_truncate;
+-- The code tests of an assignment (SRV-V21-KOD-TESTOVI-DB) reference the assignment; they are append only.
+ALTER TABLE institution.assignment_code_tests DISABLE TRIGGER assignment_code_tests_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',
   'with the TRUNCATE trigger disabled the same statement empties the versions'
 );
+ALTER TABLE evidence.revision_restore ENABLE TRIGGER revision_restore_no_truncate;
+ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
+ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
+ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
+ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
+ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
+ALTER TABLE evidence.origin_change ENABLE TRIGGER origin_change_no_truncate;
+ALTER TABLE evidence.assistant_match_finding ENABLE TRIGGER assistant_match_finding_no_truncate;
+ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_attachment_no_truncate;
+ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
+ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
+ALTER TABLE institution.deadline_extension ENABLE TRIGGER deadline_extension_no_truncate;
+ALTER TABLE institution.late_submission_exception ENABLE TRIGGER late_submission_exception_no_truncate;
+ALTER TABLE audit.late_submission_exception_event ENABLE TRIGGER late_submission_exception_event_no_truncate;
+ALTER TABLE assistant.cost_ledger ENABLE TRIGGER cost_ledger_no_truncate;
+ALTER TABLE assistant.assignment_tool_setting ENABLE TRIGGER assignment_tool_setting_no_truncate;
+ALTER TABLE audit.assistant_tool_setting_event ENABLE TRIGGER assistant_tool_setting_event_no_truncate;
+ALTER TABLE assistant.tool_step ENABLE TRIGGER tool_step_no_truncate;
+ALTER TABLE assistant.tool_loop_reservation ENABLE TRIGGER tool_loop_reservation_no_truncate;
+ALTER TABLE assistant.ai_transfer ENABLE TRIGGER ai_transfer_no_truncate;
+ALTER TABLE evidence.segment_ai_transfer ENABLE TRIGGER segment_ai_transfer_no_truncate;
+ALTER TABLE declaration.statement ENABLE TRIGGER statement_no_truncate;
+ALTER TABLE declaration.external_attachment ENABLE TRIGGER attachment_no_truncate;
+ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_attachment_no_truncate;
+ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
+ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE audit.work_interview_event ENABLE TRIGGER work_interview_event_no_truncate;
+ALTER TABLE audit.input_rhythm_switch_event ENABLE TRIGGER input_rhythm_switch_event_no_truncate;
+ALTER TABLE audit.declaration_required_event ENABLE TRIGGER declaration_required_event_no_truncate;
+ALTER TABLE audit.declaration_question_event ENABLE TRIGGER declaration_question_event_no_truncate;
+ALTER TABLE declaration.question_answer ENABLE TRIGGER question_answer_no_truncate;
+ALTER TABLE declaration.mismatch_explanation ENABLE TRIGGER mismatch_explanation_no_truncate;
+ALTER TABLE assistant.message ENABLE TRIGGER message_no_truncate;
+ALTER TABLE assistant.request ENABLE TRIGGER request_no_truncate;
+ALTER TABLE assistant.conversation ENABLE TRIGGER conversation_no_truncate;
 ALTER TABLE audit.access_log ENABLE TRIGGER access_log_no_truncate;
 ALTER TABLE evidence.submission_receipt ENABLE TRIGGER submission_receipt_no_truncate;
 ALTER TABLE evidence.submission_receipt_issuance ENABLE TRIGGER submission_receipt_issuance_no_truncate;
+ALTER TABLE evidence.reconstruction_checkpoint ENABLE TRIGGER reconstruction_checkpoint_no_truncate;
 ALTER TABLE evidence.document_checkpoint ENABLE TRIGGER evidence_checkpoint_no_truncate;
 ALTER TABLE evidence.submission ENABLE TRIGGER evidence_submission_no_truncate;
 ALTER TABLE evidence.submission_request ENABLE TRIGGER evidence_submission_request_no_truncate;

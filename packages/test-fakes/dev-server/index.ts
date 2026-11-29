@@ -1,0 +1,253 @@
+// The dev fake server (Ductus#2028): every route of /api/v1 from the contract,
+// with in-memory state, for building the web without the server's handlers.
+// Local development and tests only (D-09): loading it elsewhere throws.
+import "../guard/index.ts";
+
+import type { Operations } from "../../contracts/index.ts";
+import { ACCOUNT_HANDLERS } from "./account-routes.ts";
+import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
+import { STATEMENT_HANDLERS } from "./statement-routes.ts";
+import { ATTACHMENT_HANDLERS } from "./attachment-routes.ts";
+import { COLLABORATION_HANDLERS } from "./collaboration-routes.ts";
+import { CONSULTATION_SLOT_HANDLERS } from "./consultation-slots.ts";
+import { WORK_INTERVIEW_HANDLERS } from "./work-interview.ts";
+import { MENTORSHIP_REQUEST_HANDLERS } from "./mentorship-requests.ts";
+import { MENTORSHIP_CONSULTATION_HANDLERS } from "./mentorship-consultation-routes.ts";
+import { KEY_DATES_HANDLERS } from "./key-dates.ts";
+import { TEACHING_TEAM_HANDLERS } from "./teaching-team-routes.ts";
+import { WORK_TEAM_HANDLERS } from "./work-team-routes.ts";
+import { successBody } from "./contract.ts";
+import { EVIDENCE_HANDLERS } from "./evidence-routes.ts";
+import { COURSE_SETUP_HANDLERS } from "./course-setup-routes.ts";
+import { ROSTER_IMPORT_HANDLERS } from "./roster-import-routes.ts";
+import { ISVU_SOURCE_HANDLERS } from "./isvu-source-routes.ts";
+import { INSTITUTION_HANDLERS } from "./institution-routes.ts";
+import { SETTINGS_HANDLERS } from "./settings-routes.ts";
+import { STUDENT_HANDLERS } from "./student-routes.ts";
+import { STUDENT_WORK_HANDLERS } from "./student-work-routes.ts";
+import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
+import { TEACHER_HANDLERS } from "./teacher-routes.ts";
+import { COMMENTS_HANDLERS } from "./comments-routes.ts";
+import { MESSAGES_HANDLERS } from "./messages-routes.ts";
+import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
+import { WORK_PLAN_HANDLERS } from "./work-plan-routes.ts";
+import { SELF_NOTE_SEALED_HANDLERS } from "./self-note-sealed-routes.ts";
+import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
+import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
+import { IMPORT_HANDLERS } from "./import-routes.ts";
+import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
+import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
+import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
+import { ORIGIN_HANDLERS } from "./origin-routes.ts";
+import { PRACTICE_HANDLERS } from "./practice-routes.ts";
+import { ANALYSIS_HANDLERS } from "./analysis-routes.ts";
+import { PEER_REVIEW_HANDLERS } from "./peer-review-routes.ts";
+import { QUALITATIVE_CODES_HANDLERS } from "./qualitative-codes-routes.ts";
+import { AI_TRANSFER_HANDLERS } from "./ai-transfer-routes.ts";
+import { ASSISTANT_MATCH_HANDLERS } from "./assistant-match-routes.ts";
+import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
+import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
+import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
+import { MILESTONE_HANDLERS } from "./milestone-routes.ts";
+import { ASSIGNMENT_RUBRIC_HANDLERS } from "./assignment-rubric-routes.ts";
+import { ASSIGNMENT_CODE_TESTS_HANDLERS } from "./assignment-code-tests-routes.ts";
+import { QUESTIONNAIRE_HANDLERS } from "./questionnaire-routes.ts";
+import { WORK_RUBRIC_HANDLERS } from "./work-rubric-routes.ts";
+import { MILESTONE_TEMPLATE_HANDLERS } from "./milestone-template-routes.ts";
+import { WORK_TEMPLATE_HANDLERS } from "./work-template-routes.ts";
+import { ASSIGNMENT_TEMPLATE_HANDLERS } from "./assignment-template-routes.ts";
+import { FORMAT_RULES_HANDLERS } from "./format-rules-routes.ts";
+import { RETURN_FOR_REVISION_HANDLERS } from "./return-for-revision-routes.ts";
+import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.ts";
+import { DECLARATION_REQUIRED_HANDLERS } from "./declaration-required-routes.ts";
+import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
+import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
+import { LATE_SUBMISSION_HANDLERS } from "./late-submission-routes.ts";
+import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
+import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.ts";
+import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
+import { OPS_HANDLERS } from "./ops-routes.ts";
+import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
+import { RETENTION_HANDLERS } from "./retention-routes.ts";
+import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
+import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
+import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
+import { ASSISTANT_SETTING_HANDLERS } from "./assistant-setting-routes.ts";
+import { INSTITUTION_CONFIG_HANDLERS } from "./institution-config-routes.ts";
+import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
+import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
+import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
+import { THESIS_HANDLERS } from "./thesis-routes.ts";
+import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
+import { THESIS_COMMITTEE_HANDLERS } from "./thesis-committee-routes.ts";
+import { THESIS_OVERVIEW_HANDLERS } from "./thesis-overview-routes.ts";
+import { VERSIONS_HANDLERS } from "./versions-routes.ts";
+import { WORK_EXPORT_HANDLERS } from "./work-export-routes.ts";
+import { PORTABLE_RECORD_HANDLERS } from "./portable-record-routes.ts";
+import { SUBMISSION_PACKAGE_HANDLERS } from "./submission-package-routes.ts";
+import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
+import type { Handlers } from "./server.ts";
+
+type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
+type PublicVerificationBody = Operations["public.verification.post"]["success"]["body"];
+
+export {
+  answerDev,
+  createDevServer,
+  DELAY_HEADER,
+  DELAY_PARAM,
+  ERROR_HEADER,
+  ERROR_PARAM,
+  MAX_DELAY_MS,
+  SESSION_COOKIE,
+  type Context,
+  type DevRequest,
+  type Handlers,
+  type Reply,
+} from "./server.ts";
+export { DEFAULT_PORT, devServerPort } from "./port.ts";
+export {
+  ACCOUNT_KEYS,
+  CODES,
+  createState,
+  devWorkSchema,
+  EMPTY_DOCUMENT,
+  EMPTY_DOCUMENT_V3,
+  IDS,
+  INSTITUTION,
+  type AccountKey,
+  type State,
+  type WorkSchema,
+} from "./state.ts";
+
+/**
+ * The answer of every route of the contract, by operation id.
+ * coverage.test.ts fails for a route of ROUTE_TABLE without one.
+ */
+export const DEV_HANDLERS: Handlers = {
+  ...ATTACHMENT_HANDLERS,
+  ...ACCOUNT_HANDLERS,
+  ...INSTITUTION_HANDLERS,
+  ...COURSE_SETUP_HANDLERS,
+  ...ROSTER_IMPORT_HANDLERS,
+  ...ISVU_SOURCE_HANDLERS,
+  ...STUDENT_HANDLERS,
+  ...STUDENT_WORK_HANDLERS,
+  ...SOURCE_NOTE_HANDLERS,
+  ...TEACHER_HANDLERS,
+  ...SETTINGS_HANDLERS,
+  ...EVIDENCE_HANDLERS,
+  ...COLLABORATION_HANDLERS,
+  ...CONSULTATION_SLOT_HANDLERS,
+  ...WORK_INTERVIEW_HANDLERS,
+  ...MENTORSHIP_REQUEST_HANDLERS,
+  ...MENTORSHIP_CONSULTATION_HANDLERS,
+  ...KEY_DATES_HANDLERS,
+  ...TEACHING_TEAM_HANDLERS,
+  ...WORK_TEAM_HANDLERS,
+  ...MENTOR_NOTES_HANDLERS,
+  ...MENTOR_WORKING_STYLE_HANDLERS,
+  ...PRACTICE_HANDLERS,
+  ...PEER_REVIEW_HANDLERS,
+  ...QUALITATIVE_CODES_HANDLERS,
+  ...ANALYSIS_HANDLERS,
+  ...THESIS_HANDLERS,
+  ...THESIS_TOPIC_HANDLERS,
+  ...THESIS_COMMITTEE_HANDLERS,
+  ...THESIS_OVERVIEW_HANDLERS,
+  ...ASSISTANT_HANDLERS,
+  ...STATEMENT_HANDLERS,
+  ...VERSIONS_HANDLERS,
+  ...WORK_EXPORT_HANDLERS,
+  ...PORTABLE_RECORD_HANDLERS,
+  ...SUBMISSION_PACKAGE_HANDLERS,
+  ...SUBMISSIONS_BULK_HANDLERS,
+  ...MESSAGES_HANDLERS,
+  ...MENTORSHIP_FOLLOW_HANDLERS,
+  ...WORK_PLAN_HANDLERS,
+  ...SELF_NOTE_SEALED_HANDLERS,
+  ...NOTIFICATION_HANDLERS,
+  ...COMMENTS_HANDLERS,
+  ...DIRECT_EDIT_HANDLERS,
+  ...IMPORT_HANDLERS,
+  ...ASSIGNMENT_COPY_HANDLERS,
+  ...CONSULTATION_HANDLERS,
+  ...EVENT_DISPUTE_HANDLERS,
+  ...ORIGIN_HANDLERS,
+  ...ASSISTANT_MATCH_HANDLERS,
+  ...AI_TRANSFER_HANDLERS,
+  ...INPUT_RHYTHM_HANDLERS,
+  ...FACULTY_THRESHOLD_HANDLERS,
+  ...TEACHER_SOURCE_HANDLERS,
+  ...MILESTONE_HANDLERS,
+  ...MILESTONE_TEMPLATE_HANDLERS,
+  ...ASSIGNMENT_RUBRIC_HANDLERS,
+  ...ASSIGNMENT_CODE_TESTS_HANDLERS,
+  ...QUESTIONNAIRE_HANDLERS,
+  ...WORK_RUBRIC_HANDLERS,
+  ...WORK_TEMPLATE_HANDLERS,
+  ...ASSIGNMENT_TEMPLATE_HANDLERS,
+  ...FORMAT_RULES_HANDLERS,
+  ...RETURN_FOR_REVISION_HANDLERS,
+  ...SUBMISSION_WITHDRAWAL_HANDLERS,
+  ...DECLARATION_REQUIRED_HANDLERS,
+  ...WORK_ACCOMMODATION_HANDLERS,
+  ...DECLARATION_QUESTION_HANDLERS,
+  ...LATE_SUBMISSION_HANDLERS,
+  ...COURSE_ASSISTANT_HANDLERS,
+  ...QUALITATIVE_MATERIALS_HANDLERS,
+  ...QUALITATIVE_SEGMENTS_HANDLERS,
+  ...OPS_HANDLERS,
+  ...SUPPORT_INBOX_HANDLERS,
+  ...RETENTION_HANDLERS,
+  ...LEGAL_HOLD_HANDLERS,
+  ...STUDENT_DATA_EXPORT_HANDLERS,
+  ...FACULTY_RULE_HANDLERS,
+  ...ASSISTANT_SETTING_HANDLERS,
+  ...INSTITUTION_CONFIG_HANDLERS,
+  ...ACCESS_LOG_HANDLERS,
+  "work.export-pdf.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.assignmentId === params.assignmentId && item.documentId === params.documentId,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const mentorsWork =
+      account.roles.includes("teacher") &&
+      state.mentorships.some(
+        (item) =>
+          item.assignmentId === work.assignmentId &&
+          item.documentId === work.documentId &&
+          item.mentorId === account.id,
+      );
+    if (work.studentId !== account.id && !mentorsWork) return { error: "not_found" };
+    return {
+      status: 200,
+      body: successBody(
+        "work.export-pdf.get",
+      ) as Operations["work.export-pdf.get"]["success"]["body"],
+    };
+  },
+  "sources.lookup.post": ({ account, body }) => {
+    if (!account?.roles.includes("student")) return { error: "forbidden" };
+    const match =
+      body.kind === "doi" && body.identifier.trim().toLowerCase() === "10.99999/izmisljeni";
+    const result = match
+      ? (successBody("sources.lookup.post") as SourceLookupBody)
+      : { source: null };
+    return { status: 200, body: result };
+  },
+  // SRV-9B (C-6): only the invented pair of the contract's "match" vector matches.
+  "public.verification.post": ({ body }) => {
+    const known = successBody("public.verification.post") as PublicVerificationBody;
+    const match =
+      body.submissionId === "00000000-0000-4000-8000-00000000c0de" &&
+      body.artifactSha256 === "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+    return { status: 200, body: match ? known : { match: false } };
+  },
+  // DIZAJN-27-11 1.1 (3): only the invented code of the contract's "match" vector matches.
+  "public.verification-code.post": ({ body }) => {
+    const known = successBody("public.verification-code.post") as PublicVerificationBody;
+    return { status: 200, body: body.code === "DK7M-4Q9P-X2HT-R8VN" ? known : { match: false } };
+  },
+};

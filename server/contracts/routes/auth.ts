@@ -9,12 +9,13 @@ export type SignInFailureCode = "login_failed" | "provider_unavailable";
 /**
  * Where a failed login ends (DAN-1081, Ductus#2031 V1 to V5): a 303 to `page`
  * of the configured origin whose query `param` is one of `codes`, nothing else.
- * The login flow sends it from DAN-1081-Sb; this part declares it only.
+ * The login flow (`server/http/auth-flow.ts`) sends it for 400 and 503; a 403
+ * refusal stays the neutral page, as `login_refused` is not one of the codes.
  * The data @ductura/contracts publishes as auth/sign-in-failure.json; read
  * strictly here, so a third code or a stray key fails at load.
  */
 export const SIGN_IN_FAILURE: {
-  readonly page: "/prijava";
+  readonly page: "/aplikacija/prijava";
   readonly param: string;
   readonly codes: readonly { readonly code: SignInFailureCode; readonly messageKey: string }[];
 } = readSignInFailure(data);
@@ -29,7 +30,7 @@ export function readSignInFailure(raw: unknown): typeof SIGN_IN_FAILURE {
   const { format, page, param, codes } = raw as Record<string, unknown>;
   if (keys(raw) !== "codes,format,page,param") fail("keys");
   if (format !== "ductura-sign-in-failure-v1") fail("format");
-  if (page !== "/prijava") fail("page");
+  if (page !== "/aplikacija/prijava") fail("page");
   if (typeof param !== "string" || !/^[a-z]+$/u.test(param)) fail("param");
   const wanted: readonly SignInFailureCode[] = ["login_failed", "provider_unavailable"];
   if (!Array.isArray(codes) || codes.length !== wanted.length) return fail("codes");
@@ -40,7 +41,11 @@ export function readSignInFailure(raw: unknown): typeof SIGN_IN_FAILURE {
     if (code !== wanted[at] || typeof messageKey !== "string") return fail(`code ${at}`);
     return Object.freeze({ code: code as SignInFailureCode, messageKey });
   });
-  return Object.freeze({ page: "/prijava", param: param as string, codes: Object.freeze(read) });
+  return Object.freeze({
+    page: "/aplikacija/prijava",
+    param: param as string,
+    codes: Object.freeze(read),
+  });
 }
 
 // Login and logout are browser navigations: success is a 303, failure a page.

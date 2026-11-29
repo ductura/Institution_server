@@ -35,7 +35,7 @@ import {
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The teacher right test runs only against a loopback database (DATABASE_URL).",
 );
 const suffix = randomBytes(4).toString("hex");

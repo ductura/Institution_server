@@ -9,6 +9,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  SLIDES_REVISION_ZERO_SHA256,
+} from "../domain/index.ts";
+
+import { SHEET_REVISION_ZERO_SHA256 } from "./evidence-work-version.ts";
+import {
   count,
   createWorkOpener,
   OPEN_WORK_DATABASE_ERROR,
@@ -25,7 +33,11 @@ import type { ActorTransaction, WithActor } from "./with-actor.ts";
 const TOKEN = "izmisljeni-token-evidencije-000000000000001";
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
 const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
-const HASH = "a".repeat(64);
+// At revision 0 the current document is revision 0 (SRV-7F).
+const HASH = REVISION_ZERO_SHA256;
+// A column name of the database, kept as a string so the row keys stay camelCase for the linter.
+const KIND = "document_kind";
+const LATER_HASH = "a".repeat(64);
 const OPENED = {
   outcome: "opened",
   document_id: "dokument-izmisljeni-1",
@@ -53,6 +65,8 @@ type Rows = {
   submitted?: Record<string, unknown>[];
   domain?: Record<string, unknown>[];
   keys?: Record<string, unknown>[];
+  revisionZero?: Record<string, unknown>[];
+  kind?: Record<string, unknown>[];
 };
 
 function opener(rows: Rows) {
@@ -65,9 +79,13 @@ function opener(rows: Rows) {
           ? (rows.open ?? [OPENED])
           : text.includes("work_submitted")
             ? (rows.submitted ?? [{ submitted: false }])
-            : text.includes("evidence.package")
-              ? (rows.domain ?? [{ evidence_domain_id: DOMAIN }])
-              : (rows.keys ?? [KEY]);
+            : text.includes("document_kind")
+              ? (rows.kind ?? [{ [KIND]: "text" }])
+              : text.includes("evidence.document_revision")
+                ? (rows.revisionZero ?? [{ content_hash: REVISION_ZERO_SHA256 }])
+                : text.includes("evidence.package")
+                  ? (rows.domain ?? [{ evidence_domain_id: DOMAIN, last_signed_at: null }])
+                  : (rows.keys ?? [KEY]);
         return { rows: pick as never[], rowCount: pick.length };
       },
     };
@@ -104,6 +122,54 @@ describe("open work errors (docs/CODE_STYLE.md §8)", () => {
   });
 });
 
+describe("createWorkOpener, slides (F4-V13-R01)", () => {
+  const SLIDES_OPENED = { ...OPENED, document_hash: SLIDES_REVISION_ZERO_SHA256 };
+
+  it("opens a slides work: kind slides, version 1, the slides revision 0 hash", async () => {
+    const { open } = opener({
+      open: [SLIDES_OPENED],
+      kind: [{ [KIND]: "slides" }],
+      revisionZero: [{ content_hash: SLIDES_REVISION_ZERO_SHA256 }],
+    });
+    const result = await open.openWork(TOKEN, ASSIGNMENT, true);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.workKind).toBe("slides");
+    expect(result.value.schemaVersion).toBe(1);
+    expect(result.value.revisionZeroHash).toBe(SLIDES_REVISION_ZERO_SHA256);
+  });
+
+  it("opens a spreadsheet work: kind spreadsheet, version 1, the sheet revision 0 hash", async () => {
+    const { open } = opener({
+      open: [{ ...OPENED, document_hash: SHEET_REVISION_ZERO_SHA256 }],
+      kind: [{ [KIND]: "spreadsheet" }],
+      revisionZero: [{ content_hash: SHEET_REVISION_ZERO_SHA256 }],
+    });
+    const result = await open.openWork(TOKEN, ASSIGNMENT, true);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.workKind).toBe("spreadsheet");
+    expect(result.value.schemaVersion).toBe(1);
+  });
+
+  it("refuses a slides work whose revision 0 is the text one, and the other way round", async () => {
+    const slidesKindTextHash = opener({ kind: [{ [KIND]: "slides" }] });
+    expect(await slidesKindTextHash.open.openWork(TOKEN, ASSIGNMENT, true)).toEqual(ROW_MALFORMED);
+    const textKindSlidesHash = opener({
+      open: [SLIDES_OPENED],
+      revisionZero: [{ content_hash: SLIDES_REVISION_ZERO_SHA256 }],
+    });
+    expect(await textKindSlidesHash.open.openWork(TOKEN, ASSIGNMENT, true)).toEqual(ROW_MALFORMED);
+  });
+
+  it("refuses a kind it does not open: unknown, none, two rows", async () => {
+    for (const kind of [[{ [KIND]: "__proto__" }], [], [{ [KIND]: "text" }, { [KIND]: "text" }]]) {
+      const { open } = opener({ kind });
+      expect(await open.openWork(TOKEN, ASSIGNMENT, true)).toEqual(ROW_MALFORMED);
+    }
+  });
+});
+
 describe("createWorkOpener", () => {
   it("opens the work in one transaction with the token presented, never a parameter", async () => {
     const { open, seen } = opener({});
@@ -117,6 +183,9 @@ describe("createWorkOpener", () => {
         documentHash: HASH,
         headSegmentHash: null,
         lastSequenceTo: 0,
+        schemaVersion: 1,
+        revisionZeroHash: REVISION_ZERO_SHA256,
+        workKind: "text",
         snapshot: OPENED.snapshot,
         receiptKeys: [
           {
@@ -133,11 +202,14 @@ describe("createWorkOpener", () => {
           },
         ],
         submitted: false,
+        lastSignedAt: null,
       },
     });
     expect(seen.map((s) => s.values)).toEqual([
       [ASSIGNMENT, true],
       [ASSIGNMENT],
+      ["dokument-izmisljeni-1"],
+      ["dokument-izmisljeni-1"],
       ["dokument-izmisljeni-1"],
       [DOMAIN],
     ]);
@@ -191,6 +263,60 @@ describe("createWorkOpener", () => {
     expect(await open.openWork(TOKEN, ASSIGNMENT, true)).toEqual(ROW_MALFORMED);
   });
 
+  // SRV-7F (docs/contracts/document-schema-v3.md §7): the version and the hash
+  // of revision 0 come from the server's record, at every revision.
+  it.each([
+    [REVISION_ZERO_SHA256, 1],
+    [REVISION_ZERO_V2_SHA256, 2],
+    [REVISION_ZERO_V3_SHA256, 3],
+  ])("SRV-7F: a later revision over revision 0 %s is a work of version %s", async (hash, v) => {
+    const { open, seen } = opener({
+      open: [{ ...OPENED, current_revision: "7", document_hash: LATER_HASH }],
+      revisionZero: [{ content_hash: hash }],
+    });
+    const result = await open.openWork(TOKEN, ASSIGNMENT, false);
+    expect(result.ok && result.value).toMatchObject({
+      currentRevision: 7,
+      documentHash: LATER_HASH,
+      schemaVersion: v,
+      revisionZeroHash: hash,
+    });
+    const read = seen.find((s) => s.text.includes("evidence.document_revision"));
+    expect(read?.text).toMatch(/revision = 0/);
+    expect(read?.values).toEqual(["dokument-izmisljeni-1"]);
+  });
+
+  it("SRV-7F: at revision 0 a v3 work opens with the v3 revision 0", async () => {
+    const { open } = opener({
+      open: [{ ...OPENED, document_hash: REVISION_ZERO_V3_SHA256 }],
+      revisionZero: [{ content_hash: REVISION_ZERO_V3_SHA256 }],
+    });
+    const result = await open.openWork(TOKEN, ASSIGNMENT, true);
+    expect(result.ok && [result.value.schemaVersion, result.value.revisionZeroHash]).toEqual([
+      3,
+      REVISION_ZERO_V3_SHA256,
+    ]);
+  });
+
+  it.each([
+    ["no revision 0", []],
+    ["two revisions 0", [{ content_hash: HASH }, { content_hash: HASH }]],
+    ["a hash that is no revision 0 the server writes", [{ content_hash: LATER_HASH }]],
+    ["a known hash in capitals", [{ content_hash: REVISION_ZERO_V3_SHA256.toUpperCase() }]],
+    ["an inherited name", [{ content_hash: "__proto__" }]],
+    ["no hash", [{ content_hash: null }]],
+  ])("SRV-7F: %s is a malformed row, never a guessed version", async (_name, rows) => {
+    const { open, seen } = opener({ revisionZero: rows });
+    expect(await open.openWork(TOKEN, ASSIGNMENT, false)).toEqual(ROW_MALFORMED);
+    expect(seen.some((s) => s.text.includes("signing_key"))).toBe(false);
+  });
+
+  it("SRV-7F: at revision 0 a current hash other than revision 0's is a malformed row", async () => {
+    // A v1 document hash on a work whose revision 0 is v3: the two records disagree.
+    const { open } = opener({ revisionZero: [{ content_hash: REVISION_ZERO_V3_SHA256 }] });
+    expect(await open.openWork(TOKEN, ASSIGNMENT, false)).toEqual(ROW_MALFORMED);
+  });
+
   it.each([
     ["null", [{ submitted: null }]],
     ["text", [{ submitted: "false" }]],
@@ -217,6 +343,28 @@ describe("createWorkOpener", () => {
     const { open, seen } = opener({ domain: rows, keys: [] });
     expect(await open.openWork(TOKEN, ASSIGNMENT, true)).toEqual(ROW_MALFORMED);
     expect(seen.some((s) => s.text.includes("signing_key"))).toBe(false);
+  });
+
+  it("IZV-RUTE-1a: sends the signed minute of the newest signed receipt", async () => {
+    const at = "2026-11-20T09:41:00.000Z";
+    const { open, seen } = opener({ domain: [{ evidence_domain_id: DOMAIN, last_signed_at: at }] });
+    const result = await open.openWork(TOKEN, ASSIGNMENT, true);
+    expect(result.ok && result.value.lastSignedAt).toBe(at);
+    // Only a signed receipt counts, newest by the sequence its segment ends at.
+    const sql = seen.find((s) => s.text.includes("evidence.package"))?.text ?? "";
+    expect(sql).toMatch(/r\.status = 'signed'/);
+    expect(sql).toMatch(/ORDER BY s\.sequence_to DESC LIMIT 1/);
+  });
+
+  it.each([
+    ["absent", {}],
+    ["seconds in it", { last_signed_at: "2026-11-20T09:41:07.000Z" }],
+    ["another zone", { last_signed_at: "2026-11-20T09:41:00.000+01:00" }],
+    ["empty", { last_signed_at: "" }],
+    ["a number", { last_signed_at: 1 }],
+  ])("IZV-RUTE-1a: a last signed time %s is a malformed row", async (_name, change) => {
+    const { open } = opener({ domain: [{ evidence_domain_id: DOMAIN, ...change }] });
+    expect(await open.openWork(TOKEN, ASSIGNMENT, true)).toEqual(ROW_MALFORMED);
   });
 
   it.each([

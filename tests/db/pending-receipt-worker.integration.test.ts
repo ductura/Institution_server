@@ -31,7 +31,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // with 42501. Every institution, person, token, key and text is random and
 // synthetic; the logins and the pending receipts are gone after the run.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "DATABASE_URL must point at this machine",
 );
 const suffix = randomBytes(4).toString("hex");
@@ -136,8 +136,12 @@ async function fixture(): Promise<void> {
     [id.k1, id.a, id.vesna],
   );
   await q(
-    `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'`,
+    `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
     [id.k1, id.a, id.vesna, students.map((name) => id[name])],
   );
   await q(
@@ -211,6 +215,8 @@ async function commitDeferred(who: (typeof students)[number]) {
     },
     storageRef: `local-test:v2/${context.institutionId}/${context.evidencePackageId}/${segmentHash}.json`,
     snapshot,
+    aiTransferLinks: null,
+    resolution: null,
   };
   const outcome = await committer.commit(token[who], input, "deferred");
   expect(outcome).toEqual({ status: "committed_pending", revision: 1 });

@@ -111,6 +111,10 @@ SELECT bag_eq(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
       WHERE p.proowner = 'ductus_evidence'::regrole AND has_function_privilege('ductus_app', p.oid, 'EXECUTE') $$,
   $$ VALUES ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text)'),
+            -- SRV-1809: the overload that takes a v4 segment's AI transfer links (275).
+            ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'),
+            -- F4-EDI-R05-SRV: the overload that takes the resolution of a conflict (289).
+            ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
             ('app.attach_receipt_signature(uuid,text,jsonb)'),
             ('app.request_submission(text,bigint)'), ('app.record_submission(uuid,text)'),
             ('app.open_student_work(uuid,boolean)'), ('app.evidence_commit_context(text,text)'),
@@ -118,7 +122,31 @@ SELECT bag_eq(
             ('app.assignment_works(uuid)'), ('app.work_submitted(uuid)'), ('app.fast_path_works(uuid)'),
             ('app.assignment_submissions(uuid)'), ('app.teacher_assignment_names(uuid)'),
             ('app.attach_submission_receipt(uuid,text,jsonb)'), ('app.read_submission_receipt(uuid)'),
-            ('app.student_workspace()') $$,
+            ('app.student_workspace()'),
+            -- INT-31 (Ductus#2055): the work beside each mentored assignment.
+            ('app.student_mentored_workspace()'),
+            -- SRV-9B (✓ C-6): the public check of a receipt, with or without a session.
+            ('app.public_receipt_verification(uuid,text)'),
+            -- DIZAJN-27-11 1.1 (3): the same public check by the receipt's confirmation code.
+            ('app.public_receipt_verification_by_code(text)'),
+            ('declaration.read_statement(uuid)'), ('declaration.save_statement(uuid,jsonb,text)'),
+            ('declaration.upload_attachment(uuid,text,bytea)'),
+            -- PIL-K-IZJAVA-SRV: the declaration a submission requires, read before the request.
+            ('declaration.submission_gate(text,bigint)'),
+            -- SRV-IZJAVA-PITANJE: the declaration save with the answer to the teacher's question.
+            ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),
+            -- F4-PRE-R02-SRV2: the declaration save with the explanation of a mismatch.
+            ('declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)'),
+            -- SRV-F4-EDI-R07: the student's own conversations a declaration can attach.
+            ('declaration.list_conversations(uuid)'),
+            -- SRV-1503: the owning student's read of the own reconstruction checkpoint.
+            ('app.read_own_reconstruction_checkpoint(text,bigint)'),
+            ('app.my_submission_reconstruction(uuid)'),
+            -- SRV-1903: the student's two steps of a withdrawal.
+            ('app.withdraw_submission(uuid,text,text)'), ('app.attach_withdrawal_receipt(uuid,text,jsonb)'),
+            ('app.return_work_for_revision(text,text,timestamp with time zone)'),
+            -- F4-NAS-R16-SRV: the revision due date of the open return of a work.
+            ('app.read_work_revision_due(text)') $$,
   'the web role executes exactly the expected evidence RPCs');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p
@@ -206,6 +234,65 @@ SELECT is(pg_temp.open(p.name, pg_temp.id('z1')), 'unauthenticated|||||||', p.wh
 FROM (VALUES ('anon', 'no session'), ('expired', 'an expired session'), ('closed', 'a closed session')) AS p (name, why);
 SELECT is(pg_temp.evidence_print(), (SELECT v FROM print_after_ana), 'the refused calls wrote nothing');
 
+-- SRV-V13-MIG-VRSTA / F4-V13-R01: the kind of the work is the kind of its
+-- assignment, fixed when the work starts. Dora acknowledges Z1 now; with Z1
+-- a slides assignment her work starts from the slides revision 0, and Z1
+-- stays a slides assignment for the rest of this file.
+SELECT is((SELECT d.document_kind FROM evidence.document d WHERE d.id = pg_temp.doc('ana', 'z1')), 'text',
+  'SRV-V13-MIG-VRSTA: the work of a text assignment carries kind text');
+INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+VALUES (pg_temp.id('z1'), 2, pg_temp.id('dora'), pg_temp.id('fak_a'));
+UPDATE institution.assignment SET document_kind = 'slides' WHERE id = pg_temp.id('z1');
+SELECT is(pg_temp.open('dora', pg_temp.id('z1'), false), 'not_started|||||||',
+  'F4-V13-R01: without a request to start, a slides assignment starts nothing');
+SELECT is(pg_temp.open('ana', pg_temp.id('z1')), pg_temp.val('ana_open'),
+  'SRV-V13-MIG-VRSTA: a work that exists opens as before, whatever the assignment says now');
+-- F4-V14-R01: a spreadsheet assignment starts a work with the spreadsheet
+-- revision 0 (the bytes and hash of server/domain/sheet, fixed in
+-- tests/unit/open-work-spreadsheet-migration.test.ts). Done in a savepoint, so
+-- Dora's work below still starts as a slides work.
+SAVEPOINT spreadsheet_start;
+UPDATE institution.assignment SET document_kind = 'spreadsheet' WHERE id = pg_temp.id('z1');
+SELECT is(split_part(pg_temp.open('dora', pg_temp.id('z1')), '|', 1), 'opened',
+  'F4-V14-R01: a spreadsheet assignment starts the work');
+SELECT is((SELECT d.document_kind FROM evidence.document d WHERE d.id = pg_temp.doc('dora', 'z1')), 'spreadsheet',
+  'F4-V14-R01: and writes kind spreadsheet into the work');
+SELECT is(split_part(pg_temp.open('dora', pg_temp.id('z1')), '|', 5),
+  '70f7ffa27faf9f771316120c2b2f94e351aed32af3b94177d4c85ff56b0066e4',
+  'F4-V14-R01: the work opens with the hash of the spreadsheet revision 0');
+SELECT is(split_part(pg_temp.open('dora', pg_temp.id('z1')), '|', 8),
+  '{"kind":"spreadsheet","schemaVersion":1,"sheets":[{"cells":{},"columns":10,"id":"00000000-0000-4000-8000-000000000000","name":"List1","rows":100}]}',
+  'F4-V14-R01: and with the spreadsheet revision 0 as its snapshot');
+SELECT is((SELECT c.body FROM evidence.document_checkpoint c WHERE c.document_id = pg_temp.doc('dora', 'z1') AND c.revision = 0),
+  split_part(pg_temp.open('dora', pg_temp.id('z1')), '|', 8),
+  'F4-V14-R01: the checkpoint of revision 0 holds the same bytes');
+SELECT is(pg_temp.open('ana', pg_temp.id('z1')), pg_temp.val('ana_open'),
+  'F4-V14-R01: the text work of another student opens as before');
+SELECT is(pg_temp.open('lea', pg_temp.id('z1')), 'not_found|||||||',
+  'F4-V14-R01: another institution reads no spreadsheet work of this one');
+ROLLBACK TO SAVEPOINT spreadsheet_start;
+SELECT is(split_part(pg_temp.open('dora', pg_temp.id('z1')), '|', 1), 'opened',
+  'F4-V13-R01: a slides assignment starts the work');
+SELECT is((SELECT d.document_kind FROM evidence.document d WHERE d.id = pg_temp.doc('dora', 'z1')), 'slides',
+  'F4-V13-R01: and writes kind slides into the work');
+SELECT is((SELECT c.body FROM evidence.document_checkpoint c WHERE c.document_id = pg_temp.doc('dora', 'z1') AND c.revision = 0),
+  '{"documentKind":"slides","schemaVersion":1,"slides":[{"blocks":[],"id":"00000000-0000-4000-8000-000000000000","layout":"titleContent"}]}',
+  'F4-V13-R01: revision 0 of the work is the slides revision 0, byte for byte');
+SELECT is((SELECT d.current_content_hash FROM evidence.document d WHERE d.id = pg_temp.doc('dora', 'z1')),
+  'f593200307d93c988cc050521ab02853510a424d59763d575de83fda1cf8a0d8',
+  'F4-V13-R01: and its hash is the slides revision 0 hash');
+SELECT is((SELECT r.content_hash FROM evidence.document_revision r WHERE r.document_id = pg_temp.doc('dora', 'z1') AND r.revision = 0),
+  'f593200307d93c988cc050521ab02853510a424d59763d575de83fda1cf8a0d8',
+  'F4-V13-R01: the recorded revision 0 carries the same hash');
+SELECT is((SELECT count(*)::int FROM evidence.package k WHERE k.document_id = pg_temp.doc('dora', 'z1')), 1,
+  'F4-V13-R01: the slides work has its one evidence package');
+SELECT is(pg_temp.open('ana', pg_temp.id('z1')), pg_temp.val('ana_open'),
+  'F4-V13-R01: the text work of Ana is untouched by the slides one');
+SELECT is(pg_temp.open('boris', pg_temp.id('z1')), 'not_found|||||||',
+  'F4-V13-R01: another student still gets not_found for a slides assignment');
+
+
+
 -- The unique key holds also against the evidence role itself.
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', format(
   $q$ INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES ('second', %L, %L, %L) $q$,
@@ -228,7 +315,17 @@ INSERT INTO evidence.domain (id, institution_id, region) VALUES
 SELECT is(pg_temp.open('tomo', pg_temp.id('z3')), 'not_configured|||||||', 'two domains are not guessed between: not_configured');
 SELECT is(pg_temp.works('tomo'), 0, 'neither writes a work');
 DELETE FROM evidence.domain WHERE id = '00000000-0000-4000-8000-0000000000d3';
+-- F4-V13-R01: the same function opens a spreadsheet work, from the sheet revision 0.
+UPDATE institution.assignment SET document_kind = 'spreadsheet' WHERE id = pg_temp.id('z3');
 SELECT matches(pg_temp.open('tomo', pg_temp.id('z3')), '^opened\|', 'with one domain the student of fak-b opens the work');
+SELECT is((SELECT d.document_kind FROM evidence.document d WHERE d.id = pg_temp.doc('tomo', 'z3')), 'spreadsheet',
+  'F4-V13-R01: a spreadsheet assignment writes kind spreadsheet into the work');
+SELECT is((SELECT d.current_content_hash FROM evidence.document d WHERE d.id = pg_temp.doc('tomo', 'z3')),
+  '70f7ffa27faf9f771316120c2b2f94e351aed32af3b94177d4c85ff56b0066e4',
+  'F4-V13-R01: and its hash is the spreadsheet revision 0 hash');
+SELECT is((SELECT c.body FROM evidence.document_checkpoint c WHERE c.document_id = pg_temp.doc('tomo', 'z3') AND c.revision = 0),
+  '{"kind":"spreadsheet","schemaVersion":1,"sheets":[{"cells":{},"columns":10,"id":"00000000-0000-4000-8000-000000000000","name":"List1","rows":100}]}',
+  'F4-V13-R01: revision 0 of the work is the spreadsheet revision 0, byte for byte');
 SELECT is((SELECT evidence_domain_id FROM evidence.package WHERE document_id = pg_temp.doc('tomo', 'z3')),
   '00000000-0000-4000-8000-0000000000d2'::uuid, 'his package gets the domain of his own institution');
 

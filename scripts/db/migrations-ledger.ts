@@ -12,6 +12,11 @@
 //   node scripts/db/migrations-ledger.ts            check every ledger
 //   node scripts/db/migrations-ledger.ts --base SHA also check SHA
 //   node scripts/db/migrations-ledger.ts --write    rewrite every ledger
+//
+// DAN-1907: two migrations of one database with the same version fail every
+// mode, --write included (it writes no ledger while a duplicate exists).
+// SRV-MIGRACIJE-BROJEVI: with --base, a migration added since the base must
+// have a version above every version of the base (pnpm db:renumber fixes it).
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -76,6 +81,27 @@ export function checkLedger(
   return errors;
 }
 
+/**
+ * Errors for two migrations of one database with the same 14-digit version.
+ * dbmate keys schema_migrations by the version, so the second one is skipped
+ * silently; each error names both files.
+ */
+export function checkVersions(migrations: Map<string, Buffer>, dir: string = DIR): string[] {
+  const seen = new Map<string, string>();
+  const errors: string[] = [];
+  for (const name of [...migrations.keys()].sort()) {
+    const version = /^(\d{14})_/.exec(name)?.[1];
+    if (version === undefined) continue;
+    const first = seen.get(version);
+    if (first === undefined) seen.set(version, name);
+    else
+      errors.push(
+        `${dir}: ${first} and ${name} have the same version ${version}; dbmate would skip one`,
+      );
+  }
+  return errors;
+}
+
 /** Errors for base migrations that are not byte-identical in the checkout. */
 export function checkBase(base: Map<string, Buffer>, migrations: Map<string, Buffer>): string[] {
   const errors: string[] = [];
@@ -86,6 +112,42 @@ export function checkBase(base: Map<string, Buffer>, migrations: Map<string, Buf
     }
   }
   return errors;
+}
+
+/** The 14-digit dbmate version of a migration file name, if it has one. */
+export const versionOf = (name: string): string | undefined => /^(\d{14})_/.exec(name)?.[1];
+
+/** The greatest version among `names` (14 digits compare as strings). */
+export function maxVersion(names: Iterable<string>): string | undefined {
+  let max: string | undefined;
+  for (const name of names) {
+    const version = versionOf(name);
+    if (version !== undefined && (max === undefined || version > max)) max = version;
+  }
+  return max;
+}
+
+/**
+ * SRV-MIGRACIJE-BROJEVI: every migration added relative to the base must have a
+ * version above the greatest version of the base; dbmate --strict refuses a
+ * pending migration older than an applied one, and two branches cut from one
+ * base must not both pick "the next" number. The base's own history is never
+ * judged, only the additions.
+ */
+export function checkOrder(
+  base: Map<string, Buffer>,
+  migrations: Map<string, Buffer>,
+  dir: string = DIR,
+): string[] {
+  const max = maxVersion(base.keys());
+  if (max === undefined) return [];
+  return [...migrations.keys()]
+    .sort()
+    .filter((name) => !base.has(name) && (versionOf(name) ?? "") <= max)
+    .map(
+      (name) =>
+        `${dir}/${name} is not above ${max}, the greatest version at the base; run pnpm db:renumber`,
+    );
 }
 
 /** The migrations of a commit, read from git objects, never from the checkout. */
@@ -138,14 +200,20 @@ function main(argv: string[]): number {
   for (const { migrationsDir, ledger } of DATABASES) {
     // A listed database without its directory is an error, never "nothing to check".
     const migrations = readMigrations(migrationsDir);
+    const duplicates = checkVersions(migrations, migrationsDir);
     if (write) {
+      if (duplicates.length > 0) {
+        errors.push(...duplicates, `${ledger} was not written`);
+        continue;
+      }
       writeFileSync(ledger, renderLedger(migrations));
       console.log(`${ledger}: ${migrations.size} migrations`);
       continue;
     }
-    errors.push(...checkLedger(migrations, readLedger(ledger), ledger));
+    errors.push(...duplicates, ...checkLedger(migrations, readLedger(ledger), ledger));
     if (argv[0] === "--base") {
-      errors.push(...checkBase(readBase(argv[1] as string, migrationsDir), migrations));
+      const base = readBase(argv[1] as string, migrationsDir);
+      errors.push(...checkBase(base, migrations), ...checkOrder(base, migrations, migrationsDir));
     }
     summaries.push(`${ledger}: ${migrations.size} migrations match`);
   }

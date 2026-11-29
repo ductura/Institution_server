@@ -49,7 +49,25 @@ export type EvidenceCommitInput = {
   storageRef: string;
   /** Exact JCS bytes of the document after the segment (4.10 t. 2). */
   snapshot: string;
+  /**
+   * SRV-1809: the AI transfer records the segment's `ai-transfer` events name,
+   * in event order: an array (possibly empty) for a v4 segment, null for v2
+   * and v3. The RPC checks each against its record and binds it to the segment.
+   */
+  aiTransferLinks: readonly EvidenceAiTransferLink[] | null;
+  /**
+   * F4-EDI-R05-SRV: how the revision resolved a conflict with an earlier base,
+   * or null. The RPC stores it with an accepted revision only, and a retry
+   * must send the same value.
+   */
+  resolution: EvidenceRevisionResolution | null;
 };
+
+/** The resolution of a conflict, as the RPC takes it: the local text was kept over that base. */
+export type EvidenceRevisionResolution = { kind: "keep_local"; conflictBaseRevision: number };
+
+/** One link of a v4 event to its AI transfer record, as the RPC takes it. */
+export type EvidenceAiTransferLink = { aiTransferId: string; aiTransferSha256: string };
 
 export type EvidenceCommitFault =
   | "commit_failed"
@@ -86,8 +104,8 @@ export type EvidenceCommitter = CommitContextReader & {
 };
 
 const COMMIT_SQL = `SELECT outcome, committed_revision, receipt_payload, receipt_id, signature,
-       current_revision, document_hash, head_segment_hash, last_sequence_to
-  FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)`;
+       current_revision, document_hash, head_segment_hash, last_sequence_to, resolution
+  FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::jsonb, $11::jsonb)`;
 const ATTACH_SQL = "SELECT outcome FROM app.attach_receipt_signature($1::uuid, $2, $3::jsonb)";
 type Row = Record<string, unknown>;
 /** Thrown inside the transaction, so withActor rolls all of it back. */
@@ -104,6 +122,24 @@ class CommitFault extends Error {
 function fault(stage: "signing" | "repository", code: EvidenceCommitFault): never {
   throw new CommitFault(stage, code);
 }
+
+/** The code of a database error; a getter or Proxy that throws has none. */
+function codeOf(thrown: unknown): unknown {
+  try {
+    return thrown && typeof thrown === "object" && "code" in thrown ? thrown.code : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * SRV-33B (Ductus docs/contracts/document-schema-v2.md §7 t. 4 and 6): the
+ * database refuses a revision whose schemaVersion is not that of the work's
+ * revision 0 (evidence.keep_document_schema_version) with ZD422, after the
+ * whole transaction is rolled back. That is the client's input, 422 invalid,
+ * never 503; the service refuses it earlier, this covers every other way in.
+ */
+const SCHEMA_REFUSAL = "ZD422";
 
 function conflictState(row: Row): EvidenceCommitState {
   const currentRevision = count(row.current_revision);
@@ -258,6 +294,20 @@ async function runCommit(
     input.descriptor.segmentHash,
     input.storageRef,
     input.snapshot,
+    input.aiTransferLinks === null
+      ? null
+      : JSON.stringify(
+          input.aiTransferLinks.map(({ aiTransferId, aiTransferSha256 }) => ({
+            aiTransferId,
+            aiTransferSha256,
+          })),
+        ),
+    input.resolution === null
+      ? null
+      : JSON.stringify({
+          kind: input.resolution.kind,
+          conflictBaseRevision: input.resolution.conflictBaseRevision,
+        }),
   ]);
   const row = rows.length === 1 ? rows[0] : undefined;
   if (row === undefined) return fault("repository", "commit_rows");
@@ -309,8 +359,11 @@ export function createEvidenceCommitter(
       try {
         return await withActor(token, (tx) => runCommit(tx, signer, input, signing));
       } catch (error) {
-        return error instanceof CommitFault
-          ? { status: "unavailable", stage: error.stage, code: error.code }
+        if (error instanceof CommitFault) {
+          return { status: "unavailable", stage: error.stage, code: error.code };
+        }
+        return codeOf(error) === SCHEMA_REFUSAL
+          ? { status: "invalid" }
           : { status: "unavailable", stage: "repository", code: "commit_failed" };
       }
     },
