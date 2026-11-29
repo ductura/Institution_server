@@ -116,6 +116,8 @@ INSERT INTO institution.course (id, institution_id, name, academic_year, ai_poli
 VALUES (:'course', :'inst', 'Kolegij (test)', '2026/2027', 'partially_allowed', :'teacher');
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (:'course', :'inst', :'teacher', 'teacher'), (:'course', :'inst', :'student', 'student');
+-- F4S-V4-STUDENT: the student's last login released the student affiliation.
+INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES (:'student', :'inst');
 INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
 SELECT a, :'course', :'inst', 1, :'teacher'
   FROM unnest(ARRAY[:'assignment', :'second', :'control']::uuid[]) AS a;
