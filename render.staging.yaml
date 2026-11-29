@@ -93,11 +93,11 @@ services:
         sync: false
 
 databases:
-  # Main database (ductus). ductus_legal would live in this instance too
+  # Main database (ductura). ductus_legal would live in this instance too
   # (db/legal/local/create-database.sql).
   - name: ductura-institution-db-staging
     region: frankfurt
-    databaseName: ductus
+    databaseName: ductura
     postgresMajorVersion: "17"
   - name: ductura-institution-logs-db-staging
     region: frankfurt

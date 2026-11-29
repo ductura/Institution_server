@@ -107,7 +107,7 @@ describe("render.yaml", () => {
 
   it("puts the databases in the service's region, on the PostgreSQL major of CI", () => {
     const ci = read(".github/workflows/ci.yml").match(/postgresql\/(\d+)\/bin/u)?.[1];
-    expect(blueprint.databases.map((d) => d.databaseName)).toEqual(["ductus", "ductus_logs"]);
+    expect(blueprint.databases.map((d) => d.databaseName)).toEqual(["ductura", "ductus_logs"]);
     for (const database of blueprint.databases) {
       expect(database.region).toBe(service.region);
       expect(database.postgresMajorVersion).toBe(ci);
