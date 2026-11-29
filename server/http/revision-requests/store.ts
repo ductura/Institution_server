@@ -20,6 +20,8 @@ export type Action = "create" | "respond" | "accept" | "reopen" | "rereview" | "
 type Spec = {
   /** Exactly these keys, sorted. */
   keys: readonly string[];
+  /** SRV-8D: keys the body may also carry (sorted); absent reads as null. */
+  optional?: readonly string[];
   /** The key of the id, checked before the other values (a malformed id reads as a foreign one). */
   id: "documentId" | "requestId";
   sql: string;
@@ -28,13 +30,22 @@ type Spec = {
 
 // Each call is spelled out in full: the RPC/HTTP inventory looks for "collaboration.name(".
 export const ACTS: Record<Action, Spec> = {
+  // SRV-8D: always the five-argument create, with the due date or null; the
+  // database refuses a due date that is not after its present (ZD422).
   create: {
     keys: ["anchor", "documentId", "instruction", "requestedRevision"],
+    optional: ["dueAt"],
     id: "documentId",
     sql:
-      "SELECT request_id, row_seq, version, state" +
-      " FROM collaboration.create_revision_request($1, $2::jsonb, $3, $4::bigint)",
-    params: (i) => [i.documentId, JSON.stringify(i.anchor), i.instruction, i.requestedRevision],
+      "SELECT request_id, row_seq, version, state, due_at" +
+      " FROM collaboration.create_revision_request($1, $2::jsonb, $3, $4::bigint, $5::timestamptz)",
+    params: (i) => [
+      i.documentId,
+      JSON.stringify(i.anchor),
+      i.instruction,
+      i.requestedRevision,
+      i.dueAt ?? null,
+    ],
   },
   respond: {
     keys: ["expectedSeq", "explanation", "kind", "requestId", "responseRevision"],
@@ -83,7 +94,7 @@ export const ACTS: Record<Action, Spec> = {
       "SELECT request_id, request_state, request_version, request_row_seq, anchor, version, instruction," +
       " requested_revision, opened_is_own, opened_window, response_kind, response_explanation, response_revision," +
       " response_is_own, response_window, closed_as, closed_is_own, closed_window, accepted_revision," +
-      " accepted_range_hash FROM collaboration.list_revision_requests($1)",
+      " accepted_range_hash, due_at FROM collaboration.list_revision_requests_due($1)",
     params: (i) => [i.documentId],
   },
 };
@@ -114,6 +125,11 @@ const text = (value: unknown) => (typeof value === "string" ? value : undefined)
 const kind = (value: unknown) => (value === "done" || value === "declined" ? value : undefined);
 const hash = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f]{64}$/.test(value) ? value : undefined;
+/** A due date as the column keeps it: a whole UTC minute (D-24). */
+const minute = (value: unknown) =>
+  value instanceof Date && !Number.isNaN(value.getTime()) && value.getTime() % 60_000 === 0
+    ? value.toISOString()
+    : undefined;
 const requestId = (value: unknown) =>
   typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)
@@ -158,6 +174,7 @@ function listRow(row: Row): Row {
     closed_window: nullable(row.closed_window, window),
     accepted_revision: nullable(row.accepted_revision, (v) => bigint(v, 0)),
     accepted_range_hash: nullable(row.accepted_range_hash, hash),
+    due_at: nullable(row.due_at, minute),
   };
   // A response and a closing are each whole or absent.
   const groups = [
@@ -188,7 +205,14 @@ function answerOf(action: Action, rows: Row[]): Answer {
     state: must(state(row.state)),
   };
   if (action === "create") {
-    return { status: 200, body: { request_id: must(requestId(row.request_id)), ...current } };
+    return {
+      status: 200,
+      body: {
+        request_id: must(requestId(row.request_id)),
+        ...current,
+        due_at: nullable(row.due_at, minute),
+      },
+    };
   }
   if (row.outcome === "applied") return { status: 200, body: { outcome: "applied", ...current } };
   // A stale counter is an answer with the current state, not an error.

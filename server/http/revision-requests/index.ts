@@ -79,6 +79,19 @@ function textsWellFormed(input: Record<string, unknown>): boolean {
   return true;
 }
 
+/**
+ * SRV-8D: a due date is a real instant in its one spelling; the contract's
+ * pattern alone would let a 13th month or a 30 February through. Whether it
+ * is after the present is the database's decision (ZD422).
+ */
+function dueWellFormed(input: Record<string, unknown>): boolean {
+  const value = input.dueAt;
+  if (value === undefined) return true;
+  if (typeof value !== "string") return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString() === value;
+}
+
 export function createRevisionRequestsRouteFor(main: { withActor: WithActor }): Route {
   return {
     contract: CONTRACT,
@@ -109,7 +122,10 @@ export function createRevisionRequestsRouteFor(main: { withActor: WithActor }): 
         return sendProblem(response, 422, "invalid_input");
       }
       const input = value as Record<string, unknown>;
-      const keys = Object.keys(input).sort();
+      // SRV-8D: the optional keys of the action (create's dueAt) may be left out.
+      const keys = Object.keys(input)
+        .filter((key) => !spec.optional?.includes(key))
+        .sort();
       if (
         keys.length !== spec.keys.length ||
         keys.some((key, i) => key !== spec.keys[i]) ||
@@ -124,7 +140,7 @@ export function createRevisionRequestsRouteFor(main: { withActor: WithActor }): 
       ) {
         return sendProblem(response, 403, "forbidden");
       }
-      if (!Value.Check(BODY, input) || !textsWellFormed(input)) {
+      if (!Value.Check(BODY, input) || !textsWellFormed(input) || !dueWellFormed(input)) {
         return sendProblem(response, 422, "invalid_input");
       }
 
