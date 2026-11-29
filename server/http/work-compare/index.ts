@@ -13,6 +13,7 @@ import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
+  createEditStepsV4Replayer,
   type InstitutionEvidencePayloadReader,
 } from "../../external/storage/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -95,6 +96,7 @@ export function createWorkCompareRouteFor(
           v1: createEditStepsV1Replayer(),
           v2: createEditStepsV1OnV2Replayer(),
           v3: createEditStepsV3Replayer(),
+          v4: createEditStepsV4Replayer(),
         },
       },
       documentId,

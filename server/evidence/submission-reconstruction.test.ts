@@ -12,12 +12,15 @@ import {
   createEditStepsV3Replayer,
 } from "../external/storage/edit-steps-v2-replayer.ts";
 import type { EditStepsV2Document } from "../external/storage/edit-steps-v2-rules.ts";
+import { createEditStepsV4Replayer } from "../external/storage/edit-steps-v4-replayer.ts";
+import type { EditStepsV4Document } from "../external/storage/edit-steps-v4-rules.ts";
 import type { EvidencePayloadReader } from "../application/ports/evidence-reconstruction.ts";
 import {
   REVISION_ZERO_JCS,
   REVISION_ZERO_NODE_ID,
   REVISION_ZERO_V2_JCS,
   REVISION_ZERO_V3_JCS,
+  REVISION_ZERO_V4_JCS,
 } from "../domain/document/revision-zero.ts";
 import {
   digestEvidenceReceiptPayloadV2,
@@ -669,8 +672,9 @@ describe("reconstruction of a work of document v2 recorded in ductus-edit-steps-
   it.each<[string, string, string]>([
     // A format a segment may name, but not the one a v2 work takes: the replay refuses it.
     ["ductus-edit-steps-v3", "ductus-edit-steps-v3", "unsupported_format"],
+    // KR-V4-SRV: the segment validator reads v4 now; the v2 work's replay refuses it.
+    ["ductus-edit-steps-v4", "ductus-edit-steps-v4", "unsupported_format"],
     // Formats whose steps the segment validator already refuses here.
-    ["ductus-edit-steps-v4", "ductus-edit-steps-v4", "invalid_segment"],
     ["ductus-edit-steps-v2", "ductus-edit-steps-v2", "invalid_segment"],
     ["an unknown format", "ductus-edit-steps-v9", "invalid_segment"],
   ])(
@@ -789,5 +793,69 @@ describe("reconstruction of a work of document v2 recorded in ductus-edit-steps-
     const outcome = await runText(built);
     expect(outcome.status).not.toBe("match");
     expect(reads).toBe(0);
+  });
+});
+
+describe("reconstruction of a work of document v4 (KR-V4-SRV, v4 §11)", () => {
+  const replayerV4 = createEditStepsV4Replayer();
+  const V4: Engine = {
+    replayer: replayerV4 as EvidenceStepReplayerV2<unknown>,
+    zero: REVISION_ZERO_V4_JCS,
+    format: "ductus-edit-steps-v4",
+  };
+  const EDITS_V4: Edit[] = [
+    () => [
+      {
+        stepType: "replace",
+        from: 1,
+        to: 1,
+        slice: {
+          content: [
+            { type: "text", text: "Odlomak A", marks: [{ type: "lang", attrs: { lang: "en" } }] },
+          ],
+        },
+      },
+    ],
+    (document) => [
+      {
+        stepType: "replace",
+        from: 9,
+        to: 10,
+        removedSha256: removedRangeSha256((document as unknown as EditStepsV4Document).doc, 9, 10),
+        slice: { content: [{ type: "text", text: "B" }] },
+      },
+      { stepType: "coverSet", cover: { place: "Izmišljeno Mjesto" } },
+    ],
+  ];
+  const withV4 = { ...textReplayers, v4: replayerV4 };
+  const run = (built: Built, replayers: typeof textReplayers = withV4) =>
+    reconstructTextSubmission({ payloads: built.payloads, replayers, keys: [key()] }, built.record);
+
+  it("matches the requested revision from the v4 revision 0 with the v4 reader", async () => {
+    const built = await build({ engine: V4, edits: EDITS_V4 });
+    expect(await run(built)).toEqual({
+      status: "match",
+      head: built.record.head,
+      documentSha256: built.record.contentHash,
+    });
+  });
+
+  it("is unavailable, never a verdict, for a caller without the v4 reader", async () => {
+    const built = await build({ engine: V4, edits: EDITS_V4 });
+    expect(await run(built, textReplayers)).toEqual({
+      status: "unavailable",
+      stage: "verification",
+      reason: "document_version_unknown",
+    });
+  });
+
+  it("never matches a v4 work whose steps were recorded in another format", async () => {
+    const built = await build({
+      engine: { ...V4, format: "ductus-edit-steps-v3" },
+      edits: [EDITS[0]!],
+    });
+    const outcome = await run(built);
+    expect(outcome).toEqual({ status: "mismatch", reason: "unsupported_format", index: 0 });
+    expect(decideSubmission(outcome)).toMatchObject({ decision: "blocked" });
   });
 });
