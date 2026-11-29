@@ -6,11 +6,13 @@
 -- Coming deadlines first, then past ones, latest first. Nothing of another institution,
 -- another course or another person. Personas of institution.inc: Vesna teaches K1 (Ana, Dora), Marko K2, Petra K3 at
 -- fak-b (Tomo). Added here: Z4 of K1 closed yesterday, Z5 of K1 closes early today, Z6 of K1
--- closed just before today began. Everything is invented.
+-- closed just before today began; G1 of K1, led by Marko only, with Ana; and the mentorships of
+-- fixtures/mentorship.inc (Marko mentors Ana, Vesna's of Dora ended, Nina unconfirmed mentors
+-- Boris). Everything is invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
-SELECT plan(36);
+SELECT plan(44);
 
 CREATE TEMP TABLE day AS
 SELECT date_trunc('day', statement_timestamp(), 'Europe/Zagreb') AS today,
@@ -161,6 +163,44 @@ SELECT is(pg_temp.near('nina'), '-', 'Nina, a teacher no one confirmed, in no co
 UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k3') AND user_id = pg_temp.id('petra') AND member_to IS NULL;
 SELECT is(pg_temp.near('petra'), '-', 'Petra left K3: Z3 no longer waits for her');
+
+-- A teacher of a seminar group only, not of the course: Marko leads G1 of K1,
+-- where Ana is and Dora is not. Both places began a day ago, before the works.
+-- His mark of Dora's Z1 is taken back, so her work would wait for anyone who
+-- may read it: only his group's work counts.
+INSERT INTO ref VALUES ('g1', '00000000-0000-4000-8000-0000000000f1');
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Grupa 1', pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+VALUES (pg_temp.id('g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('vesna'),
+        now() - interval '1 day');
+INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+VALUES (pg_temp.id('g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('vesna'),
+        now() - interval '1 day');
+DELETE FROM collaboration.work_review WHERE teacher_id = pg_temp.id('marko') AND document_id = 'doc-d';
+SELECT is(pg_temp.near('marko'), 'review:Z4:1',
+  'Marko, teacher of G1 only, reads Ana''s waiting Z4 and not Dora''s Z1 outside his group');
+UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE user_id = pg_temp.id('marko');
+SELECT is(pg_temp.near('marko'), '-', 'Marko no longer leads G1: nothing of K1 waits for him');
+
+-- 4b. A mentorship (fixtures/mentorship.inc): Marko mentors Ana's master
+-- thesis (ZM1, no course), Vesna's mentorship of Dora ended, and nobody
+-- confirmed Nina, who mentors Boris.
+SET CONSTRAINTS ALL DEFERRED;
+\ir fixtures/mentorship.inc
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS evidence.evidence_document_current_revision_fkey DEFERRED;
+SELECT is(pg_temp.near('ana'), 'submission:Z5 submission:Z1 submission:ZM1',
+  'Ana reads her open mentored work ZM1 by its deadline');
+SELECT is(pg_temp.ask('ana', $$ SELECT (course_id IS NULL AND course_name IS NULL)::text
+    FROM institution.upcoming_deadlines(5) WHERE assignment_id = {zm1} $$),
+  'true', 'a mentored work has no course');
+SELECT is(pg_temp.near('dora'), 'submission:Z5 submission:Z4+', 'Dora''s mentorship ended: ZM2 is left out');
+SELECT is(pg_temp.near('boris'), '-', 'Boris''s mentor Nina is not a confirmed teacher: ZM3 is left out');
+SELECT is(pg_temp.near('vesna'), 'submission:Z2', 'Ana''s mentored work is not Vesna''s');
+UPDATE institution.institution_role SET revoked_at = now()
+ WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
+SELECT is(pg_temp.near('ana'), 'submission:Z5 submission:Z1', 'Marko''s teacher role is revoked: ZM1 is left out');
 
 -- 5. The limit is 1..5.
 SELECT is(pg_temp.near('ana', 0), '22023: limit must be between 1 and 5', 'a limit of 0 is refused');
