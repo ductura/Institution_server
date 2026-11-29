@@ -94,8 +94,6 @@ export type RouteContract = {
   readonly inventory: string;
   readonly access: Access;
   readonly summary: string;
-  /** Optional longer text; a change of it is not a breaking change (an annotation). */
-  readonly description?: string;
   readonly request: RequestSpec;
   readonly responses: readonly SuccessSpec[];
   readonly errors: readonly ErrorSpec[];

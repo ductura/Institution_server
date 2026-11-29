@@ -48,14 +48,6 @@ export function latestRubricIds(
     : { version: latest.version, ids: latest.criteria.map((criterion) => criterion.id) };
 }
 
-/** A copy of an assignment: the latest rubric of the source becomes version 1 of the copy's own, none without one (FUN-RUBRIKA-KOPIJA-BAZA). */
-export function copyAssignmentRubric(state: State, fromId: string, toId: string): void {
-  const all = rubrics.get(state.assignments);
-  const latest = all?.get(fromId);
-  if (all === undefined || latest === undefined) return;
-  all.set(toId, { version: 1, criteria: structuredClone(latest.criteria) });
-}
-
 const blank = (text: string): boolean => text.trim() === "";
 
 export const ASSIGNMENT_RUBRIC_HANDLERS: Handlers = {

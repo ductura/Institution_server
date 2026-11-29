@@ -153,7 +153,6 @@ function openapi(routes: RouteContract[]): unknown {
     (paths[r.path] ??= {})[r.method.toLowerCase()] = {
       operationId: r.id,
       summary: r.summary,
-      ...(r.description ? { description: r.description } : {}),
       "x-access": r.access,
       "x-inventory": r.inventory,
       ...(parameters.length ? { parameters } : {}),

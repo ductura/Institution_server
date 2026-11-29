@@ -1,0 +1,5 @@
+# assignment-milestones
+
+HTTP rub etapa (međurokova) zadatka kolegija (FUN-PLANER-SRV, Ductus#2063): `teacher.assignment-milestones.get` i `teacher.assignment-milestones.put` na `/api/v1/teacher/assignments/{assignmentId}/milestones`. Samo rub: živa sjednica (401), id zadatka koji nije UUID je isti 404 kao tuđi zadatak (C-23), za upis vrsta medija (415), ograničeno tijelo (64 KiB), JSON (400) i oblik po ugovoru (422), zatim `server/database/assignment-milestones`. Tko smije i jesu li rokovi u redu odlučuje baza: 404 za svakoga tko nije nastavnik kolegija tog zadatka, 422 za neispravan popis, 409 kad bi se uklonila etapa koju je neki rad predao ili za koju ima stanje. Bacanje i odgovor izvan ugovora su 503 i prijavljuju se. Prihvaćen upis računa se kao aktivnost sjednice.
+
+Studenti zadatka upisane etape vide odmah kroz `work.milestones.get` i `work.milestone-states.get`. Etapa zadatka bez mentorstva samo je rok: `work.milestones.submit.post` za nju daje 409. Predaja etape uz odobrenje nastavnika dolazi kasnije (FUN-ETAPE-PREDAJA-SRV) kao novo neobavezno polje etape, bez prijelomne promjene. Ugovor je u `docs/contracts/assignment-milestones-v1.md`.

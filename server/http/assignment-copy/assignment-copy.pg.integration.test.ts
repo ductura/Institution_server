@@ -2,20 +2,14 @@
 // route uses: (1) the copy has no submission and no student row; (2) a target
 // course the caller does not teach is not_found (404); (3) the source
 // assignment is unchanged. Every person, course and text is invented; the
-// assignments are those of the shared pgTAP fixture. FUN-RUBRIKA-KOPIJA-SRV: the rubric
-// of the source's latest version comes with the copy as version 1 of its own, read back
-// through the route's port (teacher.assignment-rubric.get); without one the copy has none.
+// assignments are those of the shared pgTAP fixture.
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import {
-  createAssignmentCopy,
-  createAssignmentRubric,
-  type WithActor,
-} from "../../database/index.ts";
+import { createAssignmentCopy, type WithActor } from "../../database/index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const VESNA = "A".repeat(43); // teacher of K1
@@ -25,13 +19,6 @@ const Z1 = "00000000-0000-4000-8000-0000000000a1";
 const K1 = "00000000-0000-4000-8000-0000000000c1";
 const K2 = "00000000-0000-4000-8000-0000000000c2";
 const K3 = "00000000-0000-4000-8000-0000000000c3";
-
-const level = (label: string) => ({ label, descriptor: "Izmišljeni opis." });
-const criterion = (title: string) => ({
-  id: "topic",
-  title,
-  levels: [level("Nisko"), level("Srednje"), level("Visoko")],
-});
 
 const SOURCE_STATE = `SELECT a.course_id, a.current_version,
     (SELECT json_agg(v ORDER BY v.version_no) FROM institution.assignment_version v WHERE v.assignment_id = a.id) AS versions,
@@ -66,7 +53,6 @@ it("copies an assignment without student rows, refuses an untaught course and le
       }
     };
     const port = createAssignmentCopy(withActor);
-    const rubrics = createAssignmentRubric(withActor);
     const before = (await db.query(SOURCE_STATE, [Z1])).rows;
     const input = { assignmentId: Z1, courseId: K1, opensAt: null, dueAt: null };
 
@@ -99,22 +85,6 @@ it("copies an assignment without student rows, refuses an untaught course and le
     expect((await db.query<{ n: number }>(STUDENT_ROWS, [id])).rows).toEqual([{ n: 0 }]);
     // The same key answers the same copy.
     expect(await port.copy(VESNA, { ...input, requestKey })).toEqual({ status: "copied", id });
-
-    // No rubric on the source, none on the copy.
-    expect(await rubrics.forTeacher(VESNA, id)).toEqual({ version: 0, criteria: [] });
-
-    // Two versions on the source: the copy carries the latest, as version 1 of its own.
-    const second = [criterion("Izmišljena tema, druga verzija")];
-    await rubrics.publish(VESNA, Z1, 0, [criterion("Izmišljena tema")]);
-    await rubrics.publish(VESNA, Z1, 1, second);
-    const withRubric = await port.copy(VESNA, { ...input, requestKey: randomUUID() });
-    expect(withRubric).toMatchObject({ status: "copied" });
-    const copyId = withRubric.status === "copied" ? withRubric.id : "";
-    expect(await rubrics.forTeacher(VESNA, copyId)).toEqual({ version: 1, criteria: second });
-    // The source's own rubric is as it was, and a replay of the first key adds none.
-    expect(await rubrics.forTeacher(VESNA, Z1)).toEqual({ version: 2, criteria: second });
-    expect(await port.copy(VESNA, { ...input, requestKey })).toEqual({ status: "copied", id });
-    expect(await rubrics.forTeacher(VESNA, id)).toEqual({ version: 0, criteria: [] });
 
     // (3) the source is unchanged.
     expect((await db.query(SOURCE_STATE, [Z1])).rows).toEqual(before);
