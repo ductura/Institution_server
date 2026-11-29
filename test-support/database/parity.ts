@@ -98,6 +98,8 @@ SELECT 'constraint ' || COALESCE(o.conrelid::regclass::text, o.contypid::regtype
   FROM pg_catalog.pg_constraint o
   JOIN pg_catalog.pg_namespace n ON n.oid = o.connamespace
  WHERE ${USER_SCHEMA}
+   -- NOT NULL is a pg_constraint row only from PostgreSQL 18 (pglite 0.6); the column query compares it as notnull= in both engines.
+   AND o.contype <> 'n'
 UNION ALL
 SELECT 'index ' || pg_catalog.pg_get_indexdef(i.indexrelid)
   FROM pg_catalog.pg_index i
