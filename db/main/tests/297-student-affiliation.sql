@@ -1,7 +1,8 @@
 -- identity.student_affiliation, the eleven-argument open_session and the
--- student condition of institution.enroll_with_code and of the roster import
--- (F4S-V4-STUDENT): only a person whose last login released the student
--- affiliation is enrolled as a student; the login itself stands either way.
+-- student condition of institution.enroll_with_code, of the roster import and
+-- of app.open_student_work (F4S-V4-STUDENT): only a person whose last login
+-- released the student affiliation is enrolled as a student or opens a work;
+-- the login itself stands either way.
 -- Synthetic fixtures only: every person, name and organisation is invented.
 BEGIN;
 \ir fixtures/institution.inc
@@ -49,6 +50,16 @@ $$;
 CREATE FUNCTION pg_temp.enroll(p_actor text, p_code text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT e::text FROM institution.enroll_with_code(%L) e', p_code))
+$$;
+CREATE FUNCTION pg_temp.open(p_actor text, p_assignment text, p_start boolean) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format('SELECT outcome FROM app.open_student_work(%L::uuid, %L::boolean)',
+                                     pg_temp.id(p_assignment), p_start))
+$$;
+CREATE FUNCTION pg_temp.works(p_name text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT (SELECT count(*) FROM evidence.project WHERE principal_id = pg_temp.id(p_name))
+         || ' ' || (SELECT count(*) FROM evidence.document WHERE principal_id = pg_temp.id(p_name))
 $$;
 CREATE FUNCTION pg_temp.state(p_name text, p_course text) RETURNS text
 LANGUAGE sql AS $$
@@ -166,6 +177,42 @@ SELECT is(pg_temp.ask('iva', format('SELECT institution.confirm_roster_import(%L
   '{"enrolled": 0, "already_enrolled": 0, "skipped": 1, "already_confirmed": false}'::jsonb,
   'the confirmation skips her');
 SELECT is(pg_temp.state('dora', 'k2'), '0 0', 'Dora is no member of K2');
+
+-- 6. Opening a work: without the row a member of the course reads not_found,
+-- as for an assignment that is not theirs, and nothing is written; this holds
+-- for a work already started too. The helper runs only for ductus_evidence.
+INSERT INTO evidence.domain (id, institution_id, region)
+VALUES ('d0000000-0000-4000-8000-0000000000a1', pg_temp.id('fak_a'), 'eu-central-1');
+SELECT t FROM (VALUES ('app.actor_student_affiliated()')) AS x (f)
+JOIN pg_proc p ON p.oid = x.f::regprocedure
+CROSS JOIN LATERAL (VALUES
+  (ok(p.prosecdef, x.f || ' is SECURITY DEFINER')),
+  (is(pg_get_userbyid(p.proowner)::text, 'ductus_identity', x.f || ' belongs to ductus_identity')),
+  (is(p.proconfig, ARRAY['search_path=""'], x.f || ' runs with an empty search_path'))
+) AS v (t);
+SELECT is_empty(
+  $$ SELECT r.rolname FROM (SELECT rolname::text FROM pg_roles
+                            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
+                            UNION ALL SELECT 'public') AS r (rolname)
+     WHERE has_function_privilege(r.rolname, 'app.actor_student_affiliated()', 'EXECUTE')
+           <> (r.rolname = 'ductus_evidence') $$,
+  'actor_student_affiliated runs only for ductus_evidence, PUBLIC never'
+);
+SELECT is(pg_temp.ask('ana', 'SELECT app.actor_student_affiliated()::text'),
+  '42501: permission denied for function actor_student_affiliated', 'the web process cannot call it');
+SELECT is(pg_temp.student('ana'), 'none', 'Ana, a member of K1 who acknowledged Z1, holds no row');
+SELECT is(pg_temp.open('ana', 'z1', true), 'not_found', 'Ana without the row cannot start her work for Z1');
+SELECT is(pg_temp.open('ana', 'z1', false), 'not_found', 'nor look for it');
+SELECT is(pg_temp.works('ana'), '0 0', 'no project and no document was written');
+SELECT is(pg_temp.login('ana', true), 'ok', 'Ana signs in as a student');
+SELECT is(pg_temp.open('ana', 'z1', false), 'not_started', 'with the row she reads not_started, as before');
+SELECT is(pg_temp.open('ana', 'z1', true), 'opened', 'and starts her work');
+SELECT is(pg_temp.works('ana'), '1 1', 'one project and one document');
+SELECT is(pg_temp.login('ana', false), 'ok', 'Ana signs in without the student affiliation');
+SELECT is(pg_temp.open('ana', 'z1', true), 'not_found', 'and can no longer open the work she started');
+SELECT is(pg_temp.works('ana'), '1 1', 'the work stays as it was');
+SELECT is(pg_temp.login('ana', true) || ' ' || pg_temp.open('ana', 'z1', false), 'ok opened',
+  'the next login as a student opens it again');
 
 SELECT * FROM finish();
 ROLLBACK;

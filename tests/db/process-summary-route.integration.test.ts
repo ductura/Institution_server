@@ -129,9 +129,13 @@ async function fixture(): Promise<void> {
     [id.k1, id.k2, id.a, user.vesna, user.marko],
   );
   await q(
-    `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+    `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
      VALUES ($1, $3, $4, 'teacher'), ($1, $3, $5, 'student'), ($1, $3, $6, 'student'),
-            ($2, $3, $7, 'teacher')`,
+            ($2, $3, $7, 'teacher')
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
     [id.k1, id.k2, id.a, user.vesna, user.ana, user.bruno, user.marko],
   );
   await q(
