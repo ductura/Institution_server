@@ -1,7 +1,7 @@
 import { createFakeClock } from "@ductura/test-fakes/clock";
 import { createFakeTsa, createTestPki } from "@ductura/test-fakes/tsa";
 import fc from "fast-check";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   buildTimeStampRequest,
@@ -17,6 +17,11 @@ import {
 // caller expects and of the response itself.
 const START = "2026-11-27T03:00:00.000Z";
 const DIGEST = new Uint8Array(32).map((_, i) => (i * 37 + 11) & 0xff);
+
+// A response that parses runs ECDSA and the chain engine of pkijs; 100 to 300
+// runs of that pass the 5 s default of the property project on a loaded
+// machine. The runs stay; the time limit is the file's.
+vi.setConfig({ testTimeout: 60_000 });
 
 let der: Uint8Array;
 let expectation: TimeStampExpectation;

@@ -128,6 +128,17 @@ async function signingCertificateV2(certificateDer: Uint8Array): Promise<asn1js.
   });
 }
 
+/**
+ * Eight random bytes as a positive, minimally encoded INTEGER (RFC 3161 §2.4.2
+ * asks for a positive serial; the verifier reads DER only). The first byte in
+ * 0x40..0x7f, as for the nonce in request.ts.
+ */
+function positiveSerial(): Uint8Array<ArrayBuffer> {
+  const serial = crypto.getRandomValues(new Uint8Array(8));
+  serial[0] = ((serial[0] ?? 0) & 0x3f) | 0x40;
+  return serial;
+}
+
 async function grantedResponse(
   parsed: ParsedRequest,
   signer: TestCertificate,
@@ -146,9 +157,7 @@ async function grantedResponse(
       hashAlgorithm: new pkijs.AlgorithmIdentifier({ algorithmId: OID_SHA256 }),
       hashedMessage: new asn1js.OctetString({ valueHex: new Uint8Array(options.imprint).buffer }),
     }),
-    serialNumber: new asn1js.Integer({
-      valueHex: crypto.getRandomValues(new Uint8Array(8)).buffer,
-    }),
+    serialNumber: new asn1js.Integer({ valueHex: positiveSerial().buffer }),
     genTime: options.genTime,
     ...(options.nonce ? { nonce: options.nonce } : {}),
   });
