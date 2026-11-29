@@ -196,6 +196,18 @@ describe("student.submission-withdrawal.post", () => {
     await expectAnswer(await withdraw(base, v.request.headers ?? {}), v);
   });
 
+  it.each([
+    ["returned", "not_started"],
+    ["limit", "not_allowed"],
+  ])("the refusal %s answers 409 %s and signs nothing", async (outcome, code) => {
+    reply("withdraw", () => ({ status: outcome }));
+    const base = await start();
+    const got = await withdraw(base);
+    expect(got.status).toBe(409);
+    expect(((await got.json()) as { code?: unknown }).code).toBe(code);
+    expect(signed).toEqual([]);
+  });
+
   it("signs a new withdrawal as the submission receipt and returns what the database bound", async () => {
     const text = textOf(WITHDRAWN.payload);
     reply("withdraw", () => ({
