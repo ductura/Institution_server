@@ -16,11 +16,26 @@ const CI = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
 const NODE = readFileSync(resolve(ROOT, ".nvmrc"), "utf8").trim();
 
 const pin = (action: string, sha: string) => `actions/${action}@${sha}`;
-const CHECKOUT = pin("checkout", "3d3c42e5aac5ba805825da76410c181273ba90b1");
-const SETUP_NODE = pin("setup-node", "949feb2413d6458794dcd2491c4babbbce0c15c1");
+// Dependabot moves an action in every workflow in one PR, so checkout, pnpm and
+// setup-node are read from ci.yml: exactly one SHA pin with its version there,
+// and publish.yml must use that same pin.
+function ciPin(action: string): { uses: string; line: string } {
+  const found = new Set<string>();
+  for (const [, uses = "", version = ""] of CI.matchAll(
+    /^\s*- uses: ([a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}) (# v\d+\.\d+\.\d+)\r?$/gmu,
+  ))
+    if (uses.startsWith(`${action}@`)) found.add(`${uses} ${version}`);
+  const [line] = found;
+  if (found.size !== 1 || line === undefined)
+    throw new Error(`ci.yml pins ${action} in ${found.size} ways`);
+  return { uses: line.slice(0, line.indexOf(" ")), line };
+}
+const CHECKOUT_PIN = ciPin("actions/checkout");
+const CHECKOUT = CHECKOUT_PIN.uses;
+const SETUP_NODE = ciPin("actions/setup-node").uses;
 const UPLOAD = pin("upload-artifact", "cf430e030ddbb5b0abf93d22962f4752f3646cd9");
 const DOWNLOAD = pin("download-artifact", "9000827ccba6bdab643e8b6fd33ac0654aef8333");
-const PNPM = "pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413";
+const PNPM = ciPin("pnpm/action-setup").uses;
 
 const TAGS = ["contracts-v*.*.*", "test-fakes-v*.*.*"];
 const FILE = "${{ needs.verify.outputs.file }}";
@@ -332,7 +347,7 @@ describe("publish.yml", () => {
       "          T: ${{ github.token }}\n          PACKAGE: ${{",
     ],
     ["5c another secret", "secrets.GITHUB_TOKEN", "secrets.NPM_TOKEN"],
-    ["5d a tag", `${CHECKOUT} # v7.0.1`, "actions/checkout@v7 # v7.0.1"],
+    ["5d a tag", CHECKOUT_PIN.line, "actions/checkout@v7 # v7.0.1"],
     ["5d a short SHA", `${DOWNLOAD} # v8.0.2`, "actions/download-artifact@9000827 # v8.0.2"],
     ["5d no version comment", `${DOWNLOAD} # v8.0.2`, DOWNLOAD],
     [
@@ -358,7 +373,7 @@ describe("publish.yml", () => {
     [
       "5f checkout in publish",
       sha,
-      `      - uses: ${CHECKOUT} # v7.0.1\n        with:\n          persist-credentials: false\n${sha}`,
+      `      - uses: ${CHECKOUT_PIN.line}\n        with:\n          persist-credentials: false\n${sha}`,
     ],
     ["5f pnpm install in publish", sha, `      - run: pnpm install --frozen-lockfile\n${sha}`],
     [
@@ -429,7 +444,7 @@ describe("publish.yml", () => {
     ["966 continue-on-error on release", rel, `${rel}    continue-on-error: true\n`],
     ["966 a job env in release", rel, `${rel}    env: { A: b }\n`],
     ["966 self-hosted", rel, rel.replace("ubuntu-latest", "self-hosted")],
-    ["966 checkout in release", attach, `      - uses: ${CHECKOUT} # v7.0.1\n${attach}`],
+    ["966 checkout in release", attach, `      - uses: ${CHECKOUT_PIN.line}\n${attach}`],
     [
       "966 pnpm install in release",
       attach,
