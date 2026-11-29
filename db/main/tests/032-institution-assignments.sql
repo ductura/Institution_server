@@ -353,6 +353,8 @@ ALTER TABLE audit.input_rhythm_switch_event DISABLE TRIGGER input_rhythm_switch_
 ALTER TABLE audit.declaration_required_event DISABLE TRIGGER declaration_required_event_no_truncate;
 -- The trail of the teacher's declaration question (SRV-IZJAVA-PITANJE) references the assignment; it is append only.
 ALTER TABLE audit.declaration_question_event DISABLE TRIGGER declaration_question_event_no_truncate;
+-- The trail of the teacher's practice feedback switch (FUN-ASISTENT-POVRATNA-BAZA) references the assignment; it is append only.
+ALTER TABLE audit.assistant_practice_feedback_event DISABLE TRIGGER assistant_practice_feedback_event_no_truncate;
 ALTER TABLE declaration.question_answer DISABLE TRIGGER question_answer_no_truncate;
 ALTER TABLE declaration.mismatch_explanation DISABLE TRIGGER mismatch_explanation_no_truncate;
 -- The record of a restore (INT-21) references the revisions of a work; it is append only.
@@ -412,6 +414,7 @@ ALTER TABLE audit.work_interview_event ENABLE TRIGGER work_interview_event_no_tr
 ALTER TABLE audit.input_rhythm_switch_event ENABLE TRIGGER input_rhythm_switch_event_no_truncate;
 ALTER TABLE audit.declaration_required_event ENABLE TRIGGER declaration_required_event_no_truncate;
 ALTER TABLE audit.declaration_question_event ENABLE TRIGGER declaration_question_event_no_truncate;
+ALTER TABLE audit.assistant_practice_feedback_event ENABLE TRIGGER assistant_practice_feedback_event_no_truncate;
 ALTER TABLE declaration.question_answer ENABLE TRIGGER question_answer_no_truncate;
 ALTER TABLE declaration.mismatch_explanation ENABLE TRIGGER mismatch_explanation_no_truncate;
 ALTER TABLE assistant.message ENABLE TRIGGER message_no_truncate;
