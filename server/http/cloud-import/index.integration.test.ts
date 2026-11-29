@@ -376,6 +376,75 @@ describe("binding to the session", () => {
     expect((await get(`${work("google")}/versions?fileRef=izmisljena`)).status).toBe(409);
   });
 
+  it("cancels a started consent on disconnect: its callback fails without an exchange", async () => {
+    allowed();
+    const started = await post(`${work("google")}/connect`, { returnPath: "/rad" });
+    const { authorizationUrl } = (await started.json()) as { authorizationUrl: string };
+    const state = new URL(authorizationUrl).searchParams.get("state");
+    const gone = await fetch(url("/cloud-imports/google/disconnect"), {
+      method: "POST",
+      headers: { origin: ORIGIN, ...cookieOf(TOKEN) },
+    });
+    expect(gone.status).toBe(204);
+    const back = await get(`/cloud-imports/google/callback?code=${FAKE_CODE}&state=${state}`);
+    // The consent is gone, like an unknown state: back to /, nothing exchanged.
+    expect(back.headers.get("location")).toBe("/?cloudImport=failed");
+    expect(fake.calls).toEqual([]);
+    allowed();
+    expect((await get(`${work("google")}/versions?fileRef=izmisljena`)).status).toBe(409);
+  });
+
+  it("keeps no token from an exchange that ends after a disconnect, and revokes it", async () => {
+    await server.close();
+    fake = createFakeCloudProvider({ files });
+    let exchanging!: () => void;
+    const exchangeStarted = new Promise<void>((resolve) => (exchanging = resolve));
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const gated: typeof fake.fetch = async (address, init) => {
+      if (new URL(address).hostname === "oauth2.googleapis.com" && address.endsWith("/token")) {
+        exchanging();
+        await released;
+      }
+      return fake.fetch(address, init);
+    };
+    server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      databases: createDatabases(),
+      routes: createCloudImportRoutes({
+        imports: createImports(withActor),
+        actors,
+        drive: createCloudDrive(cloudDriveConfigOf(ENV), gated),
+        store: createCloudSessionStore(),
+        appOrigin: ORIGIN,
+      }),
+    });
+    allowed();
+    const started = await post(`${work("google")}/connect`, { returnPath: "/rad" });
+    const { authorizationUrl } = (await started.json()) as { authorizationUrl: string };
+    const state = new URL(authorizationUrl).searchParams.get("state");
+    const callback = get(`/cloud-imports/google/callback?code=${FAKE_CODE}&state=${state}`);
+    await exchangeStarted;
+    const gone = await fetch(url("/cloud-imports/google/disconnect"), {
+      method: "POST",
+      headers: { origin: ORIGIN, ...cookieOf(TOKEN) },
+    });
+    expect(gone.status).toBe(204);
+    expect(fake.revoked).toEqual([]);
+    release();
+    const back = await callback;
+    expect(back.headers.get("location")).toBe("/rad?cloudImport=failed");
+    expect(fake.revoked).toEqual([FAKE_ACCESS_TOKEN]);
+    const after = (await (await get("/cloud-imports/providers")).json()) as {
+      providers: { connected: boolean }[];
+    };
+    expect(after.providers.map((p) => p.connected)).toEqual([false, false]);
+    allowed();
+    expect((await get(`${work("google")}/versions?fileRef=izmisljena`)).status).toBe(409);
+  });
+
   it("forgets a token the provider refuses", async () => {
     await server.close();
     fake = createFakeCloudProvider({ files, refuseToken: true });

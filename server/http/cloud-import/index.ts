@@ -312,7 +312,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
           state === undefined || state.length > 512
             ? undefined
             : deps.store.takeConnect(state, now());
-        if (provider === null || query === null || pending === undefined)
+        if (provider === null || query === null || state === undefined || pending === undefined)
           return back("/", "failed");
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         const live = token !== undefined && (await deps.actors.currentActor(token)).userId !== null;
@@ -337,13 +337,18 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
         });
         if (!exchanged.ok) return back(pending.returnPath, "failed");
         const at = now();
-        deps.store.putToken(
-          pending.sessionKey,
-          provider,
+        // A disconnect while the code was exchanged cancelled this consent:
+        // the fresh token is not kept, and Google is asked to forget it.
+        const kept = deps.store.finishConnect(
+          state,
           exchanged.accessToken,
           at + exchanged.expiresInSeconds * 1000 - TOKEN_SKEW_MS,
           at,
         );
+        if (!kept) {
+          await deps.drive.revoke(provider, exchanged.accessToken);
+          return back(pending.returnPath, "failed");
+        }
         return back(pending.returnPath, "connected");
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), CALLBACK_CONTRACT.id);
@@ -466,7 +471,8 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       const token = await liveToken(request, response, DISCONNECT_CONTRACT.id);
       if (token === undefined) return;
       try {
-        const accessToken = deps.store.dropToken(sessionKeyOf(token), provider);
+        // Also cancels the consents this session started and not yet finished.
+        const accessToken = deps.store.disconnect(sessionKeyOf(token), provider);
         if (accessToken !== undefined && deps.drive.enabled(provider)) {
           await deps.drive.revoke(provider, accessToken);
         }

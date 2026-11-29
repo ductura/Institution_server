@@ -24,6 +24,7 @@ type PreviewContent = Operations["work.imports.post"]["success"]["body"]["conten
 
 type Prepared = {
   readonly documentId: string;
+  readonly importKind: "file-upload" | "cloud-version";
   readonly manifestSha256: string;
   readonly preparedAt: number;
   readonly baseRevision: number;
@@ -66,7 +67,8 @@ function takesImport(state: State, work: Work): boolean {
 
 /**
  * Records a prepared import made by another route (a cloud version), so
- * work.imports.confirm.post and work.imports.get see it like any other.
+ * work.imports.confirm.post and work.imports.get see it like any other, with
+ * its importKind cloud-version as the real data port keeps it.
  */
 export function registerFakeImport(
   state: State,
@@ -81,6 +83,7 @@ export function registerFakeImport(
 ): void {
   importsOf(state).set(importId, {
     ...prepared,
+    importKind: "cloud-version",
     fileName: null,
     confirmedAt: null,
     eventId: null,
@@ -112,7 +115,7 @@ export const IMPORT_HANDLERS: Handlers = {
         const expired = now.getTime() - prepared.preparedAt >= IMPORT_PENDING_LIFETIME_MS;
         return {
           importId,
-          importKind: "file-upload" as const,
+          importKind: prepared.importKind,
           fileFormat: "docx" as const,
           rawByteLength: prepared.rawByteLength,
           fileName: prepared.fileName,
@@ -153,6 +156,7 @@ export const IMPORT_HANDLERS: Handlers = {
     const { preview } = prepared;
     importsOf(state).set(preview.importId, {
       documentId: work.documentId,
+      importKind: "file-upload",
       manifestSha256: preview.manifestSha256,
       preparedAt: now.getTime(),
       baseRevision: work.revision,

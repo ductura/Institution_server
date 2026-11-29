@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createCloudSessionStore, MAX_TOKEN_LIFETIME_MS } from "./store.ts";
+import { createCloudSessionStore, IN_FLIGHT_LIFETIME_MS, MAX_TOKEN_LIFETIME_MS } from "./store.ts";
 
 const pending = (sessionKey: string, expiresAt: number) => ({
   sessionKey,
@@ -34,6 +34,37 @@ describe("the in-memory store of cloud connections", () => {
     store.putToken("k", "google", "t", 1000, 0);
     expect(store.dropToken("k", "google")).toBe("t");
     expect(store.dropToken("k", "google")).toBeUndefined();
+  });
+
+  it("stores the token of an in-flight consent once, never after a disconnect", () => {
+    const store = createCloudSessionStore();
+    store.startConnect("s1", pending("k", 100), 0);
+    expect(store.takeConnect("s1", 10)).toBeDefined();
+    expect(store.finishConnect("s1", "t", 1000, 20)).toBe(true);
+    expect(store.token("k", "google", 21)).toBe("t");
+    expect(store.finishConnect("s1", "t2", 1000, 22)).toBe(false);
+    expect(store.token("k", "google", 23)).toBe("t");
+
+    store.startConnect("s2", pending("k", 100), 30);
+    store.startConnect("s3", pending("k", 100), 30);
+    store.startConnect("s4", pending("drugi", 100), 30);
+    expect(store.takeConnect("s2", 31)).toBeDefined();
+    expect(store.disconnect("k", "google")).toBe("t");
+    expect(store.finishConnect("s2", "t3", 1000, 32)).toBe(false);
+    expect(store.takeConnect("s3", 32)).toBeUndefined();
+    expect(store.token("k", "google", 33)).toBeUndefined();
+    expect(store.takeConnect("s4", 33)?.sessionKey).toBe("drugi");
+  });
+
+  it("keeps a consent in flight at most a minute, and only for its own provider", () => {
+    const store = createCloudSessionStore();
+    store.startConnect("s1", pending("k", 100), 0);
+    store.takeConnect("s1", 0);
+    expect(store.finishConnect("s1", "t", 1000, IN_FLIGHT_LIFETIME_MS)).toBe(false);
+    store.startConnect("s2", pending("k", 100), 0);
+    store.takeConnect("s2", 0);
+    expect(store.disconnect("k", "microsoft")).toBeUndefined();
+    expect(store.finishConnect("s2", "t", 1000, 1)).toBe(true);
   });
 
   it("stays bounded: expired entries go first, then the oldest", () => {

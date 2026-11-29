@@ -172,6 +172,33 @@ describe("versions", () => {
     });
   });
 
+  it("refuses the head's bytes when the file was saved again during the download", async () => {
+    const google = { izmisljeniDocx: structuredClone(files.google.izmisljeniDocx) };
+    const fake = createFakeCloudProvider({ files: { google } });
+    const newer = fakeDocx("Novija verzija spremljena usred preuzimanja.");
+    const racing: typeof fake.fetch = async (url, init) => {
+      const at = new URL(url);
+      if (at.pathname.endsWith("/files/izmisljeniDocx") && at.searchParams.get("alt") === "media") {
+        google.izmisljeniDocx.versions.push({
+          id: "b4",
+          time: "2026-11-13T08:00:00Z",
+          bytes: newer,
+        });
+      }
+      return fake.fetch(url, init);
+    };
+    const read = await createCloudDrive(CONFIG, racing).readVersion(
+      "google",
+      FAKE_ACCESS_TOKEN,
+      "izmisljeniDocx",
+      "b3",
+      1 << 20,
+    );
+    expect(read).toEqual({ ok: false, reason: "invalid" });
+    const heads = fake.calls.filter((call) => call.url.includes("fields=headRevisionId"));
+    expect(heads).toHaveLength(2);
+  });
+
   it("reads a Graph version through the redirect without sending the token along", async () => {
     const fake = createFakeCloudProvider({ files });
     const read = await createCloudDrive(CONFIG, fake.fetch).readVersion(

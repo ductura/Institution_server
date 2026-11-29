@@ -398,6 +398,8 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       const savedAt = wholeMinuteOf(meta.value.modifiedTime);
       if (savedAt === null) return { ok: false, reason: "unavailable" };
       let url: string;
+      // Only the head is read through the file itself, which is not pinned to a revision.
+      let headOnly = false;
       if (meta.value.mimeType === GOOGLE_DOCUMENT_TYPE) {
         const link = record(meta.value.exportLinks)?.[DOCX_TYPE];
         let target: URL;
@@ -422,9 +424,22 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
         if (!file.ok) return file;
         if (file.value.headRevisionId !== versionId) return { ok: false, reason: "invalid" };
         url = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}?alt=media`;
+        headOnly = true;
       }
       const bytes = await download(url, accessToken, maxBytes, GOOGLE_DOWNLOAD_HOSTS);
-      return bytes.ok ? { ok: true, value: { bytes: bytes.value, savedAt } } : bytes;
+      if (!bytes.ok) return bytes;
+      if (headOnly) {
+        // The file may have been saved again during the download: the bytes are
+        // the picked revision's only while it is still the head afterwards
+        // (revision ids are never reused, so the head cannot come back to it).
+        const after = await getJson(
+          `${DRIVE}/files/${encodeURIComponent(parts.fileId)}?fields=headRevisionId`,
+          accessToken,
+        );
+        if (!after.ok) return after;
+        if (after.value.headRevisionId !== versionId) return { ok: false, reason: "invalid" };
+      }
+      return { ok: true, value: { bytes: bytes.value, savedAt } };
     },
 
     async revoke(provider, accessToken) {
