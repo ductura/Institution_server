@@ -40,7 +40,9 @@ export const teacherAssignmentCopyPost = defineRoute({
   inventory: "app/api/teacher/assignments/[assignmentId]/copy/route.ts",
   access: "course_teacher",
   summary:
-    "A teacher of the assignment's course copies it into a course they also teach: {requestKey, courseId} and optionally new opensAt and dueAt (Date.toISOString), at most 4 KiB. The copy is a new assignment (version 1) with the content of the source's current version and, if the source has one, the criteria and levels of the latest version of its rubric as version 1 of the copy's own rubric (the teacher's marks of a level on works are not carried); the source is unchanged, and no submission, work or other row about a student is copied. The same key with the same source content and dates answers the same id; otherwise it is 409. An assignment or target course the caller does not teach, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23). An opening not before the deadline, or an AI rule wider than the target course allows, is 422. Success follows the database commit.",
+    "A teacher of the assignment's course copies it into a course they also teach: {requestKey, courseId} and optionally new opensAt and dueAt (Date.toISOString), at most 4 KiB. The copy is a new assignment (version 1) with the content of the source's current version; the source is unchanged, and no submission, work or other row about a student is copied. The same key with the same source content and dates answers the same id; otherwise it is 409. An assignment or target course the caller does not teach, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23). An opening not before the deadline, or an AI rule wider than the target course allows, is 422. Success follows the database commit.",
+  description:
+    "The copy also carries the criteria and levels of the latest version of the source's rubric, if it has one, as version 1 of the copy's own rubric; the teacher's marks of a level on works are not carried.",
   request: {
     params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
     contentType: "application/json",
