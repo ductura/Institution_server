@@ -20,7 +20,10 @@ const LEG_NAME = /^ {4}name: .+ \(\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.jo
 const STATIC_LEG = "provjere";
 const PROPERTY_LEG = "svojstveni";
 const TEST_LEGS = ["1/4", "2/4", "3/4", "4/4"];
-const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: [${[STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS].join(", ")}]\n`;
+// DOCS-CI-BRZO: the docs profile runs one leg, dokumenti; any other profile every leg.
+const DOCS_LEG = "dokumenti";
+const FULL_LEGS = [STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS];
+const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
 // pnpm test:database as its two vitest runs, each with the leg's shard.
@@ -203,7 +206,11 @@ describe("ci.yml", () => {
     const database = job("database");
     expect(database).toContain("needs: scope");
     expect(database).toMatch(/\n {4}if: needs\.scope\.outputs\.profile == 'full'\n/);
-    expect(job("checks")).not.toMatch(/\n {4}(if|needs):/);
+    // checks always runs (ci-ok needs it as success); scope picks only its legs.
+    expect(job("checks")).not.toMatch(/\n {4}if:/);
+    expect([...job("checks").matchAll(/\n {4}needs:.*/g)].map((m) => m[0])).toEqual([
+      "\n    needs: scope",
+    ]);
     expect(job("scope")).toContain('node scripts/ci/scope.ts >> "$GITHUB_OUTPUT"');
   });
 
@@ -375,15 +382,16 @@ describe("ci.yml", () => {
       "pnpm typecheck": onStatic,
       "node scripts/db/migrations-ledger.ts --base": onStatic,
       "pnpm lint": onStatic,
-      "pnpm format:check": onStatic,
+      "pnpm format:check": `${onStatic} || matrix.leg == '${DOCS_LEG}'`,
+      "pnpm test:unit server/docs-links.test.ts": `matrix.leg == '${DOCS_LEG}'`,
       "pnpm test:property": `matrix.leg == '${PROPERTY_LEG}'`,
       "pnpm test:equality": onStatic,
       "pnpm release:check": onStatic,
       "pnpm contracts:breaking FETCH_HEAD": `github.event_name == 'pull_request' && ${onStatic}`,
       "docker build -f infra/web/Dockerfile -t ductura-web:ci .": onStatic,
       "docker build -f infra/web/Dockerfile --target test-server": onStatic,
-      'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
-      'pnpm test:integration "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
+      'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}' && matrix.leg != '${DOCS_LEG}'`,
+      'pnpm test:integration "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}' && matrix.leg != '${DOCS_LEG}'`,
     };
     for (const [command, leg] of Object.entries(legs)) {
       const at = checks.indexOf(command);
@@ -395,9 +403,74 @@ describe("ci.yml", () => {
     const conditions = [...checks.matchAll(/matrix\.leg [!=]= '([^']+)'/g)];
     expect(conditions.length).toBeGreaterThan(0);
     for (const leg of conditions) {
-      expect([STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS], leg[0]).toContain(leg[1]);
+      expect([...FULL_LEGS, DOCS_LEG], leg[0]).toContain(leg[1]);
     }
     expect(checks).not.toContain("matrix.shard");
+  });
+
+  // DOCS-CI-BRZO: which steps of checks run on which leg, from the conditions as
+  // written. The docs leg runs the install, the format check and the document
+  // links, nothing else; every full leg runs exactly what it ran before.
+  it("the docs leg runs only the format check and the document links", () => {
+    const checks = job("checks");
+    const steps = checks
+      .slice(checks.indexOf("\n    steps:\n"))
+      .split(/\n(?= {6}- )/)
+      .slice(1);
+    const runs = (step: string, leg: string, event: string): boolean => {
+      const condition = /(?:^ {6}- |\n {8})if: (.+)\n/.exec(step)?.[1];
+      if (condition === undefined) return true;
+      return condition.split(" || ").some((any) =>
+        any.split(" && ").every((term) => {
+          const match = /^(matrix\.leg|github\.event_name) ([!=]=) '([^']+)'$/.exec(term);
+          expect(match, term).not.toBeNull();
+          const [, name, op, value] = match!;
+          const actual = name === "matrix.leg" ? leg : event;
+          return op === "==" ? actual === value : actual !== value;
+        }),
+      );
+    };
+    const label = (step: string) =>
+      (/name: (.+)/.exec(step) ?? /(?:run|uses): (.+)/.exec(step))![1];
+    const on = (leg: string, event = "pull_request") =>
+      steps.filter((step) => runs(step, leg, event)).map(label);
+    const setup = on(DOCS_LEG).slice(0, 4);
+    expect(setup.at(-1)).toBe("pnpm install --frozen-lockfile");
+    expect(on(DOCS_LEG)).toEqual([...setup, "Formatiranje", "Poveznice dokumenata"]);
+    for (const leg of FULL_LEGS) expect(on(leg), leg).not.toContain("Poveznice dokumenata");
+    expect(on(STATIC_LEG).length).toBeGreaterThan(15);
+    for (const leg of TEST_LEGS) {
+      expect(on(leg), leg).toEqual([...setup, "Unit testovi", "Integracijski testovi"]);
+    }
+    expect(on(PROPERTY_LEG)).toEqual([
+      ...setup,
+      "Svojstveni testovi (1/2)",
+      "Svojstveni testovi (2/2)",
+    ]);
+    // Every step runs on some full leg, so the docs profile drops no check of code.
+    const full = new Set(FULL_LEGS.flatMap((leg) => on(leg)));
+    for (const step of steps.map(label)) {
+      if (step !== "Poveznice dokumenata") expect(full, step).toContain(step);
+    }
+  });
+
+  // The matrix picks the docs leg only for the exact output docs: GitHub's
+  // `a && b || c` gives c for any other output, empty or unknown included.
+  it("only the docs profile output gives the docs leg", () => {
+    const expression = /\n {8}leg: \$\{\{ fromJSON\((.+)\) \}\}\n/.exec(job("checks"))?.[1];
+    expect(expression).toBeDefined();
+    const [, docsArray, fullArray] =
+      /^needs\.scope\.outputs\.profile == 'docs' && '(\[[^']*\])' \|\| '(\[[^']*\])'$/.exec(
+        expression!,
+      ) ?? [];
+    expect(JSON.parse(docsArray!)).toEqual([DOCS_LEG]);
+    expect(JSON.parse(fullArray!)).toEqual(FULL_LEGS);
+    const legs = (profile: string) =>
+      JSON.parse(profile === "docs" ? docsArray! : fullArray!) as string[];
+    for (const profile of ["full", "", "Docs", "docs ", "unknown"]) {
+      expect(legs(profile), profile).toEqual(FULL_LEGS);
+    }
+    expect(legs("docs")).toEqual([DOCS_LEG]);
   });
 
   // Both test jobs run as legs (checks four test legs and a static one, database three). Each leg runs its
