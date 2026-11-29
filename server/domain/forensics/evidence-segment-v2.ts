@@ -83,9 +83,8 @@ export type EvidenceEventV2 = {
 
 /**
  * The step format of a work of document v4 (docs/contracts/document-schema-v4.md
- * §9, SRV-10E). Its steps are read by the document's own `parseEditSteps`,
- * never by a second reader here: until that parser takes the format (SRV-10A,
- * §11 t. 5), every event under it is refused, so the check stays closed.
+ * §9, SRV-10E). Its steps are read by the document's own `parseEditSteps`
+ * (KR-V4-SRV, `parseEditStepsV4`), never by a second reader here.
  */
 export const EVIDENCE_TRANSACTION_FORMAT_V4 = "ductus-edit-steps-v4" as const;
 
