@@ -2,7 +2,11 @@
 # from the repository root. Three stages: `build` installs every dependency and
 # bundles the server, its PDF worker and the worker process (scripts/build); `test-server`
 # (S-1H.7, DAN-938-2; `--target test-server`) and the final stage get those
-# three files and nothing of node_modules (dist/worker.js is the entry of the
+# three files and nothing of node_modules, plus the versioned declaration forms
+# (config/faculties/<slug>/declaration, one exact COPY per folder), which the
+# statement route reads from the working directory /app at the same relative
+# path as locally (server/http/statement/form.ts; without them every save is
+# 409 form_outdated, SRV#1055). (dist/worker.js is the entry of the
 # worker process, F4-PM2-R01B; no instruction of this file starts it, so the
 # web process and its CMD are unchanged). The final stage stays last, so it is
 # the default target. Configuration comes only from
@@ -31,6 +35,7 @@ WORKDIR /app
 COPY --from=build /src/dist/server.js dist/server.js
 COPY --from=build /src/dist/pdf-import-worker.js dist/pdf-import-worker.js
 COPY --from=build /src/dist/worker.js dist/worker.js
+COPY --from=build /src/config/faculties/demo-fakultet/declaration config/faculties/demo-fakultet/declaration
 ENV HOST=0.0.0.0 PORT=4000 NODE_ENV=test DUCTURA_MODE=test
 EXPOSE 4000
 USER node
@@ -44,6 +49,7 @@ WORKDIR /app
 COPY --from=build /src/dist/server.js dist/server.js
 COPY --from=build /src/dist/pdf-import-worker.js dist/pdf-import-worker.js
 COPY --from=build /src/dist/worker.js dist/worker.js
+COPY --from=build /src/config/faculties/demo-fakultet/declaration config/faculties/demo-fakultet/declaration
 # Listen on every interface: the default HOST is the loopback
 # (server/config/environment.ts), unreachable from outside a container.
 ENV HOST=0.0.0.0 PORT=4000
