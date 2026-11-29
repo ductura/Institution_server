@@ -309,6 +309,22 @@ CREATE TEMP TABLE before_limit AS SELECT count(*) AS n FROM institution.assignme
 SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', 'gen_random_uuid()', '1'), 'ZD422', '101 assignments are ZD422');
 SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_limit), 'and nothing is written');
 
+-- 6b. A milestone that the new deadline would move past the table's range is ZD422, not the
+-- table's error that quotes the row; without a new deadline the same copy goes through.
+INSERT INTO ref VALUES ('key5', '00000000-0000-4000-8000-00000000c2f5'), ('key6', '00000000-0000-4000-8000-00000000c2f6');
+INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, due_at)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z2'), 1, 'Izmišljeni kasni međurok', '9999-12-31T00:00:00Z');
+CREATE TEMP TABLE before_range AS SELECT count(*) AS n, (SELECT count(*) FROM institution.work_milestone) AS m
+  FROM institution.assignment;
+SELECT is(substr(pg_temp.ask('marko', format(
+  $$ SELECT institution.copy_assignment({z2}, {k4}, {key5}, NULL, %L::timestamptz) $$,
+  (SELECT due_at + interval '30 days' FROM institution.assignment_version WHERE assignment_id = pg_temp.id('z2')))), 1, 5),
+  'ZD422', 'a deadline that would move a milestone past the year 9999 is ZD422');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_range), 'and writes no assignment');
+SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_range), 'and no milestone');
+SELECT ok(pg_temp.ask('marko', $$ SELECT institution.copy_assignment({z2}, {k4}, {key6}, NULL, NULL) $$) ~ '^[0-9a-f-]{36}$',
+  'without a new deadline the milestone keeps its date and the copy is made');
+
 -- 7. Only the application may run it, through the function only.
 SELECT is_definer('institution', 'copy_course_assignments', ARRAY['uuid', 'uuid', 'uuid', 'integer'],
   'copy_course_assignments is SECURITY DEFINER');
