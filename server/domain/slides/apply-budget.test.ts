@@ -341,3 +341,97 @@ describe("applySlideSteps gives the step-by-step verdict", () => {
     );
   });
 });
+
+// F4S-V4-REPLAY: one step costs about what it writes, not the slide it is on.
+describe("applySlideSteps on a slide of the largest size (F4S-V4-REPLAY)", () => {
+  /** Two columns of eight paragraphs of 2000 four-byte letters, and notes of 4000: the largest slide. */
+  const fat = (n: number): SlidesDocument["slides"][number] => ({
+    id: slideId(n),
+    layout: "twoColumns",
+    blocks: [
+      { type: "heading", id: blockId(n * 100), slot: "title", text: invented(190) },
+      ...(["left", "right"] as const).flatMap((slot, side) =>
+        Array.from({ length: 8 }, (_, k) => ({
+          type: "paragraph" as const,
+          id: blockId(n * 100 + 1 + side * 8 + k),
+          slot,
+          text: "𝒜".repeat(2000),
+        })),
+      ),
+    ],
+    notes: "𝒜".repeat(4000),
+  });
+  const valid = validateSlidesDocument({
+    documentKind: "slides",
+    schemaVersion: 1,
+    slides: Array.from({ length: 14 }, (_, n) => fat(n)),
+  });
+  if (!valid.ok) throw new Error(JSON.stringify(valid.errors.slice(0, 3)));
+  const deck = valid.doc;
+  const block = { slideId: slideId(0), blockId: blockId(1) };
+  /** Replaces the first letter of a full paragraph, back and forth: the text never grows. */
+  const swaps = (count: number) =>
+    steps(
+      Array.from({ length: count }, (_, k) => ({
+        type: "textEdit",
+        ...block,
+        from: 0,
+        to: 1,
+        insert: k % 2 === 0 ? "X" : "𝒜",
+        removedSha256: slideTextSha256(k % 2 === 0 ? "𝒜" : "X"),
+      })),
+    );
+  const fastest = (run: () => void, times: number) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let k = 0; k < times; k += 1) {
+      const started = performance.now();
+      run();
+      best = Math.min(best, performance.now() - started);
+    }
+    return best;
+  };
+
+  it("is a deck of about 2 MiB whose slides are each the largest a slide can be", () => {
+    expect(bytes(deck)).toBeGreaterThan(1_900_000);
+    expect(bytes(deck)).toBeLessThanOrEqual(MAX_SLIDES_SNAPSHOT_BYTES);
+  });
+
+  it("applies 1000 steps on one of its paragraphs at the cost of the paragraph, not the slide", () => {
+    const many = swaps(1000);
+    const applied = applySlideSteps(deck, many);
+    expect(applied.ok).toBe(true);
+    if (applied.ok) expect(canonicalizeJcs(applied.doc)).toBe(canonicalizeJcs(deck));
+    const one = fastest(() => applySlideSteps(deck, many.slice(0, 2)), 3);
+    const all = fastest(() => applySlideSteps(deck, many), 2);
+    // Validating and measuring the whole slide after each step made this about 46 times one call.
+    expect(all).toBeLessThan(15 * one);
+    expect(all).toBeLessThan(2_000);
+  });
+
+  it("refuses a paragraph past its limit at the same index and code as step by step", () => {
+    const event = steps([
+      ...swaps(3).map((step) => step as unknown),
+      { type: "textEdit", ...block, from: 0, to: 0, insert: "Y" },
+      { type: "notesSet", slideId: slideId(1), notes: "Kratko" },
+    ]);
+    const incremental = applySlideSteps(deck, event);
+    expect(incremental).toEqual(stepByStep(deck, event));
+    expect(incremental).toMatchObject({ ok: false, error: "result_invalid", index: 3 });
+  });
+
+  it("gives the step-by-step document for steps on several slides", () => {
+    const event = steps([
+      ...swaps(2).map((step) => step as unknown),
+      { type: "notesSet", slideId: slideId(2), notes: "Kratke izmisljene biljeske" },
+      { type: "slideMove", slideId: slideId(3), toIndex: 0 },
+      {
+        type: "blockRemove",
+        slideId: slideId(4),
+        blockId: blockId(401),
+        removedSha256: slideNodeSha256(deck.slides[4]!.blocks[1]!),
+      },
+      { type: "layoutSet", slideId: slideId(5), layout: "title" },
+    ]);
+    expect(applySlideSteps(deck, event)).toEqual(stepByStep(deck, event));
+  });
+});

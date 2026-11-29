@@ -156,36 +156,93 @@ const FRAME_BYTES = Buffer.byteLength(
 );
 
 /**
- * JCS bytes of `doc`, from the JCS bytes of each slide: `[` and `]` are in the
- * frame, and slides are joined by one comma. A slide object is measured once;
- * a slide a step changes is replaced by a fresh copy, so it is measured again.
+ * The JCS sizes a call has measured (F4S-V4-REPLAY): of each block, and of
+ * each slide from its own fields and its blocks' sizes. A step drops the
+ * entries of what it changed, so only that is measured again.
  */
-function documentBytes(doc: SlidesDocument, measured: WeakMap<Slide, number>): number {
-  let total = FRAME_BYTES + Math.max(0, doc.slides.length - 1);
-  for (const slide of doc.slides) {
-    let bytes = measured.get(slide);
-    if (bytes === undefined) {
-      bytes = Buffer.byteLength(canonicalizeJcs(slide), "utf8");
-      measured.set(slide, bytes);
-    }
-    total += bytes;
+type Sizes = { blocks: WeakMap<SlideBlock, number>; slides: WeakMap<Slide, number> };
+
+function blockBytes(block: SlideBlock, sizes: Sizes): number {
+  let bytes = sizes.blocks.get(block);
+  if (bytes === undefined) {
+    bytes = Buffer.byteLength(canonicalizeJcs(block), "utf8");
+    sizes.blocks.set(block, bytes);
   }
+  return bytes;
+}
+
+/**
+ * JCS bytes of a slide: its fields with `blocks: []`, plus, inside the
+ * brackets, each block's JCS bytes joined by one comma.
+ */
+function slideBytes(slide: Slide, sizes: Sizes): number {
+  let bytes = sizes.slides.get(slide);
+  if (bytes === undefined) {
+    bytes =
+      Buffer.byteLength(canonicalizeJcs({ ...slide, blocks: [] }), "utf8") +
+      Math.max(0, slide.blocks.length - 1);
+    for (const block of slide.blocks) bytes += blockBytes(block, sizes);
+    sizes.slides.set(slide, bytes);
+  }
+  return bytes;
+}
+
+/**
+ * JCS bytes of `doc`, from the JCS bytes of each slide: `[` and `]` are in the
+ * frame, and slides are joined by one comma.
+ */
+function documentBytes(doc: SlidesDocument, sizes: Sizes): number {
+  let total = FRAME_BYTES + Math.max(0, doc.slides.length - 1);
+  for (const slide of doc.slides) total += slideBytes(slide, sizes);
   return total;
+}
+
+/** Drops the sizes of what `step` changed in the draft (after `mutate`). */
+function forget(draft: SlidesDocument, step: SlideStep, sizes: Sizes): void {
+  const slide = draft.slides.find((candidate) => candidate.id === step.slideId);
+  if (slide === undefined) return;
+  sizes.slides.delete(slide);
+  if (step.type === "textEdit") {
+    const block = slide.blocks.find((candidate) => candidate.id === step.blockId);
+    if (block !== undefined) sizes.blocks.delete(block);
+  }
 }
 
 function idsOf(slide: Slide): string[] {
   return [slide.id, ...slide.blocks.map((block) => block.id)];
 }
 
+/** The id of the block whose content a step writes, if any. */
+function writtenBlockId(step: SlideStep): string | null {
+  if (step.type === "textEdit") return step.blockId;
+  if (step.type === "blockSet") return step.block.id;
+  return null;
+}
+
+/**
+ * A stand-in for a block a step did not write: the same type, id and slot,
+ * with the shortest text the validator accepts. The block was valid before
+ * the step and its content is unchanged, so its own text checks hold; what
+ * the slide's rules read of it (type, id, slot, place) is kept.
+ */
+function standIn(block: SlideBlock): SlideBlock {
+  if (block.type === "heading" || block.type === "paragraph") return { ...block, text: "x" };
+  if (block.type === "list") return { ...block, items: ["x"] };
+  return block; // an image: a few short fields, checked as they are
+}
+
 /**
  * Whether the draft after one step is a document the validator accepts, given
- * that it was one before the step (F4S-REPLAY). A step changes one slide (or
- * removes one), so only that slide is validated again, on its own, by the
- * same validator; what ties slides together is checked over the whole
- * document: the number of slides, that every id is unique across slides, and
- * the block and image totals. This is the validator's verdict on the whole
- * draft without reading every text of every slide after every step. The
- * changed slide is replaced by the validator's fresh copy.
+ * that it was one before the step (F4S-REPLAY, F4S-V4-REPLAY). A step changes
+ * one slide (or removes one), so only that slide is validated again, on its
+ * own, by the same validator, and only what the step wrote is read in full:
+ * the block a `textEdit` or `blockSet` writes and the notes a `notesSet`
+ * writes. Every other block and the unchanged notes enter as stand-ins, so the
+ * slide's rules (layout, slots, order, capacity, ids) are judged on the real
+ * structure while one step costs about its own size, not its slide's. What
+ * ties slides together is checked over the whole document: the number of
+ * slides, that an id a step adds is unique across slides, and the block and
+ * image totals.
  */
 function stillValid(draft: SlidesDocument, step: SlideStep): boolean {
   const slides = draft.slides;
@@ -193,17 +250,29 @@ function stillValid(draft: SlidesDocument, step: SlideStep): boolean {
   if (step.type !== "slideRemove") {
     const at = slides.findIndex((slide) => slide.id === step.slideId);
     if (at === -1) return false;
+    const slide = slides[at]!;
+    const written = writtenBlockId(step);
+    const notes =
+      slide.notes === undefined ? {} : { notes: step.type === "notesSet" ? slide.notes : "x" };
     const alone = validateSlidesDocument({
       documentKind: SLIDES_DOCUMENT_KIND,
       schemaVersion: SLIDES_SCHEMA_VERSION,
-      slides: [slides[at]],
+      slides: [
+        {
+          id: slide.id,
+          layout: slide.layout,
+          blocks: slide.blocks.map((block) => (block.id === written ? block : standIn(block))),
+          ...notes,
+        },
+      ],
     });
     if (!alone.ok) return false;
-    const changed = alone.doc.slides[0]!;
-    slides[at] = changed;
-    const own = new Set(idsOf(changed));
-    for (let index = 0; index < slides.length; index += 1) {
-      if (index !== at && idsOf(slides[index]!).some((id) => own.has(id))) return false;
+    // Only a new slide and a written block bring an id the other slides may hold.
+    if (step.type === "slideAdd" || step.type === "blockSet") {
+      const own = new Set(step.type === "slideAdd" ? idsOf(slide) : [step.block.id]);
+      for (let index = 0; index < slides.length; index += 1) {
+        if (index !== at && idsOf(slides[index]!).some((id) => own.has(id))) return false;
+      }
     }
   }
   let blocks = 0;
@@ -226,25 +295,27 @@ function stillValid(draft: SlidesDocument, step: SlideStep): boolean {
  * snapshot cap, so a later step never sees a state the contract forbids and
  * the verdict is the one `applySlideStep` gives step by step. But the full
  * validation and the full JCS are done once per call, not once per step
- * (F4S-REPLAY): after a step only the slide it changed is validated and
- * measured again, which keeps the replay of one event bounded by the size of
- * the event, not by its steps times the size of the document.
+ * (F4S-REPLAY): after a step only what it wrote is validated and measured
+ * again (F4S-V4-REPLAY), which keeps the replay of one event bounded by the
+ * size of the event, not by its steps times the size of a slide or the
+ * document.
  */
 export function applySlideSteps(doc: SlidesDocument, steps: readonly SlideStep[]): ApplySlideSteps {
   const start = validateSlidesDocument(doc);
   if (!start.ok) return { ok: false, error: "document_invalid", index: 0 };
   const draft: SlidesDocument = start.doc; // a fresh copy built by the validator
   if (steps.length === 0) return { ok: true, doc: draft };
-  const measured = new WeakMap<Slide, number>();
+  const sizes: Sizes = { blocks: new WeakMap(), slides: new WeakMap() };
   for (let index = 0; index < steps.length; index += 1) {
     // Steps may share objects with the caller (a block): copy before it enters the draft.
     const step = structuredClone(steps[index]!);
     const refused = mutate(draft, step);
     if (isFail(refused)) return { ok: false, error: refused.error, index };
+    forget(draft, step, sizes);
     if (!stillValid(draft, step)) return { ok: false, error: "result_invalid", index };
     // The snapshot cap is not a structural rule of the validator; a document
     // that `verifySlidesSnapshot` would refuse as too large is never a result.
-    if (documentBytes(draft, measured) > MAX_SLIDES_SNAPSHOT_BYTES) {
+    if (documentBytes(draft, sizes) > MAX_SLIDES_SNAPSHOT_BYTES) {
       return { ok: false, error: "too_large", index };
     }
   }

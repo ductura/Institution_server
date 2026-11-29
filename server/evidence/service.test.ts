@@ -16,17 +16,28 @@ import {
   type WithActor,
 } from "../database/index.ts";
 import {
+  applySheetSteps,
+  applySlideSteps,
   canonicalizeJcs,
   isEvidenceSegment,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
   MAX_EVIDENCE_SEGMENT_BYTES,
   parseEditSteps,
+  parseSheetSteps,
+  parseSlideSteps,
   REVISION_ZERO_V4_SHA256,
+  SHEET_STEP_FORMAT_V1,
+  sheetRevisionZeroDocument,
+  SLIDE_STEP_FORMAT_V1,
+  slidesRevisionZeroDocument,
+  type SheetDocument,
+  type SlidesDocument,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
 import { createEditStepsV1Replayer } from "../external/storage/index.ts";
 
 import {
+  COMMIT_STEP_CHECK_BUDGET_MS,
   createEvidenceService,
   type EvidenceCommitDependencies,
   type EvidenceCommitRequest,
@@ -979,5 +990,205 @@ describe("createEvidenceService().commit against the clock and the work's histor
     expect(
       await run({ resolution: { kind: "keep_local", conflictBaseRevision: REQUEST.baseRevision } }),
     ).toEqual({ status: "invalid" });
+  });
+});
+
+// F4S-V4-REPLAY: the step check of a commit for slides and spreadsheet works,
+// from a kept checkpoint or from revision 0, within its bound. Invented
+// decks, sheets and ids only.
+describe("createEvidenceService().commit checks the steps of every kind (F4S-V4-REPLAY)", () => {
+  const SLIDE = "00000000-0000-4000-8000-0000000000b1";
+  const SHEET = sheetRevisionZeroDocument().sheets[0]!.id;
+  const sha = (doc: unknown) => createHash("sha256").update(canonicalizeJcs(doc)).digest("hex");
+
+  type Kind = "slides" | "spreadsheet";
+  const zeroOf = (kind: Kind): unknown =>
+    kind === "slides" ? slidesRevisionZeroDocument() : sheetRevisionZeroDocument();
+  const format = (kind: Kind) => (kind === "slides" ? SLIDE_STEP_FORMAT_V1 : SHEET_STEP_FORMAT_V1);
+  const goodSteps = (kind: Kind): unknown[] =>
+    kind === "slides"
+      ? [{ type: "slideAdd", slideId: SLIDE, layout: "title", index: 1 }]
+      : [{ type: "cellSet", sheetId: SHEET, ref: "A1", value: "Izmisljeno" }];
+  const apply = (kind: Kind, doc: unknown, steps: unknown[]): unknown => {
+    if (kind === "slides") {
+      const parsed = parseSlideSteps(steps);
+      if (!parsed.ok) throw new Error("fixture steps");
+      const applied = applySlideSteps(doc as SlidesDocument, parsed.steps);
+      if (!applied.ok) throw new Error("fixture refused");
+      return applied.doc;
+    }
+    const parsed = parseSheetSteps(steps);
+    if (!parsed.ok) throw new Error("fixture steps");
+    const applied = applySheetSteps(doc as SheetDocument, parsed.steps);
+    if (!applied.ok) throw new Error("fixture refused");
+    return applied.doc;
+  };
+
+  /** One segment of events from `start`: each event's steps, and the document it claims to end in. */
+  function segmentOf(kind: Kind, start: unknown, events: { steps: unknown[]; after: unknown }[]) {
+    let before = sha(start);
+    const out = events.map((event, index) => {
+      const after = sha(event.after);
+      const built = {
+        sequence: index + 1,
+        source: "editor",
+        steps: event.steps,
+        touchedNodeIds: [kind === "slides" ? SLIDE : SHEET],
+        beforeDocumentHash: before,
+        afterDocumentHash: after,
+      };
+      before = after;
+      return built;
+    });
+    const last = events.at(-1)!.after;
+    return {
+      segment: new TextEncoder().encode(
+        canonicalizeJcs({
+          ...golden.segment,
+          sequenceFrom: 1,
+          sequenceTo: events.length,
+          predecessorSegmentHash: null,
+          initialDocumentHash: sha(start),
+          finalDocumentHash: sha(last),
+          events: out,
+          captureContext: { editorModel: "prosemirror", transactionFormat: format(kind) },
+        }),
+      ),
+      document: new TextEncoder().encode(canonicalizeJcs(last)),
+    };
+  }
+
+  function service(
+    kind: Kind,
+    start: unknown,
+    kept: string | null,
+    extra: Partial<EvidenceCommitDependencies> = {},
+  ) {
+    const readContext = vi.fn().mockResolvedValue({
+      status: "ok",
+      context: {
+        evidencePackageId: "paket-izmisljeni-1",
+        institutionId: INSTITUTION,
+        evidenceDomainId: "00000000-0000-4000-8000-0000000000d1",
+        evidenceProfileId: golden.segment.evidenceProfileId,
+        maxPayloadBytes: 262144,
+        transactionKnown: false,
+        documentSchemaVersion: 1,
+        documentKind: kind,
+        state: {
+          currentRevision: 0,
+          documentHash: sha(start),
+          headSegmentHash: null,
+          lastSequenceTo: 0,
+        },
+      },
+    });
+    const commit = vi.fn().mockResolvedValue({ status: "stale_base" });
+    const payloads = {
+      putImmutable: vi.fn(async () => ({ status: "stored" as const, storageRef: "memory:ref" })),
+      storageRefFor: vi.fn(),
+    };
+    const history = {
+      documentAt: vi.fn(async () => kept),
+      otherSessionBetween: vi.fn(async () => true),
+    };
+    const evidence = createEvidenceService({
+      committer: { readContext, commit } as never,
+      payloads: payloads as never,
+      history,
+      now: () => Date.parse("2026-10-12T09:00:00.000Z"),
+      ...extra,
+    });
+    const run = (body: { segment: Uint8Array; document: Uint8Array }) =>
+      evidence.commit("t", {
+        documentId: golden.segment.documentId,
+        clientTransactionId: "tx-izmisljeni-1",
+        baseRevision: 0,
+        ...body,
+      });
+    return { run, commit, payloads, history };
+  }
+
+  for (const kind of ["slides", "spreadsheet"] as const) {
+    it(`commits a ${kind} segment whose steps give its document, from revision 0`, async () => {
+      const zero = zeroOf(kind);
+      const after = apply(kind, zero, goodSteps(kind));
+      const { run, commit, history } = service(kind, zero, null);
+      expect(await run(segmentOf(kind, zero, [{ steps: goodSteps(kind), after }]))).toEqual({
+        status: "stale_base",
+      });
+      expect(commit).toHaveBeenCalledTimes(1);
+      expect(history.documentAt).toHaveBeenCalledWith("t", golden.segment.documentId, sha(zero));
+    });
+
+    it(`refuses a ${kind} segment whose steps do not give the document it names, before storage`, async () => {
+      const zero = zeroOf(kind);
+      // A valid document of the kind, but not the one the steps make.
+      const other = apply(kind, apply(kind, zero, goodSteps(kind)), [
+        kind === "slides"
+          ? { type: "notesSet", slideId: SLIDE, notes: "Izmisljene biljeske" }
+          : {
+              type: "cellSet",
+              sheetId: SHEET,
+              ref: "B2",
+              value: 7,
+            },
+      ]);
+      for (const kept of [null, canonicalizeJcs(zero)]) {
+        const { run, commit, payloads } = service(kind, zero, kept);
+        expect(
+          await run(segmentOf(kind, zero, [{ steps: goodSteps(kind), after: other }])),
+        ).toEqual({ status: "invalid" });
+        expect(payloads.putImmutable).not.toHaveBeenCalled();
+        expect(commit).not.toHaveBeenCalled();
+      }
+    });
+
+    it(`checks a later ${kind} commit from the kept document of the current revision`, async () => {
+      const zero = zeroOf(kind);
+      const current = apply(kind, zero, goodSteps(kind));
+      const steps =
+        kind === "slides"
+          ? [{ type: "notesSet", slideId: SLIDE, notes: "Izmisljene biljeske" }]
+          : [{ type: "cellSet", sheetId: SHEET, ref: "B2", value: 7 }];
+      const good = segmentOf(kind, current, [{ steps, after: apply(kind, current, steps) }]);
+      const bad = segmentOf(kind, current, [{ steps, after: current }]);
+      expect((await service(kind, current, canonicalizeJcs(current)).run(good)).status).toBe(
+        "stale_base",
+      );
+      expect(await service(kind, current, canonicalizeJcs(current)).run(bad)).toEqual({
+        status: "invalid",
+      });
+      // Not kept and not revision 0: the check is not made, as before (D-11).
+      expect((await service(kind, current, null).run(bad)).status).toBe("stale_base");
+    });
+
+    it(`stops the ${kind} check at its bound and leaves the segment to the submission`, async () => {
+      const zero = zeroOf(kind);
+      const first = apply(kind, zero, goodSteps(kind));
+      const steps =
+        kind === "slides"
+          ? [{ type: "notesSet", slideId: SLIDE, notes: "Izmisljene biljeske" }]
+          : [{ type: "cellSet", sheetId: SHEET, ref: "B2", value: 7 }];
+      // The second event is wrong, but the bound is spent before it.
+      const body = segmentOf(kind, zero, [
+        { steps: goodSteps(kind), after: first },
+        { steps, after: first },
+      ]);
+      let clock = 0;
+      const spent = { limitMs: 10, now: () => (clock += 11) - 11 };
+      expect((await service(kind, zero, null, { stepCheckBudget: spent }).run(body)).status).toBe(
+        "stale_base",
+      );
+      // Within the bound the same segment is refused.
+      const ample = { limitMs: 10, now: () => 0 };
+      expect(await service(kind, zero, null, { stepCheckBudget: ample }).run(body)).toEqual({
+        status: "invalid",
+      });
+    });
+  }
+
+  it("keeps the default bound of the check", () => {
+    expect(COMMIT_STEP_CHECK_BUDGET_MS).toBe(2_000);
   });
 });

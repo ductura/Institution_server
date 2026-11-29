@@ -130,9 +130,6 @@ function lineCells(sheet: Sheet, axis: "row" | "column", position: number) {
   return out;
 }
 
-/** The sum of the lengths of a sheet's cell references and their number, after a step moved them. */
-type RefTotals = { refs: number; count: number };
-
 /** Whether a plain object inherits an enumerable key, so that `for…in` would list more than its own keys. */
 function inheritsEnumerable(): boolean {
   let inherited = 0;
@@ -141,16 +138,8 @@ function inheritsEnumerable(): boolean {
 }
 
 /** Moves every cell at or after `position` on the axis by `delta`, dropping those on `position` when removing. */
-function shiftCells(
-  sheet: Sheet,
-  axis: "row" | "column",
-  position: number,
-  delta: 1 | -1,
-  out?: RefTotals,
-): void {
+function shiftCells(sheet: Sheet, axis: "row" | "column", position: number, delta: 1 | -1): void {
   const next: Record<string, SheetCell> = {};
-  let refs = 0;
-  let count = 0;
   const cells = sheet.cells;
   const move = (ref: string): void => {
     const at = cellAt(ref)!;
@@ -159,11 +148,7 @@ function shiftCells(
     const moved = coordinate >= position ? coordinate + delta : coordinate;
     const target = axis === "row" ? refAt(at.column, moved) : refAt(moved, at.row);
     // A cell pushed off the grid cannot happen: the grid grows with an insert.
-    if (target !== null) {
-      next[target] = cells[ref]!;
-      refs += target.length;
-      count += 1;
-    }
+    if (target !== null) next[target] = cells[ref]!;
   };
   // `cells` is a plain object, so `for…in` lists its own keys only, and it is
   // the fastest walk; should anything make an inherited key enumerable, the
@@ -171,14 +156,10 @@ function shiftCells(
   if (inheritsEnumerable()) for (const ref of Object.keys(cells)) move(ref);
   else for (const ref in cells) move(ref);
   sheet.cells = next;
-  if (out !== undefined) {
-    out.refs = refs;
-    out.count = count;
-  }
 }
 
 /** Applies one step to a draft (a deep copy that the caller owns). */
-function mutate(doc: SheetDocument, step: SheetStep, moved?: RefTotals): Fail | null {
+function mutate(doc: SheetDocument, step: SheetStep): Fail | null {
   const sheet = doc.sheets.find((candidate) => candidate.id === step.sheetId);
   if (sheet === undefined) return fail("sheet_not_found");
 
@@ -215,7 +196,7 @@ function mutate(doc: SheetDocument, step: SheetStep, moved?: RefTotals): Fail | 
       if (step.row > sheet.rows + 1 || sheet.rows + 1 > MAX_SHEET_ROWS) {
         return fail("index_out_of_range");
       }
-      shiftCells(sheet, "row", step.row, 1, moved);
+      shiftCells(sheet, "row", step.row, 1);
       sheet.rows += 1;
       return null;
     }
@@ -224,7 +205,7 @@ function mutate(doc: SheetDocument, step: SheetStep, moved?: RefTotals): Fail | 
       if (sheetCellsSha256(lineCells(sheet, "row", step.row)) !== step.removedSha256) {
         return fail("hash_mismatch");
       }
-      shiftCells(sheet, "row", step.row, -1, moved);
+      shiftCells(sheet, "row", step.row, -1);
       sheet.rows -= 1;
       return null;
     }
@@ -232,7 +213,7 @@ function mutate(doc: SheetDocument, step: SheetStep, moved?: RefTotals): Fail | 
       if (step.column > sheet.columns + 1 || sheet.columns + 1 > MAX_SHEET_COLUMNS) {
         return fail("index_out_of_range");
       }
-      shiftCells(sheet, "column", step.column, 1, moved);
+      shiftCells(sheet, "column", step.column, 1);
       sheet.columns += 1;
       return null;
     }
@@ -243,7 +224,7 @@ function mutate(doc: SheetDocument, step: SheetStep, moved?: RefTotals): Fail | 
       if (sheetCellsSha256(lineCells(sheet, "column", step.column)) !== step.removedSha256) {
         return fail("hash_mismatch");
       }
-      shiftCells(sheet, "column", step.column, -1, moved);
+      shiftCells(sheet, "column", step.column, -1);
       sheet.columns -= 1;
       return null;
     }
@@ -286,36 +267,11 @@ function cellBytes(cell: SheetCell): number {
 }
 
 /**
- * JCS bytes of the cells a step takes out of its sheet, read before the step:
- * the cell it replaces or clears, or the row or column it removes.
- */
-function bytesTakenOut(sheet: Sheet, step: SheetStep): number {
-  switch (step.type) {
-    case "cellSet":
-    case "cellClear":
-      return Object.hasOwn(sheet.cells, step.ref) ? cellBytes(sheet.cells[step.ref]!) : 0;
-    case "rowRemove":
-    case "columnRemove": {
-      const line =
-        step.type === "rowRemove"
-          ? lineCells(sheet, "row", step.row)
-          : lineCells(sheet, "column", step.column);
-      let total = 0;
-      for (const cell of Object.values(line)) total += cellBytes(cell);
-      return total;
-    }
-    default:
-      return 0;
-  }
-}
-
-/**
  * JCS bytes of a sheet, without writing it out (F4S-REPLAY): its fields with
  * `cells: {}` plus, inside the braces, one `"<ref>":<cell>` per cell joined by
  * commas. A reference is A1 (ASCII), so it takes its length plus two quotes
- * and a colon. The caller keeps the totals up to date step by step: `cells`
- * (the cells' own JCS bytes, which moving a cell does not change), `refs`
- * (the lengths of the references) and `filled` (their number).
+ * and a colon. `cells` is the sum of the cells' own JCS bytes, `refs` the sum
+ * of the lengths of their references and `filled` their number.
  */
 function sheetBytes(sheet: Sheet, size: { cells: number; refs: number; filled: number }): number {
   const fields = Buffer.byteLength(canonicalizeJcs({ ...sheet, cells: {} }), "utf8");
@@ -323,20 +279,233 @@ function sheetBytes(sheet: Sheet, size: { cells: number; refs: number; filled: n
 }
 
 /**
+ * The cells of one sheet while an event is applied (F4S-V4-REPLAY). A row or
+ * column step moved every cell of the sheet, so one event cost its steps times
+ * the cells. Here a cell sits under a key of its row and its column that never
+ * changes, and a row or column step only inserts or removes one key in
+ * `rows` or `columns` (the key of each row and column in grid order): it costs
+ * the rows, not the cells. The A1 references are written once, at the end.
+ */
+type Grid = {
+  rows: number[];
+  columns: number[];
+  cells: Map<number, SheetCell>;
+  /** Filled cells per row key and per column key: the lengths of the references follow from them. */
+  perRow: Map<number, number>;
+  perColumn: Map<number, number>;
+  /** The sum of the cells' own JCS bytes. */
+  bytes: number;
+  next: number;
+};
+
+/** Keys of rows and columns are below this; a cell's key is column * GRID_KEY + row. */
+const GRID_KEY = 1 << 16;
+
+function bump(map: Map<number, number>, key: number, delta: number): void {
+  const count = (map.get(key) ?? 0) + delta;
+  if (count === 0) map.delete(key);
+  else map.set(key, count);
+}
+
+function gridPut(grid: Grid, column: number, row: number, cell: SheetCell): void {
+  const key = column * GRID_KEY + row;
+  const old = grid.cells.get(key);
+  if (old === undefined) {
+    bump(grid.perRow, row, 1);
+    bump(grid.perColumn, column, 1);
+  } else {
+    grid.bytes -= cellBytes(old);
+  }
+  grid.cells.set(key, cell);
+  grid.bytes += cellBytes(cell);
+}
+
+function gridDelete(grid: Grid, column: number, row: number): void {
+  const key = column * GRID_KEY + row;
+  const old = grid.cells.get(key);
+  if (old === undefined) return;
+  grid.cells.delete(key);
+  bump(grid.perRow, row, -1);
+  bump(grid.perColumn, column, -1);
+  grid.bytes -= cellBytes(old);
+}
+
+/** The grid of a sheet whose cells' JCS bytes add up to `bytes` (measured once, by the caller). */
+function gridOf(sheet: Sheet, bytes: number): Grid {
+  const grid: Grid = {
+    rows: Array.from({ length: sheet.rows }, (_, index) => index + 1),
+    columns: Array.from({ length: sheet.columns }, (_, index) => index + 1),
+    cells: new Map(),
+    perRow: new Map(),
+    perColumn: new Map(),
+    bytes,
+    next: Math.max(MAX_SHEET_ROWS, MAX_SHEET_COLUMNS) + 1,
+  };
+  // Every cell of a valid sheet is inside its grid, under its own key.
+  for (const [ref, cell] of Object.entries(sheet.cells)) {
+    const at = cellAt(ref)!;
+    grid.cells.set(at.column * GRID_KEY + at.row, cell);
+    bump(grid.perRow, at.row, 1);
+    bump(grid.perColumn, at.column, 1);
+  }
+  return grid;
+}
+
+/** The cell at a grid position (1-based), if any. */
+function gridAt(grid: Grid, column: number, row: number): SheetCell | undefined {
+  const columnKey = grid.columns[column - 1];
+  const rowKey = grid.rows[row - 1];
+  if (columnKey === undefined || rowKey === undefined) return undefined;
+  return grid.cells.get(columnKey * GRID_KEY + rowKey);
+}
+
+/** The cells of one row or column, keyed by A1 reference: the content a removal takes out. */
+function gridLine(grid: Grid, axis: "row" | "column", position: number) {
+  const out: Record<string, SheetCell> = {};
+  const length = axis === "row" ? grid.columns.length : grid.rows.length;
+  for (let other = 1; other <= length; other += 1) {
+    const column = axis === "row" ? other : position;
+    const row = axis === "row" ? position : other;
+    const cell = gridAt(grid, column, row);
+    if (cell !== undefined) out[refAt(column, row)!] = cell;
+  }
+  return out;
+}
+
+/** Takes out the cells of one row or column and its key. */
+function gridRemoveLine(grid: Grid, axis: "row" | "column", position: number): void {
+  const keys = axis === "row" ? grid.rows : grid.columns;
+  const removed = keys[position - 1]!;
+  for (const other of axis === "row" ? grid.columns : grid.rows) {
+    if (axis === "row") gridDelete(grid, other, removed);
+    else gridDelete(grid, removed, other);
+  }
+  keys.splice(position - 1, 1);
+}
+
+/** The sum of the lengths of the cells' A1 references in the current grid order. */
+function gridRefs(grid: Grid): number {
+  let total = 0;
+  grid.rows.forEach((key, index) => {
+    total += (grid.perRow.get(key) ?? 0) * String(index + 1).length;
+  });
+  grid.columns.forEach((key, index) => {
+    total += (grid.perColumn.get(key) ?? 0) * columnLabel(index + 1)!.length;
+  });
+  return total;
+}
+
+/** The cells of the grid as the sheet holds them, keyed by A1 reference. */
+function gridCells(grid: Grid): Record<string, SheetCell> {
+  const rowAt = new Map(grid.rows.map((key, index) => [key, index + 1]));
+  const columnAt = new Map(grid.columns.map((key, index) => [key, index + 1]));
+  const out: Record<string, SheetCell> = {};
+  for (const [key, cell] of grid.cells) {
+    const ref = refAt(columnAt.get(Math.floor(key / GRID_KEY))!, rowAt.get(key % GRID_KEY)!);
+    out[ref!] = cell;
+  }
+  return out;
+}
+
+/**
+ * One step on a sheet whose cells are in `grid` (`sheet.cells` is not read
+ * or written): the same rules, in the same order, as `mutate`.
+ */
+function mutateGrid(sheet: Sheet, grid: Grid, step: SheetStep): Fail | null {
+  switch (step.type) {
+    case "cellSet": {
+      const at = parseCellRef(step.ref)!;
+      if (at.row > sheet.rows || at.column > sheet.columns) return fail("cell_out_of_grid");
+      const old = gridAt(grid, at.column, at.row);
+      // The hash of the replaced cell is present exactly when there was one.
+      if ((old !== undefined) !== (step.replacedSha256 !== undefined)) return fail("hash_mismatch");
+      if (old !== undefined && sheetCellSha256(old) !== step.replacedSha256) {
+        return fail("hash_mismatch");
+      }
+      const cell: SheetCell =
+        step.formula !== undefined
+          ? { value: null, formula: step.formula }
+          : { value: step.value as string | number };
+      if (old !== undefined && old.formula === cell.formula && Object.is(old.value, cell.value)) {
+        return fail("no_change");
+      }
+      gridPut(grid, grid.columns[at.column - 1]!, grid.rows[at.row - 1]!, cell);
+      return null;
+    }
+    case "cellClear": {
+      const at = parseCellRef(step.ref)!;
+      if (at.row > sheet.rows || at.column > sheet.columns) return fail("cell_out_of_grid");
+      const old = gridAt(grid, at.column, at.row);
+      if (old === undefined) return fail("no_change");
+      if (sheetCellSha256(old) !== step.removedSha256) return fail("hash_mismatch");
+      gridDelete(grid, grid.columns[at.column - 1]!, grid.rows[at.row - 1]!);
+      return null;
+    }
+    case "rowInsert": {
+      if (step.row > sheet.rows + 1 || sheet.rows + 1 > MAX_SHEET_ROWS) {
+        return fail("index_out_of_range");
+      }
+      grid.rows.splice(step.row - 1, 0, grid.next++);
+      sheet.rows += 1;
+      return null;
+    }
+    case "rowRemove": {
+      if (step.row > sheet.rows) return fail("index_out_of_range");
+      if (sheetCellsSha256(gridLine(grid, "row", step.row)) !== step.removedSha256) {
+        return fail("hash_mismatch");
+      }
+      gridRemoveLine(grid, "row", step.row);
+      sheet.rows -= 1;
+      return null;
+    }
+    case "columnInsert": {
+      if (step.column > sheet.columns + 1 || sheet.columns + 1 > MAX_SHEET_COLUMNS) {
+        return fail("index_out_of_range");
+      }
+      grid.columns.splice(step.column - 1, 0, grid.next++);
+      sheet.columns += 1;
+      return null;
+    }
+    case "columnRemove": {
+      if (step.column > sheet.columns || columnLabel(step.column) === null) {
+        return fail("index_out_of_range");
+      }
+      if (sheetCellsSha256(gridLine(grid, "column", step.column)) !== step.removedSha256) {
+        return fail("hash_mismatch");
+      }
+      gridRemoveLine(grid, "column", step.column);
+      sheet.columns -= 1;
+      return null;
+    }
+    case "sheetRename": {
+      if (sheetTextSha256(sheet.name) !== step.replacedSha256) return fail("hash_mismatch");
+      if (sheet.name === step.name) return fail("no_change");
+      sheet.name = step.name;
+      return null;
+    }
+  }
+}
+
+/**
  * Whether the draft after one step is a document `validateSheetDocument`
  * accepts, given that it was one before the step (F4S-REPLAY). A step touches
- * one sheet: its fields, and for `cellSet` the one cell it writes. Moving
- * cells by an insert or a removal keeps every other cell valid and inside the
- * new grid (`mutate` bounds the positions), and clearing a cell leaves nothing
- * to check. So the touched sheet's fields and the written cell are validated
- * on their own by the same validator, and what ties sheets together over the
- * whole document: names unique ignoring case, and the filled cell total.
+ * one sheet: its fields, and for `cellSet` the one cell it writes (`written`).
+ * Moving cells by an insert or a removal keeps every other cell valid and
+ * inside the new grid (the positions are bounded), and clearing a cell leaves
+ * nothing to check. So the touched sheet's fields and the written cell are
+ * validated on their own by the same validator, and what ties sheets together
+ * over the whole document: names unique ignoring case, and the filled cell total.
  */
-function stillValid(draft: SheetDocument, step: SheetStep, filled: number): boolean {
+function stillValid(
+  draft: SheetDocument,
+  step: SheetStep,
+  written: SheetCell | undefined,
+  filled: number,
+): boolean {
   const sheet = draft.sheets.find((candidate) => candidate.id === step.sheetId);
   if (sheet === undefined) return false;
   const cells: Record<string, SheetCell> =
-    step.type === "cellSet" ? { [step.ref]: sheet.cells[step.ref]! } : {};
+    step.type === "cellSet" && written !== undefined ? { [step.ref]: written } : {};
   const alone = validateSheetDocument({
     schemaVersion: SHEET_SCHEMA_VERSION,
     kind: SHEET_KIND,
@@ -358,17 +527,19 @@ function stillValid(draft: SheetDocument, step: SheetStep, filled: number): bool
  * step: every intermediate document is still held to the validator and to the
  * snapshot cap. But the input is validated and copied once, and the result
  * validated in full once, per call, not per step (F4S-REPLAY): after a step
- * only what it changed is validated and measured, so one event costs about the size of the event, not its steps
- * times the size of the document.
+ * only what it changed is validated and measured, and a row or column step
+ * moves no cell (F4S-V4-REPLAY), so one event costs about the size of the
+ * event and the grid, not its steps times the cells of the document.
  */
 export function applySheetSteps(doc: SheetDocument, steps: readonly SheetStep[]): ApplySheetSteps {
   const valid = validateSheetDocument(doc);
   if (!valid.ok) return { ok: false, error: "document_invalid", index: 0 };
   if (steps.length === 0) return { ok: true, doc: valid.doc };
   const draft = valid.doc; // a fresh copy built by the validator
-  // Per sheet: the totals `sheetBytes` reads. Only the sheet a step touches
-  // changes them; steps never add or drop a sheet.
-  const sizes = new Map<string, { cells: number; refs: number; filled: number }>();
+  // The grid of each sheet a step reaches, built when it first does; steps
+  // never add or drop a sheet. An untouched sheet keeps its cells and size.
+  const grids = new Map<string, Grid>();
+  const untouched = new Map<string, { cells: number; refs: number; filled: number }>();
   for (const sheet of draft.sheets) {
     const size = { cells: 0, refs: 0, filled: 0 };
     for (const [ref, cell] of Object.entries(sheet.cells)) {
@@ -376,48 +547,41 @@ export function applySheetSteps(doc: SheetDocument, steps: readonly SheetStep[])
       size.refs += ref.length;
       size.filled += 1;
     }
-    sizes.set(sheet.id, size);
+    untouched.set(sheet.id, size);
   }
-  const moved: RefTotals = { refs: 0, count: 0 };
   for (let index = 0; index < steps.length; index += 1) {
     const step = steps[index]!;
-    const before = draft.sheets.find((sheet) => sheet.id === step.sheetId);
-    const takenOut = before === undefined ? 0 : bytesTakenOut(before, step);
-    const had =
-      before !== undefined &&
-      (step.type === "cellSet" || step.type === "cellClear") &&
-      Object.hasOwn(before.cells, step.ref);
-    moved.count = -1;
-    const refused = mutate(draft, step, moved);
-    if (refused !== null) return { ok: false, error: refused.error, index };
-    const touched = draft.sheets.find((sheet) => sheet.id === step.sheetId)!;
-    const size = sizes.get(touched.id)!;
-    if (step.type === "cellSet") {
-      size.cells += cellBytes(touched.cells[step.ref]!) - takenOut;
-      if (!had) {
-        size.refs += step.ref.length;
-        size.filled += 1;
-      }
-    } else if (step.type === "cellClear") {
-      size.cells -= takenOut;
-      size.refs -= step.ref.length;
-      size.filled -= 1;
-    } else if (moved.count !== -1) {
-      size.cells -= takenOut;
-      size.refs = moved.refs;
-      size.filled = moved.count;
+    const sheet = draft.sheets.find((candidate) => candidate.id === step.sheetId);
+    if (sheet === undefined) return { ok: false, error: "sheet_not_found", index };
+    let grid = grids.get(sheet.id);
+    if (grid === undefined) {
+      grid = gridOf(sheet, untouched.get(sheet.id)!.cells);
+      grids.set(sheet.id, grid);
+      untouched.delete(sheet.id);
     }
+    const refused = mutateGrid(sheet, grid, step);
+    if (refused !== null) return { ok: false, error: refused.error, index };
     let bytes = FRAME_BYTES + Math.max(0, draft.sheets.length - 1);
     let filled = 0;
-    for (const [id, each] of sizes) {
-      bytes += sheetBytes(
-        id === touched.id ? touched : draft.sheets.find((sheet) => sheet.id === id)!,
-        each,
-      );
-      filled += each.filled;
+    for (const each of draft.sheets) {
+      const own = grids.get(each.id);
+      const size =
+        own === undefined
+          ? untouched.get(each.id)!
+          : { cells: own.bytes, refs: gridRefs(own), filled: own.cells.size };
+      bytes += sheetBytes(each, size);
+      filled += size.filled;
     }
-    if (!stillValid(draft, step, filled)) return { ok: false, error: "result_invalid", index };
+    const at = step.type === "cellSet" ? parseCellRef(step.ref)! : null;
+    const written = at === null ? undefined : gridAt(grid, at.column, at.row);
+    if (!stillValid(draft, step, written, filled)) {
+      return { ok: false, error: "result_invalid", index };
+    }
     if (bytes > MAX_SHEET_SNAPSHOT_BYTES) return { ok: false, error: "too_large", index };
+  }
+  for (const sheet of draft.sheets) {
+    const grid = grids.get(sheet.id);
+    if (grid !== undefined) sheet.cells = gridCells(grid);
   }
   const checked = validateSheetDocument(draft);
   if (!checked.ok) return { ok: false, error: "result_invalid", index: steps.length - 1 };
