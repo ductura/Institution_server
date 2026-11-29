@@ -87,6 +87,7 @@ import {
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
+  createAssignmentMilestonesRoutesFor,
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
@@ -870,6 +871,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createAssignmentRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createAssignmentMilestonesRoutesFor(databases.main)",
+    ids: ["teacher.assignment-milestones.get", "teacher.assignment-milestones.put"],
+    routes: () => createAssignmentMilestonesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createAssignmentCodeTestsRoutesFor(databases.main)",
     ids: [
       "teacher.assignment-code-tests.get",
@@ -1314,6 +1320,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.assignment-rubric.get",
       "teacher.assignment-rubric.put",
       "student.assignment-rubric.get",
+      "teacher.assignment-milestones.get",
+      "teacher.assignment-milestones.put",
       "teacher.assignment-code-tests.get",
       "teacher.assignment-code-tests.put",
       "student.assignment-code-tests.get",
