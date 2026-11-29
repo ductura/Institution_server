@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { minimumRisk } from "../engineering/risk-floor.ts";
+import { minimumRisk } from "../engineering/index.ts";
 import { DOCS_ONLY_PATHS } from "./index.ts";
 
 // DOCS-CI-BRZO: a document on DOCS_ONLY_PATHS skips everything in CI but the
