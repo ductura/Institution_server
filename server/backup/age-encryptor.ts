@@ -80,6 +80,11 @@ export const AGE_IDENTITY_ENV = "DUCTURA_BACKUP_AGE_IDENTITY_FILE";
 // An age X25519 recipient: "age1" and 58 characters of the bech32 alphabet.
 const AGE_RECIPIENT = /^age1[ac-hj-np-z02-9]{58}$/;
 
+/** Whether `value` is an age X25519 recipient (public key). */
+export function isAgeRecipient(value: string | undefined): boolean {
+  return value !== undefined && AGE_RECIPIENT.test(value);
+}
+
 /** Resolves with the exit code (null for a signal: -1); rejects when it cannot start. */
 export function exitOf(child: LaunchedProcess): Promise<number> {
   return new Promise((resolve, reject) => {

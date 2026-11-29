@@ -17,6 +17,7 @@ export {
   BackupError,
   ageEncryptor,
   ageEncryptorFromEnv,
+  isAgeRecipient,
   type BackupErrorCode,
   type Encryptor,
   type Launch,

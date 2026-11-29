@@ -188,7 +188,15 @@ async function dumpOne(
   const exited = exitOf(child);
   drain(child.stderr);
   if (child.stdout === null) throw new BackupError("dump_failed");
-  const encrypted = options.encryptor.encrypt(child.stdout, join(setDir, file));
+  const stdout = child.stdout;
+  // An encryptor that fails stops reading; the rest of the dump is drained so
+  // pg_dump never blocks on a full pipe.
+  const encrypted = options.encryptor
+    .encrypt(stdout, join(setDir, file))
+    .catch((error: unknown) => {
+      drain(stdout);
+      throw error;
+    });
   const [dump, encryption] = await Promise.allSettled([exited, encrypted]);
   if (encryption.status === "rejected") {
     throw encryption.reason instanceof BackupError

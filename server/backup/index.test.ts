@@ -22,6 +22,7 @@ describe("server/backup public interface", () => {
       "ageEncryptorFromEnv",
       "createBackupScheduler",
       "createDatabaseBackup",
+      "isAgeRecipient",
       "readManifest",
       "restoreDatabaseBackup",
       "restoreTargetProblem",

@@ -20,6 +20,7 @@ import {
   ageEncryptor,
   createDatabaseBackup,
   DEFAULT_RETENTION_DAYS,
+  isAgeRecipient,
   type Launch,
 } from "../../../server/backup/index.ts";
 import { processLaunch, splitPassword } from "./launch.ts";
@@ -43,6 +44,10 @@ export async function main(
   const recipient = env[AGE_RECIPIENT_ENV];
   if (recipient === undefined || recipient === "") {
     write(`backup refused: recipient_missing (${AGE_RECIPIENT_ENV})`);
+    return 2;
+  }
+  if (!isAgeRecipient(recipient)) {
+    write(`backup refused: recipient_invalid (${AGE_RECIPIENT_ENV})`);
     return 2;
   }
   const directory = env[BACKUP_DIR_ENV];
