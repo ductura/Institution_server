@@ -10,3 +10,37 @@ export {
   type BackupSchedulerOptions,
   type BackupSkipReason,
 } from "./scheduler.ts";
+export {
+  AGE_IDENTITY_ENV,
+  AGE_RECIPIENT_ENV,
+  BACKUP_ERROR_CODES,
+  BackupError,
+  ageEncryptor,
+  ageEncryptorFromEnv,
+  type BackupErrorCode,
+  type Encryptor,
+  type Launch,
+  type LaunchedProcess,
+  type ProcessEnv,
+} from "./age-encryptor.ts";
+export {
+  BACKUP_MANIFEST_FILE,
+  BACKUP_MANIFEST_FORMAT,
+  DEFAULT_RETENTION_DAYS,
+  MAX_RETENTION_DAYS,
+  createDatabaseBackup,
+  type BackupDatabase,
+  type BackupManifest,
+  type CreateBackupOptions,
+  type CreateBackupResult,
+  type ManifestEntry,
+} from "./create-database-backup.ts";
+export {
+  RESTORE_CONFIRM_ENV,
+  readManifest,
+  restoreDatabaseBackup,
+  restoreTargetProblem,
+  type RemoteRestore,
+  type RestoreOptions,
+  type RestoreResult,
+} from "./restore-database-backup.ts";

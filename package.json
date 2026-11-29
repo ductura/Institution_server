@@ -21,6 +21,8 @@
     "lokalno:predaje": "node scripts/lokalno/seed-predaja.ts",
     "dev:lazni-server": "node packages/test-fakes/dev-server/main.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ductus-tests.json",
+    "backup:create": "node scripts/operations/backup/backup.ts",
+    "backup:restore": "node scripts/operations/backup/restore.ts",
     "evidence:verify": "node scripts/evidence-verify/index.ts",
     "evidence:package": "node scripts/evidence-verify/cli.ts",
     "lint": "eslint --flag unstable_native_nodejs_ts_config -c eslint.config.ts --max-warnings 0 .",
