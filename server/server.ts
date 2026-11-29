@@ -41,6 +41,7 @@ import {
   createStudentConversationsRouteFor,
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentAccessLogRouteFor,
   createStudentWriteRoutesFor,
   createStudentNotesRoutesFor,
@@ -604,6 +605,8 @@ async function main(): Promise<void> {
       createStudentAssignmentsRouteFor(databases.main),
       // INT-31: the assignments of the student's open mentorships (a thesis has no course).
       createStudentMentoredAssignmentsRouteFor(databases.main),
+      // FUN-ROKOVI-LJUSKA-SRV: the nearest deadlines of the shell, one statement per read.
+      createUpcomingDeadlinesRouteFor(databases.main),
       createStudentAccessLogRouteFor(databases.main),
       ...createStudentWriteRoutesFor(databases.main),
       // The signed-in account for the front of the institution (Ductus#2028 c.6993786629 §3.3).

@@ -90,6 +90,7 @@ import {
   submissionReconstructionRoutes,
   courseAssistantRoutes,
   practiceFeedbackRoutes,
+  upcomingDeadlinesRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
   collaborationSuggestionsRoutes,
@@ -247,6 +248,11 @@ export {
   PEER_REVIEW_MIN_SUBMISSIONS,
 } from "./routes/index.ts";
 export { KeyDatesBody, KeyDatesParams, keyDatesGet } from "./routes/index.ts";
+export {
+  UPCOMING_DEADLINES_LIMIT,
+  UpcomingDeadlinesBody,
+  upcomingDeadlinesGet,
+} from "./routes/index.ts";
 export { sourceNotebookRoutes };
 export { teachingTeamRoutes };
 export { workTeamRoutes };
@@ -482,6 +488,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...submissionReconstructionRoutes,
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
+  ...upcomingDeadlinesRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,
   ...collaborationSuggestionsRoutes,

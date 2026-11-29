@@ -1523,6 +1523,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.mentored-assignments.get": {
     request: { path: "/api/v1/student/mentored-assignments", as: "student" },
   },
+  "profile.upcoming-deadlines.get": {
+    request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
   "student-work.start.post": {
     request: {
       path: `/api/v1/assignments/${IDS.assignment}/start`,
