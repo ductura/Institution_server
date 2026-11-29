@@ -29,11 +29,12 @@ import {
   sendProblemWith,
   type Route,
 } from "../index.ts";
-import { createFormReader } from "./form.ts";
+import { createFormReader, DECLARATION_FORMS_ROOT } from "./form.ts";
 import { withoutRecorded } from "./v1-view.ts";
 
 export type { StatementPort } from "../../database/index.ts";
 export { withoutRecorded } from "./v1-view.ts";
+export { createFormReader, DECLARATION_FORMS_ROOT } from "./form.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
@@ -219,6 +220,6 @@ export function createStatementRoutes(port: StatementPort): Route[] {
 
 export function createStatementRoutesFor(main: { readonly withActor: WithActor }): Route[] {
   return createStatementRoutes(
-    createStatementPort(main.withActor, createFormReader(resolve("config/faculties"))),
+    createStatementPort(main.withActor, createFormReader(resolve(DECLARATION_FORMS_ROOT))),
   );
 }

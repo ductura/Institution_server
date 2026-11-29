@@ -4,6 +4,13 @@ import { resolve } from "node:path";
 
 import { parseDeclarationFormFile, type FormReader } from "../../database/index.ts";
 
+/**
+ * Where the versioned forms live, relative to the working directory: the
+ * repository root locally and in CI, /app in the image, whose runtime stages
+ * copy each `<slug>/declaration` folder here (infra/web/dockerfile.test.ts).
+ */
+export const DECLARATION_FORMS_ROOT = "config/faculties";
+
 const MAX_FILE_BYTES = 128_000;
 const FILE_VERSION = /^([1-9][0-9]{0,9})\.json$/u;
 

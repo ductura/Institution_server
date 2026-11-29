@@ -10,7 +10,7 @@ Rute pod `/api/v1/student/assignments/{assignmentId}` zove prijavljeni student z
 
 ## Koje podatke dira
 
-Aktivan obrazac je najviša verzija u `config/faculties/<slug>/declaration/<verzija>.json`, relativno prema radnoj mapi servera. Potvrda sprema tekst i SHA-256 izvornih bajtova obrasca. Nova datoteka objavljuje se uz odobrenje vlasnika. U testovima vrijedi samo izmišljeni obrazac.
+Aktivan obrazac je najviša verzija u `config/faculties/<slug>/declaration/<verzija>.json`, relativno prema radnoj mapi servera (lokalno korijen repozitorija, u slici `/app`). Svaka mapa `<slug>/declaration` ima vlastiti točan `COPY` u oba izvršna stagea `infra/web/Dockerfile`; bez njega svako spremanje u kontejneru vraća 409 `form_outdated` (SRV#1055), a `infra/web/dockerfile.test.ts` tada pada. Potvrda sprema tekst i SHA-256 izvornih bajtova obrasca. Nova datoteka objavljuje se uz odobrenje vlasnika. U testovima vrijedi samo izmišljeni obrazac.
 
 ## Što izvozi
 
