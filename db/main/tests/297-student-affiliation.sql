@@ -117,13 +117,15 @@ SELECT is(pg_temp.ask('boris', 'SELECT count(*)::text FROM identity.student_affi
   '42501: permission denied for table student_affiliation', 'the web process cannot read it');
 
 -- 3. The login keeps or removes the fact; a refused login changes nothing.
+-- Marko signs in here, so the other persons stay under the limit of five live
+-- sessions and their fixture sessions stay open for pg_temp.ask.
+SELECT is(pg_temp.login('marko', true), 'ok', 'Marko signs in as a student');
+SELECT is(pg_temp.student('marko'), 'true', 'and holds the row, of his own institution');
+SELECT is(pg_temp.login('marko', false), 'ok', 'a login without the student affiliation still signs him in');
+SELECT is(pg_temp.student('marko'), 'none', 'but removes the row');
+SELECT is(pg_temp.login('marko', true) || ' ' || pg_temp.login('marko', NULL), 'ok ok', 'NULL signs in too');
+SELECT is(pg_temp.student('marko'), 'none', 'and removes the row as false does');
 SELECT is(pg_temp.login('boris', true), 'ok', 'Boris signs in as a student');
-SELECT is(pg_temp.student('boris'), 'true', 'and holds the row, of his own institution');
-SELECT is(pg_temp.login('boris', false), 'ok', 'a login without the student affiliation still signs him in');
-SELECT is(pg_temp.student('boris'), 'none', 'but removes the row');
-SELECT is(pg_temp.login('boris', true) || ' ' || pg_temp.login('boris', NULL), 'ok ok', 'NULL signs in too');
-SELECT is(pg_temp.student('boris'), 'none', 'and removes the row as false does');
-SELECT is(pg_temp.login('boris', true), 'ok', 'Boris signs in as a student again');
 SELECT matches(pg_temp.login('boris', false, NULL, 'fak-b.example'), '^ZD', 'a login of the wrong home organisation is refused');
 SELECT is(pg_temp.student('boris'), 'true', 'and leaves the row as it was');
 
