@@ -1,0 +1,11 @@
+// Public interface of scripts/operations/backup (POG-BACKUP): the commands
+// and the process launcher the database test uses with a real PostgreSQL.
+export {
+  BACKUP_DIR_ENV,
+  PG_BIN_DIR_ENV,
+  RETENTION_ENV,
+  main as backupMain,
+  urlEnvOf,
+} from "./backup.ts";
+export { RESTORE_URL_ENV, main as restoreMain } from "./restore.ts";
+export { processLaunch, splitPassword } from "./launch.ts";

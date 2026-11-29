@@ -1,6 +1,6 @@
 # server/backup
 
-Područje iz [karte servera](../../docs/server-map.md). Rute, sheme i servis su još prazni (S-1A-a). Jedina logika je raspoređivač backupa (S-1G-a, DAN-1012-2).
+Područje iz [karte servera](../../docs/server-map.md). Rute, sheme i servis su još prazni (S-1A-a). Logika je raspoređivač backupa (S-1G-a, DAN-1012-2) te dnevna šifrirana kopija baza i vraćanje (POG-BACKUP, DAN-1016; postupak u [docs/pogon/backup.md](../../docs/pogon/backup.md)).
 
 ## Što radi
 
@@ -64,20 +64,31 @@ Poznate granice raspoređivača:
 - Primatelj razloga radi u istoj niti. Ako blokira petlju, i nakon `await`, to se računa kao kašnjenje čitanja ili posla koji je u tijeku (pravilo kasnog čitanja), pa točka može ostati bez poziva. Zato primatelj mora samo bilježiti (Ductus#2028 c.6967461849, opcija C).
 - Točka koju je blokirana petlja preskočila broji se, ali ne javlja razlog.
 
+### Kopija baza i vraćanje
+
+- `createDatabaseBackup` (`create-database-backup.ts`): `pg_dump --format=custom` svake predane baze kroz `Encryptor` u novi skup, `manifest.json` (SHA-256, veličina, dbmate verzija, vrijeme, trajanje), zatim brisanje skupova starijih od roka.
+- `restoreDatabaseBackup` (`restore-database-backup.ts`): meta (zadano samo lokalna; udaljena uz `--remote` i potvrdu imena), manifest, SHA-256, pa dešifriranje izravno u `pg_restore --single-transaction`.
+- `ageEncryptor` (`age-encryptor.ts`): adapter CLI-ja `age`; bez primatelja odbija prije pokretanja i pisanja.
+
+Područje ne pokreće procese samo (`node:child_process` nije dopušten u `server/`): `Launch` predaje pozivatelj, danas CLI u `scripts/operations/backup/`. Greške su zatvoreni kodovi (`BackupError`, `BACKUP_ERROR_CODES`).
+
 ## Tko ga zove
 
-`http` (status za administratora) i planirani posao. Planirani posao je pozadinski proces s vlastitim sastavljačem; dok ga nema, područje zove samo `http`, a raspoređivač nitko.
+`http` (status za administratora), planirani posao i CLI `scripts/operations/backup/` (`pnpm backup:create`, `pnpm backup:restore`). Planirani posao je pozadinski proces s vlastitim sastavljačem; dok ga nema, područje zove samo `http`, a raspoređivač nitko.
 
 ## Koje podatke dira
 
-Kopije glavne baze i replika bucketa.
+Kopije baza `main`, `logs` i `legal` (čita ih `pg_dump`, piše `pg_restore` samo u ciljnu bazu) i mapa kopija; replika bucketa još ne postoji.
 
 ## Što izvozi
 
 - `BACKUP_ROUTES`: popis ruta, za sada prazan (`routes.ts`);
 - `BACKUP_SCHEMAS`: sheme, za sada prazne (`schemas.ts`);
 - `BackupService`: tip servisa bez članova (`service.ts`);
-- `createBackupScheduler`, `BACKUP_CHECK_MS`, `BACKUP_SKIP_REASONS` i njihovi tipovi: raspoređivač (`scheduler.ts`).
+- `createBackupScheduler`, `BACKUP_CHECK_MS`, `BACKUP_SKIP_REASONS` i njihovi tipovi: raspoređivač (`scheduler.ts`);
+- `createDatabaseBackup`, `BACKUP_MANIFEST_FILE`, `BACKUP_MANIFEST_FORMAT`, `DEFAULT_RETENTION_DAYS`, `MAX_RETENTION_DAYS` i tipovi: kopija (`create-database-backup.ts`);
+- `restoreDatabaseBackup`, `restoreTargetProblem`, `readManifest`, `RESTORE_CONFIRM_ENV` i tipovi: vraćanje (`restore-database-backup.ts`);
+- `ageEncryptor`, `ageEncryptorFromEnv`, `isAgeRecipient`, `AGE_RECIPIENT_ENV`, `AGE_IDENTITY_ENV`, `BackupError`, `BACKUP_ERROR_CODES` i tipovi `Encryptor`, `Launch`: šifriranje (`age-encryptor.ts`).
 
 ## Što ne smije uvoziti
 

@@ -1,0 +1,245 @@
+// POG-BACKUP (DAN-1016, DAN-889 part 1, DAN-1021) acceptance against the
+// local stack (CI: main and legal on 127.0.0.1:54329, logs on :54330): every
+// database is backed up with the real pg_dump into one encrypted set, each is
+// restored with the real pg_restore into a fresh database, and every table
+// must have the same row count and checksum. The durations are measured and
+// printed. CI has no age, so a test encryptor (AES-256-CTR with a random key)
+// stands in for it; server/backup/age-encryptor.test.ts covers the adapter and
+// the PR carries a local run with the real age. A remote target without the
+// confirmation is refused before anything starts.
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createReadStream, createWriteStream, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pipeline } from "node:stream/promises";
+
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  createDatabaseBackup,
+  restoreDatabaseBackup,
+  type CreateBackupResult,
+  type Encryptor,
+  type Launch,
+} from "../../server/backup/index.ts";
+import { processLaunch, splitPassword } from "../../scripts/operations/backup/index.ts";
+import { DATABASES } from "../../scripts/db/index.ts";
+import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
+
+const MAIN_URL = requireLoopbackDatabaseUrl(
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
+  "The backup test runs only against a loopback main database (DATABASE_URL).",
+);
+const LOGS_URL = requireLoopbackDatabaseUrl(
+  process.env.LOGS_DATABASE_URL ??
+    "postgres://ductus:ductus-logs-local-only@127.0.0.1:54330/ductus_logs",
+  "The backup test runs only against a loopback logs database (LOGS_DATABASE_URL).",
+);
+
+/** The URL of `database` in the cluster of `clusterUrl`. */
+function inCluster(clusterUrl: string, database: string): string {
+  const url = new URL(clusterUrl);
+  url.pathname = `/${database}`;
+  return url.toString();
+}
+
+const CLUSTER: Record<string, string> = {
+  "postgres-main": MAIN_URL,
+  "postgres-logs": LOGS_URL,
+};
+const SOURCES = DATABASES.map((db) => ({
+  name: db.name,
+  url: inCluster(CLUSTER[db.service] ?? MAIN_URL, db.database),
+}));
+const suffix = randomBytes(4).toString("hex");
+const TARGETS = SOURCES.map((source) => ({
+  ...source,
+  restored: inCluster(source.url, `backup_restore_${suffix}_${source.name}`),
+}));
+// CI sets PGBIN to PostgreSQL 17, the version of the server.
+const PG_BIN_DIR = process.env.PGBIN;
+
+const KEY = randomBytes(32);
+const IV = randomBytes(16);
+const testEncryptor: Encryptor = {
+  kind: "test-aes-256-ctr",
+  async encrypt(plain, target) {
+    await pipeline(
+      plain,
+      createCipheriv("aes-256-ctr", KEY, IV),
+      createWriteStream(target, { flags: "wx", mode: 0o600 }),
+    );
+  },
+  async decrypt(source, plain) {
+    await pipeline(createReadStream(source), createDecipheriv("aes-256-ctr", KEY, IV), plain);
+  },
+};
+
+const launch = processLaunch(process.env.PATH);
+const withoutPassword = (url: string): { url: string; password: string | undefined } => {
+  const split = splitPassword(url);
+  if (split === null) throw new Error("unusable test URL");
+  return split;
+};
+
+type TableSum = { table: string; rows: number; sum: string };
+
+/** Row count and checksum of every table outside the system schemas. */
+async function tableSums(url: string): Promise<TableSum[]> {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    const tables = await client.query<{ table: string }>(`
+      SELECT format('%I.%I', n.nspname, c.relname) AS table
+      FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      WHERE c.relkind IN ('r', 'p')
+        AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+        AND n.nspname NOT LIKE 'pg\\_toast%' AND n.nspname NOT LIKE 'pg\\_temp%'
+      ORDER BY 1`);
+    const sums: TableSum[] = [];
+    for (const { table } of tables.rows) {
+      const result = await client.query<{ rows: number; sum: string }>(
+        `SELECT count(*)::int AS rows,
+                coalesce(md5(string_agg(t::text, E'\\n' ORDER BY t::text)), '') AS sum
+         FROM ${table} t`,
+      );
+      const row = result.rows[0];
+      sums.push({ table, rows: row?.rows ?? -1, sum: row?.sum ?? "" });
+    }
+    return sums;
+  } finally {
+    await client.end();
+  }
+}
+
+async function admin(url: string, sql: string): Promise<void> {
+  const client = new pg.Client({ connectionString: inCluster(url, "postgres") });
+  await client.connect();
+  try {
+    await client.query(sql);
+  } finally {
+    await client.end();
+  }
+}
+
+const directory = mkdtempSync(join(tmpdir(), "backup-restore-"));
+let backup: CreateBackupResult;
+let backupMs = 0;
+
+beforeAll(async () => {
+  const started = performance.now();
+  backup = await createDatabaseBackup({
+    databases: SOURCES.map((source) => ({ name: source.name, ...withoutPassword(source.url) })),
+    directory,
+    encryptor: testEncryptor,
+    launch,
+    pgBinDir: PG_BIN_DIR,
+  });
+  backupMs = Math.round(performance.now() - started);
+  for (const target of TARGETS) {
+    await admin(target.url, `CREATE DATABASE "backup_restore_${suffix}_${target.name}"`);
+  }
+}, 120_000);
+
+afterAll(async () => {
+  for (const target of TARGETS) {
+    await admin(
+      target.url,
+      `DROP DATABASE IF EXISTS "backup_restore_${suffix}_${target.name}" WITH (FORCE)`,
+    ).catch(() => {});
+  }
+  rmSync(directory, { recursive: true, force: true });
+});
+
+describe("database backup and restore (POG-BACKUP)", () => {
+  it("backs up every database of scripts/db/databases.ts, encrypted, with a manifest", async () => {
+    expect(backup.manifest.databases.map((entry) => entry.name)).toEqual(
+      DATABASES.map((db) => db.name),
+    );
+    expect(backup.manifest.encryption).toBe("test-aes-256-ctr");
+    for (const entry of backup.manifest.databases) {
+      const bytes = readFileSync(join(backup.set, entry.file));
+      expect(bytes.length).toBe(entry.bytes);
+      // pg_dump's custom format starts with PGDMP; the stored file must not.
+      expect(bytes.subarray(0, 5).toString()).not.toBe("PGDMP");
+      const source = SOURCES.find((s) => s.name === entry.name);
+      const client = new pg.Client({ connectionString: source?.url });
+      await client.connect();
+      const version = await client.query<{ v: string }>(
+        "SELECT max(version) AS v FROM public.schema_migrations",
+      );
+      await client.end();
+      expect(entry.dbmateVersion).toBe(version.rows[0]?.v);
+    }
+  });
+
+  it.each(TARGETS.map((target) => [target.name, target] as const))(
+    "restores %s into a fresh database with the same rows in every table",
+    async (name, target) => {
+      const started = performance.now();
+      const result = await restoreDatabaseBackup({
+        set: backup.set,
+        name,
+        ...(() => {
+          const split = withoutPassword(target.restored);
+          return { targetUrl: split.url, targetPassword: split.password };
+        })(),
+        encryptor: testEncryptor,
+        launch,
+        pgBinDir: PG_BIN_DIR,
+      });
+      const restoreMs = Math.round(performance.now() - started);
+      const [before, after] = await Promise.all([
+        tableSums(target.url),
+        tableSums(target.restored),
+      ]);
+      expect(after).toEqual(before);
+      expect(before.length).toBeGreaterThan(0);
+      expect(before.reduce((total, table) => total + table.rows, 0)).toBeGreaterThan(0);
+      const entry = backup.manifest.databases.find((e) => e.name === name);
+      // The measured durations (DAN-1021): printed for the runbook and the PR.
+      process.stdout.write(
+        `${JSON.stringify({
+          measured: "backup-restore",
+          database: name,
+          tables: before.length,
+          rows: before.reduce((total, table) => total + table.rows, 0),
+          bytes: entry?.bytes,
+          dumpMs: entry?.durationMs,
+          restoreMs,
+          restoreReportedMs: result.durationMs,
+          wholeBackupMs: backupMs,
+        })}\n`,
+      );
+      expect(result.dbmateVersion).toBe(entry?.dbmateVersion);
+    },
+    120_000,
+  );
+
+  it("refuses a remote target without --remote and the confirmation, starting nothing", async () => {
+    const started: string[] = [];
+    const spy: Launch = (command, args, env) => {
+      started.push(command);
+      return launch(command, args, env);
+    };
+    const remote = "postgres://ductus@db.example.com:5432/ductura";
+    for (const [flag, confirmation, code] of [
+      [false, "ductura", "target_not_local"],
+      [true, undefined, "remote_not_confirmed"],
+      [true, "ductus_logs", "remote_not_confirmed"],
+    ] as const) {
+      await expect(
+        restoreDatabaseBackup({
+          set: backup.set,
+          name: "main",
+          targetUrl: remote,
+          encryptor: testEncryptor,
+          launch: spy,
+          remote: { requested: flag, confirmation },
+        }),
+      ).rejects.toMatchObject({ code });
+    }
+    expect(started).toEqual([]);
+  });
+});
