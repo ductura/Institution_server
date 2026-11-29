@@ -16,7 +16,7 @@ export function ciMainPsqlTarget(): PsqlTarget | undefined {
   const bin = process.env.PGBIN;
   return {
     command: bin ? join(bin, "psql") : "psql",
-    args: ["-h", socket, "-p", "54329", "-U", "ductus", "-d", "ductus"],
+    args: ["-h", socket, "-p", "54329", "-U", "ductus", "-d", "ductura"],
   };
 }
 
@@ -35,7 +35,7 @@ export function mainSeedPsql(input: string | Buffer, options: string[] = []): st
   }
   return execFileSync(
     "docker",
-    ["compose", "exec", "-T", "postgres-main", "psql", "-U", "ductus", "-d", "ductus", ...args],
+    ["compose", "exec", "-T", "postgres-main", "psql", "-U", "ductus", "-d", "ductura", ...args],
     { cwd: ROOT, input, encoding: "utf8" },
   );
 }

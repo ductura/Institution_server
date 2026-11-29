@@ -22,7 +22,7 @@ import { holdWorkerPresence } from "./worker-presence.ts";
 // other test's alarm write can change what they see. The alarm holds a kind
 // and nothing else; there is no person or text in this test. Loopback only.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The ops alarm race test runs only against a loopback database (DATABASE_URL).",
 );
 const applicationName = `it_ops_alarm_${randomBytes(5).toString("hex")}`;

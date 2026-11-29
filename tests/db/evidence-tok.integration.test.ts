@@ -50,7 +50,7 @@ import {
 // their current heads. Development signer only (NODE_ENV test); its seed is
 // random and lives outside the repository. Every person and text is invented.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_evidence_tok_app";
 const ORIGIN = "https://ductura.example.invalid";
 const ROOT = join(import.meta.dirname, "../..");

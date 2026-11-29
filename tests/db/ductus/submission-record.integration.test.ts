@@ -37,7 +37,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // development key and checked under the registry. Loopback only; random
 // synthetic rows ("Odlomak A", "Odlomak B") and a random seed, all removed.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The submission record test runs only against a loopback database (DATABASE_URL).",

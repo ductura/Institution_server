@@ -23,7 +23,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // read as ductus_app. Every person, institution, work and hash is invented;
 // random ids, removed afterwards.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The mentored works test runs only against a loopback database (DATABASE_URL).",
 );
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });

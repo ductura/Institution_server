@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 const env = (name: string, fallback: string) => process.env[name] ?? fallback;
 const DATABASE_URL = env(
   "DATABASE_URL",
-  "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
 );
 
 describe("local environment", () => {

@@ -26,7 +26,7 @@ import {
 // segment bytes are not checked here (that is part b): the descriptor is
 // built as the route builds it, and the snapshot hashes to its final hash.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_evidence_commit_app";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
