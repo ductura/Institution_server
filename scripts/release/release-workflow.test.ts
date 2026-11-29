@@ -54,10 +54,26 @@ const PERMISSIONS = {
   tag: {},
   report: { contents: "read", "pull-requests": "write" },
 };
+// Dependabot moves an action in every workflow in one PR, so the level actions
+// are read from ci.yml: exactly one SHA pin with its version there, and
+// release.yml must use that same pin.
+const CI = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
+function ciPin(action: string): { uses: string; line: string } {
+  const found = new Set<string>();
+  for (const [, uses = "", version = ""] of CI.matchAll(
+    /^\s*- uses: ([a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}) (# v\d+\.\d+\.\d+)\r?$/gmu,
+  ))
+    if (uses.startsWith(`${action}@`)) found.add(`${uses} ${version}`);
+  const [line] = found;
+  if (found.size !== 1 || line === undefined)
+    throw new Error(`ci.yml pins ${action} in ${found.size} ways`);
+  return { uses: line.slice(0, line.indexOf(" ")), line };
+}
+const CHECKOUT_PIN = ciPin("actions/checkout");
 const LEVEL_USES = [
-  "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-  "pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413",
-  "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+  CHECKOUT_PIN.uses,
+  ciPin("pnpm/action-setup").uses,
+  ciPin("actions/setup-node").uses,
 ];
 const STEP_KEYS = ["name", "id", "uses", "with", "env", "run"];
 
@@ -248,7 +264,7 @@ describe("release.yml", () => {
     [
       "a checkout in tag",
       "      - name: Oznaka\n",
-      `      - uses: ${LEVEL_USES[0]} # v7.0.1\n      - name: Oznaka\n`,
+      `      - uses: ${CHECKOUT_PIN.line}\n      - name: Oznaka\n`,
     ],
     [
       "an expression in run",
@@ -277,7 +293,7 @@ describe("release.yml", () => {
       "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          REPO",
       "GH_TOKEN: ${{ secrets.PAT }}\n          REPO",
     ],
-    ["an unpinned action", `${LEVEL_USES[0]} # v7.0.1`, "actions/checkout@v7 # v7.0.1"],
+    ["an unpinned action", CHECKOUT_PIN.line, "actions/checkout@v7 # v7.0.1"],
     ["credentials kept", "          persist-credentials: false\n", ""],
     ["tagging off the tip of main", 'if [ "$tip" != "$SHA" ]; then', "if false; then"],
     ["a forced push", push, `push --atomic --force "$remote" "\${refs[@]}"`],
