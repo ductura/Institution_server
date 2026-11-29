@@ -61,6 +61,18 @@ services:
       # Left empty on staging: no storage provider is chosen (D-08).
       - key: EVIDENCE_STORAGE_DOMAINS
         sync: false
+      # KMS signer of the receipts (D-71): the staging key and its own IAM user,
+      # never those of production (docs/STAGING.md).
+      - key: DUCTUS_KMS_PROVIDER
+        sync: false
+      - key: DUCTUS_KMS_KEY_ID
+        sync: false
+      - key: DUCTUS_KMS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
 
   # The fake OIDC provider of the staging (STG-OIDC; owner decision of
   # 23. 11. 2026., "Idemo B"): its own service, never a route of the server
