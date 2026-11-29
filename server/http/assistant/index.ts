@@ -91,6 +91,14 @@ import {
 import type { AssistantProviderConfig } from "./config.ts";
 
 export { openAiProviderFrom, type OpenAiEnv } from "./openai-provider.ts";
+// FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, over runAssistantRequest.
+export {
+  createPracticeFeedbackRoutes,
+  createPracticeFeedbackRoutesFor,
+  practiceNoticeFrom,
+  type PracticeFeedbackRouteDeps,
+  type PracticeNoticeReader,
+} from "./practice-feedback.ts";
 export {
   CONFIG_VERSION_PATTERN,
   parseAssistantProviderConfig,
@@ -233,16 +241,32 @@ async function callPort(
 const isCatalogVersion = (value: number): value is PurposeCatalogVersion =>
   (PURPOSE_CATALOG_VERSIONS as readonly number[]).includes(value);
 
+/** The instructions in code for a request, from the rules of the version in force. */
+export type InstructionsComposer = (
+  rules: AssignmentRules,
+  purposeKey: string,
+  catalogVersion: PurposeCatalogVersion,
+) => ReturnType<typeof composeInstructions>;
+
+const composeForPurpose: InstructionsComposer = (rules, key, version) =>
+  composeInstructions(rules, { key }, version);
+
+/** What one request ends in: an answer of the contract or an HTTP failure. */
+export type AssistantRunResult = Answer | Failure;
+
 /**
  * One request after the parser admitted it: the RPCs and the port, in the
- * order of the contract. Never throws for an expected refusal.
+ * order of the contract. Never throws for an expected refusal. The practice
+ * feedback route (./practice-feedback.ts) runs the same steps with its own
+ * instructions (FUN-ASISTENT-POVRATNA-SRV).
  */
-async function run(
+export async function runAssistantRequest(
   deps: AssistantRouteDeps,
   provider: AssistantProvider,
   token: string,
   request: AssistantRequest,
-): Promise<Answer | Failure> {
+  compose: InstructionsComposer = composeForPurpose,
+): Promise<AssistantRunResult> {
   const { requests } = deps;
   const { config, port } = provider;
   // What the faculty setting permits for the session's institution (OC-1,
@@ -300,7 +324,7 @@ async function run(
   if (rules.status === "unavailable") return { failure: "unavailable" };
   const composed =
     rules.status === "ok" && isCatalogVersion(request.purposeCatalogVersion)
-      ? composeInstructions(rules.rules, { key: request.purposeKey }, request.purposeCatalogVersion)
+      ? compose(rules.rules, request.purposeKey, request.purposeCatalogVersion)
       : null;
 
   const sent = await requests.markSent(token, requestId);
@@ -471,7 +495,7 @@ function requestRoute(deps: AssistantRouteDeps): Route {
             conversationId: null,
           });
         }
-        const answer = await run(deps, deps.provider, token, parsed.request);
+        const answer = await runAssistantRequest(deps, deps.provider, token, parsed.request);
         if ("failure" in answer) {
           if (answer.failure === "unauthorized") return sendProblem(response, 401, "unauthorized");
           if (answer.failure === "invalid_request")
