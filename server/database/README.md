@@ -38,7 +38,7 @@ Nijedna grupna uloga nema `LOGIN`; prijava je običan član jedne grupe i nema p
 
 ### `withActor`
 
-`withActor(token, fn)` je jedini put do podataka glavne baze iz web procesa (opis u „Što izvozi”, `with-actor.ts`). Identitet dolazi iz tokena sesije u `app.session_token`, a RLS i funkcije ga čitaju iz `app.current_actor()`; pristup nastaje iz odnosa, ne iz uloge (Ustav C-23).
+`withActor(token, fn)` je jedini put do podataka glavne baze iz web procesa (opis u „Što izvozi”, `with-actor.ts`). Identitet dolazi iz ključa sesije (SHA-256 tokena) u `app.session_token_hash`, a RLS i funkcije ga čitaju iz `app.current_actor()`; sam token baza nikad ne dobiva; pristup nastaje iz odnosa, ne iz uloge (Ustav C-23).
 
 ### Migracije
 
@@ -82,7 +82,7 @@ Pokreće se kao superkorisnik nad migriranom bazom (pgTAP se stvara u transakcij
 
 ## Što izvozi
 
-- `with-actor.ts`: `createWithActor(pool)`. Svaki poziv je jedna transakcija `READ COMMITTED` u kojoj `app.session_token` (lokalno za transakciju) nosi token sesije; identitet nikad nije parametar. Prijava mora biti obični član `ductus_app` (zaključavanje konfiguracije, F-018), dopuštene su samo naredbe nad podacima, ugniježđeni poziv se odbija, a veza se prije povratka u bazen čisti s `DISCARD ALL`.
+- `with-actor.ts`: `createWithActor(pool)`. Svaki poziv je jedna transakcija `READ COMMITTED` u kojoj `app.session_token_hash` (lokalno za transakciju) nosi ključ sesije, SHA-256 tokena, a `app.session_token` je uvijek prazan; identitet nikad nije parametar. Ulazna naredba radi pod `statement_timeout` od `ENTER_TIMEOUT_MS`, a prije prve transakcije `assertNoParameterLogging` (`log-settings.ts`) odbija postavke logiranja koje bi mogle zapisati ključ. Prijava mora biti obični član `ductus_app` (zaključavanje konfiguracije, F-018), dopuštene su samo naredbe nad podacima, ugniježđeni poziv se odbija, a veza se prije povratka u bazen čisti s `DISCARD ALL`.
 - `current-actor.ts`: `createActorReader(withActor)`, port `ActorReader` kojim `server/session` čita osobu, ustanovu i oznaku ustanove iz `app.current_actor()`. Retke pretvara u camelCase (`userId`, `institutionId`, `institutionSlug`), jedno čitanje je jedna naredba u jednoj transakciji; `actorReader` je primjerak nad aplikacijskim `withActor`.
 - `open-session.ts`, `backchannel-logout.ts`: otvaranje sesije pri prijavi i zatvaranje sesija iz back-channel odjave, preko prijave u `ductus_auth`.
 - `open-work.ts`: `createWorkOpener(withActor)`, port `WorkOpener` kojim ruta `evidence/open` otvara rad studenta (DAN-811, prijenos Ductus `open-route.ts` i `evidence-domain-keys.ts`, `078c780`). U jednoj transakciji poziva `app.open_student_work`, `app.work_submitted`, čita domenu prvog paketa i ključeve domene. Svaki redak provjerava (nikad djelomičan odgovor). Vraća `Result` (docs/CODE_STYLE.md §8): odbijanja RPC-a i C8 su `OPEN_WORK_*` u `OPEN_WORK_ERRORS`, neočekivan redak `OPEN_WORK_ROW_MALFORMED`, a tekst je u `locales/hr.json` pod `openWork`. Operativni kvar iz `withActor` (veza, SQLSTATE) je `OPEN_WORK_DATABASE_ERROR`, bez teksta greške; programska pogreška (`TypeError`, `RangeError`, `ReferenceError`, `SyntaxError`) i dalje izlazi iz porta, a ruta zapisuje zatvorenu klasu obaju (DAN-859). Šalju se samo ključevi svrhe `receipt`. `workOpener` je primjerak nad aplikacijskim `withActor`.
