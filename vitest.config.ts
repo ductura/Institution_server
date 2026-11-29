@@ -67,7 +67,7 @@ export default defineConfig({
           env: {
             APP_DATABASE_URL:
               process.env.APP_DATABASE_URL ??
-              "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductus",
+              "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductura",
           },
         },
       },

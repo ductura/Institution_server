@@ -285,7 +285,7 @@ jobs:
           pg_prove --psql-bin "$PGBIN/psql" --failures "${files[@]}"
       # S-0.13 (DAN-726): the migration tests in tests/db, ported from Ductus
       # tests/integration, need the database of the Ductus local stack and CI:
-      # 127.0.0.1:54329, database and superuser ductus with the public
+      # 127.0.0.1:54329, database ductura, superuser ductus, with the public
       # local-only password of Ductus compose.yaml (no secret). A second
       # cluster of the same PostgreSQL 17, so the pgTAP smoke test above keeps
       # its own. The roles come from db/main/local/migrator.sql, then every
@@ -307,10 +307,10 @@ jobs:
           "$PGBIN/pg_ctl" -D "$RUNNER_TEMP/main-data" -l "$RUNNER_TEMP/main.log" -w start \
             -o "-p 54329 -k $RUNNER_TEMP -c listen_addresses=127.0.0.1"
           "$PGBIN/psql" "postgres://ductus:$MAIN_PASSWORD@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 \
-            -c 'CREATE DATABASE ductus'
+            -c 'CREATE DATABASE ductura'
       - name: Uloge i migracije (migrate-locked)
         env:
-          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus
+          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
         run: |
           "$PGBIN/psql" "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f db/main/local/migrator.sql
           node scripts/db/migrate-locked.ts --url "$DATABASE_URL?sslmode=disable&role=ductus_migrator"
@@ -318,7 +318,7 @@ jobs:
           # (APP_DATABASE_URL of the database project in vitest.config.ts), as
           # Ductus `pnpm db:migrate` provisions it. The file refuses TCP, so it
           # runs over this cluster's socket.
-          "$PGBIN/psql" -h "$RUNNER_TEMP" -p 54329 -U ductus -d ductus -v ON_ERROR_STOP=1 -q -f db/main/local/app-login.sql
+          "$PGBIN/psql" -h "$RUNNER_TEMP" -p 54329 -U ductus -d ductura -v ON_ERROR_STOP=1 -q -f db/main/local/app-login.sql
           applied="$("$PGBIN/psql" "$DATABASE_URL" -tAc 'SELECT count(*) FROM public.schema_migrations')"
           files="$(find db/main/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           echo "Primijenjeno $applied od $files migracija."
@@ -329,7 +329,7 @@ jobs:
       # --database legal` as ductus_legal_migrator.
       - name: Baza pravnih tekstova (migrate-locked --database legal)
         env:
-          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus
+          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
           LEGAL_DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus_legal
         run: |
           "$PGBIN/psql" "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f db/legal/local/create-database.sql
@@ -411,7 +411,7 @@ jobs:
           exit 1
       - name: Testovi migracija
         env:
-          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus
+          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
           LOGS_DATABASE_URL: postgres://ductus:ductus-logs-local-only@127.0.0.1:54330/ductus_logs
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         # pnpm test:database split in its two vitest runs, so each gets the shard.
@@ -462,7 +462,7 @@ jobs:
           # receipt and an object in the local S3; the same build under production is 503.
           PATH="$PGBIN:$PATH" node scripts/stack/vs1-commit-check.ts
           # Health reads no database: check that the server's own login reaches it.
-          "$PGBIN/psql" "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:25360/ductus" -tAc 'SELECT 1'
+          "$PGBIN/psql" "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:25360/ductura" -tAc 'SELECT 1'
       # ZEL-SRV-PGCTL: diagnostics only. `pg_ctl: could not start server` does not
       # say why; the postmaster logs of every cluster of this job do. Also the
       # listeners and the ephemeral port range: 54329 and 54330 lie inside it
