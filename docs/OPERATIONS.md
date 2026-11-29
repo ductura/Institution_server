@@ -13,7 +13,7 @@ Spremnost provjerava tri sposobnosti (`server/http/ready-capabilities.ts`), svak
 
 - `database` (obvezna): glavna baza odgovara i migracije su gotove. Bez nje ruta vraća `503`.
 - `storage`: port pohrane dokaza (`EVIDENCE_STORAGE_DOMAINS`). Bez konfiguracije `nije_konfigurirano`; domena koja nije provjerena `nedostupno`.
-- `signing`: port potpisa (javni ključ). Bez ključa `nije_konfigurirano`.
+- `signing`: port potpisa (javni ključ). Bez KMS konfiguracije (`DUCTUS_KMS_*`) proces radi s potpisnikom koji uvijek odbija (`REFUSING_SIGNER`, `server/http/evidence-deps.ts`), pa je `nedostupno`; `nije_konfigurirano` je samo kad port javi `SIGNING_KEY_NOT_CONFIGURED`.
 
 `storage` i `signing` se samo javljaju i ne vade repliku iz prometa; rute koje ih trebaju same vraćaju `503` (DAN-585). Odgovor nosi samo zatvorene riječi ugovora (`ok`, `nedostupno`, `nije_konfigurirano`), nikad poruku, adresu ni verziju.
 

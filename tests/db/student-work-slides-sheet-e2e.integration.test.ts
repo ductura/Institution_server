@@ -149,8 +149,12 @@ async function fixture(): Promise<void> {
     [id.k1, id.a, id.vesna],
   );
   await q(
-    `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'`,
+    `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
     [id.k1, id.a, id.vesna, STUDENTS.map((s) => user[s])],
   );
   for (const [assignment, kind] of [

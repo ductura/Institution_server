@@ -117,8 +117,12 @@ async function insertFixture() {
       [courseId, institutionId, `Open ${suffix}`, teacherId],
     );
     await client.query(
-      `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-       VALUES ($1, $2, $3, 'student')`,
+      `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+       VALUES ($1, $2, $3, 'student')
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
       [courseId, institutionId, studentId],
     );
     for (const id of [assignmentId, startAssignmentId, raceAssignmentId]) {
@@ -185,6 +189,10 @@ async function removeFixture() {
     await admin.query("DELETE FROM institution.course_member WHERE course_id = $1", [courseId]);
     await admin.query("DELETE FROM institution.course WHERE id = $1", [courseId]);
     await admin.query("DELETE FROM identity.session WHERE user_id = $1", [studentId]);
+    await admin.query(
+      `DELETE FROM identity.student_affiliation WHERE user_id IN (SELECT id FROM identity.user_account WHERE institution_id = $1)`,
+      [institutionId],
+    );
     await admin.query("DELETE FROM identity.user_account WHERE institution_id = $1", [
       institutionId,
     ]);

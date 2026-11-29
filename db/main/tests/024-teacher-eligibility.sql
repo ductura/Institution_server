@@ -259,6 +259,8 @@ SELECT throws_ok(
 );
 SELECT ok(pg_temp.has_right('boris'), 'the failed delete leaves the right');
 DELETE FROM identity.teacher_eligibility WHERE user_id = pg_temp.id('boris');
+-- The fixture's student row (F4S-V4-STUDENT) holds the account as well.
+DELETE FROM identity.student_affiliation WHERE user_id = pg_temp.id('boris');
 SELECT lives_ok(
   format('DELETE FROM identity.user_account WHERE id = %L', pg_temp.id('boris')),
   'once the right is gone the account can be deleted'

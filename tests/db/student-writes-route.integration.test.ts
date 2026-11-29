@@ -46,7 +46,10 @@ async function student(token: string): Promise<void> {
           u AS (INSERT INTO identity.user_account
                   (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
                 SELECT gen_random_uuid(), i.id, 'http://localhost:8090', $2, $2 || '@demo.ductus.test'
-                  FROM i RETURNING id, institution_id)
+                  FROM i RETURNING id, institution_id),
+          -- F4S-V4-STUDENT: a login with the student affiliation, which enrolment needs.
+          f AS (INSERT INTO identity.student_affiliation (user_id, institution_id)
+                SELECT id, institution_id FROM u)
      INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
      SELECT sha256(convert_to($1, 'UTF8')), u.id, u.institution_id, now() + interval '1 hour' FROM u`,
     [token, subject],

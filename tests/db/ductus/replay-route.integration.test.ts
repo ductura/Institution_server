@@ -261,7 +261,7 @@ async function insertFixture() {
       ["dora", "student"],
     ] as const) {
       await client.query(
-        "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4)",
+        "WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4) RETURNING user_id, institution_id, role) INSERT INTO identity.student_affiliation (user_id, institution_id) SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING",
         [courseId, institutionId, people[name], role],
       );
     }
@@ -408,6 +408,10 @@ async function removeFixture() {
       institutionId,
     ]);
     await admin.query("DELETE FROM identity.session WHERE institution_id = $1", [institutionId]);
+    await admin.query(
+      `DELETE FROM identity.student_affiliation WHERE user_id IN (SELECT id FROM identity.user_account WHERE institution_id = $1)`,
+      [institutionId],
+    );
     await admin.query("DELETE FROM identity.user_account WHERE institution_id = $1", [
       institutionId,
     ]);
