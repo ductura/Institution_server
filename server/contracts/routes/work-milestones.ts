@@ -161,7 +161,7 @@ export const workMilestoneSubmitPost = defineRoute({
   inventory: "app/api/works/[documentId]/milestones/[milestoneId]/submit/route.ts",
   access: "student_owner",
   summary:
-    "The student owner sends a milestone for review. The revision of the work at this moment is frozen as a reference (submittedRevisionId); no content is copied. Only from not_submitted or revision_requested; the milestone deadline is a reminder and never blocks.",
+    "The student owner sends a milestone for review. The revision of the work at this moment is frozen as a reference (submittedRevisionId); no content is copied. Only from not_submitted or revision_requested; the milestone deadline is a reminder and never blocks. A milestone of an assignment without a mentorship (set by the course teacher, teacher.assignment-milestones.put) is a deadline only: nobody approves it, so it is 409.",
   request: { params, maxBodyBytes: 0 },
   responses: [
     { status: 200, description: "The milestone, now submitted", body: WorkMilestoneState },
