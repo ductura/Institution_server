@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATABASES } from "../db/index.ts";
 import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
@@ -50,6 +50,111 @@ describe("concurrency", () => {
       expect([...text.matchAll(/^concurrency:/gm)]).toHaveLength(1);
       expect(text).not.toMatch(/cancel-in-progress:.*refs\/heads\/main/);
     }
+  });
+});
+
+// The pull_request path filter of verapdf.yml must cover every file its jobs depend on, or a
+// change that breaks PDF/A export would not run the workflow on its pull request.
+const VERAPDF_ENTRIES = [
+  "server/tests/equality",
+  "server/http/export/work-pdf.pg.integration.test.ts",
+  "scripts/db/migrate-locked.ts",
+  "tests/db/setup.ts",
+  "vitest.config.ts",
+  "spikes/pdf-a",
+];
+// Files the workflow reads without importing them: the database it starts and its configs.
+const VERAPDF_UNIMPORTED = [
+  "compose.yaml",
+  "infra/postgres/Dockerfile",
+  "tsconfig.json",
+  "db/main",
+];
+
+const filesUnder = (path: string): string[] =>
+  statSync(path).isDirectory()
+    ? readdirSync(path).flatMap((name) => filesUnder(join(path, name)))
+    : [path];
+
+const importClosure = (entries: readonly string[]): string[] => {
+  const seen = new Set<string>();
+  const stack = entries
+    .flatMap((entry) => filesUnder(resolve(ROOT, entry)))
+    .filter((file) => file.endsWith(".ts"));
+  while (stack.length > 0) {
+    const file = stack.pop()!;
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
+      const base = resolve(dirname(file), match[1]!);
+      const target = [base, `${base}.ts`, join(base, "index.ts")].find(
+        (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
+      );
+      if (target !== undefined) stack.push(target);
+    }
+  }
+  return [...seen].map((file) => relative(ROOT, file).replaceAll("\\", "/"));
+};
+
+const matchesFilter = (file: string, pattern: string): boolean => {
+  if (pattern.endsWith("/**")) return file.startsWith(pattern.slice(0, -2));
+  if (pattern.includes("*")) {
+    const [head, tail] = pattern.split("*");
+    return !file.includes("/") && file.startsWith(head!) && file.endsWith(tail!);
+  }
+  return file === pattern;
+};
+
+describe("verapdf.yml", () => {
+  const text = readFileSync(resolve(ROOT, ".github/workflows/verapdf.yml"), "utf8");
+  const filter = [
+    ...text
+      .split("\n  pull_request:\n    paths:\n")[1]!
+      .split("\n  push:\n")[0]!
+      .matchAll(/^ {6}- "([^"]+)"$/gm),
+  ].map((match) => match[1]!);
+
+  it("runs on a pull request for every file its jobs import", () => {
+    const closure = importClosure(VERAPDF_ENTRIES);
+    expect(closure.length).toBeGreaterThan(100);
+    expect(
+      closure.filter((file) => !filter.some((pattern) => matchesFilter(file, pattern))),
+    ).toEqual([]);
+  });
+
+  it("runs on a pull request for the database, the configs and itself", () => {
+    for (const file of [
+      ...VERAPDF_UNIMPORTED,
+      "package.json",
+      "pnpm-lock.yaml",
+      ".github/workflows/verapdf.yml",
+    ]) {
+      expect(existsSync(resolve(ROOT, file)), file).toBe(true);
+      const probe = statSync(resolve(ROOT, file)).isDirectory() ? `${file}/x.sql` : file;
+      expect(
+        filter.some((pattern) => matchesFilter(probe, pattern)),
+        file,
+      ).toBe(true);
+    }
+  });
+
+  it("names only paths that exist", () => {
+    for (const pattern of filter) {
+      const fixed = pattern.replace(/\/\*\*$/, "");
+      if (fixed.includes("*")) {
+        expect(
+          readdirSync(ROOT).some((name) => matchesFilter(name, pattern)),
+          pattern,
+        ).toBe(true);
+      } else {
+        expect(existsSync(resolve(ROOT, fixed)), pattern).toBe(true);
+      }
+    }
+  });
+
+  it("filters pull requests only, never pushes", () => {
+    expect(text.split("\n  push:\n")[1]!.split("\npermissions:")[0]).not.toMatch(/paths/);
   });
 });
 
