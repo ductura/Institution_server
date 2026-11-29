@@ -152,12 +152,15 @@ describe("createDatabaseBackup", () => {
     expect(JSON.stringify(calls.map((call) => call.args))).not.toContain("pw-");
   });
 
-  it("refuses a URL that carries a password, before anything starts", async () => {
+  it.each([
+    "postgres://ductus:pw@127.0.0.1:54329/ductura",
+    "postgres://ductus@127.0.0.1:54329/ductura?password=pw",
+  ])("refuses URL %s that carries a password, before anything starts", async (url) => {
     const calls: Call[] = [];
     const directory = join(temp(), "sets");
     await expect(
       createDatabaseBackup({
-        databases: [{ name: "main", url: "postgres://ductus:pw@127.0.0.1:54329/ductura" }],
+        databases: [{ name: "main", url }],
         directory,
         encryptor: testEncryptor,
         launch: fakePg(calls),

@@ -127,6 +127,12 @@ describe("splitPassword", () => {
       url: "postgres://u@localhost/db",
       password: undefined,
     });
+    // libpq also reads ?password= (Codex P2 on #1075): it never stays in the URL.
+    expect(splitPassword("postgres://u@localhost/db?password=s%40cret&sslmode=disable")).toEqual({
+      url: "postgres://u@localhost/db?sslmode=disable",
+      password: "s@cret",
+    });
+    expect(splitPassword("postgres://u:a@localhost/db?password=b")).toBeNull();
     expect(splitPassword("nope")).toBeNull();
     expect(splitPassword("postgres://u:%E0%A4%A@localhost/db")).toBeNull();
   });

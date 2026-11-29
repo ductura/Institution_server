@@ -143,6 +143,22 @@ describe("ageEncryptor", () => {
     ]);
   });
 
+  it("settles when the destination closes early on a large output (Codex P1 on #1075)", async () => {
+    const dir = temp();
+    writeFileSync(join(dir, "big.age"), "x");
+    // age answers 16 MiB and exits only when all of it has been read.
+    const big = Buffer.alloc(16 * 1024 * 1024, 1);
+    const encryptor = ageEncryptor({
+      launch: fakeLaunch([], { transform: () => big }),
+      identityFile: "/k",
+    });
+    // pg_restore that exits after its first chunk: its stdin closes.
+    const restore = new PassThrough({ highWaterMark: 1024 });
+    restore.once("data", () => restore.destroy());
+    restore.on("error", () => {});
+    await expect(encryptor.decrypt(join(dir, "big.age"), restore)).resolves.toBeUndefined();
+  });
+
   it("refuses to decrypt without an identity and fails on a non-zero exit", async () => {
     const dir = temp();
     writeFileSync(join(dir, "f"), "x");

@@ -129,8 +129,18 @@ export function keepTail(stream: NodeJS.ReadableStream | null): () => string {
 
 /** Pipes `from` into `to`; an error on either side ends in the awaited exit, not a crash. */
 export function feed(from: NodeJS.ReadableStream, to: NodeJS.WritableStream | null): void {
-  if (to === null) return;
-  to.on("error", () => {});
+  if (to === null) {
+    drain(from);
+    return;
+  }
+  // A destination that closes early (a process that exited) would leave
+  // `from` paused for ever, so its producer never ends: the rest is drained.
+  const stop = (): void => {
+    from.unpipe(to);
+    drain(from);
+  };
+  to.on("error", stop);
+  to.once("close", stop);
   from.on("error", () => to.end());
   from.pipe(to);
 }
@@ -173,7 +183,7 @@ export function ageEncryptor(options: AgeEncryptorOptions): Encryptor {
         drain(child.stderr);
         feed(plain, child.stdin);
         if (child.stdout === null) out.end();
-        else child.stdout.pipe(out);
+        else feed(child.stdout, out);
         const [code] = await Promise.all([exited, written]);
         if (code !== 0) throw new BackupError("encrypt_failed");
       } catch {
@@ -192,7 +202,7 @@ export function ageEncryptor(options: AgeEncryptorOptions): Encryptor {
         drain(child.stderr);
         feed(createReadStream(source), child.stdin);
         if (child.stdout === null) plain.end();
-        else child.stdout.pipe(plain);
+        else feed(child.stdout, plain);
         if ((await exited) !== 0) throw new BackupError("decrypt_failed");
       } catch {
         throw new BackupError("decrypt_failed");

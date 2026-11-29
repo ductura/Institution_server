@@ -99,6 +99,9 @@ describe("restoreTargetProblem", () => {
     ["postgres://u@localhost/db?hostaddr=10.0.0.5", "target_not_local"],
     ["postgres://u@localhost/db?service=prod", "target_not_local"],
     ["postgres://u:pw@localhost/db", "target_invalid"],
+    ["postgres://u@localhost/db?password=pw", "target_invalid"],
+    ["postgres://u@localhost/scratch?dbname=production", "target_invalid"],
+    ["postgres://u@db.example.com/scratch?dbname=production", "target_invalid"],
     ["postgres://u@localhost/", "target_invalid"],
     ["postgres://u@localhost/a%2Fb", "target_invalid"],
     ["mysql://u@localhost/db", "target_invalid"],
@@ -122,6 +125,13 @@ describe("restoreTargetProblem", () => {
       "remote_not_confirmed",
     );
     expect(restoreTargetProblem(remote, { requested: true, confirmation: "ductura" })).toBeNull();
+    // libpq would take dbname over the path: refused even when confirmed (Codex P2 on #1075).
+    expect(
+      restoreTargetProblem("postgres://u@db.example.com/scratch?dbname=production", {
+        requested: true,
+        confirmation: "scratch",
+      }),
+    ).toBe("target_invalid");
   });
 });
 

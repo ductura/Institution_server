@@ -95,7 +95,8 @@ export function connection(
   }
   if (
     (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") ||
-    parsed.password !== ""
+    parsed.password !== "" ||
+    parsed.searchParams.has("password")
   ) {
     throw new BackupError("target_invalid");
   }

@@ -29,6 +29,13 @@ export function splitPassword(url: string): { url: string; password: string | un
   } catch {
     return null;
   }
+  // libpq also takes a password from the query string; it moves out too.
+  const query = parsed.searchParams.get("password");
+  if (query !== null) {
+    if (password !== "") return null;
+    password = query;
+    parsed.searchParams.delete("password");
+  }
   parsed.password = "";
   return { url: parsed.toString(), password: password === "" ? undefined : password };
 }

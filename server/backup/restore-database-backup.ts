@@ -60,7 +60,15 @@ export function restoreTargetProblem(
     return "target_invalid";
   }
   if (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") return "target_invalid";
-  if (parsed.password !== "") return "target_invalid";
+  // No password in the URL (it would reach argv), and no `dbname` parameter:
+  // libpq would take it over the path, and the confirmation is of the path.
+  if (
+    parsed.password !== "" ||
+    parsed.searchParams.has("password") ||
+    parsed.searchParams.has("dbname")
+  ) {
+    return "target_invalid";
+  }
   // The name as written: an encoded one cannot be compared with the confirmation.
   const database = parsed.pathname.slice(1);
   if (!/^[A-Za-z0-9_.-]{1,63}$/.test(database)) return "target_invalid";
