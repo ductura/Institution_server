@@ -2175,6 +2175,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "student.practice-feedback.post": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/practice-feedback`,
+      as: "student",
+      headers: { ...ORIGIN, "idempotency-key": "5f0c3a9e-2b7d-4c1e-9a6f-0d8e7b4c2a11" },
+      body: { paragraph: "Izmišljeni odlomak vježbe o vodenim mlinovima." },
+    },
+    // No provider in the dev server: a student of the assignment reads ai_disabled.
+    refused: "ai_disabled",
+  },
   "student.assignment-assistant-requests.get": {
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/assistant/requests`,
