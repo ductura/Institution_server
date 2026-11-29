@@ -48,6 +48,10 @@ services:
         sync: false
       - key: EVIDENCE_STORAGE_DOMAINS
         sync: false
+      # Error monitoring (GlitchTip EU or Sentry); declared without a value.
+      # Unset, the server reports nothing and opens no connection.
+      - key: SENTRY_DSN
+        sync: false
 
 databases:
   # Main database (ductura); the legal database ductus_legal is created inside

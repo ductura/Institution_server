@@ -17,6 +17,8 @@ import {
   MAX_EVIDENCE_SEGMENT_BYTES,
   replayEvidenceSegmentsV2,
   REVISION_ZERO_JCS,
+  REVISION_ZERO_V2_JCS,
+  REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_JCS,
   verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainV2,
@@ -32,6 +34,7 @@ import {
   type VerifiedEvidencePayloadV2,
 } from "../../server/domain/index.ts";
 import {
+  createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
 } from "../../server/external/storage/index.ts";
@@ -258,6 +261,25 @@ type Replay = {
   ) => Promise<EvidenceReplayResultV2>;
 };
 
+const DOCUMENT_V2 = 2;
+
+/**
+ * The document version of a record: v2 when its first segment starts at
+ * revision 0 of document v2 (`initialDocumentHash`), or when the given
+ * starting document declares schema 2 (that document is tied to the first
+ * segment by its hash before any step is read); otherwise 1, as before. The
+ * version only picks the reader: a start of another document is still a
+ * `record_break` and a segment of another format still `unsupported_format`.
+ */
+function documentVersionOf(first: EvidenceSegment | undefined, initial: unknown): number {
+  if (first?.initialDocumentHash === REVISION_ZERO_V2_SHA256) return DOCUMENT_V2;
+  const declared =
+    typeof initial === "object" && initial !== null && !Array.isArray(initial)
+      ? (initial as { schemaVersion?: unknown }).schemaVersion
+      : undefined;
+  return declared === DOCUMENT_V2 ? DOCUMENT_V2 : 1;
+}
+
 function replayOf<T>(replayer: EvidenceStepReplayerV2<T>, revisionZero: string): Replay {
   return {
     revisionZero,
@@ -266,8 +288,16 @@ function replayOf<T>(replayer: EvidenceStepReplayerV2<T>, revisionZero: string):
   };
 }
 
-/** The server's replayer and revision 0 of one transaction format, or null. */
-function replayerFor(format: string): Replay | null {
+/**
+ * The server's replayer and revision 0 of one transaction format over a
+ * document version, or null. A work of document v2 records
+ * `ductus-edit-steps-v1` (v4 §9 t. 9), read over document v2
+ * (SRV-33B-POTROSACI, as SRV-33C reads a submission); v1 steps over any other
+ * version are read over document v1, as before, and v3 steps over document v3.
+ */
+function replayerFor(format: string, documentVersion: number): Replay | null {
+  if (format === EDIT_STEP_FORMAT_V1 && documentVersion === DOCUMENT_V2)
+    return replayOf(createEditStepsV1OnV2Replayer(), REVISION_ZERO_V2_JCS);
   if (format === EDIT_STEP_FORMAT_V1)
     return replayOf(createEditStepsV1Replayer(), REVISION_ZERO_JCS);
   if (format === EDIT_STEP_FORMAT_V3) {
@@ -434,19 +464,20 @@ export async function runChainVerify(argv: readonly string[], io: ChainIo): Prom
   let finalDocumentSha256: string;
   {
     const format = segments[0]?.captureContext.transactionFormat ?? EDIT_STEP_FORMAT_V1;
-    const chosen = replayerFor(format);
-    if (chosen === null) return refuse("unsupported_format", { segment: 1 });
-    let initial: JcsJsonValue;
-    if (manifest.initialDocument === null) {
-      initial = JSON.parse(chosen.revisionZero) as JcsJsonValue;
-    } else {
+    // Boxed: a file whose JSON is `null` is a given document, never a missing one.
+    let given: { document: JcsJsonValue } | null = null;
+    if (manifest.initialDocument !== null) {
       const bytes = await read(manifest.initialDocument, MAX_DOCUMENT_FILE_BYTES);
       if (bytes === null) return refuse("file_unreadable");
       if (bytes === "too_large") return refuse("file_too_large");
       const parsed = parseJson(bytes);
       if (parsed === undefined) return refuse("invalid_document");
-      initial = parsed as JcsJsonValue;
+      given = { document: parsed as JcsJsonValue };
     }
+    const chosen = replayerFor(format, documentVersionOf(segments[0], given?.document));
+    if (chosen === null) return refuse("unsupported_format", { segment: 1 });
+    const initial =
+      given === null ? (JSON.parse(chosen.revisionZero) as JcsJsonValue) : given.document;
     if (segments.length > 0) {
       transactionFormat = format;
       const start = await chosen.start(initial, segments[0]!);

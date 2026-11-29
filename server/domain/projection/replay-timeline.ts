@@ -1,5 +1,5 @@
 import { EDIT_STEP_FORMAT_V1, parseEditSteps, type EditStepV1 } from "../document/edit-step.ts";
-import { REVISION_ZERO_SHA256 } from "../document/revision-zero.ts";
+import { REVISION_ZERO_SHA256, REVISION_ZERO_V2_SHA256 } from "../document/revision-zero.ts";
 import { sha256WebCrypto } from "../forensics/crypto.ts";
 import { verifyEvidenceChainV2, type EvidenceChainHeadV2 } from "../forensics/evidence-chain-v2.ts";
 import { EvidenceContentNotSupportedV2 } from "../forensics/evidence-replay-v2.ts";
@@ -117,6 +117,23 @@ export type ReplayTimelineInput = {
 
 const MINUTE_MS = 60_000;
 
+/**
+ * Revision 0 of each document version whose steps this timeline reads
+ * (`ductus-edit-steps-v1`): v1, and v2, whose works record v1 steps
+ * (SRV-33B-POTROSACI; v4 §9 t. 9, FORMAT_OF_WORK). Fixed bytes the database
+ * writes for every work of that version, so a record that starts at one of
+ * them has no history before it.
+ */
+const REVISION_ZEROS: ReadonlySet<string> = new Set([
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+]);
+
+/** Whether a record whose first segment is `first` begins at revision 0 and event 1. */
+export function startsAtRevisionZero(first: EvidenceSegmentV2): boolean {
+  return first.sequenceFrom === 1 && REVISION_ZEROS.has(first.initialDocumentHash);
+}
+
 function kindOf(step: EditStepV1): ReplayChangeKind {
   if (step.stepType === "addMark" || step.stepType === "removeMark") return "format";
   if (step.stepType !== "replace" || step.structure) return "structure";
@@ -190,7 +207,7 @@ export async function buildReplayTimeline<TDocument>(
       current = start;
       documents.push(start);
       // A record that does not begin at revision 0 and event 1 has history before it that is not here.
-      if (first.sequenceFrom !== 1 || first.initialDocumentHash !== REVISION_ZERO_SHA256) {
+      if (!startsAtRevisionZero(first)) {
         markers.push({ kind: "gap", beforeIndex: 1, resumed: true });
       }
     }

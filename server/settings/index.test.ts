@@ -7,6 +7,7 @@ describe("server/settings public interface", () => {
     expect(Object.keys(area).sort()).toEqual([
       "DEFAULT_METRICS_INTERVAL_MS",
       "DEPLOYMENT_VARIABLE",
+      "ERROR_REPORT_VARIABLE",
       "INSTITUTIONS_ERROR_CODES",
       "METRICS_INTERVAL_MAX_MS",
       "METRICS_INTERVAL_MIN_MS",
@@ -14,6 +15,9 @@ describe("server/settings public interface", () => {
       "SETTINGS_ROUTES",
       "SETTINGS_SCHEMAS",
       "deploymentProblems",
+      "errorReportEnvironment",
+      "errorReportProblems",
+      "errorReportSettings",
       "institutionsProblems",
       "isLocalHost",
       "isNonProductionBuild",

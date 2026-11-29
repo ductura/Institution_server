@@ -80,6 +80,18 @@ export type ClientErrorOptions = {
   /** For tests: the clock of the record and a shorter body deadline. */
   readonly now?: () => Date;
   readonly timeoutMs?: number;
+  /**
+   * Error monitoring (DAN-1567): handed the closed codes of the report, never
+   * awaited; a throw is dropped. Without it nothing is sent anywhere.
+   */
+  readonly report?: (group: ClientErrorGroup) => unknown;
+};
+
+/** The report as the three closed codes of the error monitor: no version, no text. */
+export type ClientErrorGroup = {
+  readonly origin: `client_${ClientError["kind"]}`;
+  readonly errorClass: ClientError["errorClass"];
+  readonly site: `page:${ClientError["page"]}`;
 };
 
 /** Content-Type exactly once, media type application/json. */
@@ -124,6 +136,16 @@ export function createClientErrorRoute(options: ClientErrorOptions = {}): Route 
             }),
           )
           .catch(() => undefined);
+      }
+      try {
+        const { kind, errorClass, page } = parsed.value;
+        // A report that answers with a promise must not leave a rejection nobody
+        // handles: that would reach the uncaught handler and stop the process.
+        Promise.resolve(
+          options.report?.({ origin: `client_${kind}`, errorClass, site: `page:${page}` }),
+        ).catch(() => undefined);
+      } catch {
+        // The monitor is never a reason to change the answer.
       }
       response.writeHead(204, { "cache-control": "no-store" });
       response.end();

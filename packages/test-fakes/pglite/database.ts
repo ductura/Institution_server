@@ -71,7 +71,12 @@ export function loadMigrations(source: MigrationSource): Migration[] {
 
 export const MIGRATOR = "ductus_migrator";
 
-/** A PGlite in memory from `dump`, connected to `database` as `username` (default: superuser). */
+/**
+ * A PGlite in memory from `dump`, connected to `database` as `username` (default: superuser).
+ * Since pglite 0.6 `username` only sets current_user and the session user stays
+ * the superuser, so SET ROLE could leave it and RESET ROLE would return to the
+ * superuser; SET SESSION AUTHORIZATION makes `username` the session user again.
+ */
 export async function openDump(dump: Blob, database?: string, username?: string): Promise<PGlite> {
   const next = new PGlite({
     loadDataDir: dump,
@@ -79,6 +84,8 @@ export async function openDump(dump: Blob, database?: string, username?: string)
     ...(username === undefined ? {} : { username }),
   });
   await next.waitReady;
+  if (username !== undefined)
+    await next.exec(`SET SESSION AUTHORIZATION "${username.replaceAll('"', '""')}"`);
   return next;
 }
 
@@ -115,6 +122,10 @@ export async function applyMigrations(
       const before = await xact();
       await db.exec(migration.up);
       if ((await xact()) !== before) throw new Error("ends its own transaction");
+      // The authenticated user of a PGlite is the superuser, so unlike a real
+      // login a migration could SET SESSION AUTHORIZATION out of the migrator.
+      const after = await db.query<{ u: string }>("SELECT session_user AS u");
+      if (after.rows[0]?.u !== migrator) throw new Error("changes the session user");
       await db.exec("RESET ROLE");
       await db.query("INSERT INTO public.schema_migrations (version) VALUES ($1)", [
         migration.version,

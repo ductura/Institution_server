@@ -26,6 +26,7 @@ import {
 } from "../../database/index.ts";
 import { compareWorkVersions } from "../../evidence/index.ts";
 import {
+  createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   type InstitutionEvidencePayloadReader,
@@ -497,7 +498,11 @@ export function createCommentRoutesFor(main: { withActor: WithActor }, deps: Cha
           {
             source: createReplaySource(main.withActor, token),
             payloads: deps.payloads,
-            replayers: { v1: createEditStepsV1Replayer(), v3: createEditStepsV3Replayer() },
+            replayers: {
+              v1: createEditStepsV1Replayer(),
+              v2: createEditStepsV1OnV2Replayer(),
+              v3: createEditStepsV3Replayer(),
+            },
           },
           documentId,
           from,

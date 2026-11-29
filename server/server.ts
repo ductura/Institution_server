@@ -24,6 +24,9 @@ import {
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
   createDatabases,
+  createErrorReporter,
+  createUncaughtCapture,
+  exitAfterReports,
   createIdleMinutesFor,
   createIdleTracker,
   createEvidenceCommitRouteFor,
@@ -203,6 +206,9 @@ import {
 } from "./http/index.ts";
 import {
   deploymentProblems,
+  errorReportEnvironment,
+  errorReportProblems,
+  errorReportSettings,
   institutionsProblems,
   isNonProductionBuild,
   isStagingDeployment,
@@ -217,12 +223,21 @@ import {
 //    message and stack, which can quote a value; here it is one line of two
 //    closed codes (server/log/uncaught.ts), and the process exits 1 all the same.
 type Uncaught = "uncaughtException" | "unhandledRejection";
+//    The same codes go to the error monitor when SENTRY_DSN is set (error-report.ts).
+const errorReporter = createErrorReporter({
+  settings: errorReportSettings(process.env),
+  release: SERVER_VERSION,
+  environment: errorReportEnvironment(process.env),
+});
 installUncaughtCapture(
   {
     on: (event: Uncaught, listener: (error: unknown) => void) => process.on(event, listener),
     off: (event: Uncaught, listener: (error: unknown) => void) => process.off(event, listener),
   },
-  { exit: (code) => process.exit(code) },
+  {
+    exit: exitAfterReports(errorReporter, (code) => process.exit(code)),
+    capture: createUncaughtCapture({ raise: (group) => void errorReporter.report(group) }),
+  },
 );
 
 // 1. Environment. A bad value stops the start before anything listens; the
@@ -241,6 +256,7 @@ const problems = [
   ...shutdownProblems(process.env),
   ...originProblems(process.env),
   ...metricsIntervalProblems(process.env),
+  ...errorReportProblems(process.env),
   ...institutionsProblems(),
   ...facultyRulesProblems(),
   ...testModeProblems(process.env),
@@ -373,7 +389,7 @@ async function main(): Promise<void> {
       createClientContextRoute(),
       // An error nobody caught in the browser (DAN-1568): closed codes only,
       // written as one line of the process log until a log writer is wired.
-      createClientErrorRoute(),
+      createClientErrorRoute({ report: (group) => errorReporter.report(group) }),
       createEvidenceOpenRoute(databases.main),
       createStudentAssignmentWorkRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
