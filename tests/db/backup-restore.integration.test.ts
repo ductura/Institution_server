@@ -1,8 +1,12 @@
 // POG-BACKUP (DAN-1016, DAN-889 part 1, DAN-1021) acceptance against the
-// local stack (CI: main and legal on 127.0.0.1:54329, logs on :54330): every
-// database is backed up with the real pg_dump into one encrypted set, each is
-// restored with the real pg_restore into a fresh database, and every table
-// must have the same row count and checksum. The durations are measured and
+// local stack (CI: main and legal on 127.0.0.1:54329, logs on :54330). Each
+// stack database is cloned (CREATE DATABASE ... TEMPLATE), so the stack itself
+// is never touched. Other test files leave rows that break a validated foreign
+// key (written with session_replication_role = replica); a faithful dump of
+// such rows cannot be restored, so they are removed from the clone only, and
+// their count is printed. Every clone is backed up with the real pg_dump into
+// one encrypted set, each is restored with the real pg_restore into a fresh
+// database, and every table must have the same row count and checksum. The durations are measured and
 // printed. CI has no age, so a test encryptor (AES-256-CTR with a random key)
 // stands in for it; server/backup/age-encryptor.test.ts covers the adapter and
 // the PR carries a local run with the real age. A remote target without the
@@ -49,15 +53,55 @@ const CLUSTER: Record<string, string> = {
   "postgres-main": MAIN_URL,
   "postgres-logs": LOGS_URL,
 };
-const SOURCES = DATABASES.map((db) => ({
-  name: db.name,
-  url: inCluster(CLUSTER[db.service] ?? MAIN_URL, db.database),
-}));
 const suffix = randomBytes(4).toString("hex");
+const SOURCES = DATABASES.map((db) => {
+  const stack = inCluster(CLUSTER[db.service] ?? MAIN_URL, db.database);
+  return {
+    name: db.name,
+    stackDatabase: db.database,
+    source: `backup_source_${suffix}_${db.name}`,
+    restoredDatabase: `backup_restore_${suffix}_${db.name}`,
+    url: inCluster(stack, `backup_source_${suffix}_${db.name}`),
+  };
+});
 const TARGETS = SOURCES.map((source) => ({
   ...source,
-  restored: inCluster(source.url, `backup_restore_${suffix}_${source.name}`),
+  restored: inCluster(source.url, source.restoredDatabase),
 }));
+
+// Deletes, in the clone, the rows whose validated foreign key has no parent,
+// until none is left (MATCH SIMPLE: a row with a NULL key column is kept).
+// Triggers are off for the session, so append-only guards do not block it.
+const DANGLING_CLEANUP = `
+  SET session_replication_role = replica;
+  CREATE TEMP TABLE backup_test_removed (n bigint);
+  DO $$
+  DECLARE fk record; deleted bigint; total bigint;
+  BEGIN
+    LOOP
+      total := 0;
+      FOR fk IN
+        SELECT c.conrelid::regclass AS child, c.confrelid::regclass AS parent,
+               (SELECT string_agg(format('c.%I = p.%I', a.attname, b.attname), ' AND ')
+                  FROM unnest(c.conkey, c.confkey) AS k(ck, pk)
+                  JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.ck
+                  JOIN pg_attribute b ON b.attrelid = c.confrelid AND b.attnum = k.pk) AS joined,
+               (SELECT string_agg(format('c.%I IS NOT NULL', a.attname), ' AND ')
+                  FROM unnest(c.conkey) AS k(ck)
+                  JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.ck) AS present
+        FROM pg_constraint c
+        WHERE c.contype = 'f' AND c.convalidated AND c.conparentid = 0
+      LOOP
+        EXECUTE format('DELETE FROM %s c WHERE %s AND NOT EXISTS (SELECT 1 FROM %s p WHERE %s)',
+                       fk.child, fk.present, fk.parent, fk.joined);
+        GET DIAGNOSTICS deleted = ROW_COUNT;
+        total := total + deleted;
+      END LOOP;
+      INSERT INTO backup_test_removed VALUES (total);
+      EXIT WHEN total = 0;
+    END LOOP;
+  END $$;
+  SELECT coalesce(sum(n), 0)::int AS removed FROM backup_test_removed;`;
 // CI sets PGBIN to PostgreSQL 17, the version of the server.
 const PG_BIN_DIR = process.env.PGBIN;
 
@@ -114,6 +158,18 @@ async function tableSums(url: string): Promise<TableSum[]> {
   }
 }
 
+async function cleanClone(url: string): Promise<number> {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    const results = (await client.query(DANGLING_CLEANUP)) as unknown as pg.QueryResult[];
+    const last = results.at(-1) as pg.QueryResult<{ removed: number }> | undefined;
+    return last?.rows[0]?.removed ?? 0;
+  } finally {
+    await client.end();
+  }
+}
+
 async function admin(url: string, sql: string): Promise<void> {
   const client = new pg.Client({ connectionString: inCluster(url, "postgres") });
   await client.connect();
@@ -128,7 +184,16 @@ const directory = mkdtempSync(join(tmpdir(), "backup-restore-"));
 let backup: CreateBackupResult;
 let backupMs = 0;
 
+const removedRows: Record<string, number> = {};
+
 beforeAll(async () => {
+  for (const source of SOURCES) {
+    await admin(
+      source.url,
+      `CREATE DATABASE "${source.source}" TEMPLATE "${source.stackDatabase}"`,
+    );
+    removedRows[source.name] = await cleanClone(source.url);
+  }
   const started = performance.now();
   backup = await createDatabaseBackup({
     databases: SOURCES.map((source) => ({ name: source.name, ...withoutPassword(source.url) })),
@@ -139,16 +204,15 @@ beforeAll(async () => {
   });
   backupMs = Math.round(performance.now() - started);
   for (const target of TARGETS) {
-    await admin(target.url, `CREATE DATABASE "backup_restore_${suffix}_${target.name}"`);
+    await admin(target.url, `CREATE DATABASE "${target.restoredDatabase}"`);
   }
 }, 120_000);
 
 afterAll(async () => {
   for (const target of TARGETS) {
-    await admin(
-      target.url,
-      `DROP DATABASE IF EXISTS "backup_restore_${suffix}_${target.name}" WITH (FORCE)`,
-    ).catch(() => {});
+    for (const database of [target.restoredDatabase, target.source]) {
+      await admin(target.url, `DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`).catch(() => {});
+    }
   }
   rmSync(directory, { recursive: true, force: true });
 });
@@ -216,6 +280,7 @@ describe("database backup and restore (POG-BACKUP)", () => {
           restoreMs,
           restoreReportedMs: result.durationMs,
           wholeBackupMs: backupMs,
+          danglingRowsRemovedFromClone: removedRows[name],
         })}\n`,
       );
       expect(result.dbmateVersion).toBe(entry?.dbmateVersion);
