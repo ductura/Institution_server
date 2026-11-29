@@ -179,7 +179,7 @@ beforeAll(async () => {
       [courseId, institutionId, `Submission ${suffix}`, teacherId],
     ],
     ...[studentId, classmateId].map((user): [string, unknown[]] => [
-      "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, 'student')",
+      "WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, 'student') RETURNING user_id, institution_id, role) INSERT INTO identity.student_affiliation (user_id, institution_id) SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING",
       [courseId, institutionId, user],
     ]),
     [
@@ -285,6 +285,10 @@ afterAll(async () => {
   await admin.query("DELETE FROM institution.course_member WHERE course_id = $1", [courseId]);
   await admin.query("DELETE FROM institution.course WHERE id = $1", [courseId]);
   await admin.query("DELETE FROM identity.session WHERE institution_id = $1", [institutionId]);
+  await admin.query(
+    `DELETE FROM identity.student_affiliation WHERE user_id IN (SELECT id FROM identity.user_account WHERE institution_id = $1)`,
+    [institutionId],
+  );
   await admin.query("DELETE FROM identity.user_account WHERE institution_id = $1", [institutionId]);
   await admin.query("DELETE FROM identity.institution WHERE id = $1", [institutionId]);
   await admin.query("COMMIT");

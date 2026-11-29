@@ -103,6 +103,8 @@ DECLARE
   c_given constant text[] := ARRAY['Vesna', 'Petar', 'Maja', 'Lucija', 'Marko', 'Oto'];
   c_family constant text[] := ARRAY['Upravić', 'Kranjčec', 'Džombić', 'Đaković', 'Ljubić', 'Operić'];
   c_eligible constant boolean[] := ARRAY[true, true, true, false, false, true];
+  -- F4S-V4-STUDENT: the student affiliation, which enrolment as a student needs.
+  c_student constant boolean[] := ARRAY[false, false, false, true, true, false];
   c_request constant uuid := 'c5ed0000-0000-4000-8000-000000000001';
   c_course constant text := 'Izmišljeni seminar iz ekologije grada';
   c_empty_course constant text := 'Izmišljeni praktikum iz urbane sociologije';
@@ -137,8 +139,8 @@ BEGIN
     v_tokens := v_tokens || rtrim(translate(encode(
       sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), 'base64'), '+/', '-_'), '=');
     PERFORM identity.open_session(c_issuer, c_subjects[i], c_users[i] || '@' || c_home_org, c_home_org,
-                                  sha256(convert_to(v_tokens[i], 'UTF8')), c_given[i], c_family[i],
-                                  c_eligible[i]);
+                                  sha256(convert_to(v_tokens[i], 'UTF8')), c_given[i], c_family[i], NULL,
+                                  CASE WHEN c_eligible[i] THEN 'hrEduPersonAffiliation' END, NULL, c_student[i]);
   END LOOP;
   RESET ROLE;
   FOR i IN 1 .. cardinality(c_subjects) LOOP
@@ -289,7 +291,8 @@ BEGIN
     sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), 'base64'), '+/', '-_'), '=');
   SET LOCAL ROLE ductus_auth;
   PERFORM identity.open_session(c_issuer, 'demo-teacher', 'demo-teacher@' || c_home_org, c_home_org,
-                                sha256(convert_to(v_token, 'UTF8')), 'Petar', 'Kranjčec', true);
+                                sha256(convert_to(v_token, 'UTF8')), 'Petar', 'Kranjčec', NULL,
+                                'hrEduPersonAffiliation', NULL, false);
   RESET ROLE;
 
   SET LOCAL ROLE ductus_app;
@@ -379,7 +382,7 @@ BEGIN
     sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), 'base64'), '+/', '-_'), '=');
   SET LOCAL ROLE ductus_auth;
   PERFORM identity.open_session(c_issuer, 'demo-student', 'demo-student@' || c_home_org, c_home_org,
-                                sha256(convert_to(v_token, 'UTF8')), 'Lucija', 'Đaković', false);
+                                sha256(convert_to(v_token, 'UTF8')), 'Lucija', 'Đaković', NULL, NULL, NULL, true);
   RESET ROLE;
 
   SET LOCAL ROLE ductus_app;
@@ -455,9 +458,11 @@ BEGIN
       sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), 'base64'), '+/', '-_'), '=');
   END LOOP;
   PERFORM identity.open_session(c_issuer, v_subjects[1], 'demo-teacher@' || c_home_org, c_home_org,
-                                sha256(convert_to(v_tokens[1], 'UTF8')), 'Petar', 'Kranjčec', true);
+                                sha256(convert_to(v_tokens[1], 'UTF8')), 'Petar', 'Kranjčec', NULL,
+                                'hrEduPersonAffiliation', NULL, false);
   PERFORM identity.open_session(c_issuer, v_subjects[2], 'demo-student-6@' || c_home_org, c_home_org,
-                                sha256(convert_to(v_tokens[2], 'UTF8')), 'Simulirani', 'Student', false);
+                                sha256(convert_to(v_tokens[2], 'UTF8')), 'Simulirani', 'Student', NULL, NULL, NULL,
+                                true);
   RESET ROLE;
   FOR i IN 1 .. 2 LOOP
     v_ids := v_ids || (SELECT u.id FROM identity.user_account u

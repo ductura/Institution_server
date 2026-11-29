@@ -143,9 +143,11 @@ describe("login against an AAI@EduHr-shaped provider", () => {
       teacherEligible: true,
       // SRV-1403: the attribute the fact rests on, never its value.
       staffAffiliation: { source: "hrEduPersonAffiliation" },
+      // F4S-V4-STUDENT: the student fact, never the value.
+      studentEligible: true,
       tokenHash: hashSessionToken(token),
     });
-    expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/djelatnik|student/);
+    expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/"(?:djelatnik|student)"/);
     expect(deps.closeSession).not.toHaveBeenCalled();
   });
 
@@ -216,6 +218,18 @@ describe("login against an AAI@EduHr-shaped provider", () => {
     idp.state.account = { ...ACCOUNT, affiliation: ["student"] };
     expect((await complete(await begin())).status).toBe(303);
     expect(deps.openSession.mock.calls[1]![0]).toMatchObject({ teacherEligible: false });
+  });
+
+  it("F4S-V4-STUDENT gives the student fact for student and none for djelatnik only", async () => {
+    idp.state.account = { ...ACCOUNT, affiliation: ["student"] };
+    expect((await complete(await begin())).status).toBe(303);
+    expect(deps.openSession.mock.calls[0]![0]).toMatchObject({ studentEligible: true });
+    idp.state.account = { ...ACCOUNT, affiliation: ["djelatnik"] };
+    expect((await complete(await begin())).status).toBe(303);
+    expect(deps.openSession.mock.calls[1]![0]).toMatchObject({
+      teacherEligible: true,
+      studentEligible: false,
+    });
   });
 
   it.each([
