@@ -152,6 +152,18 @@ const CHANGES: Change[] = [
 
 const RUNS = { numRuns: 120 };
 
+/**
+ * The verifier proves the key and the R of every signature to be of prime
+ * order with an [L]P product in BigInt (ed25519-encoding.ts): about 14 ms each
+ * on the slow laptop it was measured on, 2 per verification, and a case here
+ * verifies up to 3 times. A property that verifies in each run is therefore
+ * slow by design, so its time limit grows with its runs (600 ms a run, about 4 times
+ * the 150 ms a run measured on that laptop under load) instead of the 5 s a single example gets.
+ * Cutting the runs or the signing (the signature has to differ per payload)
+ * would only thin the coverage.
+ */
+const timeoutFor = (runs: number) => runs * 600;
+
 describe("receipt v2 format: round trip", () => {
   test.prop([payload], RUNS)(
     "a generated payload keeps its canonical bytes and digest, and its signature verifies",
@@ -182,6 +194,7 @@ describe("receipt v2 format: round trip", () => {
         payload: generated,
       });
     },
+    timeoutFor(RUNS.numRuns),
   );
 });
 
@@ -230,6 +243,7 @@ describe("receipt v2 format: a change after signing", () => {
         });
       }
     },
+    timeoutFor(400),
   );
 
   test.prop([payload, fc.integer({ min: 0, max: 63 }), fc.integer({ min: 1, max: 15 })], RUNS)(
@@ -261,6 +275,7 @@ describe("receipt v2 format: a change after signing", () => {
         result.ok ? null : result.reason,
       );
     },
+    timeoutFor(RUNS.numRuns),
   );
 
   test.prop(
