@@ -51,8 +51,14 @@ describe("render.staging.yaml", () => {
     const {
       name: productionName,
       envVars: productionVars,
+      // The compute plan is production's own (PRODUKCIJA-INFRA.md); staging keeps
+      // the one chosen in Render. Both deploy only by hand.
+      plan: productionPlan,
+      autoDeployTrigger: productionTrigger,
       ...productionImage
     } = production.services[0]!;
+    expect(productionPlan).toBeTypeOf("string");
+    expect(productionTrigger).toBe("off");
     // The same image, region and health check as production; no dockerTarget,
     // so the test-server stage never reaches Render (D-09).
     expect(image).toEqual(productionImage);
