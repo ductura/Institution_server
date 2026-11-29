@@ -388,7 +388,7 @@ export {
   type SecondFactor,
 } from "./operator-policy-layer.ts";
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
-export { facultyRulesProblems } from "../database/index.ts";
+export { createIdleMinutesFor, facultyRulesProblems } from "../database/index.ts";
 export {
   createSettingsValuesPutRoute,
   SETTINGS_PUT_MAX_BYTES,
@@ -555,7 +555,7 @@ export {
   type WebAuthnFaultRecord,
   webauthnRpId,
 } from "./webauthn.ts";
-export { startServer, type Running, type StartOptions } from "./start.ts";
+export { createIdleTracker, startServer, type Running, type StartOptions } from "./start.ts";
 export {
   createMetricsSampling,
   type MetricsSampling,

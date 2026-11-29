@@ -341,6 +341,7 @@ export {
 export { createReplayResolutionReader, createReplaySource } from "./replay-source.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
+  createIdleMinutesFor,
   readSettingsValues,
   readTextCheckConfig,
   settingsCatalogue,

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6557);
+SELECT plan(6590);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2906,6 +2906,58 @@ SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provol
                   AND proconfig = ARRAY['search_path=""']::text[]
            FROM pg_proc WHERE oid = 'settings.read_institution_values()'::regprocedure),
           'SRV-7E: settings RPC is a confined STABLE definer');
+
+-- MAIN-FIX-ISTEK (Ductus#2063 c.7256306678): every live session reads the
+-- idle limit network.session_idle_minutes, only that one value, and nothing
+-- without a session. The stored row is the network_security one (no
+-- institution, user or course); a row of the key at another level is not it.
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
+          m.expected, format('MAIN-FIX-ISTEK: no stored idle limit, %s', m.actor))
+FROM (VALUES ('iva', 'null'), ('ana', 'null'), ('vesna', 'null'), ('nina', 'null'), ('boris', 'null'),
+             ('lea', 'null'), ('tomo', 'null'), ('closed', 'ZD401: not authenticated'),
+             ('expired', 'ZD401: not authenticated'), ('unknown', 'ZD401: not authenticated'),
+             ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+
+INSERT INTO settings.value (level, institution_id, key, value) VALUES
+  ('institution', pg_temp.id('fak_a'), 'network.session_idle_minutes', '45');
+SELECT is(pg_temp.ask('iva', $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$), 'null',
+          'MAIN-FIX-ISTEK: a row of the key at the institution level is not the limit');
+INSERT INTO settings.value (level, key, value, bound) VALUES
+  ('network_security', 'network.session_idle_minutes', '60', '{"min": 15, "max": 120}');
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
+          m.expected, format('MAIN-FIX-ISTEK: stored idle limit 60, %s', m.actor))
+FROM (VALUES ('iva', '60'), ('ana', '60'), ('vesna', '60'), ('nina', '60'), ('boris', '60'),
+             ('lea', '60'), ('tomo', '60'), ('closed', 'ZD401: not authenticated'),
+             ('expired', 'ZD401: not authenticated'), ('unknown', 'ZD401: not authenticated'),
+             ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+
+-- A value that is not an integer is NULL (the server then applies 30).
+CREATE TEMP TABLE idle_value_case (n int, value jsonb, expected text);
+INSERT INTO idle_value_case VALUES
+  (1, '60.0', '60'), (2, '"60"', 'null'), (3, '60.5', 'null'), (4, '1e20', 'null'),
+  (5, 'true', 'null'), (6, 'null', 'null'), (7, NULL, 'null'), (8, '-1', '-1');
+CREATE FUNCTION pg_temp.idle_minutes_for(p_value jsonb) RETURNS text
+LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE settings.value SET value = p_value, bound = CASE WHEN p_value IS NULL THEN '{"locked": true}'::jsonb END
+   WHERE level = 'network_security' AND key = 'network.session_idle_minutes';
+  RETURN pg_temp.ask('ana', $q$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $q$);
+END
+$$;
+SELECT is(pg_temp.idle_minutes_for(c.value), c.expected,
+          format('MAIN-FIX-ISTEK: stored value %s gives %s', coalesce(c.value::text, 'none'), c.expected))
+FROM idle_value_case c ORDER BY c.n;
+
+SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provolatile = 's'
+                  AND proconfig = ARRAY['search_path=""']::text[] AND prorettype = 'integer'::regtype
+                  AND NOT has_function_privilege('public', oid, 'EXECUTE')
+           FROM pg_proc WHERE oid = 'settings.session_idle_minutes()'::regprocedure),
+          'MAIN-FIX-ISTEK: the idle limit RPC is a confined STABLE definer returning one integer');
+SELECT bag_eq($$ SELECT r.rolname::text FROM pg_roles r
+  WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin
+    AND has_function_privilege(r.oid, 'settings.session_idle_minutes()', 'EXECUTE') $$,
+  ARRAY['ductus_identity', 'ductus_app'], 'MAIN-FIX-ISTEK: only the app and the owner execute the idle limit RPC');
+DELETE FROM settings.value WHERE key = 'network.session_idle_minutes';
 
 -- 5. Removal works at once: no cached decision (plan 19).
 UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.id('ana');
