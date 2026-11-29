@@ -180,6 +180,71 @@ describe("versions", () => {
     });
   });
 
+  it("reads every page of Drive revisions and keeps the newest 200, the head among them", async () => {
+    // 1205 invented revisions, oldest first, over two pages of 1000 (Drive's largest page).
+    const many = Array.from({ length: 1205 }, (_, i) => ({
+      id: `p${String(i + 1).padStart(4, "0")}`,
+      time: new Date(Date.UTC(2026, 9, 1) + i * 60_000).toISOString(),
+      bytes: DOC,
+    }));
+    const fake = createFakeCloudProvider({
+      files: {
+        google: {
+          izmisljenaDuga: { mimeType: "application/vnd.google-apps.document", versions: many },
+          izmisljeniDugiDocx: { versions: many.map((v, i) => ({ ...v, keepForever: i < 3 })) },
+        },
+      },
+    });
+    const listed = await createCloudDrive(CONFIG, fake.fetch).listVersions(
+      "google",
+      FAKE_ACCESS_TOKEN,
+      "izmisljenaDuga",
+    );
+    const ids = listed.ok ? listed.value.map((v) => v.versionId) : [];
+    expect(ids).toHaveLength(200);
+    expect(ids[0]).toBe("p1205");
+    expect(ids.at(-1)).toBe("p1006");
+    const pages = fake.calls.filter((c) => new URL(c.url).pathname.endsWith("/revisions"));
+    expect(pages.map((c) => new URL(c.url).searchParams.get("pageToken"))).toEqual([null, "1000"]);
+    // A DOCX's head is on the last page: it is offered with the kept-forever ones.
+    const blob = await createCloudDrive(CONFIG, fake.fetch).listVersions(
+      "google",
+      FAKE_ACCESS_TOKEN,
+      "izmisljeniDugiDocx",
+    );
+    expect(blob.ok && blob.value.map((v) => v.versionId)).toEqual([
+      "p1205",
+      "p0003",
+      "p0002",
+      "p0001",
+    ]);
+  });
+
+  it("refuses a Drive revision list that never ends rather than offer only the oldest", async () => {
+    const endless = Array.from({ length: 20_001 }, (_, i) => ({
+      id: `e${i}`,
+      time: new Date(Date.UTC(2026, 0, 1) + i * 60_000).toISOString(),
+      bytes: DOC,
+    }));
+    const fake = createFakeCloudProvider({
+      files: {
+        google: {
+          izmisljenaBeskrajna: {
+            mimeType: "application/vnd.google-apps.document",
+            versions: endless,
+          },
+        },
+      },
+    });
+    expect(
+      await createCloudDrive(CONFIG, fake.fetch).listVersions(
+        "google",
+        FAKE_ACCESS_TOKEN,
+        "izmisljenaBeskrajna",
+      ),
+    ).toEqual({ ok: false, reason: "unavailable" });
+  });
+
   it("offers a Drive blob revision only when Drive lets it be read: kept forever or the head", async () => {
     const listed = await drive().listVersions("google", FAKE_ACCESS_TOKEN, "izmisljeniDocx");
     expect(listed.ok && listed.value.map((v) => v.versionId)).toEqual(["b3", "b2"]);

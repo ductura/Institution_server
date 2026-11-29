@@ -66,6 +66,9 @@ export const GOOGLE_DOCUMENT_TYPE = "application/vnd.google-apps.document";
 export const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /** The most versions read from one list (the provider's first page). */
 export const MAX_CLOUD_VERSIONS = 200;
+/** Drive's largest page of revisions, and how many pages are read at most (fail-closed beyond). */
+const DRIVE_REVISION_PAGE_SIZE = 1000;
+const MAX_DRIVE_REVISION_PAGES = 20;
 const MAX_METADATA_BYTES = 1024 * 1024;
 const MAX_TOKEN_LENGTH = 16 * 1024;
 const TIMEOUT_MS = 15_000;
@@ -373,25 +376,37 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       if (!file.ok) return file;
       const fileType = file.value.mimeType;
       if (isOtherGoogleType(fileType)) return { ok: true, value: [] };
-      const query = new URLSearchParams({
-        pageSize: String(MAX_CLOUD_VERSIONS),
-        fields: "revisions(id,modifiedTime,size,keepForever,lastModifyingUser(me))",
-      });
-      const url = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions?${query.toString()}`;
-      const answer = await getJson(url, accessToken);
-      if (!answer.ok) return answer;
-      const value = Array.isArray(answer.value.revisions) ? answer.value.revisions : [];
-      const versions = value
-        .map((entry) => {
+      // Drive lists the oldest first, a page at a time: every page is read so
+      // that the newest revisions (the head among them) are never left out.
+      const versions: CloudVersion[] = [];
+      let pageToken: string | null = null;
+      for (let page = 0; ; page += 1) {
+        if (page === MAX_DRIVE_REVISION_PAGES) return { ok: false, reason: "unavailable" };
+        const query = new URLSearchParams({
+          pageSize: String(DRIVE_REVISION_PAGE_SIZE),
+          fields: "nextPageToken,revisions(id,modifiedTime,size,keepForever,lastModifyingUser(me))",
+        });
+        if (pageToken !== null) query.set("pageToken", pageToken);
+        const url = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions?${query.toString()}`;
+        const answer = await getJson(url, accessToken);
+        if (!answer.ok) return answer;
+        const value = Array.isArray(answer.value.revisions) ? answer.value.revisions : [];
+        for (const entry of value) {
           const v = record(entry);
-          if (v === null || !savedByDriveAccount(v)) return null;
+          if (v === null || !savedByDriveAccount(v)) continue;
           const readable =
             fileType === GOOGLE_DOCUMENT_TYPE ||
             v.keepForever === true ||
             (typeof v.id === "string" && v.id === file.value.headRevisionId);
-          return readable ? versionOf(v.id, v.modifiedTime, v.size) : null;
-        })
-        .filter((v): v is CloudVersion => v !== null);
+          const version = readable ? versionOf(v.id, v.modifiedTime, v.size) : null;
+          if (version !== null) versions.push(version);
+        }
+        const next = answer.value.nextPageToken;
+        if (next === undefined || next === null || next === "") break;
+        if (typeof next !== "string" || next === pageToken)
+          return { ok: false, reason: "unavailable" };
+        pageToken = next;
+      }
       return { ok: true, value: newestFirst(versions) };
     },
 

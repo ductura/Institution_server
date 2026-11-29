@@ -199,9 +199,17 @@ export function createFakeCloudProvider(
       const file = m === null ? undefined : files.google[m[1] ?? ""];
       if (m === null || file === undefined) return json(404, { error: { code: 404 } });
       if (m[2] === undefined) {
-        // Google lists the oldest first.
+        // Google lists the oldest first, a page at a time (200 unless asked, 1000 at most);
+        // like Drive, `nextPageToken` comes only when the fields ask for it.
+        const size = Math.min(Number(url.searchParams.get("pageSize") ?? "200") || 200, 1000);
+        const start = Number(url.searchParams.get("pageToken") ?? "0");
+        if (!Number.isInteger(start) || start < 0) return json(400, { error: { code: 400 } });
+        const more = start + size < file.versions.length;
         return json(200, {
-          revisions: file.versions.map((v) => ({
+          ...(more && (url.searchParams.get("fields") ?? "").includes("nextPageToken")
+            ? { nextPageToken: String(start + size) }
+            : {}),
+          revisions: file.versions.slice(start, start + size).map((v) => ({
             id: v.id,
             modifiedTime: v.time,
             ...(v.size === undefined ? {} : { size: String(v.size) }),
