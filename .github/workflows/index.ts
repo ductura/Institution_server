@@ -4,7 +4,7 @@
 // Plan: every file costs its measured time (shard-timings.json, ms of the
 // last measured run) plus a fixed import overhead; files go, slowest first,
 // to the leg with the least load (greedy, deterministic: ties by name and
-// leg). A leg that also runs the property tests starts with that load. A
+// leg). A reserved leg (--reserve) starts with a fixed load. A
 // file the table does not know costs the median, so a new test still runs
 // on exactly one leg. Every file is on exactly one leg by construction, and
 // the plan checks it before it prints anything.
@@ -16,9 +16,12 @@
 //   prints the files of that project on the leg, one per line, relative to the repo root.
 // Import and startup cost per file that the test time does not show.
 export const FILE_OVERHEAD_MS = 150;
-// The property tests (68 files, about 73 s of test time, run in parallel with
-// less gain than the others) weigh like this on the legs that run them.
-export const RESERVED_LOAD_MS = 100_000;
+// Not used by ci.yml since SRV-CI-BRZINA (#1046): the property tests have their own leg,
+// svojstveni, and ci.yml calls shard-plan.ts without --reserve (scripts/ci/workflow.test.ts
+// checks it). Kept, with its tests in scripts/ci/shard-plan.test.ts, for a leg that again
+// runs other work beside its share: the load such a leg starts with. 170_000 was measured
+// for the property tests beside legs 3 and 4 (8 CI runs, 29 Nov).
+export const RESERVED_LOAD_MS = 170_000;
 // A file this slow keeps a leg's CPU busy for a long time; tests that run beside
 // it get slow too and can pass their testTimeout (CI run 45938010744, dynamic-load
 // beside check-breaking). Such files go on different legs while there are legs
