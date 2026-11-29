@@ -105,6 +105,49 @@ test("migrate-locked refuses an unknown database, a URL of another database and 
   assert.match(String(parseArgs(["--url", good])), /does not name the database ductus /);
 });
 
+// SRV-BAZA-IME-DUCTURA: the main database is named ductura; ductus stays
+// accepted until the workflows are renamed. Only those two names pass.
+test("migrate-locked takes the main database as ductura or ductus, and no other name", () => {
+  const main = databaseNamed("main");
+  assert.equal(main.database, "ductus");
+  assert.deepEqual(main.alsoNamed, ["ductura"]);
+  for (const entry of DATABASES) {
+    if (entry.name !== "main") assert.equal(entry.alsoNamed, undefined, entry.name);
+  }
+  const url = (name: string) =>
+    `postgres://u:p@127.0.0.1:54329/${name}?sslmode=disable&role=ductus_migrator`;
+  for (const name of ["ductura", "ductus"]) {
+    assert.equal(urlMismatch(url(name), main), null, name);
+    assert.deepEqual(parseArgs(["--database", "main", "--url", url(name)]), {
+      database: main,
+      url: url(name),
+    });
+  }
+  for (const name of [
+    "Ductura",
+    "ductura2",
+    "ductur",
+    "ductus_logs",
+    "ductus_legal",
+    "postgres",
+    "",
+  ]) {
+    assert.match(
+      urlMismatch(url(name), main) ?? "",
+      /^the URL does not name the database ductus or ductura of --database main$/,
+      name,
+    );
+  }
+  // The other name of main is not a name of logs or legal.
+  for (const other of ["logs", "legal"]) {
+    assert.match(
+      urlMismatch(url("ductura"), databaseNamed(other)) ?? "",
+      /does not name the database ductus_/,
+      other,
+    );
+  }
+});
+
 // S-1F-c a2: the legal and the main database share a cluster, a host and a
 // port, so only the database name and the role tell them apart.
 test("migrate-locked never runs legal migrations in the main database, or main ones in the legal database", () => {

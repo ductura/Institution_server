@@ -18,8 +18,8 @@ Sve su `sync: false`: vrijednosti upisuješ ručno u Renderu, nikad u repo.
 | Ime                                                   | Vrijednost                                                                                                                             |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `APP_ORIGIN`                                          | javno podrijetlo koje vidi preglednik, npr. `https://ductura.org`; provjera podrijetla uspoređuje zaglavlje `Origin` s njim, ne `Host` |
-| `APP_DATABASE_URL`                                    | prijava uloge web procesa u bazu `ductus`                                                                                              |
-| `AUTH_DATABASE_URL`                                   | prijava uloge za prijavu (auth) u bazu `ductus`                                                                                        |
+| `APP_DATABASE_URL`                                    | prijava uloge web procesa u bazu `ductura`                                                                                             |
+| `AUTH_DATABASE_URL`                                   | prijava uloge za prijavu (auth) u bazu `ductura`                                                                                       |
 | `LOGS_DATABASE_URL`                                   | prijava u `ductus_logs`                                                                                                                |
 | `LEGAL_DATABASE_URL`                                  | prijava u `ductus_legal`                                                                                                               |
 | `TRUSTED_PROXIES`                                     | adrese i CIDR rasponi proxyja ispred servera; bez toga se `X-Forwarded-For` ne čita                                                    |

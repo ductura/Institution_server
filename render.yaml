@@ -48,11 +48,11 @@ services:
         sync: false
 
 databases:
-  # Main database (ductus); the legal database ductus_legal is created inside
+  # Main database (ductura); the legal database ductus_legal is created inside
   # this instance by hand (docs/DEPLOY.md).
   - name: ductura-institution-db
     region: frankfurt
-    databaseName: ductus
+    databaseName: ductura
     postgresMajorVersion: "17"
   - name: ductura-institution-logs-db
     region: frankfurt
