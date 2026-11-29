@@ -85,7 +85,7 @@ SELECT bag_eq(
             ('collaboration.read_live_state(text,text)'),
             ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
             ('collaboration.list_revision_requests(text)'),
-            -- SRV-8D (301): the due date of a revision request.
+            -- SRV-8D (303): the due date of a revision request.
             ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
             ('collaboration.list_revision_requests_due(text)'),
             ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
