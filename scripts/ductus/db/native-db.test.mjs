@@ -31,7 +31,7 @@ const DEFAULT = {
   port: "5432",
   socket: "/var/run/postgresql",
   user: "ductus",
-  database: "ductus",
+  database: "ductura",
 };
 const LOGIN = "l".repeat(32);
 // DAN-666: invented values that look like credentials are put together at run time, so a secret scanner does not read them as real ones.
@@ -106,7 +106,7 @@ test("connection settings: every input class is accepted or refused", () => {
     ["DUCTUS_NATIVE_PGHOST", "10.0.0.5"],
     ["DUCTUS_NATIVE_PGHOST", "127.0.0.2"],
     ["DUCTUS_NATIVE_PGHOST", "127.0.0.1,db.example.invalid"],
-    ["DUCTUS_NATIVE_PGHOST", "postgres://db.example.invalid/ductus"],
+    ["DUCTUS_NATIVE_PGHOST", "postgres://db.example.invalid/ductura"],
     ["DUCTUS_NATIVE_PGHOST", "host=db.example.invalid"],
     ["DUCTUS_NATIVE_PGHOST", "/var/run/postgresql"],
     ["DUCTUS_NATIVE_PGHOST", "LOCALHOST"],
@@ -246,7 +246,7 @@ test("the dbmate URL is the db:migrate URL on the native port, with an encoded p
   const plain = new URL(dbmateUrl(DEFAULT, LOGIN));
   assert.equal(
     `${plain.protocol}//${plain.username}@${plain.host}${plain.pathname}${plain.search}`,
-    "postgres://ductus@127.0.0.1:5432/ductus?sslmode=disable&role=ductus_migrator",
+    "postgres://ductus@127.0.0.1:5432/ductura?sslmode=disable&role=ductus_migrator",
   );
   assert.equal(plain.password, LOGIN);
   const url = new URL(dbmateUrl({ ...DEFAULT, host: "::1" }, ENCODE_ME));
@@ -254,14 +254,14 @@ test("the dbmate URL is the db:migrate URL on the native port, with an encoded p
   assert.equal(decodeURIComponent(url.password), ENCODE_ME);
   assert.equal(url.hostname, "[::1]");
   assert.equal(url.port, "5432");
-  assert.equal(url.pathname, "/ductus");
+  assert.equal(url.pathname, "/ductura");
   assert.equal(url.search, "?sslmode=disable&role=ductus_migrator");
 });
 
 test("test:db:native is the pg_prove of test:db over loopback", async () => {
   assert.match(
     pkg.scripts["test:db"],
-    /pg_prove -U ductus -d ductus --recurse --ext \.sql \/db\/tests$/,
+    /pg_prove -U ductus -d ductura --recurse --ext \.sql \/db\/tests$/,
     "test:db is unchanged",
   );
   assert.equal(pkg.scripts["test:db:native"], "node scripts/db/native-db.mjs test");
@@ -289,7 +289,7 @@ test("test:db:native is the pg_prove of test:db over loopback", async () => {
         "-U",
         "ductus",
         "-d",
-        "ductus",
+        "ductura",
         "--recurse",
         "--ext",
         ".sql",

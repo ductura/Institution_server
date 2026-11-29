@@ -55,7 +55,7 @@ export function registrationInvocation(env, slug, key, psql) {
   }
   return {
     command: "docker",
-    args: [...dockerExecArgs(env), "psql", "-U", "ductus", "-d", "ductus", ...options],
+    args: [...dockerExecArgs(env), "psql", "-U", "ductus", "-d", "ductura", ...options],
   };
 }
 

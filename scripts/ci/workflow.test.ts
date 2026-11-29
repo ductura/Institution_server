@@ -118,7 +118,7 @@ describe("ci.yml", () => {
     expect(tests).toBeGreaterThan(count);
     expect(database).toContain('-o "-p 54329 -k $RUNNER_TEMP -c listen_addresses=127.0.0.1"');
     expect(database).toContain(
-      "DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+      "DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
     );
     expect(database).toContain("run: pnpm install --frozen-lockfile");
     expect(job("checks")).not.toContain("test:database");
@@ -181,7 +181,7 @@ describe("ci.yml", () => {
     const database = job("database");
     const port = DEFAULT_PORTS.postgres;
     expect(port < EPHEMERAL_PORTS.from || port > EPHEMERAL_PORTS.to).toBe(true);
-    expect(database).toContain(`@127.0.0.1:${port}/ductus" -tAc 'SELECT 1'`);
+    expect(database).toContain(`@127.0.0.1:${port}/ductura" -tAc 'SELECT 1'`);
     expect(database).toContain(`for port in ${port} 4100 4180 4191`);
     expect(database).not.toContain("54360");
   });

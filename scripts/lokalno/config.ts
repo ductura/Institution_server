@@ -18,7 +18,7 @@ export const EDGE_ORIGIN = `http://localhost:${PORTS.edge}`;
 /** The origin with `--izravno`: the browser talks to the server itself, without the edge. */
 export const DIRECT_ORIGIN = `http://localhost:${PORTS.server}`;
 /** The database every migration and login of the main database names (scripts/db/databases.ts). */
-export const DATABASE = "ductus";
+export const DATABASE = "ductura";
 /** The fake provider's one client, public local-only values (packages/test-fakes/oidc/server.ts). */
 export const LOCAL_OIDC_CLIENT = Object.freeze({ id: "ductus-local", secret: "ductus-local-only" });
 
@@ -44,13 +44,13 @@ export type AdminTarget = {
 
 /**
  * DATABASE_URL: a superuser of a PostgreSQL on this machine. Its database may
- * be empty, `postgres` or `ductus`; the stack always uses `ductus`, so the
+ * be empty, `postgres` or `ductura`; the stack always uses `ductura`, so the
  * migrator never takes over another database. Errors never echo the value.
  */
 export function adminTarget(raw: string | undefined): AdminTarget {
   if (raw === undefined || raw.trim() === "")
     throw new Error(
-      "DATABASE_URL is not set (example: postgres://postgres:<password>@localhost:5432/ductus); see docs/LOKALNO.md",
+      "DATABASE_URL is not set (example: postgres://postgres:<password>@localhost:5432/ductura); see docs/LOKALNO.md",
     );
   let url: URL;
   try {

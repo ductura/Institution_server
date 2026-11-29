@@ -58,14 +58,14 @@ test("local environment uses only local Compose services and creates an auth pas
   const app = new URL(env.APP_DATABASE_URL);
   const auth = new URL(env.AUTH_DATABASE_URL);
 
-  assert.equal(env.DATABASE_URL, "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus");
+  assert.equal(env.DATABASE_URL, "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura");
   assert.equal(app.hostname, "127.0.0.1");
   assert.equal(app.port, "54329");
-  assert.equal(app.pathname, "/ductus");
+  assert.equal(app.pathname, "/ductura");
   assert.equal(decodeURIComponent(app.username), "ductus_app_local");
   assert.equal(auth.hostname, "127.0.0.1");
   assert.equal(auth.port, "54329");
-  assert.equal(auth.pathname, "/ductus");
+  assert.equal(auth.pathname, "/ductura");
   assert.equal(decodeURIComponent(auth.username), "ductus_auth_local");
   assert.equal(decodeURIComponent(auth.password), env.DUCTUS_AUTH_LOCAL_PASSWORD);
   assert.ok(env.DUCTUS_AUTH_LOCAL_PASSWORD.length >= 16);
@@ -101,7 +101,7 @@ test("local environment gives db:migrate a worker login password, its own or a f
 test("local environment replaces the auth password placeholder from .env.example", () => {
   const env = createLocalEnvironment({
     AUTH_DATABASE_URL:
-      "postgres://ductus_auth_local:%3CDUCTUS_AUTH_LOCAL_PASSWORD%3E@127.0.0.1:54329/ductus",
+      "postgres://ductus_auth_local:%3CDUCTUS_AUTH_LOCAL_PASSWORD%3E@127.0.0.1:54329/ductura",
   });
 
   assert.notEqual(env.DUCTUS_AUTH_LOCAL_PASSWORD, "<DUCTUS_AUTH_LOCAL_PASSWORD>");
@@ -115,21 +115,21 @@ test("local environment rejects non-local database URLs", () => {
   assert.throws(
     () =>
       createLocalEnvironment({
-        APP_DATABASE_URL: "postgres://ductus_app_local:secret@db.example.test:5432/ductus",
+        APP_DATABASE_URL: "postgres://ductus_app_local:secret@db.example.test:5432/ductura",
       }),
     /APP_DATABASE_URL must use the local ductus database/,
   );
   assert.throws(
     () =>
       createLocalEnvironment({
-        AUTH_DATABASE_URL: "postgres://ductus_auth_local:secret@db.example.test:5432/ductus",
+        AUTH_DATABASE_URL: "postgres://ductus_auth_local:secret@db.example.test:5432/ductura",
       }),
     /AUTH_DATABASE_URL must use the local ductus database/,
   );
   assert.throws(
     () =>
       createLocalEnvironment({
-        APP_DATABASE_URL: "postgres://ductus_app_local:wrong-password@127.0.0.1:54329/ductus",
+        APP_DATABASE_URL: "postgres://ductus_app_local:wrong-password@127.0.0.1:54329/ductura",
       }),
     /APP_DATABASE_URL must use the local Compose app credentials/,
   );
@@ -140,7 +140,7 @@ test("local environment rejects a host override in the database URL query", () =
     () =>
       createLocalEnvironment({
         APP_DATABASE_URL:
-          "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductus?host=db.example.com",
+          "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductura?host=db.example.com",
       }),
     /APP_DATABASE_URL must use the local ductus database/,
   );
@@ -148,7 +148,7 @@ test("local environment rejects a host override in the database URL query", () =
     () =>
       createLocalEnvironment({
         AUTH_DATABASE_URL:
-          "postgres://ductus_auth_local@127.0.0.1:54329/ductus?host=db.example.com",
+          "postgres://ductus_auth_local@127.0.0.1:54329/ductura?host=db.example.com",
       }),
     /AUTH_DATABASE_URL must use the local ductus database/,
   );
@@ -158,7 +158,7 @@ test("configured auth password must match the local auth URL", () => {
   assert.throws(
     () =>
       createLocalEnvironment({
-        AUTH_DATABASE_URL: "postgres://ductus_auth_local:first-password@127.0.0.1:54329/ductus",
+        AUTH_DATABASE_URL: "postgres://ductus_auth_local:first-password@127.0.0.1:54329/ductura",
         DUCTUS_AUTH_LOCAL_PASSWORD: "second-password",
       }),
     /AUTH_DATABASE_URL and DUCTUS_AUTH_LOCAL_PASSWORD do not match/,
@@ -166,7 +166,7 @@ test("configured auth password must match the local auth URL", () => {
 });
 
 test("auth password with a percent sign is rejected before setup", () => {
-  const url = "postgres://ductus_auth_local@127.0.0.1:54329/ductus";
+  const url = "postgres://ductus_auth_local@127.0.0.1:54329/ductura";
   const message = /must not contain a percent sign/;
   assert.throws(
     () =>
@@ -187,7 +187,7 @@ test("auth password with a percent sign is rejected before setup", () => {
   assert.throws(
     () =>
       createLocalEnvironment({
-        AUTH_DATABASE_URL: `postgres://ductus_auth_local:${"abc%2541def" + "0123456789"}@127.0.0.1:54329/ductus`,
+        AUTH_DATABASE_URL: `postgres://ductus_auth_local:${"abc%2541def" + "0123456789"}@127.0.0.1:54329/ductura`,
       }),
     message,
   );

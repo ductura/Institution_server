@@ -82,7 +82,7 @@ SELECT plan(21);
 CREATE TABLE pg_temp.own_role (name text PRIMARY KEY);
 INSERT INTO pg_temp.own_role VALUES ('ductus_legal_migrator'), ('ductus_legal_app');
 CREATE TABLE pg_temp.other_database (name text PRIMARY KEY);
-INSERT INTO pg_temp.other_database VALUES ('ductus'), ('ductus_logs');
+INSERT INTO pg_temp.other_database VALUES ('ductura'), ('ductus_logs');
 
 -- The rights each database grants, read from its ACL. A NULL ACL is the
 -- default one, which gives PUBLIC CONNECT and TEMPORARY, so it is expanded.
@@ -169,7 +169,7 @@ CREATE VIEW pg_temp.bridge AS
   WHERE NOT m.rolsuper;
 
 -- 1. The database as migrated.
-SELECT ok(EXISTS (SELECT 1 FROM pg_database WHERE datname = 'ductus'),
+SELECT ok(EXISTS (SELECT 1 FROM pg_database WHERE datname = 'ductura'),
   'the main database shares this cluster, so the cross checks below are not empty');
 SELECT is_empty('SELECT found FROM pg_temp.role_gap',
   'every role of the legal database exists, has no LOGIN or elevated attribute and is a member of nothing');
@@ -232,21 +232,21 @@ SELECT set_eq($$ SELECT found FROM pg_temp.bridge WHERE found LIKE 'ductus\_app:
 REVOKE CONNECT ON DATABASE ductus_legal FROM ductus_app;
 
 -- A role of the legal database let into the main one.
-GRANT CONNECT ON DATABASE ductus TO ductus_legal_app;
+GRANT CONNECT ON DATABASE ductura TO ductus_legal_app;
 SELECT set_eq('SELECT found FROM pg_temp.own_elsewhere', ARRAY['ductus_legal_app reaches ductus: CONNECT'],
   'CONNECT on the main database for the legal app is caught');
-REVOKE CONNECT ON DATABASE ductus FROM ductus_legal_app;
-GRANT CONNECT ON DATABASE ductus TO PUBLIC;
+REVOKE CONNECT ON DATABASE ductura FROM ductus_legal_app;
+GRANT CONNECT ON DATABASE ductura TO PUBLIC;
 SELECT set_eq('SELECT found FROM pg_temp.own_elsewhere',
   ARRAY['ductus_legal_migrator reaches ductus: CONNECT via PUBLIC', 'ductus_legal_app reaches ductus: CONNECT via PUBLIC'],
   'the main database open to PUBLIC is caught for every role of the legal database');
-REVOKE CONNECT ON DATABASE ductus FROM PUBLIC;
+REVOKE CONNECT ON DATABASE ductura FROM PUBLIC;
 
 -- The legal migrator owning the main database.
-ALTER DATABASE ductus OWNER TO ductus_legal_migrator;
+ALTER DATABASE ductura OWNER TO ductus_legal_migrator;
 SELECT isnt_empty($$ SELECT found FROM pg_temp.own_elsewhere WHERE found = 'ductus_legal_migrator reaches ductus: OWNER' $$,
   'the legal migrator owning the main database is caught');
-ALTER DATABASE ductus OWNER TO ductus_migrator;
+ALTER DATABASE ductura OWNER TO ductus_migrator;
 
 -- A login of the legal app that is also a login of the main web role.
 CREATE ROLE test_roles_login LOGIN IN ROLE ductus_legal_app, ductus_app;

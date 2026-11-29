@@ -31,7 +31,7 @@ export function authProvisionInvocation(env: Record<string, string | undefined>)
       "-U",
       "ductus",
       "-d",
-      "ductus",
+      "ductura",
       "-v",
       "ON_ERROR_STOP=1",
       "-q",

@@ -130,7 +130,7 @@ COMMIT;
 `;
   execFileSync(
     "psql",
-    ["-h", socket, "-p", String(port), "-U", "ductus", "-d", "ductus", "-X", "-q"],
+    ["-h", socket, "-p", String(port), "-U", "ductus", "-d", "ductura", "-X", "-q"],
     { input: sql, env: { PATH: process.env.PATH ?? "" }, stdio: ["pipe", "ignore", "inherit"] },
   );
   return { assignmentId: ids.assignment, second: ids.second, control: ids.control };

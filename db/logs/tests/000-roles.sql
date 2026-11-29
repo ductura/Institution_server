@@ -83,7 +83,7 @@ CREATE TABLE pg_temp.own_role (name text PRIMARY KEY);
 INSERT INTO pg_temp.own_role VALUES
   ('ductus_logs_migrator'), ('ductus_logs_writer'), ('ductus_logs_reader'), ('ductus_logs_retention');
 CREATE TABLE pg_temp.other_database (name text PRIMARY KEY);
-INSERT INTO pg_temp.other_database VALUES ('ductus'), ('ductus_legal');
+INSERT INTO pg_temp.other_database VALUES ('ductura'), ('ductus_legal');
 
 -- The rights each database grants, read from its ACL. A NULL ACL is the
 -- default one, which gives PUBLIC CONNECT and TEMPORARY, so it is expanded.

@@ -28,7 +28,7 @@ Preglednik govori samo s frontom (`http://localhost:3000`). Front sve `/api/v1/*
 | Institution_server            | `http://localhost:4000/api/v1/health` |
 | Simulator AAI@EduHr           | `http://localhost:8090`               |
 | Spremište dokaza (lokalni S3) | `127.0.0.1:4192`                      |
-| PostgreSQL (Docker)           | `127.0.0.1:54329`, baza `ductus`      |
+| PostgreSQL (Docker)           | `127.0.0.1:54329`, baza `ductura`     |
 
 Front se pokreće skriptom `next:dev` iz njegova `package.json`; dok je nema (prije WEB-01), koristi se `dev`.
 
@@ -61,4 +61,4 @@ PostgreSQL iz `compose.yaml` (`postgres-main`, lokalne vrijednosti, port vezan n
 - Predaja na commitu vraća 503 u fazi spremišta ili potpisa: server je pokrenut bez `EVIDENCE_*`; pokreni ga kroz `pnpm lokalno` ili `pnpm stog:gore`.
 - „run pnpm install in …”: u frontu nema `node_modules`.
 - `front→server` je `NEMA`, a `server` je `OK`: front nema `/api/v1` proxy (WEB-02) ili `INSTITUTION_SERVER_URL` ne pokazuje na `:4000`.
-- Docker nije dostupan: instaliraj PostgreSQL 16+ lokalno i pokreni s `STOG_BAZA=vanjska DATABASE_URL=postgres://postgres:<lozinka>@localhost:5432/ductus pnpm stog:gore`.
+- Docker nije dostupan: instaliraj PostgreSQL 16+ lokalno i pokreni s `STOG_BAZA=vanjska DATABASE_URL=postgres://postgres:<lozinka>@localhost:5432/ductura pnpm stog:gore`.

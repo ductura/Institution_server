@@ -22,7 +22,7 @@ export function authProvisionInvocation(env) {
       "-U",
       "ductus",
       "-d",
-      "ductus",
+      "ductura",
       "-v",
       "ON_ERROR_STOP=1",
       "-q",

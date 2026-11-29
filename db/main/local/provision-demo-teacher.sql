@@ -8,7 +8,7 @@
 \set ON_ERROR_STOP on
 SELECT (
     pg_catalog.inet_server_addr() IS NULL
-    AND pg_catalog.current_database() = 'ductus'
+    AND pg_catalog.current_database() = 'ductura'
     AND session_user = 'ductus'
 ) AS trusted_local_operator \gset
 \if :trusted_local_operator
