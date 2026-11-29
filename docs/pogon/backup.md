@@ -69,7 +69,7 @@ Vraćanje u udaljenu bazu (staging ili, u nuždi, produkcija) radi samo Daniel. 
 
 ## Dokaz vraćanja
 
-`tests/db/backup-restore.integration.test.ts` (`pnpm test:database`, CI „Testovi migracija”) radi kopiju svih triju baza lokalnog stoga stvarnim `pg_dump`, vraća svaku stvarnim `pg_restore` u svježu bazu i uspoređuje broj redaka i kontrolni zbroj (`md5` uređenih redaka) svake tablice. Izmjerena trajanja ispisuje kao JSON redak `measured: backup-restore`. Provjerava i da se udaljena meta bez potvrde odbija prije pokretanja ijednog procesa. CI nema `age`, pa test koristi ubačeni testni šifrator (AES-256-CTR sa slučajnim ključem); adapter `age` pokriva `server/backup/age-encryptor.test.ts` s lažnim pokretačem procesa, a PR prilaže lokalni prolaz sa stvarnim `age`.
+`tests/db/backup-restore.integration.test.ts` (`pnpm test:database`, CI „Testovi migracija”) klonira svaku od triju baza lokalnog stoga (`CREATE DATABASE … TEMPLATE`), radi kopiju klonova stvarnim `pg_dump`, vraća svaku stvarnim `pg_restore` u svježu bazu i uspoređuje broj redaka i kontrolni zbroj (`md5` uređenih redaka) svake tablice. Drugi testovi u stogu ostavljaju retke koji krše provjereni strani ključ (upisane uz `session_replication_role = replica`). Vjerna kopija takve baze ne može se vratiti, i to je ispravno, pa test te retke briše samo iz klona i ispisuje njihov broj. Sam stog test ne dira. Izmjerena trajanja ispisuje kao JSON redak `measured: backup-restore`. Provjerava i da se udaljena meta bez potvrde odbija prije pokretanja ijednog procesa. CI nema `age`, pa test koristi ubačeni testni šifrator (AES-256-CTR sa slučajnim ključem); adapter `age` pokriva `server/backup/age-encryptor.test.ts` s lažnim pokretačem procesa, a PR prilaže lokalni prolaz sa stvarnim `age`.
 
 ## Što je vlasnikovo
 
@@ -79,6 +79,8 @@ Vraćanje u udaljenu bazu (staging ili, u nuždi, produkcija) radi samo Daniel. 
 - Rok čuvanja: zadano 30 dana. Brisanje po roku (§4.7) potpuno je tek kad istekne i rok kopije, pa izbrisani podaci ostaju u kopijama najviše toliko dana.
 
 ## Otvoreno
+
+- Vraćanje ponovno provjerava svaki strani ključ. Baza s retcima koji ga krše (moguće samo uz isključene okidače) ne može se vratiti: `restore_failed`, a cijela transakcija se poništava. Proba vraćanja zato otkriva i takvu štetu.
 
 - §4.7 traži `age`, a DAN-1016 spominje ključ iz `server/external/keys`, gdje su samo potpisnici. Do Danielove odluke šifrira se s `age`.
 - Kopija bucketa (DAN-1017) i mjesečna proba s `ductus verify` (R-8, M10.Z2) nisu dio ovog postupka.
