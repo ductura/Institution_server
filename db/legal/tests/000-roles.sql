@@ -227,31 +227,31 @@ GRANT CONNECT ON DATABASE ductus_legal TO ductus_app;
 SELECT set_eq('SELECT found FROM pg_temp.database_drift', ARRAY['+ductus_app: CONNECT'],
   'CONNECT on the legal database for the main web role is caught');
 SELECT set_eq($$ SELECT found FROM pg_temp.bridge WHERE found LIKE 'ductus\_app:%' $$,
-  ARRAY['ductus_app: ductus_legal via ductus_app and ductus via ductus_app'],
+  ARRAY['ductus_app: ductus_legal via ductus_app and ductura via ductus_app'],
   'the main web role then reaches both databases, and is caught as a bridge');
 REVOKE CONNECT ON DATABASE ductus_legal FROM ductus_app;
 
 -- A role of the legal database let into the main one.
 GRANT CONNECT ON DATABASE ductura TO ductus_legal_app;
-SELECT set_eq('SELECT found FROM pg_temp.own_elsewhere', ARRAY['ductus_legal_app reaches ductus: CONNECT'],
+SELECT set_eq('SELECT found FROM pg_temp.own_elsewhere', ARRAY['ductus_legal_app reaches ductura: CONNECT'],
   'CONNECT on the main database for the legal app is caught');
 REVOKE CONNECT ON DATABASE ductura FROM ductus_legal_app;
 GRANT CONNECT ON DATABASE ductura TO PUBLIC;
 SELECT set_eq('SELECT found FROM pg_temp.own_elsewhere',
-  ARRAY['ductus_legal_migrator reaches ductus: CONNECT via PUBLIC', 'ductus_legal_app reaches ductus: CONNECT via PUBLIC'],
+  ARRAY['ductus_legal_migrator reaches ductura: CONNECT via PUBLIC', 'ductus_legal_app reaches ductura: CONNECT via PUBLIC'],
   'the main database open to PUBLIC is caught for every role of the legal database');
 REVOKE CONNECT ON DATABASE ductura FROM PUBLIC;
 
 -- The legal migrator owning the main database.
 ALTER DATABASE ductura OWNER TO ductus_legal_migrator;
-SELECT isnt_empty($$ SELECT found FROM pg_temp.own_elsewhere WHERE found = 'ductus_legal_migrator reaches ductus: OWNER' $$,
+SELECT isnt_empty($$ SELECT found FROM pg_temp.own_elsewhere WHERE found = 'ductus_legal_migrator reaches ductura: OWNER' $$,
   'the legal migrator owning the main database is caught');
 ALTER DATABASE ductura OWNER TO ductus_migrator;
 
 -- A login of the legal app that is also a login of the main web role.
 CREATE ROLE test_roles_login LOGIN IN ROLE ductus_legal_app, ductus_app;
 SELECT set_eq($$ SELECT found FROM pg_temp.bridge WHERE found LIKE 'test\_roles\_login:%' $$,
-  ARRAY['test_roles_login: ductus_legal via ductus_legal_app and ductus via ductus_app'],
+  ARRAY['test_roles_login: ductus_legal via ductus_legal_app and ductura via ductus_app'],
   'a login that is a member of the legal app and of the main web role is caught');
 DROP ROLE test_roles_login;
 
