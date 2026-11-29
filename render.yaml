@@ -24,6 +24,8 @@ services:
         sync: false
       - key: LOGS_DATABASE_URL
         sync: false
+      - key: LOGS_READER_DATABASE_URL
+        sync: false
       - key: LEGAL_DATABASE_URL
         sync: false
       - key: TRUSTED_PROXIES
