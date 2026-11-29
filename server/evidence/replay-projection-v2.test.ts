@@ -8,11 +8,13 @@ import {
   buildV2Work,
   createReplayStepsV1OnV2,
   V2_WORK_TEXTS,
-} from "../../../test-support/v2-work/index.ts";
-import { REVISION_ZERO_JCS, REVISION_ZERO_V2_JCS } from "../document/index.ts";
-
-import { buildReplayPlayer } from "./replay-player.ts";
-import { buildReplayTimeline } from "./replay-timeline.ts";
+} from "../../test-support/v2-work/index.ts";
+import {
+  buildReplayPlayer,
+  buildReplayTimeline,
+  REVISION_ZERO_JCS,
+  REVISION_ZERO_V2_JCS,
+} from "../domain/index.ts";
 
 const replayer = createReplayStepsV1OnV2();
 const work = await buildV2Work();
