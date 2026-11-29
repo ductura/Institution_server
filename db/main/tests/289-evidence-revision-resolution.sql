@@ -331,6 +331,16 @@ SELECT is(pg_temp.call5('tomo', 'pkg-b', 'tb-4',
   'a commit from another session over revision 3 of the first is accepted');
 SELECT is(pg_temp.ask_as('ductus_evidence', 'tomo', $$ SELECT string_agg(revision || ':' || conflict_base_revision, ',')
     FROM evidence.revision_resolution WHERE document_id = 'doc-b' $$), '4:2', 'and its resolution is stored');
+-- The bound M itself does not count: revision 3 of the first session is M,
+-- and the only revision after it, 4, is of the second session itself.
+SELECT is(pg_temp.call5('tomo', 'pkg-b', 'tb-5',
+    pg_temp.descriptor(p_package => 'pkg-b', p_document => 'doc-b', p_segment => 'segment-b-5',
+                       p_sequence_from => 5, p_sequence_to => 5, p_hash => repeat('7', 64),
+                       p_predecessor => repeat('8', 64), p_session => 'capture-session-b'),
+    4, repeat('1', 64), repeat('2', 64), repeat('7', 64), pg_temp.keep(3)), 'invalid',
+  'a revision of another session equal to M is no revision after M');
+SELECT is(pg_temp.ask_as('ductus_evidence', 'tomo', $$ SELECT count(*)::text FROM evidence.receipt
+    WHERE client_request_id = 'tb-5' $$), '0', 'and the refused commit leaves no receipt');
 
 SELECT * FROM finish();
 ROLLBACK;
