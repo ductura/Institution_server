@@ -72,6 +72,8 @@ const HTML = new Set([
   "auth.callback.get",
   "auth.logout.post",
   "auth.logout-all.post",
+  // F4-PM2-R21-SRV: the return from a cloud provider's consent page is a browser navigation too.
+  "cloud-imports.callback.get",
 ]);
 const NO_BODY = new Set([
   "auth.backchannel-logout.post 400",

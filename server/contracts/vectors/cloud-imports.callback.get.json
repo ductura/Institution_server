@@ -1,0 +1,93 @@
+{
+  "route": "cloud-imports.callback.get",
+  "vectors": [
+    {
+      "name": "connected",
+      "kind": "success",
+      "request": {
+        "params": {
+          "provider": "google"
+        },
+        "query": {
+          "code": "izmisljeni-kod-0001",
+          "state": "izmisljeno-stanje-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "location": "/rad/izmisljeni-rad-0001?cloudImport=connected"
+        }
+      }
+    },
+    {
+      "name": "failed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "provider": "google"
+        },
+        "query": {
+          "error": "access_denied",
+          "state": "izmisljeno-stanje-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "location": "/rad/izmisljeni-rad-0001?cloudImport=failed"
+        }
+      }
+    },
+    {
+      "name": "no-usable-state",
+      "kind": "success",
+      "request": {
+        "params": {
+          "provider": "microsoft"
+        },
+        "query": {
+          "code": "izmisljeni-kod-0002",
+          "state": "krivo-stanje"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "location": "/"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "provider": "google"
+        },
+        "query": {
+          "code": "izmisljeni-kod-0003",
+          "state": "izmisljeno-stanje-0003"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "text/html",
+        "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+      }
+    }
+  ]
+}
