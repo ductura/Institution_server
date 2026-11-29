@@ -16,3 +16,7 @@ Nema rute, tablice ni ugovora. Ništa ovdje ne ocjenjuje, ne rangira i ne sankci
 ## Mapa `model/` (SRV-V14-PARSERI-BEZ-NODE)
 
 `model/` drži tip dokumenta i čitač koraka bez ijednog Node modula (bez `node:crypto` i `Buffer`), jer ih provjera segmenta evidencije (`server/domain/forensics/evidence-segment-v2.ts`) uvozi kroz `model/index.ts` i ista provjera radi u pregledniku i na poslužitelju (granica 8, #638). Sve što računa SHA-256 (`step-hash.ts`, `sheetDigest` u `validate.ts`) ostaje izvan `model/`. `index.ts` izvozi isto kao prije.
+
+## Primjena događaja (F4S-REPLAY, F4S-V4-REPLAY)
+
+`applySheetSteps` tijekom jednog događaja drži ćelije dotaknutog lista pod stalnim ključem retka i stupca, pa umetanje ili brisanje retka ili stupca ne pomiče ćelije, nego samo jedan ključ u redoslijedu. A1 reference ponovno se pišu jednom, na kraju događaja. Presuda i dokument isti su kao korak po korak (`applySheetStep`), što provjeravaju `edit-step-budget.test.ts` i svojstveni test.

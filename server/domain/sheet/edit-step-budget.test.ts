@@ -279,3 +279,114 @@ describe("applySheetSteps gives the step-by-step verdict", () => {
     });
   });
 });
+
+// F4S-V4-REPLAY: a row or column step costs the grid, not the cells of the sheet.
+describe("applySheetSteps moves no cell for a row or column step (F4S-V4-REPLAY)", () => {
+  const doc = bigSheet(2_000_000);
+  const empty = sheetCellsSha256({});
+  const fastest = (run: () => void, times: number) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let k = 0; k < times; k += 1) {
+      const started = performance.now();
+      run();
+      best = Math.min(best, performance.now() - started);
+    }
+    return best;
+  };
+
+  it.each(["row", "column"] as const)(
+    "applies 1000 %s inserts and removals at about the cost of one call",
+    (axis) => {
+      // A column can be inserted only below 26 columns: drop the last one first.
+      const start: SheetDocument =
+        axis === "row"
+          ? doc
+          : {
+              ...doc,
+              sheets: [
+                {
+                  ...doc.sheets[0]!,
+                  columns: 25,
+                  cells: Object.fromEntries(
+                    Object.entries(doc.sheets[0]!.cells).filter(([ref]) => !ref.startsWith("Z")),
+                  ),
+                },
+              ],
+            };
+      const event = steps(
+        Array.from({ length: 1000 }, (_, k) =>
+          axis === "row"
+            ? k % 2 === 0
+              ? { type: "rowInsert", sheetId: sheetId(1), row: 1 }
+              : { type: "rowRemove", sheetId: sheetId(1), row: 1, removedSha256: empty }
+            : k % 2 === 0
+              ? { type: "columnInsert", sheetId: sheetId(1), column: 1 }
+              : { type: "columnRemove", sheetId: sheetId(1), column: 1, removedSha256: empty },
+        ),
+      );
+      const applied = applySheetSteps(start, event);
+      expect(applied.ok).toBe(true);
+      if (applied.ok) expect(canonicalizeJcs(applied.doc)).toBe(canonicalizeJcs(start));
+      const one = fastest(() => applySheetSteps(start, event.slice(0, 2)), 3);
+      const all = fastest(() => applySheetSteps(start, event), 2);
+      // Moving every cell on each step made this about 8 times one call.
+      expect(all).toBeLessThan(3 * one);
+    },
+  );
+
+  it("counts the longer references after an insert against the snapshot cap as step by step does", () => {
+    // About 116 filled rows: an insert at row 1 moves rows 9 and 99 to 10 and 100,
+    // 26 cells each, so the document grows by exactly 52 bytes.
+    const outcomes: string[] = [];
+    for (const room of [51, 52]) {
+      const near = bigSheet(MAX_SHEET_SNAPSHOT_BYTES - room);
+      const event = steps([{ type: "rowInsert", sheetId: sheetId(1), row: 1 }]);
+      const incremental = applySheetSteps(near, event);
+      expect(incremental).toEqual(stepByStep(near, event));
+      outcomes.push(incremental.ok ? "ok" : `${incremental.error}@${incremental.index}`);
+    }
+    expect(outcomes).toEqual(["too_large@0", "ok"]);
+  });
+
+  it("gives the step-by-step document for cells written, cleared and moved together", () => {
+    const small: SheetDocument = {
+      schemaVersion: 1,
+      kind: "spreadsheet",
+      sheets: [
+        {
+          id: sheetId(1),
+          name: "List1",
+          rows: 12,
+          columns: 4,
+          cells: { ["A9"]: { value: "Izmisljeno" }, ["C10"]: { value: 3 }, ["D12"]: { value: 4 } },
+        },
+      ],
+    };
+    const event = steps([
+      { type: "rowInsert", sheetId: sheetId(1), row: 9 },
+      { type: "cellSet", sheetId: sheetId(1), ref: "B9", value: "Novo" },
+      { type: "columnInsert", sheetId: sheetId(1), column: 1 },
+      {
+        type: "cellClear",
+        sheetId: sheetId(1),
+        ref: "D11",
+        removedSha256: sheetCellSha256({ value: 3 }),
+      },
+      {
+        type: "rowRemove",
+        sheetId: sheetId(1),
+        row: 10,
+        removedSha256: sheetCellsSha256({ ["B10"]: { value: "Izmisljeno" } }),
+      },
+      {
+        type: "columnRemove",
+        sheetId: sheetId(1),
+        column: 2,
+        removedSha256: sheetCellsSha256({}),
+      },
+    ]);
+    const incremental = applySheetSteps(small, event);
+    expect(incremental).toEqual(stepByStep(small, event));
+    expect(incremental.ok).toBe(true);
+  });
+});
