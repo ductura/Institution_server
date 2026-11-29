@@ -1,5 +1,6 @@
 import {
   EDIT_STEP_FORMAT_V2,
+  EDIT_STEP_FORMAT_V4,
   parseEditSteps,
   validateVersionedDocument,
   type EditStepSliceV3,
@@ -262,6 +263,13 @@ export function computeProvenanceShare(input: ShareInput): ShareResult {
   // parser also reads the text-only steps supported by the v1 format.
   const format = version === 2 ? EDIT_STEP_FORMAT_V2 : evidenceTransactionFormatOfWork(version);
   if (!recordedAsTextOf(version, input.transactionFormats, input.events.length)) {
+    return { ok: false, reason: "unsupported_format" };
+  }
+
+  // KR-V4-SRV: provenance share over document v4 waits for its own task
+  // (F4-V18-22-R05, after the pilot); its steps stay unsupported here, as
+  // before the v4 parser existed.
+  if (format === null || format === EDIT_STEP_FORMAT_V4) {
     return { ok: false, reason: "unsupported_format" };
   }
 
