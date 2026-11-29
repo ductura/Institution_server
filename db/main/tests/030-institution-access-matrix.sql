@@ -637,6 +637,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
+    -- FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell.
+    'upcoming_deadlines(p_limit integer) definer app',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
     'student_assignment_differs_from_faculty_rule(p_assignment_id uuid) definer app',
     'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
@@ -3395,7 +3397,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
-  ('institution.teachers_without_affiliation()'), ('institution.withdraw_mentorship_request(uuid)'),
+  ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
+  ('institution.withdraw_mentorship_request(uuid)'),
   ('institution.work_accommodation(uuid,uuid)'), ('institution.work_interview_get(text)'),
   ('institution.work_language(uuid,uuid)'), ('settings.read_values(text,uuid)'),
   ('settings.set_value(text,uuid,text,jsonb,jsonb)');

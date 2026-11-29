@@ -932,6 +932,13 @@ export type Operations = {
     success: { status: 200; body: { "confirmed": true; "source": "hrEduPersonAffiliation" | "eduPersonAffiliation" | "eduPersonScopedAffiliation"; "confirmedAt": string } | { "confirmed": false; "code": "staff_affiliation_missing" }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
+  "profile.upcoming-deadlines.get": {
+    params: undefined;
+    query: { "limit"?: string };
+    body: undefined;
+    success: { status: 200; body: { "items": ({ "kind": "submission"; "assignmentId": string; "courseId": string | null; "courseName": string | null; "title": string; "dueAt": string; "extended": boolean } | { "kind": "review"; "assignmentId": string; "courseId": string | null; "courseName": string | null; "title": string; "dueAt": string; "pendingCount": number })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "projection.process-summary-details.post": {
     params: undefined;
     query: undefined;
