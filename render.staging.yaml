@@ -33,6 +33,10 @@ services:
         sync: false
       - key: LOGS_DATABASE_URL
         sync: false
+      # DAN-843-2: the reader login of the logs database; empty until the owner
+      # provisions it, and then the operator's read answers 503.
+      - key: LOGS_READER_DATABASE_URL
+        sync: false
       # Left empty on staging until the legal database can be provisioned
       # without a superuser (docs/STAGING.md, "Otvoreno").
       - key: LEGAL_DATABASE_URL

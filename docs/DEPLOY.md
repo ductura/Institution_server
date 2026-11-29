@@ -21,6 +21,7 @@ Sve su `sync: false`: vrijednosti upisuješ ručno u Renderu, nikad u repo.
 | `APP_DATABASE_URL`                                    | prijava uloge web procesa u bazu `ductura`                                                                                             |
 | `AUTH_DATABASE_URL`                                   | prijava uloge za prijavu (auth) u bazu `ductura`                                                                                       |
 | `LOGS_DATABASE_URL`                                   | prijava u `ductus_logs`                                                                                                                |
+| `LOGS_READER_DATABASE_URL`                            | prijava člana `ductus_logs_reader` u `ductus_logs`, samo za operatorsko čitanje (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503 |
 | `LEGAL_DATABASE_URL`                                  | prijava u `ductus_legal`                                                                                                               |
 | `TRUSTED_PROXIES`                                     | adrese i CIDR rasponi proxyja ispred servera; bez toga se `X-Forwarded-For` ne čita                                                    |
 | `DUCTUS_AUTH_PROVIDER`                                | `aai-eduhr`; produkcija odbija lažni pružatelj (D-09)                                                                                  |

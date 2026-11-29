@@ -10,8 +10,18 @@ import {
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
+import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
+
+export {
+  createOperatorLogReader,
+  OPERATOR_LOG_PAGE,
+  type OperatorLogQuery,
+  type OperatorLogReader,
+  type OperatorLogRow,
+  type OperatorLogWindow,
+} from "./operator-log/index.ts";
 
 export { createConsultationSlotStore } from "./consultation-slots/index.ts";
 export { createWorkInterviewStore } from "./work-interview/index.ts";
@@ -850,6 +860,17 @@ export const metricSampleStore = Object.freeze({
   query: async (text: string, values: unknown[]): Promise<unknown> =>
     registry.pool("logs").query(text, values),
 });
+
+/**
+ * The operator's read of the logs database (DAN-843-2): public.operator_log
+ * over LOGS_READER_DATABASE_URL, a login of ductus_logs_reader, never over the
+ * writer's LOGS_DATABASE_URL. Without the variable, or after closePools, the
+ * read rejects and the route answers 503.
+ */
+export const operatorLogReader: OperatorLogReader = createOperatorLogReader(
+  // async, so a missing variable or a closed registry rejects, never throws.
+  async (text, values) => registry.pool("logsReader").query(text, [...values]),
+);
 
 /**
  * The state of each database (main, logs, legal), checked apart and at the

@@ -39,6 +39,29 @@ provjeri_url() { # $1 URL; migrate-locked dodaje &role=…, pa URL mora već ima
   esac
 }
 
+# Render bazi može dati ime sa sufiksom (npr. ductus_dqq0), a migrate-locked.ts traži točno ime.
+# Tada na istoj instanci stvori bazu s točnim imenom i traži ponovno pokretanje s URL-om na nju.
+ime_baze() {
+  local url=$1 treba=$2 ime
+  ime=$(psql "$url" -v ON_ERROR_STOP=1 -At -c "SELECT current_database()" | tr -d '\r')
+  [ "$ime" = "$treba" ] && return 0
+  echo "Baza u URL-u je '$ime', a migracije traže '$treba' (Render dodaje sufiks)."
+  printf '%s\n' "SELECT 'CREATE DATABASE $treba' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = '$treba')" '\gexec' \
+    | psql "$url" -v ON_ERROR_STOP=1 -q
+  echo "Baza $treba postoji. Ponovno pokreni s URL-om koji završava na /$treba?sslmode=require." >&2
+  exit 1
+}
+
+# Na bazi koju je stvorio Render shema public pripada Renderovom korisniku; lokalno (i migrator.sql)
+# vlasnik je pg_database_owner, inače migrator ne može stvoriti public.schema_migrations. Idempotentno.
+vrati_public() {
+  psql "$1" -v ON_ERROR_STOP=1 -q -c "DO \$\$ BEGIN
+      IF (SELECT nspowner::regrole::text FROM pg_namespace WHERE nspname = 'public') <> 'pg_database_owner' THEN
+        ALTER SCHEMA public OWNER TO pg_database_owner;
+      END IF;
+    END \$\$"
+}
+
 glavni_url() {
   if [ -z "${STG_MAIN_OWNER_URL:-}" ]; then
     citaj_tajnu STG_MAIN_OWNER_URL "External Database URL glavne baze (ductus) iz Rendera, s ?sslmode=require"
@@ -49,6 +72,8 @@ glavni_url() {
 korak3() {
   glavni_url
   echo "== Korak 3: vlasnik baze"
+  ime_baze "$STG_MAIN_OWNER_URL" ductus
+  vrati_public "$STG_MAIN_OWNER_URL"
   local red
   red=$(psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -At -c "SELECT rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname = current_user" | tr -d '\r')
   echo "rolcreaterole|rolbypassrls = $red"
@@ -102,6 +127,7 @@ korak4() {
   echo "== Baza zapisa ductus_logs"
   citaj_tajnu STG_LOGS_OWNER_URL "External Database URL baze zapisa (ductus_logs) iz Rendera, s ?sslmode=require"
   provjeri_url "$STG_LOGS_OWNER_URL"
+  ime_baze "$STG_LOGS_OWNER_URL" ductus_logs
   psql "$STG_LOGS_OWNER_URL" -v ON_ERROR_STOP=1 -q \
     -c "SET createrole_self_grant = 'set, inherit'" \
     -c "DO \$\$ BEGIN
@@ -109,6 +135,7 @@ korak4() {
             CREATE ROLE ductus_logs_migrator NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
           END IF;
         END \$\$"
+  vrati_public "$STG_LOGS_OWNER_URL"
   psql "$STG_LOGS_OWNER_URL" -v ON_ERROR_STOP=1 -q -f db/logs/local/migrator.sql
   node scripts/db/migrate-locked.ts --database logs --url "$STG_LOGS_OWNER_URL&role=ductus_logs_migrator"
   citaj_tajnu STG_LOGS_PASSWORD "Lozinka za ductura_stg_logs"
@@ -131,7 +158,7 @@ korak6() {
       -c "GRANT ductus_identity, ductus_evidence TO CURRENT_USER WITH INHERIT TRUE, SET TRUE" \
       -c "GRANT ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
     sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' db/main/local/seed.sql \
-      | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 2 or die "issuer not found twice\n"' \
+      | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g or die "issuer not found\n"' \
       | psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
   else
     echo "rolbypassrls = f: ide samo prvi dio seeda (ustanove i issuer), bez administratora i kolegija (docs/STAGING.md, Otvoreno)."

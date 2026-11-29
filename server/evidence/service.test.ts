@@ -117,8 +117,9 @@ const snake = (row: Record<string, unknown>) =>
   );
 
 /**
- * `workVersion` stands in for the version the database lane will read from a
- * v4 revision 0 (SRV-10E): until it reads one, a v4 work is context_malformed.
+ * `workVersion` stands in for the version the database lane reads from the
+ * revision 0 (SRV-10E); since KR-V4-SRV the lane also reads the v4 one, and
+ * a test ties the stand-in to it. It still names versions no lane reads (5).
  */
 function setup(
   contextRow: Record<string, unknown> = CONTEXT_ROW,
@@ -693,14 +694,29 @@ describe("createEvidenceService().commit by the version of the work, v4", () => 
     },
   );
 
-  it("is unavailable, storing nothing, while the database names no v4 work", async () => {
-    // A v4 revision 0 is not one of the hashes the database lane reads yet.
+  // KR-V4-SRV (contract v4 §10): the database lane names a work v4 by its v4
+  // revision 0, so the real lane, not a stand-in version, judges it as the
+  // stand-in above does; until the document reads ductus-edit-steps-v4 the
+  // segment is invalid and nothing is stored.
+  it("reads a v4 revision 0 as a v4 work and judges it as one, storing nothing until v4 steps are read", async () => {
+    const real = setup(CONTEXT_ROW, REVISION_ZERO_V4_SHA256);
+    const standIn = setup(CONTEXT_ROW, V1_ZERO, 4);
+    const outcome = await real.run(ending(V4_DOCUMENT, V4_STEPS));
+    expect(outcome).toEqual(await standIn.run(ending(V4_DOCUMENT, V4_STEPS)));
+    expect(outcome).not.toMatchObject({ code: "context_malformed" });
+    if (!goldenStepsAreV4) {
+      expect(outcome).toEqual({ status: "invalid" });
+      expect(real.payloads.putImmutable).not.toHaveBeenCalled();
+      expect(real.queries.some((q) => q.kind === "commit")).toBe(false);
+    }
+  });
+
+  it.each([
+    ["v1 steps", V1_TEXT, V1_STEPS],
+    ["v3 steps", V3_DOCUMENT, V3_STEPS],
+  ])("refuses %s on a work whose revision 0 is v4, storing nothing", async (_, text, format) => {
     const { run, queries, payloads } = setup(CONTEXT_ROW, REVISION_ZERO_V4_SHA256);
-    expect(await run(ending(V4_DOCUMENT, V4_STEPS))).toEqual({
-      status: "unavailable",
-      stage: "context",
-      code: "context_malformed",
-    });
+    expect(await run(ending(text, format))).toEqual({ status: "invalid" });
     expect(payloads.putImmutable).not.toHaveBeenCalled();
     expect(queries.some((q) => q.kind === "commit")).toBe(false);
   });

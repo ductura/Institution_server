@@ -77,10 +77,14 @@ describe("port from Ductus", () => {
 
 describe("sections added after the port", () => {
   it.each(TABLES)(
-    "%s adds only the errors, clientErrors, adminSettings and slidesExport sections at the top, and signIn.redirecting",
+    "%s adds only the errors, clientErrors, adminSettings and slidesExport sections at the top, signIn.redirecting and the two rules version texts",
     (_language, table) => {
       expect(SOURCE_ADDITIONS).toEqual(["errors", "clientErrors", "adminSettings", "slidesExport"]);
-      expect(SOURCE_KEY_ADDITIONS).toEqual(["signIn.redirecting"]);
+      expect(SOURCE_KEY_ADDITIONS).toEqual([
+        "signIn.redirecting",
+        "facultyRuleVersions.version",
+        "facultyRuleVersions.publishedOn",
+      ]);
       const all = textPairs(table).map(([path]) => path.join("."));
       const kept = new Set(textPairs(withoutAdditions(table)).map(([path]) => path.join(".")));
       const added = all.filter((path) => !kept.has(path));

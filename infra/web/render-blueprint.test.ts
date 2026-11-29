@@ -73,6 +73,8 @@ describe("render.yaml", () => {
       "APP_DATABASE_URL",
       "AUTH_DATABASE_URL",
       "LOGS_DATABASE_URL",
+      // DAN-843-2: the reader login of the logs database, for the operator's read.
+      "LOGS_READER_DATABASE_URL",
       "LEGAL_DATABASE_URL",
     ]);
     expect(LOGIN_REQUIRED).toEqual(
