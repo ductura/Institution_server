@@ -305,7 +305,7 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -c "REVOKE ductus_identity, ductus
 
 `key_id` i `key_version` su oba ARN ključa: tako ih gradi `AwsKmsEd25519SigningKeyProvider` (`server/external/keys/aws-kms-ed25519-signer.ts`), a ključ je `spki-der` u base64url. Drugo pokretanje s istim ključem ne mijenja ništa. Nakon novog KMS ključa (rotacija) upisuje se novi redak, stari se ne prepisuje.
 
-**Administrator ustanove na stagingu se ne može prijaviti ni nakon uspješnog seeda.** U seedu je administrator `demo-fakultet` račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj prima samo `demo-*` račune (STG-OIDC). Vidi „Otvoreno”.
+**Administrator ustanove na stagingu je `demo-operater`.** Seed ga uz račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test` (koji staging pružatelj namjerno odbija, STG-OIDC) postavlja za drugog administratora `demo-fakultet`, pa se na stagingu prijavljuje s ulogom `institution_admin` (provjereno 29. 11. 2026.: `/api/v1/me`, `/api/v1/institution/teachers`). Nastavnik je `demo-teacher`, studentica `demo-student`.
 
 ### 7. Provjera
 
@@ -318,7 +318,7 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -c "REVOKE ductus_identity, ductus
 
 - **Pravna baza na upravljanoj bazi** (B0.1): `ductus_legal` se bez superusera ne može postaviti s današnjim `db/legal/local/migrator.sql` i prvom pravnom migracijom. Treba odluka kako se pravna baza provizionira na Renderu (zaseban zadatak trake S-B; migracija koja je već na bazi se ne mijenja, D-91).
 - **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Vlasnik na Renderu ima `rolbypassrls = f`; staging seed to rješava privremenim pravilom u jednoj transakciji (korak 6). Za produkciju način postavljanja prvog administratora i dalje traži vlasnikovu odluku.
-- **Administrator ustanove na stagingu** (STG-OIDC): subjekt administratora u seedu je `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj namjerno odbija `sim:*` račune, pa se na stagingu nitko ne prijavljuje kao administrator ustanove. Rješenje je zaseban zadatak: `demo-*` administratorski račun (npr. `demo-admin`) u `packages/test-fakes/oidc/accounts.ts` i usklađen subjekt u seedu. Obrazac `sim:*` se u stagingu ne otvara.
+- **Administrator ustanove na stagingu** (STG-OIDC): riješeno bez novog računa: `demo-operater` je administrator `demo-fakultet` (vidi gore). Obrazac `sim:*` se u stagingu ne otvara.
 - **Slika lažnog pružatelja se ne gradi u CI-ju**: `infra/fake-oidc/Dockerfile` provjeren je samo statički (`dockerfile.test.ts`) i ručnim ponavljanjem koraka; prvi stvarni `docker build` je na Renderu. Prije prvog deploya preporučen je ručni `docker build -f infra/fake-oidc/Dockerfile .`, a poslije zaseban CI korak gradnje bez objave slike.
 - **Lažni pružatelj na stagingu** (STG-OIDC): stanje (sesije, kodovi) drži u memoriji, a ključ potpisa stvara pri pokretanju. Svako ponovno pokretanje ili uspavljivanje usluge prekida otvorene prijave kod pružatelja; sesija u Ducturi ostaje, a nova prijava radi odmah. Na besplatnom planu Render uspavljuje uslugu nakon neaktivnosti, pa prva prijava nakon toga čeka buđenje.
 - **Pohrana dokaza rada**: potpisnik i pohrana su na stagingu priključeni; `POST /api/v1/evidence/commit` sprema segment i potpisuje potvrdu tek kad je ključ upisan u registar (korak 6b). Provjereno 29. 11. 2026. od prijave `demo-student` do čitanja iz pohrane. Pohrana za produkciju (D-08) je i dalje otvorena ([DEPLOY.md](DEPLOY.md)).
