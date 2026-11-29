@@ -89,10 +89,8 @@ export function urlMismatch(url: string, database: Database): string | null {
     return "the URL is not a valid URL";
   }
   const name = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
-  const also = database.alsoNamed ?? [];
-  if (name !== database.database && !also.includes(name)) {
-    const names = [database.database, ...also].join(" or ");
-    return `the URL does not name the database ${names} of --database ${database.name}`;
+  if (name !== database.database) {
+    return `the URL does not name the database ${database.database} of --database ${database.name}`;
   }
   // dbmate takes host, port, dbname, user and more from the query too, and
   // PostgreSQL reads startup parameters without regard to case, so the query
