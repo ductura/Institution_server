@@ -1,4 +1,3 @@
-import { REVISION_ZERO_SHA256 } from "../document/revision-zero.ts";
 import type { EvidenceChainHeadV2 } from "../forensics/evidence-chain-v2.ts";
 import type { EvidenceSegmentV2, EvidenceSourceV2 } from "../forensics/evidence-segment-v2.ts";
 import type { JcsJsonValue } from "../forensics/jcs.ts";
@@ -7,6 +6,7 @@ import {
   buildReplayTimeline,
   type ReplayChangeKind,
   type ReplayStepReplayer,
+  startsAtRevisionZero,
   type ReplayTimelineFailure,
 } from "./replay-timeline.ts";
 
@@ -124,7 +124,7 @@ export async function buildReplayPlayer<TDocument>(
   let startsLater = false;
   if (record.segments.length > 0) {
     const first = JSON.parse(record.segments[0]!) as EvidenceSegmentV2;
-    startsLater = first.sequenceFrom !== 1 || first.initialDocumentHash !== REVISION_ZERO_SHA256;
+    startsLater = !startsAtRevisionZero(first);
   }
   const gaps: Gap[] = [];
   for (const marker of timeline.markers) {

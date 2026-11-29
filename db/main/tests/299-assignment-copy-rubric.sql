@@ -1,4 +1,4 @@
--- FUN-RUBRIKA-KOPIJA-BAZA (20261221100000): a copy of an assignment carries the source's rubric.
+-- FUN-RUBRIKA-KOPIJA-BAZA (20261221120000): a copy of an assignment carries the source's rubric.
 -- The copy gets version 1 of its own rubric with the criteria and levels of the latest version of
 -- the source's rubric; the source is unchanged, no mark of a level comes along, a source without a
 -- rubric gives a copy without one, and a replay of the same key answers the first copy with the

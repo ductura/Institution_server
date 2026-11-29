@@ -19,7 +19,10 @@ import {
   createWorkerEvidenceChainSource,
   createWorkerReconstructionCheckpointStore,
 } from "../evidence/index.ts";
-import { createEditStepsV1Replayer } from "../external/storage/index.ts";
+import {
+  createEditStepsV1OnV2Replayer,
+  createEditStepsV1Replayer,
+} from "../external/storage/index.ts";
 import { logEvent, type LogEvent } from "../log/index.ts";
 import {
   createReceiptSigningWorker,
@@ -36,8 +39,9 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 /** The variable that names the evidence domain this worker process serves (never a request field). */
 export const WORKER_EVIDENCE_DOMAIN_VARIABLE = "WORKER_EVIDENCE_DOMAIN_ID";
-/** The document schema this worker replays (domain DOCUMENT_SCHEMA_VERSION, whose area http may not import). */
+/** The document schemas this worker replays (domain DOCUMENT_SCHEMA_VERSION*, whose area http may not import). */
 const DOCUMENT_SCHEMA_V1 = 1;
+const DOCUMENT_SCHEMA_V2 = 2;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** What is wrong with the worker's configuration, without a value; empty for a good one. */
@@ -49,6 +53,26 @@ export function workerEnvironmentProblems(env: Env): string[] {
   if (domain === undefined || !UUID.test(domain))
     problems.push(`${WORKER_EVIDENCE_DOMAIN_VARIABLE} is not a uuid`);
   return problems;
+}
+
+/**
+ * The replayer of the checkpoint recorder for a work whose revision 0 declares
+ * `schemaVersion` (`null` when it declares none), or `null` for a version the
+ * worker does not replay, which leaves the package alone (`unsupported_document`).
+ * Schema 1 (none declared counts as 1) is replayed with the v1 edit steps, as a
+ * submission is (submission-record.ts); schema 2 with the v1 edit steps over
+ * document v2, the one step format a work of document v2 records
+ * (SRV-33B-POTROSACI; v4 §9 t. 9, SRV-33C). The replay compares every segment's
+ * recorded format with the replayer's and the first segment's
+ * `initialDocumentHash` with this revision 0, so a segment of another format
+ * or start is refused, never read.
+ */
+export function checkpointReplayerFor(schemaVersion: number | null) {
+  if (schemaVersion === null || schemaVersion === DOCUMENT_SCHEMA_V1) {
+    return createEditStepsV1Replayer();
+  }
+  if (schemaVersion === DOCUMENT_SCHEMA_V2) return createEditStepsV1OnV2Replayer();
+  return null;
 }
 
 /** The three workers of the process and the one call that ends them and the pool. */
@@ -114,14 +138,11 @@ export function createWorkerProcess(
   const source = createWorkerEvidenceChainSource({ query, evidenceDomainId });
   const reconstruction = createReconstructionWorker({
     source,
-    recorder: createPackageCheckpointRecorder({
+    recorder: createPackageCheckpointRecorder<unknown>({
       source,
       payloads,
       store: createWorkerReconstructionCheckpointStore({ query, evidenceDomainId }),
-      // Document schema 1 (none declared counts as 1) is replayed with the v1 edit steps, as
-      // a submission is (submission-record.ts); another schema leaves the package alone.
-      replayerFor: (version) =>
-        version === null || version === DOCUMENT_SCHEMA_V1 ? createEditStepsV1Replayer() : null,
+      replayerFor: checkpointReplayerFor,
     }),
     log,
   });

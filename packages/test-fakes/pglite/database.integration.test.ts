@@ -210,6 +210,8 @@ describe("migration source", () => {
         ["3", "RESET ROLE; ALTER ROLE app_group BYPASSRLS;", /permission denied/u],
         ["4", "RESET ROLE; CREATE ROLE evil SUPERUSER;", /permission denied/u],
         ["5", "SET ROLE postgres;", /permission denied/u],
+        ["6", "SET SESSION AUTHORIZATION postgres;", /changes the session user/u],
+        ["7", "RESET SESSION AUTHORIZATION; CREATE ROLE evil SUPERUSER;", /permission denied/u],
       ] as const) {
         await expect(
           applyMigrations(db, [{ name: `${version}_m.sql`, version, up }]),
