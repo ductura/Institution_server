@@ -2,7 +2,8 @@
 -- (20261220870000). Acceptance: (1) the 11-argument app.commit_evidence_segment
 -- takes NULL or exactly {kind: "keep_local", conflictBaseRevision: M} with
 -- 0 <= M < the expected revision (20261220900000: M equal to it too is
--- refused); anything else is invalid and writes nothing; (2) a resolution is stored only with a reserved commit, never with
+-- refused), and (20261221050000) a revision in (M, expected] was written by a
+-- segment of another session; anything else is invalid and writes nothing; (2) a resolution is stored only with a reserved commit, never with
 -- a refused one; (3) a retry must send the same resolution, absence included;
 -- (4) the row is append only and no runtime role reaches the table;
 -- (5) a row that cannot be written undoes the commit; (6) the owner and the
@@ -31,10 +32,13 @@ $$;
 CREATE FUNCTION pg_temp.keep(p_base bigint) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
   SELECT jsonb_build_object('kind', 'keep_local', 'conflictBaseRevision', p_base)
 $$;
--- The descriptors of Ana's segments 2 and 3 of doc-a.
+-- The descriptors of Ana's segments 2 and 3 of doc-a. Segment 2 comes from a
+-- second session, so revision 2 lies over revision 1 of the first session and
+-- revision 3 over revision 2 of the second.
 CREATE FUNCTION pg_temp.seg2() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
   SELECT pg_temp.descriptor(p_segment => 'segment-a-2', p_sequence_from => 2, p_sequence_to => 2,
-                            p_hash => repeat('c', 64), p_predecessor => repeat('b', 64))
+                            p_hash => repeat('c', 64), p_predecessor => repeat('b', 64),
+                            p_session => 'capture-session-b')
 $$;
 CREATE FUNCTION pg_temp.seg3() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
   SELECT pg_temp.descriptor(p_segment => 'segment-a-3', p_sequence_from => 3, p_sequence_to => 3,
@@ -293,6 +297,40 @@ SELECT is(pg_temp.call5('ana', 'pkg-a', 'r-4',
     3, repeat('f', 64), repeat('1', 64), repeat('8', 64), pg_temp.keep(2)), 'not_accepting',
   'after the submission a commit with a resolution is not accepted');
 SELECT is(pg_temp.stored(), '2:0,3:1', 'and stores nothing');
+
+-- 10. keep_local stands only on a revision after M that another session wrote
+-- (20261221050000). Tomo's revisions 1 and 2 of doc-b both come from the
+-- first session; Ana's doc-a has a revision of another session, which does
+-- not count for doc-b.
+CREATE FUNCTION pg_temp.segb3(p_session text) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
+  SELECT pg_temp.descriptor(p_package => 'pkg-b', p_document => 'doc-b', p_segment => 'segment-b-3',
+                            p_sequence_from => 3, p_sequence_to => 3, p_hash => repeat('9', 64),
+                            p_predecessor => repeat('c', 64), p_session => p_session)
+$$;
+SELECT is(pg_temp.call5('tomo', 'pkg-b', 'tb-3-' || v.n, pg_temp.segb3(v.session), 2, repeat('e', 64),
+    repeat('f', 64), repeat('9', 64), pg_temp.keep(v.base)), 'invalid', 'refused: ' || v.why)
+FROM (VALUES
+  (1, 'capture-session-a', 1, 'over revision 2 of the same session'),
+  (2, 'capture-session-a', 0, 'over revisions 1 and 2 of the same session'),
+  (3, 'capture-session-b', 2, 'from another session, but with the base equal to the expected revision')
+) AS v (n, session, base, why)
+ORDER BY v.n;
+SELECT is(pg_temp.ask_as('ductus_evidence', 'tomo', $$ SELECT count(*)::text FROM evidence.receipt
+    WHERE client_request_id LIKE 'tb-3-%' $$), '0', 'the refused commits leave no receipt');
+SELECT is(pg_temp.ask_as('ductus_evidence', 'tomo', $$ SELECT current_revision::text FROM evidence.document WHERE id = 'doc-b' $$),
+  '2', 'nor a revision');
+SELECT is(pg_temp.ask_as('ductus_evidence', 'tomo', $$ SELECT count(*)::text FROM evidence.revision_resolution
+    WHERE document_id = 'doc-b' $$), '0', 'nor a resolution');
+SELECT is(pg_temp.call5('tomo', 'pkg-b', 'tb-3', pg_temp.segb3('capture-session-a'), 2, repeat('e', 64),
+    repeat('f', 64), repeat('9', 64), NULL), 'reserved', 'the same segment without a resolution is accepted');
+SELECT is(pg_temp.call5('tomo', 'pkg-b', 'tb-4',
+    pg_temp.descriptor(p_package => 'pkg-b', p_document => 'doc-b', p_segment => 'segment-b-4',
+                       p_sequence_from => 4, p_sequence_to => 4, p_hash => repeat('8', 64),
+                       p_predecessor => repeat('9', 64), p_session => 'capture-session-b'),
+    3, repeat('f', 64), repeat('1', 64), repeat('8', 64), pg_temp.keep(2)), 'reserved',
+  'a commit from another session over revision 3 of the first is accepted');
+SELECT is(pg_temp.ask_as('ductus_evidence', 'tomo', $$ SELECT string_agg(revision || ':' || conflict_base_revision, ',')
+    FROM evidence.revision_resolution WHERE document_id = 'doc-b' $$), '4:2', 'and its resolution is stored');
 
 SELECT * FROM finish();
 ROLLBACK;
