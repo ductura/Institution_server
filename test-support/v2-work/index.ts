@@ -38,7 +38,13 @@ export type V2Work = {
  * refused); the steps are the same v1 steps either way.
  */
 export async function buildV2Work(
-  options: { texts?: readonly string[]; formats?: readonly string[]; documentId?: string } = {},
+  options: {
+    texts?: readonly string[];
+    formats?: readonly string[];
+    documentId?: string;
+    /** The sequence of the first event: above 1, history before the record is not in it. */
+    firstSequence?: number;
+  } = {},
 ): Promise<V2Work> {
   const replayer = createEditStepsV1OnV2Replayer();
   const texts = options.texts ?? V2_WORK_TEXTS;
@@ -50,7 +56,7 @@ export async function buildV2Work(
   const hashes: string[] = [];
   let typed = 0;
   for (const [index, text] of texts.entries()) {
-    const sequence = index + 1;
+    const sequence = (options.firstSequence ?? 1) + index;
     const before = await sha256WebCrypto(documents.at(-1)!);
     // Position 1 is the start of the paragraph's text.
     const at = 1 + typed;
@@ -97,5 +103,59 @@ export async function buildV2Work(
     hashes,
     documents,
     head: { segmentHash: hashes.at(-1)!, segmentCount: hashes.length },
+  };
+}
+
+/** What a replay projection (server/domain/projection) needs of a step replayer. */
+type ProjectionStepReplayer<TDocument> = {
+  readonly transactionFormat: string;
+  load(canonical: JcsJsonValue): TDocument;
+  toCanonical(document: TDocument): JcsJsonValue;
+  steps(
+    document: TDocument,
+    event: { steps: readonly unknown[] },
+  ): AsyncIterable<{ document: TDocument; blockIds: readonly string[] }>;
+  toView(document: TDocument): JcsJsonValue;
+  blockText(document: TDocument, blockId: string): string | null;
+};
+
+type V2State = ReturnType<ReturnType<typeof createEditStepsV1OnV2Replayer>["load"]>;
+
+/** The text of each top-level block, by its id. */
+function blockTexts(state: V2State): Map<string, string> {
+  const texts = new Map<string, string>();
+  state.doc.forEach((block) => {
+    const id: unknown = block.attrs.nodeId;
+    if (typeof id === "string") texts.set(id, block.textContent);
+  });
+  return texts;
+}
+
+/**
+ * The projections' view of ductus-edit-steps-v1 over document v2, for tests:
+ * every step of an event applied on its own by the server's v1-on-v2 replayer
+ * (nothing here applies a step itself); the blocks a step touched are those
+ * whose text it changed.
+ */
+export function createReplayStepsV1OnV2(): ProjectionStepReplayer<V2State> {
+  const replayer = createEditStepsV1OnV2Replayer();
+  return {
+    transactionFormat: replayer.transactionFormat,
+    load: (canonical) => replayer.load(canonical),
+    toCanonical: (state) => replayer.toCanonical(state),
+    toView: (state) => state.doc.toJSON() as JcsJsonValue,
+    async *steps(state, event) {
+      let current = state;
+      for (const step of event.steps) {
+        const before = blockTexts(current);
+        current = replayer.apply(current, { ...event, steps: [step] } as never);
+        const after = blockTexts(current);
+        const touched = [...new Set([...before.keys(), ...after.keys()])].filter(
+          (id) => before.get(id) !== after.get(id),
+        );
+        yield { document: current, blockIds: touched.sort() };
+      }
+    },
+    blockText: (state, blockId) => blockTexts(state).get(blockId) ?? null,
   };
 }
