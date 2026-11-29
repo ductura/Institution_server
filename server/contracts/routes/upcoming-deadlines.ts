@@ -35,7 +35,7 @@ export const UpcomingDeadline = Type.Union([
   closed({
     kind: Type.Literal("review"),
     ...Common,
-    /** Submitted works of students the caller may read that wait (at least one). */
+    /** Submitted works of students the caller may read, not yet marked reviewed by the caller (at least one). */
     pendingCount: Type.Integer({ minimum: 1 }),
   }),
 ]);
@@ -51,7 +51,7 @@ export const upcomingDeadlinesGet = defineRoute({
   inventory: "app/api/me/upcoming-deadlines/route.ts",
   access: "signed_in",
   summary:
-    "The caller's nearest deadlines for the shell, at most limit items (1 to 5, default 3), by deadline then assignment id. submission: an assignment the caller is a student of (course or open mentorship) with no live submission, at the caller's effective deadline (an extension when there is one, then extended is true), only from the start of today (Europe/Zagreb) on. review: an assignment of a course the caller teaches with works submitted by students the caller may read, pendingCount of them, at the assignment's own deadline (the model has no deadline of a review), also when it has passed. Nothing of another institution, course or person. The identity comes from the session only. Any query other than one limit=1..5 is 422. A read that is not same-origin is 403.",
+    "The caller's nearest deadlines for the shell, at most limit items (1 to 5, default 3). Deadlines from the start of today (Europe/Zagreb) on come first, nearest first; then past deadlines, latest first; ties by assignment id. submission: an assignment the caller is a student of (course or open mentorship) with no live submission, at the caller's effective deadline (an extension when there is one, then extended is true), never a past one. review: an assignment of a course the caller teaches with works submitted by students the caller may read whose submitted revision the caller has not marked reviewed, pendingCount of them, at the assignment's own deadline (the model has no deadline of a review), also when it has passed. Nothing of another institution, course or person. The identity comes from the session only. Any query other than one limit=1..5 is 422. A read that is not same-origin is 403.",
   request: {
     query: closed({ limit: Type.Optional(Type.String({ pattern: "^[1-5]$" })) }),
   },

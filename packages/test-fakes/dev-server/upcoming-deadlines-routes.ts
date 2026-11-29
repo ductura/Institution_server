@@ -2,8 +2,9 @@
 // dev fake server. As institution.upcoming_deadlines: a student reads the
 // assignments of their courses without a submitted work, at the effective
 // deadline, from the start of today (UTC here) on; a teacher of a course reads
-// its assignments with submitted works, at the assignment's deadline. By
-// deadline, then id, at most `limit` (default 3).
+// its assignments with submitted works, at the assignment's deadline (the dev
+// state has no review marks). Coming deadlines first, nearest first, then past
+// ones, latest first; at most `limit` (default 3).
 import type { Operations } from "../../../server/contracts/generated/index.ts";
 
 import type { Handlers } from "./server.ts";
@@ -52,11 +53,15 @@ export const UPCOMING_DEADLINES_HANDLERS: Handlers = {
         if (pendingCount > 0) items.push({ kind: "review", ...common, dueAt, pendingCount });
       }
     }
-    items.sort((a, b) =>
-      a.dueAt === b.dueAt
-        ? a.assignmentId.localeCompare(b.assignmentId)
-        : a.dueAt.localeCompare(b.dueAt),
-    );
+    // Coming deadlines first, nearest first; then past ones (review only), latest first.
+    const past = (item: Item) => Date.parse(item.dueAt) < today.getTime();
+    items.sort((a, b) => {
+      if (past(a) !== past(b)) return past(a) ? 1 : -1;
+      if (a.dueAt !== b.dueAt) {
+        return past(a) ? b.dueAt.localeCompare(a.dueAt) : a.dueAt.localeCompare(b.dueAt);
+      }
+      return a.assignmentId.localeCompare(b.assignmentId);
+    });
     return { status: 200, body: { items: items.slice(0, limit) } };
   },
 };

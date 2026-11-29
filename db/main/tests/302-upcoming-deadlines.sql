@@ -1,15 +1,16 @@
 -- FUN-ROKOVI-LJUSKA-SRV (migration 20261221190000): institution.upcoming_deadlines(p_limit),
 -- the nearest deadlines of the shell. A student reads the open (not submitted) assignments
 -- with an effective deadline from the start of today on; a teacher reads the assignments of
--- the courses they teach with works waiting (live submissions of students they may read), by
--- the assignment's deadline. Nothing of another institution, another course or another
--- person. Personas of institution.inc: Vesna teaches K1 (Ana, Dora), Marko K2, Petra K3 at
+-- the courses they teach with works waiting (live submissions of students they may read whose
+-- submitted revision they have not marked reviewed, N-05), by the assignment's deadline.
+-- Coming deadlines first, then past ones, latest first. Nothing of another institution,
+-- another course or another person. Personas of institution.inc: Vesna teaches K1 (Ana, Dora), Marko K2, Petra K3 at
 -- fak-b (Tomo). Added here: Z4 of K1 closed yesterday, Z5 of K1 closes early today, Z6 of K1
 -- closed just before today began. Everything is invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
-SELECT plan(30);
+SELECT plan(36);
 
 CREATE TEMP TABLE day AS
 SELECT date_trunc('day', statement_timestamp(), 'Europe/Zagreb') AS today,
@@ -76,13 +77,18 @@ SELECT is(pg_temp.near('ana'), 'submission:Z5 submission:Z1', 'Ana does not get 
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES
-  ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
+  ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora')),
+  ('project-a4', pg_temp.id('fak_a'), pg_temp.id('z4'), pg_temp.id('ana'));
 INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash) VALUES
-  ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d'));
+  ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d')),
+  ('doc-a4', pg_temp.id('fak_a'), 'project-a4', pg_temp.id('ana'), pg_temp.h('p'));
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
 VALUES ('doc-d', pg_temp.id('fak_a'), 0, NULL, pg_temp.id('dora'), pg_temp.h('d')),
        ('doc-d', pg_temp.id('fak_a'), 1, 0, pg_temp.id('dora'), pg_temp.h('e')),
-       ('doc-b', pg_temp.id('fak_b'), 1, 0, pg_temp.id('tomo'), pg_temp.h('t'));
+       ('doc-b', pg_temp.id('fak_b'), 1, 0, pg_temp.id('tomo'), pg_temp.h('t')),
+       ('doc-a4', pg_temp.id('fak_a'), 0, NULL, pg_temp.id('ana'), pg_temp.h('p')),
+       ('doc-a4', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), pg_temp.h('q')),
+       ('doc-a4', pg_temp.id('fak_a'), 2, 1, pg_temp.id('ana'), pg_temp.h('r'));
 INSERT INTO evidence.submission_request (
   id, institution_id, assignment_id, assignment_version, project_id, document_id, principal_id,
   revision, content_hash, requested_at
@@ -93,28 +99,57 @@ SELECT r.id::uuid, pg_temp.id(r.fak), pg_temp.id(r.z), r.version, r.project, r.d
     ('00000000-0000-4000-8000-0000000003e1', 'fak_a', 'z1', 2, 'project-d', 'doc-d', 'dora', 1, 'e',
      day.z1_due - interval '1 day'),
     ('00000000-0000-4000-8000-0000000003e2', 'fak_b', 'z3', 1, 'project-b', 'doc-b', 'tomo', 1, 't',
-     day.z3_due - interval '1 day')
+     day.z3_due - interval '1 day'),
+    -- Ana's Z4 after its deadline (yesterday), at revision 2.
+    ('00000000-0000-4000-8000-0000000003e3', 'fak_a', 'z4', 1, 'project-a4', 'doc-a4', 'ana', 2, 'r',
+     day.today - interval '1 day' + interval '1 hour')
   ) AS r (id, fak, z, version, project, doc, who, revision, letter, at);
 INSERT INTO evidence.submission (
   submission_request_id, institution_id, principal_id, assignment_id, assignment_version, revision,
   artifact_hash, requested_at, due_at, recorded_at
 )
 SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision,
-       q.content_hash, q.requested_at, CASE WHEN q.assignment_id = pg_temp.id('z1') THEN day.z1_due ELSE day.z3_due END,
+       q.content_hash, q.requested_at,
+       CASE q.assignment_id WHEN pg_temp.id('z1') THEN day.z1_due WHEN pg_temp.id('z3') THEN day.z3_due
+                            ELSE day.today - interval '1 day' END,
        q.requested_at + interval '2 seconds'
   FROM evidence.submission_request q, day
- WHERE q.id IN ('00000000-0000-4000-8000-0000000003e1', '00000000-0000-4000-8000-0000000003e2');
+ WHERE q.id IN ('00000000-0000-4000-8000-0000000003e1', '00000000-0000-4000-8000-0000000003e2',
+                '00000000-0000-4000-8000-0000000003e3');
 SET CONSTRAINTS ALL IMMEDIATE;
 RESET ROLE;
 
 SELECT is(pg_temp.near('dora'), 'submission:Z5 submission:Z4+', 'Dora submitted Z1: it leaves her list');
 SELECT is(pg_temp.near('ana'), 'submission:Z5 submission:Z1', 'Ana has not submitted Z1: it stays');
-SELECT is(pg_temp.near('vesna'), 'review:Z1:1', 'Vesna reads Z1 of her K1 with one work waiting');
+SELECT is(pg_temp.near('vesna'), 'review:Z1:1 review:Z4:1',
+  'Vesna reads Z1 (coming) first, then Z4 (closed yesterday, Ana''s late work waits)');
+SELECT is(pg_temp.near('vesna', 1), 'review:Z1:1', 'an old assignment never pushes a coming deadline out');
 SELECT is(pg_temp.ask('vesna', $$ SELECT concat_ws(' ', course_name, extended,
-    due_at = (SELECT z1_due FROM day)) FROM institution.upcoming_deadlines(3) $$),
+    due_at = (SELECT z1_due FROM day)) FROM institution.upcoming_deadlines(1) $$),
   'K1 f t', 'by the assignment''s own deadline, since the model has no deadline of a review');
 SELECT is(pg_temp.near('tomo'), '-', 'Tomo submitted Z3: nothing is open for him');
 SELECT is(pg_temp.near('petra'), 'review:Z3:1', 'Petra reads Z3 of her K3 at fak-b with one work waiting');
+
+-- A student in one course and a teacher in another: her coming deadline as a
+-- student comes before the closed assignment whose work waits for her.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'student');
+SELECT is(pg_temp.near('vesna'), 'review:Z1:1 submission:Z2 review:Z4:1',
+  'Vesna, also a student of K2, reads Z2 to submit between her two reviews');
+SELECT is(pg_temp.near('vesna', 2), 'review:Z1:1 submission:Z2', 'with two items the closed Z4 is left out');
+
+-- Works the teacher marked reviewed (N-05, collaboration.work_review) no longer wait.
+INSERT INTO collaboration.work_review (institution_id, document_id, teacher_id, assignment_id, owner_id, reviewed_revision)
+VALUES (pg_temp.id('fak_a'), 'doc-d', pg_temp.id('marko'), pg_temp.id('z1'), pg_temp.id('dora'), 1),
+       (pg_temp.id('fak_a'), 'doc-a4', pg_temp.id('vesna'), pg_temp.id('z4'), pg_temp.id('ana'), 1);
+SELECT is(pg_temp.near('vesna'), 'review:Z1:1 submission:Z2 review:Z4:1',
+  'Marko''s mark is not Vesna''s, and her mark of revision 1 is older than Ana''s submitted revision 2');
+INSERT INTO collaboration.work_review (institution_id, document_id, teacher_id, assignment_id, owner_id, reviewed_revision)
+VALUES (pg_temp.id('fak_a'), 'doc-d', pg_temp.id('vesna'), pg_temp.id('z1'), pg_temp.id('dora'), 1);
+UPDATE collaboration.work_review SET reviewed_revision = 2
+ WHERE document_id = 'doc-a4' AND teacher_id = pg_temp.id('vesna');
+SELECT is(pg_temp.near('vesna'), 'submission:Z2',
+  'Vesna reviewed Dora''s Z1 and Ana''s Z4 at their submitted revisions: nothing waits for her');
 
 -- 4. Someone else's course, institution or work yields nothing.
 SELECT is(pg_temp.near('marko'), '-', 'Marko teaches K2 only: Dora''s work in K1 is not his');
@@ -124,8 +159,8 @@ SELECT is(pg_temp.near('nina'), '-', 'Nina, a teacher no one confirmed, in no co
 
 -- A teacher who leaves the course no longer sees its waiting works.
 UPDATE institution.course_member SET member_to = now()
- WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna') AND member_to IS NULL;
-SELECT is(pg_temp.near('vesna'), '-', 'Vesna left K1: Z1 no longer waits for her');
+ WHERE course_id = pg_temp.id('k3') AND user_id = pg_temp.id('petra') AND member_to IS NULL;
+SELECT is(pg_temp.near('petra'), '-', 'Petra left K3: Z3 no longer waits for her');
 
 -- 5. The limit is 1..5.
 SELECT is(pg_temp.near('ana', 0), '22023: limit must be between 1 and 5', 'a limit of 0 is refused');
@@ -146,6 +181,8 @@ SELECT is((SELECT count(*)::integer FROM pg_proc p, aclexplode(p.proacl) a
           0, 'only ductus_app may execute it besides its owner, PUBLIC included');
 SELECT has_index('institution', 'seminar_group_teacher', 'seminar_group_teacher_user_open_idx', ARRAY['user_id'],
   'a teacher''s open group places are found by user');
+SELECT has_index('collaboration', 'work_review', 'work_review_teacher_idx',
+  ARRAY['teacher_id', 'assignment_id', 'owner_id'], 'a teacher''s review marks are found by assignment and student');
 
 SELECT * FROM finish();
 ROLLBACK;
