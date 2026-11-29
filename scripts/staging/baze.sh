@@ -49,6 +49,15 @@ glavni_url() {
 korak3() {
   glavni_url
   echo "== Korak 3: vlasnik baze"
+  local ime
+  ime=$(psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -At -c "SELECT current_database()" | tr -d '\r')
+  if [ "$ime" != "ductus" ]; then
+    echo "Baza u URL-u je '$ime', a migracije traže 'ductus' (Render dodaje sufiks)."
+    printf '%s\n' "SELECT 'CREATE DATABASE ductus' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'ductus')" '\gexec' \
+      | psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
+    echo "Baza ductus postoji. Ponovno pokreni s URL-om koji završava na /ductus?sslmode=require." >&2
+    exit 1
+  fi
   local red
   red=$(psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -At -c "SELECT rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname = current_user" | tr -d '\r')
   echo "rolcreaterole|rolbypassrls = $red"
@@ -109,6 +118,12 @@ korak4() {
             CREATE ROLE ductus_logs_migrator NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
           END IF;
         END \$\$"
+  # Render shemu public daje svom korisniku; lokalno (i migrator.sql) očekuje pg_database_owner.
+  psql "$STG_LOGS_OWNER_URL" -v ON_ERROR_STOP=1 -q -c "DO \$\$ BEGIN
+      IF (SELECT nspowner::regrole::text FROM pg_namespace WHERE nspname = 'public') <> 'pg_database_owner' THEN
+        ALTER SCHEMA public OWNER TO pg_database_owner;
+      END IF;
+    END \$\$"
   psql "$STG_LOGS_OWNER_URL" -v ON_ERROR_STOP=1 -q -f db/logs/local/migrator.sql
   node scripts/db/migrate-locked.ts --database logs --url "$STG_LOGS_OWNER_URL&role=ductus_logs_migrator"
   citaj_tajnu STG_LOGS_PASSWORD "Lozinka za ductura_stg_logs"
@@ -131,7 +146,7 @@ korak6() {
       -c "GRANT ductus_identity, ductus_evidence TO CURRENT_USER WITH INHERIT TRUE, SET TRUE" \
       -c "GRANT ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
     sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' db/main/local/seed.sql \
-      | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 2 or die "issuer not found twice\n"' \
+      | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g or die "issuer not found\n"' \
       | psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
   else
     echo "rolbypassrls = f: ide samo prvi dio seeda (ustanove i issuer), bez administratora i kolegija (docs/STAGING.md, Otvoreno)."
