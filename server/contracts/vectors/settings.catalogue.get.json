@@ -30,7 +30,7 @@
               "key": "network.session_idle_minutes",
               "levels": ["network_security"],
               "kind": "integer",
-              "default": 120,
+              "default": 30,
               "min": 15,
               "max": 120
             },

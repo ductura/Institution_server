@@ -24,6 +24,8 @@ import {
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
   createDatabases,
+  createIdleMinutesFor,
+  createIdleTracker,
   createEvidenceCommitRouteFor,
   createInstitutionCourseRoutesFor,
   createInternalInstitutionRoutes,
@@ -284,7 +286,9 @@ const layersFor = (databases: ReturnType<typeof createDatabases>) =>
 
 // SRV-1401 (M1.6): CSP, Permissions-Policy and HSTS on every answer, HSTS
 // only outside local work (NODE_ENV development or test, the one definition
-// of production); idle sessions get 401 session_idle_expired after 30 minutes.
+// of production); idle sessions get 401 session_idle_expired after
+// network.session_idle_minutes (settings.session_idle_minutes(), read once a
+// minute per session), or after 30 minutes when it is not set (MAIN-FIX-ISTEK).
 // STG-PRIJAVA (Ductus#2055): DUCTURA_DEPLOYMENT=staging on an APP_ORIGIN
 // outside the production domain marks every answer X-Ductura-Deployment:
 // staging and is announced at start; staging on a production origin or any
@@ -651,15 +655,17 @@ async function main(): Promise<void> {
       ...routesOf(AREAS),
     ],
   };
-  const running = await startServer({ ...options, routes: limitAccount(options.routes) }).catch(
-    (error: unknown) => {
-      // A system error has a code (EADDRINUSE, EACCES); anything else is a
-      // programming error of the route table, whose message names no value.
-      logStartupFailed(error);
-      process.exitCode = 1;
-      return undefined;
-    },
-  );
+  const running = await startServer({
+    ...options,
+    routes: limitAccount(options.routes),
+    idle: createIdleTracker({ minutesFor: createIdleMinutesFor(databases.main.withActor) }),
+  }).catch((error: unknown) => {
+    // A system error has a code (EADDRINUSE, EACCES); anything else is a
+    // programming error of the route table, whose message names no value.
+    logStartupFailed(error);
+    process.exitCode = 1;
+    return undefined;
+  });
   if (running === undefined) return;
 
   // Metrics (S-1K.4-b, DAN-834-5a): every METRICS_INTERVAL_MS one round of

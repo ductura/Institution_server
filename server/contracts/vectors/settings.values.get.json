@@ -74,7 +74,7 @@
           "inherited": [
             {
               "key": "network.session_idle_minutes",
-              "value": 120,
+              "value": 30,
               "source": "default",
               "bound": null
             }
