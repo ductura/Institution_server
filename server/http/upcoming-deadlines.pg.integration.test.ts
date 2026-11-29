@@ -9,9 +9,11 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../test-support/database/index.ts";
-import type { WithActor } from "../database/index.ts";
-
-import { createUpcomingDeadlinesReader, type UpcomingDeadline } from "./upcoming-deadlines.ts";
+import {
+  createUpcomingDeadlinesReader,
+  type UpcomingDeadline,
+  type WithActor,
+} from "../database/index.ts";
 
 const FIXTURES = new URL("../../db/main/tests/fixtures/", import.meta.url);
 const TOKEN = {

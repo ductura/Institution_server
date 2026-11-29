@@ -573,6 +573,15 @@ export {
   createStudentAssignmentsReader,
   createStudentMentoredAssignmentsReader,
 } from "./student-assignments.ts";
+// FUN-ROKOVI-LJUSKA-SRV: the caller's nearest deadlines for the shell.
+export {
+  createUpcomingDeadlinesReader,
+  UPCOMING_DEADLINES_SQL,
+  upcomingDeadlineOf,
+  type UpcomingDeadline,
+  type UpcomingDeadlinesRead,
+  type UpcomingDeadlinesReader,
+} from "./upcoming-deadlines.ts";
 export type {
   StudentAssignmentRow,
   StudentAssignmentsRead,
