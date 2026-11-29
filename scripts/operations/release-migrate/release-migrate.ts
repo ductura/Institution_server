@@ -32,8 +32,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 
-import pg from "pg";
-
 import {
   AGE_RECIPIENT_ENV,
   BackupError,
@@ -53,6 +51,7 @@ import {
   type Database,
 } from "../../db/index.ts";
 import { BACKUP_DIR_ENV, PG_BIN_DIR_ENV, processLaunch, splitPassword } from "../backup/index.ts";
+import { runPsql } from "./psql.ts";
 
 export const RELEASE_URL_ENV = "DUCTURA_RELEASE_URL";
 export const READY_URL_ENV = "DUCTURA_RELEASE_READY_URL";
@@ -116,7 +115,7 @@ const quote = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;
  */
 export function restoreCommand(set: string, name: string): string {
   return [
-    "DUCTURA_RESTORE_URL='postgres://<owner>@<host>:<port>/<new_empty_database>'",
+    "DUCTURA_RESTORE_URL='<postgres:// URL of the new_empty_database, as its owner>'",
     "DUCTURA_BACKUP_AGE_IDENTITY_FILE='<path of the age private key>'",
     "DUCTURA_RESTORE_CONFIRM='<new_empty_database>'",
     `pnpm backup:restore ${quote(set)} ${name} --remote`,
@@ -315,31 +314,29 @@ export function readConfig(argv: readonly string[], env: Env): ReleaseConfig | s
 }
 
 /** schema_migrations as the migrator (the ledger is the migrator's alone, D-91 (6)). */
-export async function readAppliedVersions(config: ReleaseConfig): Promise<string[] | null> {
-  // pg lets the connection string override a separate password, so the
-  // password goes back into the URL here, in memory only.
-  const url = new URL(config.url);
-  if (config.password !== undefined) url.password = encodeURIComponent(config.password);
-  const client = new pg.Client({
-    connectionString: url.href,
-    connectionTimeoutMillis: 10_000,
-    application_name: "ductura-release-migrate",
-  });
-  client.on("error", () => {});
-  await client.connect();
-  try {
-    await client.query(`SET ROLE ${client.escapeIdentifier(config.database.migrator)}`);
-    const table = await client.query<{ present: boolean }>(
-      "SELECT to_regclass('public.schema_migrations') IS NOT NULL AS present",
-    );
-    if (table.rows[0]?.present !== true) return null;
-    const rows = await client.query<{ version: string }>(
-      "SELECT version::text AS version FROM public.schema_migrations ORDER BY version",
-    );
-    return rows.rows.map((row) => row.version);
-  } finally {
-    await client.end().catch(() => {});
-  }
+export async function readAppliedVersions(
+  config: ReleaseConfig,
+  launch: Launch,
+): Promise<string[] | null> {
+  // The table is read only when it exists: query_to_xml runs the inner query
+  // only in the ELSE branch, so a database without a ledger answers "missing".
+  const result = await runPsql(launch, config.pgBinDir, config, [
+    `SET ROLE "${config.database.migrator}"`,
+    `SELECT CASE WHEN to_regclass('public.schema_migrations') IS NULL THEN 'missing'
+       ELSE 'versions:' || coalesce((xpath('/row/v/text()', query_to_xml(
+         'SELECT string_agg(version::text, '','' ORDER BY version) AS v FROM public.schema_migrations',
+         false, true, '')))[1]::text, '') END`,
+  ]);
+  const out = result.stdout.trim();
+  if (result.code !== 0) throw new Error("ledger_unreadable");
+  if (out === "missing") return null;
+  if (!out.startsWith("versions:")) throw new Error("ledger_unreadable");
+  const versions = out
+    .slice("versions:".length)
+    .split(",")
+    .filter((v) => v !== "");
+  if (!versions.every((v) => /^\d{1,32}$/.test(v))) throw new Error("ledger_unreadable");
+  return versions;
 }
 
 /** Polls `url` until 200 or `timeoutS`; waits Retry-After (1 to 10 s) between tries. */
@@ -425,7 +422,7 @@ export async function main(
   return runRelease(
     { database, migrations, ledgerText },
     {
-      readApplied: () => readAppliedVersions(config),
+      readApplied: () => readAppliedVersions(config, launch),
       backup: async () => {
         const result = await createDatabaseBackup({
           databases: [{ name: database.name, url: config.url, password: config.password }],

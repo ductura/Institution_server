@@ -1,5 +1,6 @@
 // Public interface of scripts/operations/release-migrate (POG-MIGRACIJE, M11.2):
 // the release migration with preflight, backup, migrate-locked and readiness.
+export { runPsql, type PsqlResult, type PsqlTarget } from "./psql.ts";
 export {
   DEFAULT_READY_TIMEOUT_S,
   READY_TIMEOUT_ENV,

@@ -27,8 +27,6 @@ import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
-import pg from "pg";
-
 import {
   BackupError,
   createDatabaseBackup,
@@ -38,6 +36,7 @@ import {
 } from "../../../server/backup/index.ts";
 import { startDbmate, versionOf } from "../../db/index.ts";
 import { processLaunch, splitPassword } from "../backup/index.ts";
+import { runPsql, type PsqlTarget } from "../release-migrate/index.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 export const HEAD_MIGRATIONS_DIR = join(ROOT, "db/main/migrations");
@@ -199,77 +198,86 @@ const DIGEST: readonly string[] = [
   `SELECT 'extension ' || extname || ' ' || extversion AS line FROM pg_extension`,
 ];
 
-/** Schema digest, row counts and applied versions of the database at `url`. */
-export async function readState(url: string): Promise<DatabaseState> {
-  const client = new pg.Client({
-    connectionString: url,
-    application_name: "ductura-migration-drill",
-  });
-  // A dropped connection rejects the pending query; it must not crash the process.
-  client.on("error", () => {});
-  await client.connect();
-  try {
-    const schema: string[] = [];
-    for (const query of DIGEST) {
-      const result = await client.query<{ line: string }>(query);
-      schema.push(...result.rows.map((row) => row.line));
+/** A database of the drill's cluster as psql and server/backup take it. */
+type Target = PsqlTarget;
+
+// Each line leaves psql hex-encoded, so a newline inside a definition (a
+// CHECK with a literal line break) cannot split it.
+const hexLines = (query: string, prefix: string): string =>
+  `SELECT encode(convert_to('${prefix}' || line, 'UTF8'), 'hex') FROM (${query}) AS q;`;
+
+const STATE_SQL = [
+  ...DIGEST.map((query) => hexLines(query, "s ")),
+  // Row counts in one statement: query_to_xml runs a count per table.
+  hexLines(
+    `SELECT format('%I.%I', n.nspname, c.relname) || ' ' || (xpath('/row/n/text()',
+            query_to_xml(format('SELECT count(*) AS n FROM %I.%I', n.nspname, c.relname),
+            false, true, '')))[1]::text AS line
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE ${SYSTEM} AND c.relkind IN ('r', 'p')`,
+    "r ",
+  ),
+  // The ledger only when it exists (query_to_xml runs only in the ELSE branch).
+  hexLines(
+    `SELECT v AS line FROM unnest(string_to_array(CASE
+       WHEN to_regclass('public.schema_migrations') IS NULL THEN ''
+       ELSE (xpath('/row/v/text()', query_to_xml(
+         'SELECT string_agg(version::text, '','') AS v FROM public.schema_migrations',
+         false, true, '')))[1]::text END, ',')) AS v`,
+    "v ",
+  ),
+].join("\n");
+
+/** Schema digest, row counts and applied versions of the database `target`. */
+export async function readState(
+  launch: Launch,
+  pgBinDir: string | undefined,
+  target: Target,
+): Promise<DatabaseState> {
+  const result = await runPsql(launch, pgBinDir, target, [], STATE_SQL);
+  if (result.code !== 0) throw new Error("state_unreadable");
+  const schema: string[] = [];
+  const rows: Record<string, number> = {};
+  const versions: string[] = [];
+  for (const hex of result.stdout.split("\n")) {
+    if (hex === "") continue;
+    const line = Buffer.from(hex, "hex").toString("utf8");
+    const body = line.slice(2);
+    if (line.startsWith("s ")) schema.push(body);
+    else if (line.startsWith("v ")) versions.push(body);
+    else if (line.startsWith("r ")) {
+      const space = body.lastIndexOf(" ");
+      rows[body.slice(0, space)] = Number(body.slice(space + 1));
     }
-    schema.sort();
-    const tables = await client.query<{ name: string }>(
-      `SELECT format('%I.%I', n.nspname, c.relname) AS name
-         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE ${SYSTEM} AND c.relkind IN ('r', 'p') ORDER BY 1`,
-    );
-    const rows: Record<string, number> = {};
-    for (const { name } of tables.rows) {
-      const count = await client.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${name}`);
-      rows[name] = count.rows[0]?.n ?? -1;
-    }
-    const present = await client.query<{ present: boolean }>(
-      "SELECT to_regclass('public.schema_migrations') IS NOT NULL AS present",
-    );
-    const versions =
-      present.rows[0]?.present === true
-        ? (
-            await client.query<{ version: string }>(
-              "SELECT version::text AS version FROM public.schema_migrations ORDER BY 1",
-            )
-          ).rows.map((row) => row.version)
-        : [];
-    return { schema, rows, versions };
-  } finally {
-    await client.end().catch(() => {});
   }
+  return { schema: schema.sort(), rows, versions: versions.sort() };
 }
 
-/** `url` pointing at `database` of the same cluster. */
-function inCluster(url: string, database: string): string {
-  const parsed = new URL(url);
+/** `target` pointing at `database` of the same cluster. */
+function inCluster(target: Target, database: string): Target {
+  const parsed = new URL(target.url);
   parsed.pathname = `/${database}`;
-  return parsed.href;
+  return { url: parsed.href, password: target.password };
 }
 
-async function sql(url: string, text: string): Promise<void> {
-  const client = new pg.Client({
-    connectionString: url,
-    application_name: "ductura-migration-drill",
-  });
-  // A dropped connection rejects the pending query; it must not crash the process.
-  client.on("error", () => {});
-  await client.connect();
-  try {
-    await client.query(text);
-  } finally {
-    await client.end().catch(() => {});
-  }
+async function sql(
+  launch: Launch,
+  pgBinDir: string | undefined,
+  target: Target,
+  text: string,
+): Promise<void> {
+  const result = await runPsql(launch, pgBinDir, target, [], text);
+  if (result.code !== 0) throw new Error("sql_failed");
 }
 
 /** dbmate up over `dir` as the migrator; resolves with dbmate's exit code. */
-function dbmateUp(url: string, dir: string, write: (line: string) => void): Promise<number> {
-  const migrator = new URL(url);
+function dbmateUp(target: Target, dir: string, write: (line: string) => void): Promise<number> {
+  const migrator = new URL(target.url);
   migrator.searchParams.set("sslmode", migrator.searchParams.get("sslmode") ?? "disable");
   migrator.searchParams.append("role", MIGRATOR);
-  const child = startDbmate(migrator.href, { stdio: ["ignore", "pipe", "pipe"] }, dir);
+  const env: NodeJS.ProcessEnv = { PATH: process.env["PATH"] };
+  if (target.password !== undefined) env["PGPASSWORD"] = target.password;
+  const child = startDbmate(migrator.href, { stdio: ["ignore", "pipe", "pipe"], env }, dir);
   let tail = "";
   for (const stream of [child.stdout, child.stderr]) {
     stream?.setEncoding("utf8");
@@ -319,9 +327,11 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
   const suffix = options.suffix ?? randomBytes(4).toString("hex");
   const source = `migration_drill_${suffix}`;
   const restored = `migration_drill_${suffix}_restored`;
-  const sourceUrl = inCluster(options.clusterUrl, source);
-  const restoredUrl = inCluster(options.clusterUrl, restored);
-  const adminUrl = inCluster(options.clusterUrl, "postgres");
+  const cluster = splitPassword(options.clusterUrl);
+  if (cluster === null) return { ok: false, problem: "target_not_local" };
+  const sourceDb = inCluster(cluster, source);
+  const restoredDb = inCluster(cluster, restored);
+  const admin = inCluster(cluster, "postgres");
   const work = await mkdtemp(join(tmpdir(), "migration-drill-"));
   const durationsMs: Record<string, number> = {};
   const timed = async <T>(step: string, run: () => Promise<T>): Promise<T> => {
@@ -341,9 +351,9 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
     await mkdir(upToDir);
     const upTo = migrationsUpTo(names, options.version);
     for (const name of upTo) await copyFile(join(headDir, name), join(upToDir, name));
-    await sql(adminUrl, `CREATE DATABASE ${source}`);
-    await sql(sourceUrl, await readFile(MIGRATOR_SQL, "utf8"));
-    const toX = await timed("migrateToVersion", () => dbmateUp(sourceUrl, upToDir, write));
+    await sql(launch, options.pgBinDir, admin, `CREATE DATABASE ${source}`);
+    await sql(launch, options.pgBinDir, sourceDb, await readFile(MIGRATOR_SQL, "utf8"));
+    const toX = await timed("migrateToVersion", () => dbmateUp(sourceDb, upToDir, write));
     if (toX !== 0) return { ok: false, problem: "migrate_to_version_failed" };
     write(
       JSON.stringify({
@@ -356,11 +366,11 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
 
     // 2. Invented rows, then the state at X.
     try {
-      await sql(sourceUrl, await readFile(SEED_SQL, "utf8"));
+      await sql(launch, options.pgBinDir, sourceDb, await readFile(SEED_SQL, "utf8"));
     } catch {
       return { ok: false, problem: "seed_failed" };
     }
-    const atX = await readState(sourceUrl);
+    const atX = await readState(launch, options.pgBinDir, sourceDb);
     const rowsAtX = Object.values(atX.rows).reduce((total, n) => total + n, 0);
     write(
       JSON.stringify({
@@ -372,13 +382,11 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
     );
 
     // 3. The copy, through POG-BACKUP.
-    const split = splitPassword(sourceUrl);
-    if (split === null) return { ok: false, problem: "target_not_local" };
     let set: string;
     try {
       const backup = await timed("backup", () =>
         createDatabaseBackup({
-          databases: [{ name: "main", url: split.url, password: split.password }],
+          databases: [{ name: "main", url: sourceDb.url, password: sourceDb.password }],
           directory: join(work, "backups"),
           encryptor,
           launch,
@@ -399,9 +407,9 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
     }
 
     // 4. Up to HEAD; the database must now differ from X.
-    const toHead = await timed("migrateToHead", () => dbmateUp(sourceUrl, headDir, write));
+    const toHead = await timed("migrateToHead", () => dbmateUp(sourceDb, headDir, write));
     if (toHead !== 0) return { ok: false, problem: "migrate_to_head_failed" };
-    const atHead = await readState(sourceUrl);
+    const atHead = await readState(launch, options.pgBinDir, sourceDb);
     const headChanges = schemaChanges(atX.schema, atHead.schema).length;
     if (
       atHead.versions.at(-1) !== head ||
@@ -412,16 +420,14 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
     write(JSON.stringify({ step: "migrate_to_head", ok: true, head, schemaChanges: headChanges }));
 
     // 5. The copy into a new empty database, which must equal X.
-    await sql(adminUrl, `CREATE DATABASE ${restored}`);
-    const target = splitPassword(restoredUrl);
-    if (target === null) return { ok: false, problem: "target_not_local" };
+    await sql(launch, options.pgBinDir, admin, `CREATE DATABASE ${restored}`);
     try {
       await timed("restore", () =>
         restoreDatabaseBackup({
           set,
           name: "main",
-          targetUrl: target.url,
-          targetPassword: target.password,
+          targetUrl: restoredDb.url,
+          targetPassword: restoredDb.password,
           encryptor,
           launch,
           pgBinDir: options.pgBinDir,
@@ -431,7 +437,7 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
       const code = error instanceof BackupError ? error.code : "restore_failed";
       return { ok: false, problem: "restore_failed", detail: [code] };
     }
-    const back = await readState(restoredUrl);
+    const back = await readState(launch, options.pgBinDir, restoredDb);
     const missing = schemaChanges(back.schema, atX.schema);
     const extra = schemaChanges(atX.schema, back.schema);
     if (missing.length + extra.length > 0) {
@@ -461,7 +467,12 @@ export async function runMigrationDrill(options: DrillOptions): Promise<DrillRep
     };
   } finally {
     for (const database of [restored, source]) {
-      await sql(adminUrl, `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`).catch(() => {});
+      await sql(
+        launch,
+        options.pgBinDir,
+        admin,
+        `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`,
+      ).catch(() => {});
     }
     await rm(work, { recursive: true, force: true });
   }

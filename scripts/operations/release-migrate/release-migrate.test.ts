@@ -8,7 +8,12 @@ import { describe, expect, it } from "vitest";
 
 import { databaseNamed } from "../../db/index.ts";
 import { BackupError } from "../../../server/backup/index.ts";
+import { AGE_RECIPIENT_ENV } from "../../../server/backup/index.ts";
+import { BACKUP_DIR_ENV } from "../backup/index.ts";
 import {
+  READY_TIMEOUT_ENV,
+  READY_URL_ENV,
+  RELEASE_URL_ENV,
   planRelease,
   readConfig,
   releaseMigrateMain,
@@ -29,11 +34,11 @@ const LEDGER = [...FILES].map(([name, bytes]) => `${sha(bytes.toString())}  ${na
 const SET = "/srv/kopije/ductura-backup-20261129T031500Z";
 const RECIPIENT = `age1${"q".repeat(58)}`;
 const ENV = {
-  DUCTURA_RELEASE_URL:
+  [RELEASE_URL_ENV]:
     "postgres://vlasnik:tajna-lozinka-izmisljena@db.example.invalid:5432/ductura?sslmode=require",
-  DUCTURA_RELEASE_READY_URL: "https://server.example.invalid/api/v1/ready",
-  DUCTURA_BACKUP_DIR: "/srv/kopije",
-  DUCTURA_BACKUP_AGE_RECIPIENT: RECIPIENT,
+  [READY_URL_ENV]: "https://server.example.invalid/api/v1/ready",
+  [BACKUP_DIR_ENV]: "/srv/kopije",
+  [AGE_RECIPIENT_ENV]: RECIPIENT,
 };
 
 type Calls = string[];
@@ -224,7 +229,7 @@ describe("readConfig", () => {
     expect(config.readyTimeoutS).toBe(120);
     const logs = readConfig(["--database", "logs"], {
       ...ENV,
-      DUCTURA_RELEASE_URL: "postgres://vlasnik@db.example.invalid/ductus_logs",
+      [RELEASE_URL_ENV]: "postgres://vlasnik@db.example.invalid/ductus_logs",
     });
     expect(typeof logs === "string" ? logs : logs.migrateUrl).toContain(
       "role=ductus_logs_migrator",
@@ -234,33 +239,25 @@ describe("readConfig", () => {
   it.each([
     [["--database", "nema"], {}, "database_unknown"],
     [["--url", "x"], {}, "usage"],
-    [[], { DUCTURA_RELEASE_URL: "" }, "url_missing"],
-    [[], { DUCTURA_RELEASE_URL: "postgres://v@db.example.invalid/ductura#?host=x" }, "url_invalid"],
+    [[], { [RELEASE_URL_ENV]: "" }, "url_missing"],
+    [[], { [RELEASE_URL_ENV]: "postgres://v@db.example.invalid/ductura#?host=x" }, "url_invalid"],
     [
       [],
-      { DUCTURA_RELEASE_URL: "postgres://v@db.example.invalid/ductura?role=ductus_migrator" },
+      { [RELEASE_URL_ENV]: "postgres://v@db.example.invalid/ductura?role=ductus_migrator" },
       "url_invalid",
     ],
     [
       [],
-      { DUCTURA_RELEASE_URL: "postgres://v@db.example.invalid/ductura?host=other.invalid" },
+      { [RELEASE_URL_ENV]: "postgres://v@db.example.invalid/ductura?host=other.invalid" },
       "url_invalid",
     ],
-    [[], { DUCTURA_RELEASE_URL: "postgres://v@db.example.invalid/ductus_logs" }, "url_invalid"],
-    [
-      [],
-      { DUCTURA_RELEASE_READY_URL: "https://server.example.invalid/api/v1/health" },
-      "ready_url_invalid",
-    ],
-    [
-      [],
-      { DUCTURA_RELEASE_READY_URL: "ftp://server.example.invalid/api/v1/ready" },
-      "ready_url_invalid",
-    ],
-    [[], { DUCTURA_RELEASE_READY_TIMEOUT_S: "0" }, "ready_timeout_invalid"],
-    [[], { DUCTURA_RELEASE_READY_TIMEOUT_S: "1.5" }, "ready_timeout_invalid"],
-    [[], { DUCTURA_BACKUP_DIR: "" }, "directory_missing"],
-    [[], { DUCTURA_BACKUP_AGE_RECIPIENT: "age1short" }, "recipient_invalid"],
+    [[], { [RELEASE_URL_ENV]: "postgres://v@db.example.invalid/ductus_logs" }, "url_invalid"],
+    [[], { [READY_URL_ENV]: "https://server.example.invalid/api/v1/health" }, "ready_url_invalid"],
+    [[], { [READY_URL_ENV]: "ftp://server.example.invalid/api/v1/ready" }, "ready_url_invalid"],
+    [[], { [READY_TIMEOUT_ENV]: "0" }, "ready_timeout_invalid"],
+    [[], { [READY_TIMEOUT_ENV]: "1.5" }, "ready_timeout_invalid"],
+    [[], { [BACKUP_DIR_ENV]: "" }, "directory_missing"],
+    [[], { [AGE_RECIPIENT_ENV]: "age1short" }, "recipient_invalid"],
   ] as const)("refuses %j %j (%s)", (argv, env, problem) => {
     const result = readConfig(argv, { ...ENV, ...env });
     expect(typeof result).toBe("string");
@@ -273,7 +270,7 @@ describe("readConfig", () => {
     const lines: string[] = [];
     const code = await releaseMigrateMain(
       [],
-      { ...ENV, DUCTURA_BACKUP_AGE_RECIPIENT: "" },
+      { ...ENV, [AGE_RECIPIENT_ENV]: "" },
       (line) => lines.push(line),
       (command) => {
         started.push(command);
@@ -339,5 +336,23 @@ describe("the way back is never run by the script", () => {
     expect(code).not.toMatch(/\brestoreDatabaseBackup\b|\brestoreMain\b|RESTORE_URL_ENV/u);
     expect(code).not.toMatch(/["'`](rollback|down|migrate:down|db:migrate:down)["'`]/u);
     expect(code).not.toMatch(/["'`]pg_restore["'`]/u);
+  });
+});
+
+describe("docs/OPERATIONS.md runbook", () => {
+  const doc = readFileSync(new URL("../../../docs/OPERATIONS.md", import.meta.url), "utf8");
+
+  it("shows the restore command exactly as the script prints it, and every variable", () => {
+    expect(doc).toContain(restoreCommand("/srv/kopije/ductura-backup-20261129T031500Z", "main"));
+    for (const name of [
+      "DUCTURA_RELEASE_URL",
+      "DUCTURA_RELEASE_READY_URL",
+      "DUCTURA_RELEASE_READY_TIMEOUT_S",
+      "DUCTURA_BACKUP_DIR",
+      "DUCTURA_BACKUP_AGE_RECIPIENT",
+    ]) {
+      expect(doc).toContain(`\`${name}\``);
+    }
+    expect(doc).toMatch(/## 5\. Vraćanje ili forward-fix/u);
   });
 });

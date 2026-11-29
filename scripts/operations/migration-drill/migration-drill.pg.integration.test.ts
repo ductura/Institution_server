@@ -10,9 +10,10 @@ import { copyFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import pg from "pg";
 import { describe, expect, it } from "vitest";
 
+import { processLaunch, splitPassword } from "../backup/index.ts";
+import { runPsql } from "../release-migrate/index.ts";
 import { HEAD_MIGRATIONS_DIR, runMigrationDrill } from "./index.ts";
 
 const CLUSTER = (() => {
@@ -31,17 +32,13 @@ const NAMES = readdirSync(HEAD_MIGRATIONS_DIR)
 const [SECOND_TO_LAST, LAST] = NAMES.slice(-2).map((name) => name.slice(0, 14));
 
 async function drillDatabases(suffix: string): Promise<string[]> {
-  const client = new pg.Client({ connectionString: CLUSTER });
-  await client.connect();
-  try {
-    const result = await client.query<{ datname: string }>(
-      "SELECT datname FROM pg_database WHERE datname LIKE $1",
-      [`migration_drill_${suffix}%`],
-    );
-    return result.rows.map((row) => row.datname);
-  } finally {
-    await client.end();
-  }
+  const target = splitPassword(CLUSTER);
+  if (target === null) throw new Error("unusable cluster URL");
+  const result = await runPsql(processLaunch(process.env.PATH), PG_BIN_DIR, target, [
+    `SELECT datname FROM pg_database WHERE datname LIKE 'migration_drill_${suffix}%'`,
+  ]);
+  expect(result.code).toBe(0);
+  return result.stdout.split("\n").filter((line) => line !== "");
 }
 
 describe("migration drill on PostgreSQL (POG-MIGRACIJE)", () => {

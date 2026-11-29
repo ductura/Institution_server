@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  DRILL_URL_ENV,
   HEAD_MIGRATIONS_DIR,
   ephemeralEncryptor,
   isLocalCluster,
@@ -94,7 +95,7 @@ describe("migration drill refusals", () => {
     const code = await migrationDrillMain(
       ["20261221110000"],
       {
-        DUCTURA_DRILL_URL: "postgres://ductus:tajna-izmisljena@db.example.invalid/postgres",
+        [DRILL_URL_ENV]: "postgres://ductus:tajna-izmisljena@db.example.invalid/postgres",
       },
       (line) => lines.push(line),
     );
