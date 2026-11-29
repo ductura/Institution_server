@@ -22,9 +22,17 @@ type Blueprint = {
     dockerfilePath: string;
     dockerContext: string;
     healthCheckPath: string;
+    plan?: string;
+    autoDeployTrigger?: string;
     envVars: EnvVar[];
   }[];
-  databases: { name: string; region: string; databaseName: string; postgresMajorVersion: string }[];
+  databases: {
+    name: string;
+    region: string;
+    databaseName: string;
+    postgresMajorVersion: string;
+    plan?: string;
+  }[];
 };
 const blueprint = parse(read("render.yaml")) as Blueprint;
 const service = blueprint.services[0]!;
@@ -112,6 +120,28 @@ describe("render.yaml", () => {
       expect(database.region).toBe(service.region);
       expect(database.postgresMajorVersion).toBe(ci);
     }
+  });
+
+  it("sets the compute plans of PRODUKCIJA-INFRA.md and never deploys by itself", () => {
+    // Plan IDs as listed by https://render.com/docs/blueprint-spec.
+    expect(service.plan).toBe("1c-2g");
+    expect(service.autoDeployTrigger).toBe("off");
+    // Never 0.1c-256mb (owner decision): the logs database too is 0.5c-1g.
+    for (const database of blueprint.databases) expect(database.plan).toBe("0.5c-1g");
+  });
+
+  it("names the KMS signer and the AWS key of the signer, all without a value", () => {
+    const kms = namesIn(
+      read("server/settings/kms.ts"),
+      /^const (?:PROVIDER|KEY_ID|REGION) = "([A-Z_]+)";/gmu,
+    );
+    expect(kms).toEqual(["DUCTUS_KMS_PROVIDER", "DUCTUS_KMS_KEY_ID", "DUCTUS_KMS_REGION"]);
+    for (const name of [...kms, "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]) {
+      expect(keys).toContain(name);
+    }
+    // The storage credentials are named inside EVIDENCE_STORAGE_DOMAINS, as EVIDENCE_S3_*.
+    expect(keys).toContain("EVIDENCE_STORAGE_DOMAINS");
+    expect(read("server/external/storage/evidence-storage-config.ts")).toContain("EVIDENCE_S3_");
   });
 
   it("is described in docs/DEPLOY.md, every variable by name", () => {

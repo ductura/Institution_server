@@ -8,6 +8,11 @@ services:
     name: ductura-institution-server
     runtime: docker
     region: frankfurt
+    # Compute plan IDs of https://render.com/docs/blueprint-spec (PRODUKCIJA-INFRA.md, section 2).
+    plan: 1c-2g
+    # A push to main never deploys by itself: migrations first, then a manual
+    # deploy on the owner's word (docs/DEPLOY.md).
+    autoDeployTrigger: "off"
     dockerfilePath: ./infra/web/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
@@ -46,7 +51,25 @@ services:
       # Same value as on Aplication_server, at least 32 characters.
       - key: DUCTURA_PROVISIONING_TOKEN
         sync: false
+      # JSON of the storage domains (one S3 bucket per institution, D-102). It names
+      # the credential variables, which must be called EVIDENCE_S3_* and are added
+      # by hand next to it, each with sync: false (docs/DEPLOY.md).
       - key: EVIDENCE_STORAGE_DOMAINS
+        sync: false
+      # KMS signer of the receipts (D-71, server/settings/kms.ts): all three or none.
+      # The key ARN must be in the region named by DUCTUS_KMS_REGION.
+      - key: DUCTUS_KMS_PROVIDER
+        sync: false
+      - key: DUCTUS_KMS_KEY_ID
+        sync: false
+      - key: DUCTUS_KMS_REGION
+        sync: false
+      # Access key of the signer IAM user (kms:Sign, Verify, GetPublicKey,
+      # DescribeKey on that key only), never an administrator key and never the
+      # key of the evidence storage.
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
         sync: false
 
 databases:
@@ -55,8 +78,10 @@ databases:
   - name: ductura-institution-db
     region: frankfurt
     databaseName: ductura
+    plan: 0.5c-1g
     postgresMajorVersion: "17"
   - name: ductura-institution-logs-db
     region: frankfurt
     databaseName: ductus_logs
+    plan: 0.5c-1g
     postgresMajorVersion: "17"

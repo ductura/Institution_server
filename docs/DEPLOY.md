@@ -6,7 +6,7 @@ Institution_server ide na **Render** kao Docker web usluga. Slika je postojeći 
 
 ## Datoteke
 
-- `render.yaml`: Blueprint s web uslugom `ductura-institution-server` (regija frankfurt, `dockerfilePath: ./infra/web/Dockerfile`, kontekst korijen repoa, health check `GET /api/v1/health`) i dvije baze PostgreSQL 17: `ductura-institution-db` (baza `ductura`) i `ductura-institution-logs-db` (baza `ductus_logs`). Plan nije zadan, pa ga biraš u Renderu.
+- `render.yaml`: Blueprint s web uslugom `ductura-institution-server` (regija frankfurt, `dockerfilePath: ./infra/web/Dockerfile`, kontekst korijen repoa, health check `GET /api/v1/health`) i dvije baze PostgreSQL 17: `ductura-institution-db` (baza `ductura`) i `ductura-institution-logs-db` (baza `ductus_logs`). Planovi su zadani u Blueprintu: usluga `1c-2g`, obje baze `0.5c-1g`; `autoDeployTrigger` je `off` (deploy je ručan, nakon migracija).
 - `infra/web/Dockerfile` (postojeći, [README](../infra/web/README.md)): korisnik `node`, `HOST=0.0.0.0`, `PORT` zadano 4000. Render postavlja svoj `PORT` pri pokretanju, a server ga slijedi. `HEALTHCHECK` je na `/api/v1/health`. U slici nema tajni ni `NODE_ENV`, a neodređen znači produkcija.
 - `infra/web/Dockerfile.dockerignore`: Render gradi s BuildKitom, koji čita `.dockerignore` uz Dockerfile. Provjeri u prvom logu gradnje da `.env*` ne ulazi u kontekst.
 - `infra/postgres/Dockerfile` je samo za lokalni rad i CI (pgTAP), ne ide na Render.
@@ -15,21 +15,23 @@ Institution_server ide na **Render** kao Docker web usluga. Slika je postojeći 
 
 Sve su `sync: false`: vrijednosti upisuješ ručno u Renderu, nikad u repo.
 
-| Ime                                                   | Vrijednost                                                                                                                             |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ORIGIN`                                          | javno podrijetlo koje vidi preglednik, npr. `https://ductura.org`; provjera podrijetla uspoređuje zaglavlje `Origin` s njim, ne `Host` |
-| `APP_DATABASE_URL`                                    | prijava uloge web procesa u bazu `ductura`                                                                                             |
-| `AUTH_DATABASE_URL`                                   | prijava uloge za prijavu (auth) u bazu `ductura`                                                                                       |
-| `LOGS_DATABASE_URL`                                   | prijava u `ductus_logs`                                                                                                                |
-| `LOGS_READER_DATABASE_URL`                            | prijava člana `ductus_logs_reader` u `ductus_logs`, samo za operatorsko čitanje (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503 |
-| `LEGAL_DATABASE_URL`                                  | prijava u `ductus_legal`                                                                                                               |
-| `TRUSTED_PROXIES`                                     | adrese i CIDR rasponi proxyja ispred servera; bez toga se `X-Forwarded-For` ne čita                                                    |
-| `DUCTUS_AUTH_PROVIDER`                                | `aai-eduhr`; produkcija odbija lažni pružatelj (D-09)                                                                                  |
-| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | podaci registracije kod Srca (AAI@EduHr)                                                                                               |
-| `OIDC_REDIRECT_URI`                                   | `https://ductura.org/api/v1/auth/callback`                                                                                             |
-| `OIDC_POST_LOGOUT_REDIRECT_URI`                       | `https://ductura.org/`                                                                                                                 |
-| `DUCTURA_PROVISIONING_TOKEN`                          | ista vrijednost kao na Aplication_serveru, najmanje 32 znaka                                                                           |
-| `EVIDENCE_STORAGE_DOMAINS`                            | JSON domena pohrane; on imenuje varijable `EVIDENCE_S3_*` koje onda dodaješ ručno                                                      |
+| Ime                                                             | Vrijednost                                                                                                                             |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ORIGIN`                                                    | javno podrijetlo koje vidi preglednik, npr. `https://ductura.org`; provjera podrijetla uspoređuje zaglavlje `Origin` s njim, ne `Host` |
+| `APP_DATABASE_URL`                                              | prijava uloge web procesa u bazu `ductura`                                                                                             |
+| `AUTH_DATABASE_URL`                                             | prijava uloge za prijavu (auth) u bazu `ductura`                                                                                       |
+| `LOGS_DATABASE_URL`                                             | prijava u `ductus_logs`                                                                                                                |
+| `LOGS_READER_DATABASE_URL`                                      | prijava člana `ductus_logs_reader` u `ductus_logs`, samo za operatorsko čitanje (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503 |
+| `LEGAL_DATABASE_URL`                                            | prijava u `ductus_legal`                                                                                                               |
+| `TRUSTED_PROXIES`                                               | adrese i CIDR rasponi proxyja ispred servera; bez toga se `X-Forwarded-For` ne čita                                                    |
+| `DUCTUS_AUTH_PROVIDER`                                          | `aai-eduhr`; produkcija odbija lažni pružatelj (D-09)                                                                                  |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`           | podaci registracije kod Srca (AAI@EduHr)                                                                                               |
+| `OIDC_REDIRECT_URI`                                             | `https://ductura.org/api/v1/auth/callback`                                                                                             |
+| `OIDC_POST_LOGOUT_REDIRECT_URI`                                 | `https://ductura.org/`                                                                                                                 |
+| `DUCTURA_PROVISIONING_TOKEN`                                    | ista vrijednost kao na Aplication_serveru, najmanje 32 znaka                                                                           |
+| `EVIDENCE_STORAGE_DOMAINS`                                      | JSON domena pohrane; on imenuje varijable `EVIDENCE_S3_*` koje onda dodaješ ručno                                                      |
+| `DUCTUS_KMS_PROVIDER`, `DUCTUS_KMS_KEY_ID`, `DUCTUS_KMS_REGION` | KMS potpisnik (D-71): `aws`, puni ARN ključa i njegova regija; sve tri ili nijedna (`server/settings/kms.ts`)                          |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`                    | pristupni ključ IAM korisnika potpisnika (samo `kms:Sign`, `Verify`, `GetPublicKey`, `DescribeKey` na tom ključu)                      |
 
 `*_DATABASE_URL` nisu povezani s `fromDatabase`. Render za bazu daje URL vlasnika, a server traži zasebne uloge s ograničenim pravima (`db/main/local`, `db/logs/local`, `db/legal/local`). Pri pokretanju je obvezan samo `APP_DATABASE_URL`. Bez ostalih se proces diže, ali bez njih ne radi prijava (`AUTH_DATABASE_URL`) ni zapisi.
 
