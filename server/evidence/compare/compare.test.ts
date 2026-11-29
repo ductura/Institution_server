@@ -19,9 +19,12 @@ import {
   REVISION_ZERO_JCS,
 } from "../../domain/index.ts";
 import {
+  createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
+  createEditStepsV3Replayer,
   InMemoryEvidencePayloadStore,
 } from "../../external/storage/index.ts";
+import { buildV2Work } from "../../../test-support/v2-work/index.ts";
 
 import { compareWorkVersions, MAX_COMPARE_SEGMENTS } from "./compare.ts";
 
@@ -334,6 +337,74 @@ describe("compareWorkVersions", () => {
     const deps = await depsOf(threeRevisions());
     const v3Only = { ...deps, replayers: { v1: { ...replayer, transactionFormat: "other" } } };
     expect(await compareWorkVersions(v3Only, DOCUMENT, 1, 2)).toStrictEqual({
+      status: "unavailable",
+      reason: "unsupported_format",
+    });
+  });
+});
+
+// SRV-33B-POTROSACI: a work of document v2 records ductus-edit-steps-v1 (v4 §9
+// t. 9). The comparison takes the version from the revision 0 the record
+// starts at and reads the recorded v1 steps over document v2, as the routes
+// wire it (work-compare, comments).
+describe("compareWorkVersions of a work of document v2", () => {
+  const routeReplayers = {
+    v1: replayer,
+    v2: createEditStepsV1OnV2Replayer(),
+    v3: createEditStepsV3Replayer(),
+  };
+  const v2Deps = async (formats?: string[]) => {
+    const work = await buildV2Work({ documentId: DOCUMENT, ...(formats ? { formats } : {}) });
+    return { ...(await depsOf(work)), replayers: routeReplayers };
+  };
+
+  it("answers the difference between two revisions replayed from v2 revision 0", async () => {
+    const deps = await v2Deps();
+    expect(await compareWorkVersions(deps, DOCUMENT, 1, 3)).toStrictEqual({
+      status: "ok",
+      from: 1,
+      to: 3,
+      blocks: [
+        { change: "removed", kind: "paragraph", text: "Prvi izmisljeni " },
+        { change: "added", kind: "paragraph", text: "Prvi izmisljeni odlomak lorem." },
+      ],
+    });
+  });
+
+  it("still answers a v1 work over v1 revision 0 when every replayer is given", async () => {
+    const deps = { ...(await depsOf(threeRevisions())), replayers: routeReplayers };
+    expect(await compareWorkVersions(deps, DOCUMENT, 2, 3)).toMatchObject({ status: "ok" });
+  });
+
+  it("never reads a v2 work with the v1 replayer: without the v2 one it is unsupported", async () => {
+    // Before SRV-33B-POTROSACI the v1 replayer took it from v1 revision 0: a break (503).
+    const deps = { ...(await v2Deps()), replayers: { v1: replayer } };
+    expect(await compareWorkVersions(deps, DOCUMENT, 1, 2)).toStrictEqual({
+      status: "unavailable",
+      reason: "unsupported_format",
+    });
+  });
+
+  it("refuses a later segment of a v2 work recorded in another format", async () => {
+    const deps = await v2Deps([EDIT_STEP_FORMAT_V1, "ductus-edit-steps-v3"]);
+    expect(await compareWorkVersions(deps, DOCUMENT, 1, 2)).toStrictEqual({
+      status: "unavailable",
+      reason: "unsupported_format",
+    });
+  });
+
+  it("never takes v3 steps from v2 revision 0: the v3 start check breaks", async () => {
+    const deps = await v2Deps(["ductus-edit-steps-v3", "ductus-edit-steps-v3"]);
+    expect(await compareWorkVersions(deps, DOCUMENT, 1, 2)).toStrictEqual({
+      status: "unavailable",
+      reason: "record_break",
+    });
+  });
+
+  it("refuses a v2 replayer that reads another format", async () => {
+    const deps = await v2Deps();
+    const other = { ...deps, replayers: { ...routeReplayers, v2: createEditStepsV3Replayer() } };
+    expect(await compareWorkVersions(other, DOCUMENT, 1, 2)).toStrictEqual({
       status: "unavailable",
       reason: "unsupported_format",
     });
