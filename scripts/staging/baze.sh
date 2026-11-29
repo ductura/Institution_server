@@ -39,7 +39,7 @@ provjeri_url() { # $1 URL; migrate-locked dodaje &role=…, pa URL mora već ima
   esac
 }
 
-# Render bazi može dati ime sa sufiksom (npr. ductus_dqq0), a migrate-locked.ts traži točno ime.
+# Render bazi može dati ime sa sufiksom (npr. ductura_ab12), a migrate-locked.ts traži točno ime.
 # Tada na istoj instanci stvori bazu s točnim imenom i traži ponovno pokretanje s URL-om na nju.
 ime_baze() {
   local url=$1 treba=$2 ime
@@ -64,7 +64,7 @@ vrati_public() {
 
 glavni_url() {
   if [ -z "${STG_MAIN_OWNER_URL:-}" ]; then
-    citaj_tajnu STG_MAIN_OWNER_URL "External Database URL glavne baze (ductus) iz Rendera, s ?sslmode=require"
+    citaj_tajnu STG_MAIN_OWNER_URL "External Database URL glavne baze (ductura) iz Rendera, s ?sslmode=require"
   fi
   provjeri_url "$STG_MAIN_OWNER_URL"
 }
@@ -72,7 +72,7 @@ glavni_url() {
 korak3() {
   glavni_url
   echo "== Korak 3: vlasnik baze"
-  ime_baze "$STG_MAIN_OWNER_URL" ductus
+  ime_baze "$STG_MAIN_OWNER_URL" ductura
   vrati_public "$STG_MAIN_OWNER_URL"
   local red
   red=$(psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -At -c "SELECT rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname = current_user" | tr -d '\r')
