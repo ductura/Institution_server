@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // first commit. No clock and no sleep decide the order. Every identifier,
 // token and byte below is random and synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_URL = process.env.APP_DATABASE_URL ?? "";
 
 const suffix = randomBytes(4).toString("hex");

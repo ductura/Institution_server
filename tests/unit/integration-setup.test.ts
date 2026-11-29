@@ -7,7 +7,7 @@ import config from "../../vitest.config.ts";
 
 // F-019: the integration project refuses to start against a database that is
 // not this machine's. Hosts and passwords are invented.
-const LOCAL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+const LOCAL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 
 describe("integration setup", () => {
   it("is a setup file of the database project", () => {
@@ -35,13 +35,13 @@ describe("integration setup", () => {
   it("names every variable that points elsewhere", () => {
     expect(
       foreignDatabaseUrls({
-        DATABASE_URL: "postgres://u:p@db.remote.example:5432/ductus",
+        DATABASE_URL: "postgres://u:p@db.remote.example:5432/ductura",
         APP_DATABASE_URL: LOCAL,
         AUTH_DATABASE_URL: `${LOCAL}?host=db.remote.example`,
       }),
     ).toEqual(["DATABASE_URL", "AUTH_DATABASE_URL"]);
     expect(
-      foreignDatabaseUrls({ APP_DATABASE_URL: "postgres://u:p@127.0.0.1:6543/ductus" }),
+      foreignDatabaseUrls({ APP_DATABASE_URL: "postgres://u:p@127.0.0.1:6543/ductura" }),
     ).toEqual(["APP_DATABASE_URL"]);
     expect(foreignDatabaseUrls({ DATABASE_URL: "" })).toEqual(["DATABASE_URL"]);
   });

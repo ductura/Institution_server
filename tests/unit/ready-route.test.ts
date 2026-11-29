@@ -21,7 +21,7 @@ vi.mock("../../server/http/shutdown.ts", () => ({
 
 import { GET, dynamic, runtime } from "../../app/api/ready/route";
 
-const SECRET = "postgres://user:pw@db.internal.example/ductus";
+const SECRET = "postgres://user:pw@db.internal.example/ductura";
 const productionSigner = {
   publicVerificationKey: () =>
     Promise.reject(

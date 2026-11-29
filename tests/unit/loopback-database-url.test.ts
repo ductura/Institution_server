@@ -19,11 +19,11 @@ function hostnameOnlyDatabaseGuards(source: string): string[] {
 describe("isLoopbackDatabaseUrl", () => {
   it("accepts a plain postgres URL on this machine", () => {
     for (const url of [
-      "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
-      "postgresql://ductus:ductus-local-only@localhost:54329/ductus",
-      "postgres://ductus:ductus-local-only@[::1]:54329/ductus",
+      "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
+      "postgresql://ductus:ductus-local-only@localhost:54329/ductura",
+      "postgres://ductus:ductus-local-only@[::1]:54329/ductura",
       // The native database of a cloud session (scripts/db/native-db.mjs).
-      "postgres://ductus:ductus-local-only@127.0.0.1:5432/ductus",
+      "postgres://ductus:ductus-local-only@127.0.0.1:5432/ductura",
     ]) {
       expect(isLoopbackDatabaseUrl(url), url).toBe(true);
     }
@@ -31,12 +31,12 @@ describe("isLoopbackDatabaseUrl", () => {
 
   it("refuses any query or fragment, even behind a loopback hostname", () => {
     for (const url of [
-      "postgres://u:p@127.0.0.1:54329/ductus?sslmode=disable",
-      "postgres://u:p@127.0.0.1:54329/ductus?application_name=it",
-      "postgres://u:p@localhost:54329/ductus?a=1&b=2",
-      "postgres://u:p@127.0.0.1:54329/ductus?",
-      "postgres://u:p@127.0.0.1:54329/ductus#part",
-      "postgres://u:p@127.0.0.1:54329/ductus#",
+      "postgres://u:p@127.0.0.1:54329/ductura?sslmode=disable",
+      "postgres://u:p@127.0.0.1:54329/ductura?application_name=it",
+      "postgres://u:p@localhost:54329/ductura?a=1&b=2",
+      "postgres://u:p@127.0.0.1:54329/ductura?",
+      "postgres://u:p@127.0.0.1:54329/ductura#part",
+      "postgres://u:p@127.0.0.1:54329/ductura#",
     ]) {
       expect(isLoopbackDatabaseUrl(url), url).toBe(false);
     }
@@ -44,13 +44,13 @@ describe("isLoopbackDatabaseUrl", () => {
 
   it("refuses another host, another protocol and text that is no URL", () => {
     for (const url of [
-      "postgres://u:p@db.remote.example:5432/ductus",
-      "postgres://u:p@127.0.0.2:54329/ductus",
-      "postgres://u:p@127.0.0.1.remote.example/ductus",
-      "postgres:///ductus",
+      "postgres://u:p@db.remote.example:5432/ductura",
+      "postgres://u:p@127.0.0.2:54329/ductura",
+      "postgres://u:p@127.0.0.1.remote.example/ductura",
+      "postgres:///ductura",
       "socket:/tmp/socket-dir",
-      "http://127.0.0.1:54329/ductus",
-      "127.0.0.1:54329/ductus",
+      "http://127.0.0.1:54329/ductura",
+      "127.0.0.1:54329/ductura",
       "",
     ]) {
       expect(isLoopbackDatabaseUrl(url), url).toBe(false);
@@ -61,11 +61,11 @@ describe("isLoopbackDatabaseUrl", () => {
   // takes PGPORT from the environment.
   it("refuses a missing or foreign port", () => {
     for (const url of [
-      "postgres://ductus@127.0.0.1/ductus",
-      "postgres://ductus@127.0.0.1:/ductus",
-      "postgres://u:p@127.0.0.1:6543/ductus",
-      "postgres://u:p@localhost:15432/ductus",
-      "postgres://u:p@[::1]:543/ductus",
+      "postgres://ductus@127.0.0.1/ductura",
+      "postgres://ductus@127.0.0.1:/ductura",
+      "postgres://u:p@127.0.0.1:6543/ductura",
+      "postgres://u:p@localhost:15432/ductura",
+      "postgres://u:p@[::1]:543/ductura",
     ]) {
       expect(isLoopbackDatabaseUrl(url), url).toBe(false);
     }
@@ -73,14 +73,14 @@ describe("isLoopbackDatabaseUrl", () => {
 
   it("refuses text that pg and URL could read apart", () => {
     for (const url of [
-      "postgres://u:p@db.remote.example:5432@127.0.0.1:54329/ductus",
-      "postgres://u@x:p@127.0.0.1:54329/ductus",
+      "postgres://u:p@db.remote.example:5432@127.0.0.1:54329/ductura",
+      "postgres://u@x:p@127.0.0.1:54329/ductura",
       "postgres://u:p@127.0.0.1:54329/duc tus",
-      " postgres://u:p@127.0.0.1:54329/ductus",
-      "postgres://u:p@127.0.0.1:54329/ductus\n",
-      "postgres://u:p%@127.0.0.1:54329/ductus",
-      "postgres://u:p%zz@127.0.0.1:54329/ductus",
-      "postgres://u:p@127.0.0.1:54329\\@remote.example/ductus",
+      " postgres://u:p@127.0.0.1:54329/ductura",
+      "postgres://u:p@127.0.0.1:54329/ductura\n",
+      "postgres://u:p%@127.0.0.1:54329/ductura",
+      "postgres://u:p%zz@127.0.0.1:54329/ductura",
+      "postgres://u:p@127.0.0.1:54329\\@remote.example/ductura",
     ]) {
       expect(isLoopbackDatabaseUrl(url), url).toBe(false);
     }
@@ -89,7 +89,7 @@ describe("isLoopbackDatabaseUrl", () => {
 
 describe("requireLoopbackDatabaseUrl", () => {
   it("returns an accepted URL unchanged and throws the given message otherwise", () => {
-    const local = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+    const local = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
     expect(requireLoopbackDatabaseUrl(local, "local only")).toBe(local);
     expect(() => requireLoopbackDatabaseUrl(`${local}?sslmode=disable`, "local only")).toThrow(
       "local only",

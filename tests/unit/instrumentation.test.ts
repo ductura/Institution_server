@@ -36,7 +36,7 @@ describe("instrumentation register()", () => {
 
   it("never prints the value of a wrong variable", async () => {
     vi.stubEnv("NEXT_RUNTIME", "nodejs");
-    vi.stubEnv("APP_DATABASE_URL", "mysql://user:invented-secret@db.example.test/ductus");
+    vi.stubEnv("APP_DATABASE_URL", "mysql://user:invented-secret@db.example.test/ductura");
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(register(exitSpy())).rejects.toThrow("exit 1");
     const printed = error.mock.calls.flat().join(" ");
@@ -47,7 +47,7 @@ describe("instrumentation register()", () => {
 
   it("starts with a postgres URL", async () => {
     vi.stubEnv("NEXT_RUNTIME", "nodejs");
-    vi.stubEnv("APP_DATABASE_URL", "postgres://user:invented-secret@127.0.0.1:5432/ductus");
+    vi.stubEnv("APP_DATABASE_URL", "postgres://user:invented-secret@127.0.0.1:5432/ductura");
     const exit = exitSpy();
     await register(exit, new EventEmitter());
     expect(exit).not.toHaveBeenCalled();
@@ -55,7 +55,7 @@ describe("instrumentation register()", () => {
 
   it("puts the security header floor on Node responses once it starts (DAN-498)", async () => {
     vi.stubEnv("NEXT_RUNTIME", "nodejs");
-    vi.stubEnv("APP_DATABASE_URL", "postgres://user:invented-secret@127.0.0.1:5432/ductus");
+    vi.stubEnv("APP_DATABASE_URL", "postgres://user:invented-secret@127.0.0.1:5432/ductura");
     const signals = new EventEmitter();
     await register(exitSpy(), signals);
     const installed = ServerResponse.prototype.writeHead;
@@ -66,7 +66,7 @@ describe("instrumentation register()", () => {
 
   it("listens to SIGTERM and SIGINT once however often it starts (DAN-587)", async () => {
     vi.stubEnv("NEXT_RUNTIME", "nodejs");
-    vi.stubEnv("APP_DATABASE_URL", "postgres://user:invented-secret@127.0.0.1:5432/ductus");
+    vi.stubEnv("APP_DATABASE_URL", "postgres://user:invented-secret@127.0.0.1:5432/ductura");
     const signals = new EventEmitter();
     await register(exitSpy(), signals);
     await register(exitSpy(), signals);
