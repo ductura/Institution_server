@@ -64,7 +64,7 @@ export const MICROSOFT_SCOPE =
 export const GOOGLE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 export const GOOGLE_DOCUMENT_TYPE = "application/vnd.google-apps.document";
 export const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-/** The most versions read from one list (the provider's first page). */
+/** The most versions offered from one list: the newest by the provider's full time. */
 export const MAX_CLOUD_VERSIONS = 200;
 /** Drive's largest page of revisions, and how many pages are read at most (fail-closed beyond). */
 const DRIVE_REVISION_PAGE_SIZE = 1000;
@@ -92,11 +92,21 @@ const pkceChallenge = (verifier: string) =>
 
 /** A time the provider gave, cut to its whole UTC minute; null when it is not one. */
 export function wholeMinuteOf(value: unknown): string | null {
+  const ms = providerTimeOf(value);
+  return ms === null ? null : minuteOfMs(ms);
+}
+
+/** The full time the provider gave, in milliseconds; null when it is not one. */
+function providerTimeOf(value: unknown): number | null {
   if (typeof value !== "string" || value.length > 64) return null;
   const ms = Date.parse(value);
-  if (!Number.isFinite(ms)) return null;
-  return new Date(Math.floor(ms / 60_000) * 60_000).toISOString();
+  return Number.isFinite(ms) ? ms : null;
 }
+
+const minuteOfMs = (ms: number) => new Date(Math.floor(ms / 60_000) * 60_000).toISOString();
+
+/** A version with the provider's full time, kept only until the list is ordered and cut. */
+type TimedVersion = Omit<CloudVersion, "savedAt"> & { readonly savedAtMs: number };
 
 /** The parts of a file reference for a provider, or null when it is not its form. */
 export function fileRefParts(
@@ -256,13 +266,13 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       : { ok: false, reason: "unavailable" };
   };
 
-  const versionOf = (id: unknown, time: unknown, size: unknown): CloudVersion | null => {
-    const savedAt = wholeMinuteOf(time);
-    if (typeof id !== "string" || !VERSION_ID.test(id) || savedAt === null) return null;
+  const versionOf = (id: unknown, time: unknown, size: unknown): TimedVersion | null => {
+    const savedAtMs = providerTimeOf(time);
+    if (typeof id !== "string" || !VERSION_ID.test(id) || savedAtMs === null) return null;
     const n = typeof size === "string" && /^\d{1,15}$/u.test(size) ? Number(size) : size;
     return {
       versionId: id,
-      savedAt,
+      savedAtMs,
       byteLength: typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n : null,
     };
   };
@@ -363,7 +373,7 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
               ? null
               : versionOf(v.id, v.lastModifiedDateTime, v.size);
           })
-          .filter((v): v is CloudVersion => v !== null);
+          .filter((v): v is TimedVersion => v !== null);
         return { ok: true, value: newestFirst(versions) };
       }
       // Drive lets a blob revision be downloaded only while it is kept forever,
@@ -378,7 +388,7 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       if (isOtherGoogleType(fileType)) return { ok: true, value: [] };
       // Drive lists the oldest first, a page at a time: every page is read so
       // that the newest revisions (the head among them) are never left out.
-      const versions: CloudVersion[] = [];
+      const versions: TimedVersion[] = [];
       let pageToken: string | null = null;
       for (let page = 0; ; page += 1) {
         if (page === MAX_DRIVE_REVISION_PAGES) return { ok: false, reason: "unavailable" };
@@ -517,16 +527,19 @@ function isOtherGoogleType(type: unknown): boolean {
   );
 }
 
-function newestFirst(versions: CloudVersion[]): readonly CloudVersion[] {
+/**
+ * Newest first by the provider's full time, so two versions saved in the same
+ * minute keep their true order; only then cut to MAX_CLOUD_VERSIONS and to the
+ * whole minute. Equal full times keep the provider's order.
+ */
+function newestFirst(versions: TimedVersion[]): readonly CloudVersion[] {
   return versions
     .map((version, index) => ({ version, index }))
-    .sort((a, b) =>
-      a.version.savedAt === b.version.savedAt
-        ? a.index - b.index
-        : a.version.savedAt < b.version.savedAt
-          ? 1
-          : -1,
-    )
+    .sort((a, b) => b.version.savedAtMs - a.version.savedAtMs || a.index - b.index)
     .slice(0, MAX_CLOUD_VERSIONS)
-    .map(({ version }) => version);
+    .map(({ version: { versionId, savedAtMs, byteLength } }) => ({
+      versionId,
+      savedAt: minuteOfMs(savedAtMs),
+      byteLength,
+    }));
 }

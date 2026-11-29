@@ -220,6 +220,66 @@ describe("versions", () => {
     ]);
   });
 
+  it("orders two versions saved in the same minute by the provider's full time, newest first", async () => {
+    // Listed oldest first, both in 10:15: the later second must come first.
+    const sameMinute = [
+      { id: "m1", time: "2026-11-20T10:15:01Z", bytes: DOC },
+      { id: "m2", time: "2026-11-20T10:15:59Z", bytes: DOC },
+    ];
+    const fake = createFakeCloudProvider({
+      files: {
+        google: {
+          izmisljenaIstaMinuta: {
+            mimeType: "application/vnd.google-apps.document",
+            versions: sameMinute,
+          },
+        },
+        microsoft: { [MS_FILE]: { versions: sameMinute } },
+      },
+    });
+    const port = createCloudDrive(CONFIG, fake.fetch);
+    const expected = {
+      ok: true,
+      value: [
+        { versionId: "m2", savedAt: "2026-11-20T10:15:00.000Z", byteLength: null },
+        { versionId: "m1", savedAt: "2026-11-20T10:15:00.000Z", byteLength: null },
+      ],
+    };
+    expect(await port.listVersions("google", FAKE_ACCESS_TOKEN, "izmisljenaIstaMinuta")).toEqual(
+      expected,
+    );
+    expect(await port.listVersions("microsoft", FAKE_ACCESS_TOKEN, MS_FILE)).toEqual(expected);
+  });
+
+  it("cuts to the newest 200 by full time, so the limit never leaves out the newer of one minute", async () => {
+    // 201 invented revisions, oldest first, all within 10:15 (250 ms apart).
+    const crowded = Array.from({ length: 201 }, (_, i) => ({
+      id: `q${String(i + 1).padStart(3, "0")}`,
+      time: new Date(Date.UTC(2026, 10, 20, 10, 15) + i * 250).toISOString(),
+      bytes: DOC,
+    }));
+    const fake = createFakeCloudProvider({
+      files: {
+        google: {
+          izmisljenaGusta: { mimeType: "application/vnd.google-apps.document", versions: crowded },
+        },
+      },
+    });
+    const listed = await createCloudDrive(CONFIG, fake.fetch).listVersions(
+      "google",
+      FAKE_ACCESS_TOKEN,
+      "izmisljenaGusta",
+    );
+    const ids = listed.ok ? listed.value.map((v) => v.versionId) : [];
+    expect(ids).toHaveLength(200);
+    expect(ids[0]).toBe("q201");
+    expect(ids.at(-1)).toBe("q002");
+    expect(ids).not.toContain("q001");
+    expect(listed.ok && listed.value.every((v) => v.savedAt === "2026-11-20T10:15:00.000Z")).toBe(
+      true,
+    );
+  });
+
   it("refuses a Drive revision list that never ends rather than offer only the oldest", async () => {
     const endless = Array.from({ length: 20_001 }, (_, i) => ({
       id: `e${i}`,
