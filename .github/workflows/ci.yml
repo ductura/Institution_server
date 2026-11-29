@@ -196,6 +196,37 @@ jobs:
           curl -fsS "http://127.0.0.1:4001/api/v1/health"
           docker stop ductura-test-server
           [ "$(docker inspect -f '{{.State.ExitCode}}' ductura-test-server)" = 0 ]
+      # STG-OIDC: the image of the staging fake OIDC provider (its own Render
+      # service, render.staging.yaml), built as Render builds it and never
+      # published. It must refuse to start without its staging environment,
+      # then start with invented values and answer its discovery document with
+      # the staging header. Not a job of its own (ci-ok).
+      - name: Slika lažnog OIDC pružatelja (STG-OIDC)
+        if: matrix.leg == 'provjere'
+        run: |
+          docker build -f infra/fake-oidc/Dockerfile -t ductura-fake-oidc:ci .
+          [ "$(docker run --rm --entrypoint id ductura-fake-oidc:ci -u)" != 0 ]
+          if docker run --rm ductura-fake-oidc:ci; then
+            echo "the provider started without its staging environment" >&2
+            exit 1
+          fi
+          trap 'docker logs ductura-fake-oidc' EXIT
+          docker run -d --name ductura-fake-oidc -p 127.0.0.1:4090:8090 \
+            -e APP_ORIGIN=https://app.ci-ductura.invalid \
+            -e ISSUER=https://oidc.ci-ductura.invalid \
+            -e FAKE_OIDC_CLIENT_SECRET="$(openssl rand -hex 24)" \
+            -e FAKE_OIDC_COOKIE_KEY="$(openssl rand -hex 24)" ductura-fake-oidc:ci
+          for _ in $(seq 60); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' ductura-fake-oidc)"
+            [ "$status" = starting ] || break
+            sleep 1
+          done
+          [ "$status" = healthy ]
+          curl -fsS -D headers.txt -o discovery.json "http://127.0.0.1:4090/.well-known/openid-configuration"
+          grep -qi '^x-ductura-deployment: staging' headers.txt
+          jq -e '.issuer == "https://oidc.ci-ductura.invalid"' discovery.json
+          # The provider has no SIGTERM handler (it keeps no state worth a clean stop).
+          docker rm -f ductura-fake-oidc
       # CI-RED-SBOM (Daniel 27. 11. 2026: CI waits for runners, not for work):
       # the SBOM and the build without source maps, before a workflow of their
       # own (sbom.yml, one more runner on every pull request push). The leg

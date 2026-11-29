@@ -11,6 +11,7 @@ const read = (path: string) => readFileSync(resolve(ROOT, path), "utf8");
 const DOCKERFILE = read("infra/fake-oidc/Dockerfile");
 const IGNORE = read("infra/fake-oidc/Dockerfile.dockerignore");
 const WEB = read("infra/web/Dockerfile");
+const CI = read(".github/workflows/ci.yml");
 
 type Instruction = { op: string; args: string };
 
@@ -112,5 +113,17 @@ describe("infra/fake-oidc/Dockerfile", () => {
     for (const entry of ["**/.env*", "**/*.test.ts", "**/node_modules", ".git"]) {
       expect(lines).toContain(entry);
     }
+  });
+  // The image is built and started in CI as Render would, never published.
+  it("CI builds and starts the image once per run in the job checks", () => {
+    const checks = CI.slice(CI.indexOf("\n  checks:\n"), CI.indexOf("\n  database:\n"));
+    const at = checks.indexOf("- name: Slika lažnog OIDC pružatelja (STG-OIDC)");
+    expect(at).toBeGreaterThan(-1);
+    const step = checks.slice(at, checks.indexOf("\n      - name:", at + 1));
+    expect(step).toContain("docker build -f infra/fake-oidc/Dockerfile -t ductura-fake-oidc:ci .");
+    expect(step).toContain("\n        if: matrix.leg == 'provjere'\n");
+    expect(step).toContain("= healthy ]");
+    expect(step).toContain("x-ductura-deployment: staging");
+    expect(step).not.toMatch(/docker (push|login|tag)|continue-on-error|\|\| true|set \+e/);
   });
 });
