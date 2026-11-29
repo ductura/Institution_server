@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 
-import type { Node as PmNode } from "@tiptap/pm/model";
-import { Transform } from "@tiptap/pm/transform";
+import { Fragment, Slice, type Node as PmNode } from "@tiptap/pm/model";
+import { ReplaceStep, Transform } from "@tiptap/pm/transform";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -383,7 +383,9 @@ describe("ductus-edit-steps-v4 refusals (§12 classes 61 to 64)", () => {
       /invalid_document/,
     );
     const v3 = createEditStepsV3Replayer();
-    expect(() => v3.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue)).toThrow();
+    expect(() => v3.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue)).toThrow(
+      /invalid_document/,
+    );
     const steps = record(
       (() => {
         const tr = new Transform(zero().doc);
@@ -393,7 +395,133 @@ describe("ductus-edit-steps-v4 refusals (§12 classes 61 to 64)", () => {
       })(),
     );
     const v3State = v3.load(JSON.parse(REVISION_ZERO_V3_JCS) as JcsJsonValue);
-    expect(() => v3.apply(v3State, event(steps))).toThrow();
+    // `highlight` is no mark of v3: the content is of a later format.
+    expect(() => v3.apply(v3State, event(steps))).toThrow(
+      /evidence content not supported: unknown_field/,
+    );
     expect(replayer.transactionFormat).toBe("ductus-edit-steps-v4");
+  });
+});
+
+describe("ductus-edit-steps-v4 refusals of structure and identity (review of #1107)", () => {
+  const around = (over: object) => ({ stepType: "replaceAround", structure: true, ...over });
+  const boxAt = (doc: PmNode) => before(doc, X1);
+
+  it("wraps only whole paragraphs at the top level (replace_around_range)", () => {
+    const state = buildRich();
+    const start = inside(state.doc, P1) - 1;
+    const end = start + state.doc.nodeAt(start)!.nodeSize;
+    const wrap = around({
+      from: start,
+      to: end,
+      gapFrom: start,
+      gapTo: end,
+      insert: 1,
+      slice: { content: [{ type: "box", attrs: { nodeId: null, kind: "lemma" } }] },
+    });
+    expect(state.doc.resolve(start).depth).toBe(1);
+    expect(() => replayer.apply(state, event([wrap]))).toThrow(/replace_around_range/);
+  });
+
+  it("lifts only a whole box (replace_around_range)", () => {
+    const state = buildRich();
+    const code = state.doc.nodeAt(0)!;
+    expect(code.type.name).toBe("codeBlock");
+    const lift = around({
+      from: 0,
+      to: code.nodeSize,
+      gapFrom: 1,
+      gapTo: code.nodeSize - 1,
+      insert: 0,
+    });
+    expect(() => replayer.apply(state, event([lift]))).toThrow(/replace_around_range/);
+  });
+
+  it("changes exactly one whole block (replace_around_range)", () => {
+    const state = buildRich();
+    const pos = boxAt(state.doc);
+    const size = state.doc.nodeAt(pos)!.nodeSize;
+    const wider = around({
+      from: pos,
+      to: pos + size + 1,
+      gapFrom: pos + 1,
+      gapTo: pos + size,
+      insert: 1,
+      slice: { content: [{ type: "box", attrs: { nodeId: X1, kind: "lemma" } }] },
+    });
+    expect(() => replayer.apply(state, event([wider]))).toThrow(/replace_around_range/);
+  });
+
+  it("refuses a change of a block that changes nothing (replace_around_unchanged)", () => {
+    const state = buildRich();
+    const pos = boxAt(state.doc);
+    const size = state.doc.nodeAt(pos)!.nodeSize;
+    const same = around({
+      from: pos,
+      to: pos + size,
+      gapFrom: pos + 1,
+      gapTo: pos + size - 1,
+      insert: 1,
+      slice: { content: [{ type: "box", attrs: { nodeId: X1, kind: "theorem" } }] },
+    });
+    expect(() => replayer.apply(state, event([same]))).toThrow(/replace_around_unchanged/);
+    // The same step with another kind is accepted: the refusal is the one above.
+    const other = {
+      ...same,
+      slice: { content: [{ type: "box", attrs: { nodeId: X1, kind: "lemma" } }] },
+    };
+    expect(() => replayer.apply(state, event([other]))).not.toThrow();
+  });
+
+  it("refuses an end of a slice that does not repeat the block it continues (open_end_block)", () => {
+    const state = buildRich();
+    const a = inside(state.doc, P1) + 1;
+    const b = inside(state.doc, P2) + 1;
+    const p = schema.nodes.paragraph!;
+    const slice = new Slice(
+      Fragment.from([
+        p.create({ nodeId: P1 }, schema.text("x")),
+        p.create({ nodeId: P2 }, schema.text("y")),
+      ]),
+      1,
+      1,
+    );
+    const tr = new Transform(state.doc);
+    tr.step(new ReplaceStep(a, b, slice));
+    const [step] = record(tr) as { slice: { content: { attrs: Record<string, unknown> }[] } }[];
+    // The honest step replays; only the forged end is refused.
+    expect(() => replayer.apply(state, event([step]))).not.toThrow();
+    const forged = structuredClone(step!);
+    forged.slice.content[1]!.attrs.nodeId = O1;
+    expect(() => replayer.apply(state, event([forged]))).toThrow(/open_end_block/);
+  });
+
+  it("refuses an id that a block of the document already has, in any letter case (block_identity)", () => {
+    const end = (state: EditStepsV4Document) => state.doc.content.size;
+    const newBlock = (state: EditStepsV4Document, id: string) => [
+      {
+        stepType: "replace",
+        from: end(state),
+        to: end(state),
+        slice: { content: [{ type: "paragraph", attrs: { nodeId: null } }] },
+      },
+      { stepType: "attr", pos: end(state), attr: "nodeId", value: id },
+    ];
+    const state = buildRich();
+    expect(() => replayer.toCanonical(replayer.apply(state, event(newBlock(state, P1))))).toThrow(
+      /block_identity/,
+    );
+    const upper = replayer.load({
+      schemaVersion: 4,
+      nodes: [{ type: "paragraph", id: P1.toUpperCase(), children: [] }],
+      sources: [],
+    } as unknown as JcsJsonValue);
+    expect(() => replayer.toCanonical(replayer.apply(upper, event(newBlock(upper, P1))))).toThrow(
+      /block_identity/,
+    );
+    // A fresh id is accepted, so the refusal is the duplicate.
+    expect(() =>
+      replayer.toCanonical(replayer.apply(upper, event(newBlock(upper, P2)))),
+    ).not.toThrow();
   });
 });
