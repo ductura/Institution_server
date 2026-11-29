@@ -6,7 +6,7 @@ Usporedba dviju verzija jednog rada (SRV-9E, Ductus#2028), dio područja `eviden
 
 `compareWorkVersions(deps, documentId, from, to)` vraća razlike između revizije `from` i revizije `to` (`from < to`) po blokovima teksta (odlomak, naslov s razinom, stavka popisa, citat):
 
-- oba teksta server rekonstruira iz evidencije, ne iz spremljenih tekstova kontrolnih točaka: segmente koje izvor navodi čita iz pohrane ustanove, svaki provjerava kao reprodukcija (kanonski oblik, navedeni hash, prethodni segment, isti dokument) i ponavlja ih od revizije 0 serverskim replayerom koraka koji daje pozivatelj (`deps.replayers`: `ductus-edit-steps-v1` nad dokumentom v1 i `ductus-edit-steps-v3` nad dokumentom v3, iz `external/storage`; `evidence` ga smije uvesti samo kao tip);
+- oba teksta server rekonstruira iz evidencije, ne iz spremljenih tekstova kontrolnih točaka: segmente koje izvor navodi čita iz pohrane ustanove, svaki provjerava kao reprodukcija (kanonski oblik, navedeni hash, prethodni segment, isti dokument) i ponavlja ih od revizije 0 serverskim replayerom koraka koji daje pozivatelj (`deps.replayers`: `ductus-edit-steps-v1` nad dokumentom v1, `ductus-edit-steps-v1` nad dokumentom v2 i `ductus-edit-steps-v3` nad dokumentom v3, iz `external/storage`; `evidence` ga smije uvesti samo kao tip). Verzija dokumenta je iz `initialDocumentHash` prvog segmenta (revizija 0 dokumenta v2 daje v2, SRV-33B-POTROSACI kao SRV-33C), a čitač koraka iz zapisanog `captureContext.transactionFormat`; segment drugog formata je `unsupported_format`;
 - replayer za svaki uklonjeni raspon provjerava zapisani `removedSha256` (B-12), pa nijedan tekst ne izlazi mimo te provjere;
 - revizija r je dokument nakon prvih r segmenata: baza podiže reviziju samo kad prihvati segment jedinog paketa rada, jednu po segmentu;
 - prekid u zapisu prije revizije `to` je `unavailable` (`record_break`): usporedba uvijek kreće od revizije 0 i ne nastavlja od kontrolne točke;
@@ -19,7 +19,7 @@ Granice veličine ulaza: kasnija revizija najviše `MAX_COMPARE_SEGMENTS` (10 00
 
 Ishodi su vrijednosti: `ok`, `invalid_input` (prije čitanja), `not_found` (tuđi, nepostojeći ili neispravan rad i revizija izvan zapisa, C-23), `unauthenticated`, `too_large`, `unavailable` sa zatvorenim razlogom za zapis servera.
 
-Poznate granice: promjena koja ne dodaje znak (oznaka, navod u v2 i v3, fusnota) nije razlika; rad dokumenta v2 nema serverski replayer za svoj format pa je `unavailable`, kao i rekonstrukcija predaje; replayer v3 još se ne izvozi kroz `server/external/storage/index.ts`, pa ga HTTP adapter dobiva tek s tim izvozom (do tada je rad v3 `unsupported_format`); potvrde segmenata ovdje se ne provjeravaju (provjerava ih predaja). Koje revizije ruta smije primiti otvoreno je pitanje (Ductus#2028, c.7041794229; `docs/PRODUCT.md` §5 pravilo 7).
+Poznate granice: promjena koja ne dodaje znak (oznaka, navod u v2 i v3, fusnota) nije razlika; rad dokumenta v2 bilježi `ductus-edit-steps-v1` (v4 §9 t. 9) i čita se tim formatom nad dokumentom v2; potvrde segmenata ovdje se ne provjeravaju (provjerava ih predaja). Koje revizije ruta smije primiti otvoreno je pitanje (Ductus#2028, c.7041794229; `docs/PRODUCT.md` §5 pravilo 7).
 
 ## Tko ga zove
 

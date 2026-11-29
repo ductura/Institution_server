@@ -44,17 +44,32 @@ export async function buildV2Work(
     documentId?: string;
     /** The sequence of the first event: above 1, history before the record is not in it. */
     firstSequence?: number;
+    /**
+     * Text typed before the record starts, not in it: `documents[0]` is then
+     * that document of version 2, not revision 0.
+     */
+    startAfter?: string;
   } = {},
 ): Promise<V2Work> {
   const replayer = createEditStepsV1OnV2Replayer();
   const texts = options.texts ?? V2_WORK_TEXTS;
   const documentId = options.documentId ?? V2_WORK_DOCUMENT;
   let document = replayer.load(JSON.parse(REVISION_ZERO_V2_JCS) as JcsJsonValue);
+  if (canonicalizeJcs(replayer.toCanonical(document)) !== REVISION_ZERO_V2_JCS) {
+    throw new Error("not revision 0 of document v2");
+  }
+  let typed = 0;
+  if (options.startAfter !== undefined) {
+    const text = options.startAfter;
+    const steps = [
+      { stepType: "replace", from: 1, to: 1, slice: { content: [{ type: "text", text }] } },
+    ];
+    document = replayer.apply(document, { sequence: 1, source: "editor", steps } as never);
+    typed = [...text].length;
+  }
   const documents = [canonicalizeJcs(replayer.toCanonical(document))];
-  if (documents[0] !== REVISION_ZERO_V2_JCS) throw new Error("not revision 0 of document v2");
   const segments: string[] = [];
   const hashes: string[] = [];
-  let typed = 0;
   for (const [index, text] of texts.entries()) {
     const sequence = (options.firstSequence ?? 1) + index;
     const before = await sha256WebCrypto(documents.at(-1)!);

@@ -24,6 +24,7 @@ import {
 } from "../../server/domain/index.ts";
 import { fromHex, loadGoldenVectors } from "../../server/domain/forensics/golden-vectors/index.ts";
 import { createEditStepsV1Replayer } from "../../server/external/storage/index.ts";
+import { buildV2Work } from "../../test-support/v2-work/index.ts";
 
 import { CHAIN_MANIFEST, CHAIN_MANIFEST_FORMAT, CHAIN_USAGE, runChainVerify } from "./chain.ts";
 import { readLocalFile } from "./index.ts";
@@ -537,6 +538,71 @@ describe("the evidence chain CLI (DAN-1563)", () => {
       expect((await check(empty)).exitCode).toBe(0);
       expect((await check({ ...empty, head: chain.head })).problem).toBe("head_mismatch");
     });
+  });
+});
+
+// SRV-33B-POTROSACI: a work of document v2 records ductus-edit-steps-v1 (v4 §9
+// t. 9); the check reads those steps over document v2, from v2 revision 0 or
+// from a given starting document of version 2. Invented texts only.
+describe("the evidence chain of a work of document v2", () => {
+  const encode = (texts: readonly string[]) => texts.map((text) => utf8.encode(text));
+  async function v2Package(
+    work: Awaited<ReturnType<typeof buildV2Work>>,
+    initialDocument: JcsJsonValue | null = null,
+  ): Promise<Package> {
+    const segments = encode(work.segments);
+    return {
+      segments,
+      receipts: await receiptsFor(segments, signer),
+      head: work.head,
+      initialDocument,
+      merkle: null,
+      keys: [trustedKey(signer)],
+    };
+  }
+
+  it("passes from v2 revision 0 when the package names no starting document", async () => {
+    const work = await buildV2Work();
+    const outcome = await check(await v2Package(work));
+    expect(outcome.problem).toBeNull();
+    expect(outcome.exitCode).toBe(0);
+    expect(outcome.summary).toMatchObject({
+      segments: 3,
+      receipts: 3,
+      transactionFormat: "ductus-edit-steps-v1",
+      finalDocumentSha256: sha256(work.documents.at(-1)!),
+    });
+  });
+
+  it("passes from v2 revision 0 given as the starting document", async () => {
+    const work = await buildV2Work();
+    const zero = JSON.parse(work.documents[0]!) as JcsJsonValue;
+    expect((await check(await v2Package(work, zero))).exitCode).toBe(0);
+  });
+
+  it("passes from a given starting document of version 2 after revision 0", async () => {
+    const work = await buildV2Work({ startAfter: "Ranije napisano. " });
+    const start = JSON.parse(work.documents[0]!) as JcsJsonValue;
+    const outcome = await check(await v2Package(work, start));
+    expect(outcome.problem).toBeNull();
+    // Without it, the record does not start at revision 0.
+    const without = await check(await v2Package(work));
+    expect(without).toMatchObject({ exitCode: 1, problem: "record_break" });
+  });
+
+  it("never starts a v2 record from v1 revision 0", async () => {
+    const work = await buildV2Work();
+    const v1Zero = JSON.parse(
+      '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":1}',
+    ) as JcsJsonValue;
+    expect(await check(await v2Package(work, v1Zero))).toMatchObject({ exitCode: 1 });
+  });
+
+  it("refuses a later segment of a v2 work recorded in another format, at its place", async () => {
+    const work = await buildV2Work({ formats: ["ductus-edit-steps-v1", "ductus-edit-steps-v3"] });
+    const outcome = await check(await v2Package(work));
+    expect(outcome).toMatchObject({ exitCode: 1, problem: "unsupported_format" });
+    expect(outcome.at).toMatchObject({ segment: 2 });
   });
 });
 
