@@ -35,3 +35,11 @@ export {
 } from "./non-production.ts";
 export { testModeProblems } from "./test-mode.ts";
 export { kmsProblems, kmsSettings, type KmsSettings } from "./kms.ts";
+export {
+  ERROR_REPORT_VARIABLE,
+  errorReportEnvironment,
+  errorReportProblems,
+  errorReportSettings,
+  type ErrorReportEnvironment,
+  type ErrorReportSettings,
+} from "./error-report.ts";
