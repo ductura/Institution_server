@@ -408,4 +408,18 @@ describe("the pipeline", () => {
     expect((await post(jcs({ ...BODY, extra: "x" }))).status).toBe(400);
     expect(groups).toHaveLength(0);
   });
+
+  it("a monitor that rejects leaves no unhandled rejection and the answer is 204", async () => {
+    const unhandled: unknown[] = [];
+    const listener = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", listener);
+    try {
+      await start({ report: () => Promise.reject(new Error("monitor down")) });
+      expect((await post(jcs(BODY))).status).toBe(204);
+      await settle();
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", listener);
+    }
+  });
 });

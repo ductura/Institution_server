@@ -139,7 +139,11 @@ export function createClientErrorRoute(options: ClientErrorOptions = {}): Route 
       }
       try {
         const { kind, errorClass, page } = parsed.value;
-        void options.report?.({ origin: `client_${kind}`, errorClass, site: `page:${page}` });
+        // A report that answers with a promise must not leave a rejection nobody
+        // handles: that would reach the uncaught handler and stop the process.
+        Promise.resolve(
+          options.report?.({ origin: `client_${kind}`, errorClass, site: `page:${page}` }),
+        ).catch(() => undefined);
       } catch {
         // The monitor is never a reason to change the answer.
       }
