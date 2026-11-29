@@ -225,7 +225,9 @@ jobs:
           curl -fsS -D headers.txt -o discovery.json "http://127.0.0.1:4090/.well-known/openid-configuration"
           grep -qi '^x-ductura-deployment: staging' headers.txt
           jq -e '.issuer == "https://oidc.ci-ductura.invalid"' discovery.json
-          # The provider has no SIGTERM handler (it keeps no state worth a clean stop).
+          # The provider has no SIGTERM handler (it keeps no state worth a clean
+          # stop); the logs are no longer needed once the checks above pass.
+          trap - EXIT
           docker rm -f ductura-fake-oidc
       # CI-RED-SBOM (Daniel 27. 11. 2026: CI waits for runners, not for work):
       # the SBOM and the build without source maps, before a workflow of their
