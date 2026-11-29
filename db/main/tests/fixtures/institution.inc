@@ -56,6 +56,10 @@ LANGUAGE sql IMMUTABLE AS $$ SELECT sha256(convert_to(upper(replace(p_code, '-',
 INSERT INTO identity.institution (id, slug) VALUES (pg_temp.id('fak_a'), 'fak-a'), (pg_temp.id('fak_b'), 'fak-b');
 INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
 SELECT id, institution_id, 'https://issuer.test', 'sub-' || name, name || '@' || faculty || '.example' FROM person;
+-- Every person's last login released the student affiliation (F4S-V4-STUDENT),
+-- so enrolment by code and by roster works as it did before the condition;
+-- 297-student-affiliation.sql removes the row to test the condition itself.
+INSERT INTO identity.student_affiliation (user_id, institution_id) SELECT id, institution_id FROM person;
 
 INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
 SELECT sha256(convert_to(t.token, 'UTF8')), p.id, p.institution_id, now() + interval '1 hour'

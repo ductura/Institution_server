@@ -14,8 +14,14 @@
  * The two unscoped attributes describe the home organisation by definition.
  *
  * A missing, malformed or student-only attribute gives no affiliation and
- * never refuses the login: the person stays a student and reads the closed
- * code STAFF_AFFILIATION_MISSING.
+ * never refuses the login: the person reads the closed code
+ * STAFF_AFFILIATION_MISSING.
+ *
+ * The student affiliation is a fact of its own (studentAffiliationFromClaims):
+ * only an hrEduPersonAffiliation member exactly `student` gives it (orchestrator
+ * answer of 24 Nov 2026: student -> student, djelatnik -> teacher, anything
+ * else -> no role). Without it the person may sign in, but the database
+ * enrols them in no course as a student.
  */
 
 /** The attributes an affiliation may come from; the CHECK of identity.staff_affiliation. */
@@ -46,6 +52,14 @@ export const TEACHER_AFFILIATIONS: readonly string[] = Object.freeze([
   "djelatnik",
   "vanjski suradnik",
 ]);
+
+/**
+ * The one hrEduPersonAffiliation value (code list hrEdu004) of a student.
+ * Compared exactly: no case folding, no trimming, and no other attribute
+ * counts, so `Student`, ` student`, eduPersonAffiliation `student` and
+ * `student@<scope>` give nothing.
+ */
+export const STUDENT_AFFILIATION = "student";
 
 /** The eduPerson values (eduPerson 201602, eduPersonAffiliation) of a member of staff. */
 export const STAFF_EDU_PERSON_VALUES: readonly string[] = Object.freeze(["employee", "faculty"]);
@@ -114,4 +128,13 @@ export function staffAffiliationFromClaims(
   if (membersOf(claims.eduPersonAffiliation).some((m) => STAFF_EDU_PERSON_VALUES.includes(m)))
     return { source: "eduPersonAffiliation" };
   return undefined;
+}
+
+/**
+ * Whether the claims give the student affiliation: hrEduPersonAffiliation
+ * holds a member exactly STUDENT_AFFILIATION. A missing, malformed or
+ * oversized attribute is false; the login stands either way.
+ */
+export function studentAffiliationFromClaims(claims: Claims): boolean {
+  return membersOf(claims.hrEduPersonAffiliation).includes(STUDENT_AFFILIATION);
 }

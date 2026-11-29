@@ -124,7 +124,7 @@ async function insertFixture(client: pg.PoolClient) {
     [people.leaver, "student"],
   ]) {
     await client.query(
-      "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4)",
+      "WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4) RETURNING user_id, institution_id, role) INSERT INTO identity.student_affiliation (user_id, institution_id) SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING",
       [course, home, user, role],
     );
   }
@@ -194,6 +194,7 @@ async function removeFixture() {
       "institution.course",
       "institution.institution_role",
       "identity.session",
+      "identity.student_affiliation",
       "identity.user_account",
       "identity.institution",
     ]) {

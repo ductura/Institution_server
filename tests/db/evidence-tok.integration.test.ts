@@ -127,7 +127,7 @@ DECLARE
 BEGIN
   SET LOCAL ROLE ductus_auth;
   PERFORM identity.open_session(c_issuer, c_subject, 'srv16-v2@' || c_home_org, c_home_org,
-                                sha256(convert_to(v_token, 'UTF8')), 'Iva', 'Primjerić', false);
+                                sha256(convert_to(v_token, 'UTF8')), 'Iva', 'Primjerić', NULL, NULL, NULL, true);
   RESET ROLE;
   SELECT u.id, u.institution_id INTO STRICT v_user, v_institution FROM identity.user_account u
    WHERE u.oidc_issuer = c_issuer AND u.oidc_subject = c_subject;
