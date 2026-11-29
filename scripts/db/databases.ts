@@ -9,6 +9,8 @@ export type Database = {
   name: string;
   /** The PostgreSQL database the migrations belong to. */
   database: string;
+  /** Other names a migrate-locked URL may give that database (none by default). */
+  alsoNamed?: readonly string[];
   /** dbmate's migrations directory, relative to the repository root. */
   migrationsDir: string;
   /** The ledger of that directory (`<sha256>  <file>` per migration). */
@@ -24,7 +26,13 @@ export type Database = {
 export const DATABASES: readonly Database[] = Object.freeze([
   Object.freeze({
     name: "main",
+    // SRV-BAZA-IME-DUCTURA (owner decision): the main database is named
+    // ductura, as the Render blueprints declare it. CI and the local stack still
+    // create and connect to ductus, so ductus stays the name here and stays
+    // accepted until the workflows are renamed; then ductura takes its place
+    // and alsoNamed goes.
     database: "ductus",
+    alsoNamed: Object.freeze(["ductura"]),
     migrationsDir: "db/main/migrations",
     ledger: "db/main/migrations.sum",
     testsDir: "db/main/tests",
