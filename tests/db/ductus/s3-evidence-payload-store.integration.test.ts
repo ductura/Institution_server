@@ -19,8 +19,15 @@ const credentials = {
   secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "ductus-local-only",
 };
 const sealed = new S3SecretCredentials(credentials);
-const region = "us-east-1";
-const bucket = "ductus-evidence-contract";
+// Optional overrides run the same test against a real provider (docs/STAGING.md,
+// "Ugovorni test pohrane"). Defaults keep the local rustfs flow unchanged.
+const region = process.env.S3_REGION ?? "us-east-1";
+const bucket = process.env.S3_BUCKET ?? "ductus-evidence-contract";
+// S3_CONTRACT_CREATE_BUCKET=0: the bucket already exists, do not PUT /bucket.
+const createBucket = process.env.S3_CONTRACT_CREATE_BUCKET !== "0";
+// Unique per run, so objects written to a real bucket never collide and the
+// test never has to delete anything.
+const runId = `contract-${Date.now()}-${randomBytes(4).toString("hex")}`;
 const storageDomain = "local-contract";
 // Invented institutions; a fresh package per test keeps reruns apart.
 const INSTITUTION = "00000000-0000-4000-8000-00000000000a";
@@ -71,11 +78,13 @@ const keyOf = (input: {
 
 // This contract test is what the confirmation below names.
 const capability = {
-  provider: "rustfs-local",
+  provider: process.env.S3_CONTRACT_PROVIDER ?? "rustfs-local",
   endpoint: S3_ENDPOINT,
   conditionalWrite: "verified",
   checksumEcho: "verified",
-  verifiedOn: "2026-10-11",
+  verifiedOn:
+    process.env.S3_CONTRACT_VERIFIED_ON ??
+    (process.env.S3_CONTRACT_PROVIDER ? new Date().toISOString().slice(0, 10) : "2026-10-11"),
   contractTest: "local-stack/s3-evidence-payload-store.integration",
 } as const;
 
@@ -97,7 +106,7 @@ function segment(text: string) {
   });
   return {
     institutionId: INSTITUTION,
-    evidencePackageId: `paket-${randomBytes(6).toString("hex")}`,
+    evidencePackageId: `${runId}-${randomBytes(6).toString("hex")}`,
     segmentHash: sha256Hex(canonicalPayload),
     canonicalPayload,
   };
@@ -107,6 +116,7 @@ function segment(text: string) {
 // before it accepts writes, so creating the bucket is retried for a bounded
 // time. The adapter itself never retries.
 beforeAll(async () => {
+  if (!createBucket) return;
   let status = 0;
   for (let attempt = 0; attempt < 40; attempt += 1) {
     status = await raw([bucket], new Uint8Array()).then(

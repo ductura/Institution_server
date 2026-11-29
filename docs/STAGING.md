@@ -184,6 +184,24 @@ O vrijednostima:
 - **`TRUSTED_PROXIES`**: ispred procesa je Renderov proxy na privatnoj adresi, a ispred njega Vercel, čije adrese nisu stalne i ne smiju se navesti. Server zato kao adresu klijenta vidi izlaznu adresu Vercela; ograničenja po adresi na stagingu su grublja nego u produkciji. Raspon se ne smije proširiti preko `/8` (server ga odbija).
 - **`EVIDENCE_STORAGE_DOMAINS`**: kad se izabere pohrana, vrijednost je JSON `{"requestTimeoutMs": ..., "domains": [{"label", "institutionId", "endpoint" (https), "region", "bucket", "accessKeyIdVar", "secretAccessKeyVar", "capability"}]}`, a ključeve dodaješ kao `EVIDENCE_S3_*` ([DEPLOY.md](DEPLOY.md)). Do tada je prazna.
 
+### Ugovorni test pohrane protiv stvarnog dobavljača
+
+`tests/db/ductus/s3-evidence-payload-store.integration.test.ts` po defaultu radi protiv lokalnog rustfs-a (loopback, bez ikakvih varijabli). Isti test se bez izmjene koda pokreće protiv stvarnog S3-a opcionalnim varijablama:
+
+| Varijabla                                  | Značenje                                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `S3_ENDPOINT`                              | https adresa dobavljača (npr. regionalni S3 endpoint)                                         |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | ključ s pravom samo `GetObject`, `HeadObject`, `PutObject` na tom bucketu                     |
+| `S3_REGION`                                | region bucketa (default `us-east-1`)                                                          |
+| `S3_BUCKET`                                | ime postojećeg bucketa (default `ductus-evidence-contract`)                                   |
+| `S3_CONTRACT_CREATE_BUCKET`                | `0`: bucket već postoji, test ne šalje `PUT /bucket` (obavezno za stvarnog dobavljača)        |
+| `S3_CONTRACT_PROVIDER`                     | oznaka dobavljača u capability (default `rustfs-local`)                                       |
+| `S3_CONTRACT_VERIFIED_ON`                  | datum `YYYY-MM-DD`; ako nije zadan a zadan je `S3_CONTRACT_PROVIDER`, uzima se današnji (UTC) |
+
+Bucket mora postojati prije pokretanja. Test na stvarnom endpointu samo čita i piše objekte (`GET`/`HEAD`/`PUT`) pod jedinstvenim paketom `contract-<vrijeme>-<nasumično>-…`, ništa ne briše i ne piše identity label; objekti ostaju, pa bucket mora imati lifecycle pravilo ili ih vlasnik čisti sam. Pokretanje: `pnpm exec vitest run --project database --maxWorkers=2 tests/db/ductus/s3-evidence-payload-store.integration.test.ts` s gornjim varijablama u okolini.
+
+Nakon uspjeha capability (`provider`, `endpoint`, `conditionalWrite`, `checksumEcho`, `verifiedOn`, `contractTest`) upisuje se u `EVIDENCE_STORAGE_DOMAINS` uz domenu tog bucketa; bez uspješnog pokretanja protiv tog dobavljača capability se ne upisuje.
+
 ### Prelazak na AAI@EduHr (a)
 
 Kad Srce izda testni klijent (STG-AAI), na **ductura-institution-server-staging → Environment** mijenjaju se samo `DUCTUS_AUTH_PROVIDER` = `aai-eduhr` i varijable `OIDC_*` (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, te `OIDC_REDIRECT_URI` i `OIDC_POST_LOGOUT_REDIRECT_URI` ako Srce registrira druge adrese na istom `APP_ORIGIN`), zatim **Manual Deploy**. Kod, slika i ostale varijable se ne mijenjaju. Uslugu `ductura-fake-oidc-staging` tada u Renderu zaustaviš (**Suspend**); `DUCTURA_DEPLOYMENT` servera ostaje `staging`.
