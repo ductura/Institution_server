@@ -1,7 +1,7 @@
 import { createHash, generateKeyPairSync, sign as nodeSign } from "node:crypto";
 
 import { fc, test } from "@fast-check/vitest";
-import { describe, expect } from "vitest";
+import { describe, expect, vi } from "vitest";
 
 import { MAX_EVIDENCE_PROFILE_ID_LENGTH } from "./evidence-segment-v2.ts";
 import {
@@ -28,6 +28,13 @@ import { canonicalizeJcs } from "./jcs.ts";
  * node:crypto, never with the code under test, and the key is made for this
  * file. All data is generated.
  */
+
+// Every verification judges the key and the R of the signature in BigInt
+// arithmetic (isSoundEd25519Point: [L]P, about 380 point additions each), on
+// purpose and in the verifier itself. A property of 120 to 400 runs therefore
+// takes seconds, past the 5 s default of the property project on a loaded
+// runner (ZEL-SRV-NESTABILNI-2). The runs stay; the time limit is the file's.
+vi.setConfig({ testTimeout: 60_000 });
 
 const { receiptV2 } = loadGoldenVectors();
 const DOMAIN = receiptV2.evidenceDomainId;
