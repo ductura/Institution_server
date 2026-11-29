@@ -17,7 +17,7 @@
  */
 import { hasOnlyKeys, isPlainObject } from "../json/index.ts";
 import { AI_POLICIES, type AiPolicy } from "./policy.ts";
-import { parsePurpose, type PurposeCatalogVersion } from "./purpose-catalog.ts";
+import { parsePurpose, purposeCatalog, type PurposeCatalogVersion } from "./purpose-catalog.ts";
 import { MAX_PARAGRAPH_CODE_POINTS } from "./request.ts";
 
 /** Longest paragraph in code points (the request parser's limit). */
@@ -142,6 +142,45 @@ export function composeInstructions(
       `Catalogue version: ${parsed.version}.`,
       POLICY_LINES.get(rules.aiPolicy) ?? "",
       task,
+    ].join("\n"),
+  };
+}
+
+/**
+ * FUN-ASISTENT-POVRATNA-SRV (Daniel 29. 11. 2026., FUN2-P4 to P7): the purpose
+ * of feedback on a practice assignment. It is not in a released catalogue
+ * version (no version holds it); the database lets it through only on a
+ * practice assignment with the teacher's switch on (assistant.policy_allows,
+ * 20261221150000), and the request names the assignment's own version.
+ */
+export const PRACTICE_FEEDBACK_PURPOSE = "practice_feedback";
+
+const PRACTICE_FEEDBACK_TASK = [
+  "Purpose: feedback on a practice assignment.",
+  "Give the student feedback on the paragraph in exactly one paragraph of plain text: what works, what to improve and why.",
+  "Do not rewrite the paragraph, do not write new text for the work and do not give a grade.",
+].join(" ");
+
+/**
+ * The instructions in code for feedback on a practice assignment. Pure and
+ * byte-stable like composeInstructions; the assignment's listed purposes do
+ * not matter, since the teacher's switch, not the list, opens this purpose. A
+ * prohibited policy never gets instructions (the database refuses it first).
+ */
+export function composePracticeFeedbackInstructions(
+  rules: AssignmentRules,
+  catalogVersion: PurposeCatalogVersion,
+): InstructionsResult {
+  if (!isRules(rules)) return refuse("rules_invalid");
+  if (!purposeCatalog(catalogVersion).ok) return refuse("purpose_unknown");
+  if (rules.aiPolicy === "prohibited") return refuse("purpose_not_in_assignment");
+  return {
+    ok: true,
+    instructions: [
+      PREAMBLE,
+      `Catalogue version: ${catalogVersion}.`,
+      POLICY_LINES.get(rules.aiPolicy) ?? "",
+      PRACTICE_FEEDBACK_TASK,
     ].join("\n"),
   };
 }
