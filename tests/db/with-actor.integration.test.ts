@@ -9,7 +9,7 @@ import { type ActorTransaction, createWithActor } from "../../server/database/in
 // a real pool and a real ductus_app login (B-5, docs/BACKEND.md 4.3).
 // Every identifier, token and password below is random and synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 // The login exists only while this file runs: pgTAP (010) lists every
 // membership in a ductus_* role, and logins belong to the environment.
 const LOGIN = "it_with_actor_login";

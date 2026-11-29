@@ -346,7 +346,7 @@ describe("withActor from the environment", () => {
 
   it("bounds every wait of the application pool", async () => {
     const { appPoolConfig } = await import("./index.ts");
-    const config = appPoolConfig("postgres://app.invalid/ductus");
+    const config = appPoolConfig("postgres://app.invalid/ductura");
     for (const limit of [
       config.max,
       config.connectionTimeoutMillis,
