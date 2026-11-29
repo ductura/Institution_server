@@ -2,7 +2,7 @@
 -- (20261220870000). Acceptance: (1) the 11-argument app.commit_evidence_segment
 -- takes NULL or exactly {kind: "keep_local", conflictBaseRevision: M} with
 -- 0 <= M < the expected revision (20261220900000: M equal to it too is
--- refused), and (20261221050000) a revision in (M, expected] was written by a
+-- refused), and (20261221070000) a revision in (M, expected] was written by a
 -- segment of another session; anything else is invalid and writes nothing; (2) a resolution is stored only with a reserved commit, never with
 -- a refused one; (3) a retry must send the same resolution, absence included;
 -- (4) the row is append only and no runtime role reaches the table;
@@ -299,7 +299,7 @@ SELECT is(pg_temp.call5('ana', 'pkg-a', 'r-4',
 SELECT is(pg_temp.stored(), '2:0,3:1', 'and stores nothing');
 
 -- 10. keep_local stands only on a revision after M that another session wrote
--- (20261221050000). Tomo's revisions 1 and 2 of doc-b both come from the
+-- (20261221070000). Tomo's revisions 1 and 2 of doc-b both come from the
 -- first session; Ana's doc-a has a revision of another session, which does
 -- not count for doc-b.
 CREATE FUNCTION pg_temp.segb3(p_session text) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$

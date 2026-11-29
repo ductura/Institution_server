@@ -1,4 +1,4 @@
--- F4S-V4-SEGMENT (20261221050000): the observed end of a segment has an upper
+-- F4S-V4-SEGMENT (20261221070000): the observed end of a segment has an upper
 -- bound in the database. Acceptance: (1) the descriptor validator refuses an
 -- observedEndedAt more than two minutes past now(), the time of the
 -- acceptance, and takes one up to that bound; (2) every acceptance that
