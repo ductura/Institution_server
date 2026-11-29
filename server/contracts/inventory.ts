@@ -647,6 +647,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7261696907",
   },
+  // FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell; Ductus has no such route.
+  "app/api/me/upcoming-deadlines/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
+  },
   // SRV-V18-KODIRANJE-GRADIVO (Ductus#2055, val 18): the student's material for qualitative coding.
   "app/api/student/qual/materials/route.ts": {
     methods: ["GET", "POST"],

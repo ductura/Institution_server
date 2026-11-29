@@ -41739,7 +41739,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.197.1",
+        "apiVersion": "1.198.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -41755,7 +41755,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.197.1",
+        "apiVersion": "1.198.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -46111,6 +46111,187 @@
         "code": "unavailable",
         "messageKey": "errors.unavailable",
         "status": 503
+      }
+    }
+  },
+  {
+    "route": "profile.upcoming-deadlines.get",
+    "name": "student-and-teacher",
+    "request": {
+      "query": {
+        "limit": "3"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "items": [
+          {
+            "kind": "review",
+            "assignmentId": "00000000-0000-4000-8000-0000000019a1",
+            "courseId": "00000000-0000-4000-8000-0000000019c1",
+            "courseName": "Izmišljeni kolegij A",
+            "title": "Izmišljeni esej o mlinovima",
+            "dueAt": "2027-03-10T22:59:00.000Z",
+            "pendingCount": 4
+          },
+          {
+            "kind": "submission",
+            "assignmentId": "00000000-0000-4000-8000-0000000019a2",
+            "courseId": "00000000-0000-4000-8000-0000000019c2",
+            "courseName": "Izmišljeni kolegij B",
+            "title": "Izmišljeni seminar o rijekama",
+            "dueAt": "2027-03-12T22:59:00.000Z",
+            "extended": true
+          },
+          {
+            "kind": "submission",
+            "assignmentId": "00000000-0000-4000-8000-0000000019a3",
+            "courseId": null,
+            "courseName": null,
+            "title": "Izmišljeni diplomski rad",
+            "dueAt": "2027-06-30T21:59:00.000Z",
+            "extended": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "profile.upcoming-deadlines.get",
+    "name": "default-limit",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "items": [
+          {
+            "kind": "submission",
+            "assignmentId": "00000000-0000-4000-8000-0000000019a2",
+            "courseId": "00000000-0000-4000-8000-0000000019c2",
+            "courseName": "Izmišljeni kolegij B",
+            "title": "Izmišljeni seminar o rijekama",
+            "dueAt": "2027-03-12T22:59:00.000Z",
+            "extended": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "profile.upcoming-deadlines.get",
+    "name": "empty",
+    "request": {
+      "query": {
+        "limit": "5"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "items": []
+      }
+    }
+  },
+  {
+    "route": "profile.upcoming-deadlines.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000019e1"
+      }
+    }
+  },
+  {
+    "route": "profile.upcoming-deadlines.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000019e2"
+      }
+    }
+  },
+  {
+    "route": "profile.upcoming-deadlines.get",
+    "name": "limit-out-of-range",
+    "request": {
+      "query": {
+        "limit": "6"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000019e3"
+      }
+    }
+  },
+  {
+    "route": "profile.upcoming-deadlines.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000019e4"
       }
     }
   },
