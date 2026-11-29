@@ -24,7 +24,7 @@
 DO $guard$
 BEGIN
   IF pg_catalog.inet_server_addr() IS NOT NULL
-     OR pg_catalog.current_database() <> 'ductus'
+     OR pg_catalog.current_database() <> 'ductura'
      OR session_user <> 'ductus' THEN
     RAISE EXCEPTION 'K-3 demo data is local compose only';
   END IF;

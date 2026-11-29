@@ -3,7 +3,7 @@
 # compose.yaml at d52a92c3 (S-0.14, DAN-727): only the main database service,
 # renamed postgres-main. The logs database has its own service, postgres-logs
 # (S-1F-c, DAN-779); the legal texts database ductus_legal lives in
-# postgres-main next to ductus (`pnpm db:migrate:legal` makes it).
+# postgres-main next to ductura (`pnpm db:migrate:legal` makes it).
 # The image default is the digest-pinned image Ductus CI uses (F-017).
 name: ductura-server
 
@@ -17,13 +17,13 @@ services:
     environment:
       POSTGRES_USER: ductus
       POSTGRES_PASSWORD: ductus-local-only
-      POSTGRES_DB: ductus
+      POSTGRES_DB: ductura
     ports:
       - "127.0.0.1:54329:5432"
     volumes:
       - ./db/main/tests:/db/tests:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ductus -d ductus"]
+      test: ["CMD-SHELL", "pg_isready -U ductus -d ductura"]
       interval: 2s
       timeout: 3s
       retries: 30

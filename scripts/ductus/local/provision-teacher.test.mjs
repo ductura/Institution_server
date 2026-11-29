@@ -46,7 +46,7 @@ test("without --native the Docker command and arguments are those of before", as
     "-U",
     "ductus",
     "-d",
-    "ductus",
+    "ductura",
   ];
   for (const [argv, account] of [
     [[], "demo-teacher"],
@@ -107,7 +107,7 @@ test("--native runs the pinned psql on the runner's socket, never TCP, without s
       "-U",
       "ductus",
       "-d",
-      "ductus",
+      "ductura",
       "-X",
       "-q",
       "-v",

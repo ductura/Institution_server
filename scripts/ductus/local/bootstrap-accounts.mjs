@@ -114,7 +114,7 @@ function localDatabase(env) {
         "-U",
         "ductus",
         "-d",
-        "ductus",
+        "ductura",
       ],
       env,
       `SELECT coalesce(json_agg(row_to_json(q)), '[]'::json) FROM (${sql}) q;\n`,

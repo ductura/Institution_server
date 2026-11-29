@@ -65,7 +65,7 @@ export function stripSteering(env) {
 export function psqlTarget(pgBin, socketDir, suffix = ".exe") {
   return {
     command: join(pgBin, `psql${suffix}`),
-    args: ["-h", socketDir, "-p", String(PORTS.postgres), "-U", "ductus", "-d", "ductus"],
+    args: ["-h", socketDir, "-p", String(PORTS.postgres), "-U", "ductus", "-d", "ductura"],
   };
 }
 
@@ -308,10 +308,10 @@ export function createNativeRun({
         env,
         stdout: "ignore",
         input:
-          "SELECT 'CREATE DATABASE ductus' WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_database WHERE datname = 'ductus') \\gexec\n",
+          "SELECT 'CREATE DATABASE ductura' WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_database WHERE datname = 'ductura') \\gexec\n",
       },
     );
-    if (made !== 0) throw new Error("the ductus database could not be made");
+    if (made !== 0) throw new Error("the ductura database could not be made");
     checkpoint();
 
     startService(
@@ -371,7 +371,7 @@ export function createNativeRun({
 
   async function migrate() {
     if ((await psql("db/local/migrator.sql")) !== 0) return 1;
-    const url = `postgres://ductus:${SUPERUSER_PASSWORD}@127.0.0.1:${PORTS.postgres}/ductus?sslmode=disable&role=ductus_migrator`;
+    const url = `postgres://ductus:${SUPERUSER_PASSWORD}@127.0.0.1:${PORTS.postgres}/ductura?sslmode=disable&role=ductus_migrator`;
     const dbmate = join(ROOT, "node_modules", "dbmate", "dist", "cli.js");
     if (
       (await run(

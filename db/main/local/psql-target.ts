@@ -19,12 +19,12 @@ const ALLOWED: ReadonlyMap<string, (value: string) => boolean> = new Map([
   ["-h", (value: string) => SOCKET_DIR.test(value)],
   ["-p", (value: string) => PORT.test(value) && Number(value) <= 65535],
   ["-U", (value: string) => value === "ductus"],
-  ["-d", (value: string) => value === "ductus"],
+  ["-d", (value: string) => value === "ductura"],
 ]);
 // Environment variables libpq would read, except a password, which chooses no host.
 const KEPT_PG = new Set(["PGPASSWORD", "PGPASSFILE"]);
 const REFUSED =
-  "the psql target must name one local socket directory with -h and only -p, -U ductus, -d ductus";
+  "the psql target must name one local socket directory with -h and only -p, -U ductus, -d ductura";
 
 /** The docker prefix: the compose postgres-main service, or DUCTUS_PSQL_CONTAINER (a private test database). */
 export function dockerExecArgs(env: Env): string[] {
@@ -37,7 +37,7 @@ export function dockerExecArgs(env: Env): string[] {
 /**
  * Judges a native target `{ command, args }`. The args are an allowlist:
  * `-h <socket directory>` exactly once, and at most once each `-p <port>`,
- * `-U ductus` and `-d ductus`, every option and value its own element. Nothing
+ * `-U ductus` and `-d ductura`, every option and value its own element. Nothing
  * else (joined short options, `--long=`, conninfo, URI, service) gets through,
  * so psql reaches the local socket and never TCP. Returns a copy with the
  * environment psql runs in: `env` without the PG* variables (PGHOST,

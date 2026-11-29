@@ -20,7 +20,7 @@ import { afterAll, beforeAll, test } from "vitest";
 import { loadInvocation, main as loadK3, PSQL_ARGS } from "./demo-k3.ts";
 import { dockerExecArgs, nativePsqlTarget, type Env, type PsqlTarget } from "./psql-target.ts";
 
-const CONNECTION = ["-p", "54329", "-U", "ductus", "-d", "ductus"];
+const CONNECTION = ["-p", "54329", "-U", "ductus", "-d", "ductura"];
 const K3_SQL = fileURLToPath(new URL("./demo-k3.sql", import.meta.url));
 
 // Stands in for psql: a node script that records its argv, stdin and the PG*
@@ -137,10 +137,10 @@ test("a native target that could reach TCP or is malformed is refused", () => {
     { command: "psql", args: ["-h", "/tmp/s", "-h", "/tmp/t"] },
     { command: "psql", args: ["-h", "/tmp/s", "--host=127.0.0.1"] },
     { command: "psql", args: ["-h", "/tmp/s", "-h127.0.0.1"] },
-    { command: "psql", args: ["-h", "/tmp/s", "-d", "host=127.0.0.1 dbname=ductus"] },
-    { command: "psql", args: ["-h", "/tmp/s", "-d", "postgres://ductus@127.0.0.1:54329/ductus"] },
+    { command: "psql", args: ["-h", "/tmp/s", "-d", "host=127.0.0.1 dbname=ductura"] },
+    { command: "psql", args: ["-h", "/tmp/s", "-d", "postgres://ductus@127.0.0.1:54329/ductura"] },
     // Review 804, finding 1: hostaddr in a conninfo and joined short options.
-    { command: "psql", args: ["-h", "/tmp/s", "-d", "hostaddr=127.0.0.1 dbname=ductus"] },
+    { command: "psql", args: ["-h", "/tmp/s", "-d", "hostaddr=127.0.0.1 dbname=ductura"] },
     { command: "psql", args: ["-h", "/tmp/s", "-Xh", "127.0.0.1"] },
     { command: "psql", args: ["-h", "/tmp/s", "--dbname=hostaddr=127.0.0.1"] },
     { command: "psql", args: ["-h", "/tmp/s", "-d", "service=demo"] },
@@ -171,7 +171,7 @@ test("without a native target every script keeps its docker invocation", () => {
     "-U",
     "ductus",
     "-d",
-    "ductus",
+    "ductura",
   ]);
   // Ductus asserted this prefix through evidence-signing-key and
   // evidence-storage-domain, with the same environment (S-0.19 ports them).
@@ -251,7 +251,7 @@ test("a refused native target starts nothing", async () => {
   await withFakePsql("", async ({ dir, target, record, fakeEnv }) => {
     const refused = [
       ["-h", "127.0.0.1", ...CONNECTION],
-      ["-h", dir, "-d", "hostaddr=127.0.0.1 dbname=ductus"],
+      ["-h", dir, "-d", "hostaddr=127.0.0.1 dbname=ductura"],
       ["-h", dir, "-Xh", "127.0.0.1"],
     ];
     for (const args of refused) {

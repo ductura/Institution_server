@@ -37,7 +37,7 @@ export function psqlArgs(argv) {
     "-U",
     "ductus",
     "-d",
-    "ductus",
+    "ductura",
   ];
 }
 

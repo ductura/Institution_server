@@ -14,23 +14,23 @@ Ugovor portova i toka je Ductus#2028, komentar 6993786629 (§1 i §3).
 PowerShell:
 
 ```powershell
-$env:DATABASE_URL = "postgres://postgres:<lozinka>@localhost:5432/ductus"
+$env:DATABASE_URL = "postgres://postgres:<lozinka>@localhost:5432/ductura"
 pnpm lokalno
 ```
 
 Linux:
 
 ```bash
-DATABASE_URL='postgres://postgres:<lozinka>@localhost:5432/ductus' pnpm lokalno
+DATABASE_URL='postgres://postgres:<lozinka>@localhost:5432/ductura' pnpm lokalno
 ```
 
 Umjesto varijable `DATABASE_URL` može se jedan redak s istom adresom upisati u `.local/database-url`.
 
-`DATABASE_URL` mora biti na `localhost`, `127.0.0.1` ili `[::1]`. Baza je uvijek `ductus` (u adresi smije biti `ductus`, `postgres` ili ništa); ako ne postoji, skripta je stvara.
+`DATABASE_URL` mora biti na `localhost`, `127.0.0.1` ili `[::1]`. Baza je uvijek `ductura` (u adresi smije biti `ductura`, `postgres` ili ništa); ako ne postoji, skripta je stvara.
 
 Što skripta radi, redom:
 
-1. Stvara bazu `ductus` ako je nema i provjerava da je PostgreSQL barem 16.
+1. Stvara bazu `ductura` ako je nema i provjerava da je PostgreSQL barem 16.
 2. `db/main/local/migrator.sql` (uloga migratora i grupne uloge), zatim sve migracije kroz `scripts/db/migrate-locked.ts` (dbmate pod advisory lockom).
 3. Prijave `ductus_app_local` (član `ductus_app`) i `ductus_auth_local` (član `ductus_auth`), s istim atributima kao `db/main/local/app-login.sql` i `auth-login.sql`, ali s generiranim lozinkama.
 4. Izmišljene ustanove iz `db/main/local/seed.sql` (`demo.ductus.test`, `b.demo.ductus.test`) s issuerom `http://localhost:8090`.
@@ -61,8 +61,8 @@ Server dobiva samo ove varijable (iz pozivateljeve okoline ne nasljeđuje ništa
 | `NODE_ENV`                   | `development`                                        |
 | `HOST`, `PORT`               | `127.0.0.1`, `4000`                                  |
 | `APP_ORIGIN`                 | `http://localhost:8000` (`--izravno`: `:4000`)       |
-| `APP_DATABASE_URL`           | `ductus_app_local` na bazu `ductus`                  |
-| `AUTH_DATABASE_URL`          | `ductus_auth_local` na bazu `ductus`                 |
+| `APP_DATABASE_URL`           | `ductus_app_local` na bazu `ductura`                 |
+| `AUTH_DATABASE_URL`          | `ductus_auth_local` na bazu `ductura`                |
 | `DUCTUS_AUTH_PROVIDER`       | `fake-oidc`                                          |
 | `OIDC_ISSUER`                | `http://localhost:8090`                              |
 | `OIDC_CLIENT_ID`, `_SECRET`  | `ductus-local`, `ductus-local-only` (javne, lokalne) |

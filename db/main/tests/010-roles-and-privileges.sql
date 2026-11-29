@@ -293,12 +293,12 @@ SELECT isnt_empty(
   'a ductus_app right granted to the worker login is noticed as a right beyond ductus_worker'
 );
 REVOKE EXECUTE ON FUNCTION identity.close_current_session() FROM ductus_worker_local;
-GRANT CREATE ON DATABASE ductus TO ductus_app_local;
+GRANT CREATE ON DATABASE ductura TO ductus_app_local;
 SELECT isnt_empty(
   'SELECT found FROM login_dependency',
   'a database privilege granted to the login itself is noticed'
 );
-REVOKE CREATE ON DATABASE ductus FROM ductus_app_local;
+REVOKE CREATE ON DATABASE ductura FROM ductus_app_local;
 ALTER ROLE ductus_app_local SET search_path = test_elsewhere, public;
 SELECT isnt_empty(
   'SELECT found FROM login_setting',

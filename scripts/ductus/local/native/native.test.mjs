@@ -71,7 +71,7 @@ test("the psql target is the local socket alone, as the db/local scripts accept 
     "-U",
     "ductus",
     "-d",
-    "ductus",
+    "ductura",
   ]);
   assert.deepEqual(nativePsqlTarget(target), { ...target, env: {} });
 });

@@ -161,7 +161,7 @@ describe("contract §1: ports, issuer and origin", () => {
     });
   });
 
-  it("the logins are the local app and auth roles of the database ductus", () => {
+  it("the logins are the local app and auth roles of the database ductura", () => {
     const server = serverEnv(stackOptions(false), { host: "[::1]", port: "5433" }, SECRETS);
     const app = new URL(server.APP_DATABASE_URL ?? "");
     const auth = new URL(server.AUTH_DATABASE_URL ?? "");
@@ -169,7 +169,7 @@ describe("contract §1: ports, issuer and origin", () => {
       "ductus_app_local",
       "[::1]",
       "5433",
-      "/ductus",
+      "/ductura",
     ]);
     expect([auth.username, auth.password]).toEqual(["ductus_auth_local", SECRETS.authPassword]);
     expect(localLogins(SECRETS).map(([login, group]) => [login, group])).toEqual([
@@ -247,7 +247,7 @@ describe("the simulator's accounts file (SRV-01)", () => {
 
 describe("DATABASE_URL", () => {
   it("names a superuser on this machine; the database is always ductus", () => {
-    expect(adminTarget("postgres://postgres:p%40ss@localhost/ductus")).toEqual({
+    expect(adminTarget("postgres://postgres:p%40ss@localhost/ductura")).toEqual({
       host: "localhost",
       port: "5432",
       user: "postgres",
@@ -261,12 +261,12 @@ describe("DATABASE_URL", () => {
     [undefined, "not set"],
     [" ", "not set"],
     ["nije url", "not a URL"],
-    ["mysql://u:p@localhost/ductus", "not a postgres URL"],
-    ["postgres://u:p@db.example.org/ductus", "localhost"],
-    ["postgres://u:p@10.0.0.2/ductus", "localhost"],
-    ["postgres://u:p@localhost/drugo", "the database ductus"],
-    ["postgres://u:p@localhost/ductus?host=/tmp", "only sslmode"],
-    ["postgres://localhost/ductus", "no user"],
+    ["mysql://u:p@localhost/ductura", "not a postgres URL"],
+    ["postgres://u:p@db.example.org/ductura", "localhost"],
+    ["postgres://u:p@10.0.0.2/ductura", "localhost"],
+    ["postgres://u:p@localhost/drugo", "the database ductura"],
+    ["postgres://u:p@localhost/ductura?host=/tmp", "only sslmode"],
+    ["postgres://localhost/ductura", "no user"],
   ])("refuses %j without echoing it", (raw, message) => {
     let error: unknown;
     try {
@@ -281,8 +281,8 @@ describe("DATABASE_URL", () => {
   it("comes from the environment, else from .local/database-url", () => {
     const local = tempDir();
     expect(databaseUrl({}, local)).toBeUndefined();
-    writeFileSync(join(local, "database-url"), "postgres://u:p@localhost/ductus\n");
-    expect(databaseUrl({}, local)).toBe("postgres://u:p@localhost/ductus");
+    writeFileSync(join(local, "database-url"), "postgres://u:p@localhost/ductura\n");
+    expect(databaseUrl({}, local)).toBe("postgres://u:p@localhost/ductura");
     expect(databaseUrl({ DATABASE_URL: "postgres://e@localhost" }, local)).toBe(
       "postgres://e@localhost",
     );
@@ -290,7 +290,7 @@ describe("DATABASE_URL", () => {
 
   it("loginUrl escapes the user and the password", () => {
     const url = new URL(
-      loginUrl({ host: "localhost", port: "5432" }, "a b", "p:@/", "ductus", "r"),
+      loginUrl({ host: "localhost", port: "5432" }, "a b", "p:@/", "ductura", "r"),
     );
     expect(decodeURIComponent(url.password)).toBe("p:@/");
     expect(url.searchParams.get("role")).toBe("r");
