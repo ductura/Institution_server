@@ -316,12 +316,16 @@ export function readConfig(argv: readonly string[], env: Env): ReleaseConfig | s
 
 /** schema_migrations as the migrator (the ledger is the migrator's alone, D-91 (6)). */
 export async function readAppliedVersions(config: ReleaseConfig): Promise<string[] | null> {
+  // pg lets the connection string override a separate password, so the
+  // password goes back into the URL here, in memory only.
+  const url = new URL(config.url);
+  if (config.password !== undefined) url.password = encodeURIComponent(config.password);
   const client = new pg.Client({
-    connectionString: config.url,
-    password: config.password,
+    connectionString: url.href,
     connectionTimeoutMillis: 10_000,
     application_name: "ductura-release-migrate",
   });
+  client.on("error", () => {});
   await client.connect();
   try {
     await client.query(`SET ROLE ${client.escapeIdentifier(config.database.migrator)}`);
