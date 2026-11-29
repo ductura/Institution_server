@@ -96,6 +96,33 @@ describe("database logging check", () => {
     }
   });
 
+  // SRV-WITHACTOR-LOG: a managed database that logs every statement slower
+  // than two seconds with its parameters. withActor sends no token and its
+  // entry statement is cancelled before that threshold, so it runs.
+  it("passes and runs withActor when only statements slower than two seconds are logged", async () => {
+    await setOnLogin({ log_min_duration_statement: "2000", log_parameter_max_length: "-1" });
+    try {
+      await withLoginPool(async (pool) => {
+        await expect(assertNoParameterLogging(pool)).resolves.toBeUndefined();
+        const actor = withLogCheck(() => assertNoParameterLogging(pool), createWithActor(pool));
+        await expect(
+          actor(
+            randomBytes(32).toString("base64url"),
+            async (tx) => (await tx.query<{ one: number }>("SELECT 1 AS one")).rows[0]?.one,
+          ),
+        ).resolves.toBe(1);
+      });
+      await setOnLogin({ log_min_duration_statement: "1999" });
+      await withLoginPool(async (pool) => {
+        await expect(assertNoParameterLogging(pool)).rejects.toThrow(
+          "(log_min_duration_statement)",
+        );
+      });
+    } finally {
+      await setOnLogin({ log_min_duration_statement: null, log_parameter_max_length: null });
+    }
+  });
+
   it("refuses log_statement = all and parameters written on error", async () => {
     await setOnLogin({ log_statement: "all" });
     try {

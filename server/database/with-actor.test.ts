@@ -1,11 +1,19 @@
+import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 
 import type { Pool } from "pg";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { type ActorTransaction, createWithActor, leadingKeyword } from "./with-actor.ts";
+import {
+  type ActorTransaction,
+  createWithActor,
+  ENTER_TIMEOUT_MS,
+  leadingKeyword,
+} from "./with-actor.ts";
 
 const TOKEN = "t".repeat(43);
+const sha256Hex = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
+const TOKEN_HASH = sha256Hex(TOKEN);
 
 type Reply = { command?: string; rows?: unknown[]; rowCount?: number };
 
@@ -60,21 +68,48 @@ describe("withActor", () => {
     expect(db.statements()).toEqual(["BEGIN", "SELECT", "SELECT", "SELECT", "COMMIT", "DISCARD"]);
     // F-018: the exit check must read the catalogue afresh, whatever the
     // connection's default isolation.
-    expect(db.sent[0]!.text).toBe("BEGIN ISOLATION LEVEL READ COMMITTED");
-    expect(db.sent[1]!.text).toContain("set_config('app.session_token', $1, true)");
+    expect(db.sent[0]!.text.startsWith("BEGIN ISOLATION LEVEL READ COMMITTED;")).toBe(true);
+    expect(db.sent[0]!.values).toBeUndefined();
+    // SRV-WITHACTOR-LOG: the raw token is never sent; the key is its SHA-256.
+    expect(db.sent[1]!.text).toContain("set_config('app.session_token', '', true)");
+    expect(db.sent[1]!.text).toContain("set_config('app.session_token_hash', $1, true)");
     expect(db.sent[1]!.text).toContain("set_config('app.with_actor_tx', $2, true)");
-    expect(db.sent[1]!.values?.[0]).toEqual(TOKEN);
+    expect(db.sent[1]!.values?.[0]).toEqual(TOKEN_HASH);
     expect(db.sent[2]).toEqual({ text: "SELECT 1", values: [7], queryMode: "extended" });
-    // The exit check compares the marker that the entry set.
+    // The exit check compares the marker that the entry set, and the key only
+    // by its own SHA-256.
     expect(db.sent[3]!.text).toContain("current_setting('app.with_actor_tx', true)");
-    expect(db.sent[3]!.values).toEqual([db.sent[1]!.values?.[1], TOKEN]);
+    expect(db.sent[3]!.values).toEqual([db.sent[1]!.values?.[1], sha256Hex(TOKEN_HASH)]);
     expect(db.released).toEqual([undefined]);
   });
 
-  it("never puts the token into statement text", async () => {
+  it("never sends the token, in statement text or as a value", async () => {
     const db = fakePool();
     await db.withActor(TOKEN, async (tx) => tx.query("SELECT 1"));
     expect(db.sent.some((q) => q.text.includes(TOKEN))).toBe(false);
+    expect(db.sent.some((q) => (q.values ?? []).some((v) => String(v).includes(TOKEN)))).toBe(
+      false,
+    );
+  });
+
+  it("sends the key only in the entry statement, under the entry timeout", async () => {
+    const db = fakePool();
+    await db.withActor(TOKEN, async (tx) => tx.query("SELECT 1"));
+    const carrying = db.sent.filter(
+      (q) =>
+        q.text.includes(TOKEN_HASH) || (q.values ?? []).some((v) => String(v).includes(TOKEN_HASH)),
+    );
+    expect(carrying).toEqual([db.sent[1]]);
+    // BEGIN saves the timeout in force and sets the entry timeout; the entry
+    // statement gives the saved one back for fn.
+    expect(db.sent[0]!.text).toContain(
+      "set_config('app.with_actor_timeout', pg_catalog.current_setting('statement_timeout'), true)",
+    );
+    expect(db.sent[0]!.text.endsWith(`SET LOCAL statement_timeout = ${ENTER_TIMEOUT_MS}`)).toBe(
+      true,
+    );
+    expect(db.sent[1]!.text).toContain("set_config('statement_timeout',");
+    expect(db.sent[1]!.text).toContain("current_setting('app.with_actor_timeout')");
   });
 
   it.each([
@@ -90,6 +125,8 @@ describe("withActor", () => {
     const db = fakePool();
     await db.withActor(token, async () => undefined);
     expect(db.sent[1]!.values?.[0]).toEqual("");
+    // fn runs no statement, so the exit check comes right after the entry.
+    expect(db.sent[2]!.values?.[1]).toEqual(sha256Hex(""));
   });
 
   it("rolls back and rethrows when fn fails", async () => {
