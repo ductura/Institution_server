@@ -43,10 +43,15 @@ export type StartOptions = {
   readonly security?: SecurityMode;
   /**
    * SRV-1401: idle expiry on every route that needs a session (401
-   * session_idle_expired). Without it, a tracker with the default of 30 minutes.
+   * session_idle_expired). Without it, a tracker with the default of 30
+   * minutes and no reader of network.session_idle_minutes; server/server.ts
+   * hands one that reads it (MAIN-FIX-ISTEK).
    */
   readonly idle?: IdleTracker;
 };
+
+/** The tracker the entry point hands as `idle`, with its reader of the setting. */
+export { createIdleTracker };
 export type Running = Listener & { readonly port: number; close(): Promise<void> };
 
 /** Refusals one connection gets while draining; the last of them closes it (c3 contract, 6). */

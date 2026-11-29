@@ -76,7 +76,7 @@ describe("settingOf and defaultOf", () => {
     expect(settingOf("notifications.email")?.kind).toBe("boolean");
     expect(defaultOf("notifications.email")).toBe(true);
     expect(defaultOf("display.reduced_motion")).toBe(false);
-    expect(defaultOf("network.session_idle_minutes")).toBe(120);
+    expect(defaultOf("network.session_idle_minutes")).toBe(30);
   });
 
   it.each([

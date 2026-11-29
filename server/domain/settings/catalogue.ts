@@ -81,13 +81,15 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   define({ key: "notifications.email", levels: ["personal"], kind: "boolean", default: true }),
   // D-298, personal: display.
   define({ key: "display.reduced_motion", levels: ["personal"], kind: "boolean", default: false }),
-  // D-298, network and security: session length. 120 is today's idle limit of
-  // the database (two hours), so the default changes nothing.
+  // D-298, network and security: session length. 30 is the idle limit the
+  // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
+  // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
+  // what a session gets. The database keeps its own ceiling of two hours.
   define({
     key: "network.session_idle_minutes",
     levels: ["network_security"],
     kind: "integer",
-    default: 120,
+    default: 30,
     min: 15,
     max: 120,
   }),

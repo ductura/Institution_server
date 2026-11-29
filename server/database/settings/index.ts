@@ -2,6 +2,11 @@ import { SETTINGS_CATALOGUE } from "../../domain/index.ts";
 
 import type { WithActor } from "../index.ts";
 
+export {
+  createIdleMinutesFor,
+  IDLE_MINUTES_CACHE_CAPACITY,
+  IDLE_MINUTES_CACHE_MS,
+} from "./session-idle.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
 
 export const settingsCatalogue = { keys: SETTINGS_CATALOGUE };
