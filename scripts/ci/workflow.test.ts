@@ -18,8 +18,9 @@ const LEGS: Readonly<Record<string, string>> = { database: "1, 2, 3" };
 const LEG_NAME = /^ {4}name: .+ \(\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\}\)$/;
 // SRV-CI-UBRZANJE: the legs of checks, each test leg its own vitest shard i/n.
 const STATIC_LEG = "provjere";
+const PROPERTY_LEG = "svojstveni";
 const TEST_LEGS = ["1/4", "2/4", "3/4", "4/4"];
-const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: [${[STATIC_LEG, ...TEST_LEGS].join(", ")}]\n`;
+const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: [${[STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS].join(", ")}]\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
 // pnpm test:database as its two vitest runs, each with the leg's shard.
@@ -349,13 +350,24 @@ describe("ci.yml", () => {
       const project = script.slice("test:".length);
       expect(checks).toContain(
         `${CHECKS_SHARD_ENV}        run: |\n` +
-          `          mapfile -t FILES < <(node .github/workflows/shard-plan.ts ${project} "$SHARD" --reserve 3,4)\n` +
+          `          mapfile -t FILES < <(node .github/workflows/shard-plan.ts ${project} "$SHARD")\n` +
           `          [ "\${#FILES[@]}" -gt 0 ]\n` +
           `          pnpm ${script} "\${FILES[@]}"\n`,
       );
     }
-    // Each static check runs on the static leg, the property tests on two test
-    // legs (two seeds per run, as before); the sharded tests on every test leg.
+    // The property tests run twice per run (two fast-check seeds, as before on legs 3/4 and
+    // 4/4), both times on their own leg.
+    const propertyRuns = [...checks.matchAll(/\n {8}run: pnpm test:property\n/g)].map((m) =>
+      checks.slice(checks.lastIndexOf("\n      - ", m.index), m.index + 1),
+    );
+    expect(propertyRuns).toHaveLength(2);
+    // No test leg also runs the property tests, so none is planned with a reserved load.
+    expect(CI).not.toContain("--reserve");
+    for (const step of propertyRuns) {
+      expect(step).toContain(`\n        if: matrix.leg == '${PROPERTY_LEG}'\n`);
+    }
+    // Each static check runs on the static leg, the property tests on their own leg
+    // (both runs checked above); the sharded tests on every test leg.
     // SRV-CI-UBRZANJE: the static leg runs in parallel with the test legs;
     // every check still runs once per run, as on leg 1 before (ZEL-CI-SRV).
     const onStatic = `matrix.leg == '${STATIC_LEG}'`;
@@ -364,14 +376,14 @@ describe("ci.yml", () => {
       "node scripts/db/migrations-ledger.ts --base": onStatic,
       "pnpm lint": onStatic,
       "pnpm format:check": onStatic,
-      "pnpm test:property": "matrix.leg == '3/4' || matrix.leg == '4/4'",
+      "pnpm test:property": `matrix.leg == '${PROPERTY_LEG}'`,
       "pnpm test:equality": onStatic,
       "pnpm release:check": onStatic,
       "pnpm contracts:breaking FETCH_HEAD": `github.event_name == 'pull_request' && ${onStatic}`,
       "docker build -f infra/web/Dockerfile -t ductura-web:ci .": onStatic,
       "docker build -f infra/web/Dockerfile --target test-server": onStatic,
-      'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}'`,
-      'pnpm test:integration "${FILES': `matrix.leg != '${STATIC_LEG}'`,
+      'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
+      'pnpm test:integration "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
     };
     for (const [command, leg] of Object.entries(legs)) {
       const at = checks.indexOf(command);
@@ -383,7 +395,7 @@ describe("ci.yml", () => {
     const conditions = [...checks.matchAll(/matrix\.leg [!=]= '([^']+)'/g)];
     expect(conditions.length).toBeGreaterThan(0);
     for (const leg of conditions) {
-      expect([STATIC_LEG, ...TEST_LEGS], leg[0]).toContain(leg[1]);
+      expect([STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS], leg[0]).toContain(leg[1]);
     }
     expect(checks).not.toContain("matrix.shard");
   });
