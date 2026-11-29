@@ -16,3 +16,7 @@ Koraci nemaju API, potpis ni lanac: to je SRV-V13-EVIDENCE-SLAJD. Uvozi samo [`.
 ## Mapa `model/` (SRV-V14-PARSERI-BEZ-NODE)
 
 `model/` drži tip dokumenta, validator i čitač koraka bez ijednog Node modula (bez `node:crypto` i `Buffer`), jer ih provjera segmenta evidencije (`server/domain/forensics/evidence-segment-v2.ts`) uvozi kroz `model/index.ts` i ista provjera radi u pregledniku i na poslužitelju (granica 8, #638). Sve što računa SHA-256 (`step-hash.ts`, `snapshot.ts`, `apply.ts`) ostaje izvan `model/`. `index.ts` izvozi isto kao prije.
+
+## Primjena događaja (F4S-REPLAY, F4S-V4-REPLAY)
+
+`applySlideSteps` cijeli dokument provjerava i mjeri jednom po pozivu. Nakon svakog koraka validator ponovno čita samo ono što je korak upisao (blok koraka `textEdit` ili `blockSet`, bilješke koraka `notesSet`); ostali blokovi slajda ulaze kao zamjene istog tipa, id-a i utora. Veličine blokova i slajdova pamte se dok ih korak ne promijeni. Presuda je ista kao korak po korak (`applySlideStep`), što provjeravaju `apply-budget.test.ts` i svojstveni test.

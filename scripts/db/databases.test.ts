@@ -105,19 +105,16 @@ test("migrate-locked refuses an unknown database, a URL of another database and 
   assert.match(String(parseArgs(["--url", good])), /does not name the database ductura /);
 });
 
-// SRV-CI-IME-DUCTURA: the main database is named ductura everywhere; the old
-// name ductus stays accepted for a Render instance made before the rename,
-// until the owner's manual step there. Only those two names pass.
-test("migrate-locked takes the main database as ductura, or the old name ductus, and no other name", () => {
+// SRV-CI-IME-DUCTURA: the main database is named ductura everywhere. The old
+// name ductus was accepted until the staging instance was renamed on
+// 29. 11. 2026 (SRV-ALSONAMED-UKLONI); now only ductura passes.
+test("migrate-locked takes the main database only as ductura", () => {
   const main = databaseNamed("main");
   assert.equal(main.database, "ductura");
-  assert.deepEqual(main.alsoNamed, ["ductus"]);
-  for (const entry of DATABASES) {
-    if (entry.name !== "main") assert.equal(entry.alsoNamed, undefined, entry.name);
-  }
+  for (const entry of DATABASES) assert.equal("alsoNamed" in entry, false, entry.name);
   const url = (name: string) =>
     `postgres://u:p@127.0.0.1:54329/${name}?sslmode=disable&role=ductus_migrator`;
-  for (const name of ["ductura", "ductus"]) {
+  for (const name of ["ductura"]) {
     assert.equal(urlMismatch(url(name), main), null, name);
     assert.deepEqual(parseArgs(["--database", "main", "--url", url(name)]), {
       database: main,
@@ -125,6 +122,7 @@ test("migrate-locked takes the main database as ductura, or the old name ductus,
     });
   }
   for (const name of [
+    "ductus",
     "Ductus",
     "Ductura",
     "ductura2",
@@ -136,11 +134,11 @@ test("migrate-locked takes the main database as ductura, or the old name ductus,
   ]) {
     assert.match(
       urlMismatch(url(name), main) ?? "",
-      /^the URL does not name the database ductura or ductus of --database main$/,
+      /^the URL does not name the database ductura of --database main$/,
       name,
     );
   }
-  // Neither name of main is a name of logs or legal.
+  // Neither ductura nor the old name ductus is a name of logs or legal.
   for (const other of ["logs", "legal"]) {
     for (const name of ["ductura", "ductus"]) {
       assert.match(
