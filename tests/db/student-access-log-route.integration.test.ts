@@ -23,7 +23,7 @@ import {
 } from "../../server/http/index.ts";
 
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_student_access_log_app";
 const ROOT = join(import.meta.dirname, "../..");
 const password = randomBytes(24).toString("hex");

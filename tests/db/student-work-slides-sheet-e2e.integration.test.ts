@@ -63,7 +63,7 @@ import {
 // text and key is random and synthetic; the login exists only while this file
 // runs. Test only: nothing here changes the server.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_student_work_e2e_app";
 const ORIGIN = "https://ductura.example.invalid";
 const ROOT = join(import.meta.dirname, "../..");

@@ -8,16 +8,16 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 // This test creates and removes only a randomly named database on the local
 // stack. It runs the migration sections as the non-superuser migrator, like
 // dbmate, over invented rows that existed before notification storage.
-const LOCAL_ADMIN_URL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+const LOCAL_ADMIN_URL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 function localAdminUrl(configured: string | undefined): string {
   // pg accepts query parameters such as ?host= and ?port= that override the
   // authority parsed by WHATWG URL. Accept only exact project-local URLs and
   // always connect to the fixed numeric loopback address.
   const allowed = new Set([
     LOCAL_ADMIN_URL,
-    "postgres://ductus:ductus-local-only@localhost:54329/ductus",
-    "postgresql://ductus:ductus-local-only@127.0.0.1:54329/ductus",
-    "postgresql://ductus:ductus-local-only@localhost:54329/ductus",
+    "postgres://ductus:ductus-local-only@localhost:54329/ductura",
+    "postgresql://ductus:ductus-local-only@127.0.0.1:54329/ductura",
+    "postgresql://ductus:ductus-local-only@localhost:54329/ductura",
   ]);
   if (configured !== undefined && !allowed.has(configured)) {
     throw new Error(
@@ -69,13 +69,13 @@ describe("notification storage migration on an isolated database", () => {
       `${LOCAL_ADMIN_URL}?host=%2Ftmp%2Fother`,
       `${LOCAL_ADMIN_URL}?dbname=other`,
       `${LOCAL_ADMIN_URL}#fragment`,
-      "postgres://ductus:ductus-local-only@127.0.0.1:5432/ductus",
-      "postgres://other:ductus-local-only@127.0.0.1:54329/ductus",
+      "postgres://ductus:ductus-local-only@127.0.0.1:5432/ductura",
+      "postgres://other:ductus-local-only@127.0.0.1:54329/ductura",
       "postgres://ductus:ductus-local-only@127.0.0.1:54329/other",
     ]) {
       expect(() => localAdminUrl(value)).toThrow("local Compose database");
     }
-    expect(localAdminUrl("postgres://ductus:ductus-local-only@localhost:54329/ductus")).toBe(
+    expect(localAdminUrl("postgres://ductus:ductus-local-only@localhost:54329/ductura")).toBe(
       LOCAL_ADMIN_URL,
     );
     vi.stubEnv("PGHOST", "127.0.0.2");
@@ -86,7 +86,7 @@ describe("notification storage migration on an isolated database", () => {
       const parsed = new pg.Client({ connectionString: localAdminUrl(undefined) });
       expect(parsed.host).toBe("127.0.0.1");
       expect(parsed.port).toBe(54329);
-      expect(parsed.database).toBe("ductus");
+      expect(parsed.database).toBe("ductura");
       expect(parsed.user).toBe("ductus");
     } finally {
       vi.unstubAllEnvs();

@@ -204,7 +204,7 @@ describe("db/main/tests (pgTAP port of Ductus db/tests)", () => {
     };
     // compose mounts db/main/tests at /db/tests; native-db.ts runs TESTS_DIR.
     expect(pkg.scripts["test:db"]).toContain(
-      "pg_prove -U ductus -d ductus --recurse --ext .sql /db/tests",
+      "pg_prove -U ductus -d ductura --recurse --ext .sql /db/tests",
     );
     expect(readFileSync(join(ROOT, "compose.yaml"), "utf8")).toContain(
       "- ./db/main/tests:/db/tests:ro",

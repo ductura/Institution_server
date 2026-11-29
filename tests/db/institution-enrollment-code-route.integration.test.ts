@@ -20,7 +20,7 @@ import {
 // only the hash of the code. Every institution, person, course and token is
 // random and synthetic; the login exists only while this file runs.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_enrollment_code_route_app";
 const ORIGIN = "https://ductura.example.invalid";
 const password = randomBytes(24).toString("hex");

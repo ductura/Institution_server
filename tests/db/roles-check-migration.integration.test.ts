@@ -13,7 +13,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // rolled back: roles are cluster-wide, and nothing a case changes may
 // outlive it. The one role a case creates has a random synthetic name.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The roles check migration test runs only against a loopback database (DATABASE_URL).",
 );
 const FILE = fileURLToPath(

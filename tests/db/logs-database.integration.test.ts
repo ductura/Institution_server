@@ -25,7 +25,7 @@ import { catalogue, connectAs as connectAsLogin, migrateInRollback as migrate } 
 import { isLoopbackDatabaseUrl, requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 const MAIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The logs database test runs only against a loopback main database (DATABASE_URL).",
 );
 const LOGS_URL = requireLoopbackDatabaseUrl(
@@ -52,7 +52,7 @@ const ATTRIBUTES = [
   "BYPASSRLS",
 ] as const;
 const MAIN_POLICY: AccessPolicy = {
-  "database:ductus": {
+  "database:ductura": {
     connect: ["ductus_migrator", "ductus_app", "ductus_worker", "ductus_retention", "ductus_auth"],
     create: ["ductus_migrator"],
     temporary: ["ductus_migrator"],
@@ -169,7 +169,7 @@ describe("who reaches which database (whole catalogue)", () => {
   });
 
   it("the main cluster: the main database stays closed to everyone but its roles", async () => {
-    const { roles, grants } = await catalogue(main, ["ductus"], false);
+    const { roles, grants } = await catalogue(main, ["ductura"], false);
     const result = checkDatabaseAccess(roles, grants, MAIN_POLICY);
     expect(result.errors).toEqual([]);
     expect(result.checked).toBe(roles.length * 3);
@@ -244,7 +244,7 @@ describe("real connections", () => {
 
   it("a member of ductus_app reaches the main database and nothing of the logs database", async () => {
     const role = await login(main, "app", "ductus_app");
-    expect(await connectAs(MAIN_URL, role, "ductus")).toBeNull();
+    expect(await connectAs(MAIN_URL, role, "ductura")).toBeNull();
     // The logs cluster does not know the role at all.
     expect(await connectAs(LOGS_URL, role, "ductus_logs")).toMatch(
       /password authentication failed|does not exist/,
@@ -368,7 +368,7 @@ describe("migrating twice and the provisioning file", () => {
         "CREATE FUNCTION public.current_database() RETURNS name LANGUAGE sql AS $f$ SELECT 'ductus_logs'::name $f$",
       );
       await expect(client.query(readFileSync(BOOTSTRAP, "utf8"))).rejects.toThrow(
-        /runs only in ductus_logs \(current: ductus\)/,
+        /runs only in ductus_logs \(current: ductura\)/,
       );
     } finally {
       await client.query("ROLLBACK");
