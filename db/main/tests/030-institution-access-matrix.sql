@@ -5,8 +5,10 @@ BEGIN;
 \ir fixtures/institution.inc
 -- Denials are told apart by their message below, so the language is fixed.
 SET LOCAL lc_messages TO 'C';
+-- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
+SET LOCAL track_functions = 'all';
 
-SELECT plan(6393);
+SELECT plan(6557);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3002,6 +3004,366 @@ SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc 
             ('collaboration.list_suggestions(text)', 'ductus_app'),
             ('collaboration.decide_suggestion(uuid,text)', 'ductus_app') $$,
   'create_suggestion, list_suggestions and decide_suggestion: definer, executable only by the web role');
+
+-- 7. F4S-PRISTUP: the state of the fixture again, for sections 7 to 9.
+-- Section 5 ended Ana's membership and revoked the roles of Marko and Iva,
+-- and section 6 gave every role every privilege on the tables; the definer
+-- RPCs below do not read through those grants. Ana gets one invented work
+-- on Z1, started now, as the evidence role writes it.
+UPDATE institution.course_member SET member_to = NULL
+ WHERE user_id = pg_temp.id('ana') AND course_id = pg_temp.id('k1');
+UPDATE institution.institution_role SET revoked_at = NULL WHERE user_id IN (pg_temp.id('marko'), pg_temp.id('iva'));
+SET CONSTRAINTS evidence.evidence_document_current_revision_fkey,
+                evidence.document_revision_document_id_institution_id_principal_id_fkey DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+VALUES ('project-doc-ana-z1', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-ana-z1', pg_temp.id('fak_a'), 'project-doc-ana-z1', pg_temp.id('ana'),
+        encode(sha256(convert_to('Prvi odlomak.', 'UTF8')), 'hex'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+VALUES ('doc-ana-z1', pg_temp.id('fak_a'), 0, pg_temp.id('ana'), encode(sha256(convert_to('Prvi odlomak.', 'UTF8')), 'hex'));
+INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body, content_hash, created_at)
+VALUES ('doc-ana-z1', pg_temp.id('fak_a'), 0, 'Prvi odlomak.', encode(sha256(convert_to('Prvi odlomak.', 'UTF8')), 'hex'), now());
+RESET ROLE;
+SET CONSTRAINTS evidence.evidence_document_current_revision_fkey,
+                evidence.document_revision_document_id_institution_id_principal_id_fkey IMMEDIATE;
+
+-- 7a. The historical boundary of a course teacher (20261113090000) on the
+-- writes and reads of one student's work (20261221010000). Marko becomes a
+-- teacher of K1 an hour after Ana started her work, written straight into
+-- the table as in 129 (no RPC writes a later membership). Dora has no work,
+-- so nothing of hers is earlier. Vesna, the creator of K1, keeps every cell.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role, member_from)
+VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher', now() + interval '1 hour');
+SELECT is(pg_temp.ask('marko', $$ SELECT institution.can('read', 'doc-ana-z1')::text $$), 'false',
+  'F4S-PRISTUP: Marko, a later teacher of K1, does not read Ana''s earlier work');
+SELECT is(
+  coalesce(pg_temp.ask_as('ductus_evidence', c.actor, format(
+    'SELECT coalesce(relation, ''none'') FROM app.work_return_context({z1}, {%s})', c.student)), 'no row'),
+  c.result, format('F4S-PRISTUP: the return bridge gives %s on the work of %s: %s', c.actor, c.student, c.result))
+FROM (VALUES ('vesna', 'ana', 'teacher'), ('marko', 'ana', 'none'), ('marko', 'dora', 'teacher'),
+             ('ana', 'ana', 'owner'), ('dora', 'ana', 'none'), ('petra', 'ana', 'no row')) AS c (actor, student, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format(
+    'SELECT ''ok'' FROM institution.grant_late_submission_exception({z1}, {%s}, now() + interval ''600 days'', ''technical'')',
+    c.student)), 1, 5), c.outcome,
+  format('F4S-PRISTUP: %s grants %s a late-submission exception on Z1: %s', c.actor, c.student, c.outcome))
+FROM (VALUES (1, 'marko', 'ana', 'ZD403'), (2, 'marko', 'dora', 'ok'), (3, 'vesna', 'ana', 'ok')) AS c (n, actor, student, outcome)
+ORDER BY c.n;
+SELECT is(
+  pg_temp.ask(c.actor, $$ SELECT string_agg(p.name, ',' ORDER BY p.name) FROM institution.late_submission_exceptions({z1}) e
+                          JOIN person p ON p.id = e.student_id $$),
+  c.result, format('F4S-PRISTUP: %s lists the late-submission exceptions of Z1 for: %s', c.actor, c.result))
+FROM (VALUES ('vesna', 'ana,ana,dora'), ('marko', 'dora')) AS c (actor, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format(
+    'SELECT ''ok'' FROM institution.extend_assignment_deadline({z1}, %s, now() + interval %L, %L)',
+    c.student, c.days || ' days', c.reason)), 1, 5), c.outcome,
+  format('F4S-PRISTUP: %s extends the deadline of Z1 for %s: %s', c.actor, c.student, c.outcome))
+FROM (VALUES (1, 'marko', '{ana}', 700, 'justified', 'ZD403'), (2, 'marko', '{dora}', 700, 'justified', 'ok'),
+             (3, 'marko', 'NULL', 800, 'all', 'ok'), (4, 'vesna', '{ana}', 900, 'justified', 'ok'))
+  AS c (n, actor, student, days, reason, outcome)
+ORDER BY c.n;
+SELECT is(
+  pg_temp.ask(c.actor, $$ SELECT string_agg(coalesce(p.name, 'all'), ',' ORDER BY coalesce(p.name, 'all'))
+                          FROM institution.deadline_extensions({z1}) e LEFT JOIN person p ON p.id = e.student_id $$),
+  c.result, format('F4S-PRISTUP: %s lists the deadline extensions of Z1 for: %s', c.actor, c.result))
+FROM (VALUES ('vesna', 'all,ana,ana,dora'), ('marko', 'all,dora')) AS c (actor, result);
+-- Marko's membership ends; the cells of section 8 are those of the fixture.
+UPDATE institution.course_member SET member_to = now() + interval '1 hour'
+ WHERE user_id = pg_temp.id('marko') AND course_id = pg_temp.id('k1') AND member_to IS NULL;
+
+-- 8. F4S-PRISTUP: one cell per actor for each RPC of the application that
+-- had no row in this matrix or in 103 (SK-12 and twelve later ones). The
+-- relation decides; the rest of each RPC is in its own file (named on the
+-- row). '-' is a call that returned no value.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, q.sql), 1, 40), '-'),
+  CASE WHEN a.actor = 'anon' AND q.n <> 11 THEN 'ZD401: not authenticated'
+       WHEN a.actor = ANY (q.allowed) THEN q.ok
+       ELSE q.refused END,
+  format('F4S-PRISTUP: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  -- 247-assignment-follow-up.sql: the teacher of Z1 reads one row per student; nobody else reads a row.
+  (1, 'app.assignment_follow_up', $$ SELECT count(*)::text FROM app.assignment_follow_up({z1}) $$,
+      ARRAY['vesna'], '2', '0'),
+  -- 168-student-working-criteria-access.sql: only the student owner of the work.
+  (2, 'collaboration.student_working_criteria', $$ SELECT count(*)::text FROM collaboration.student_working_criteria('doc-ana-z1') $$,
+      ARRAY['ana'], '0', 'ZD403: forbidden'),
+  -- 261-teacher-declaration-conversation.sql: before a submission nobody reads a conversation.
+  (3, 'app.teacher_declaration_conversation', $$ SELECT count(*)::text FROM app.teacher_declaration_conversation({z1}, {ana}, gen_random_uuid()) $$,
+      ARRAY[]::text[], '', 'ZD403: forbidden'),
+  -- 291-teacher-declaration-unbound-transfers.sql: only the teacher of the work (no declaration yet).
+  (4, 'app.teacher_declaration_unbound', $$ SELECT app.teacher_declaration_unbound({z1}, {ana})::text $$,
+      ARRAY['vesna'], '-', 'ZD403: forbidden'),
+  -- 261-work-plan.sql: the plan is the student owner's; the teacher does not read it.
+  (5, 'collaboration.get_work_plan', $$ SELECT count(*)::text FROM collaboration.get_work_plan('doc-ana-z1') $$,
+      ARRAY['ana'], '0', 'ZD403: forbidden'),
+  (6, 'collaboration.put_work_plan', $$ SELECT count(*)::text FROM collaboration.put_work_plan('doc-ana-z1',
+        'Kako se izmišljeni primjer mijenja?', '[]'::jsonb, '[]'::jsonb) $$,
+      ARRAY['ana'], '1', 'ZD403: forbidden'),
+  -- 262-list-imports.sql: the student owner and the teacher of the work.
+  (7, 'collaboration.list_imports', $$ SELECT count(*)::text FROM collaboration.list_imports('doc-ana-z1') $$,
+      ARRAY['ana', 'vesna'], '0', 'ZD403: forbidden'),
+  -- 163-consultation-record-access.sql: only the teacher passes the relation and stops at the input
+  -- (revision 1 does not exist); everybody else is refused before it.
+  (8, 'collaboration.create_consultation_record_v2', $$ SELECT 'ok' FROM collaboration.create_consultation_record_v2('doc-ana-z1',
+        current_date, 1, 'Plan poglavlja', 'Poslati nacrt.', NULL) $$,
+      ARRAY['vesna'], 'ZD422: invalid input', 'ZD403: forbidden'),
+  (9, 'collaboration.list_consultation_records', $$ SELECT count(*)::text FROM collaboration.list_consultation_records('doc-ana-z1') $$,
+      ARRAY['ana', 'vesna'], '0', 'ZD403: forbidden'),
+  -- 261-comment-kind.sql: only the teacher writes a draft.
+  (10, 'collaboration.create_comment_draft_v2', $$ SELECT 'ok' FROM collaboration.create_comment_draft_v2('doc-ana-z1',
+         'Opći komentar o radu.', NULL, 'q') $$,
+       ARRAY['vesna'], 'ok', 'ZD403: forbidden'),
+  -- 155-public-receipt-verification.sql: public, the answer does not depend on who asks.
+  (11, 'app.public_receipt_verification_by_code', $$ SELECT string_agg(outcome, ',') FROM app.public_receipt_verification_by_code('ABCD-EFGH-JKLM') $$,
+       ARRAY[]::text[], '', 'no_match'),
+  -- 281-student-mentorship-decline-reason.sql: only the student who asked (Vesna declined without a reason).
+  (12, 'app.student_mentorship_decline_reason', $$ SELECT coalesce(app.student_mentorship_decline_reason({rq}), 'null') $$,
+       ARRAY['ana'], 'null', 'ZD403: forbidden'),
+  -- 262-submission-reconstruction.sql: only the own submission, and there is none: the same not_found for all.
+  (13, 'app.my_submission_reconstruction', $$ SELECT string_agg(outcome, ',') FROM app.my_submission_reconstruction({z1}) $$,
+       ARRAY[]::text[], '', 'not_found')
+) AS q (n, fn, sql, allowed, ok, refused)
+CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+                   (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY q.n, a.k;
+
+-- 9. F4S-PRISTUP: every function the application may execute is called by
+-- this file (track_functions, set at the top), or is on the list below of
+-- those whose rows are elsewhere. A function granted to ductus_app later
+-- fails here until it gets a row in this matrix (or, with a reason, a line
+-- in the list). Nested calls count, so a helper reached only through an RPC
+-- is covered by the RPC's row. The list only shrinks.
+CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
+INSERT INTO rpc_elsewhere VALUES
+  ('app.add_peer_review(uuid,jsonb,text)'), ('app.add_practice_entry(uuid,date,numeric,text,uuid)'),
+  ('app.add_work_event_dispute(text,text,text,text)'),
+  ('app.add_work_milestone(text,text,timestamp with time zone,text)'), ('app.allocate_peer_review(uuid)'),
+  ('app.apply_milestone_template_to_work(text)'), ('app.approve_mentorship_request_once(uuid)'),
+  ('app.approve_mentorship_request_with_work(uuid)'), ('app.approve_student_data_export(uuid,text)'),
+  ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
+  ('app.assignment_works(uuid)'), ('app.assistant_match_explain(text,text,uuid,text)'),
+  ('app.assistant_match_explanations(text)'), ('app.assistant_match_read(text)'),
+  ('app.assistant_match_record(text,text,uuid,integer)'), ('app.assistant_match_responses(text)'),
+  ('app.attach_receipt_signature(uuid,text,jsonb)'), ('app.attach_submission_receipt(uuid,text,jsonb)'),
+  ('app.attach_withdrawal_receipt(uuid,text,jsonb)'),
+  ('app.change_work_milestone(text,uuid,text,timestamp with time zone)'),
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text)'),
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'),
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
+  ('app.consume_student_data_export(bytea)'), ('app.course_literature_delete(uuid,uuid)'),
+  ('app.course_literature_put(uuid,jsonb,text,text,boolean)'), ('app.course_literature_read(uuid)'),
+  ('app.create_qual_code(text,text)'), ('app.create_qual_material(text,text,text)'),
+  ('app.create_qual_segment(uuid,uuid,integer,integer,integer,text,text)'),
+  ('app.create_questionnaire(uuid,text,jsonb)'), ('app.current_institution_slug()'),
+  ('app.decide_work_thesis_topic(text,integer,text,text)'), ('app.delete_qual_code(uuid,boolean)'),
+  ('app.delete_qual_material(uuid)'), ('app.delete_qual_segment(uuid)'), ('app.delete_work_milestone(text,uuid)'),
+  ('app.evidence_commit_context(text,text)'), ('app.fast_path_works(uuid)'),
+  ('app.input_rhythm_course_switch(uuid,boolean)'), ('app.input_rhythm_course_switch_read(uuid)'),
+  ('app.input_rhythm_delete(text)'), ('app.input_rhythm_read(text)'), ('app.input_rhythm_record(text,integer[])'),
+  ('app.input_rhythm_state(text)'), ('app.input_rhythm_switch(uuid,boolean)'),
+  ('app.input_rhythm_switch_clear(uuid)'), ('app.input_rhythm_switch_read(uuid)'),
+  ('app.manual_questionnaire_response(uuid,jsonb)'), ('app.move_qual_code(uuid,integer)'), ('app.my_account()'),
+  ('app.my_submission_history(uuid)'), ('app.my_withdrawal_terms(uuid)'), ('app.open_mentorship(uuid,text,text)'),
+  ('app.open_practice_placement(uuid,text,date,date)'), ('app.open_student_work(uuid,boolean)'),
+  ('app.origin_threshold_clear(text)'), ('app.origin_threshold_put(text,numeric,text)'),
+  ('app.origin_thresholds_read()'), ('app.origin_work_access(text,boolean)'), ('app.peer_review_work(uuid)'),
+  ('app.place_legal_hold(text,text,text)'), ('app.practice_entries(uuid)'), ('app.practice_placements()'),
+  ('app.practice_signoffs(uuid)'), ('app.prepare_submission_receipt(uuid,text,text)'),
+  ('app.public_receipt_verification(uuid,text)'), ('app.publish_assignment_rubric(uuid,integer,jsonb)'),
+  ('app.publish_institution_config(integer,jsonb)'), ('app.publish_milestone_template(integer,boolean,jsonb)'),
+  ('app.publish_thesis_form(text,text,text[],boolean)'),
+  ('app.publish_work_template(text,integer,jsonb,jsonb,text)'), ('app.qual_material(uuid)'),
+  ('app.qual_segments(uuid)'), ('app.questionnaire_answer_rows(uuid)'), ('app.questionnaire_response_ids(uuid)'),
+  ('app.read_assignment_rubric_student(uuid)'), ('app.read_assignment_rubric_teacher(uuid)'),
+  ('app.read_assignment_template(uuid)'), ('app.read_milestone_template()'),
+  ('app.read_my_access_log(text,integer,timestamp with time zone,uuid)'),
+  ('app.read_own_reconstruction_checkpoint(text,bigint)'), ('app.read_process_summary_source(text)'),
+  ('app.read_replay_checkpoints(text,text[])'), ('app.read_replay_source(text)'),
+  ('app.read_submission_receipt(uuid)'), ('app.read_submission_record(uuid)'), ('app.read_thesis_forms()'),
+  ('app.read_thesis_overview(text,integer,boolean,timestamp with time zone,uuid)'), ('app.read_thesis_setting()'),
+  ('app.read_work_mentor_consent(text)'), ('app.read_work_mentor_consent_events(text)'),
+  ('app.read_work_milestone_plan(text)'), ('app.read_work_milestone_states(text)'),
+  ('app.read_work_milestones(text)'), ('app.read_work_revision_due(text)'), ('app.read_work_template(text)'),
+  ('app.read_work_thesis_committee(text)'), ('app.read_work_thesis_forms(text)'),
+  ('app.read_work_thesis_stage(text)'), ('app.read_work_thesis_topic(text)'),
+  ('app.read_work_thesis_topic_history(text)'), ('app.record_submission(uuid,text)'),
+  ('app.release_legal_hold(uuid,text)'), ('app.request_student_data_export(uuid,boolean,text)'),
+  ('app.request_submission(text,bigint)'),
+  ('app.request_work_milestone_revision(text,uuid,text,timestamp with time zone)'),
+  ('app.return_work_for_revision(text,text,timestamp with time zone)'),
+  ('app.set_assignment_code_tests(uuid,text,jsonb)'), ('app.set_assignment_template(uuid,boolean)'),
+  ('app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)'),
+  ('app.set_questionnaire_state(uuid,text)'), ('app.set_thesis_setting(boolean)'),
+  ('app.set_work_mentor_consent(text,boolean,text)'),
+  ('app.set_work_milestone_due(text,uuid,timestamp with time zone)'), ('app.set_work_thesis_committee(text,jsonb)'),
+  ('app.set_work_thesis_form_state(text,text,text)'),
+  ('app.set_work_thesis_stage(text,text,timestamp with time zone)'), ('app.set_work_thesis_topic(text,text,text)'),
+  ('app.sign_practice_entries(uuid,date,text)'), ('app.student_mentored_workspace()'), ('app.student_mentorships()'),
+  ('app.student_proof_requests(uuid)'), ('app.student_questionnaire(uuid)'), ('app.student_withdrawal_terms(uuid)'),
+  ('app.student_workspace()'), ('app.submit_questionnaire_response(uuid,jsonb)'),
+  ('app.submit_work_milestone(text,uuid)'), ('app.teacher_assignment_names(uuid)'),
+  ('app.teacher_create_team(uuid)'), ('app.teacher_declaration(uuid,uuid)'),
+  ('app.teacher_declaration_conversation(uuid,uuid,uuid)'), ('app.teacher_literature_seen_put(text)'),
+  ('app.teacher_proof_request_close(text,uuid)'),
+  ('app.teacher_proof_request_put(text,uuid,text,timestamp with time zone)'), ('app.teacher_questionnaire(uuid)'),
+  ('app.teacher_source_guidance(text)'), ('app.teacher_source_recommend(text,jsonb,text,text,text,boolean)'),
+  ('app.teacher_source_unrecommend(text,uuid)'), ('app.teacher_submission_history(uuid,uuid)'),
+  ('app.teacher_team_member(uuid,uuid,uuid,text)'), ('app.teacher_work_get(text)'),
+  ('app.team_action(uuid,text,uuid)'), ('app.update_qual_code(uuid,text,text)'),
+  ('app.update_questionnaire(uuid,text,jsonb)'), ('app.withdraw_peer_review(uuid,uuid,text)'),
+  ('app.withdraw_submission(uuid,text,text)'), ('app.work_document_in_assignment(text,uuid)'),
+  ('app.work_event_disputes(text)'), ('app.work_origin_composition(text)'), ('app.work_origin_explain(text,uuid)'),
+  ('app.work_origin_record(text,text,integer)'), ('app.work_origin_segments(text,bigint)'),
+  ('app.work_origin_segments_record(text,bigint,jsonb)'), ('app.work_origin_threshold_status(text)'),
+  ('app.work_submitted(uuid)'), ('assistant.begin_request(uuid,uuid,uuid,integer,text,text,text,text,text,text[])'),
+  ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
+  ('assistant.complete_request(uuid,text,bigint)'), ('assistant.create_ai_transfer(text,uuid,text)'),
+  ('assistant.fail_request(uuid,text,bigint)'),
+  ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'), ('assistant.mark_outcome_unknown(uuid)'),
+  ('assistant.mark_sent(uuid)'), ('assistant.publish_cost_config(integer,bigint,bigint,bigint)'),
+  ('assistant.read_assignment_tools(uuid)'), ('assistant.read_conversation(uuid)'),
+  ('assistant.set_assignment_tools(uuid,integer,text[])'), ('assistant.set_request_limit(integer,integer)'),
+  ('collaboration.accept_revision_request(uuid,bigint,bigint,text,jsonb)'),
+  ('collaboration.add_consultation_addition(text,uuid,text)'),
+  ('collaboration.add_consultation_task(text,uuid,text)'), ('collaboration.clear_work_self_note(text,text)'),
+  ('collaboration.confirm_import(text,uuid,text)'), ('collaboration.create_comment(text,text,jsonb)'),
+  ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
+  ('collaboration.create_comment_template(text,text,text)'),
+  ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
+  ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
+  ('collaboration.create_general_comment(text,text)'),
+  ('collaboration.create_revision_comment(text,text,jsonb,bigint)'),
+  ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
+  ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
+  ('collaboration.create_work_message(text,text)'), ('collaboration.decide_suggestion(uuid,text)'),
+  ('collaboration.delete_comment(uuid)'), ('collaboration.delete_comment_template(uuid)'),
+  ('collaboration.delete_self_note_key()'), ('collaboration.delete_self_note_key_checked(uuid,integer)'),
+  ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
+  ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
+  ('collaboration.get_work_self_note(text)'), ('collaboration.import_gate(text)'),
+  ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
+  ('collaboration.list_comments(text)'), ('collaboration.list_consultation_tasks(text)'),
+  ('collaboration.list_direct_edit_record(text)'), ('collaboration.list_revision_requests(text)'),
+  ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
+  ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
+  ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  ('collaboration.mark_consultation_task(text,uuid,boolean)'),
+  ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
+  ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
+  ('collaboration.publish_comments(text)'), ('collaboration.publish_live_state(text,uuid,text)'),
+  ('collaboration.publish_teacher_direct_edit(text,text,text)'),
+  ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
+  ('collaboration.read_direct_edit(text)'), ('collaboration.read_live_state(text,text)'),
+  ('collaboration.reopen_revision_request(uuid,bigint,text,bigint)'), ('collaboration.reopen_thread(uuid)'),
+  ('collaboration.reply_comment(uuid,text)'), ('collaboration.reply_comment_draft(text,uuid,text)'),
+  ('collaboration.rereview_revision_request(uuid,bigint)'), ('collaboration.resolve_thread(uuid)'),
+  ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
+  ('collaboration.save_work_rubric_mark(text,text,smallint,text)'),
+  ('collaboration.save_working_criterion(text,text,smallint,text)'), ('collaboration.send_revision(text,text)'),
+  ('collaboration.set_direct_edit(text,text)'), ('collaboration.set_work_reading_place(text,jsonb)'),
+  ('collaboration.set_work_sealed_self_note(text,uuid,bytea,bytea)'),
+  ('collaboration.update_comment_template(uuid,text,text,text)'),
+  ('collaboration.withdraw_revision_request(uuid,bigint)'), ('declaration.list_conversations(uuid)'),
+  ('declaration.read_statement(uuid)'), ('declaration.save_statement(uuid,jsonb,text)'),
+  ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),
+  ('declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)'), ('declaration.submission_gate(text,bigint)'),
+  ('declaration.upload_attachment(uuid,text,bytea)'), ('identity.add_webauthn_credential(bytea,bytea,bigint)'),
+  ('identity.appoint_network_engineer(uuid)'), ('identity.close_all_sessions_for_identity()'),
+  ('identity.close_current_session()'), ('identity.interface_locale()'), ('identity.my_staff_affiliation()'),
+  ('identity.public_maintenance_windows()'), ('identity.raise_ops_alarm(text,uuid)'),
+  ('identity.resolve_ops_alarm(text,uuid)'), ('identity.revoke_network_engineer(uuid)'),
+  ('identity.revoke_webauthn_credential(bytea,bigint)'), ('identity.session_state(uuid)'),
+  ('identity.set_interface_locale(text)'), ('identity.set_problem_report_status(text,text)'),
+  ('identity.submit_course_problem_report(uuid,text,text,text,text,integer,text)'),
+  ('identity.submit_problem_report(text,text,text,text,text,integer,text)'), ('identity.touch_current_session()'),
+  ('identity.use_webauthn_credential(bytea,bigint)'), ('identity.webauthn_credentials_for_actor()'),
+  ('institution.acknowledge_notice(uuid,integer,integer)'),
+  ('institution.act_on_consultation_slot(text,uuid,text,timestamp with time zone)'),
+  ('institution.actor_mentorship_role(uuid)'), ('institution.add_assignment_groups(uuid,uuid[])'),
+  ('institution.add_work_interview_explanation(text,uuid,text)'),
+  ('institution.add_work_interview_note(text,text,text,bytea)'),
+  ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
+  ('institution.admin_create_course(text,text,text,uuid)'), ('institution.allow_student_return(uuid,uuid)'),
+  ('institution.approve_mentorship_request(uuid)'), ('institution.assign_group_student(uuid,uuid)'),
+  ('institution.assign_group_teacher(uuid,uuid)'), ('institution.assignment_grade_state(uuid)'),
+  ('institution.assignment_groups(uuid)'), ('institution.close_consultation_slot(text,uuid,text,text)'),
+  ('institution.complete_merlin_package(uuid,uuid,bytea,uuid[])'), ('institution.confirm_roster_import(uuid)'),
+  ('institution.confirm_teacher_role(uuid)'), ('institution.consultation_slot_details(text)'),
+  ('institution.consultation_slots(text)'),
+  ('institution.copy_assignment(uuid,uuid,uuid,timestamp with time zone,timestamp with time zone)'),
+  ('institution.course_groups(uuid)'),
+  ('institution.create_assignment(uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer)'),
+  ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer)'),
+  ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer)'),
+  ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean)'),
+  ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean)'),
+  ('institution.create_assignment_with_groups(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,uuid[],text)'),
+  ('institution.create_course(text,text,text)'),
+  ('institution.create_enrollment_code(uuid,timestamp with time zone)'),
+  ('institution.create_mentor_note(uuid,text)'), ('institution.create_seminar_group(uuid,text)'),
+  ('institution.download_merlin_package(uuid,uuid)'), ('institution.end_course_editor(uuid)'),
+  ('institution.end_group_assignment(uuid,uuid)'), ('institution.end_team_substitution(uuid)'),
+  ('institution.enroll_with_code(text)'), ('institution.fail_merlin_package(uuid,uuid,text)'),
+  ('institution.grant_can(text,text)'),
+  ('institution.grant_work_access(uuid,uuid,uuid,text,text[],timestamp with time zone,timestamp with time zone)'),
+  ('institution.hand_over_course(uuid,uuid)'), ('institution.institution_academic_years()'),
+  ('institution.institution_courses(text)'), ('institution.institution_overview()'),
+  ('institution.invite_work_interview(text)'), ('institution.list_mentorship_notifications(uuid)'),
+  ('institution.list_message_slot_notifications(uuid)'), ('institution.list_notifications(uuid,integer)'),
+  ('institution.list_revision_notifications(uuid)'), ('institution.list_teacher_candidates()'),
+  ('institution.list_teacher_courses()'), ('institution.mark_notice_read(uuid)'),
+  ('institution.mark_work_interview_held(text,date)'), ('institution.merlin_package_status(uuid,uuid)'),
+  ('institution.preview_roster_import(uuid,text,jsonb)'),
+  ('institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text)'),
+  ('institution.publish_faculty_rule_version(text,integer,text,text[],text,boolean)'),
+  ('institution.read_mentor_working_style(uuid)'), ('institution.read_notification(uuid)'),
+  ('institution.read_teaching_team(uuid)'), ('institution.read_teaching_team_candidates(uuid)'),
+  ('institution.read_teaching_team_view(uuid)'), ('institution.remove_student(uuid,uuid)'),
+  ('institution.remove_work_interview_question(text,uuid)'), ('institution.replace_course_assistants(uuid,uuid[])'),
+  ('institution.replace_teaching_group_members(uuid,uuid,uuid[],uuid[])'),
+  ('institution.request_consultation_slot(text,timestamp with time zone)'),
+  ('institution.request_consultation_slot_detail(text,timestamp with time zone,text,text,integer,integer)'),
+  ('institution.revoke_enrollment_code(uuid)'), ('institution.revoke_teacher_role(uuid)'),
+  ('institution.revoke_work_access(uuid)'), ('institution.set_assignment_work_language(uuid,integer,text)'),
+  ('institution.set_course_editor(uuid,uuid)'), ('institution.set_course_holder(uuid,uuid)'),
+  ('institution.set_mentor_working_style(text)'),
+  ('institution.set_team_substitution(uuid,uuid,uuid,timestamp with time zone)'),
+  ('institution.set_work_accommodation(uuid,boolean)'),
+  ('institution.set_work_interview_appointment(text,uuid,text,timestamp with time zone)'),
+  ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
+  ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
+  ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
+  ('institution.teachers_without_affiliation()'), ('institution.withdraw_mentorship_request(uuid)'),
+  ('institution.work_accommodation(uuid,uuid)'), ('institution.work_interview_get(text)'),
+  ('institution.work_language(uuid,uuid)'), ('settings.read_values(text,uuid)'),
+  ('settings.set_value(text,uuid,text,jsonb,jsonb)');
+-- What the application may execute and this file has not called; public is
+-- pgTAP's schema and holds no function of the migrations.
+CREATE TEMP VIEW rpc_without_row AS
+  SELECT p.oid::regprocedure::text AS fn FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname NOT IN ('pg_catalog', 'information_schema', 'public') AND n.nspname NOT LIKE 'pg\_%'
+     AND has_function_privilege('ductus_app', p.oid, 'EXECUTE')
+     AND coalesce(pg_stat_get_xact_function_calls(p.oid), 0) = 0
+     AND p.oid::regprocedure::text NOT IN (SELECT fn FROM rpc_elsewhere);
+-- Negative control: an RPC granted to the application inside this
+-- transaction and never called is found, then dropped.
+CREATE FUNCTION app.f4s_pristup_probe() RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$ SELECT 1 $$;
+GRANT EXECUTE ON FUNCTION app.f4s_pristup_probe() TO ductus_app;
+SELECT results_eq($$ SELECT fn FROM pg_temp.rpc_without_row WHERE fn LIKE 'app.f4s\_%' $$,
+  ARRAY['app.f4s_pristup_probe()'], 'F4S-PRISTUP: a new RPC of the application with no row is found');
+DROP FUNCTION app.f4s_pristup_probe();
+SELECT is_empty($$ SELECT fn FROM pg_temp.rpc_without_row ORDER BY fn $$,
+  'F4S-PRISTUP: every function the application may execute has a row in this matrix');
+SELECT is_empty(
+  $$ SELECT e.fn FROM rpc_elsewhere e
+      WHERE to_regprocedure(e.fn) IS NULL
+         OR NOT has_function_privilege('ductus_app', to_regprocedure(e.fn), 'EXECUTE')
+         OR coalesce(pg_stat_get_xact_function_calls(to_regprocedure(e.fn)), 0) > 0 $$,
+  'F4S-PRISTUP: the list of rows elsewhere names only functions the application executes and this file does not call');
 
 SELECT * FROM finish();
 ROLLBACK;
