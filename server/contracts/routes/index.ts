@@ -227,6 +227,14 @@ export {
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
 export {
+  AssignmentMilestone,
+  AssignmentMilestoneInput,
+  AssignmentMilestones,
+  AssignmentMilestonesInput,
+  ASSIGNMENT_MILESTONES_MAX,
+  assignmentMilestonesRoutes,
+} from "./assignment-milestones.ts";
+export {
   Questionnaire,
   QuestionnaireInput,
   QUESTIONNAIRE_KINDS,
