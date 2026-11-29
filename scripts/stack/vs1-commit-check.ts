@@ -18,8 +18,12 @@ import {
   type EvidenceDomainKey,
   type JcsJsonValue,
   verifySignedEvidenceReceiptV2,
+  type EvidenceStepReplayerV2,
 } from "../../server/domain/index.ts";
-import { createEditStepsV1Replayer } from "../../server/external/storage/index.ts";
+import {
+  createEditStepsV1OnV2Replayer,
+  createEditStepsV1Replayer,
+} from "../../server/external/storage/index.ts";
 import { INSTITUTION_SLUG } from "./evidence.ts";
 import {
   commandLine,
@@ -155,7 +159,9 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
     Buffer.from(opened.document as string, "base64").toString("utf8"),
   ) as JcsJsonValue & { nodes: { id: string }[] };
   const event = { ...template.events[0], touchedNodeIds: [start.nodes[0]!.id] };
-  const replayer = createEditStepsV1Replayer();
+  // SRV-33B: a new text work is v2 and, like a v1 work, records ductus-edit-steps-v1.
+  const replayer: EvidenceStepReplayerV2<unknown> =
+    opened.schemaVersion === 2 ? createEditStepsV1OnV2Replayer() : createEditStepsV1Replayer();
   const document = canonicalizeJcs(
     replayer.toCanonical(replayer.apply(replayer.load(start), event as never)),
   );

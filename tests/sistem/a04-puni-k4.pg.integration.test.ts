@@ -26,7 +26,7 @@ import {
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
-  revisionZeroDocument,
+  revisionZeroDocumentV2,
   sha256WebCrypto,
 } from "../../server/domain/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
@@ -237,7 +237,8 @@ it("A04: puni K-4 od stvaranja zadatka i upisa do istog sažetka za studenta i n
         documentHash: string;
         evidenceProfileId: string;
       };
-      const document = revisionZeroDocument();
+      // SRV-33B: a new text work starts at the v2 revision 0.
+      const document = revisionZeroDocumentV2();
       const paragraph = document.nodes[0]!;
       if (paragraph.type !== "paragraph") throw new Error("expected a paragraph at revision zero");
       paragraph.children.push({ type: "text", text: TEXT, marks: [] });

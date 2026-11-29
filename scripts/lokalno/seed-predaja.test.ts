@@ -9,6 +9,8 @@ import {
   isSignedSubmissionReceiptV2,
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_JCS,
+  REVISION_ZERO_V2_SHA256,
 } from "../../server/domain/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
 import { initialCommit, seedSubmission } from "./seed-predaja.ts";
@@ -38,6 +40,29 @@ it("sends a valid first segment whose final hash matches the edited snapshot", (
   expect(snapshot).toContain(text);
   expect(initialCommit(work, text, instant)).toEqual(body);
   expect(() => initialCommit({ ...work, documentHash: "0".repeat(64) }, text, instant)).toThrow();
+});
+
+it("SRV-33B: the first segment of a new v2 work keeps the work's version", () => {
+  const work = {
+    status: "opened" as const,
+    documentId: "izmisljeni-rad-v2",
+    document: Buffer.from(REVISION_ZERO_V2_JCS).toString("base64"),
+    documentHash: REVISION_ZERO_V2_SHA256,
+    evidenceProfileId: "standard-v1",
+    currentRevision: 0,
+  };
+  const body = initialCommit(work, "Izmišljeni tekst.", "2026-11-20T08:00:00.000Z");
+  const snapshot = Buffer.from(body.document, "base64").toString("utf8");
+  expect(JSON.parse(snapshot)).toMatchObject({ schemaVersion: 2, sources: [] });
+  const segment: unknown = JSON.parse(
+    Buffer.from(body.segments[0] ?? "", "base64").toString("utf8"),
+  );
+  expect(isEvidenceSegmentV2(segment)).toBe(true);
+  expect(segment).toMatchObject({
+    initialDocumentHash: REVISION_ZERO_V2_SHA256,
+    finalDocumentHash: createHash("sha256").update(snapshot).digest("hex"),
+    captureContext: { transactionFormat: "ductus-edit-steps-v1" },
+  });
 });
 
 it("reuses enrollment, acknowledgment and revision across two seed runs", async () => {

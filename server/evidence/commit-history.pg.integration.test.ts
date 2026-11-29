@@ -20,11 +20,11 @@ import {
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
   type JcsJsonValue,
-  revisionZeroDocument,
+  revisionZeroDocumentV2,
   sha256WebCrypto,
 } from "../domain/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV1OnV2Replayer,
   InMemoryEvidencePayloadStore,
 } from "../external/storage/index.ts";
 import { createEvidenceService } from "./index.ts";
@@ -37,7 +37,8 @@ const KEY_ID = "kljuc-izmisljeni-f4s";
 const STUDENT_TOKEN = "D".repeat(43);
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
 const ENCODER = new TextEncoder();
-const replayer = createEditStepsV1Replayer();
+// SRV-33B: a new text work is document v2 and records ductus-edit-steps-v1.
+const replayer = createEditStepsV1OnV2Replayer();
 
 type Edit = {
   documentId: string;
@@ -147,11 +148,11 @@ it("checks a commit's steps and its keep_local against the rows earlier commits 
       committer: createEvidenceCommitter(withActor, signer.provider),
       payloads,
       history,
-      textReplayerOf: (version) => (version === 1 ? replayer : null),
+      textReplayerOf: (version) => (version === 2 ? replayer : null),
     });
     const base = { documentId, evidenceProfileId };
     const zero = {
-      canonical: revisionZeroDocument() as unknown as JcsJsonValue,
+      canonical: revisionZeroDocumentV2() as unknown as JcsJsonValue,
       hash: documentHash,
     };
 

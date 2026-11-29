@@ -21,9 +21,9 @@ import {
   type EvidenceDomainKey,
   isSignedSubmissionReceiptV2,
   type JcsJsonValue,
-  REVISION_ZERO_JCS,
   REVISION_ZERO_NODE_ID,
-  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_JCS,
+  REVISION_ZERO_V2_SHA256,
 } from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
@@ -31,7 +31,7 @@ import {
   type SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV1OnV2Replayer,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
 import {
@@ -326,10 +326,11 @@ async function write(who: Student, segments: readonly (readonly Edit[])[]): Prom
     documentHash: string;
     evidenceProfileId: string;
   };
-  expect(documentHash).toBe(REVISION_ZERO_SHA256);
-  const replayer = createEditStepsV1Replayer();
-  let document = replayer.load(JSON.parse(REVISION_ZERO_JCS) as JcsJsonValue);
-  let documentText = REVISION_ZERO_JCS;
+  // SRV-33B: a new text work is document v2 and records ductus-edit-steps-v1.
+  expect(documentHash).toBe(REVISION_ZERO_V2_SHA256);
+  const replayer = createEditStepsV1OnV2Replayer();
+  let document = replayer.load(JSON.parse(REVISION_ZERO_V2_JCS) as JcsJsonValue);
+  let documentText = REVISION_ZERO_V2_JCS;
   let predecessor: string | null = null;
   let sequence = 0;
   let revision = 0;

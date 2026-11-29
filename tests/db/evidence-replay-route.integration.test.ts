@@ -17,14 +17,14 @@ import {
 import {
   canonicalizeJcs,
   type JcsJsonValue,
-  revisionZeroDocument,
+  revisionZeroDocumentV2,
 } from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV1OnV2Replayer,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
 import {
@@ -108,8 +108,9 @@ const { chain } = JSON.parse(
  * document, so the three events are the golden chain's, on the work's own
  * revision 0: its one paragraph, and the third event inserting at its start.
  */
-const replayer = createEditStepsV1Replayer();
-const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
+// SRV-33B: a new text work is document v2 and records ductus-edit-steps-v1.
+const replayer = createEditStepsV1OnV2Replayer();
+const zero = revisionZeroDocumentV2() as unknown as { nodes: { id: string }[] };
 const onZero = (event: Record<string, unknown>) =>
   "touchedNodeIds" in event ? { ...event, touchedNodeIds: [zero.nodes[0]!.id] } : event;
 const thirdGolden = chain.segments[1]!.segment.events[0]!;
@@ -126,7 +127,7 @@ const events = [
   },
 ];
 const states: string[] = [];
-events.reduce(
+events.reduce<ReturnType<typeof replayer.load>>(
   (document, event) => {
     const next = replayer.apply(document, event as never);
     states.push(canonicalizeJcs(replayer.toCanonical(next)));

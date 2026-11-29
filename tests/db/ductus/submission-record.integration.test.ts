@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createEditStepsV2Replayer } from "../../../server/external/storage/edit-steps-v2-replayer.ts";
+import { createEditStepsV1OnV2Replayer } from "../../../server/external/storage/edit-steps-v2-replayer.ts";
 import { InMemoryEvidencePayloadStore } from "../../../server/external/storage/in-memory-evidence-payload-store.ts";
 import { decideSubmission } from "../../../server/evidence/submission-decision.ts";
 import type { InstitutionEvidencePayloadReader } from "../../../server/external/storage/port.ts";
@@ -58,7 +58,8 @@ const [institutionId, teacherId, studentId, classmateId, courseId, assignmentId]
   () => randomUUID(),
 );
 const admin = new pg.Pool({ connectionString: SAFE_ADMIN_URL, max: 1 });
-const replayer = createEditStepsV2Replayer();
+// SRV-33B: a new text work is document v2 and records ductus-edit-steps-v1 (SRV-33C).
+const replayer = createEditStepsV1OnV2Replayer();
 const store = new InMemoryEvidencePayloadStore();
 let appPool: pg.Pool;
 let withActor: WithActor;

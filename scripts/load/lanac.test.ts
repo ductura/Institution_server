@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_JCS,
+  REVISION_ZERO_V2_SHA256,
   verifyEvidenceChainV2,
 } from "../../server/domain/index.ts";
 
@@ -49,5 +51,21 @@ describe("buildCommitChain", () => {
       buildCommitChain({ ...work, documentHash: "0".repeat(64) }, ["a"], minute, "x"),
     ).toThrow();
     expect(() => buildCommitChain(work, [], minute, "x")).toThrow();
+  });
+
+  it("SRV-33B: builds the chain of a new v2 work in its own version", () => {
+    const v2: OpenedWork = {
+      ...work,
+      document: Buffer.from(REVISION_ZERO_V2_JCS, "utf8").toString("base64"),
+      documentHash: REVISION_ZERO_V2_SHA256,
+    };
+    const chain = buildCommitChain(v2, ["Prvi.", " Drugi."], minute, "t4");
+    const last = JSON.parse(decode(chain.at(-1)?.document ?? "")) as Record<string, unknown>;
+    expect(last).toMatchObject({ schemaVersion: 2, sources: [] });
+    expect(JSON.stringify(last)).toContain('"text":"Prvi. Drugi."');
+    // The v2 bytes under the v1 hash are not revision 0 of either version.
+    expect(() =>
+      buildCommitChain({ ...v2, documentHash: REVISION_ZERO_SHA256 }, ["a"], minute, "x"),
+    ).toThrow();
   });
 });

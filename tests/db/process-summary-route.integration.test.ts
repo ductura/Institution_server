@@ -18,15 +18,15 @@ import {
 import {
   canonicalizeJcs,
   type JcsJsonValue,
-  REVISION_ZERO_JCS,
   REVISION_ZERO_NODE_ID,
+  REVISION_ZERO_V2_JCS,
 } from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV1OnV2Replayer,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
 import {
@@ -257,9 +257,10 @@ async function write(segments: readonly (readonly { source: string; text: string
     documentId: string;
     evidenceProfileId: string;
   };
-  const replayer = createEditStepsV1Replayer();
-  let document = replayer.load(JSON.parse(REVISION_ZERO_JCS) as JcsJsonValue);
-  let documentText = REVISION_ZERO_JCS;
+  // SRV-33B: a new text work is document v2 and records ductus-edit-steps-v1.
+  const replayer = createEditStepsV1OnV2Replayer();
+  let document = replayer.load(JSON.parse(REVISION_ZERO_V2_JCS) as JcsJsonValue);
+  let documentText = REVISION_ZERO_V2_JCS;
   let predecessor: string | null = null;
   let sequence = 0;
   let revision = 0;

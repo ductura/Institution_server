@@ -44,10 +44,12 @@ import {
 // JCS hash of exactly that document. Refused: a document with a field the
 // schema does not know (B-8) and a segment whose final hash is not the
 // document's. SRV-33: the same flow over a document v2 (a source and a
-// citation) on a v2 work, which the test makes itself for an invented student
-// (no seed), and each version refused on a work of the other. The seed and
-// the v2 fixture are idempotent, so a rerun continues the same works from
-// their current heads. Development signer only (NODE_ENV test); its seed is
+// citation) on a v2 work, and each version refused on a work of the other.
+// SRV-33B: app.open_student_work makes every new text work v2, so the seeded
+// work is v2; the v1 work is one that existed before that, which the test
+// makes itself for an invented student (no seed). The seed and the v1 fixture
+// are idempotent, so a rerun continues the same works from their current
+// heads. Development signer only (NODE_ENV test); its seed is
 // random and lives outside the repository. Every person and text is invented.
 const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
@@ -59,8 +61,8 @@ const TITLE = "Seminarski rad: kućno kompostiranje";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
 const token = randomBytes(32).toString("base64url");
-/** The session of the invented student of the v2 work (SRV-33). */
-const tokenV2 = randomBytes(32).toString("base64url");
+/** The session of the invented student of the existing v1 work (SRV-33B). */
+const tokenV1 = randomBytes(32).toString("base64url");
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 /** The same hash with its last character changed. */
 const broken = (hash: string) => `${hash.slice(0, -1)}${hash.endsWith("0") ? "1" : "0"}`;
@@ -100,20 +102,21 @@ async function keepPayloads(): Promise<void> {
   };
 }
 /**
- * SRV-33: the v2 work, made as app.open_student_work makes a work, but from the
- * v2 revision 0 (evidence.revision_zero_document_v2()), which no route makes
- * yet (step 2 of document v2 §7). An invented student signs in through the
+ * SRV-33B: a v1 work that existed before 20261221100000, made as
+ * app.open_student_work made a work until then, from the v1 revision 0
+ * (evidence.revision_zero_document()); no route makes one any more (step 2 of
+ * document v2 §7). An invented student signs in through the
  * login function with `$2` as the session, enrols with the seed's code,
  * confirms the notice of the seeded assignment `$1`, and gets the work; on a
  * rerun only the session is new. Every name is invented. The two values reach
  * the block as settings of its own transaction.
  */
-const V2_WORK_FIXTURE = `
+const V1_WORK_FIXTURE = `
 DO $v2$
 DECLARE
   c_issuer constant text := 'http://localhost:8090';
   c_home_org constant text := 'demo.ductus.test';
-  c_subject constant text := 'srv16-v2-student';
+  c_subject constant text := 'srv16-v1-student';
   v_assignment uuid := current_setting('srv16.assignment')::uuid;
   v_token text := current_setting('srv16.token');
   v_course uuid;
@@ -126,7 +129,7 @@ DECLARE
   v_document text := gen_random_uuid()::text;
 BEGIN
   SET LOCAL ROLE ductus_auth;
-  PERFORM identity.open_session(c_issuer, c_subject, 'srv16-v2@' || c_home_org, c_home_org,
+  PERFORM identity.open_session(c_issuer, c_subject, 'srv16-v1@' || c_home_org, c_home_org,
                                 sha256(convert_to(v_token, 'UTF8')), 'Iva', 'Primjerić', NULL, NULL, NULL, true);
   RESET ROLE;
   SELECT u.id, u.institution_id INTO STRICT v_user, v_institution FROM identity.user_account u
@@ -156,12 +159,12 @@ BEGIN
   VALUES (v_project, v_institution, v_assignment, v_user);
   INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_revision, current_content_hash)
   VALUES (v_document, v_institution, v_project, v_user, 0,
-          encode(sha256(convert_to(evidence.revision_zero_document_v2(), 'UTF8')), 'hex'));
+          encode(sha256(convert_to(evidence.revision_zero_document(), 'UTF8')), 'hex'));
   INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
   SELECT d.id, d.institution_id, 0, d.principal_id, d.current_content_hash
     FROM evidence.document d WHERE d.id = v_document;
   INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body)
-  VALUES (v_document, v_institution, 0, evidence.revision_zero_document_v2());
+  VALUES (v_document, v_institution, 0, evidence.revision_zero_document());
   INSERT INTO evidence.package (
     id, institution_id, evidence_domain_id, document_id, project_id, principal_id, evidence_profile_id,
     max_payload_bytes
@@ -282,9 +285,9 @@ beforeAll(async () => {
     await fixture.query("BEGIN");
     await fixture.query(
       "SELECT set_config('srv16.assignment', $1, true), set_config('srv16.token', $2, true)",
-      [assignmentId, tokenV2],
+      [assignmentId, tokenV1],
     );
-    await fixture.query(V2_WORK_FIXTURE);
+    await fixture.query(V1_WORK_FIXTURE);
     await fixture.query("COMMIT");
   } catch (error) {
     await fixture.query("ROLLBACK");
@@ -516,14 +519,15 @@ async function wholeFlow(session: string, make: (start: Start) => Document) {
 describe("SRV-16: the evidence of the seeded work, from open to replay", () => {
   it("open -> commit -> Ed25519 receipt -> replay ends in the JCS hash of the same document", async () => {
     const { start, content } = await wholeFlow(token, written);
-    expect(start.schemaVersion).toBe(1);
-    expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 1 });
-  });
-
-  it("SRV-33: the same flow over a document v2, on a v2 work", async () => {
-    const { start, content } = await wholeFlow(tokenV2, written);
+    // SRV-33B: the seed opens its work through app.open_student_work, so it is v2.
     expect(start.schemaVersion).toBe(2);
     expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 2 });
+  });
+
+  it("SRV-33B: the same flow over a document v1, on a v1 work that existed before", async () => {
+    const { start, content } = await wholeFlow(tokenV1, written);
+    expect(start.schemaVersion).toBe(1);
+    expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 1 });
   });
 
   // F4S-08: the commit replays the segment's steps from the current document.
@@ -531,13 +535,13 @@ describe("SRV-16: the evidence of the seeded work, from open to replay", () => {
   // a snapshot that has them beyond what the steps write could never be
   // reconstructed at submission either: it is refused now, before anything is stored.
   it("SRV-33, F4S-08: a v2 snapshot with a source and a citation its steps do not write is refused and changes nothing", async () => {
-    const opened = await open(tokenV2);
+    const opened = await open(token);
     const content = cited(written(startOf(opened)));
     expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 2, sources: [SOURCE] });
-    const { answer } = await commitOver(opened, content, sha256(content.document), tokenV2);
+    const { answer } = await commitOver(opened, content, sha256(content.document), token);
     expect(answer.status).toBe(422);
     expect(answer.body).toEqual({ status: "invalid" });
-    expect(await open(tokenV2)).toMatchObject({
+    expect(await open(token)).toMatchObject({
       currentRevision: opened.currentRevision,
       documentHash: opened.documentHash,
     });
@@ -550,13 +554,13 @@ describe("SRV-16: the evidence of the seeded work, from open to replay", () => {
   it.each([
     [
       "a v1 document on the v2 work",
-      () => tokenV2,
+      () => token,
       // Only the new blocks: the v2 work's own may hold a citation, which v1 refuses.
       () => written({ schemaVersion: 1, nodes: [] }),
     ],
     [
       "a v2 document on the v1 work",
-      () => token,
+      () => tokenV1,
       (start: Start) => cited(written({ ...start, schemaVersion: 2, sources: [] } as Start)),
     ],
   ])("SRV-33: %s is refused and changes nothing", async (_, session, make) => {

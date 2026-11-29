@@ -23,20 +23,20 @@ import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
   type JcsJsonValue,
-  revisionZeroDocument,
   SLIDE_STEP_FORMAT_V1,
   SLIDES_REVISION_ZERO_SHA256,
   slidesRevisionZeroDocument,
   type EvidenceDomainKey,
   type EvidenceReceiptPayloadV2,
   verifySignedEvidenceReceiptV2,
+  revisionZeroDocumentV2,
 } from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV1OnV2Replayer,
   EVIDENCE_STORAGE_DOMAINS,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
@@ -112,8 +112,9 @@ const { chain } = JSON.parse(
  * document, so the first edit is the golden chain's first event applied to
  * the work's own revision 0 (its paragraph, not the golden one).
  */
-const replayer = createEditStepsV1Replayer();
-const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
+// SRV-33B: a new text work is document v2 and records ductus-edit-steps-v1.
+const replayer = createEditStepsV1OnV2Replayer();
+const zero = revisionZeroDocumentV2() as unknown as { nodes: { id: string }[] };
 const firstEvent = {
   ...chain.segments[0]!.segment.events[0],
   touchedNodeIds: [zero.nodes[0]!.id],
