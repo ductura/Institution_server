@@ -38,7 +38,7 @@ Svaka pokrenuta sesija dobiva mapu `ductura-backup-GGGGMMDDTHHMMSSZ` (UTC) s dat
 - **Bez šifriranja nema kopije.** Bez primatelja, ili s primateljem koji nije oblika `age1…`, naredba odbija rad s izlaznim kodom 2 prije nego što išta pokrene ili napiše. Izlaz `pg_dump` ide izravno u `age`, pa nešifrirana kopija nikad ne nastaje na disku.
 - **Manifest** za svaku bazu bilježi SHA-256 i veličinu šifrirane datoteke, zadnju dbmate verziju (`max(version)` iz `schema_migrations`), izmjereno trajanje, a za cijeli skup vrijeme izrade i vrstu šifriranja.
 - **Rok čuvanja.** Tek kad je novi skup potpun (sve baze i manifest), brišu se skupovi stariji od roka. Briše se samo mapa točno tog oblika imena, nikad druga datoteka. Neuspjela noć ne briše ništa staro, a nedovršeni novi skup briše se cijeli.
-- **Lozinka** iz adrese baze ide procesu samo kao `PGPASSWORD`, nikad u argumentima naredbe. Procesi dobivaju samo `PATH` i te varijable, pa nijedna `PG*` varijabla okoline ne može usmjeriti alat na drugi poslužitelj.
+- **Lozinka** iz adrese baze (i iz `?password=`, dekodirana kao u libpq, pa `+` ostaje `+`) ide procesu samo kao `PGPASSWORD`, nikad u argumentima naredbe. Procesi dobivaju samo `PATH` i te varijable, pa nijedna `PG*` varijabla okoline ne može usmjeriti alat na drugi poslužitelj.
 - **Ispis** je JSON s imenima, veličinama, hashevima i trajanjima, bez adresa i lozinki. Izlazni kodovi: 0 uspjeh, 1 kopija nije uspjela (skup je obrisan), 2 neupotrebljiva postavka (ništa nije pokrenuto).
 
 ## Vraćanje
@@ -51,7 +51,7 @@ pnpm backup:restore /srv/kopije/ductura-backup-20261129T031500Z main
 
 Ciljna baza mora postojati i biti prazna (`CREATE DATABASE …`), a uloge koje kopija spominje moraju postojati u klasteru. Redoslijed provjera je stalan:
 
-1. **Meta.** Zadano se vraća samo u lokalnu bazu: `localhost`, `127.0.0.1`, `[::1]`, `*.invalid`, `*.test`, `*.localhost`, isto pravilo kao `target_not_local` u `scripts/operations/restore-drill/`. Parametri `host`, `hostaddr` i `service` u adresi čine metu udaljenom. Inače: `target_not_local`, izlaz 2.
+1. **Meta.** Zadano se vraća samo u lokalnu bazu: `localhost`, `127.0.0.1`, `[::1]`, `*.invalid`, `*.test`, `*.localhost`, isto pravilo kao `target_not_local` u `scripts/operations/restore-drill/`. Parametri `host`, `hostaddr` i `service` u adresi čine metu udaljenom. Inače: `target_not_local`, izlaz 2. Adresa sa znakom `#` ili s parametrom `dbname` odbija se (`target_invalid`, izlaz 2), jer bi libpq iz njih pročitao drugi poslužitelj ili bazu.
 2. **Manifest** se čita polje po polje; ime datoteke mora biti `<ime>.dump.age`, pa put izvan skupa nije moguć (`manifest_invalid`). Vrsta šifriranja mora odgovarati (`encryption_mismatch`).
 3. **SHA-256 i veličina** šifrirane datoteke moraju odgovarati manifestu, inače `checksum_mismatch`, izlaz 1, i ništa se ne pokreće.
 4. **Dešifriranje** (`age --decrypt --identity …`) ide izravno u `pg_restore --single-transaction --exit-on-error`. Svaka greška poništava cijelo vraćanje.
