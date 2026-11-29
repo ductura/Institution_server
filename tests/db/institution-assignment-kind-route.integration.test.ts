@@ -31,7 +31,7 @@ import {
 } from "../../server/http/index.ts";
 
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_assignment_kind_app";
 const ORIGIN = "https://ductura.example.invalid";
 const ACCOUNTS = ["teacher", "student"] as const;

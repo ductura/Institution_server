@@ -17,7 +17,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // next one. Every person, course and text is invented; random ids of one
 // random institution, removed afterwards. Loopback only.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The revision send race test runs only against a loopback database (DATABASE_URL).",

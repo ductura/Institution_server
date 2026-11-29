@@ -27,12 +27,11 @@ export const DATABASES: readonly Database[] = Object.freeze([
   Object.freeze({
     name: "main",
     // SRV-BAZA-IME-DUCTURA (owner decision): the main database is named
-    // ductura, as the Render blueprints declare it. CI and the local stack still
-    // create and connect to ductus, so ductus stays the name here and stays
-    // accepted until the workflows are renamed; then ductura takes its place
-    // and alsoNamed goes.
-    database: "ductus",
-    alsoNamed: Object.freeze(["ductura"]),
+    // ductura, as the Render blueprints, CI and the local stacks create it.
+    // ductus is still accepted for a Render instance made before the rename,
+    // until the owner's manual step on Render renames it; then alsoNamed goes.
+    database: "ductura",
+    alsoNamed: Object.freeze(["ductus"]),
     migrationsDir: "db/main/migrations",
     ledger: "db/main/migrations.sum",
     testsDir: "db/main/tests",

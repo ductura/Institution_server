@@ -23,7 +23,7 @@ import { holdWorkerPresence } from "./worker-presence.ts";
 // schema the migrations install, under logins made and dropped here. Every
 // identifier is invented; a job body carries identifiers only.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "DATABASE_URL must point at this machine",
 );
 const RUN = randomBytes(3).toString("hex");

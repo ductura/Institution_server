@@ -19,7 +19,7 @@ import {
 const NAMES: readonly CapabilityName[] = ["database", "storage", "signing", "queue"];
 type Kind = "ok" | "error" | "timeout" | "not_configured";
 const KINDS: readonly Kind[] = ["ok", "error", "timeout", "not_configured"];
-const SECRET = "postgres://user:pw@db.internal.example/ductus";
+const SECRET = "postgres://user:pw@db.internal.example/ductura";
 const LIMIT = 25;
 
 const neverAnswers: Probe = () => new Promise(() => {});

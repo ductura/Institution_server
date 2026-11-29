@@ -25,7 +25,7 @@ import {
 } from "../../server/http/index.ts";
 
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_student_assignments_app";
 const ROOT = join(import.meta.dirname, "../..");
 const SCHEMA = ROUTES.find((r) => r.id === "student.assignments.get")!.responses[0]!.body;

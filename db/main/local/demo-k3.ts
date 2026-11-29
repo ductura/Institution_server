@@ -35,7 +35,7 @@ export const PSQL_ARGS: readonly string[] = Object.freeze([
   "-U",
   "ductus",
   "-d",
-  "ductus",
+  "ductura",
 ]);
 
 /** The psql invocation: docker by default, or the native target with the same options. */

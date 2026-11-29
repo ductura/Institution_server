@@ -24,7 +24,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // resolveTextAnchor. Boris's document is at revision 2, with a checkpoint of
 // revision 1 (where every acceptance here is made) and of revision 2.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The revision request race test runs only against a loopback database (DATABASE_URL).",

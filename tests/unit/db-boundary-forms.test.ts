@@ -63,7 +63,7 @@ const UNRELATED_FORMS = [
   'export const x = require("pgx");\n',
   'export const x = require("postgres-array");\n',
   'export const x = require("postgresql-client");\n',
-  'export const x = new URL("postgres://127.0.0.1:5432/ductus");\n',
+  'export const x = new URL("postgres://127.0.0.1:5432/ductura");\n',
   'export const x = String("postgres:");\n',
   // Only calls that load a module are read: "postgres" as a service or
   // program name is not the driver.

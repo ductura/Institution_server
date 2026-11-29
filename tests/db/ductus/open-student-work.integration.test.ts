@@ -20,7 +20,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // against the compose stack the Local stack CI job migrates; loopback only;
 // one random login and random synthetic rows, removed afterwards.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The open-work race test runs only against a loopback database (DATABASE_URL).",

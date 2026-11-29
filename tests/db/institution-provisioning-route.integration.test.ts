@@ -26,7 +26,7 @@ import { createMyAccountReader } from "../../server/database/index.ts";
 // a ductus_app login. Every institution, person and token is random and
 // synthetic; the logins exist only while this file runs.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const AUTH_LOGIN = "it_provisioning_auth";
 const APP_LOGIN = "it_provisioning_app";
 const ORIGIN = "https://ductura.example.invalid";

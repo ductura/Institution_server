@@ -39,7 +39,7 @@ export const DEFAULTS = Object.freeze({
   DUCTUS_NATIVE_PGPORT: "5432",
   DUCTUS_NATIVE_PGSOCKET: "/var/run/postgresql",
   DUCTUS_NATIVE_PGUSER: "ductus",
-  DUCTUS_NATIVE_PGDATABASE: "ductus",
+  DUCTUS_NATIVE_PGDATABASE: "ductura",
 });
 export const ROLE_MARKER = "ductus native-db";
 const RESERVED_ROLE = /^(?:postgres$|pg_|ductus_)/;

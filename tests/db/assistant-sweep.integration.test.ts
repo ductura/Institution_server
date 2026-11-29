@@ -50,7 +50,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // this file publishes its own service caps and takes them, every row it
 // wrote, its jobs and its login away at the end. Loopback only.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The assistant sweep test runs only against a loopback database (DATABASE_URL).",

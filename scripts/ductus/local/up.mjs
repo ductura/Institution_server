@@ -32,7 +32,7 @@ function localDatabaseUrl(name, value, username) {
     !["postgres:", "postgresql:"].includes(url.protocol) ||
     !LOCAL_HOSTS.has(url.hostname) ||
     url.port !== "54329" ||
-    url.pathname !== "/ductus" ||
+    url.pathname !== "/ductura" ||
     url.search !== "" ||
     url.hash !== "" ||
     decodeURIComponent(url.username) !== username
@@ -63,7 +63,7 @@ export function createLocalEnvironment(source = process.env) {
   const appUrl = localDatabaseUrl(
     "APP_DATABASE_URL",
     source.APP_DATABASE_URL ??
-      "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductus",
+      "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductura",
     APP_DATABASE_USER,
   );
   if (decodeURIComponent(appUrl.password) !== APP_DATABASE_PASSWORD) {
@@ -71,7 +71,7 @@ export function createLocalEnvironment(source = process.env) {
   }
   const authUrl = localDatabaseUrl(
     "AUTH_DATABASE_URL",
-    source.AUTH_DATABASE_URL ?? "postgres://ductus_auth_local@127.0.0.1:54329/ductus",
+    source.AUTH_DATABASE_URL ?? "postgres://ductus_auth_local@127.0.0.1:54329/ductura",
     AUTH_DATABASE_USER,
   );
 
@@ -115,7 +115,7 @@ export function createLocalEnvironment(source = process.env) {
 
   return {
     ...withoutDockerSteering(source),
-    DATABASE_URL: "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+    DATABASE_URL: "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
     APP_DATABASE_URL: appUrl.href,
     AUTH_DATABASE_URL: authUrl.href,
     DUCTUS_AUTH_LOCAL_PASSWORD: authPassword,

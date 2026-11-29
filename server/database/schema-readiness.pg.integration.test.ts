@@ -11,7 +11,7 @@ import { createWithActor } from "./with-actor.ts";
 
 const URL_OF_MAIN =
   process.env.APP_DATABASE_URL ??
-  "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductus";
+  "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductura";
 
 const pool = new pg.Pool({ connectionString: URL_OF_MAIN, max: 2 });
 const read = createSchemaReadinessReader(createWithActor(pool), 2_000);

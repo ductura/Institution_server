@@ -54,7 +54,7 @@ import { submitWork } from "../../server/evidence/index.ts";
 // database's. Every institution, person, token, text and key is random and
 // synthetic; the logins exist only while this file runs.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_submission_route_app";
 const WORKER_LOGIN = "it_submission_route_worker";
 const ORIGIN = "https://ductura.example.invalid";

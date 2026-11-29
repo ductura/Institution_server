@@ -19,7 +19,7 @@ import { checkDatabaseAccess, databasePolicy, type AccessPolicy } from "./databa
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 const MAIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The legal database test runs only against a loopback main database (DATABASE_URL).",
 );
 const LEGAL_URL = (() => {
@@ -56,7 +56,7 @@ const ATTRIBUTES = [
   "BYPASSRLS",
 ] as const;
 const MAIN_POLICY: AccessPolicy = {
-  "database:ductus": {
+  "database:ductura": {
     connect: ["ductus_migrator", "ductus_app", "ductus_worker", "ductus_retention", "ductus_auth"],
     create: ["ductus_migrator"],
     temporary: ["ductus_migrator"],
@@ -119,7 +119,7 @@ describe("who reaches which database of the main cluster (whole catalogue)", () 
   });
 
   it("the main database stays closed to the legal roles", async () => {
-    const { roles, grants } = await catalogue(main, ["ductus"], false);
+    const { roles, grants } = await catalogue(main, ["ductura"], false);
     const result = checkDatabaseAccess(roles, grants, MAIN_POLICY);
     expect(result.errors).toEqual([]);
     expect(result.checked).toBe(roles.length * 3);
@@ -127,9 +127,9 @@ describe("who reaches which database of the main cluster (whole catalogue)", () 
 
   // Attack run on a2, finding 4: inheriting a main role would be "allowed" by
   // MAIN_POLICY, so the legal roles are asked directly.
-  it("no legal role can connect to ductus, directly or through a membership", async () => {
+  it("no legal role can connect to ductura, directly or through a membership", async () => {
     const { rows } = await main.query(
-      `SELECT r.rolname, pg_catalog.has_database_privilege(r.oid, 'ductus', 'CONNECT') AS connect
+      `SELECT r.rolname, pg_catalog.has_database_privilege(r.oid, 'ductura', 'CONNECT') AS connect
        FROM pg_catalog.pg_roles r WHERE r.rolname = ANY ($1) ORDER BY r.rolname`,
       [[...LEGAL_ROLES]],
     );
@@ -217,11 +217,11 @@ describe("who reaches which database of the main cluster (whole catalogue)", () 
 });
 
 describe("real connections in the shared cluster", () => {
-  it("a member of ductus_legal_app reaches ductus_legal but not ductus, and cannot create", async () => {
+  it("a member of ductus_legal_app reaches ductus_legal but not ductura, and cannot create", async () => {
     const role = await login("legal_app", "ductus_legal_app");
     expect(await connectAs(MAIN_URL, role, password, "ductus_legal")).toBeNull();
-    expect(await connectAs(MAIN_URL, role, password, "ductus")).toMatch(
-      /permission denied for database "ductus"/,
+    expect(await connectAs(MAIN_URL, role, password, "ductura")).toMatch(
+      /permission denied for database "ductura"/,
     );
     const url = new URL(LEGAL_URL);
     url.username = role;
@@ -477,7 +477,7 @@ describe("migrating twice and the provisioning files", () => {
         "CREATE FUNCTION public.current_database() RETURNS name LANGUAGE sql AS $f$ SELECT 'ductus_legal'::name $f$",
       );
       await expect(client.query(readFileSync(BOOTSTRAP, "utf8"))).rejects.toThrow(
-        /runs only in ductus_legal \(current: ductus\)/,
+        /runs only in ductus_legal \(current: ductura\)/,
       );
     } finally {
       await client.query("ROLLBACK");

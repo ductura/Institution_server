@@ -17,7 +17,7 @@ import { type Running, startServer } from "./start.ts";
 
 const URL_OF_MAIN =
   process.env.APP_DATABASE_URL ??
-  "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductus";
+  "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductura";
 const vectors = JSON.parse(
   readFileSync(new URL("../contracts/vectors/platform.health.get.json", import.meta.url), "utf8"),
 ) as VectorFile;

@@ -17,7 +17,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // drops the versions and leaves the rules as they were. Rows are written as
 // the compose superuser; every identifier is random.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const LOOPBACK_ONLY = "The migration test runs only against a loopback database.";
 requireLoopbackDatabaseUrl(ADMIN_URL, LOOPBACK_ONLY);
 const MIGRATIONS = fileURLToPath(new URL("../../db/main/migrations/", import.meta.url));

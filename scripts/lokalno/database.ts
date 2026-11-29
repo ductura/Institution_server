@@ -54,7 +54,7 @@ async function withClient<T>(
   }
 }
 
-/** Creates the database `ductus` when it is missing; the server needs PostgreSQL 16 or later. */
+/** Creates the database `ductura` when it is missing; the server needs PostgreSQL 16 or later. */
 async function ensureDatabase(target: AdminTarget, log: (line: string) => void): Promise<void> {
   await withClient(target, "postgres", async (client) => {
     const version = await client.query<{ v: string }>("SHOW server_version_num");

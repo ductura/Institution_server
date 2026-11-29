@@ -28,7 +28,7 @@ import type { SignatureEnvelope } from "../../server/domain/index.ts";
 // synthetic; the login exists only while this file runs. The service's
 // checks of the same segment before storage are server/evidence/resolution.test.ts.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_LOGIN = "it_evidence_commit_resolution_app";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");

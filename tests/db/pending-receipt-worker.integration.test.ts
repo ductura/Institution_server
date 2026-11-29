@@ -31,7 +31,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // with 42501. Every institution, person, token, key and text is random and
 // synthetic; the logins and the pending receipts are gone after the run.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "DATABASE_URL must point at this machine",
 );
 const suffix = randomBytes(4).toString("hex");

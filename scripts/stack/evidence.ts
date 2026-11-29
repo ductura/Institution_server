@@ -147,7 +147,7 @@ function psql(target: Psql, args: string[], input?: string): string {
       "-U",
       "ductus",
       "-d",
-      "ductus",
+      "ductura",
       "-X",
       "-q",
       "-t",

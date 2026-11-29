@@ -35,7 +35,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // its own service caps and takes them, and every row it wrote, away at the
 // end (pgTAP 170 and 171 run on the same database afterwards). Loopback only.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The assistant budget test runs only against a loopback database (DATABASE_URL).",

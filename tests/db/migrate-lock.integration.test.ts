@@ -10,7 +10,7 @@ import { connectLockClient } from "../../server/database/index.ts";
 // PostgreSQL (pnpm stack:up, pnpm db:migrate). A fake child stands in for
 // dbmate, so nothing is migrated here; only the lock and its loss are real.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 afterAll(() => admin.end());
 
