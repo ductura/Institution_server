@@ -4,6 +4,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type ActorTransaction, createWithActor } from "../../server/database/index.ts";
+import { ENTER_TIMEOUT_MS } from "../../server/database/with-actor.ts";
 
 // withActor against the compose stack (pnpm stack:up, pnpm db:migrate), over
 // a real pool and a real ductus_app login (B-5, docs/BACKEND.md 4.3).
@@ -587,6 +588,42 @@ describe("withActor refuses what could outlive its transaction", () => {
     } finally {
       other.release();
     }
+  });
+
+  // Review on #1025 (SRV-WITHACTOR-LOG): the entry statement, the one that
+  // carries the session key, runs under ENTER_TIMEOUT_MS, and fn gets back the
+  // statement timeout that was in force before withActor began.
+  it("runs the entry statement under ENTER_TIMEOUT_MS and gives fn its own statement timeout back", async () => {
+    const withActor = createWithActor(appPool(1, "-c statement_timeout=15000"));
+    const inFn = await withActor(tokenA, async (tx) => {
+      const { rows } = await tx.query<{ statement_timeout: string }>(
+        "SELECT current_setting('statement_timeout') AS statement_timeout",
+      );
+      // Longer than the entry limit: only the restored timeout lets it finish.
+      await tx.query("SELECT pg_catalog.pg_sleep($1)", [(ENTER_TIMEOUT_MS * 1.5) / 1000]);
+      return rows[0]!.statement_timeout;
+    });
+    expect(inFn).toBe("15s");
+
+    // The entry statement reads pg_auth_members. With that catalogue locked it
+    // waits until its own limit cancels it, long before the login's 15 s. The
+    // pooled connection is already open, so the lock does not hold up login.
+    const locker = await admin.connect();
+    let elapsed = 0;
+    try {
+      await locker.query("BEGIN");
+      await locker.query("LOCK TABLE pg_catalog.pg_auth_members IN ACCESS EXCLUSIVE MODE");
+      const started = performance.now();
+      await expect(who(withActor, tokenA)).rejects.toThrow(/statement timeout/);
+      elapsed = performance.now() - started;
+    } finally {
+      await locker.query("ROLLBACK");
+      locker.release();
+    }
+    expect(elapsed).toBeGreaterThanOrEqual(ENTER_TIMEOUT_MS - 50);
+    expect(elapsed).toBeLessThan(ENTER_TIMEOUT_MS * 5);
+    // The cancelled call left the connection usable.
+    expect((await who(withActor, tokenA)).user_id).toBe(userA);
   });
 
   it("refuses a nested call instead of waiting for a second connection", async () => {
