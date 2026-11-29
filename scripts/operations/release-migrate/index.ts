@@ -6,7 +6,10 @@ export {
   READY_TIMEOUT_ENV,
   READY_URL_ENV,
   RELEASE_URL_ENV,
+  RELEASE_LOCK_KEY,
+  holdReleaseLock,
   main as releaseMigrateMain,
+  runMigrateLocked,
   planRelease,
   readConfig,
   restoreCommand,
@@ -15,5 +18,6 @@ export {
   type PreflightProblem,
   type ReleaseConfig,
   type ReleaseDeps,
+  type ReleaseLock,
   type ReleasePlan,
 } from "./release-migrate.ts";

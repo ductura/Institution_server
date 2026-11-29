@@ -2,14 +2,16 @@
 // migrate-locked.ts and server/backup are covered by their own tests and by
 // scripts/operations/migration-drill on a real PostgreSQL.
 import { createHash } from "node:crypto";
+import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
+import { PassThrough } from "node:stream";
 
 import { describe, expect, it } from "vitest";
 
 import { databaseNamed } from "../../db/index.ts";
 import { BackupError } from "../../../server/backup/index.ts";
 import { AGE_RECIPIENT_ENV } from "../../../server/backup/index.ts";
-import { BACKUP_DIR_ENV } from "../backup/index.ts";
+import { BACKUP_DIR_ENV, RETENTION_ENV } from "../backup/index.ts";
 import {
   READY_TIMEOUT_ENV,
   READY_URL_ENV,
@@ -18,6 +20,7 @@ import {
   readConfig,
   releaseMigrateMain,
   restoreCommand,
+  runMigrateLocked,
   runRelease,
   waitReady,
   type ReleaseDeps,
@@ -44,6 +47,15 @@ const ENV = {
 type Calls = string[];
 function deps(overrides: Partial<ReleaseDeps> = {}, calls: Calls = []): ReleaseDeps {
   return {
+    lock: async () => {
+      calls.push("lock");
+      return {
+        ok: true,
+        release: async () => {
+          calls.push("release");
+        },
+      };
+    },
     readApplied: async () => {
       calls.push("readApplied");
       return ["20261201100000"];
@@ -135,7 +147,15 @@ describe("runRelease", () => {
     const calls: Calls = [];
     const { code, out } = await run(deps({}, calls));
     expect(code).toBe(0);
-    expect(calls).toEqual(["readApplied", "backup", "migrate", "ready"]);
+    expect(calls).toEqual([
+      "lock",
+      "readApplied",
+      "backup",
+      "readApplied",
+      "migrate",
+      "ready",
+      "release",
+    ]);
     expect(out).toMatch(/\[1\/4\] preflight: ok, 1 applied, 2 pending/);
     expect(out).toContain(`[2/4] backup: ok, set ${SET}`);
     expect(out).toContain("[3/4] migrate: ok, 2 applied, now at 20261201120000");
@@ -149,7 +169,7 @@ describe("runRelease", () => {
       deps({ readApplied: async () => (calls.push("readApplied"), ["20261299000000"]) }, calls),
     );
     expect(refused.code).toBe(2);
-    expect(calls).toEqual(["readApplied"]);
+    expect(calls).toEqual(["lock", "readApplied", "release"]);
     expect(refused.out).toContain("refused (applied_unknown)");
     const unreadable = await run(deps({ readApplied: () => Promise.reject(new Error("x")) }));
     expect(unreadable).toMatchObject({ code: 2 });
@@ -163,7 +183,7 @@ describe("runRelease", () => {
       deps({ readApplied: async () => (calls.push("readApplied"), all) }, calls),
     );
     expect(code).toBe(0);
-    expect(calls).toEqual(["readApplied"]);
+    expect(calls).toEqual(["lock", "readApplied", "release"]);
     expect(out).toContain("nothing pending");
   });
 
@@ -190,20 +210,52 @@ describe("runRelease", () => {
       deps(
         {
           readApplied: async () =>
-            (reads += 1) === 1 ? ["20261201100000"] : ["20261201100000", "20261201110000"],
+            (reads += 1) <= 2 ? ["20261201100000"] : ["20261201100000", "20261201110000"],
           migrate: async () => (calls.push("migrate"), 1),
         },
         calls,
       ),
     );
     expect(code).toBe(1);
-    expect(calls).toEqual(["backup", "migrate"]);
+    expect(calls).toEqual(["lock", "backup", "migrate", "release"]);
     expect(out).toContain("[3/4] migrate: failed (exit 1)");
     expect(out).toContain("applied in this run: 20261201110000");
     expect(out).toContain(restoreCommand(SET, "main"));
     expect(out).toContain(`pnpm backup:restore '${SET}' main --remote`);
     expect(out).toContain("DUCTURA_RESTORE_CONFIRM='<new_empty_database>'");
     expect(out).toContain("this script never runs it");
+  });
+
+  it("refuses a second release while the release lock is held, and changes nothing", async () => {
+    for (const problem of ["release_running", "lock_unavailable"] as const) {
+      const calls: Calls = [];
+      const { code, out } = await run(deps({ lock: async () => ({ ok: false, problem }) }, calls));
+      expect(code).toBe(2);
+      expect(calls).toEqual([]);
+      expect(out).toContain(`refused (${problem}); nothing was changed`);
+    }
+    const thrown = await run(deps({ lock: () => Promise.reject(new Error("x")) }));
+    expect(thrown.code).toBe(2);
+    expect(thrown.out).toContain("lock_unavailable");
+  });
+
+  it("stops before migrating when the ledger changed after preflight", async () => {
+    let reads = 0;
+    const calls: Calls = [];
+    const { code, out } = await run(
+      deps(
+        {
+          readApplied: async () =>
+            (reads += 1) === 1 ? ["20261201100000"] : ["20261201100000", "20261201110000"],
+        },
+        calls,
+      ),
+    );
+    expect(code).toBe(1);
+    expect(out).toContain("ledger_changed");
+    expect(out).not.toContain("backup:restore");
+    expect(calls).not.toContain("migrate");
+    expect(calls.at(-1)).toBe("release");
   });
 
   it("after a server that does not become ready prints the restore command", async () => {
@@ -227,6 +279,9 @@ describe("readConfig", () => {
     expect(config.migrateUrl).not.toContain("tajna");
     expect(new URL(config.migrateUrl).searchParams.getAll("role")).toEqual(["ductus_migrator"]);
     expect(config.readyTimeoutS).toBe(120);
+    expect(config.retentionDays).toBe(30);
+    const kept = readConfig([], { ...ENV, [RETENTION_ENV]: "365" });
+    expect(typeof kept === "string" ? kept : kept.retentionDays).toBe(365);
     const logs = readConfig(["--database", "logs"], {
       ...ENV,
       [RELEASE_URL_ENV]: "postgres://vlasnik@db.example.invalid/ductus_logs",
@@ -257,6 +312,9 @@ describe("readConfig", () => {
     [[], { [READY_TIMEOUT_ENV]: "0" }, "ready_timeout_invalid"],
     [[], { [READY_TIMEOUT_ENV]: "1.5" }, "ready_timeout_invalid"],
     [[], { [BACKUP_DIR_ENV]: "" }, "directory_missing"],
+    [[], { [RETENTION_ENV]: "0" }, "retention_invalid"],
+    [[], { [RETENTION_ENV]: "5000" }, "retention_invalid"],
+    [[], { [RETENTION_ENV]: "30d" }, "retention_invalid"],
     [[], { [AGE_RECIPIENT_ENV]: "age1short" }, "recipient_invalid"],
   ] as const)("refuses %j %j (%s)", (argv, env, problem) => {
     const result = readConfig(argv, { ...ENV, ...env });
@@ -354,5 +412,37 @@ describe("docs/OPERATIONS.md runbook", () => {
       expect(doc).toContain(`\`${name}\``);
     }
     expect(doc).toMatch(/## 5\. Vraćanje ili forward-fix/u);
+  });
+});
+
+describe("runMigrateLocked", () => {
+  it("passes SIGINT and SIGTERM on to migrate-locked.ts and waits for it", async () => {
+    const config = readConfig([], ENV);
+    if (typeof config === "string") throw new Error(config);
+    const killed: string[] = [];
+    const child = Object.assign(new EventEmitter(), {
+      stdin: new PassThrough(),
+      stdout: new PassThrough(),
+      stderr: new PassThrough(),
+      kill: (signal: string) => (killed.push(signal), true),
+    });
+    let env: Record<string, string> = {};
+    const before = process.listenerCount("SIGTERM");
+    const done = runMigrateLocked(
+      config,
+      (_command, args, childEnv) => {
+        env = { ...childEnv };
+        expect(args.join(" ")).not.toContain("tajna");
+        return child;
+      },
+      () => {},
+    );
+    process.emit("SIGTERM");
+    process.emit("SIGINT");
+    expect(killed).toEqual(["SIGTERM", "SIGINT"]);
+    child.emit("close", 1);
+    expect(await done).toBe(1);
+    expect(env).toEqual({ PGPASSWORD: "tajna-lozinka-izmisljena" });
+    expect(process.listenerCount("SIGTERM")).toBe(before);
   });
 });

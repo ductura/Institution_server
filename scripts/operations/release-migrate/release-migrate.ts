@@ -37,7 +37,9 @@ import {
   BackupError,
   ageEncryptor,
   createDatabaseBackup,
+  DEFAULT_RETENTION_DAYS,
   isAgeRecipient,
+  MAX_RETENTION_DAYS,
   type Encryptor,
   type Launch,
 } from "../../../server/backup/index.ts";
@@ -50,7 +52,13 @@ import {
   versionOf,
   type Database,
 } from "../../db/index.ts";
-import { BACKUP_DIR_ENV, PG_BIN_DIR_ENV, processLaunch, splitPassword } from "../backup/index.ts";
+import {
+  BACKUP_DIR_ENV,
+  PG_BIN_DIR_ENV,
+  RETENTION_ENV,
+  processLaunch,
+  splitPassword,
+} from "../backup/index.ts";
 import { runPsql } from "./psql.ts";
 
 export const RELEASE_URL_ENV = "DUCTURA_RELEASE_URL";
@@ -122,7 +130,16 @@ export function restoreCommand(set: string, name: string): string {
   ].join(" \\\n  ");
 }
 
+export type ReleaseLock =
+  | { ok: true; release: () => Promise<void> }
+  | { ok: false; problem: "release_running" | "lock_unavailable" };
+
 export type ReleaseDeps = {
+  /**
+   * The release lock, held from preflight to the end: a second
+   * release:migrate of the same database is refused while it is held.
+   */
+  lock: () => Promise<ReleaseLock>;
   /** Versions in schema_migrations; null when the table does not exist. */
   readApplied: () => Promise<string[] | null>;
   /** The copy of the database; the set directory and its dbmate version. */
@@ -139,8 +156,33 @@ export type ReleaseInput = {
   ledgerText: string | null;
 };
 
-/** The four steps in order; the exit code (0, 1 or 2). */
+/**
+ * The four steps in order under the release lock; the exit code (0, 1 or 2).
+ * The lock is released at the end, also after a failure.
+ */
 export async function runRelease(
+  input: ReleaseInput,
+  deps: ReleaseDeps,
+  write: (line: string) => void,
+): Promise<number> {
+  let lock: ReleaseLock;
+  try {
+    lock = await deps.lock();
+  } catch {
+    lock = { ok: false, problem: "lock_unavailable" };
+  }
+  if (!lock.ok) {
+    write(`[1/4] preflight: refused (${lock.problem}); nothing was changed`);
+    return 2;
+  }
+  try {
+    return await runSteps(input, deps, write);
+  } finally {
+    await lock.release().catch(() => {});
+  }
+}
+
+async function runSteps(
   input: ReleaseInput,
   deps: ReleaseDeps,
   write: (line: string) => void,
@@ -180,6 +222,16 @@ export async function runRelease(
   } catch (error) {
     const code = error instanceof BackupError ? error.code : "dump_failed";
     write(`[2/4] backup: failed (${code}); nothing was migrated`);
+    return 1;
+  }
+  // A migration run outside this script (migrate-locked.ts directly) is not
+  // held off by the release lock: the ledger is read once more right before
+  // the migration, and a change stops the release before anything migrates.
+  const again = await deps.readApplied().catch(() => null);
+  if (again === null || [...again].sort().join() !== [...(applied ?? [])].sort().join()) {
+    write(
+      `[2/4] backup: failed (ledger_changed: the database changed after preflight); nothing was migrated`,
+    );
     return 1;
   }
   write(`[2/4] backup: ok, set ${set} (${database.name} at ${[...(applied ?? [])].sort().at(-1)})`);
@@ -242,6 +294,8 @@ export type ReleaseConfig = {
   readyTimeoutS: number;
   directory: string;
   recipient: string;
+  /** DUCTURA_BACKUP_RETENTION_DAYS as `pnpm backup:create` reads it: the copy shares its directory. */
+  retentionDays: number;
   pgBinDir: string | undefined;
 };
 
@@ -300,6 +354,19 @@ export function readConfig(argv: readonly string[], env: Env): ReleaseConfig | s
   if (recipient === undefined || !isAgeRecipient(recipient)) {
     return `recipient_invalid (${AGE_RECIPIENT_ENV})`;
   }
+  // The copy goes into the directory of the nightly sets, and writing a set
+  // removes the sets older than the retention: the same retention as
+  // backup:create, or a release would cut the nightly sets short.
+  const retentionText = env[RETENTION_ENV];
+  const retentionDays =
+    retentionText === undefined || retentionText === ""
+      ? DEFAULT_RETENTION_DAYS
+      : /^\d{1,4}$/.test(retentionText)
+        ? Number(retentionText)
+        : Number.NaN;
+  if (!Number.isInteger(retentionDays) || retentionDays < 1 || retentionDays > MAX_RETENTION_DAYS) {
+    return `retention_invalid (${RETENTION_ENV})`;
+  }
   return {
     database,
     url: split.url,
@@ -309,6 +376,7 @@ export function readConfig(argv: readonly string[], env: Env): ReleaseConfig | s
     readyTimeoutS,
     directory,
     recipient,
+    retentionDays,
     pgBinDir: env[PG_BIN_DIR_ENV] || undefined,
   };
 }
@@ -386,9 +454,82 @@ export function runMigrateLocked(
     stream?.on("end", () => rest !== "" && write(`  | ${rest}`));
   }
   child.stdin?.end();
-  return new Promise((resolve) => {
+  // A signal to this process goes on to migrate-locked.ts, which stops dbmate
+  // (its transaction rolls back) and releases its lock; this process waits for
+  // it instead of exiting while migrations still run.
+  const kill = (signal: NodeJS.Signals): void => {
+    (child as { kill?: (signal: NodeJS.Signals) => boolean }).kill?.(signal);
+  };
+  const onInt = (): void => kill("SIGINT");
+  const onTerm = (): void => kill("SIGTERM");
+  process.on("SIGINT", onInt);
+  process.on("SIGTERM", onTerm);
+  return new Promise<number>((resolve) => {
     child.once("error", () => resolve(1));
     child.once("close", (code: number | null) => resolve(code ?? 1));
+  }).finally(() => {
+    process.off("SIGINT", onInt);
+    process.off("SIGTERM", onTerm);
+  });
+}
+
+/** The key of the release lock; not the key of migrate-locked.ts, so /api/v1/ready ignores it. */
+export const RELEASE_LOCK_KEY = "4207120261129";
+
+/**
+ * Takes the release lock on a psql session that stays open (stdin is kept
+ * open) until `release`; pg_try_advisory_lock, so a second release of the
+ * same database is refused instead of waiting.
+ */
+export function holdReleaseLock(config: ReleaseConfig, launch: Launch): Promise<ReleaseLock> {
+  const psql =
+    config.pgBinDir === undefined || config.pgBinDir === ""
+      ? "psql"
+      : join(config.pgBinDir, "psql");
+  let child: ReturnType<Launch>;
+  try {
+    child = launch(
+      psql,
+      [
+        "--no-psqlrc",
+        "--no-password",
+        "--tuples-only",
+        "--no-align",
+        "--quiet",
+        "--set=ON_ERROR_STOP=1",
+        `--dbname=${config.url}`,
+        "--file=-",
+      ],
+      config.password === undefined ? {} : { PGPASSWORD: config.password },
+    );
+  } catch {
+    return Promise.resolve({ ok: false, problem: "lock_unavailable" });
+  }
+  const closed = new Promise<void>((resolve) => {
+    child.once("error", () => resolve());
+    child.once("close", () => resolve());
+  });
+  const release = async (): Promise<void> => {
+    child.stdin?.end();
+    await closed;
+  };
+  child.stderr?.resume();
+  child.stdin?.on("error", () => {});
+  return new Promise((resolve) => {
+    let out = "";
+    child.stdout?.setEncoding("utf8");
+    child.stdout?.on("data", (chunk: string) => {
+      out += chunk;
+      if (!out.includes("\n")) return;
+      const answer = out.trim();
+      if (answer === "t") resolve({ ok: true, release });
+      else {
+        void release();
+        resolve({ ok: false, problem: answer === "f" ? "release_running" : "lock_unavailable" });
+      }
+    });
+    void closed.then(() => resolve({ ok: false, problem: "lock_unavailable" }));
+    child.stdin?.write(`SELECT pg_catalog.pg_try_advisory_lock(${RELEASE_LOCK_KEY}::bigint);\n`);
   });
 }
 
@@ -422,6 +563,7 @@ export async function main(
   return runRelease(
     { database, migrations, ledgerText },
     {
+      lock: () => holdReleaseLock(config, launch),
       readApplied: () => readAppliedVersions(config, launch),
       backup: async () => {
         const result = await createDatabaseBackup({
@@ -429,6 +571,7 @@ export async function main(
           directory: config.directory,
           encryptor: encryptorOf(config.recipient),
           launch,
+          retentionDays: config.retentionDays,
           pgBinDir: config.pgBinDir,
         });
         const entry = result.manifest.databases[0];
