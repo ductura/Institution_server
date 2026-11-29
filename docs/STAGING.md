@@ -244,7 +244,66 @@ sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' -e '/^DO \$demo\$$/,$d' db/main
 psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -c "REVOKE ductus_identity, ductus_evidence FROM CURRENT_USER"
 ```
 
-Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje pri prvoj prijavi), ali nema administratora, potvrđenih nastavnika, kolegija ni zadataka. To je otvoreno pod „Otvoreno”.
+Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje pri prvoj prijavi), ali još nema administratora, potvrđenih nastavnika, kolegija ni zadataka. Njih daje demo blok seeda (od `DO $demo$` do kraja datoteke), pušten u **jednoj transakciji** s privremenim pravilom koje ulozi `ductus_identity` dopušta upis potvrde administratora u revizijski trag. Pravilo se briše prije `COMMIT`, pa ga nijedna druga sesija ne vidi; ako bilo što padne, vraća se sve, i pravilo i podaci:
+
+```sh
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "GRANT ductus_identity, ductus_evidence, ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+{
+  echo "CREATE POLICY stg_seed_admin ON audit.teacher_role_event AS PERMISSIVE FOR INSERT TO ductus_identity WITH CHECK (role = 'admin');"
+  sed -n '/^DO \$demo\$$/,$p' db/main/local/seed.sql \
+    | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g or die "issuer not found\n"'
+  echo "RESET ROLE;"
+  echo "DROP POLICY stg_seed_admin ON audit.teacher_role_event;"
+} | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"
+```
+
+`ductus_identity` mora biti zadana uloga sesije (`PGOPTIONS`), ne `SET ROLE`: demo blok sam radi `RESET ROLE`, a pravilo i upis administratora trebaju upravo tu ulogu (vlasnika tablice). `RESET ROLE` prije `DROP POLICY` vraća ulogu koju je zadnji blok ostavio sa `SET LOCAL ROLE`. Poslije provjeri da tablica nosi samo svoje pravilo i prisilni RLS:
+
+```sh
+psql "$STG_MAIN_OWNER_URL" -At -c "SELECT string_agg(polname, ',') FROM pg_policy WHERE polrelid = 'audit.teacher_role_event'::regclass" \
+  -c "SELECT relforcerowsecurity FROM pg_class WHERE oid = 'audit.teacher_role_event'::regclass"
+# očekivano: teacher_role_event_owner i t
+```
+
+Drugo pokretanje ne dodaje ništa (blokovi provjeravaju postojeće retke). `REVOKE` pokreni i kad seed padne. Na stagingu je ovako prošlo 29. 11. 2026.
+
+### 6b. Ključ potpisa u registru
+
+Server potpisuje potvrdu KMS-om, a zatim je provjerava ključem iz registra (`evidence.signing_key`) evidencijske domene ustanove. Bez upisanog ključa `POST /api/v1/evidence/open` vraća prazan `receiptKeys`, a `POST /api/v1/evidence/commit` odgovara 503 `signing` iako `/ready` javlja `signing: ok`. Javni ključ nije tajna; čita ga pristupni ključ `ductura-staging-signer` (smije `kms:GetPublicKey`), postavljen samo u ovoj ljusci, nikad ispisan:
+
+```sh
+export STG_KMS_KEY_ARN='arn:aws:kms:...'   # isti kao DUCTUS_KMS_KEY_ID na Renderu
+export STG_KMS_REGION='eu-...'             # isti kao DUCTUS_KMS_REGION
+STG_KEY_B64U=$(aws kms get-public-key --region "$STG_KMS_REGION" --key-id "$STG_KMS_KEY_ARN" \
+  --query PublicKey --output text | tr -d '\r\n' | tr '+/' '-_' | tr -d '=')
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "GRANT ductus_identity, ductus_evidence TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q \
+  -v key_arn="$STG_KMS_KEY_ARN" -v key_b64u="$STG_KEY_B64U" <<'SQL'
+SELECT id AS stg_institution FROM identity.institution WHERE slug = 'demo-fakultet' \gset
+SET ROLE ductus_evidence;
+INSERT INTO evidence.signing_key
+  (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+SELECT :'key_arn', :'key_arn', d.id, d.institution_id, 'receipt', 'Ed25519', :'key_b64u',
+       date_trunc('minute', now())
+  FROM evidence.domain d WHERE d.institution_id = :'stg_institution'
+ON CONFLICT DO NOTHING;
+SELECT count(*) = 1 AS registered FROM evidence.signing_key k
+ WHERE k.institution_id = :'stg_institution' AND k.key_base64url = :'key_b64u'
+   AND k.purpose = 'receipt' AND k.revoked_at IS NULL \gset
+\if :registered
+\else
+  DO $$ BEGIN RAISE EXCEPTION 'receipt key not registered'; END $$;
+\endif
+RESET ROLE;
+SQL
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -c "REVOKE ductus_identity, ductus_evidence FROM CURRENT_USER"
+```
+
+`key_id` i `key_version` su oba ARN ključa: tako ih gradi `AwsKmsEd25519SigningKeyProvider` (`server/external/keys/aws-kms-ed25519-signer.ts`), a ključ je `spki-der` u base64url. Drugo pokretanje s istim ključem ne mijenja ništa. Nakon novog KMS ključa (rotacija) upisuje se novi redak, stari se ne prepisuje.
 
 **Administrator ustanove na stagingu se ne može prijaviti ni nakon uspješnog seeda.** U seedu je administrator `demo-fakultet` račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj prima samo `demo-*` račune (STG-OIDC). Vidi „Otvoreno”.
 
@@ -258,11 +317,11 @@ Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje 
 ## Otvoreno
 
 - **Pravna baza na upravljanoj bazi** (B0.1): `ductus_legal` se bez superusera ne može postaviti s današnjim `db/legal/local/migrator.sql` i prvom pravnom migracijom. Treba odluka kako se pravna baza provizionira na Renderu (zaseban zadatak trake S-B; migracija koja je već na bazi se ne mijenja, D-91).
-- **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Treba provjeriti `rolbypassrls` vlasnika na Renderu; ako je `f`, demo na stagingu treba vlasnikovu odluku o načinu postavljanja prvog administratora.
+- **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Vlasnik na Renderu ima `rolbypassrls = f`; staging seed to rješava privremenim pravilom u jednoj transakciji (korak 6). Za produkciju način postavljanja prvog administratora i dalje traži vlasnikovu odluku.
 - **Administrator ustanove na stagingu** (STG-OIDC): subjekt administratora u seedu je `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj namjerno odbija `sim:*` račune, pa se na stagingu nitko ne prijavljuje kao administrator ustanove. Rješenje je zaseban zadatak: `demo-*` administratorski račun (npr. `demo-admin`) u `packages/test-fakes/oidc/accounts.ts` i usklađen subjekt u seedu. Obrazac `sim:*` se u stagingu ne otvara.
 - **Slika lažnog pružatelja se ne gradi u CI-ju**: `infra/fake-oidc/Dockerfile` provjeren je samo statički (`dockerfile.test.ts`) i ručnim ponavljanjem koraka; prvi stvarni `docker build` je na Renderu. Prije prvog deploya preporučen je ručni `docker build -f infra/fake-oidc/Dockerfile .`, a poslije zaseban CI korak gradnje bez objave slike.
 - **Lažni pružatelj na stagingu** (STG-OIDC): stanje (sesije, kodovi) drži u memoriji, a ključ potpisa stvara pri pokretanju. Svako ponovno pokretanje ili uspavljivanje usluge prekida otvorene prijave kod pružatelja; sesija u Ducturi ostaje, a nova prijava radi odmah. Na besplatnom planu Render uspavljuje uslugu nakon neaktivnosti, pa prva prijava nakon toga čeka buđenje.
-- **Pohrana dokaza rada**: potpisnik je na stagingu priključen (`/ready`: `signing: ok`), ali bez pohrane (D-08) `POST /api/v1/evidence/commit` odgovara 503 `storage`, pa studentsko pisanje ne sprema dokaze ([DEPLOY.md](DEPLOY.md)).
+- **Pohrana dokaza rada**: potpisnik i pohrana su na stagingu priključeni; `POST /api/v1/evidence/commit` sprema segment i potpisuje potvrdu tek kad je ključ upisan u registar (korak 6b). Provjereno 29. 11. 2026. od prijave `demo-student` do čitanja iz pohrane. Pohrana za produkciju (D-08) je i dalje otvorena ([DEPLOY.md](DEPLOY.md)).
 - **Logiranje upita na Renderu** (B0.1, SRV-WITHACTOR-LOG): Render na instanci drži `log_min_duration_statement=2000` uz `log_parameter_max_length=-1`, obje postavke konteksta superuser. Ulazna naredba withActora radi pod `statement_timeout` od 1 s i baza nikad ne dobiva token, samo njegov SHA-256, pa prag od 2000 ms (`DURATION_FLOOR_MS`) ne može zapisati ulaznu naredbu. `assertNoParameterLogging` (`server/database/log-settings.ts`) zato te postavke propušta, a i dalje odbija svako logiranje koje nije vezano uz trajanje (`log_statement = all`, uzorkovanje, parametri pri grešci, planovi, pgaudit). Prag ispod 2000 ms opet zatvara pristup bazi. Provjera se ne zaobilazi.
 - **`/` na Vercelu** nema stranicu: odjava završava na `APP_ORIGIN` + `/` (404 dok front ne doda korijensku stranicu ili preusmjerenje na `/aplikacija`).
 - **`TRUSTED_PROXIES`**: raspon `10.0.0.0/8` za Renderov proxy treba potvrditi na prvom deployu.
