@@ -141,10 +141,12 @@ function withdrawalRoute(port: SubmissionWithdrawals, signer: SigningKeyProvider
           case "not_found":
             return sendProblem(response, 404, "not_found");
           case "disabled":
+          case "limit":
             return sendProblem(response, 409, "not_allowed");
           case "after_deadline":
             return sendProblem(response, 409, "refused");
           case "none":
+          case "returned":
             return sendProblem(response, 409, "not_started");
           case "pending":
             return sendProblem(response, 409, "conflict");
