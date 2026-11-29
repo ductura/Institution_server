@@ -47,19 +47,24 @@ import {
   isRequestId,
   isSourceId,
   MARK_ORDER,
+  MARK_V4_ORDER,
   MAX_CITATION_LOCATOR_CODE_POINTS,
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
+  type DocumentCover,
   type DocumentSource,
   type HeadingLevel,
   type Mark,
+  type MarkV4Type,
   type NodeId,
   type PlainBlockType,
   type RequestId,
   type SourceId,
 } from "./schema.ts";
-import type { ValidationError } from "./validate.ts";
+import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 import { validateSources } from "./validate-sources.ts";
+import { validateCover } from "./validate-image-v4.ts";
+import { validateDocumentV4 } from "./validate-v4.ts";
 
 /** Value of `captureContext.transactionFormat` for this step format. */
 export const EDIT_STEP_FORMAT_V1 = "ductus-edit-steps-v1" as const;
@@ -79,6 +84,15 @@ export const EDIT_STEP_FORMAT_V2 = "ductus-edit-steps-v2" as const;
  * `replace` of its one position; `attr` still sets only a block's `nodeId`.
  */
 export const EDIT_STEP_FORMAT_V3 = "ductus-edit-steps-v3" as const;
+
+/**
+ * Steps on a document of schema version 4 (docs/contracts/document-schema-v4.md
+ * §9): the v3 steps over the blocks, atoms and marks of v4, a slice open to
+ * the depth of a paragraph in a box, the three `replaceAround` forms of a
+ * changed, wrapped or unwrapped block, and `coverSet`. Read by
+ * `parseEditStepsV4` (below), the only reader of the format.
+ */
+export const EDIT_STEP_FORMAT_V4 = "ductus-edit-steps-v4" as const;
 
 export const EDIT_STEP_TYPES = [
   "replace",
@@ -258,7 +272,7 @@ const MAX_ITEMS = MAX_EDIT_STEP_BYTES / MIN_OBJECT_BYTES;
  * oversized input is refused before it is copied or serialised. `exact` is
  * the real canonical size of what has been accepted so far; it decides.
  */
-type Budget = { floor: number; exact: number; version: 1 | 2 | 3 };
+type Budget = { floor: number; exact: number; version: 1 | 2 | 3 | 4 };
 
 /**
  * Steps are read in the v3 shapes; a budget of an earlier version refuses
@@ -430,7 +444,7 @@ function atomText(
  * v3 §3.2 adds `via` (tidy text up to 200) and `rq` under a v3 budget only.
  */
 function citation(value: unknown, path: string, budget: Budget): EditStepCitationV3 {
-  const v3 = budget.version === 3;
+  const v3 = budget.version >= 3;
   const own = fields(
     value,
     path,
@@ -1000,13 +1014,25 @@ export function parseEditSteps(
   steps: unknown,
 ): EditStepsV3Result;
 export function parseEditSteps(
-  transactionFormat: unknown,
+  transactionFormat: typeof EDIT_STEP_FORMAT_V4,
+  steps: unknown,
+): EditStepsV4Result;
+export function parseEditSteps(
+  transactionFormat:
+    typeof EDIT_STEP_FORMAT_V1 | typeof EDIT_STEP_FORMAT_V2 | typeof EDIT_STEP_FORMAT_V3,
   steps: unknown,
 ): EditStepsResult | EditStepsV2Result | EditStepsV3Result;
 export function parseEditSteps(
   transactionFormat: unknown,
   steps: unknown,
-): EditStepsResult | EditStepsV2Result | EditStepsV3Result {
+): EditStepsResult | EditStepsV2Result | EditStepsV3Result | EditStepsV4Result;
+export function parseEditSteps(
+  transactionFormat: unknown,
+  steps: unknown,
+): EditStepsResult | EditStepsV2Result | EditStepsV3Result | EditStepsV4Result {
+  if (transactionFormat === EDIT_STEP_FORMAT_V4) {
+    return parseEditStepsV4(steps);
+  }
   const version = FORMAT_VERSION.get(transactionFormat);
   if (version === undefined) {
     return { ok: false, code: "unsupported_format", path: "$" };
@@ -1035,3 +1061,591 @@ const FORMAT_VERSION: ReadonlyMap<unknown, 1 | 2 | 3> = new Map([
   [EDIT_STEP_FORMAT_V2, 2],
   [EDIT_STEP_FORMAT_V3, 3],
 ]);
+
+// ---------------------------------------------------------------------------
+// `ductus-edit-steps-v4` (docs/contracts/document-schema-v4.md §9).
+//
+// The wire form is ProseMirror's JSON of a step on the v4 schema of the
+// replayer (server/external/storage/edit-steps-v4-rules.ts), written the way
+// the v1 to v3 formats write theirs:
+//   - a block is `{type, attrs, content?}`; `attrs` holds `nodeId` and the
+//     fields of the block in the document (§2, §4, §5) under the same names,
+//     an absent optional field absent rather than `null`;
+//   - an inline atom is in its document form, as in v3, and `inlineFormula`
+//     is `{tex, type}`;
+//   - a mark is `{type}` or, with attributes, `{attrs, type}` (§9, end), an
+//     absent `sourceId` of `paste` absent.
+// Every field is judged by the document's own validator (`validateDocumentV4`)
+// over the document form of the slice, so a step holds nothing a document v4
+// could not hold. What only the document can decide (the block an open side
+// continues, whether a range removes content, the replaced atom of §9 t. 3,
+// the old cover) is the replayer's.
+
+export type EditStepMarkV4 = { attrs?: Record<string, string>; type: MarkV4Type };
+export type EditStepTextV4 = { marks?: EditStepMarkV4[]; text: string; type: "text" };
+export type EditStepInlineFormula = { tex: string; type: "inlineFormula" };
+export type EditStepInlineV4 =
+  | EditStepTextV4
+  | EditStepCitationV3
+  | EditStepFootnote
+  | EditStepCrossReference
+  | EditStepInlineFormula;
+/** A block of a v4 slice: `nodeId` and the block's own fields in `attrs`. */
+export type EditStepBlockV4 = {
+  attrs: { nodeId: NodeId | null; [field: string]: unknown };
+  content?: (EditStepBlockV4 | EditStepInlineV4)[];
+  type: string;
+};
+export type EditStepSliceV4 = {
+  content: EditStepBlockV4[] | EditStepInlineV4[];
+  openEnd?: 1 | 2;
+  openStart?: 1 | 2;
+};
+/** Sets the whole `cover` or, without one, removes it (§9 t. 7). */
+export type EditStepCoverSet = {
+  cover?: DocumentCover;
+  removedSha256?: string;
+  stepType: "coverSet";
+};
+export type EditStepV4 =
+  | {
+      from: number;
+      removedSha256?: string;
+      slice?: EditStepSliceV4;
+      stepType: "replace";
+      structure?: true;
+      to: number;
+    }
+  | {
+      from: number;
+      gapFrom: number;
+      gapTo: number;
+      insert: 0 | 1;
+      slice?: EditStepSliceV4;
+      stepType: "replaceAround";
+      structure: true;
+      to: number;
+    }
+  | { from: number; mark: EditStepMarkV4; stepType: "addMark" | "removeMark"; to: number }
+  | { attr: "nodeId"; pos: number; stepType: "attr"; value: NodeId }
+  | EditStepSourceSet
+  | EditStepSourceRemove
+  | EditStepCoverSet;
+
+export type EditStepsV4Result =
+  { ok: true; steps: EditStepV4[] } | { ok: false; code: EditStepRejection; path: string };
+
+type BlockRuleV4 = {
+  readonly required: readonly string[];
+  readonly optional: readonly string[];
+  /** What the block holds: inline nodes, text only, paragraphs, or nothing (an atom). */
+  readonly content: "inline" | "text" | "paragraphs" | null;
+};
+
+/** Every block of v4 (§2) and its fields besides `type`, `id` and `children`. */
+const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
+  ["paragraph", { required: [], optional: ["variantGroup"], content: "inline" }],
+  ["heading", { required: ["level"], optional: [], content: "text" }],
+  ["bulletItem", { required: [], optional: [], content: "inline" }],
+  ["orderedItem", { required: [], optional: [], content: "inline" }],
+  ["quote", { required: [], optional: [], content: "inline" }],
+  ["codeBlock", { required: [], optional: ["caption", "language"], content: "text" }],
+  ["box", { required: ["kind"], optional: [], content: "paragraphs" }],
+  ["formula", { required: ["tex"], optional: [], content: null }],
+  ["pageBreak", { required: [], optional: [], content: null }],
+  [
+    "table",
+    {
+      required: ["header", "landscape", "rows", "stripes"],
+      optional: ["cellFills", "headerFill", "merges", "source", "title"],
+      content: null,
+    },
+  ],
+  [
+    "image",
+    {
+      required: ["align", "landscape", "widthPercent"],
+      optional: ["attachmentId", "attachmentSha256", "crop", "source", "title"],
+      content: null,
+    },
+  ],
+]);
+
+/** The block types of v4 that are atoms (§2): one position, no content. */
+export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
+  "table",
+  "image",
+  "formula",
+  "pageBreak",
+]);
+
+/** The attribute of each mark that has attributes (§3); the rest have none. */
+const MARK_ATTRS_V4: ReadonlyMap<string, { required: string[]; optional: string[] }> = new Map([
+  ["highlight", { required: ["color"], optional: [] }],
+  ["lang", { required: ["lang"], optional: [] }],
+  ["link", { required: ["href"], optional: [] }],
+  ["paste", { required: ["pasteId"], optional: ["sourceId"] }],
+]);
+
+/** Marks that enter and leave only with their text (§3.1, ✓ B-7, §9 t. 6). */
+const PROVENANCE_MARKS: ReadonlySet<string> = new Set(["paste", "imported"]);
+
+type InlineV4 = EditStepInlineV4;
+type BlockV4 = EditStepBlockV4;
+type SliceV4 = EditStepSliceV4;
+
+function isInlineV4(value: InlineV4 | BlockV4): value is InlineV4 {
+  return !BLOCKS_V4.has(value.type);
+}
+
+function markV4(value: unknown, path: string): EditStepMarkV4 {
+  const type = isPlainObject(value) && Object.hasOwn(value, "type") ? value.type : undefined;
+  if (!(MARK_V4_ORDER as readonly unknown[]).includes(type)) {
+    return reject("invalid_mark", `${path}.type`);
+  }
+  const rule = MARK_ATTRS_V4.get(type as string);
+  if (rule === undefined) {
+    // A mark without attributes is `{type}` only.
+    fields(value, path, ["type"]);
+    return { type: type as MarkV4Type };
+  }
+  const own = fields(value, path, ["attrs", "type"]);
+  const attrs = fields(own.attrs, `${path}.attrs`, rule.required, rule.optional);
+  for (const [key, attr] of Object.entries(attrs)) {
+    if (typeof attr !== "string") reject("invalid_mark", `${path}.attrs.${key}`);
+  }
+  return { attrs: sortKeys(attrs) as Record<string, string>, type: type as MarkV4Type };
+}
+
+/** Non-empty and without repeats; order and the other rules of §3 are the validator's. */
+function marksV4(value: unknown, path: string): EditStepMarkV4[] {
+  return items(value, path, "invalid_mark").map((item, i) => markV4(item, `${path}[${i}]`));
+}
+
+function textV4(value: unknown, path: string, budget: Budget): EditStepTextV4 {
+  const own = fields(value, path, ["type", "text"], ["marks"]);
+  spend(budget, MIN_OBJECT_BYTES + textBytes(own.text, `${path}.text`), path);
+  const parsed: EditStepTextV4 = { text: own.text as string, type: "text" };
+  return "marks" in own ? { marks: marksV4(own.marks, `${path}.marks`), ...parsed } : parsed;
+}
+
+function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
+  const type = isPlainObject(value) && Object.hasOwn(value, "type") ? value.type : undefined;
+  if (type === "text") return textV4(value, path, budget);
+  if (type === "inlineFormula") {
+    const own = fields(value, path, ["type", "tex"]);
+    if (typeof own.tex !== "string" || own.tex.length > MAX_EDIT_STEP_BYTES) {
+      return reject("invalid_value", `${path}.tex`);
+    }
+    spend(budget, MIN_OBJECT_BYTES + own.tex.length, path);
+    return { tex: own.tex, type: "inlineFormula" };
+  }
+  if (ATOM_SINCE.has(type)) return inline(value, path, budget) as InlineV4;
+  return reject("invalid_node", `${path}.type`);
+}
+
+function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
+  const type = isPlainObject(value) && Object.hasOwn(value, "type") ? value.type : undefined;
+  const rule = BLOCKS_V4.get(type);
+  if (rule === undefined) {
+    return reject("invalid_node", `${path}.type`);
+  }
+  const own = fields(value, path, ["type", "attrs"], rule.content === null ? [] : ["content"]);
+  spend(budget, MIN_OBJECT_BYTES, path);
+  const attrs = fields(own.attrs, `${path}.attrs`, ["nodeId", ...rule.required], rule.optional);
+  const nodeAttrs = { ...sortKeys(attrs), nodeId: nodeId(attrs.nodeId, `${path}.attrs.nodeId`) };
+  // Field values are counted here and judged by the validator below.
+  spend(budget, JSON.stringify(nodeAttrs)?.length ?? 0, `${path}.attrs`);
+  const node: BlockV4 = { attrs: sortKeys(nodeAttrs), type: type as string };
+  if (!("content" in own)) return node;
+  const raw = items(own.content, `${path}.content`, "invalid_node");
+  const content =
+    rule.content === "paragraphs"
+      ? raw.map((item, i) => {
+          const child = blockV4(item, `${path}.content[${i}]`, budget);
+          if (child.type !== "paragraph") reject("invalid_node", `${path}.content[${i}].type`);
+          return child;
+        })
+      : raw.map((item, i) => inlineV4(item, `${path}.content[${i}]`, budget));
+  return { ...node, content };
+}
+
+/** The nodes of the open side of a slice, outermost first, as deep as it is open. */
+function openChain(parsed: SliceV4, side: "openStart" | "openEnd"): BlockV4[] | null {
+  const depth = parsed[side] ?? 0;
+  const chain: BlockV4[] = [];
+  let level: readonly (BlockV4 | InlineV4)[] = parsed.content;
+  for (let i = 0; i < depth; i += 1) {
+    const node = side === "openStart" ? level[0] : level[level.length - 1];
+    if (node === undefined || isInlineV4(node)) return null;
+    chain.push(node);
+    level = node.content ?? [];
+  }
+  return chain;
+}
+
+function sliceV4(value: unknown, path: string, budget: Budget): SliceV4 {
+  const own = fields(value, path, ["content"], ["openStart", "openEnd"]);
+  const raw = items(own.content, `${path}.content`, "invalid_slice");
+  const first = raw[0];
+  const isText = isPlainObject(first) && Object.hasOwn(first, "type") && !BLOCKS_V4.has(first.type);
+  const content = isText
+    ? raw.map((item, i) => inlineV4(item, `${path}.content[${i}]`, budget))
+    : raw.map((item, i) => blockV4(item, `${path}.content[${i}]`, budget));
+  const parsed = { content } as SliceV4;
+  for (const side of ["openEnd", "openStart"] as const) {
+    if (side in own) {
+      if ((own[side] !== 1 && own[side] !== 2) || isText) {
+        reject("invalid_slice", `${path}.${side}`);
+      }
+      parsed[side] = own[side];
+      if (openChain(parsed, side) === null) reject("invalid_slice", `${path}.${side}`);
+    }
+  }
+  // Open on both sides to the same depth through one node at every level: the
+  // slice brings only that node's content, which a slice of text writes.
+  const depth = parsed.openStart ?? 0;
+  if (depth > 0 && depth === parsed.openEnd) {
+    let level: readonly (BlockV4 | InlineV4)[] = parsed.content;
+    let single = true;
+    for (let i = 0; i < depth && single; i += 1) {
+      single = level.length === 1;
+      level = (level[0] as BlockV4).content ?? [];
+    }
+    if (single) reject("not_canonical", path);
+  }
+  checkSliceFields(parsed, path);
+  return parsed;
+}
+
+/**
+ * Owner decision 3, as in v1 to v3: a block the slice makes is new and has no
+ * id; only the blocks on an open side continue a block of the document. The
+ * one exception is §9 t. 3: a closed slice of exactly one atom of a block,
+ * which replaces that atom and carries its id (the replayer checks which).
+ */
+function newBlocksV4HaveNoId(parsed: SliceV4, path: string): void {
+  const onChain = new Set<BlockV4>([
+    ...(openChain(parsed, "openStart") ?? []),
+    ...(openChain(parsed, "openEnd") ?? []),
+  ]);
+  const only = parsed.content.length === 1 ? parsed.content[0] : undefined;
+  const replacedAtom =
+    !("openStart" in parsed) &&
+    !("openEnd" in parsed) &&
+    only !== undefined &&
+    !isInlineV4(only) &&
+    BLOCK_ATOM_TYPES_V4.has(only.type);
+  const visit = (nodes: readonly (BlockV4 | InlineV4)[], at: string) => {
+    nodes.forEach((node, i) => {
+      if (isInlineV4(node)) return;
+      if (!onChain.has(node) && !replacedAtom && node.attrs.nodeId !== null) {
+        reject("new_block_has_id", `${at}[${i}].attrs.nodeId`);
+      }
+      visit(node.content ?? [], `${at}[${i}].content`);
+    });
+  };
+  visit(parsed.content, `${path}.content`);
+}
+
+const NODE_ERROR_CODES: ReadonlySet<ValidationErrorCode> = new Set([
+  "NODE_TYPE_INVALID",
+  "INLINE_TYPE_INVALID",
+  "BOX_CHILDREN_INVALID",
+  "CODE_CONTENT_INVALID",
+  "CITATION_NOT_ALLOWED",
+  "FOOTNOTE_NOT_ALLOWED",
+  "CROSS_REFERENCE_NOT_ALLOWED",
+  "INLINE_FORMULA_NOT_ALLOWED",
+]);
+const MARK_ERROR_CODES: ReadonlySet<ValidationErrorCode> = new Set([
+  "MARK_INVALID",
+  "MARK_ATTRIBUTE_INVALID",
+  "MARKS_DUPLICATE",
+  "MARKS_UNSORTED",
+  "MARKS_EXCLUSIVE",
+]);
+
+function rejectionOf(code: ValidationErrorCode): EditStepRejection {
+  if (NODE_ERROR_CODES.has(code)) return "invalid_node";
+  if (MARK_ERROR_CODES.has(code)) return "invalid_mark";
+  if (code === "ADJACENT_TEXT_SAME_MARKS") return "not_canonical";
+  if (code === "NODE_ID_DUPLICATE") return "invalid_node_id";
+  if (code === "UNKNOWN_FIELD") return "unknown_field";
+  return "invalid_value";
+}
+
+/** A node id no node of the slice holds, for a new block while it is validated. */
+function placeholderIds(parsed: SliceV4): () => string {
+  const used = new Set<string>();
+  const visit = (nodes: readonly (BlockV4 | InlineV4)[]) => {
+    for (const node of nodes) {
+      if (isInlineV4(node)) continue;
+      if (node.attrs.nodeId !== null) used.add(node.attrs.nodeId);
+      visit(node.content ?? []);
+    }
+  };
+  visit(parsed.content);
+  let next = 0;
+  return () => {
+    let id: string;
+    do {
+      next += 1;
+      id = `00000000-0000-4000-8000-${next.toString(16).padStart(12, "0")}`;
+    } while (used.has(id));
+    return id;
+  };
+}
+
+function documentMark(mark: EditStepMarkV4): unknown {
+  return mark.attrs === undefined ? mark.type : { ...mark.attrs, type: mark.type };
+}
+
+function documentInline(node: InlineV4): unknown {
+  if (node.type !== "text") return node;
+  return { marks: (node.marks ?? []).map(documentMark), text: node.text, type: "text" };
+}
+
+/** The document form of a slice block (§2): `nodeId` is the `id`, content the `children`. */
+function documentBlock(node: BlockV4, nextId: () => string): unknown {
+  const { nodeId: id, ...rest } = node.attrs;
+  const block: Record<string, unknown> = { ...rest, id: id ?? nextId(), type: node.type };
+  const rule = BLOCKS_V4.get(node.type)!;
+  if (rule.content === "paragraphs") {
+    // A box without content is the wrapper of a `replaceAround`: one empty
+    // paragraph stands in for the paragraphs it will hold.
+    const children = (node.content ?? []) as BlockV4[];
+    block.children =
+      children.length > 0
+        ? children.map((child) => documentBlock(child, nextId))
+        : [{ children: [], id: nextId(), type: "paragraph" }];
+  } else if (rule.content !== null) {
+    block.children = ((node.content ?? []) as InlineV4[]).map(documentInline);
+  }
+  return block;
+}
+
+/**
+ * The value of every field and mark of the slice, judged by `validateDocumentV4`
+ * over its document form: text in a paragraph, blocks as they are. The first
+ * error is the answer, at the path of the step it came from.
+ */
+function checkSliceFields(parsed: SliceV4, path: string): void {
+  const nextId = placeholderIds(parsed);
+  const inlineSlice = isInlineV4(parsed.content[0]!);
+  const nodes = inlineSlice
+    ? [
+        {
+          children: (parsed.content as InlineV4[]).map(documentInline),
+          id: nextId(),
+          type: "paragraph",
+        },
+      ]
+    : (parsed.content as BlockV4[]).map((node) => documentBlock(node, nextId));
+  const outcome = validateDocumentV4({ nodes, schemaVersion: 4, sources: [] });
+  if (outcome.ok) return;
+  const error = outcome.errors[0]!;
+  const at = inlineSlice
+    ? error.path.replace(/^\$\.nodes\[0\]\.children/, `${path}.content`)
+    : error.path.replace(/^\$\.nodes/, `${path}.content`);
+  reject(rejectionOf(error.code), stepPathOf(at));
+}
+
+/** A path of the document form written as the path of the step form. */
+function stepPathOf(documentPath: string): string {
+  return documentPath
+    .replace(/\.children\[/g, ".content[")
+    .replace(/\.marks\[(\d+)\]\.(?!type\b)(\w+)/g, ".marks[$1].attrs.$2")
+    .replace(/(\])\.(?!content\b|marks\b|type\b|text\b|attrs\b)(\w+)/g, "$1.attrs.$2")
+    .replace(/\.attrs\.id\b/g, ".attrs.nodeId");
+}
+
+const STRUCTURE_FORMS = ["markup", "wrap", "lift"] as const;
+
+function replaceStepV4(value: unknown, path: string, budget: Budget): EditStepV4 {
+  const own = fields(
+    value,
+    path,
+    ["stepType", "from", "to"],
+    ["slice", "structure", "removedSha256"],
+  );
+  const from = position(own.from, `${path}.from`);
+  const to = position(own.to, `${path}.to`);
+  if (to < from || (to === from && !("slice" in own))) {
+    reject("invalid_position", `${path}.to`);
+  }
+  if ("structure" in own && own.structure !== true) {
+    reject("invalid_value", `${path}.structure`);
+  }
+  const removes = to > from && !("structure" in own);
+  if (removes !== "removedSha256" in own) {
+    reject(removes ? "missing_field" : "invalid_removed_hash", `${path}.removedSha256`);
+  }
+  const hash = removes ? removedHash(own.removedSha256, `${path}.removedSha256`) : null;
+  const parsed = "slice" in own ? sliceV4(own.slice, `${path}.slice`, budget) : null;
+  if (parsed) newBlocksV4HaveNoId(parsed, `${path}.slice`);
+  return {
+    from,
+    ...(hash === null ? {} : { removedSha256: hash }),
+    ...(parsed ? { slice: parsed } : {}),
+    stepType: "replace",
+    ...("structure" in own ? { structure: true as const } : {}),
+    to,
+  };
+}
+
+/**
+ * Three forms only (§9 t. 5): a block's type or fields change and its content
+ * stays (`markup`, as in v1 to v3); paragraphs are wrapped in a new box
+ * (`wrap`, ProseMirror `wrapIn`); a whole box is taken off its paragraphs
+ * (`lift`). The slice holds the one new block, without content.
+ */
+function replaceAroundStepV4(value: unknown, path: string, budget: Budget): EditStepV4 {
+  const own = fields(
+    value,
+    path,
+    ["stepType", "from", "to", "gapFrom", "gapTo", "insert", "structure"],
+    ["slice"],
+  );
+  const from = position(own.from, `${path}.from`);
+  const to = position(own.to, `${path}.to`);
+  const gapFrom = position(own.gapFrom, `${path}.gapFrom`);
+  const gapTo = position(own.gapTo, `${path}.gapTo`);
+  if (own.structure !== true) reject("invalid_value", `${path}.structure`);
+  if (own.insert !== 0 && own.insert !== 1) reject("invalid_value", `${path}.insert`);
+  const inner = gapFrom === from + 1 && gapTo === to - 1 && gapTo >= gapFrom;
+  const whole = gapFrom === from && gapTo === to && to > from;
+  const form: (typeof STRUCTURE_FORMS)[number] | null =
+    own.insert === 0 ? (inner ? "lift" : null) : inner ? "markup" : whole ? "wrap" : null;
+  if (form === null) reject("invalid_position", `${path}.gapFrom`);
+  if (form === "lift") {
+    if ("slice" in own) reject("invalid_slice", `${path}.slice`);
+    return { from, gapFrom, gapTo, insert: 0, stepType: "replaceAround", structure: true, to };
+  }
+  if (!("slice" in own)) reject("missing_field", `${path}.slice`);
+  const parsed = sliceV4(own.slice, `${path}.slice`, budget);
+  const only = parsed.content[0]!;
+  if (
+    parsed.content.length !== 1 ||
+    isInlineV4(only) ||
+    "content" in only ||
+    "openStart" in parsed ||
+    "openEnd" in parsed ||
+    BLOCK_ATOM_TYPES_V4.has(only.type) ||
+    (form === "wrap" && (only.type !== "box" || only.attrs.nodeId !== null))
+  ) {
+    reject("invalid_slice", `${path}.slice`);
+  }
+  return {
+    from,
+    gapFrom,
+    gapTo,
+    insert: 1,
+    slice: parsed,
+    stepType: "replaceAround",
+    structure: true,
+    to,
+  };
+}
+
+function markStepV4(value: unknown, path: string, stepType: "addMark" | "removeMark"): EditStepV4 {
+  const own = fields(value, path, ["stepType", "from", "to", "mark"]);
+  const from = position(own.from, `${path}.from`);
+  const to = position(own.to, `${path}.to`);
+  if (to <= from) reject("invalid_position", `${path}.to`);
+  if (from === 0) reject("invalid_position", `${path}.from`);
+  const parsed = markV4(own.mark, `${path}.mark`);
+  // ✓ B-7: provenance enters and leaves only with its text.
+  if (PROVENANCE_MARKS.has(parsed.type)) reject("invalid_mark", `${path}.mark.type`);
+  const errors: ValidationError[] = [];
+  validateDocumentV4({
+    nodes: [
+      {
+        children: [{ marks: [documentMark(parsed)], text: "x", type: "text" }],
+        id: "00000000-0000-4000-8000-000000000000",
+        type: "paragraph",
+      },
+    ],
+    schemaVersion: 4,
+    sources: [],
+  }).ok || errors.push({ path: "", code: "MARK_ATTRIBUTE_INVALID" });
+  if (errors.length > 0) reject("invalid_mark", `${path}.mark`);
+  return { from, mark: parsed, stepType, to };
+}
+
+function coverSetStep(value: unknown, path: string, budget: Budget): EditStepV4 {
+  const own = fields(value, path, ["stepType"], ["cover", "removedSha256"]);
+  const hash =
+    "removedSha256" in own ? removedHash(own.removedSha256, `${path}.removedSha256`) : null;
+  let cover: DocumentCover | null = null;
+  if ("cover" in own) {
+    spend(budget, MIN_OBJECT_BYTES, `${path}.cover`);
+    const errors: ValidationError[] = [];
+    cover = validateCover(own.cover, errors);
+    if (errors.length > 0 || cover === null) {
+      reject(
+        "invalid_value",
+        `${path}.cover${(errors[0]?.path ?? "$.cover").slice("$.cover".length)}`,
+      );
+    }
+  }
+  return {
+    ...(cover === null ? {} : { cover: sortKeys(cover) }),
+    ...(hash === null ? {} : { removedSha256: hash }),
+    stepType: "coverSet",
+  };
+}
+
+function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV4 {
+  if (!isPlainObject(value)) {
+    reject("not_object", path);
+  }
+  const stepType = Object.hasOwn(value, "stepType") ? value.stepType : undefined;
+  spend(budget, MIN_OBJECT_BYTES, path);
+  switch (stepType) {
+    case "replace":
+      return replaceStepV4(value, path, budget);
+    case "replaceAround":
+      return replaceAroundStepV4(value, path, budget);
+    case "addMark":
+    case "removeMark":
+      return markStepV4(value, path, stepType);
+    case "attr":
+      return attrStep(value, path) as EditStepV4;
+    case "sourceSet":
+      return sourceSetStep(value, path, budget) as EditStepV4;
+    case "sourceRemove":
+      return sourceRemoveStep(value, path) as EditStepV4;
+    case "coverSet":
+      return coverSetStep(value, path, budget);
+    default:
+      return unknownStep(value, path);
+  }
+}
+
+/**
+ * Reads the steps of one event of `ductus-edit-steps-v4`. Never throws. The
+ * answer is a fresh copy with sorted keys, under the same byte limit as every
+ * format (`MAX_EDIT_STEP_BYTES` over the whole array).
+ */
+export function parseEditStepsV4(steps: unknown): EditStepsV4Result {
+  return guarded(() => {
+    if (!Array.isArray(steps)) {
+      return reject("steps_not_array", "$");
+    }
+    const budget: Budget = { floor: 0, exact: 2, version: 4 };
+    const list = items(steps, "$", "steps_empty");
+    return {
+      ok: true,
+      steps: list.map((item, i) => {
+        budget.exact += i === 0 ? 0 : 1;
+        const parsed = stepShapeV4(item, `$[${i}]`, budget);
+        budget.exact += utf8Length(JSON.stringify(parsed));
+        if (budget.exact > MAX_EDIT_STEP_BYTES) {
+          reject("too_large", `$[${i}]`);
+        }
+        return parsed;
+      }),
+    } as EditStepsV4Result;
+  });
+}

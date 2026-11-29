@@ -465,10 +465,12 @@ describe("evidenceIngestDependencies: one per process", () => {
 });
 
 describe("textReplayerOf: the commit's step check (F4S-08)", () => {
-  it("is the submission's reader for document v1 to v3 and none for any other version", () => {
+  it("is the submission's reader for document v1 to v4 and none for any other version", () => {
     expect(textReplayerOf(1)?.transactionFormat).toBe("ductus-edit-steps-v1");
     expect(textReplayerOf(2)?.transactionFormat).toBe("ductus-edit-steps-v1");
     expect(textReplayerOf(3)?.transactionFormat).toBe("ductus-edit-steps-v3");
-    for (const version of [0, 4, 1.5, Number.NaN]) expect(textReplayerOf(version)).toBeNull();
+    // KR-V4-SRV: a v4 work's steps are checked at the commit too.
+    expect(textReplayerOf(4)?.transactionFormat).toBe("ductus-edit-steps-v4");
+    for (const version of [0, 5, 1.5, Number.NaN]) expect(textReplayerOf(version)).toBeNull();
   });
 });

@@ -41739,7 +41739,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.196.0",
+        "apiVersion": "1.197.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -41755,7 +41755,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.196.0",
+        "apiVersion": "1.197.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -77929,6 +77929,723 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000261403"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.get",
+    "name": "milestones",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T21:59:00.000Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b02",
+            "title": "Izmišljeno poglavlje",
+            "description": "",
+            "dueAt": "2026-12-19T22:59:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002163016"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002163017"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002163018"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "replaced",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T21:59:00.000Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b02",
+            "title": "Izmišljeno poglavlje",
+            "description": "",
+            "dueAt": "2026-12-19T22:59:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002163001"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002163002"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002163003"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "65537"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000002163004"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000002163005"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002163006"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "1"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002163007"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002163008"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002163009"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "text/plain",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000002163010"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002163011"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002163012"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "conflict",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000002163013"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002163014"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-milestones.put",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "milestones": [
+          {
+            "id": "00000000-0000-4000-8000-0000000f1b01",
+            "title": "Izmišljeni nacrt",
+            "description": "Izmišljeni opis prve etape.",
+            "dueAt": "2026-12-05T22:59:00+01:00"
+          },
+          {
+            "title": "Izmišljeno poglavlje",
+            "dueAt": "2026-12-19T22:59:00Z"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002163015"
       }
     }
   },

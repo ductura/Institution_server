@@ -1783,6 +1783,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "teacher.assignment-milestones.get": {
+    request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/milestones`, as: "nastavnik" },
+  },
+  "teacher.assignment-milestones.put": {
+    request: {
+      method: "PUT",
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/milestones`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        milestones: [
+          { title: "Izmišljeni nacrt", dueAt: "2026-12-05T12:00:00Z" },
+          {
+            title: "Izmišljeno poglavlje",
+            description: "Izmišljeni opis.",
+            dueAt: "2027-01-10T12:00:00+01:00",
+          },
+        ],
+      },
+    },
+  },
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
   },
