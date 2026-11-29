@@ -41,13 +41,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 type Contract = (typeof assignmentMilestonesRoutes)[number];
 
-const REFUSALS = {
-  unauthenticated: [401, "unauthorized"],
-  not_found: [404, "not_found"],
-  conflict: [409, "conflict"],
-  invalid: [422, "invalid_input"],
-  unavailable: [503, "unavailable"],
-} as const;
+/** The status and problem code of a closed refusal of the port. */
+function refusalOf(status: Exclude<AssignmentMilestonesAnswer["status"], "ok">) {
+  if (status === "unauthenticated") return [401, "unauthorized"] as const;
+  if (status === "not_found") return [404, "not_found"] as const;
+  if (status === "conflict") return [409, "conflict"] as const;
+  if (status === "invalid") return [422, "invalid_input"] as const;
+  return [503, "unavailable"] as const;
+}
 
 /** PostgreSQL's jsonb refuses U+0000 before the database could judge the text: it is input outside the contract. */
 function hasNul(value: unknown): boolean {
@@ -122,7 +123,7 @@ function routeFor(
             contract.id,
           );
         }
-        const [status, code] = REFUSALS[answer.status];
+        const [status, code] = refusalOf(answer.status);
         return sendProblem(response, status, code);
       }
       const reply = { milestones: answer.milestones };
