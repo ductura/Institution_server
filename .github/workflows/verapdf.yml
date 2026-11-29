@@ -1,6 +1,24 @@
 name: PDF/A-2u i jednakost izvoza
 on:
+  # CI-BRZINA: on a pull request only when it touches what this workflow tests (PDF/DOCX export,
+  # the equality test, the PDF/A spike, the database it starts, dependencies, this file); a push
+  # to the migration base or main stays unfiltered. Not a required check (ci-ok does not wait for it).
   pull_request:
+    paths:
+      - "server/downloads/**"
+      - "server/http/export/**"
+      - "server/tests/equality/**"
+      - "server/domain/document/**"
+      - "server/domain/export-snapshot/**"
+      - "spikes/pdf-a/**"
+      - "test-support/database/**"
+      - "scripts/db/**"
+      - "db/**"
+      - "docker-compose.yml"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".nvmrc"
+      - ".github/workflows/verapdf.yml"
   push:
     branches: [main, migracija/kopija-ductus-backend]
 permissions:
