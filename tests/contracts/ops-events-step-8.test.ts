@@ -63,6 +63,7 @@ import {
   createFacultyThresholdRoutesFor,
   createHealthRoute,
   createImportRoutesFor,
+  createCloudImportRoutesFor,
   createInputRhythmRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -607,6 +608,16 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
   ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
   ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],
+  // F4-PM2-R21-SRV: the cloud import; no OAuth client here, so both providers are off.
+  [
+    "createCloudImportRoutesFor",
+    () =>
+      createCloudImportRoutesFor(
+        STAND_IN,
+        {},
+        { fetch: () => Promise.reject(new Error("no provider")), appOrigin: null },
+      ),
+  ],
   ["createConsultationRecordRoutesFor", () => createConsultationRecordRoutesFor(STAND_IN)],
   ["createEventDisputeRoutesFor", () => createEventDisputeRoutesFor(STAND_IN)],
   ["createWorkMilestonesRoutesFor", () => createWorkMilestonesRoutesFor(STAND_IN)],

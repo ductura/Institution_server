@@ -2083,6 +2083,8 @@ const en = {
     alreadyAllocated: "The reviews are already allocated, so the round can no longer be changed.",
     alreadyReviewed: "This work has already been reviewed.",
     closed: "The time for this action has passed.",
+    cloudImportDisabled: "Importing from the cloud is not switched on.",
+    cloudNotConnected: "The connection to the cloud is not open or has expired. Connect again.",
     unknownAnalysisVersion:
       "This version of the analysis is no longer available. Choose an analysis from the list.",
     tooFewSubmissions:

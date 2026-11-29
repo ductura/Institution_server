@@ -74,6 +74,7 @@ import {
   createNotificationsRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
+  createCloudImportRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
   createWorkExportRouteFor,
@@ -624,6 +625,35 @@ const SESSION_ROUTES = {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
     live: 404,
+  },
+  // F4-PM2-R21-SRV: the cloud import; a work it may not import into is 404 before the
+  // provider (off here: no OAuth client); the providers list and disconnect need a live session.
+  "cloud-imports.providers.get": {
+    method: "GET",
+    path: "/api/v1/cloud-imports/providers",
+    body: () => undefined,
+    live: 200,
+  },
+  "work.cloud-imports.connect.post": {
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/google/connect`,
+    body: () => ({ returnPath: "/" }),
+    live: 404,
+  },
+  "work.cloud-imports.versions.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/microsoft/versions?fileRef=b!izmisljeni:01RAD`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.cloud-imports.versions.post": {
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/google/versions`,
+    body: () => ({ fileRef: "izmisljenaDatoteka", versionId: "r1" }),
+    live: 404,
+  },
+  "cloud-imports.disconnect.post": {
+    path: "/api/v1/cloud-imports/google/disconnect",
+    body: () => undefined,
+    live: 204,
   },
   // SRV-18: a live session naming a work it does not own gets 404 and submits nothing.
   "submission.submit.post": {
@@ -2974,6 +3004,7 @@ const FACTORIES = [
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
+  "createCloudImportRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
   "createWorkMilestonesRoutesFor",
@@ -3144,6 +3175,10 @@ const MOUNTED = [
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
+  ...createCloudImportRoutesFor(databases.main, ENV, {
+    fetch: () => Promise.reject(new Error("no provider in this test")),
+    appOrigin: ORIGIN,
+  }),
   ...createConsultationRecordRoutesFor(databases.main),
   ...createEventDisputeRoutesFor(databases.main),
   ...createWorkMilestonesRoutesFor(databases.main),
@@ -3515,6 +3550,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("student.") ||
         id.startsWith("student-work.") ||
         id.startsWith("work.") ||
+        id.startsWith("cloud-imports.") ||
         id.startsWith("mentorship.") ||
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||

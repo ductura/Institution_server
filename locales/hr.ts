@@ -2065,6 +2065,8 @@ export const hr = {
     alreadyAllocated: "Recenzije su već dodijeljene, pa se krug više ne može mijenjati.",
     alreadyReviewed: "Recenzija ovog rada je već napisana.",
     closed: "Rok za ovu radnju je istekao.",
+    cloudImportDisabled: "Uvoz iz oblaka trenutačno nije uključen.",
+    cloudNotConnected: "Veza s oblakom nije otvorena ili je istekla. Povežite se ponovno.",
     unknownAnalysisVersion: "Ta verzija analize više nije dostupna. Odaberite analizu iz popisa.",
     tooFewSubmissions:
       "Predanih radova je premalo da bi recenzija ostala anonimna. Pričekajte više predaja.",
