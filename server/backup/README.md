@@ -69,16 +69,17 @@ Poznate granice raspoređivača:
 - `createDatabaseBackup` (`create-database-backup.ts`): `pg_dump --format=custom` svake predane baze kroz `Encryptor` u novi skup, `manifest.json` (SHA-256, veličina, dbmate verzija, vrijeme, trajanje), zatim brisanje skupova starijih od roka.
 - `restoreDatabaseBackup` (`restore-database-backup.ts`): meta (zadano samo lokalna; udaljena uz `--remote` i potvrdu imena), manifest, SHA-256, pa dešifriranje izravno u `pg_restore --single-transaction`.
 - `ageEncryptor` (`age-encryptor.ts`): adapter CLI-ja `age`; bez primatelja odbija prije pokretanja i pisanja.
+- `uploadBackupSet` (`s3-offsite.ts`, POG-BACKUP-S3): gotov lokalni skup na S3-kompatibilnu pohranu u EU (manifest zadnji, potpisani SHA-256 svakog objekta), zatim čitanje svakog objekta natrag i usporedba s manifestom, pa rok čuvanja u bucketu. `s3OffsiteFromEnv` čita `DUCTURA_BACKUP_S3_*`: bez ijedne je korak isključen, a djelomična postavka se odbija. Ključevi su samo u privatnim poljima `S3OffsiteDestination`. Potpis SigV4 je ovdje, jer `external/storage` ovo područje smije uvoziti samo kao tip; `fetch` predaje pozivatelj ili je globalni.
 
 Područje ne pokreće procese samo (`node:child_process` nije dopušten u `server/`): `Launch` predaje pozivatelj, danas CLI u `scripts/operations/backup/`. Greške su zatvoreni kodovi (`BackupError`, `BACKUP_ERROR_CODES`).
 
 ## Tko ga zove
 
-`http` (status za administratora), planirani posao i CLI `scripts/operations/backup/` (`pnpm backup:create`, `pnpm backup:restore`). Planirani posao je pozadinski proces s vlastitim sastavljačem; dok ga nema, područje zove samo `http`, a raspoređivač nitko.
+`http` (status za administratora), planirani posao i CLI `scripts/operations/backup/` (`pnpm backup:create`, `pnpm backup:restore`, `pnpm backup:upload`). Planirani posao je pozadinski proces s vlastitim sastavljačem; dok ga nema, područje zove samo `http`, a raspoređivač nitko.
 
 ## Koje podatke dira
 
-Kopije baza `main`, `logs` i `legal` (čita ih `pg_dump`, piše `pg_restore` samo u ciljnu bazu) i mapa kopija; replika bucketa još ne postoji.
+Kopije baza `main`, `logs` i `legal` (čita ih `pg_dump`, piše `pg_restore` samo u ciljnu bazu), mapa kopija i, ako je postavljen, bucket kopija izvan servera (samo pod svojim prefiksom); replika bucketa odsječaka još ne postoji.
 
 ## Što izvozi
 
@@ -88,6 +89,7 @@ Kopije baza `main`, `logs` i `legal` (čita ih `pg_dump`, piše `pg_restore` sam
 - `createBackupScheduler`, `BACKUP_CHECK_MS`, `BACKUP_SKIP_REASONS` i njihovi tipovi: raspoređivač (`scheduler.ts`);
 - `createDatabaseBackup`, `BACKUP_MANIFEST_FILE`, `BACKUP_MANIFEST_FORMAT`, `DEFAULT_RETENTION_DAYS`, `MAX_RETENTION_DAYS` i tipovi: kopija (`create-database-backup.ts`);
 - `restoreDatabaseBackup`, `restoreTargetProblem`, `readManifest`, `RESTORE_CONFIRM_ENV` i tipovi: vraćanje (`restore-database-backup.ts`);
+- `uploadBackupSet`, `s3OffsiteFromEnv`, `S3OffsiteDestination`, `S3_OFFSITE_ENV`, `DEFAULT_S3_PREFIX`, `MAX_S3_OBJECT_BYTES` i tipovi: kopija izvan servera (`s3-offsite.ts`);
 - `ageEncryptor`, `ageEncryptorFromEnv`, `isAgeRecipient`, `AGE_RECIPIENT_ENV`, `AGE_IDENTITY_ENV`, `BackupError`, `BACKUP_ERROR_CODES` i tipovi `Encryptor`, `Launch`: šifriranje (`age-encryptor.ts`).
 
 ## Što ne smije uvoziti
