@@ -1,6 +1,6 @@
 # Pogon Institution_servera
 
-Kostur pogonskog priručnika (plan M11.3, D-277 NQ03 i NQ06; SRV-1812). Opisuje što proces javlja o sebi, kako se pokreće i gasi i što smije biti u zapisu. Objava na Render i popis varijabli okoline su u [DEPLOY.md](DEPLOY.md); lokalni stog u [LOKALNO.md](LOKALNO.md). Odjeljci označeni „otvoreno” čekaju svoje korake plana (M11.2, M11.7, M11.9).
+Kostur pogonskog priručnika (plan M11.3, D-277 NQ03 i NQ06; SRV-1812). Opisuje što proces javlja o sebi, kako se pokreće i gasi i što smije biti u zapisu. Objava na Render i popis varijabli okoline su u [DEPLOY.md](DEPLOY.md); lokalni stog u [LOKALNO.md](LOKALNO.md). Migracije izdanja i put natrag su u §4 i §5 (M11.2). Odjeljci označeni „otvoreno” čekaju svoje korake plana (M11.7, M11.9).
 
 ## 1. Živost i spremnost
 
@@ -24,7 +24,7 @@ Knjiga migracija `public.schema_migrations` pripada samo migratoru (D-91 mjera 6
 1. tablica knjige postoji, dakle migrator je barem jednom radio (inače kod `MIGRATIONS_MISSING`);
 2. nijedna sesija ne drži savjetodavni lokot `scripts/db/migrate-locked.ts`, dakle migracija nije u tijeku (inače kod `MIGRATIONS_RUNNING`).
 
-Poznata granica: prekinuto pokretanje migracija koje je otpustilo lokot ne razlikuje se od dovršenog. Usporedba s popisom migracija iz builda traži čitanje knjige, a to je vlasnikova odluka (otvoreno).
+Poznata granica: prekinuto pokretanje migracija koje je otpustilo lokot ne razlikuje se od dovršenog. Usporedba s popisom migracija iz builda traži čitanje knjige, a to je vlasnikova odluka (otvoreno); prije objave je radi `pnpm release:migrate` (§4.1).
 
 ## 2. Provjera okoline pri pokretanju
 
@@ -58,13 +58,103 @@ Svaki redak procesa je jedan JSON objekt `{ time, level, event, fields }` iz `se
 
 ## 4. Pokretanje, migracije i gašenje
 
-1. Migracije se pokreću prije ili usporedno s novim procesom (`pnpm db:migrate` lokalno; produkcijski postupak je M11.2, otvoreno). Migracije se nikad ne primjenjuju na produkciju iz agenta.
+1. Migracije se pokreću prije novog procesa (lokalno `pnpm db:migrate`; na stagingu i produkciji `pnpm release:migrate` po postupku niže). Migracije se nikad ne primjenjuju na produkciju iz agenta.
 2. Proces se pokreće i odmah odgovara na `/api/v1/health`; `/api/v1/ready` ostaje `503` dok migracije ne završe.
 3. Prvi SIGTERM ili SIGINT: `/api/v1/ready` vraća `draining`, novi zahtjevi se ne primaju, započeti se dovršavaju u roku `SHUTDOWN_GRACE_MS` (zadano 8 s), zatim se zatvaraju baze i proces izlazi s `0`; što ostane nakon roka izlazi s `1`.
 
-## 5. Otvoreno
+### 4.1 Migracije izdanja (POG-MIGRACIJE, M11.2)
 
-- Produkcijski Dockerfile, Caddy i proba povrata: M11.2.
-- Statusna stranica i postupak incidenta: M11.7 (javni status `server/http/public-status.ts` čeka DAN-839-3).
+Pravilo je Ductus `docs/backend/baza-i-pogon.md` §4.8 i D-91 t. 7: **produkcija ide samo naprijed**. `dbmate rollback` i `pnpm db:migrate:down` rade samo na lokalnom stogu (adresa `127.0.0.1:54329` je upisana u naredbu); nijedna skripta ih ne poziva protiv udaljene baze. Put natrag je kopija snimljena neposredno prije migracije ili forward-fix migracija (§5).
+
+`pnpm release:migrate [--database main|logs|legal]` radi četiri koraka redom i za svaki ispisuje ishod (`[n/4] <korak>: ok|refused|failed (<kod>)`):
+
+| Korak        | Što radi                                                                                                                                                                                                                                                                                                                                                                                  | Kad stane                                                                                                                                                                                                                                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. preflight | Popis migracija koje čekaju: datoteke iz `db/<baza>/migrations` provjerene prema `migrations.sum`, umanjene za verzije u `schema_migrations` (čita ih kao migrator, D-91 mjera 6).                                                                                                                                                                                                        | `release_running` (drugo izdanje iste baze drži lokot izdanja), `lock_unavailable`, `ledger_mismatch` (knjiga ne odgovara datotekama), `ledger_table_missing`, `applied_unknown` (baza ima verziju koju ovaj commit ne zna), `out_of_order`. Izlaz 2, ništa nije promijenjeno. Bez čekajućih: izlaz 0 bez kopije. |
+| 2. backup    | Šifrirana kopija te baze kroz `server/backup` (POG-BACKUP, [pogon/backup.md](pogon/backup.md)) u `DUCTURA_BACKUP_DIR`. Verzija u kopiji mora biti ona koju je vidio preflight, a knjiga se neposredno prije migracije čita ponovno i mora biti ista. Rok čuvanja je `DUCTURA_BACKUP_RETENTION_DAYS` kao kod `backup:create`, jer izrada skupa briše skupove starije od roka u istoj mapi. | `dump_failed`, `backup_stale`, `ledger_changed` i ostali kodovi kopije. Izlaz 1, ništa nije migrirano.                                                                                                                                                                                                            |
+| 3. migrate   | `scripts/db/migrate-locked.ts` (savjetodavni lokot, `dbmate up --strict`); ispis dbmatea prolazi kroz `  \|`.                                                                                                                                                                                                                                                                             | Izlaz 1, ispis koje su migracije u ovom pokretanju ušle i **naredba vraćanja kopije iz koraka 2**.                                                                                                                                                                                                                |
+| 4. ready     | `GET /api/v1/ready` dok ne vrati `200` (poštuje `Retry-After`, rok `DUCTURA_RELEASE_READY_TIMEOUT_S`, zadano 120 s).                                                                                                                                                                                                                                                                      | Izlaz 1 i ista naredba vraćanja.                                                                                                                                                                                                                                                                                  |
+
+Varijable (vrijednosti samo u okolini računala s kojeg se pokreće, nikad u repou):
+
+| Varijabla                                                                                                   | Značenje                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `DUCTURA_RELEASE_URL`                                                                                       | Adresa baze kao njezin vlasnik (član migratora, SET i INHERIT kao u [STAGING.md](STAGING.md) koraku 3); u upitu samo `sslmode` |
+| `DUCTURA_RELEASE_READY_URL`                                                                                 | `https://<poslužitelj>/api/v1/ready`; druga putanja se odbija                                                                  |
+| `DUCTURA_RELEASE_READY_TIMEOUT_S`                                                                           | Rok čekanja spremnosti u sekundama, 1 do 3600 (zadano 120)                                                                     |
+| `DUCTURA_BACKUP_DIR`, `DUCTURA_BACKUP_AGE_RECIPIENT`, `DUCTURA_BACKUP_RETENTION_DAYS`, `DUCTURA_PG_BIN_DIR` | Kao kod `pnpm backup:create`                                                                                                   |
+
+Cijelo izdanje, od preflighta do kraja, drži **lokot izdanja** (savjetodavni lokot na zasebnoj psql sesiji, drugi ključ od `migrate-locked.ts`, pa ga `/api/v1/ready` ne čita kao migraciju u tijeku); drugi `release:migrate` iste baze se odbija. SIGINT ili SIGTERM tijekom koraka 3 prosljeđuje se `migrate-locked.ts`, koji zaustavlja dbmate (transakcija migracije se poništava), a skripta čeka njegov kraj. Skripta ulogu migratora dodaje sama (`role=` samo za `migrate-locked.ts`), lozinku procesima daje samo kao `PGPASSWORD` i nikad ne ispisuje adresu ni lozinku. Izlazni kodovi: 0 migrirano i spremno (ili ništa ne čeka), 1 korak nije uspio, 2 odbijeno prije ikakve promjene.
+
+Kad korak 3 ili 4 ne uspije, ispis završava ovako (put skupa je stvarni put kopije iz koraka 2):
+
+```
+Way back: restore this copy (owner only, into a new empty database; this script never runs it):
+  DUCTURA_RESTORE_URL='<postgres:// URL of the new_empty_database, as its owner>' \
+  DUCTURA_BACKUP_AGE_IDENTITY_FILE='<path of the age private key>' \
+  DUCTURA_RESTORE_CONFIRM='<new_empty_database>' \
+  pnpm backup:restore '/srv/kopije/ductura-backup-20261129T031500Z' main --remote
+Or a forward-fix migration (docs/OPERATIONS.md §5).
+```
+
+Skripta tu naredbu **nikad ne pokreće**. Udaljeno vraćanje traži `--remote` i potvrdu jednaku imenu nove prazne baze (POG-BACKUP), a odluku i korak donosi vlasnik (§5).
+
+### 4.2 Proba prije izdanja (lokalno)
+
+`pnpm db:migration-drill <X>` na lokalnom klasteru (`127.0.0.1:54329`, ili `DUCTURA_DRILL_URL` na petlji) uvježbava put natrag za izdanje čije migracije dolaze iza verzije X:
+
+1. nova baza `migration_drill_<sufiks>` migrira se do X uključivo. `dbmate up` nema ciljnu verziju, pa proba pokreće dbmate nad privremenom mapom s migracijama do X, a za HEAD nad `db/main/migrations/`;
+2. puni se izmišljenim retcima (`scripts/operations/migration-drill/drill-seed.sql`; X najranije `20261101010000`) i bilježi se stanje: sažetak sheme iz kataloga (sheme, relacije s vlasnikom, pravima i RLS-om, stupci, ograničenja, indeksi, funkcije, politike, okidači, enumi, proširenja), broj redaka svake tablice i verzije;
+3. kopija kroz POG-BACKUP (ključ šifriranja postoji samo u procesu probe);
+4. migracija do HEAD; baza se mora razlikovati od stanja X;
+5. kopija se vraća u novu praznu bazu, čija shema, broj redaka i verzije moraju biti jednaki stanju X.
+
+Sve baze i privremene mape probe brišu se na kraju, i nakon neuspjeha. Udaljeni klaster se odbija (`target_not_local`, izlaz 2). Dva oblika koja `pg_dump`/`pg_restore` mijenjaju bez promjene značenja uspoređuju se u jednom obliku: pravo jednako vlasnikovom zadanom vraća se kao `NULL`, a izrazi CHECK i uvjeti okidača gube suvišne zagrade.
+
+`scripts/operations/migration-drill/migration-drill.pg.integration.test.ts` (`pnpm test:integration:pg`, CI „Testovi migracija”) vrti probu nad dvije zadnje migracije i provjerava da HEAD koji ne prolazi daje `migrate_to_head_failed` bez zaostalih baza. Lokalno (PostgreSQL 16, 310 migracija): do X oko 2 s, kopija 0,3 s, HEAD 0,05 s, vraćanje oko 2 s.
+
+### 4.3 Postupak izdanja
+
+**Prije izdanja** (pisac i neovisni pregled u PR-u, Daniel prije objave):
+
+1. Migracije izdanja su spojene u `main` s neovisnim pregledom i zelenim CI-jem (knjiga D-91, pgTAP, testovi migracija i proba iz §4.2).
+2. Za svaku migraciju izdanja zna se odgovor na „što ako treba natrag”: je li dovoljna forward-fix migracija ili samo kopija (npr. migracija koja briše ili prepisuje podatke).
+3. Lokalno `pnpm db:migration-drill <X>`, gdje je X zadnja verzija koja je već na ciljnoj bazi; ishod `ok: true` i izmjerena trajanja idu u zapis izdanja.
+4. Provjeri da kopije rade (`pnpm backup:create` iz [pogon/backup.md](pogon/backup.md) je prošao zadnje noći) i da je privatni ključ `age` dostupan vlasniku.
+
+**Tijekom izdanja** (samo Daniel, na stagingu pa na produkciji):
+
+1. `git checkout` točno onog commita koji se objavljuje, `pnpm install`.
+2. `pnpm release:migrate` (za svaku bazu koju izdanje mijenja: `--database main`, `logs`, `legal`), dok stari proces još radi.
+3. Na `[4/4] ready: ok` objava procesa (**Manual Deploy** u Renderu, [STAGING.md](STAGING.md), [DEPLOY.md](DEPLOY.md)).
+4. Na izlaz 2 ništa nije promijenjeno: ispravi uzrok (npr. ne onaj commit) i ponovi. Na izlaz 1 nakon kopije: §5.
+
+**Nakon izdanja:**
+
+1. `/api/v1/ready` novog procesa vraća `200`, a zapis nema `startup.refused` ni `ready.changed` s `MIGRATIONS_*`.
+2. U zapis izdanja: commit, verzija prije i poslije, put skupa kopije iz koraka 2 i trajanja.
+3. Skup kopije čuva se dok izdanje nije prihvaćeno; rok brisanja je onaj iz POG-BACKUP-a (zadano 30 dana).
+
+## 5. Vraćanje ili forward-fix
+
+Odluka se donosi kad korak 3 ili 4 ne uspije ili kad se nakon izdanja pokaže kvar koji dolazi od migracije.
+
+| Stanje                                                                                          | Odluka                                                                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migracija nije ušla (dbmate je poništio njezinu transakciju; ispis „applied in this run: none”) | Baza je u stanju prije izdanja. Ne objavljuj novi proces; popravak ide kao nova migracija kroz PR. Vraćanje nije potrebno.                                                                                                                           |
+| Ušao je dio migracija, stari proces radi s novom shemom                                         | **Forward-fix**: nova migracija iza vrha kroz PR (D-91: postojeća migracija se ne mijenja ni ne briše), pa ponovno `pnpm release:migrate`.                                                                                                           |
+| Migracija je oštetila ili izgubila podatke, ili forward-fix nije moguć u prihvatljivom roku     | **Vraćanje kopije** iz koraka 2 naredbom iz ispisa: u novu praznu bazu, s `--remote` i potvrdom. Zatim se proces usmjeri na vraćenu bazu (adresa u Renderu), a podaci upisani između kopije i vraćanja su izgubljeni i bilježe se u zapis incidenta. |
+
+Tko što radi:
+
+- **Daniel (vlasnik):** jedini pokreće `release:migrate` na stagingu i produkciji, donosi odluku vraćanje ili forward-fix u stvarnom incidentu, drži pristupne podatke baza i privatni ključ `age`, pokreće vraćanje (`backup:restore --remote`) i mijenja adresu baze u Renderu.
+- **Pisac (agent):** piše forward-fix migraciju kroz PR i pokreće samo lokalnu probu (`pnpm db:migration-drill`) i testove. Nikad ne pokreće migracije ni vraćanje protiv udaljene baze i nema pristupne podatke.
+- **Neovisni pregled i CI:** prije spajanja migracije i forward-fixa (knjiga D-91, pgTAP, proba nad dvije zadnje migracije).
+
+## 6. Otvoreno
+
+- Produkcijski Dockerfile, Caddy i stranica statusa: M11.7 (javni status `server/http/public-status.ts` čeka DAN-839-3); postupak incidenta također M11.7.
+- Stvarno pokretanje `release:migrate` na stagingu i produkciji nije izvršeno: Danielov korak. Skripta je provjerena testovima i lokalnim pokretanjem nad lokalnom bazom.
+- Usporedba knjige s popisom migracija iz builda u `/api/v1/ready` (§1, „Poznata granica”) ostaje vlasnikova odluka; `release:migrate` tu usporedbu radi izvan procesa, s pravima migratora.
 - Nadzor i uzbune iz vlastitih provjera (spremnost, worker, rok predaje): M11.9.
 - Uz `database`, `storage` i `signing` ugovor spremnosti poznaje i `queue` (worker); sonda dolazi s workerom.
