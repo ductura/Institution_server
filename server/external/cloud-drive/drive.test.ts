@@ -17,18 +17,27 @@ import {
 import {
   cloudDriveConfigOf,
   createCloudDrive,
+  DEFAULT_MICROSOFT_TENANT,
   fileRefParts,
   GOOGLE_SCOPE,
   MICROSOFT_SCOPE,
   wholeMinuteOf,
 } from "./index.ts";
 
-const CONFIG = cloudDriveConfigOf({
-  ["CLOUD_IMPORT_MICROSOFT_CLIENT_ID"]: "izmisljeni-ms-klijent",
-  ["CLOUD_IMPORT_MICROSOFT_CLIENT_SECRET"]: FAKE_SECRETS.microsoft,
-  ["CLOUD_IMPORT_GOOGLE_CLIENT_ID"]: "izmisljeni-google-klijent",
-  ["CLOUD_IMPORT_GOOGLE_CLIENT_SECRET"]: FAKE_SECRETS.google,
-});
+// Microsoft is off in the environment's configuration until the owner decides
+// (config.ts, APPROVED_PROVIDERS); the port itself stays tested for it.
+const CONFIG = {
+  microsoft: {
+    clientId: "izmisljeni-ms-klijent",
+    clientSecret: FAKE_SECRETS.microsoft,
+    tenant: DEFAULT_MICROSOFT_TENANT,
+  },
+  google: cloudDriveConfigOf({
+    ["CLOUD_IMPORT_GOOGLE_CLIENT_ID"]: "izmisljeni-google-klijent",
+    ["CLOUD_IMPORT_GOOGLE_CLIENT_SECRET"]: FAKE_SECRETS.google,
+  }).google,
+};
+const MS_SHARED = "b!izmisljeniDisk:01DIJELJENA";
 const MS_FILE = "b!izmisljeniDisk:01IZMISLJENA";
 const DOC = fakeDocx("Izmisljeni odlomak iz oblaka.");
 const files = {
@@ -37,6 +46,12 @@ const files = {
       versions: [
         { id: "2.0", time: "2026-11-20T10:15:42Z", size: DOC.byteLength, bytes: DOC },
         { id: "1.0", time: "2026-11-19T08:00:00Z", size: 10, bytes: DOC },
+      ],
+    },
+    [MS_SHARED]: {
+      versions: [
+        { id: "3.0", time: "2026-11-22T08:00:00Z", bytes: DOC, byCoauthor: true },
+        { id: "2.0", time: "2026-11-21T08:00:00Z", bytes: DOC },
       ],
     },
   },
@@ -53,6 +68,13 @@ const files = {
         { id: "b1", time: "2026-11-10T08:00:00Z", bytes: DOC },
         { id: "b2", time: "2026-11-11T08:00:00Z", bytes: DOC, keepForever: true },
         { id: "b3", time: "2026-11-12T08:00:00Z", bytes: DOC },
+      ],
+    },
+    izmisljenaDijeljena: {
+      mimeType: "application/vnd.google-apps.document",
+      versions: [
+        { id: "s1", time: "2026-11-18T09:00:00Z", bytes: DOC },
+        { id: "s2", time: "2026-11-19T09:00:00Z", bytes: DOC, byCoauthor: true },
       ],
     },
     izmisljenaTablica: {
@@ -170,6 +192,22 @@ describe("versions", () => {
       ok: true,
       value: [],
     });
+  });
+
+  it("offers and reads only the connected account's own versions, never a co-author's (D-198 t. 5)", async () => {
+    const graph = await drive().listVersions("microsoft", FAKE_ACCESS_TOKEN, MS_SHARED);
+    expect(graph.ok && graph.value.map((v) => v.versionId)).toEqual(["2.0"]);
+    const google = await drive().listVersions("google", FAKE_ACCESS_TOKEN, "izmisljenaDijeljena");
+    expect(google.ok && google.value.map((v) => v.versionId)).toEqual(["s1"]);
+    const read = (provider: "microsoft" | "google", ref: string, id: string) =>
+      drive().readVersion(provider, FAKE_ACCESS_TOKEN, ref, id, 1 << 20);
+    expect(await read("microsoft", MS_SHARED, "3.0")).toEqual({ ok: false, reason: "not_found" });
+    expect(await read("google", "izmisljenaDijeljena", "s2")).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+    expect(await read("microsoft", MS_SHARED, "2.0")).toMatchObject({ ok: true });
+    expect(await read("google", "izmisljenaDijeljena", "s1")).toMatchObject({ ok: true });
   });
 
   it("refuses the head's bytes when the file was saved again during the download", async () => {

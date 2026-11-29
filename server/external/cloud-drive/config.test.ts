@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { cloudDriveConfigOf, cloudDriveProblems, DEFAULT_MICROSOFT_TENANT } from "./index.ts";
+import {
+  APPROVED_PROVIDERS,
+  cloudDriveConfigOf,
+  cloudDriveProblems,
+  DEFAULT_MICROSOFT_TENANT,
+} from "./index.ts";
 
 const MS = {
   ["CLOUD_IMPORT_MICROSOFT_CLIENT_ID"]: "izmisljeni-ms",
@@ -14,18 +19,25 @@ describe("cloud-drive configuration from the environment", () => {
   });
 
   it("turns a provider on only with both its variables", () => {
-    expect(cloudDriveConfigOf(MS)).toEqual({
-      microsoft: {
-        clientId: "izmisljeni-ms",
-        clientSecret: "izmisljena-tajna",
-        tenant: DEFAULT_MICROSOFT_TENANT,
-      },
-      google: null,
+    const google = {
+      ["CLOUD_IMPORT_GOOGLE_CLIENT_ID"]: "izmisljeni-google",
+      ["CLOUD_IMPORT_GOOGLE_CLIENT_SECRET"]: "izmisljena-tajna",
+    };
+    expect(cloudDriveConfigOf(google)).toEqual({
+      microsoft: null,
+      google: { clientId: "izmisljeni-google", clientSecret: "izmisljena-tajna" },
     });
+  });
+
+  it("keeps Microsoft off even with its variables until the owner approves it (D-198 t. 5)", () => {
+    expect(APPROVED_PROVIDERS.has("microsoft")).toBe(false);
+    expect(DEFAULT_MICROSOFT_TENANT).toBe("organizations");
+    expect(cloudDriveConfigOf(MS).microsoft).toBeNull();
     expect(
       cloudDriveConfigOf({ ...MS, ["CLOUD_IMPORT_MICROSOFT_TENANT"]: "fakultet.example.invalid" })
-        .microsoft?.tenant,
-    ).toBe("fakultet.example.invalid");
+        .microsoft,
+    ).toBeNull();
+    expect(cloudDriveProblems(MS)).toEqual([]);
   });
 
   it("names a half pair and a bad tenant by variable, never by value, and keeps them off", () => {

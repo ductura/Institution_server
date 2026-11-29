@@ -13,10 +13,20 @@ import {
   fakeDocx,
 } from "../../../test-support/cloud-drive-fake/index.ts";
 import { createImports, type ActorTransaction, type WithActor } from "../../database/index.ts";
-import { cloudDriveConfigOf, createCloudDrive } from "../../external/cloud-drive/index.ts";
+import {
+  cloudDriveConfigOf,
+  createCloudDrive,
+  DEFAULT_MICROSOFT_TENANT,
+  type CloudDriveConfig,
+} from "../../external/cloud-drive/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
-import { createCloudImportRoutes, createCloudSessionStore, localReturnPath } from "./index.ts";
+import {
+  createCloudImportRoutes,
+  createCloudImportRoutesFor,
+  createCloudSessionStore,
+  localReturnPath,
+} from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
@@ -38,8 +48,32 @@ const ENV = {
   ["CLOUD_IMPORT_GOOGLE_CLIENT_ID"]: "izmisljeni-google-klijent",
   ["CLOUD_IMPORT_GOOGLE_CLIENT_SECRET"]: FAKE_SECRETS.google,
 };
+const MS_SHARED = "b!izmisljeniDisk:01DIJELJENA";
+/**
+ * The environment's configuration, with Microsoft turned on from its variables
+ * as the owner's approval would (config.ts keeps it off until then), so the
+ * routes stay tested for both providers.
+ */
+const configOf = (env: Record<string, string>): CloudDriveConfig => ({
+  ...cloudDriveConfigOf(env),
+  microsoft:
+    env.CLOUD_IMPORT_MICROSOFT_CLIENT_ID === undefined ||
+    env.CLOUD_IMPORT_MICROSOFT_CLIENT_SECRET === undefined
+      ? null
+      : {
+          clientId: env.CLOUD_IMPORT_MICROSOFT_CLIENT_ID,
+          clientSecret: env.CLOUD_IMPORT_MICROSOFT_CLIENT_SECRET,
+          tenant: DEFAULT_MICROSOFT_TENANT,
+        },
+});
 const files = {
   microsoft: {
+    [MS_SHARED]: {
+      versions: [
+        { id: "5.0", time: "2026-11-22T08:00:00Z", bytes: DOC, byCoauthor: true },
+        { id: "4.0", time: "2026-11-21T08:00:00Z", bytes: DOC },
+      ],
+    },
     [MS_FILE]: {
       versions: [
         { id: "2.0", time: "2026-11-20T10:15:42Z", size: DOC.byteLength, bytes: DOC },
@@ -68,7 +102,7 @@ async function start(env: Record<string, string> = ENV, appOrigin: string | null
     routes: createCloudImportRoutes({
       imports: createImports(withActor),
       actors,
-      drive: createCloudDrive(cloudDriveConfigOf(env), fake.fetch),
+      drive: createCloudDrive(configOf(env), fake.fetch),
       store: createCloudSessionStore(),
       appOrigin,
       secret: () => `izmisljena-tajna-${String(++secrets).padStart(4, "0")}`,
@@ -218,6 +252,37 @@ describe("feature off", () => {
     };
     expect(providers.providers.map((p) => p.enabled)).toEqual([false, true]);
   });
+
+  it("keeps Microsoft off in the application's wiring even with its variables (D-198 t. 5)", async () => {
+    await server.close();
+    fake = createFakeCloudProvider({ files });
+    server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      databases: createDatabases(),
+      routes: createCloudImportRoutesFor({ withActor }, ENV, {
+        fetch: fake.fetch,
+        appOrigin: ORIGIN,
+      }),
+    });
+    query.mockResolvedValueOnce(
+      rows([{ ["user_id"]: "izmisljeni-A", ["institution_id"]: "izmisljena-ustanova" }]),
+    );
+    const providers = (await (await get("/cloud-imports/providers")).json()) as {
+      providers: { provider: string; enabled: boolean }[];
+    };
+    expect(providers.providers).toEqual([
+      expect.objectContaining({ provider: "microsoft", enabled: false }),
+      expect.objectContaining({ provider: "google", enabled: true }),
+    ]);
+    query.mockReset();
+    allowed();
+    const started = await post(`${work("microsoft")}/connect`, { returnPath: "/" });
+    expect(started.status).toBe(503);
+    expect(await started.json()).toMatchObject({ error: "cloud_import_disabled" });
+    expect(fake.calls).toEqual([]);
+  });
 });
 
 describe("refusals", () => {
@@ -319,6 +384,26 @@ describe("refusals", () => {
     expect(notDocx.status).toBe(422);
     expect(await notDocx.json()).toMatchObject({ error: "invalid_document" });
   });
+
+  it("offers only the account's own versions of a shared file; a co-author's is 404 and never prepared", async () => {
+    await connect();
+    allowed();
+    const listed = await get(`${work()}/versions?fileRef=${encodeURIComponent(MS_SHARED)}`);
+    expect(listed.status).toBe(200);
+    expect(
+      ((await listed.json()) as { versions: { versionId: string }[] }).versions.map(
+        (v) => v.versionId,
+      ),
+    ).toEqual(["4.0"]);
+    allowed();
+    const before = query.mock.calls.length;
+    const coauthor = await post(`${work()}/versions`, { fileRef: MS_SHARED, versionId: "5.0" });
+    expect(coauthor.status).toBe(404);
+    expect(await coauthor.json()).toMatchObject({ error: "not_found" });
+    // Only the gate ran: nothing reached prepare_import.
+    expect(query.mock.calls.length).toBe(before + 1);
+    expect(fake.calls.some((c) => c.url.includes("/versions/5.0/content"))).toBe(false);
+  });
 });
 
 describe("binding to the session", () => {
@@ -416,7 +501,7 @@ describe("binding to the session", () => {
       routes: createCloudImportRoutes({
         imports: createImports(withActor),
         actors,
-        drive: createCloudDrive(cloudDriveConfigOf(ENV), gated),
+        drive: createCloudDrive(configOf(ENV), gated),
         store: createCloudSessionStore(),
         appOrigin: ORIGIN,
       }),
@@ -457,7 +542,7 @@ describe("binding to the session", () => {
       routes: createCloudImportRoutes({
         imports: createImports(withActor),
         actors,
-        drive: createCloudDrive(cloudDriveConfigOf(ENV), fake.fetch),
+        drive: createCloudDrive(configOf(ENV), fake.fetch),
         store,
         appOrigin: ORIGIN,
       }),

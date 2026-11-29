@@ -2,7 +2,10 @@
 // (Microsoft Graph) and Google Drive (F4-PM2-R21-SRV, M8.11; D-198 t. 1 and
 // t. 5). Delegated access to the file the student picked, never a sign-in
 // (D-09): authorization code with PKCE S256, the narrowest read scope, no
-// refresh token. The port opens no connection of its own: every call goes
+// refresh token. Only the versions the connected account saved itself are
+// offered or read (D-198 t. 5): the provider's own marker of the modifier is
+// compared with that account in memory, and no identity is kept or returned.
+// The port opens no connection of its own: every call goes
 // through the `fetch` the caller injects, so tests use a fake provider and
 // only the entry point passes the real one. The access token comes in and is
 // never logged or returned; a provider's answer never reaches an error.
@@ -49,8 +52,14 @@ export type CloudDrive = {
   revoke(provider: CloudProvider, accessToken: string): Promise<void>;
 };
 
-/** Read files the user can open (OneDrive for work and SharePoint); no write, no offline access. */
-export const MICROSOFT_SCOPE = "https://graph.microsoft.com/Files.Read.All";
+/**
+ * Read files the user can open (OneDrive for work and SharePoint) and the
+ * account's own id, to tell its own versions from a co-author's; no write, no
+ * offline access. Not narrowed to the picked file: Microsoft stays off until
+ * the owner decides (config.ts, APPROVED_PROVIDERS; D-198 t. 5).
+ */
+export const MICROSOFT_SCOPE =
+  "https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read";
 /** Only files the user opened with this application (the Google Picker); no other Drive file. */
 export const GOOGLE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 export const GOOGLE_DOCUMENT_TYPE = "application/vnd.google-apps.document";
@@ -234,6 +243,16 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
     return bytes.byteLength === 0 ? { ok: false, reason: "invalid" } : { ok: true, value: bytes };
   };
 
+  /** The connected Microsoft account's id, held only for this call's comparison. */
+  const microsoftAccount = async (token: string): Promise<CloudResult<string>> => {
+    const answer = await getJson(`${GRAPH}/me?$select=id`, token);
+    if (!answer.ok) return answer;
+    const id = answer.value.id;
+    return typeof id === "string" && ID_PART.test(id)
+      ? { ok: true, value: id }
+      : { ok: false, reason: "unavailable" };
+  };
+
   const versionOf = (id: unknown, time: unknown, size: unknown): CloudVersion | null => {
     const savedAt = wholeMinuteOf(time);
     if (typeof id !== "string" || !VERSION_ID.test(id) || savedAt === null) return null;
@@ -328,6 +347,8 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       const parts = fileRefParts(provider, fileRef);
       if (parts === null) return { ok: false, reason: "invalid" };
       if ("driveId" in parts) {
+        const me = await microsoftAccount(accessToken);
+        if (!me.ok) return me;
         const url = `${GRAPH}/drives/${encodeURIComponent(parts.driveId)}/items/${encodeURIComponent(parts.itemId)}/versions`;
         const answer = await getJson(url, accessToken);
         if (!answer.ok) return answer;
@@ -335,7 +356,9 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
         const versions = value
           .map((entry) => {
             const v = record(entry);
-            return v === null ? null : versionOf(v.id, v.lastModifiedDateTime, v.size);
+            return v === null || !savedByGraphAccount(v, me.value)
+              ? null
+              : versionOf(v.id, v.lastModifiedDateTime, v.size);
           })
           .filter((v): v is CloudVersion => v !== null);
         return { ok: true, value: newestFirst(versions) };
@@ -352,7 +375,7 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       if (isOtherGoogleType(fileType)) return { ok: true, value: [] };
       const query = new URLSearchParams({
         pageSize: String(MAX_CLOUD_VERSIONS),
-        fields: "revisions(id,modifiedTime,size,keepForever)",
+        fields: "revisions(id,modifiedTime,size,keepForever,lastModifyingUser(me))",
       });
       const url = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions?${query.toString()}`;
       const answer = await getJson(url, accessToken);
@@ -361,7 +384,7 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       const versions = value
         .map((entry) => {
           const v = record(entry);
-          if (v === null) return null;
+          if (v === null || !savedByDriveAccount(v)) return null;
           const readable =
             fileType === GOOGLE_DOCUMENT_TYPE ||
             v.keepForever === true ||
@@ -377,8 +400,12 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       if (parts === null || !VERSION_ID.test(versionId)) return { ok: false, reason: "invalid" };
       if ("driveId" in parts) {
         const base = `${GRAPH}/drives/${encodeURIComponent(parts.driveId)}/items/${encodeURIComponent(parts.itemId)}/versions/${encodeURIComponent(versionId)}`;
+        const me = await microsoftAccount(accessToken);
+        if (!me.ok) return me;
         const meta = await getJson(base, accessToken);
         if (!meta.ok) return meta;
+        // A co-author's version is never read: as if it did not exist (D-198 t. 5).
+        if (!savedByGraphAccount(meta.value, me.value)) return { ok: false, reason: "not_found" };
         const savedAt = wholeMinuteOf(meta.value.lastModifiedDateTime);
         if (savedAt === null) return { ok: false, reason: "unavailable" };
         const bytes = await download(
@@ -391,10 +418,11 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       }
       const base = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions/${encodeURIComponent(versionId)}`;
       const meta = await getJson(
-        `${base}?fields=id,modifiedTime,mimeType,exportLinks,keepForever`,
+        `${base}?fields=id,modifiedTime,mimeType,exportLinks,keepForever,lastModifyingUser(me)`,
         accessToken,
       );
       if (!meta.ok) return meta;
+      if (!savedByDriveAccount(meta.value)) return { ok: false, reason: "not_found" };
       const savedAt = wholeMinuteOf(meta.value.modifiedTime);
       if (savedAt === null) return { ok: false, reason: "unavailable" };
       let url: string;
@@ -453,6 +481,16 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       await response?.body?.cancel().catch(() => undefined);
     },
   };
+}
+
+/** Graph: the version was last saved by the connected account (`lastModifiedBy.user.id`). */
+function savedByGraphAccount(version: Record<string, unknown>, accountId: string): boolean {
+  return record(record(version.lastModifiedBy)?.user)?.id === accountId;
+}
+
+/** Drive: the revision was last saved by the connected account (`lastModifyingUser.me`). */
+function savedByDriveAccount(revision: Record<string, unknown>): boolean {
+  return record(revision.lastModifyingUser)?.me === true;
 }
 
 /** A Google type other than a document (a sheet, a slide deck, a form): no DOCX version. */

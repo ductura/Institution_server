@@ -3,6 +3,7 @@
 // Drive. Other areas import from here only; http composes it with the real
 // fetch, tests with a fake provider.
 export {
+  APPROVED_PROVIDERS,
   CLOUD_DRIVE_VARIABLES,
   cloudDriveConfigOf,
   cloudDriveProblems,

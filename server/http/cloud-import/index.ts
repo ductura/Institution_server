@@ -1,11 +1,12 @@
 // The import of a saved cloud version (F4-PM2-R21-SRV, M8.11; D-198 t. 1 and
 // t. 5; contract server/contracts/routes/cloud-import.ts). The HTTP edge only:
 // a live session cookie (401), the work id decoded once by workIdFromPath, the
-// provider, the media type, the bounded body and its shape. A provider without
-// an OAuth client is 503 cloud_import_disabled before anything else is read.
-// The database gate of the import comes before the provider is asked, so a
-// work that does not take an import (403) or is not the caller's (404) costs
-// no call. The access token stays in the in-memory store (store.ts), bound to
+// provider, the media type, the bounded body and its shape. On a work route
+// the database gate of the import comes first, so a work that does not take
+// an import (403) or is not the caller's (404) answers so whatever the
+// provider; then a provider without an OAuth client (or not approved, see
+// external/cloud-drive/config.ts) is 503 cloud_import_disabled, before the
+// provider is asked. The access token stays in the in-memory store (store.ts), bound to
 // the session; it never reaches the browser, a log or an error. The version
 // enters through the same reader, manifest and RPC as a file upload, marked
 // importKind cloud-version and evidence kind imported, and is confirmed with

@@ -10,6 +10,9 @@ export const FAKE_CODE = "izmisljeni-kod-pristanka";
 export const FAKE_ACCESS_TOKEN = "izmisljeni-pristupni-token-0001";
 export const FAKE_SECRETS = { microsoft: "izmisljena-tajna-ms", google: "izmisljena-tajna-google" };
 export const FAKE_DOWNLOAD_HOST = "izmisljeno.sharepoint.com";
+/** The Graph id of the connected (invented) account and of an invented co-author. */
+export const FAKE_GRAPH_ACCOUNT = "izmisljeni-racun-0001";
+export const FAKE_GRAPH_COAUTHOR = "izmisljeni-suradnik-0002";
 
 export type FakeVersion = {
   readonly id: string;
@@ -19,6 +22,8 @@ export type FakeVersion = {
   readonly bytes: Uint8Array;
   /** Drive only: a blob revision kept forever may be downloaded as a revision. */
   readonly keepForever?: boolean;
+  /** Saved by a co-author of the shared file, not by the connected account. */
+  readonly byCoauthor?: boolean;
 };
 export type FakeFile = {
   readonly versions: readonly FakeVersion[];
@@ -113,6 +118,10 @@ export function createFakeCloudProvider(
 
     if (url.hostname === "graph.microsoft.com") {
       if (!authorized(init)) return json(401, { error: { code: "InvalidAuthenticationToken" } });
+      if (url.pathname === "/v1.0/me") return json(200, { id: FAKE_GRAPH_ACCOUNT });
+      const graphModifier = (v: FakeVersion) => ({
+        user: { id: v.byCoauthor === true ? FAKE_GRAPH_COAUTHOR : FAKE_GRAPH_ACCOUNT },
+      });
       const m =
         /^\/v1\.0\/drives\/([^/]+)\/items\/([^/]+)\/versions(?:\/([^/]+)(\/content)?)?$/u.exec(
           url.pathname,
@@ -125,13 +134,18 @@ export function createFakeCloudProvider(
             id: v.id,
             lastModifiedDateTime: v.time,
             size: v.size,
+            lastModifiedBy: graphModifier(v),
           })),
         });
       }
       const version = file.versions.find((v) => v.id === m[3]);
       if (version === undefined) return json(404, { error: { code: "itemNotFound" } });
       if (m[4] === undefined)
-        return json(200, { id: version.id, lastModifiedDateTime: version.time });
+        return json(200, {
+          id: version.id,
+          lastModifiedDateTime: version.time,
+          lastModifiedBy: graphModifier(version),
+        });
       return new Response(null, {
         status: 302,
         headers: {
@@ -155,6 +169,11 @@ export function createFakeCloudProvider(
         return version === undefined ? json(404, {}) : bytesOf(version.bytes);
       }
       const GOOGLE_DOC = "application/vnd.google-apps.document";
+      // Like Drive, the modifier comes only when the fields ask for it.
+      const modifier = (v: FakeVersion) =>
+        (url.searchParams.get("fields") ?? "").includes("lastModifyingUser(me)")
+          ? { lastModifyingUser: { me: v.byCoauthor !== true } }
+          : {};
       // The file itself: its type and head revision, or the head's bytes (Drive lists the oldest first).
       const own = /^\/drive\/v3\/files\/([^/]+)$/u.exec(url.pathname);
       if (own !== null) {
@@ -187,6 +206,7 @@ export function createFakeCloudProvider(
             modifiedTime: v.time,
             ...(v.size === undefined ? {} : { size: String(v.size) }),
             ...(file.mimeType === GOOGLE_DOC ? {} : { keepForever: v.keepForever === true }),
+            ...modifier(v),
           })),
         });
       }
@@ -204,6 +224,7 @@ export function createFakeCloudProvider(
         id: version.id,
         modifiedTime: version.time,
         ...(mimeType === GOOGLE_DOC ? {} : { keepForever: version.keepForever === true }),
+        ...modifier(version),
         mimeType,
         ...(mimeType === "application/vnd.google-apps.document"
           ? {

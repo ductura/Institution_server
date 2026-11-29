@@ -5,6 +5,12 @@
 // otherwise it is off and its routes answer 503 cloud_import_disabled, while
 // the import of a local file works as before. A half-configured provider is a
 // start-up problem named by variable, never by value.
+//
+// Microsoft stays off even with its variables (D-198 t. 5): Graph has no
+// delegated read scope narrowed to the one picked file, and the owner has not
+// decided to build M8.11 for it without one (Owner queue, F4-PM2-R21-SRV).
+// The port and the routes keep it tested; only the owner's decision adds it to
+// APPROVED_PROVIDERS.
 
 export type CloudProvider = "microsoft" | "google";
 
@@ -30,6 +36,9 @@ export const CLOUD_DRIVE_VARIABLES = Object.freeze({
   googleClientId: "CLOUD_IMPORT_GOOGLE_CLIENT_ID",
   googleClientSecret: "CLOUD_IMPORT_GOOGLE_CLIENT_SECRET",
 } as const);
+
+/** The providers the owner allowed; another provider is off whatever the environment holds. */
+export const APPROVED_PROVIDERS: ReadonlySet<CloudProvider> = new Set<CloudProvider>(["google"]);
 
 /** Work and school accounts only (OneDrive for work and SharePoint); a tenant variable narrows it. */
 export const DEFAULT_MICROSOFT_TENANT = "organizations";
@@ -74,15 +83,18 @@ export function cloudDriveConfigOf(env: Env): CloudDriveConfig {
     : DEFAULT_MICROSOFT_TENANT;
   return {
     microsoft:
-      usable(v.microsoftClientId, v.microsoftClientSecret) && TENANT_RE.test(tenant)
+      APPROVED_PROVIDERS.has("microsoft") &&
+      usable(v.microsoftClientId, v.microsoftClientSecret) &&
+      TENANT_RE.test(tenant)
         ? {
             clientId: env[v.microsoftClientId] ?? "",
             clientSecret: env[v.microsoftClientSecret] ?? "",
             tenant,
           }
         : null,
-    google: usable(v.googleClientId, v.googleClientSecret)
-      ? { clientId: env[v.googleClientId] ?? "", clientSecret: env[v.googleClientSecret] ?? "" }
-      : null,
+    google:
+      APPROVED_PROVIDERS.has("google") && usable(v.googleClientId, v.googleClientSecret)
+        ? { clientId: env[v.googleClientId] ?? "", clientSecret: env[v.googleClientSecret] ?? "" }
+        : null,
   };
 }
