@@ -26,6 +26,7 @@ import { inspect } from "node:util";
 import { BackupError } from "./age-encryptor.ts";
 import {
   BACKUP_MANIFEST_FILE,
+  BACKUP_NAME_PATTERN,
   BACKUP_SET_PATTERN,
   DEFAULT_RETENTION_DAYS,
   MAX_RETENTION_DAYS,
@@ -59,7 +60,11 @@ const REGION = /^[a-z0-9-]{1,32}$/;
 const ACCESS_KEY_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const SECRET_ACCESS_KEY = /^[\x21-\x7e]{1,128}$/;
 const PREFIX = /^[a-z0-9][a-z0-9_-]{0,62}$/;
-const OBJECT_NAME = /^[A-Za-z0-9._-]{1,255}$/;
+/** A file of a set: a database dump or the manifest; nothing else is ever deleted. */
+function isSetFile(name: string): boolean {
+  if (name === BACKUP_MANIFEST_FILE) return true;
+  return name.endsWith(".dump.age") && BACKUP_NAME_PATTERN.test(name.slice(0, -".dump.age".length));
+}
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const EMPTY_SHA256 = createHash("sha256").digest("hex");
 
@@ -324,7 +329,7 @@ async function readText(response: Response): Promise<string> {
   for await (const chunk of response.body) {
     const part = chunk as Uint8Array;
     size += part.byteLength;
-    if (size > MAX_LIST_BYTES) throw new Error("listing too large");
+    if (size > MAX_LIST_BYTES) throw new BackupError("s3_retention_failed");
     chunks.push(part);
   }
   return Buffer.concat(chunks).toString("utf8");
@@ -351,6 +356,9 @@ function allMatches(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].map((match) => unescapeXml(match[1] ?? ""));
 }
 
+/** A body that broke off while it was read; the request is tried again. */
+class RetryableRead extends Error {}
+
 class Offsite {
   readonly #options: UploadBackupSetOptions;
   readonly #fetch: S3Fetch;
@@ -369,15 +377,17 @@ class Offsite {
   }
 
   /**
-   * One request with retries on a network error or a 5xx answer; any other
-   * answer is returned as it is. `body` is opened anew for every attempt.
+   * One request with retries on a network error or a 5xx answer, also while
+   * `consume` reads the body (it throws RetryableRead for that); any other
+   * answer goes to `consume` as it is. `body` is opened anew for every attempt.
    */
-  async request(
+  async request<T = Response>(
     method: "GET" | "PUT" | "DELETE",
     key: string,
     query: Readonly<Record<string, string>>,
     payload: { sha256: string; bytes: number; open?: () => Promise<Blob> },
-  ): Promise<Response | null> {
+    consume: (response: Response) => Promise<T> = (response) => Promise.resolve(response as T),
+  ): Promise<T | null> {
     for (let attempt = 0; ; attempt += 1) {
       const signed = this.#destination.sign(method, key, query, payload.sha256, this.#now());
       let response: Response | null = null;
@@ -392,8 +402,16 @@ class Offsite {
       } catch {
         response = null;
       }
-      if (response !== null && response.status < 500) return response;
-      if (response !== null) await discard(response);
+      if (response !== null && response.status < 500) {
+        try {
+          return await consume(response);
+        } catch (error) {
+          if (!(error instanceof RetryableRead)) throw error;
+          await discard(response);
+        }
+      } else if (response !== null) {
+        await discard(response);
+      }
       if (attempt >= this.#delays.length) return null;
       await wait(this.#delays[attempt] ?? 0);
     }
@@ -417,33 +435,34 @@ class Offsite {
 
   /** Reads the object back and compares its SHA-256 and size with the manifest. */
   async verify(key: string, object: PlannedObject): Promise<void> {
-    const response = await this.request(
+    const matches = await this.request(
       "GET",
       key,
       {},
       { sha256: EMPTY_SHA256, bytes: object.bytes },
+      async (response) => {
+        if (response.status !== 200 || response.body === null) {
+          await discard(response);
+          return false;
+        }
+        // Hash and count start anew for every attempt.
+        const hash = createHash("sha256");
+        let bytes = 0;
+        try {
+          for await (const chunk of response.body) {
+            const part = chunk as Uint8Array;
+            bytes += part.byteLength;
+            if (bytes > object.bytes) break;
+            hash.update(part);
+          }
+        } catch {
+          // The connection broke while the body was read: read it again.
+          throw new RetryableRead();
+        }
+        return bytes === object.bytes && hash.digest("hex") === object.sha256;
+      },
     );
-    if (response === null) throw new BackupError("s3_verify_failed");
-    if (response.status !== 200 || response.body === null) {
-      await discard(response);
-      throw new BackupError("s3_verify_failed");
-    }
-    const hash = createHash("sha256");
-    let bytes = 0;
-    try {
-      for await (const chunk of response.body) {
-        const part = chunk as Uint8Array;
-        bytes += part.byteLength;
-        if (bytes > object.bytes) break;
-        hash.update(part);
-      }
-    } catch {
-      throw new BackupError("s3_verify_failed");
-    }
-    if (bytes !== object.bytes || hash.digest("hex") !== object.sha256) {
-      await discard(response);
-      throw new BackupError("s3_verify_failed");
-    }
+    if (matches !== true) throw new BackupError("s3_verify_failed");
   }
 
   /** ListObjectsV2 of `prefix`, every page; with `delimiter` the common prefixes. */
@@ -454,18 +473,25 @@ class Offsite {
       const query: Record<string, string> = { "list-type": "2", prefix };
       if (delimiter) query["delimiter"] = "/";
       if (token !== undefined) query["continuation-token"] = token;
-      const response = await this.request("GET", "", query, { sha256: EMPTY_SHA256, bytes: 0 });
-      if (response === null) throw new BackupError("s3_retention_failed");
-      if (response.status !== 200) {
-        await discard(response);
-        throw new BackupError("s3_retention_failed");
-      }
-      let text: string;
-      try {
-        text = await readText(response);
-      } catch {
-        throw new BackupError("s3_retention_failed");
-      }
+      const text = await this.request(
+        "GET",
+        "",
+        query,
+        { sha256: EMPTY_SHA256, bytes: 0 },
+        async (response) => {
+          if (response.status !== 200) {
+            await discard(response);
+            return null;
+          }
+          try {
+            return await readText(response);
+          } catch (error) {
+            // Too large is final; a body that broke off is read again.
+            throw error instanceof BackupError ? error : new RetryableRead();
+          }
+        },
+      );
+      if (text === null) throw new BackupError("s3_retention_failed");
       if (!text.includes("<ListBucketResult")) throw new BackupError("s3_retention_failed");
       found.push(
         ...(delimiter
@@ -503,7 +529,7 @@ class Offsite {
       const time = backupSetTime(name);
       if (time === null || time >= limit) continue;
       for (const key of await this.list(prefix, false)) {
-        if (!key.startsWith(prefix) || !OBJECT_NAME.test(key.slice(prefix.length))) continue;
+        if (!key.startsWith(prefix) || !isSetFile(key.slice(prefix.length))) continue;
         await this.remove(key);
       }
       removed.push(name);

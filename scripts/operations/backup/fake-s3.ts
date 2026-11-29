@@ -45,6 +45,8 @@ export type FakeS3Options = {
   pageSize?: number;
   /** A status to answer instead of handling the request, or null to handle it. */
   intercept?: (request: FakeS3Request) => number | null;
+  /** Whether to send the headers and half the body of a GET, then drop the connection. */
+  breakBody?: (request: FakeS3Request) => boolean;
   /** What is stored for an accepted PUT; lets a test model a store that loses bytes. */
   store?: (key: string, body: Buffer) => Buffer;
 };
@@ -184,6 +186,10 @@ export async function startFakeS3(options: FakeS3Options): Promise<FakeS3> {
       const object = objects.get(key);
       if (object === undefined) return reply(res, 404, "<Error><Code>NoSuchKey</Code></Error>");
       res.writeHead(200, { "content-length": String(object.length) });
+      if (options.breakBody?.(request) === true) {
+        res.write(object.subarray(0, Math.floor(object.length / 2)), () => res.destroy());
+        return;
+      }
       res.end(object);
       return;
     }

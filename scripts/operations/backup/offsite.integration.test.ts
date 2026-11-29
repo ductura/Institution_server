@@ -143,6 +143,8 @@ describe("uploadBackupSet", () => {
     old("ductura-backup-20261030T040000Z"); // under 30 days: kept
     old("ductura-backup-20260101T000000Z", "drugo"); // another prefix: never
     old("ductura-backup-stari"); // not a set name: never
+    // A file of another shape inside an expired set is never deleted.
+    s3.objects.set("ductura/ductura-backup-20261001T031500Z/biljeska.txt", Buffer.from("x"));
     s3.objects.set("ductura/biljeska.txt", Buffer.from("x"));
     const result = await uploadBackupSet({
       set: localSet(),
@@ -155,12 +157,27 @@ describe("uploadBackupSet", () => {
       "ductura-backup-20261029T031500Z",
     ]);
     expect([...s3.objects.keys()].filter((k) => k.includes("202610")).sort()).toEqual([
+      "ductura/ductura-backup-20261001T031500Z/biljeska.txt",
       "ductura/ductura-backup-20261030T040000Z/main.dump.age",
       "ductura/ductura-backup-20261030T040000Z/manifest.json",
     ]);
     expect(s3.objects.has("drugo/ductura-backup-20260101T000000Z/main.dump.age")).toBe(true);
     expect(s3.objects.has("ductura/ductura-backup-stari/main.dump.age")).toBe(true);
     expect(s3.objects.has("ductura/biljeska.txt")).toBe(true);
+    expect([...s3.objects.keys()].filter((k) => k.includes("20261001"))).toEqual([
+      "ductura/ductura-backup-20261001T031500Z/biljeska.txt",
+    ]);
+    expect(
+      s3.requests
+        .filter((r) => r.method === "DELETE")
+        .map((r) => r.key)
+        .sort(),
+    ).toEqual([
+      "ductura/ductura-backup-20261001T031500Z/main.dump.age",
+      "ductura/ductura-backup-20261001T031500Z/manifest.json",
+      "ductura/ductura-backup-20261029T031500Z/main.dump.age",
+      "ductura/ductura-backup-20261029T031500Z/manifest.json",
+    ]);
     expect(s3.objects.has(`ductura/${SET}/manifest.json`)).toBe(true);
     // Paging used the continuation token of the store.
     expect(s3.requests.some((r) => r.query["continuation-token"] !== undefined)).toBe(true);
@@ -209,6 +226,38 @@ describe("uploadBackupSet", () => {
       }),
     );
     expect(code).toBe("s3_verify_failed");
+  });
+
+  it("reads a body again when the connection breaks while it is read", async () => {
+    let breaks = 1;
+    const s3 = await fake({
+      breakBody: (r) => r.key.endsWith("main.dump.age") && breaks-- > 0,
+    });
+    const result = await uploadBackupSet({
+      set: localSet(),
+      destination: destination(s3),
+      now: () => NOW,
+      retryDelaysMs: [0, 0],
+    });
+    expect(result.verified).toBe(true);
+    const reads = s3.requests.filter((r) => r.method === "GET" && r.key.endsWith("main.dump.age"));
+    expect(reads).toHaveLength(2);
+  });
+
+  it("fails the check when every read of a body breaks", async () => {
+    const s3 = await fake({ breakBody: (r) => r.key.endsWith("main.dump.age") });
+    const code = await failure(
+      uploadBackupSet({
+        set: localSet(),
+        destination: destination(s3),
+        now: () => NOW,
+        retryDelaysMs: [0],
+      }),
+    );
+    expect(code).toBe("s3_verify_failed");
+    expect(
+      s3.requests.filter((r) => r.method === "GET" && r.key.endsWith("main.dump.age")),
+    ).toHaveLength(2);
   });
 
   it("retries a 5xx answer and then succeeds", async () => {
