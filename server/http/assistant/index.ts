@@ -58,6 +58,7 @@ import {
   checkResponse,
   composeInstructions,
   parseAssistantRequest,
+  PRACTICE_FEEDBACK_PURPOSE,
   PURPOSE_CATALOG_VERSIONS,
   type AiPolicy,
   type AssignmentRules,
@@ -478,6 +479,17 @@ function requestRoute(deps: AssistantRouteDeps): Route {
           if (live.status === "unavailable") return sendProblem(response, 503, "unavailable");
           return sendJson(response, 200, {
             outcome: "ai_disabled",
+            requestId: null,
+            conversationId: null,
+          });
+        }
+        // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment has its
+        // own route and instructions. Here the database would reserve it and
+        // the rules in code refuse it after mark_sent, spending the budget, so
+        // it is refused before any row, as before the purpose existed.
+        if (parsed.request.purposeKey === PRACTICE_FEEDBACK_PURPOSE) {
+          return sendJson(response, 200, {
+            outcome: "purpose_not_allowed",
             requestId: null,
             conversationId: null,
           });
