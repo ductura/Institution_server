@@ -96,7 +96,8 @@ SELECT is(pg_temp.states('ana'), 'approved:true', 'one milestone is left');
 SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.approve_work_milestone(%L, %L::uuid, NULL)', 'doc-a', '00000000-0000-4000-8000-000000000203')), 'ZD403: forbidden', 'a course teacher cannot approve');
 SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.change_work_milestone(%L, %L::uuid, %L, NULL)', 'doc-a', '00000000-0000-4000-8000-000000000203', 'Nova')), 'ZD409: conflict', 'a course assignment keeps its title');
 SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.delete_work_milestone(%L, %L::uuid)', 'doc-a', '00000000-0000-4000-8000-000000000203')), 'ZD403: forbidden', 'a course teacher cannot delete');
-SELECT is(pg_temp.act('ana', 'submit_work_milestone', ', ''00000000-0000-4000-8000-000000000203''::uuid', 'doc-a'), 'submitted|t|0|-|-', 'a student submits a course milestone');
+-- FUN-PLANER-BAZA: a course milestone is a deadline only; no mentor approves it.
+SELECT is(pg_temp.act('ana', 'submit_work_milestone', ', ''00000000-0000-4000-8000-000000000203''::uuid', 'doc-a'), 'ZD409: conflict', 'a course milestone is not submitted');
 
 SELECT * FROM finish();
 ROLLBACK;
