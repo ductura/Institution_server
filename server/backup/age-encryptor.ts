@@ -49,13 +49,20 @@ export const BACKUP_ERROR_CODES = [
 ] as const;
 export type BackupErrorCode = (typeof BACKUP_ERROR_CODES)[number];
 
-/** A backup or restore that did not happen; `code` is the whole answer. */
+/**
+ * A backup or restore that did not happen; `code` is the whole answer.
+ * `diagnostics` is the end of the failed tool's stderr. It may hold values from
+ * the database, so it stays in memory: the CLI never prints it, only a test or
+ * an operator's debugger reads it.
+ */
 export class BackupError extends Error {
   readonly code: BackupErrorCode;
-  constructor(code: BackupErrorCode) {
+  readonly diagnostics: string;
+  constructor(code: BackupErrorCode, diagnostics = "") {
     super(`backup: ${code}`);
     this.name = "BackupError";
     this.code = code;
+    this.diagnostics = diagnostics;
   }
 }
 
@@ -105,6 +112,19 @@ export function closed(stream: NodeJS.WritableStream): Promise<void> {
 export function drain(stream: NodeJS.ReadableStream | null): void {
   stream?.on("error", () => {});
   stream?.resume();
+}
+
+const DIAGNOSTICS_LIMIT = 8192;
+
+/** Reads a process's diagnostics and keeps only their last 8 KiB, in memory. */
+export function keepTail(stream: NodeJS.ReadableStream | null): () => string {
+  let kept = "";
+  stream?.on("error", () => {});
+  stream?.setEncoding("utf8");
+  stream?.on("data", (chunk: string) => {
+    kept = (kept + chunk).slice(-DIAGNOSTICS_LIMIT);
+  });
+  return () => kept;
 }
 
 /** Pipes `from` into `to`; an error on either side ends in the awaited exit, not a crash. */

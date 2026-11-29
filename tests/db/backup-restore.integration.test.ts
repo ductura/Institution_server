@@ -17,6 +17,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  BackupError,
   createDatabaseBackup,
   restoreDatabaseBackup,
   type CreateBackupResult,
@@ -188,6 +189,11 @@ describe("database backup and restore (POG-BACKUP)", () => {
         encryptor: testEncryptor,
         launch,
         pgBinDir: PG_BIN_DIR,
+      }).catch((error: unknown) => {
+        // Synthetic local data only: pg_restore's own words make a failure readable.
+        throw new Error(
+          `${String(error)}\n${error instanceof BackupError ? error.diagnostics : ""}`,
+        );
       });
       const restoreMs = Math.round(performance.now() - started);
       const [before, after] = await Promise.all([

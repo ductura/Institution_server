@@ -17,6 +17,7 @@ import {
   closed,
   drain,
   exitOf,
+  keepTail,
   type Encryptor,
   type Launch,
 } from "./age-encryptor.ts";
@@ -175,7 +176,7 @@ export async function restoreDatabaseBackup(options: RestoreOptions): Promise<Re
     target.env,
   );
   const exited = exitOf(child);
-  drain(child.stderr);
+  const diagnostics = keepTail(child.stderr);
   drain(child.stdout);
   const stdin = child.stdin;
   if (stdin === null) throw new BackupError("restore_failed");
@@ -195,7 +196,7 @@ export async function restoreDatabaseBackup(options: RestoreOptions): Promise<Re
       : new BackupError("decrypt_failed");
   }
   if (restore.status === "rejected" || restore.value !== 0) {
-    throw new BackupError("restore_failed");
+    throw new BackupError("restore_failed", diagnostics());
   }
   return {
     name: entry.name,

@@ -20,6 +20,7 @@ import {
   BackupError,
   drain,
   exitOf,
+  keepTail,
   type Encryptor,
   type Launch,
   type ProcessEnv,
@@ -186,7 +187,7 @@ async function dumpOne(
     target.env,
   );
   const exited = exitOf(child);
-  drain(child.stderr);
+  const diagnostics = keepTail(child.stderr);
   if (child.stdout === null) throw new BackupError("dump_failed");
   const stdout = child.stdout;
   // An encryptor that fails stops reading; the rest of the dump is drained so
@@ -203,7 +204,9 @@ async function dumpOne(
       ? encryption.reason
       : new BackupError("encrypt_failed");
   }
-  if (dump.status === "rejected" || dump.value !== 0) throw new BackupError("dump_failed");
+  if (dump.status === "rejected" || dump.value !== 0) {
+    throw new BackupError("dump_failed", diagnostics());
+  }
   const digest = await fileDigest(join(setDir, file));
   return {
     name: database.name,
