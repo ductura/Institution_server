@@ -85,7 +85,7 @@ type Work = {
 };
 
 /** One cookie jar per student. Every hop stays on the expected local origin. */
-function browser(origin: string, issuer: string) {
+function browser(origin: string, issuer: string, forwardedFor?: string) {
   const jars = new Map([origin, issuer].map((host) => [host, new Map<string, string>()]));
   return async (url: URL, init: RequestInit = {}) => {
     const jar = jars.get(url.origin);
@@ -93,6 +93,10 @@ function browser(origin: string, issuer: string) {
       throw new Error("Neočekivano odredište lokalne prijave.");
     const headers = new Headers(init.headers);
     headers.set("cookie", [...jar].map(([key, value]) => `${key}=${value}`).join("; "));
+    // Load preparation only: a stack started with TRUSTED_PROXIES counts each
+    // synthetic student as its own client IP, as behind the real proxy.
+    if (forwardedFor !== undefined && url.origin === origin)
+      headers.set("x-forwarded-for", forwardedFor);
     const response = await fetch(url, {
       ...init,
       headers,
@@ -122,8 +126,13 @@ async function redirect(response: Response, expectedOrigin: string, path?: strin
   return url;
 }
 
-export async function signInSession(origin: string, issuer: string, account: string) {
-  const go = browser(origin, issuer);
+export async function signInSession(
+  origin: string,
+  issuer: string,
+  account: string,
+  forwardedFor?: string,
+) {
+  const go = browser(origin, issuer, forwardedFor);
   const login = new URL("/api/v1/auth/login?returnTo=/aplikacija/", origin);
   const authorize = await redirect(await go(login), issuer);
   const interaction = await redirect(await go(authorize), issuer);
