@@ -1,0 +1,432 @@
+// The port to the saved versions of one file in OneDrive, SharePoint
+// (Microsoft Graph) and Google Drive (F4-PM2-R21-SRV, M8.11; D-198 t. 1 and
+// t. 5). Delegated access to the file the student picked, never a sign-in
+// (D-09): authorization code with PKCE S256, the narrowest read scope, no
+// refresh token. The port opens no connection of its own: every call goes
+// through the `fetch` the caller injects, so tests use a fake provider and
+// only the entry point passes the real one. The access token comes in and is
+// never logged or returned; a provider's answer never reaches an error.
+import { createHash } from "node:crypto";
+
+import type { CloudDriveConfig, CloudProvider } from "./config.ts";
+
+export type CloudDriveFetch = (url: string, init: RequestInit) => Promise<Response>;
+
+export type CloudVersion = {
+  readonly versionId: string;
+  /** The provider's time of the version, cut to the whole UTC minute. */
+  readonly savedAt: string;
+  readonly byteLength: number | null;
+};
+
+export type CloudRefusal = "not_connected" | "not_found" | "invalid" | "too_large" | "unavailable";
+export type CloudResult<T> = { ok: true; value: T } | { ok: false; reason: CloudRefusal };
+
+export type CloudDrive = {
+  enabled(provider: CloudProvider): boolean;
+  /** The consent page; throws when the provider is off. */
+  authorizationUrl(
+    provider: CloudProvider,
+    input: { state: string; codeVerifier: string; redirectUri: string },
+  ): string;
+  exchangeCode(
+    provider: CloudProvider,
+    input: { code: string; codeVerifier: string; redirectUri: string },
+  ): Promise<{ ok: true; accessToken: string; expiresInSeconds: number } | { ok: false }>;
+  listVersions(
+    provider: CloudProvider,
+    accessToken: string,
+    fileRef: string,
+  ): Promise<CloudResult<readonly CloudVersion[]>>;
+  readVersion(
+    provider: CloudProvider,
+    accessToken: string,
+    fileRef: string,
+    versionId: string,
+    maxBytes: number,
+  ): Promise<CloudResult<{ bytes: Uint8Array; savedAt: string }>>;
+  /** Best effort: the provider forgets the token where it offers that (Google). */
+  revoke(provider: CloudProvider, accessToken: string): Promise<void>;
+};
+
+/** Read files the user can open (OneDrive for work and SharePoint); no write, no offline access. */
+export const MICROSOFT_SCOPE = "https://graph.microsoft.com/Files.Read.All";
+/** Only files the user opened with this application (the Google Picker); no other Drive file. */
+export const GOOGLE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+export const GOOGLE_DOCUMENT_TYPE = "application/vnd.google-apps.document";
+export const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+/** The most versions read from one list (the provider's first page). */
+export const MAX_CLOUD_VERSIONS = 200;
+const MAX_METADATA_BYTES = 1024 * 1024;
+const MAX_TOKEN_LENGTH = 16 * 1024;
+const TIMEOUT_MS = 15_000;
+const ID_PART = /^[A-Za-z0-9!._-]{1,256}$/u;
+const VERSION_ID = /^[A-Za-z0-9!._:-]{1,256}$/u;
+
+const GRAPH = "https://graph.microsoft.com/v1.0";
+const DRIVE = "https://www.googleapis.com/drive/v3";
+const GOOGLE_AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
+const GOOGLE_REVOKE = "https://oauth2.googleapis.com/revoke";
+const microsoftLogin = (tenant: string) =>
+  `https://login.microsoftonline.com/${encodeURIComponent(tenant)}/oauth2/v2.0`;
+/** Hosts a download may be redirected to; the token never goes with the redirect. */
+const MICROSOFT_DOWNLOAD_HOSTS = [".sharepoint.com", ".1drv.com", ".svc.ms", ".livefilestore.com"];
+const GOOGLE_EXPORT_HOSTS = ["docs.google.com", "www.googleapis.com"];
+const GOOGLE_DOWNLOAD_HOSTS = [".googleusercontent.com"];
+
+const pkceChallenge = (verifier: string) =>
+  createHash("sha256").update(verifier, "utf8").digest("base64url");
+
+/** A time the provider gave, cut to its whole UTC minute; null when it is not one. */
+export function wholeMinuteOf(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 64) return null;
+  const ms = Date.parse(value);
+  if (!Number.isFinite(ms)) return null;
+  return new Date(Math.floor(ms / 60_000) * 60_000).toISOString();
+}
+
+/** The parts of a file reference for a provider, or null when it is not its form. */
+export function fileRefParts(
+  provider: CloudProvider,
+  fileRef: string,
+): { driveId: string; itemId: string } | { fileId: string } | null {
+  const parts = fileRef.split(":");
+  if (!parts.every((part) => ID_PART.test(part))) return null;
+  if (provider === "microsoft") {
+    return parts.length === 2 ? { driveId: parts[0] ?? "", itemId: parts[1] ?? "" } : null;
+  }
+  return parts.length === 1 ? { fileId: parts[0] ?? "" } : null;
+}
+
+const statusRefusal = (status: number): CloudRefusal =>
+  status === 401
+    ? "not_connected"
+    : status === 403 || status === 404 || status === 400 || status === 410
+      ? "not_found"
+      : "unavailable";
+
+/** At most `max` bytes of the body; null when it is longer or breaks. */
+async function boundedBytes(
+  response: Response,
+  max: number,
+): Promise<Uint8Array | null | "too_large"> {
+  const declared = Number(response.headers.get("content-length") ?? Number.NaN);
+  if (Number.isFinite(declared) && declared > max) {
+    await response.body?.cancel().catch(() => undefined);
+    return "too_large";
+  }
+  const reader = response.body?.getReader();
+  if (reader === undefined) return new Uint8Array(0);
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) {
+        await reader.cancel().catch(() => undefined);
+        return "too_large";
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return bytes;
+}
+
+async function boundedJson(response: Response): Promise<unknown> {
+  const bytes = await boundedBytes(response, MAX_METADATA_BYTES);
+  if (bytes === null || bytes === "too_large") return undefined;
+  try {
+    return (await new Response(bytes).json()) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+const record = (value: unknown): Record<string, unknown> | null =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+
+function hostAllowed(url: URL, hosts: readonly string[]): boolean {
+  if (url.protocol !== "https:" || url.username !== "" || url.password !== "" || url.port !== "") {
+    return false;
+  }
+  return hosts.some((host) =>
+    host.startsWith(".")
+      ? url.hostname.endsWith(host) && url.hostname.length > host.length
+      : url.hostname === host,
+  );
+}
+
+export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetch): CloudDrive {
+  const call = async (url: string, init: RequestInit): Promise<Response | null> => {
+    try {
+      return await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    } catch {
+      return null;
+    }
+  };
+  const bearer = (token: string) => ({
+    authorization: `Bearer ${token}`,
+    accept: "application/json",
+  });
+
+  const getJson = async (
+    url: string,
+    token: string,
+  ): Promise<CloudResult<Record<string, unknown>>> => {
+    const response = await call(url, { method: "GET", headers: bearer(token), redirect: "error" });
+    if (response === null) return { ok: false, reason: "unavailable" };
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      return { ok: false, reason: statusRefusal(response.status) };
+    }
+    const body = record(await boundedJson(response));
+    return body === null ? { ok: false, reason: "unavailable" } : { ok: true, value: body };
+  };
+
+  /**
+   * The bytes at `url` with the token; a redirect is followed once, only to a
+   * listed host and without the token (a pre-authorised download address).
+   */
+  const download = async (
+    url: string,
+    token: string,
+    maxBytes: number,
+    redirectHosts: readonly string[],
+  ): Promise<CloudResult<Uint8Array>> => {
+    let response = await call(url, {
+      method: "GET",
+      headers: { authorization: `Bearer ${token}` },
+      redirect: "manual",
+    });
+    if (response !== null && response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      await response.body?.cancel().catch(() => undefined);
+      let target: URL;
+      try {
+        target = new URL(location ?? "");
+      } catch {
+        return { ok: false, reason: "unavailable" };
+      }
+      if (!hostAllowed(target, redirectHosts)) return { ok: false, reason: "unavailable" };
+      response = await call(target.href, { method: "GET", redirect: "error" });
+    }
+    if (response === null) return { ok: false, reason: "unavailable" };
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      return { ok: false, reason: statusRefusal(response.status) };
+    }
+    const bytes = await boundedBytes(response, maxBytes);
+    if (bytes === "too_large") return { ok: false, reason: "too_large" };
+    if (bytes === null) return { ok: false, reason: "unavailable" };
+    return bytes.byteLength === 0 ? { ok: false, reason: "invalid" } : { ok: true, value: bytes };
+  };
+
+  const versionOf = (id: unknown, time: unknown, size: unknown): CloudVersion | null => {
+    const savedAt = wholeMinuteOf(time);
+    if (typeof id !== "string" || !VERSION_ID.test(id) || savedAt === null) return null;
+    const n = typeof size === "string" && /^\d{1,15}$/u.test(size) ? Number(size) : size;
+    return {
+      versionId: id,
+      savedAt,
+      byteLength: typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n : null,
+    };
+  };
+
+  const client = (provider: CloudProvider) => {
+    const found = provider === "microsoft" ? config.microsoft : config.google;
+    if (found === null) throw new Error(`cloud provider ${provider} is off`);
+    return found;
+  };
+
+  return {
+    enabled: (provider) => (provider === "microsoft" ? config.microsoft : config.google) !== null,
+
+    authorizationUrl(provider, input) {
+      const common = {
+        client_id: client(provider).clientId,
+        response_type: "code",
+        redirect_uri: input.redirectUri,
+        state: input.state,
+        code_challenge: pkceChallenge(input.codeVerifier),
+        code_challenge_method: "S256",
+        prompt: "select_account",
+      };
+      if (provider === "microsoft") {
+        const query = new URLSearchParams({ ...common, scope: MICROSOFT_SCOPE });
+        query.set("response_mode", "query");
+        return `${microsoftLogin(config.microsoft?.tenant ?? "")}/authorize?${query.toString()}`;
+      }
+      const query = new URLSearchParams({ ...common, scope: GOOGLE_SCOPE });
+      // Online access only: no refresh token, nothing kept past the token's hour.
+      query.set("access_type", "online");
+      query.set("include_granted_scopes", "false");
+      return `${GOOGLE_AUTHORIZE}?${query.toString()}`;
+    },
+
+    async exchangeCode(provider, input) {
+      const { clientId, clientSecret } = client(provider);
+      const url =
+        provider === "microsoft"
+          ? `${microsoftLogin(config.microsoft?.tenant ?? "")}/token`
+          : GOOGLE_TOKEN;
+      const body = new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: "authorization_code",
+        code: input.code,
+        redirect_uri: input.redirectUri,
+        code_verifier: input.codeVerifier,
+        ...(provider === "microsoft" ? { scope: MICROSOFT_SCOPE } : {}),
+      });
+      const response = await call(url, {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          accept: "application/json",
+        },
+        body: body.toString(),
+        redirect: "error",
+      });
+      if (response === null) return { ok: false };
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        return { ok: false };
+      }
+      const answer = record(await boundedJson(response));
+      const token = answer?.access_token;
+      const expires = answer?.expires_in;
+      const type = answer?.token_type;
+      if (
+        typeof token !== "string" ||
+        token.length === 0 ||
+        token.length > MAX_TOKEN_LENGTH ||
+        !/^[\x21-\x7e]+$/u.test(token) ||
+        (typeof type === "string" && type.toLowerCase() !== "bearer") ||
+        typeof expires !== "number" ||
+        !Number.isFinite(expires) ||
+        expires <= 0
+      ) {
+        return { ok: false };
+      }
+      return { ok: true, accessToken: token, expiresInSeconds: expires };
+    },
+
+    async listVersions(provider, accessToken, fileRef) {
+      const parts = fileRefParts(provider, fileRef);
+      if (parts === null) return { ok: false, reason: "invalid" };
+      if ("driveId" in parts) {
+        const url = `${GRAPH}/drives/${encodeURIComponent(parts.driveId)}/items/${encodeURIComponent(parts.itemId)}/versions`;
+        const answer = await getJson(url, accessToken);
+        if (!answer.ok) return answer;
+        const value = Array.isArray(answer.value.value) ? answer.value.value : [];
+        const versions = value
+          .map((entry) => {
+            const v = record(entry);
+            return v === null ? null : versionOf(v.id, v.lastModifiedDateTime, v.size);
+          })
+          .filter((v): v is CloudVersion => v !== null);
+        return { ok: true, value: newestFirst(versions) };
+      }
+      const query = new URLSearchParams({
+        pageSize: String(MAX_CLOUD_VERSIONS),
+        fields: "revisions(id,modifiedTime,size)",
+      });
+      const url = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions?${query.toString()}`;
+      const answer = await getJson(url, accessToken);
+      if (!answer.ok) return answer;
+      const value = Array.isArray(answer.value.revisions) ? answer.value.revisions : [];
+      const versions = value
+        .map((entry) => {
+          const v = record(entry);
+          return v === null ? null : versionOf(v.id, v.modifiedTime, v.size);
+        })
+        .filter((v): v is CloudVersion => v !== null);
+      return { ok: true, value: newestFirst(versions) };
+    },
+
+    async readVersion(provider, accessToken, fileRef, versionId, maxBytes) {
+      const parts = fileRefParts(provider, fileRef);
+      if (parts === null || !VERSION_ID.test(versionId)) return { ok: false, reason: "invalid" };
+      if ("driveId" in parts) {
+        const base = `${GRAPH}/drives/${encodeURIComponent(parts.driveId)}/items/${encodeURIComponent(parts.itemId)}/versions/${encodeURIComponent(versionId)}`;
+        const meta = await getJson(base, accessToken);
+        if (!meta.ok) return meta;
+        const savedAt = wholeMinuteOf(meta.value.lastModifiedDateTime);
+        if (savedAt === null) return { ok: false, reason: "unavailable" };
+        const bytes = await download(
+          `${base}/content`,
+          accessToken,
+          maxBytes,
+          MICROSOFT_DOWNLOAD_HOSTS,
+        );
+        return bytes.ok ? { ok: true, value: { bytes: bytes.value, savedAt } } : bytes;
+      }
+      const base = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions/${encodeURIComponent(versionId)}`;
+      const meta = await getJson(
+        `${base}?fields=id,modifiedTime,mimeType,exportLinks`,
+        accessToken,
+      );
+      if (!meta.ok) return meta;
+      const savedAt = wholeMinuteOf(meta.value.modifiedTime);
+      if (savedAt === null) return { ok: false, reason: "unavailable" };
+      let url = `${base}?alt=media`;
+      if (meta.value.mimeType === GOOGLE_DOCUMENT_TYPE) {
+        const link = record(meta.value.exportLinks)?.[DOCX_TYPE];
+        let target: URL;
+        try {
+          target = new URL(typeof link === "string" ? link : "");
+        } catch {
+          return { ok: false, reason: "invalid" };
+        }
+        if (!hostAllowed(target, GOOGLE_EXPORT_HOSTS)) return { ok: false, reason: "invalid" };
+        url = target.href;
+      } else if (
+        typeof meta.value.mimeType === "string" &&
+        meta.value.mimeType.startsWith("application/vnd.google-apps.")
+      ) {
+        // A sheet, a slide deck or another Google type has no DOCX version.
+        return { ok: false, reason: "invalid" };
+      }
+      const bytes = await download(url, accessToken, maxBytes, GOOGLE_DOWNLOAD_HOSTS);
+      return bytes.ok ? { ok: true, value: { bytes: bytes.value, savedAt } } : bytes;
+    },
+
+    async revoke(provider, accessToken) {
+      if (provider !== "google") return;
+      const response = await call(GOOGLE_REVOKE, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ token: accessToken }).toString(),
+        redirect: "error",
+      });
+      await response?.body?.cancel().catch(() => undefined);
+    },
+  };
+}
+
+function newestFirst(versions: CloudVersion[]): readonly CloudVersion[] {
+  return versions
+    .map((version, index) => ({ version, index }))
+    .sort((a, b) =>
+      a.version.savedAt === b.version.savedAt
+        ? a.index - b.index
+        : a.version.savedAt < b.version.savedAt
+          ? 1
+          : -1,
+    )
+    .slice(0, MAX_CLOUD_VERSIONS)
+    .map(({ version }) => version);
+}

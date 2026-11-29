@@ -64,6 +64,39 @@ function takesImport(state: State, work: Work): boolean {
   return assignment?.content.importAllowed === true && work.state !== "submitted";
 }
 
+/**
+ * Records a prepared import made by another route (a cloud version), so
+ * work.imports.confirm.post and work.imports.get see it like any other.
+ */
+export function registerFakeImport(
+  state: State,
+  importId: string,
+  prepared: {
+    readonly documentId: string;
+    readonly manifestSha256: string;
+    readonly preparedAt: number;
+    readonly baseRevision: number;
+    readonly rawByteLength: number;
+  },
+): void {
+  importsOf(state).set(importId, {
+    ...prepared,
+    fileName: null,
+    confirmedAt: null,
+    eventId: null,
+  });
+}
+
+/** How many imports a fake state holds (the next one is this plus one). */
+export function fakeImportCount(state: State): number {
+  return importsOf(state).size;
+}
+
+/** "Dopušten uvoz" on the current version and the work not submitted. */
+export function fakeTakesImport(state: State, work: Work): boolean {
+  return takesImport(state, work);
+}
+
 export const IMPORT_HANDLERS: Handlers = {
   // The student owner and a teacher of the assignment read the metadata only.
   "work.imports.get": ({ state, account, params, now }) => {

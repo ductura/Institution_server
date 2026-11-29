@@ -1,0 +1,27 @@
+# server/external/cloud-drive
+
+Područje iz [karte servera](../../../docs/server-map.md).
+
+## Što radi
+
+Port spremljenih verzija jedne datoteke koju student izričito odabere u OneDriveu, SharePointu (oboje Microsoft Graph, pružatelj `microsoft`) i Google Driveu (pružatelj `google`), F4-PM2-R21-SRV (M8.11; Ductus D-198 t. 1 i t. 5). Pristup je delegiran na datoteku, nikad prijava (D-09): autorizacijski kod s PKCE S256, najuži opseg za čitanje (`Files.Read.All` za Graph, `drive.file` za Drive), bez osvježavajućeg tokena. Port daje stranicu pristanka (`authorizationUrl`), razmjenu koda (`exchangeCode`), popis verzija (`listVersions`, najviše 200, najnovije prvo, vrijeme odrezano na cijelu UTC minutu), čitanje jedne verzije (`readVersion`, najviše zadani broj bajtova; Google dokument kao DOCX izvoz) i povlačenje (`revoke`, samo Google ga nudi).
+
+Port ne otvara vezu sam: sve ide kroz `fetch` koji preda pozivatelj (`createCloudDrive(config, fetch)`), pa testovi koriste lažnog pružatelja, a pravi `fetch` daje samo ulazna točka. Preusmjerenje preuzimanja slijedi se jednom, samo na navedene hostove i bez tokena. Odgovor pružatelja nikad ne ulazi u grešku ni zapis; ishodi su zatvoreni kodovi (`not_connected`, `not_found`, `invalid`, `too_large`, `unavailable`).
+
+Konfiguracija je samo iz okoline (`cloudDriveConfigOf(env)`): `CLOUD_IMPORT_MICROSOFT_CLIENT_ID` i `CLOUD_IMPORT_MICROSOFT_CLIENT_SECRET` (uz neobavezni `CLOUD_IMPORT_MICROSOFT_TENANT`, zadano `organizations`), te `CLOUD_IMPORT_GOOGLE_CLIENT_ID` i `CLOUD_IMPORT_GOOGLE_CLIENT_SECRET`. Pružatelj bez para varijabli je isključen; pola para je problem pokretanja (`cloudDriveProblems`) koji imenuje varijablu, nikad vrijednost.
+
+## Tko ga zove
+
+`http` (rute `server/http/cloud-import`).
+
+## Koje podatke dira
+
+Ništa trajno. Token i bajtovi verzije postoje samo tijekom poziva.
+
+## Što izvozi
+
+`createCloudDrive`, `cloudDriveConfigOf`, `cloudDriveProblems`, `CLOUD_DRIVE_VARIABLES`, `DEFAULT_MICROSOFT_TENANT`, `MICROSOFT_SCOPE`, `GOOGLE_SCOPE`, `MAX_CLOUD_VERSIONS`, `fileRefParts`, `wholeMinuteOf`, `DOCX_TYPE`, `GOOGLE_DOCUMENT_TYPE` i tipove porta.
+
+## Što ne smije uvoziti
+
+Ništa iz drugih područja (karta §2); samo `node:crypto` za PKCE. Ne čita okolinu ni globalni `fetch` (`no-network.test.ts`).
