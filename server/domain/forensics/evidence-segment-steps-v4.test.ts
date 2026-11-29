@@ -97,13 +97,13 @@ describe("segment step format v4 (SRV-10E)", () => {
     "takes %s under v4 exactly when the document's v4 parser takes it",
     (_, steps) => {
       const parsed = parseEditSteps(V4, steps).ok;
-      for (const schema of [
-        EVIDENCE_SEGMENT_SCHEMA_V2,
-        EVIDENCE_SEGMENT_SCHEMA_V3,
-        EVIDENCE_SEGMENT_SCHEMA_V4,
-      ]) {
+      for (const schema of [EVIDENCE_SEGMENT_SCHEMA_V2, EVIDENCE_SEGMENT_SCHEMA_V3]) {
         expect(isEvidenceSegment(segment(V4, steps, schema))).toBe(parsed);
       }
+      // KR-V4-SRV: the v4 parser takes these steps now; a v4 header around an
+      // event of the editor alone is still refused (content an older segment
+      // version carries never has two schemas), whatever the steps.
+      expect(isEvidenceSegment(segment(V4, steps, EVIDENCE_SEGMENT_SCHEMA_V4))).toBe(false);
     },
   );
 

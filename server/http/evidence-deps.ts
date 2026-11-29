@@ -20,6 +20,7 @@ import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
+  createEditStepsV4Replayer,
   type EvidencePayloadLocator,
   type EvidencePayloadPresence,
   type EvidencePayloadStore,
@@ -171,8 +172,8 @@ export function evidenceIngestDependencies(
 
 /**
  * F4S-08: the replayer of a text work's version, the same a submission
- * reconstructs it with (submission-record.ts); none for v4, whose steps the
- * commit does not check yet.
+ * reconstructs it with (submission-record.ts); v4 reads `ductus-edit-steps-v4`
+ * (KR-V4-SRV).
  */
 export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplayerOf"]> = (
   documentSchemaVersion,
@@ -181,6 +182,7 @@ export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplaye
   if (documentSchemaVersion === 1) return createEditStepsV1Replayer();
   if (documentSchemaVersion === 2) return createEditStepsV1OnV2Replayer();
   if (documentSchemaVersion === 3) return createEditStepsV3Replayer();
+  if (documentSchemaVersion === 4) return createEditStepsV4Replayer();
   return null;
 };
 
