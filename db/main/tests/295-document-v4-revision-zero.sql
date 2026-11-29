@@ -49,12 +49,13 @@ SELECT ok(NOT has_function_privilege('ductus_app', 'evidence.revision_zero_docum
 SELECT ok(NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'),
   'the evidence role keeps no CREATE on its schema after the migration');
 
--- 3. No work starts from it yet: the opener still writes the v1 revision 0
--- for a text work (contract §10, §11 t. 5 and 6).
+-- 3. KR-V4-SRV (20261221170000, contract §10 "a later step of the
+-- database"): the opener writes this revision 0 for a new text work; no work
+-- of the fixture is v4 before it is opened (db/main/tests/302-open-work-v4.sql).
 SELECT ok(
   (SELECT p.prosrc FROM pg_proc p
-    WHERE p.oid = 'app.open_student_work(uuid, boolean)'::regprocedure) NOT LIKE '%revision_zero_document_v4%',
-  'app.open_student_work does not open a work from the v4 revision 0');
+    WHERE p.oid = 'app.open_student_work(uuid, boolean)'::regprocedure) LIKE '%revision_zero_document_v4()%',
+  'app.open_student_work opens a new text work from the v4 revision 0');
 SELECT is_empty($$
   SELECT 1 FROM evidence.document_revision WHERE revision = 0 AND content_hash = '52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5' $$,
   'no work in the fixture has a v4 revision 0');

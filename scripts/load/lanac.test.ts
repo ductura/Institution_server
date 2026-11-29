@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V4_SHA256,
   verifyEvidenceChainV2,
 } from "../../server/domain/index.ts";
 
@@ -49,5 +51,32 @@ describe("buildCommitChain", () => {
       buildCommitChain({ ...work, documentHash: "0".repeat(64) }, ["a"], minute, "x"),
     ).toThrow();
     expect(() => buildCommitChain(work, [], minute, "x")).toThrow();
+  });
+
+  it("KR-V4-SRV: builds the chain of a new v4 work in ductus-edit-steps-v4", async () => {
+    const v4: OpenedWork = {
+      ...work,
+      document: Buffer.from(REVISION_ZERO_V4_JCS, "utf8").toString("base64"),
+      documentHash: REVISION_ZERO_V4_SHA256,
+    };
+    const chain = buildCommitChain(v4, ["Prvi.", " Drugi."], minute, "t4");
+    const last = JSON.parse(decode(chain.at(-1)?.document ?? "")) as Record<string, unknown>;
+    expect(last).toMatchObject({ schemaVersion: 4, sources: [] });
+    expect(JSON.stringify(last)).toContain('"text":"Prvi. Drugi."');
+    const payloads = chain.map((commit) => decode(commit.segments[0] ?? ""));
+    expect(JSON.parse(payloads[0] ?? "")).toMatchObject({
+      captureContext: { transactionFormat: "ductus-edit-steps-v4" },
+    });
+    const verified = await verifyEvidenceChainV2(payloads, {
+      segmentHash: createHash("sha256")
+        .update(payloads.at(-1) ?? "")
+        .digest("hex"),
+      segmentCount: 2,
+    });
+    expect(verified).toMatchObject({ ok: true, discontinuities: [] });
+    // The v4 bytes under the v1 hash are not revision 0 of either version.
+    expect(() =>
+      buildCommitChain({ ...v4, documentHash: REVISION_ZERO_SHA256 }, ["a"], minute, "x"),
+    ).toThrow();
   });
 });
