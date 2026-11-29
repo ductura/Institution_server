@@ -74,7 +74,10 @@ function answerOf(opened: OpenWorkResult): EvidenceAnswer | { readonly body: unk
     documentHash: work.documentHash,
     headSegmentHash: work.headSegmentHash,
     lastSequenceTo: work.lastSequenceTo,
-    schemaVersion: work.schemaVersion,
+    // KR-V4-SRV: schemaVersion takes 1 to 3 only; a v4 work names its version in
+    // workSchemaVersion alone (version = workSchemaVersion ?? schemaVersion).
+    ...(work.schemaVersion === 4 ? {} : { schemaVersion: work.schemaVersion }),
+    ...((work.workKind ?? "text") === "text" ? { workSchemaVersion: work.schemaVersion } : {}),
     revisionZeroHash: work.revisionZeroHash,
     document: Buffer.from(snapshot, "utf8").toString("base64"),
     receiptKeys: work.receiptKeys,

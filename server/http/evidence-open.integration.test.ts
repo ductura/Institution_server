@@ -343,6 +343,7 @@ describe("Ductus open-route: the route over the real opener", () => {
       headSegmentHash: "b".repeat(64),
       lastSequenceTo: 7,
       schemaVersion: 3,
+      workSchemaVersion: 3,
       revisionZeroHash: V3_ZERO,
       receiptKeys: [expect.objectContaining({ keyId: "kljuc-r", purpose: "receipt" })],
       submitted: false,
@@ -370,7 +371,36 @@ describe("Ductus open-route: the route over the real opener", () => {
     expect(body.workKind).toBe("slides");
     expect(body.slidesSchemaVersion).toBe(1);
     expect(body.schemaVersion).toBe(1);
+    expect(body).not.toHaveProperty("workSchemaVersion");
     expect(body.revisionZeroHash).toBe(SLIDES_REVISION_ZERO_SHA256);
+  });
+
+  // KR-V4-SRV (contract v4 §10): a v4 work names its version in workSchemaVersion
+  // alone; schemaVersion stays 1 to 3 (contracts:breaking).
+  it("opens a v4 text work with workSchemaVersion 4 and no schemaVersion", async () => {
+    const V4_ZERO = "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5";
+    realOpener([{ submitted: false }], [{ content_hash: V4_ZERO }]);
+    const answer = await post(`{"assignmentId":"${A1}","start":true}`);
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body).not.toHaveProperty("schemaVersion");
+    expect(body).toMatchObject({
+      workSchemaVersion: 4,
+      revisionZeroHash: V4_ZERO,
+      workKind: "text",
+    });
+  });
+
+  it.each([
+    [1, "a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b"],
+    [2, "8f8aa5047daa07e8d68f4952aa70ab3c671eccdf6191bfaf6dcba591735f2618"],
+  ])("opens a v%s text work with the same version in both fields", async (version, hash) => {
+    realOpener([{ submitted: false }], [{ content_hash: hash }]);
+    const body = JSON.parse((await post(`{"assignmentId":"${A1}"}`)).body) as Record<
+      string,
+      unknown
+    >;
+    expect(body).toMatchObject({ schemaVersion: version, workSchemaVersion: version });
   });
 
   it.each([true, false])(

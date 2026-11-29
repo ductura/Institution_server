@@ -2,9 +2,16 @@
 // (docs/contracts/document-schema-v3.md §6 and §7). The hashes are the
 // written hex of the contracts, never recomputed here. Every identifier is
 // invented.
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
-import { sheetDigest, sheetRevisionZeroDocument } from "../domain/index.ts";
+import {
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V4_SHA256,
+  sheetDigest,
+  sheetRevisionZeroDocument,
+} from "../domain/index.ts";
 
 import {
   readWorkVersion,
@@ -16,6 +23,8 @@ import type { ActorTransaction } from "./with-actor.ts";
 const V1 = "a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b";
 const V2 = "8f8aa5047daa07e8d68f4952aa70ab3c671eccdf6191bfaf6dcba591735f2618";
 const V3 = "b6d1831785f40ae90b5a44a70d28b401913eecd347f02961f14874734fcd9141";
+// KR-V4-SRV: written hex of docs/contracts/document-schema-v4.md §10.
+const V4 = "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5";
 // SRV-V14-SHEET-COMMIT: written hex of the spreadsheet revision 0 (sha256sum).
 const SHEET = "70f7ffa27faf9f771316120c2b2f94e351aed32af3b94177d4c85ff56b0066e4";
 
@@ -31,15 +40,22 @@ const tx = (rows: Record<string, unknown>[]) => {
 };
 
 describe("schemaVersionOfRevisionZero", () => {
-  it("names v1, v2 and v3 by the hex their contracts write", () => {
+  it("names v1, v2, v3 and v4 by the hex their contracts write", () => {
     expect(schemaVersionOfRevisionZero(V1)).toBe(1);
     expect(schemaVersionOfRevisionZero(V2)).toBe(2);
     expect(schemaVersionOfRevisionZero(V3)).toBe(3);
+    expect(schemaVersionOfRevisionZero(V4)).toBe(4);
+  });
+
+  it("ties the written v4 hex to the domain's v4 revision 0", () => {
+    expect(REVISION_ZERO_V4_SHA256).toBe(V4);
+    expect(createHash("sha256").update(REVISION_ZERO_V4_JCS, "utf8").digest("hex")).toBe(V4);
   });
 
   it.each([
     "a".repeat(64),
     V3.toUpperCase(),
+    V4.toUpperCase(),
     ` ${V3}`,
     "__proto__",
     "toString",
@@ -93,6 +109,8 @@ describe("readWorkVersion of a spreadsheet work (SRV-V14-SHEET-COMMIT)", () => {
   it.each([
     ["a text revision 0 on a spreadsheet work", "spreadsheet", V1],
     ["a v3 revision 0 on a spreadsheet work", "spreadsheet", V3],
+    ["a v4 revision 0 on a spreadsheet work", "spreadsheet", V4],
+    ["a v4 revision 0 on a slides work", "slides", V4],
     ["the spreadsheet revision 0 on a text work", "text", SHEET],
     ["an unknown hash on a spreadsheet work", "spreadsheet", "c".repeat(64)],
   ] as const)("%s is no version", async (_name, kind, hash) => {
