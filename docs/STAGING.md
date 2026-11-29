@@ -50,7 +50,7 @@ Blueprint iz koraka 1 stvara i ovu uslugu. Ona je pružatelj prijave dok vrijedi
 
 `DUCTURA_DEPLOYMENT`, `NODE_ENV`, `PORT` i `FAKE_OIDC_ACCOUNTS_FILE` se ne upisuju: staging način je u slici, `PORT` postavlja Render, a datoteka računa je u stagingu zabranjena.
 
-Povratne adrese su zadane i sve su na `APP_ORIGIN`: prijava `/api/v1/auth/callback`, nakon odjave `/app/web/` i odjava s pružatelja `/api/v1/auth/backchannel-logout` (Vercel ih prosljeđuje serveru). Odgovaraju `OIDC_REDIRECT_URI` i `OIDC_POST_LOGOUT_REDIRECT_URI` servera iz koraka 5. Adresu izvan `APP_ORIGIN` (i `REDIRECT_URI`, `POST_LOGOUT_REDIRECT_URI` ili `BACKCHANNEL_LOGOUT_URI` ako ih netko upiše) pružatelj odbija pri pokretanju. ID klijenta je stalan: `ductura-staging`.
+Povratne adrese su zadane i sve su na `APP_ORIGIN`: prijava `/api/v1/auth/callback`, nakon odjave `/` (DAN-212: zadana vrijednost u `server/external/srce-auth/config.ts`, a lažni pružatelj ima `POST_LOGOUT_PATH = "/"` u `packages/test-fakes/oidc/staging.ts`) i odjava s pružatelja `/api/v1/auth/backchannel-logout` (Vercel ih prosljeđuje serveru). Odgovaraju `OIDC_REDIRECT_URI` i `OIDC_POST_LOGOUT_REDIRECT_URI` servera iz koraka 5. Adresu izvan `APP_ORIGIN` (i `REDIRECT_URI`, `POST_LOGOUT_REDIRECT_URI` ili `BACKCHANNEL_LOGOUT_URI` ako ih netko upiše) pružatelj odbija pri pokretanju. ID klijenta je stalan: `ductura-staging`.
 
 3. Kad je `APP_ORIGIN` poznat (korak 2), **Manual Deploy** ove usluge. Provjera: `GET <ISSUER>/.well-known/openid-configuration` vraća 200, polje `issuer` jednako je `ISSUER`, a odgovor nosi `X-Ductura-Deployment: staging`.
 
@@ -60,15 +60,28 @@ Povratne adrese su zadane i sve su na `APP_ORIGIN`: prijava `/api/v1/auth/callba
 2. **Root Directory**: `packages/app`. Framework je Next.js (`packages/app/vercel.json` već zadaje naredbe instalacije i gradnje).
 3. **Settings → Environments → Production → Branch Tracking**: grana `migracija/kopija-ductus-front`. Tako stalna adresa projekta (`https://<projekt>.vercel.app`) prati migracijsku granu.
 4. Varijabla okoline (Production): `INSTITUTION_SERVER_URL` = adresa usluge iz koraka 1.4, bez kose crte na kraju. Čita se pri gradnji (`packages/app/src/rewrites.ts`), pa nakon promjene pokreni **Redeploy**.
-5. Zapiši stalnu adresu projekta, npr. `https://ductura-staging.vercel.app`. Ona je `APP_ORIGIN` servera. Front je pod `/app/web/`, a `/api/v1/*` Vercel prosljeđuje serveru.
+5. Zapiši stalnu adresu projekta, npr. `https://ductura-staging.vercel.app`. Ona je `APP_ORIGIN` servera. Front je pod `/aplikacija` (`basePath` u `packages/app/next.config.ts` fronta, DAN-1574), a `/api/v1/*` Vercel prosljeđuje serveru.
 
 ### 3. Glavna baza `ductus`: uloge i migracije
 
 Vlasnik baze na Renderu nije superuser. Lokalno `db/main/local/migrator.sql` radi kao superuser, pa na Renderu ide jedan korak prije njega: vlasnik sam stvori `ductus_migrator` i pritom dobije SET i INHERIT nad njim. Bez toga `ALTER DATABASE ... OWNER TO ductus_migrator` pada („must be able to SET ROLE”), a nakon prve migracije vlasnik više ne bi mogao ni spojiti se na bazu jer migracije oduzimaju CONNECT svima osim vlasnika baze.
 
+Render bazi zadanoj s `databaseName: ductus` može dati ime sa sufiksom (npr. `ductus_dqq0`), a `migrate-locked.ts` za glavnu bazu prima samo ime `ductus`. Tada vlasnik na istoj instanci stvori bazu `ductus`, a URL vlasnika i internih prijava pokazuje na nju. Baza sa sufiksom ostaje prazna. Na novoj bazi shema `public` pripada `pg_database_owner` kao lokalno, a na bazi koju je stvorio Render (i kad joj je ime točno `ductus`) pripada Renderovom korisniku, pa se vlasništvo vraća na `pg_database_owner` prije `migrator.sql` (inače `ductus_migrator` ne može stvoriti `public.schema_migrations`). Korak je idempotentan.
+
 ```sh
 # URL vlasnika iz Rendera (External Database URL), samo u ovoj ljusci.
 export STG_MAIN_OWNER_URL='postgres://...frankfurt-postgres.render.com/ductus?sslmode=require'
+# Ako Render u URL-u ima drugo ime baze (npr. /ductus_dqq0): stvori ductus i prebaci URL na nju.
+printf '%s\n' "SELECT 'CREATE DATABASE ductus' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'ductus')" '\gexec' \
+  | psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
+# zatim u STG_MAIN_OWNER_URL zamijeni ime baze s /ductus
+
+# Vlasništvo sheme public natrag na pg_database_owner (Render ga daje svom korisniku).
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q -c "DO \$\$ BEGIN
+    IF (SELECT nspowner::regrole::text FROM pg_namespace WHERE nspname = 'public') <> 'pg_database_owner' THEN
+      ALTER SCHEMA public OWNER TO pg_database_owner;
+    END IF;
+  END \$\$"
 
 psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -c "SELECT rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname = current_user"
 # rolcreaterole mora biti t; bez toga stani i javi u Owner queue (B0.1).
@@ -104,10 +117,20 @@ RESET ROLE;
 SQL
 ```
 
-Baza zapisa (`ductus_logs`, druga instanca) ide isto: prvo `ductus_logs_migrator` s SET i INHERIT, zatim `db/logs/local/migrator.sql`, migracije i jedna prijava, član `ductus_logs_writer`.
+Baza zapisa (`ductus_logs`, druga instanca) ide isto: ime baze mora biti točno `ductus_logs` (ako Render da sufiks, na istoj instanci `CREATE DATABASE ductus_logs` i URL na nju, kao u koraku 3), vlasništvo sheme `public` vraćeno na `pg_database_owner`, zatim `ductus_logs_migrator` s SET i INHERIT, zatim `db/logs/local/migrator.sql`, migracije i jedna prijava, član `ductus_logs_writer`.
 
 ```sh
 export STG_LOGS_OWNER_URL='postgres://...frankfurt-postgres.render.com/ductus_logs?sslmode=require'
+# Ako Render u URL-u ima drugo ime baze (npr. /ductus_logs_ab12): stvori ductus_logs i prebaci URL na nju.
+printf '%s\n' "SELECT 'CREATE DATABASE ductus_logs' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'ductus_logs')" '\gexec' \
+  | psql "$STG_LOGS_OWNER_URL" -v ON_ERROR_STOP=1 -q
+# zatim u STG_LOGS_OWNER_URL zamijeni ime baze s /ductus_logs
+# Render shemu public daje svom korisniku; lokalno je vlasnik pg_database_owner.
+psql "$STG_LOGS_OWNER_URL" -v ON_ERROR_STOP=1 -q -c "DO \$\$ BEGIN
+    IF (SELECT nspowner::regrole::text FROM pg_namespace WHERE nspname = 'public') <> 'pg_database_owner' THEN
+      ALTER SCHEMA public OWNER TO pg_database_owner;
+    END IF;
+  END \$\$"
 psql "$STG_LOGS_OWNER_URL" -v ON_ERROR_STOP=1 \
   -c "SET createrole_self_grant = 'set, inherit'" \
   -c "CREATE ROLE ductus_logs_migrator NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS"
@@ -147,7 +170,7 @@ Upisuješ ih u **ductura-institution-server-staging → Environment**, ovim redo
 | `OIDC_CLIENT_ID`                | (b): `ductura-staging`; (a): ID klijenta kod Srca                                                                                                                         |
 | `OIDC_CLIENT_SECRET`            | (b): ista vrijednost kao `FAKE_OIDC_CLIENT_SECRET` (korak 1b); (a): tajna klijenta kod Srca                                                                               |
 | `OIDC_REDIRECT_URI`             | `APP_ORIGIN` + `/api/v1/auth/callback`, npr. `https://ductura-staging.vercel.app/api/v1/auth/callback`                                                                    |
-| `OIDC_POST_LOGOUT_REDIRECT_URI` | `APP_ORIGIN` + `/app/web/`; isto podrijetlo kao `OIDC_REDIRECT_URI`, a `/` na Vercelu nema stranicu                                                                       |
+| `OIDC_POST_LOGOUT_REDIRECT_URI` | `APP_ORIGIN` + `/`; lažni pružatelj registrira samo tu adresu (`POST_LOGOUT_PATH`, DAN-212). Druga putanja ruši odjavu. `/` na Vercelu još nema stranicu (Otvoreno)       |
 | `DUCTURA_PROVISIONING_TOKEN`    | nova vrijednost samo za staging, najmanje 32 znaka; nikad produkcijska                                                                                                    |
 | `EVIDENCE_STORAGE_DOMAINS`      | prazno: dobavljač pohrane nije izabran (D-08), pa commit rada odgovara 503 `storage`                                                                                      |
 
@@ -179,13 +202,13 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
   -c "GRANT ductus_identity, ductus_evidence TO CURRENT_USER WITH INHERIT TRUE, SET TRUE" \
   -c "GRANT ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
 sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' db/main/local/seed.sql \
-  | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 2 or die "issuer not found twice\n"' \
+  | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g or die "issuer not found\n"' \
   | psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
 psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
   -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"
 ```
 
-`sed` skida psql zaštitu „samo lokalni socket”, a `perl` zamjenjuje lokalni issuer (`http://localhost:8090`, dva mjesta) issuerom stagea i staje ako ga ne nađe točno dva puta. Drugo pokretanje ne dodaje ništa. `REVOKE` pokreni i kad seed padne.
+`sed` skida psql zaštitu „samo lokalni socket”, a `perl` zamjenjuje lokalni issuer (`http://localhost:8090`) issuerom stagea na svim mjestima i staje ako ga ne nađe nijednom (broj mjesta raste sa seedom; 29. 11. ih je pet). Drugo pokretanje ne dodaje ništa. `REVOKE` pokreni i kad seed padne.
 
 **Ako je `rolbypassrls` = `f`** (vjerojatno na Renderu): administrator se ne može upisati, a cijeli demo blok seeda je jedna transakcija, pa pada zajedno s njim. Tada idu samo ustanove i issuer (prvi dio seeda), a za evidencijsku domenu uloga se mijenja jer `ductus_evidence` ne čita `identity`:
 
@@ -209,8 +232,8 @@ Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje 
 
 1. U Renderu **Manual Deploy** zadnjeg commita grane. Log ne smije sadržavati `.env*` u kontekstu gradnje ([DEPLOY.md](DEPLOY.md)).
 2. `GET <adresa usluge>/api/v1/health` i `GET <APP_ORIGIN>/api/v1/health` vraćaju 200.
-3. `<APP_ORIGIN>/app/web/` otvara prijavu; u staging načinu svaki odgovor nosi oznaku stagea (STG-PRIJAVA), a stranica „Demo prijava” na adresi `ductura-fake-oidc-staging` zaglavlje `X-Ductura-Deployment: staging`.
-4. Prijava kao `demo-student` vodi natrag na `/app/web/`, odjava na `/app/web/`.
+3. `<APP_ORIGIN>/aplikacija` otvara prijavu; u staging načinu svaki odgovor nosi oznaku stagea (STG-PRIJAVA), a stranica „Demo prijava” na adresi `ductura-fake-oidc-staging` zaglavlje `X-Ductura-Deployment: staging`.
+4. Prijava kao `demo-student` vodi natrag na `/aplikacija`, odjava na `/`.
 
 ## Otvoreno
 
@@ -220,6 +243,8 @@ Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje 
 - **Slika lažnog pružatelja se ne gradi u CI-ju**: `infra/fake-oidc/Dockerfile` provjeren je samo statički (`dockerfile.test.ts`) i ručnim ponavljanjem koraka; prvi stvarni `docker build` je na Renderu. Prije prvog deploya preporučen je ručni `docker build -f infra/fake-oidc/Dockerfile .`, a poslije zaseban CI korak gradnje bez objave slike.
 - **Lažni pružatelj na stagingu** (STG-OIDC): stanje (sesije, kodovi) drži u memoriji, a ključ potpisa stvara pri pokretanju. Svako ponovno pokretanje ili uspavljivanje usluge prekida otvorene prijave kod pružatelja; sesija u Ducturi ostaje, a nova prijava radi odmah. Na besplatnom planu Render uspavljuje uslugu nakon neaktivnosti, pa prva prijava nakon toga čeka buđenje.
 - **Potpis i pohrana dokaza rada**: bez KMS potpisnika (D-71) i pohrane (D-08) `POST /api/v1/evidence/commit` na stagingu odgovara 503, pa studentsko pisanje ne sprema dokaze ([DEPLOY.md](DEPLOY.md)).
+- **Logiranje upita na Renderu** (B0.1, SRV-WITHACTOR-LOG): Render na instanci drži `log_min_duration_statement=2000` uz `log_parameter_max_length=-1`, obje postavke konteksta superuser. `assertNoParameterLogging` (`server/database/log-settings.ts`) s pravom odbija withActor, pa `/api/v1/ready` javlja `database` nedostupno i sve što treba bazu vraća 503, dok se ne spoji SRV-WITHACTOR-LOG. Provjera se ne zaobilazi.
+- **`/` na Vercelu** nema stranicu: odjava završava na `APP_ORIGIN` + `/` (404 dok front ne doda korijensku stranicu ili preusmjerenje na `/aplikacija`).
 - **`TRUSTED_PROXIES`**: raspon `10.0.0.0/8` za Renderov proxy treba potvrditi na prvom deployu.
 
 ## Provjera bez Rendera
