@@ -15,7 +15,7 @@ import { createWithActor } from "../../../server/database/with-actor.ts";
 // removed afterwards.
 const admin = new pg.Pool({
   connectionString:
-    process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+    process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   max: 2,
 });
 const app = new pg.Pool({

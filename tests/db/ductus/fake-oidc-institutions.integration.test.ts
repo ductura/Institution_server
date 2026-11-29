@@ -22,7 +22,7 @@ import {
 // own, under a per-run subject: the seeded demo accounts that local:prepare
 // and E2E sign in with are never touched. Everything here is synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const ISSUER = "http://localhost:8090";
 const AUTH_LOGIN = "it_fake_oidc_inst_auth";
 const APP_LOGIN = "it_fake_oidc_inst_app";

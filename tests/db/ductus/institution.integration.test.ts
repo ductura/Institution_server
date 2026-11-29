@@ -23,7 +23,7 @@ import { handleTeacherCoursesRequest } from "../../../server/institution/teacher
 // issue #153, items 11, 12, 16, 18 and 29; for assignments 26 and 27).
 // Every person, institution, course, token and password is random or invented.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 // The login exists only while this file runs: pgTAP (010) lists every
 // membership in a ductus_* role, and logins belong to the environment.
 const LOGIN = "it_institution_login";

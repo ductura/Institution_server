@@ -25,7 +25,7 @@ import {
 // from the integration project in vitest.config.ts. Every identifier and token
 // below is random and synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_URL = process.env.APP_DATABASE_URL ?? "";
 
 const institution = randomUUID();

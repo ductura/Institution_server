@@ -11,7 +11,7 @@ import { createWithActor } from "../../../server/database/with-actor.ts";
 // login with ALTER ROLE, as a provider or an operator would, so they are what
 // the login sees at connect time. The password is random and synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_URL = process.env.APP_DATABASE_URL ?? "";
 // The login exists only while this file runs: pgTAP (010) lists every
 // membership in a ductus_* role, and logins belong to the environment.

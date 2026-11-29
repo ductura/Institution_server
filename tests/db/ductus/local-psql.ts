@@ -8,14 +8,14 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 export function localPsqlTarget(databaseUrl: string) {
   const url = new URL(requireLoopbackDatabaseUrl(databaseUrl, "DATABASE_URL"));
   const socket = process.env.DUCTUS_NATIVE_PGSOCKET;
-  if (!socket || url.username !== "ductus" || url.pathname !== "/ductus") {
+  if (!socket || url.username !== "ductus" || url.pathname !== "/ductura") {
     throw new Error("Expected the native test database socket");
   }
   const bin = process.env.PGBIN;
   return nativePsqlTarget(
     {
       command: bin ? join(bin, "psql") : "psql",
-      args: ["-h", socket, "-p", url.port || "5432", "-U", "ductus", "-d", "ductus"],
+      args: ["-h", socket, "-p", url.port || "5432", "-U", "ductus", "-d", "ductura"],
     },
     process.env,
   );

@@ -27,7 +27,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // This file takes its service caps and every row it wrote away at the end.
 // Loopback only.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The assistant idempotency test runs only against a loopback database (DATABASE_URL).",

@@ -22,7 +22,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // and the configuration it prints is the one the web process loads. Loopback
 // only; random synthetic institutions and buckets, all removed afterwards.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const S3_ENDPOINT = process.env.S3_ENDPOINT ?? "http://127.0.0.1:9100";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,

@@ -19,7 +19,7 @@ import { expectHttpProblem } from "./http-problem.ts";
 // ductus_app_local login while fixture setup/cleanup uses the local admin.
 const admin = new pg.Pool({
   connectionString:
-    process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+    process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
 });
 const institution = randomUUID();
 const otherInstitution = randomUUID();

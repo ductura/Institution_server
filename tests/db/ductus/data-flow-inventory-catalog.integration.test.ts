@@ -29,7 +29,7 @@ const INVENTORY = "docs/privacy/08-inventar-tokova-podataka.md";
 const FLOWS_HEADING = "## 2. Tokovi";
 
 const ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   ADMIN_URL,
   "The data-flow catalog test runs only against a loopback database (DATABASE_URL).",

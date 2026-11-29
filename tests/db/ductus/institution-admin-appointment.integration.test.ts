@@ -13,7 +13,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // other administrator in office cannot both commit. Only the operator login
 // is used; every institution, person and request is invented.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The administrator test runs only against a loopback database (DATABASE_URL).",
 );
 const suffix = randomBytes(4).toString("hex");
