@@ -322,8 +322,41 @@ SELECT is(substr(pg_temp.ask('marko', format(
   'ZD422', 'a deadline that would move a milestone past the year 9999 is ZD422');
 SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_range), 'and writes no assignment');
 SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_range), 'and no milestone');
-SELECT ok(pg_temp.ask('marko', $$ SELECT institution.copy_assignment({z2}, {k4}, {key6}, NULL, NULL) $$) ~ '^[0-9a-f-]{36}$',
-  'without a new deadline the milestone keeps its date and the copy is made');
+-- Without a new deadline the milestone keeps its date, which is past Z2's deadline: that is
+-- outside the copy's window as well (6c), so it is ZD422 too and writes nothing.
+SELECT is(substr(pg_temp.ask('marko', $$ SELECT institution.copy_assignment({z2}, {k4}, {key6}, NULL, NULL) $$), 1, 5),
+  'ZD422', 'without a new deadline a milestone past Z2''s deadline is ZD422 too');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_range), 'and writes no assignment either');
+
+-- 6c. Every milestone of a copy falls in the copy's [opens_at, due_at], the rule of
+-- app.replace_assignment_milestones; otherwise the whole call is ZD422 and nothing is written
+-- (orchestrator's decision on Ductus#2063). Z1 opens now and is due in 30 days; its dated
+-- milestones are in 5 and 15 days.
+INSERT INTO ref VALUES ('key7', '00000000-0000-4000-8000-00000000c2f7'), ('key8', '00000000-0000-4000-8000-00000000c2f8'),
+  ('key9', '00000000-0000-4000-8000-00000000c2f9');
+CREATE TEMP TABLE before_window AS SELECT count(*) AS n, (SELECT count(*) FROM institution.work_milestone) AS m,
+  (SELECT count(*) FROM institution.assignment_version) AS v, (SELECT count(*) FROM institution.assignment_rubric_version) AS r
+  FROM institution.assignment;
+GRANT SELECT ON before_window TO PUBLIC;
+SELECT is(substr(pg_temp.ask('vesna', format(
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key7}, %L::timestamptz, NULL) $$, now() + interval '6 days')), 1, 5),
+  'ZD422', 'a new opening alone, after Z1''s first milestone, is ZD422');
+SELECT is(substr(pg_temp.ask('vesna', format(
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key8}, %L::timestamptz, %L::timestamptz) $$,
+  now() + interval '3 days', now() + interval '20 days')), 1, 5),
+  'ZD422', 'a narrower window (deadline 10 days earlier takes the first milestone before the new opening) is ZD422');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_window), 'neither writes an assignment');
+SELECT is((SELECT count(*) FROM institution.assignment_version), (SELECT v FROM before_window), 'nor a version');
+SELECT is((SELECT count(*) FROM institution.assignment_rubric_version), (SELECT r FROM before_window), 'nor a rubric');
+SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_window), 'nor a milestone');
+SELECT is((SELECT count(*) FROM institution.assignment WHERE request_id IN (pg_temp.id('key7'), pg_temp.id('key8'))),
+  0::bigint, 'no assignment is kept under either key');
+-- The window holds its ends: opening exactly at the first milestone, the copy is made.
+INSERT INTO ref SELECT 'copy9', pg_temp.ask('vesna', format(
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key9}, %L::timestamptz, NULL) $$,
+  (SELECT due_at FROM institution.work_milestone WHERE assignment_id = pg_temp.id('z1') AND position = 1)));
+SELECT is(pg_temp.milestones(pg_temp.id('copy9')), pg_temp.milestones(pg_temp.id('z1')),
+  'a new opening alone on the first milestone''s date is made, the milestones as they are');
 
 -- 7. Only the application may run it, through the function only.
 SELECT is_definer('institution', 'copy_course_assignments', ARRAY['uuid', 'uuid', 'uuid', 'integer'],

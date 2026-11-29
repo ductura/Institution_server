@@ -10,7 +10,9 @@
 --    Not carried, as nothing else about a student: the deadlines per work
 --    (work_milestone_deadline), the states (work_milestone_progress) and the events
 --    (work_milestone_event); the copy's milestones start 'open'. A milestone that the move would
---    take outside the table's range is ZD422. The replay check of the key is unchanged: the
+--    take outside the table's range, or outside the copy's [opens_at, due_at] (a new opens_at
+--    alone, or a narrower window), is ZD422 and nothing is written (orchestrator's decision on
+--    Ductus#2063); copy_course_assignments moves both dates alike. The replay check of the key is unchanged: the
 --    milestones, like the rubric, are carried once, when the copy is made.
 --
 -- 2. institution.copy_course_assignments(source, target, key, shift_days) copies every
@@ -105,11 +107,15 @@ BEGIN
     -- The source's milestones as the teacher set them: no deadline per work, no state, no event.
     -- A new deadline of the assignment moves them by as much; without one they keep theirs.
     v_shift := CASE WHEN p_due_at IS NULL THEN interval '0' ELSE v_due_at - src.due_at END;
+    -- Every moved milestone must fall in the copy's [opens_at, due_at], the rule of
+    -- app.set_milestones (20261221140000), or the teacher could not save the copy's list
+    -- unchanged: a new opens_at alone or a narrower window is ZD422 and nothing is written.
     -- Checked here, before the table constraint, whose error quotes the row.
     IF EXISTS (SELECT 1 FROM institution.work_milestone m
                 WHERE m.assignment_id = p_assignment_id AND m.institution_id = actor.institution_id
                   AND m.due_at IS NOT NULL
-                  AND NOT (m.due_at + v_shift >= '0001-01-01T00:00:00Z' AND m.due_at + v_shift < '10000-01-01T00:00:00Z')) THEN
+                  AND (NOT (m.due_at + v_shift >= '0001-01-01T00:00:00Z' AND m.due_at + v_shift < '10000-01-01T00:00:00Z')
+                       OR m.due_at + v_shift < v_opens_at OR m.due_at + v_shift > v_due_at)) THEN
       RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
     END IF;
     INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, description, due_at, submits)
