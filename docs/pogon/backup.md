@@ -1,6 +1,6 @@
 # Sigurnosna kopija baza i vraćanje
 
-Dnevna šifrirana logička kopija svih baza servera i postupak vraćanja (POG-BACKUP; DAN-1016, DAN-889 dio 1, DAN-1021; kontekst DAN-1012). Pravilo je Ductus `docs/backend/baza-i-pogon.md` §4.7: uz PITR upravljane baze postoji dnevni `pg_dump`, šifriran alatom `age`, u spremniku drugog dobavljača. Kopija postoji tek kad je vraćanje dokazano.
+Dnevna šifrirana logička kopija svih baza servera, njezina kopija na S3-kompatibilnoj pohrani u EU i postupak vraćanja (POG-BACKUP, POG-BACKUP-S3; DAN-1016, DAN-889 dio 1, DAN-1021; kontekst DAN-1012). Pravilo je Ductus `docs/backend/baza-i-pogon.md` §4.7: uz PITR upravljane baze postoji dnevni `pg_dump`, šifriran alatom `age`, u spremniku drugog dobavljača. Kopija postoji tek kad je vraćanje dokazano.
 
 ## Što se kopira
 
@@ -41,6 +41,44 @@ Svaka pokrenuta sesija dobiva mapu `ductura-backup-GGGGMMDDTHHMMSSZ` (UTC) s dat
 - **Lozinka** iz adrese baze (i iz `?password=`, dekodirana kao u libpq, pa `+` ostaje `+`) ide procesu samo kao `PGPASSWORD`, nikad u argumentima naredbe. Procesi dobivaju samo `PATH` i te varijable, pa nijedna `PG*` varijabla okoline ne može usmjeriti alat na drugi poslužitelj.
 - **Ispis** je JSON s imenima, veličinama, hashevima i trajanjima, bez adresa i lozinki. Izlazni kodovi: 0 uspjeh, 1 kopija nije uspjela (skup je obrisan), 2 neupotrebljiva postavka (ništa nije pokrenuto).
 
+## Kopija izvan servera (S3 u EU)
+
+Daniel 29. 11. 2026.: kopije šifrirane s `age` idu na S3-kompatibilnu pohranu u EU, a privatni ključ je offline samo kod Daniela. Zato s poslužitelja izlaze samo šifrirane datoteke i manifest (imena, veličine, SHA-256, dbmate verzije).
+
+Korak je dio `pnpm backup:create` i uključuje se samo varijablama okoline:
+
+| Varijabla                             | Značenje                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `DUCTURA_BACKUP_S3_ENDPOINT`          | `https://` ishodište S3-kompatibilne usluge, bez putanje, upita i korisnika (obavezno) |
+| `DUCTURA_BACKUP_S3_BUCKET`            | Ime bucketa (obavezno)                                                                 |
+| `DUCTURA_BACKUP_S3_REGION`            | Regija potpisa SigV4, npr. `eu-central-1` (obavezno)                                   |
+| `DUCTURA_BACKUP_S3_ACCESS_KEY_ID`     | Ključ pristupa (obavezno; tajna okoline, nikad u repou)                                |
+| `DUCTURA_BACKUP_S3_SECRET_ACCESS_KEY` | Tajni ključ (obavezno; tajna okoline, nikad u repou)                                   |
+| `DUCTURA_BACKUP_S3_PREFIX`            | Prvi dio ključa objekata, jedan segment `[a-z0-9_-]` (zadano `ductura`)                |
+| `DUCTURA_BACKUP_S3_RETENTION_DAYS`    | Rok čuvanja kopija u bucketu, 1 do 3650 (zadano 30), neovisan o lokalnom roku          |
+
+- **Bez varijabli korak je isključen**, a ispis kaže `"offsite": "off"`. Ako je postavljena bilo koja, a neka obavezna nedostaje ili nije ispravna, naredba odbija rad s izlaznim kodom 2 prije nego što išta pokrene: `backup refused: s3_config_invalid (<imena varijabli>)`. Tipfeler zato nikad ne isključuje kopiju izvan servera tiho. Ispis navodi samo imena varijabli, nikad vrijednosti.
+- **Samo `https://`.** Običan `http://` prihvaća se samo za ovo računalo (`127.0.0.1`, `localhost`, `[::1]`), za lažni S3 testova.
+- **Raspored ključeva:** `<prefiks>/ductura-backup-GGGGMMDDTHHMMSSZ/<ime>.dump.age` i `.../manifest.json`. Zahtjevi su u obliku putanje (`/<bucket>/<ključ>`), potpisani s AWS Signature Version 4.
+- **Prijenos.** Prije slanja svaka lokalna datoteka ponovno se uspoređuje s manifestom; datoteka koja se u međuvremenu promijenila ne šalje se (`checksum_mismatch`). Svaki PUT nosi potpisani SHA-256 sadržaja, pa pohrana sama odbija bajtove koji se razlikuju. Manifest ide zadnji: skup bez manifesta nije potpun. Odgovor 5xx ili mrežna greška ponavlja se do dva puta (nakon 1 s i 5 s); 4xx se ne ponavlja. Jedan objekt smije imati najviše 5 GiB (`s3_object_too_large`), jer se ne koristi višedijelni prijenos.
+- **Provjera nakon prijenosa.** Tek kad su svi objekti poslani, svaki se ponovno čita iz bucketa i uspoređuju mu se SHA-256 i veličina s manifestom (`s3_verify_failed` ako se razlikuju ili objekt nedostaje).
+- **Rok čuvanja u bucketu.** Tek nakon uspješne provjere brišu se skupovi pod prefiksom stariji od `DUCTURA_BACKUP_S3_RETENTION_DAYS`. Briše se samo ono čije je ime točno oblika skupa i čiji ključevi imaju oblik datoteke skupa; novi skup, drugi prefiksi i druge datoteke nikad. Neuspjela provjera ne briše ništa staro.
+- **Izlazni kodovi.** Ako lokalni skup uspije, a kopija izvan servera ne, izlaz je 1 s `{"ok":false,"problem":"s3_…","set":"…","local":"kept"}`: lokalni skup ostaje cijel. Kodovi: `s3_upload_failed`, `s3_verify_failed`, `s3_retention_failed`, `s3_object_too_large`.
+
+Ponovni prijenos postojećeg lokalnog skupa (npr. nakon noći s izlazom 1):
+
+```
+DUCTURA_BACKUP_S3_ENDPOINT=https://… DUCTURA_BACKUP_S3_BUCKET=… DUCTURA_BACKUP_S3_REGION=… \
+DUCTURA_BACKUP_S3_ACCESS_KEY_ID=… DUCTURA_BACKUP_S3_SECRET_ACCESS_KEY=… \
+pnpm backup:upload /srv/kopije/ductura-backup-20261129T031500Z
+```
+
+Izlaz 0 poslano i provjereno, 1 prijenos, provjera ili rok čuvanja nije uspio, 2 nema upotrebljive S3 postavke ili skupa (ništa nije poslano).
+
+Za vraćanje iz bucketa preuzmi mapu skupa (sve `*.dump.age` i `manifest.json`) bilo kojim S3 klijentom u lokalnu mapu i nastavi postupkom „Vraćanje”; manifest i SHA-256 provjeravaju se kao i za lokalni skup.
+
+Testovi: `server/backup/s3-offsite.test.ts` (postavke, prikrivanje ključeva, potpis prema objavljenom primjeru AWS-a i prema `@smithy/signature-v4`) i `scripts/operations/backup/offsite.integration.test.ts` (prijenos preko HTTP-a na lažni S3 `scripts/operations/backup/fake-s3.ts`, koji svaki potpis provjerava referentnom implementacijom i odbija tijelo različito od potpisanog SHA-256; provjera, ponavljanje, rok čuvanja sa stranicama popisa, kvarovi i cijela naredba `backup:create`). Stvarni račun i bucket nisu korišteni.
+
 ## Vraćanje
 
 ```
@@ -74,7 +112,8 @@ Vraćanje u udaljenu bazu (staging ili, u nuždi, produkcija) radi samo Daniel. 
 ## Što je vlasnikovo
 
 - Par ključeva `age` (`age-keygen`) i čuvanje privatnog ključa izvan servera i izvan repoa.
-- Odredište kopija kod drugog dobavljača i prijenos mape kopija onamo.
+- Račun i bucket S3-kompatibilne pohrane u EU, ključevi s pravom samo na taj bucket (PUT, GET, DELETE, popis) i postavljanje varijabli `DUCTURA_BACKUP_S3_*` kao tajni okoline. Provjera da su endpoint i regija stvarno u EU je vlasnikova; kod je ne može dokazati.
+- Po želji zaključavanje objekata ili verzioniranje bucketa kao zaštita od brisanja istim ključem; tada rok čuvanja u bucketu treba uskladiti s pravilom zaključavanja.
 - Pokretanje svaku noć (cron ili Render job) i prvo stvarno pokretanje na stagingu. Raspoređivač `server/backup/scheduler.ts` se zasad ne spaja (V-6).
 - Rok čuvanja: zadano 30 dana. Brisanje po roku (§4.7) potpuno je tek kad istekne i rok kopije, pa izbrisani podaci ostaju u kopijama najviše toliko dana.
 
@@ -83,4 +122,5 @@ Vraćanje u udaljenu bazu (staging ili, u nuždi, produkcija) radi samo Daniel. 
 - Vraćanje ponovno provjerava svaki strani ključ. Baza s retcima koji ga krše (moguće samo uz isključene okidače) ne može se vratiti: `restore_failed`, a cijela transakcija se poništava. Proba vraćanja zato otkriva i takvu štetu.
 
 - §4.7 traži `age`, a DAN-1016 spominje ključ iz `server/external/keys`, gdje su samo potpisnici. Do Danielove odluke šifrira se s `age`.
+- Višedijelni prijenos za objekte veće od 5 GiB nije napravljen.
 - Kopija bucketa (DAN-1017) i mjesečna proba s `ductus verify` (R-8, M10.Z2) nisu dio ovog postupka.
