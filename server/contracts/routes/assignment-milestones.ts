@@ -14,7 +14,9 @@ import { WorkMilestoneId } from "./work-milestones.ts";
 // work.milestone-plan.*), an unknown and a malformed assignment id all read the same 404
 // (C-23). The students of the assignment read the result at once through work.milestones.get
 // and work.milestone-states.get. These milestones are deadlines only: nobody approves them,
-// so work.milestones.submit.post answers 409 for them. The approval of a stage by a teacher
+// so work.milestones.submit.post answers its existing 409 for them (its summary is unchanged:
+// contracts:breaking counts a changed summary as breaking, so the 409 is told here and in
+// docs/contracts/assignment-milestones-v1.md). The approval of a stage by a teacher
 // comes later (FUN-ETAPE-PREDAJA-SRV) as a new optional field of AssignmentMilestone, which
 // is not a breaking change (server/contracts/breaking.ts). Identity and institution are never
 // in the request: the session decides.
@@ -96,7 +98,7 @@ export const teacherAssignmentMilestonesPut = defineRoute({
   path: "/api/v1/teacher/assignments/{assignmentId}/milestones",
   inventory: "app/api/teacher/assignments/[assignmentId]/milestones/route.ts",
   access: "course_teacher",
-  summary: `Replaces the whole list of milestones of a course assignment: exactly {milestones}, at most 64 KiB, sent as application/json. Up to ${ASSIGNMENT_MILESTONES_MAX} of {id?, title, description?, dueAt}, in their new order: an id keeps a milestone of this assignment (an unknown id, one of another assignment or one id twice is 422), no id adds one, a milestone left out is removed with its deadlines per work. A title of 1 to ${ASSIGNMENT_MILESTONE_TITLE_MAX} characters, not blank; a description up to ${ASSIGNMENT_MILESTONE_DESCRIPTION_MAX}; dueAt an instant with its offset, not before the previous one and inside the open period of the assignment (422 otherwise). Removing a milestone some work submitted or has a state for is 409 and changes nothing. The answer is the new list. The students of the assignment see it at once in work.milestones.get. ${WHO}`,
+  summary: `Replaces the whole list of milestones of a course assignment: exactly {milestones}, at most 64 KiB, sent as application/json. Up to ${ASSIGNMENT_MILESTONES_MAX} of {id?, title, description?, dueAt}, in their new order: an id keeps a milestone of this assignment (an unknown id, one of another assignment or one id twice is 422), no id adds one, a milestone left out is removed with its deadlines per work. A title of 1 to ${ASSIGNMENT_MILESTONE_TITLE_MAX} characters, not blank; a description up to ${ASSIGNMENT_MILESTONE_DESCRIPTION_MAX}; dueAt an instant with its offset, not before the previous one and inside the open period of the assignment (422 otherwise). Removing a milestone some work submitted or has a state for is 409 and changes nothing. The answer is the new list. The students of the assignment see it at once in work.milestones.get; such a milestone is a deadline only, nobody approves it, so work.milestones.submit.post answers 409 conflict for it. ${WHO}`,
   request: {
     params,
     contentType: "application/json",

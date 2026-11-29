@@ -7,7 +7,7 @@ Zadatak: FUN-PLANER-SRV `meduroci-zadatka-ruta` (Ductus#2063, nalog c.7261319349
 - **Etape postavlja nastavnik kolegija** zadatka kolegija (C-23, iz odnosa, ne iz uloge). Student, nastavnik drugog kolegija ili druge ustanove, mentor mentorskog zadatka (njegove etape ostaju u `work.milestone-plan.*`), nepoznati i neispravan id zadatka dobivaju isti 404.
 - **Piše se cijeli popis.** Redoslijed u polju je redoslijed etapa. Etapa s `id` ostaje (s novim naslovom, opisom i rokom), etapa bez `id` je nova, etapa izostavljena iz popisa uklanja se zajedno sa svojim rokovima po radu. Etapa koju je neki rad predao ili za koju ima stanje ne uklanja se (409, ništa se ne mijenja).
 - **Studenti vide etape odmah** kroz `work.milestones.get` i `work.milestone-states.get` svog rada u tom zadatku; nastavnik rada i dalje pomiče rok jedne etape za jedan rad (`work.milestones.patch`).
-- **Zasad samo rokovi.** Etapu zadatka bez mentorstva nitko ne odobrava, pa `work.milestones.submit.post` za nju daje 409 (dopunjen je samo `summary` te rute). Ništa ne ide u evidenciju, sažetak procesa ni predaju.
+- **Zasad samo rokovi.** Etapu zadatka bez mentorstva nitko ne odobrava, pa `work.milestones.submit.post` za nju daje postojeći 409 `conflict`. Ugovor te rute se ne mijenja: `contracts:breaking` i izmjenu `summary` smatra prijelomnom (kao odluka za dizajn 1.2), pa je 409 opisan u `summary` od `teacher.assignment-milestones.put` i ovdje. Ništa ne ide u evidenciju, sažetak procesa ni predaju.
 - Samo izmišljeni podaci u vektorima, fixtureima i primjerima.
 
 ## Rute

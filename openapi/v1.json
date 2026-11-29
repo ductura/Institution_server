@@ -112967,7 +112967,7 @@
       },
       "put": {
         "operationId": "teacher.assignment-milestones.put",
-        "summary": "Replaces the whole list of milestones of a course assignment: exactly {milestones}, at most 64 KiB, sent as application/json. Up to 20 of {id?, title, description?, dueAt}, in their new order: an id keeps a milestone of this assignment (an unknown id, one of another assignment or one id twice is 422), no id adds one, a milestone left out is removed with its deadlines per work. A title of 1 to 200 characters, not blank; a description up to 2000; dueAt an instant with its offset, not before the previous one and inside the open period of the assignment (422 otherwise). Removing a milestone some work submitted or has a state for is 409 and changes nothing. The answer is the new list. The students of the assignment see it at once in work.milestones.get. Only the teacher of the course of a course assignment: a student, a teacher of another course or another institution, the mentor of a mentorship assignment, an unknown and a malformed assignment id all read the same 404.",
+        "summary": "Replaces the whole list of milestones of a course assignment: exactly {milestones}, at most 64 KiB, sent as application/json. Up to 20 of {id?, title, description?, dueAt}, in their new order: an id keeps a milestone of this assignment (an unknown id, one of another assignment or one id twice is 422), no id adds one, a milestone left out is removed with its deadlines per work. A title of 1 to 200 characters, not blank; a description up to 2000; dueAt an instant with its offset, not before the previous one and inside the open period of the assignment (422 otherwise). Removing a milestone some work submitted or has a state for is 409 and changes nothing. The answer is the new list. The students of the assignment see it at once in work.milestones.get; such a milestone is a deadline only, nobody approves it, so work.milestones.submit.post answers 409 conflict for it. Only the teacher of the course of a course assignment: a student, a teacher of another course or another institution, the mentor of a mentorship assignment, an unknown and a malformed assignment id all read the same 404.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/assignments/[assignmentId]/milestones/route.ts",
         "parameters": [
@@ -185663,7 +185663,7 @@
     "/api/v1/works/{documentId}/milestones/{milestoneId}/submit": {
       "post": {
         "operationId": "work.milestones.submit.post",
-        "summary": "The student owner sends a milestone for review. The revision of the work at this moment is frozen as a reference (submittedRevisionId); no content is copied. Only from not_submitted or revision_requested; the milestone deadline is a reminder and never blocks. A milestone of an assignment without a mentorship (set by the course teacher, teacher.assignment-milestones.put) is a deadline only: nobody approves it, so it is 409.",
+        "summary": "The student owner sends a milestone for review. The revision of the work at this moment is frozen as a reference (submittedRevisionId); no content is copied. Only from not_submitted or revision_requested; the milestone deadline is a reminder and never blocks.",
         "x-access": "student_owner",
         "x-inventory": "app/api/works/[documentId]/milestones/[milestoneId]/submit/route.ts",
         "parameters": [
