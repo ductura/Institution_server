@@ -6,7 +6,7 @@ Institution_server ide na **Render** kao Docker web usluga. Slika je postojeći 
 
 ## Datoteke
 
-- `render.yaml`: Blueprint s web uslugom `ductura-institution-server` (regija frankfurt, `dockerfilePath: ./infra/web/Dockerfile`, kontekst korijen repoa, health check `GET /api/v1/health`) i dvije baze PostgreSQL 17: `ductura-institution-db` (baza `ductus`) i `ductura-institution-logs-db` (baza `ductus_logs`). Plan nije zadan, pa ga biraš u Renderu.
+- `render.yaml`: Blueprint s web uslugom `ductura-institution-server` (regija frankfurt, `dockerfilePath: ./infra/web/Dockerfile`, kontekst korijen repoa, health check `GET /api/v1/health`) i dvije baze PostgreSQL 17: `ductura-institution-db` (baza `ductura`) i `ductura-institution-logs-db` (baza `ductus_logs`). Plan nije zadan, pa ga biraš u Renderu.
 - `infra/web/Dockerfile` (postojeći, [README](../infra/web/README.md)): korisnik `node`, `HOST=0.0.0.0`, `PORT` zadano 4000. Render postavlja svoj `PORT` pri pokretanju, a server ga slijedi. `HEALTHCHECK` je na `/api/v1/health`. U slici nema tajni ni `NODE_ENV`, a neodređen znači produkcija.
 - `infra/web/Dockerfile.dockerignore`: Render gradi s BuildKitom, koji čita `.dockerignore` uz Dockerfile. Provjeri u prvom logu gradnje da `.env*` ne ulazi u kontekst.
 - `infra/postgres/Dockerfile` je samo za lokalni rad i CI (pgTAP), ne ide na Render.
@@ -18,8 +18,8 @@ Sve su `sync: false`: vrijednosti upisuješ ručno u Renderu, nikad u repo.
 | Ime                                                   | Vrijednost                                                                                                                             |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `APP_ORIGIN`                                          | javno podrijetlo koje vidi preglednik, npr. `https://ductura.org`; provjera podrijetla uspoređuje zaglavlje `Origin` s njim, ne `Host` |
-| `APP_DATABASE_URL`                                    | prijava uloge web procesa u bazu `ductus`                                                                                              |
-| `AUTH_DATABASE_URL`                                   | prijava uloge za prijavu (auth) u bazu `ductus`                                                                                        |
+| `APP_DATABASE_URL`                                    | prijava uloge web procesa u bazu `ductura`                                                                                             |
+| `AUTH_DATABASE_URL`                                   | prijava uloge za prijavu (auth) u bazu `ductura`                                                                                       |
 | `LOGS_DATABASE_URL`                                   | prijava u `ductus_logs`                                                                                                                |
 | `LOGS_READER_DATABASE_URL`                            | prijava člana `ductus_logs_reader` u `ductus_logs`, samo za operatorsko čitanje (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503 |
 | `LEGAL_DATABASE_URL`                                  | prijava u `ductus_legal`                                                                                                               |
