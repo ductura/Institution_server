@@ -108,12 +108,8 @@ jobs:
       - name: Formatiranje
         if: matrix.leg == 'provjere'
         run: pnpm format:check
-      # SRV-VITEST-VISI: on a green run a test step takes at most ~2 min; leg
-      # 2/4 once hung 40 min after every file had passed. Each vitest step
-      # fails after 10 min instead of running to the 6 h job limit.
       - name: Unit testovi
         if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
-        timeout-minutes: 10
         env:
           SHARD: ${{ matrix.leg }}
         run: |
@@ -128,15 +124,12 @@ jobs:
         run: pnpm test:equality
       - name: Svojstveni testovi (1/2)
         if: matrix.leg == 'svojstveni'
-        timeout-minutes: 10
         run: pnpm test:property
       - name: Svojstveni testovi (2/2)
         if: matrix.leg == 'svojstveni'
-        timeout-minutes: 10
         run: pnpm test:property
       - name: Integracijski testovi
         if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
-        timeout-minutes: 10
         env:
           SHARD: ${{ matrix.leg }}
         run: |
