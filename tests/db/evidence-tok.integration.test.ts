@@ -350,9 +350,7 @@ type Opened = {
   currentRevision: number;
   headSegmentHash: string | null;
   lastSequenceTo: number;
-  schemaVersion?: number;
-  /** KR-V4-SRV: the version of a text work, 1 to 4 (version = workSchemaVersion ?? schemaVersion). */
-  workSchemaVersion: number;
+  schemaVersion: number;
   revisionZeroHash: string;
   receiptKeys: EvidenceDomainKey[];
 };
@@ -375,12 +373,6 @@ async function commitOver(
   const sequence = opened.lastSequenceTo + 1;
   const segment = canonicalizeJcs({
     ...template,
-    // KR-V4-SRV: a work of document v4 records ductus-edit-steps-v4; v1 and v2
-    // works keep the golden chain's ductus-edit-steps-v1.
-    captureContext: {
-      ...(template.captureContext as Record<string, unknown>),
-      ...(opened.workSchemaVersion === 4 ? { transactionFormat: "ductus-edit-steps-v4" } : {}),
-    },
     documentId: opened.documentId,
     sessionId: `sesija-srv16-${suffix}`,
     segmentId: `segment-srv16-${randomUUID()}`,
@@ -508,18 +500,14 @@ async function wholeFlow(session: string, make: (start: Start) => Document) {
     documentHash: hash,
     headSegmentHash: sha256(segment),
     // SRV-7F: a later revision still names the version and revision 0 of the work.
-    ...(opened.schemaVersion === undefined ? {} : { schemaVersion: opened.schemaVersion }),
-    workSchemaVersion: opened.workSchemaVersion,
+    schemaVersion: opened.schemaVersion,
     revisionZeroHash: opened.revisionZeroHash,
   });
-  expect(reopened.schemaVersion).toBe(opened.schemaVersion);
-  // The revision 0 hashes as the contracts write them (v2 and v4 works here).
+  // The revision 0 hashes as the contracts write them (v1 and v2 works here).
   expect(reopened.revisionZeroHash).toBe(
-    {
-      1: "a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b",
-      2: "8f8aa5047daa07e8d68f4952aa70ab3c671eccdf6191bfaf6dcba591735f2618",
-      4: "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
-    }[opened.workSchemaVersion],
+    opened.schemaVersion === 2
+      ? "8f8aa5047daa07e8d68f4952aa70ab3c671eccdf6191bfaf6dcba591735f2618"
+      : "a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b",
   );
   expect(Buffer.from(reopened.document, "base64").toString("utf8")).toBe(content.document);
   return { start: startOf(opened), content };
@@ -528,9 +516,8 @@ async function wholeFlow(session: string, make: (start: Start) => Document) {
 describe("SRV-16: the evidence of the seeded work, from open to replay", () => {
   it("open -> commit -> Ed25519 receipt -> replay ends in the JCS hash of the same document", async () => {
     const { start, content } = await wholeFlow(token, written);
-    // KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
-    expect(start.schemaVersion).toBe(4);
-    expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 4, sources: [] });
+    expect(start.schemaVersion).toBe(1);
+    expect(JSON.parse(content.document)).toMatchObject({ schemaVersion: 1 });
   });
 
   it("SRV-33: the same flow over a document v2, on a v2 work", async () => {
@@ -568,8 +555,7 @@ describe("SRV-16: the evidence of the seeded work, from open to replay", () => {
       () => written({ schemaVersion: 1, nodes: [] }),
     ],
     [
-      // KR-V4-SRV: the seeded work, opened new, is v4.
-      "a v2 document on the v4 work",
+      "a v2 document on the v1 work",
       () => token,
       (start: Start) => cited(written({ ...start, schemaVersion: 2, sources: [] } as Start)),
     ],

@@ -206,7 +206,7 @@ SELECT is(pg_temp.unbound_of('marko', 'zm1', 'ana'), 'NULL', 'the mentor reads n
 SELECT is(pg_temp.call('ana', pg_temp.ref_of('pkg_m1'), 'm-request-1',
     pg_temp.descriptor(p_package => pg_temp.ref_of('pkg_m1'), p_document => pg_temp.ref_of('doc_m1'),
       p_segment => 'segment-m-1'),
-    0, evidence.revision_zero_document_v4(), repeat('d', 64), repeat('b', 64)),
+    0, evidence.revision_zero_document(), repeat('d', 64), repeat('b', 64)),
   'reserved', 'fixture: Ana commits revision 1 of zm1');
 SELECT is(pg_temp.save('zm1') #>> '{statement,state}', 'confirmed', 'fixture: Ana confirms her zm1 declaration');
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.request_submission(%L, 1)', pg_temp.ref_of('doc_m1'))),

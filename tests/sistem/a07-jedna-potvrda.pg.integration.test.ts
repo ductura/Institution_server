@@ -26,12 +26,12 @@ import {
 } from "../../server/database/index.ts";
 import {
   canonicalizeJcs,
-  EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V1,
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
   type EvidenceDomainKey,
-  revisionZeroDocumentV4,
+  revisionZeroDocument,
   sha256WebCrypto,
   verifySignedEvidenceReceiptV2,
 } from "../../server/domain/index.ts";
@@ -196,8 +196,7 @@ async function firstRevision(port: number, protocol: string) {
     evidenceProfileId: string;
     receiptKeys: EvidenceDomainKey[];
   };
-  // KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
-  const document = revisionZeroDocumentV4();
+  const document = revisionZeroDocument();
   const paragraph = document.nodes[0]!;
   if (paragraph.type !== "paragraph") throw new Error("expected a paragraph at revision zero");
   paragraph.children.push({ type: "text", text: TEXT, marks: [] });
@@ -234,7 +233,7 @@ async function firstRevision(port: number, protocol: string) {
         afterDocumentHash: finalHash,
       },
     ],
-    captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V4 },
+    captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
     evidenceProfileId,
   });
   const request = {

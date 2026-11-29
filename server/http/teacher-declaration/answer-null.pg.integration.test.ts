@@ -162,7 +162,7 @@ it("the mentor reads a declaration bound without an answer: 200, questionAnswer 
   const committed = await db.query<{ outcome: string }>(
     `SELECT pg_temp.call('ana', $1, 'req-answer-null-m',
        pg_temp.descriptor(p_package => $1, p_document => $2, p_segment => 'segment-m-1'),
-       0, evidence.revision_zero_document_v4(), repeat('d', 64), repeat('b', 64)) AS outcome`,
+       0, evidence.revision_zero_document(), repeat('d', 64), repeat('b', 64)) AS outcome`,
     [pkg, doc],
   );
   expect(committed.rows[0]?.outcome).toBe("reserved");

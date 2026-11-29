@@ -8,8 +8,7 @@ SELECT no_plan();
 
 INSERT INTO evidence.domain (id, institution_id, region) VALUES
   ('00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'eu-central-1');
--- KR-V4-SRV: a new text work starts at the v4 revision 0.
-INSERT INTO ref VALUES ('rev0_hash', '52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5');
+INSERT INTO ref VALUES ('rev0_hash', 'a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b');
 CREATE FUNCTION pg_temp.val(p_name text) RETURNS text
 LANGUAGE sql STABLE AS $$ SELECT val FROM ref WHERE name = p_name $$;
 -- One call as one line; a NULL column prints as nothing.

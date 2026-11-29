@@ -17,15 +17,14 @@ import {
 import {
   canonicalizeJcs,
   type JcsJsonValue,
-  EDIT_STEP_FORMAT_V4,
-  revisionZeroDocumentV4,
+  revisionZeroDocument,
 } from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV4Replayer,
+  createEditStepsV1Replayer,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
 import {
@@ -109,17 +108,8 @@ const { chain } = JSON.parse(
  * document, so the three events are the golden chain's, on the work's own
  * revision 0: its one paragraph, and the third event inserting at its start.
  */
-// KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
-const replayer = createEditStepsV4Replayer();
-const zero = revisionZeroDocumentV4() as unknown as { nodes: { id: string }[] };
-/** A golden segment recorded in the one format of a v4 work. */
-const asV4 = (template: GoldenSegment): GoldenSegment => ({
-  ...template,
-  captureContext: {
-    ...(template.captureContext as Record<string, unknown>),
-    transactionFormat: EDIT_STEP_FORMAT_V4,
-  },
-});
+const replayer = createEditStepsV1Replayer();
+const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
 const onZero = (event: Record<string, unknown>) =>
   "touchedNodeIds" in event ? { ...event, touchedNodeIds: [zero.nodes[0]!.id] } : event;
 const thirdGolden = chain.segments[1]!.segment.events[0]!;
@@ -136,7 +126,7 @@ const events = [
   },
 ];
 const states: string[] = [];
-events.reduce<ReturnType<typeof replayer.load>>(
+events.reduce(
   (document, event) => {
     const next = replayer.apply(document, event as never);
     states.push(canonicalizeJcs(replayer.toCanonical(next)));
@@ -348,7 +338,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     };
     documentId = body.documentId;
     start = Buffer.from(body.document, "base64").toString("utf8");
-    const template = asV4(chain.segments[0]!.segment);
+    const template = chain.segments[0]!.segment;
     const document = states[0]!;
     segment = canonicalizeJcs({
       ...template,
@@ -458,7 +448,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       segmentHash: string;
       segmentCount: number;
     };
-    const template = asV4(chain.segments[0]!.segment);
+    const template = chain.segments[0]!.segment;
     const before = states[0]!;
     const after = states[1]!;
     const second = canonicalizeJcs({
@@ -541,7 +531,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       segmentHash: string;
       segmentCount: number;
     };
-    const template = asV4(chain.segments[1]!.segment);
+    const template = chain.segments[1]!.segment;
     const before = states[1]!;
     const after = states[2]!;
     const third = canonicalizeJcs({

@@ -18,7 +18,7 @@ import {
 import {
   canonicalizeJcs,
   type JcsJsonValue,
-  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_JCS,
   REVISION_ZERO_NODE_ID,
 } from "../../server/domain/index.ts";
 import {
@@ -26,7 +26,7 @@ import {
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV4Replayer,
+  createEditStepsV1Replayer,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
 import {
@@ -257,10 +257,9 @@ async function write(segments: readonly (readonly { source: string; text: string
     documentId: string;
     evidenceProfileId: string;
   };
-  // KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
-  const replayer = createEditStepsV4Replayer();
-  let document = replayer.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
-  let documentText = REVISION_ZERO_V4_JCS;
+  const replayer = createEditStepsV1Replayer();
+  let document = replayer.load(JSON.parse(REVISION_ZERO_JCS) as JcsJsonValue);
+  let documentText = REVISION_ZERO_JCS;
   let predecessor: string | null = null;
   let sequence = 0;
   let revision = 0;
@@ -301,10 +300,6 @@ async function write(segments: readonly (readonly { source: string; text: string
       predecessorSegmentHash: predecessor,
       evidenceProfileId,
       events,
-      captureContext: {
-        ...(template.captureContext as Record<string, unknown>),
-        transactionFormat: "ductus-edit-steps-v4",
-      },
     } as unknown as JcsJsonValue);
     const committed = await post(
       "/api/v1/evidence/commit",
