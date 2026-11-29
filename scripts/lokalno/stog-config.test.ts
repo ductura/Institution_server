@@ -29,7 +29,7 @@ describe("stogOptions", () => {
       frontPort: 3100,
       composeDatabase: false,
     });
-    expect(databaseFor(options, { DATABASE_URL: "postgres://u@localhost/ductus" })).toContain(
+    expect(databaseFor(options, { DATABASE_URL: "postgres://u@localhost/ductura" })).toContain(
       "localhost",
     );
   });

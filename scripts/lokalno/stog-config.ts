@@ -10,7 +10,7 @@ export type Env = Readonly<Record<string, string | undefined>>;
 /** The port of the Next.js front; `STOG_FRONT_PORT` overrides it. */
 export const FRONT_PORT = 3000;
 /** The compose database of `pnpm db:up` (compose.yaml, postgres-main). */
-export const COMPOSE_DATABASE_URL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+export const COMPOSE_DATABASE_URL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 export const COMPOSE_DATABASE_PORT = 54329;
 /** Where the front lives when `STOG_FRONT_DIR` is not set: the sibling folder. */
 export const DEFAULT_FRONT_DIR = "../Institution_front_web_chrome";

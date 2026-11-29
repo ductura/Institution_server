@@ -170,7 +170,7 @@ describe("an unexpected answer makes the whole read row_malformed (S-2)", () => 
 });
 
 describe("a driver failure is a code only (S-5)", () => {
-  const secret = "postgres://worker:tajna-lozinka@db.invalid/ductus";
+  const secret = "postgres://worker:tajna-lozinka@db.invalid/ductura";
   it.each([new Error(`connect failed ${secret}`), secret, undefined])("throws %s", async (e) => {
     const { q } = queue(() => {
       throw e;

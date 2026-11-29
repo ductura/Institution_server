@@ -18,7 +18,7 @@ const INSTITUTION = "00000000-0000-4000-8000-0000000000a1";
 const RECEIPT = "00000000-0000-4000-8000-0000000000b1";
 const SUBMISSION = "00000000-0000-4000-8000-0000000000c1";
 const ENV = {
-  WORKER_DATABASE_URL: "postgres://worker:izmisljeno@localhost:5432/ductus",
+  WORKER_DATABASE_URL: "postgres://worker:izmisljeno@localhost:5432/ductura",
   [WORKER_EVIDENCE_DOMAIN_VARIABLE]: DOMAIN,
 };
 

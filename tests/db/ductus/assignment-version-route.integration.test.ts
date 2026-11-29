@@ -18,7 +18,7 @@ import { expectHttpProblem } from "./http-problem.ts";
 // Real PostgreSQL and ductus_app login, with entirely invented fixtures (DAN-292).
 const admin = new pg.Pool({
   connectionString:
-    process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+    process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   max: 3,
 });
 const app = new pg.Pool({

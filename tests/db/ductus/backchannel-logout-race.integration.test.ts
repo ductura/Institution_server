@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // and stays open. Both calls run as a ductus_auth login.
 // Every identifier, sid, jti, token and password below is random and synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 // The login exists only while this file runs: pgTAP (010) lists every
 // membership in a ductus_* role, and logins belong to the environment.
 const AUTH_LOGIN = "it_backchannel_logout_race_auth";

@@ -31,7 +31,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // institutions. The fake provider never leaves this process (D-09). Every
 // institution, account and name is random and synthetic.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "The AAI login test runs only against a loopback database (DATABASE_URL).",
 );
 const suffix = randomBytes(4).toString("hex");

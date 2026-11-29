@@ -45,7 +45,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // verified under the registry key, also from a new signer instance. Loopback
 // only; random synthetic rows and a random seed, all removed afterwards.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The evidence commit test runs only against a loopback database (DATABASE_URL).",

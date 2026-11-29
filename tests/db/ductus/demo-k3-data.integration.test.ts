@@ -10,7 +10,7 @@ import { expect, it } from "vitest";
 // run twice through the same psql path inside one transaction that is rolled
 // back, so CI checks it without leaving a confirmed teacher for the E2E tests.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const authLogin = readFileSync(
   new URL("../../../db/main/local/auth-login.sql", import.meta.url),
   "utf8",

@@ -18,7 +18,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // Loopback only; one random login and random synthetic rows per run, removed
 // afterwards. Iva and Ines are invented.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The faculty rule race test runs only against a loopback database (DATABASE_URL).",

@@ -188,7 +188,7 @@ export function serverEnv(
     HOST: "127.0.0.1",
     PORT: String(server),
     APP_ORIGIN: `http://127.0.0.1:${server}`,
-    APP_DATABASE_URL: `postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:${postgres}/ductus`,
+    APP_DATABASE_URL: `postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:${postgres}/ductura`,
   };
 }
 

@@ -29,7 +29,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // session. Loopback only; random synthetic institutions, persons and a random
 // seed in a temporary directory, all removed afterwards.
 const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   SAFE_ADMIN_URL,
   "The signing key test runs only against a loopback database (DATABASE_URL).",
