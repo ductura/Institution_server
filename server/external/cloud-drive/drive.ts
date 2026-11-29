@@ -340,9 +340,19 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
           .filter((v): v is CloudVersion => v !== null);
         return { ok: true, value: newestFirst(versions) };
       }
+      // Drive lets a blob revision be downloaded only while it is kept forever,
+      // apart from the file's head (read as the file itself): only such
+      // revisions are offered; `complete: false` already says the list is partial.
+      const file = await getJson(
+        `${DRIVE}/files/${encodeURIComponent(parts.fileId)}?fields=mimeType,headRevisionId`,
+        accessToken,
+      );
+      if (!file.ok) return file;
+      const fileType = file.value.mimeType;
+      if (isOtherGoogleType(fileType)) return { ok: true, value: [] };
       const query = new URLSearchParams({
         pageSize: String(MAX_CLOUD_VERSIONS),
-        fields: "revisions(id,modifiedTime,size)",
+        fields: "revisions(id,modifiedTime,size,keepForever)",
       });
       const url = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions?${query.toString()}`;
       const answer = await getJson(url, accessToken);
@@ -351,7 +361,12 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       const versions = value
         .map((entry) => {
           const v = record(entry);
-          return v === null ? null : versionOf(v.id, v.modifiedTime, v.size);
+          if (v === null) return null;
+          const readable =
+            fileType === GOOGLE_DOCUMENT_TYPE ||
+            v.keepForever === true ||
+            (typeof v.id === "string" && v.id === file.value.headRevisionId);
+          return readable ? versionOf(v.id, v.modifiedTime, v.size) : null;
         })
         .filter((v): v is CloudVersion => v !== null);
       return { ok: true, value: newestFirst(versions) };
@@ -376,13 +391,13 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       }
       const base = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}/revisions/${encodeURIComponent(versionId)}`;
       const meta = await getJson(
-        `${base}?fields=id,modifiedTime,mimeType,exportLinks`,
+        `${base}?fields=id,modifiedTime,mimeType,exportLinks,keepForever`,
         accessToken,
       );
       if (!meta.ok) return meta;
       const savedAt = wholeMinuteOf(meta.value.modifiedTime);
       if (savedAt === null) return { ok: false, reason: "unavailable" };
-      let url = `${base}?alt=media`;
+      let url: string;
       if (meta.value.mimeType === GOOGLE_DOCUMENT_TYPE) {
         const link = record(meta.value.exportLinks)?.[DOCX_TYPE];
         let target: URL;
@@ -393,12 +408,20 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
         }
         if (!hostAllowed(target, GOOGLE_EXPORT_HOSTS)) return { ok: false, reason: "invalid" };
         url = target.href;
-      } else if (
-        typeof meta.value.mimeType === "string" &&
-        meta.value.mimeType.startsWith("application/vnd.google-apps.")
-      ) {
+      } else if (isOtherGoogleType(meta.value.mimeType)) {
         // A sheet, a slide deck or another Google type has no DOCX version.
         return { ok: false, reason: "invalid" };
+      } else if (meta.value.keepForever === true) {
+        url = `${base}?alt=media`;
+      } else {
+        // A blob revision not kept forever: Drive gives only the head, as the file.
+        const file = await getJson(
+          `${DRIVE}/files/${encodeURIComponent(parts.fileId)}?fields=headRevisionId`,
+          accessToken,
+        );
+        if (!file.ok) return file;
+        if (file.value.headRevisionId !== versionId) return { ok: false, reason: "invalid" };
+        url = `${DRIVE}/files/${encodeURIComponent(parts.fileId)}?alt=media`;
       }
       const bytes = await download(url, accessToken, maxBytes, GOOGLE_DOWNLOAD_HOSTS);
       return bytes.ok ? { ok: true, value: { bytes: bytes.value, savedAt } } : bytes;
@@ -415,6 +438,15 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       await response?.body?.cancel().catch(() => undefined);
     },
   };
+}
+
+/** A Google type other than a document (a sheet, a slide deck, a form): no DOCX version. */
+function isOtherGoogleType(type: unknown): boolean {
+  return (
+    typeof type === "string" &&
+    type.startsWith("application/vnd.google-apps.") &&
+    type !== GOOGLE_DOCUMENT_TYPE
+  );
 }
 
 function newestFirst(versions: CloudVersion[]): readonly CloudVersion[] {

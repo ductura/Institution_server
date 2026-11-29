@@ -16,7 +16,7 @@ import { createImports, type ActorTransaction, type WithActor } from "../../data
 import { cloudDriveConfigOf, createCloudDrive } from "../../external/cloud-drive/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
-import { createCloudImportRoutes, createCloudSessionStore } from "./index.ts";
+import { createCloudImportRoutes, createCloudSessionStore, localReturnPath } from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
@@ -268,11 +268,25 @@ describe("refusals", () => {
       "/\\zlo",
       "rad",
       "/a#b",
+      // Dot segments that normalise to a scheme-relative address (Codex review, PR #1105).
+      "/a/..//zlo.example.invalid",
+      "/./%2e%2e//zlo.example.invalid",
+      "/a/../..//zlo.example.invalid/x?y=1",
     ]) {
       const answer = await post(`${work()}/connect`, { returnPath });
       expect(answer.status).toBe(422);
     }
     expect(query).not.toHaveBeenCalled();
+  });
+
+  it("keeps a return path with dot segments only as the local path it resolves to", async () => {
+    allowed();
+    const started = await post(`${work()}/connect`, { returnPath: "/rad/../radovi/./x?tab=1" });
+    const state = new URL(
+      ((await started.json()) as { authorizationUrl: string }).authorizationUrl,
+    ).searchParams.get("state");
+    const back = await get(`/cloud-imports/microsoft/callback?error=access_denied&state=${state}`);
+    expect(back.headers.get("location")).toBe("/radovi/x?tab=1&cloudImport=failed");
   });
 
   it("is 409 cloud_not_connected without a token, and the gate still comes first", async () => {
@@ -391,5 +405,14 @@ describe("binding to the session", () => {
         Date.now(),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("localReturnPath", () => {
+  it("never gives a path that leaves the application", () => {
+    for (const path of ["/a/..//x", "/..//x", "//x", "/\\x", "/%2e%2e//x", "/a/%2E%2E//x"])
+      expect(localReturnPath(path), path).toBeNull();
+    expect(localReturnPath("/a/b/../c?d=%2F%2F")).toBe("/a/c?d=%2F%2F");
+    expect(localReturnPath("/")).toBe("/");
   });
 });

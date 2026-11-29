@@ -17,6 +17,8 @@ export type FakeVersion = {
   readonly size?: number;
   /** The bytes of the version; a Google document gives them as its DOCX export. */
   readonly bytes: Uint8Array;
+  /** Drive only: a blob revision kept forever may be downloaded as a revision. */
+  readonly keepForever?: boolean;
 };
 export type FakeFile = {
   readonly versions: readonly FakeVersion[];
@@ -152,6 +154,28 @@ export function createFakeCloudProvider(
         const version = file?.versions.find((v) => v.id === url.searchParams.get("revision"));
         return version === undefined ? json(404, {}) : bytesOf(version.bytes);
       }
+      const GOOGLE_DOC = "application/vnd.google-apps.document";
+      // The file itself: its type and head revision, or the head's bytes (Drive lists the oldest first).
+      const own = /^\/drive\/v3\/files\/([^/]+)$/u.exec(url.pathname);
+      if (own !== null) {
+        const file = files.google[own[1] ?? ""];
+        if (file === undefined) return json(404, { error: { code: 404 } });
+        const type =
+          file.mimeType ??
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        const head = file.versions.at(-1);
+        if (url.searchParams.get("alt") === "media") {
+          return type.startsWith("application/vnd.google-apps.") || head === undefined
+            ? json(403, { error: { code: 403 } })
+            : bytesOf(head.bytes);
+        }
+        return json(200, {
+          mimeType: type,
+          ...(type.startsWith("application/vnd.google-apps.") || head === undefined
+            ? {}
+            : { headRevisionId: head.id }),
+        });
+      }
       const m = /^\/drive\/v3\/files\/([^/]+)\/revisions(?:\/([^/]+))?$/u.exec(url.pathname);
       const file = m === null ? undefined : files.google[m[1] ?? ""];
       if (m === null || file === undefined) return json(404, { error: { code: 404 } });
@@ -162,17 +186,24 @@ export function createFakeCloudProvider(
             id: v.id,
             modifiedTime: v.time,
             ...(v.size === undefined ? {} : { size: String(v.size) }),
+            ...(file.mimeType === GOOGLE_DOC ? {} : { keepForever: v.keepForever === true }),
           })),
         });
       }
       const version = file.versions.find((v) => v.id === m[2]);
       if (version === undefined) return json(404, { error: { code: 404 } });
-      if (url.searchParams.get("alt") === "media") return bytesOf(version.bytes);
+      if (url.searchParams.get("alt") === "media") {
+        // Drive refuses a blob revision that is not kept forever.
+        return version.keepForever === true
+          ? bytesOf(version.bytes)
+          : json(403, { error: { code: 403, reason: "revisionNotKept" } });
+      }
       const mimeType =
         file.mimeType ?? "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
       return json(200, {
         id: version.id,
         modifiedTime: version.time,
+        ...(mimeType === GOOGLE_DOC ? {} : { keepForever: version.keepForever === true }),
         mimeType,
         ...(mimeType === "application/vnd.google-apps.document"
           ? {

@@ -94,7 +94,7 @@ export const workCloudImportsConnectPost = defineRoute({
   inventory: "app/api/works/[documentId]/cloud-imports/[provider]/connect/route.ts",
   access: "student_owner",
   summary:
-    "The student owner starts delegated read access to the provider for this work: {returnPath} as application/json, a local path of the web application. 200 gives authorizationUrl, the provider's consent page (authorization code with PKCE S256, the narrowest read scope, no offline access), to open within 10 minutes (expiresAt). The provider returns the browser to cloud-imports.callback.get. An assignment without import allowed or a submitted work is 403 import_not_allowed; a teacher, another's, an unknown or a malformed work is 404; after that gate, a provider without an OAuth client is 503 cloud_import_disabled.",
+    "The student owner starts delegated read access to the provider for this work: {returnPath} as application/json, a local path of the web application (one whose dot segments resolve outside it is 422 invalid_input). 200 gives authorizationUrl, the provider's consent page (authorization code with PKCE S256, the narrowest read scope, no offline access), to open within 10 minutes (expiresAt). The provider returns the browser to cloud-imports.callback.get. An assignment without import allowed or a submitted work is 403 import_not_allowed; a teacher, another's, an unknown or a malformed work is 404; after that gate, a provider without an OAuth client is 503 cloud_import_disabled.",
   request: {
     params: workParams,
     contentType: "application/json",
@@ -152,7 +152,7 @@ export const workCloudImportsVersionsGet = defineRoute({
   inventory: "app/api/works/[documentId]/cloud-imports/[provider]/versions/route.ts",
   access: "student_owner",
   summary:
-    "The saved versions of the one file the student picked (?fileRef: the Google Drive file id, or {driveId}:{itemId} for Microsoft), as the provider lists them, newest first, at most 200: versionId, savedAt (the provider's time cut to the whole UTC minute) and byteLength or null. complete is always false: the list never claims there are no other versions. Only while the work takes an import (403 import_not_allowed); a teacher, another's, an unknown or a malformed work, and a file the provider does not show to this access, are 404. Without a token of the provider in this session, or one the provider no longer accepts, 409 cloud_not_connected. Nothing is stored.",
+    "The saved versions of the one file the student picked (?fileRef: the Google Drive file id, or {driveId}:{itemId} for Microsoft), as the provider lists them, newest first, at most 200: versionId, savedAt (the provider's time cut to the whole UTC minute) and byteLength or null. complete is always false: the list never claims there are no other versions. For a file stored in Google Drive (not a Google document), only the revisions Drive lets be read are listed: those kept forever and the current one. Only while the work takes an import (403 import_not_allowed); a teacher, another's, an unknown or a malformed work, and a file the provider does not show to this access, are 404. Without a token of the provider in this session, or one the provider no longer accepts, 409 cloud_not_connected. Nothing is stored.",
   request: {
     params: workParams,
     query: closed({ fileRef: FileRef }),

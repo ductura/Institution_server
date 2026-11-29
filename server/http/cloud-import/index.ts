@@ -113,6 +113,25 @@ function singleQuery(request: IncomingMessage): Record<string, string> | null {
   return query;
 }
 
+const LOCAL = "http://localhost";
+
+/**
+ * The local path a return path resolves to, as the browser will read it, or
+ * null when it would leave the application: a dot segment can turn
+ * "/a/..//host" into the scheme-relative "//host".
+ */
+export function localReturnPath(path: string): string | null {
+  let target: URL;
+  try {
+    target = new URL(path, LOCAL);
+  } catch {
+    return null;
+  }
+  const local = `${target.pathname}${target.search}`;
+  if (target.origin !== LOCAL || !local.startsWith("/") || /^\/[/\\]/u.test(local)) return null;
+  return new URL(local, LOCAL).origin === LOCAL ? local : null;
+}
+
 function refusalOf(response: ServerResponse, status: ImportRefusal["status"]): void {
   if (status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
   if (status === "not_found") return sendProblem(response, 404, "not_found");
@@ -236,6 +255,8 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       const body = (await jsonBody(request, response, CONNECT_CONTRACT)) as
         { returnPath: string } | undefined;
       if (body === undefined) return;
+      const returnPath = localReturnPath(body.returnPath);
+      if (returnPath === null) return sendProblem(response, 422, "invalid_input");
       try {
         if (!(await gate(response, scope.token, scope.documentId))) return;
         if (!enabled(scope.provider)) return sendProblem(response, 503, "cloud_import_disabled");
@@ -248,7 +269,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
             sessionKey: sessionKeyOf(scope.token),
             provider: scope.provider,
             codeVerifier,
-            returnPath: body.returnPath,
+            returnPath,
             expiresAt,
           },
           now(),
@@ -273,7 +294,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
     async handle(request, response, params) {
       // The code and state are in this request's URL: no referrer may carry them on.
       const back = (path: string, result: "connected" | "failed") => {
-        const target = new URL(path, "http://localhost");
+        const target = new URL(localReturnPath(path) ?? "/", LOCAL);
         target.searchParams.set("cloudImport", result);
         response.writeHead(303, {
           location: `${target.pathname}${target.search}`,

@@ -48,6 +48,13 @@ const files = {
         { id: "r2", time: "2026-11-21T12:30:10.000Z", size: 77, bytes: DOC },
       ],
     },
+    izmisljeniDocx: {
+      versions: [
+        { id: "b1", time: "2026-11-10T08:00:00Z", bytes: DOC },
+        { id: "b2", time: "2026-11-11T08:00:00Z", bytes: DOC, keepForever: true },
+        { id: "b3", time: "2026-11-12T08:00:00Z", bytes: DOC },
+      ],
+    },
     izmisljenaTablica: {
       mimeType: "application/vnd.google-apps.spreadsheet",
       versions: [{ id: "t1", time: "2026-11-18T09:00:00Z", bytes: DOC }],
@@ -148,6 +155,20 @@ describe("versions", () => {
         { versionId: "r2", savedAt: "2026-11-21T12:30:00.000Z", byteLength: 77 },
         { versionId: "r1", savedAt: "2026-11-18T09:00:00.000Z", byteLength: null },
       ],
+    });
+  });
+
+  it("offers a Drive blob revision only when Drive lets it be read: kept forever or the head", async () => {
+    const listed = await drive().listVersions("google", FAKE_ACCESS_TOKEN, "izmisljeniDocx");
+    expect(listed.ok && listed.value.map((v) => v.versionId)).toEqual(["b3", "b2"]);
+    const read = (id: string) =>
+      drive().readVersion("google", FAKE_ACCESS_TOKEN, "izmisljeniDocx", id, 1 << 20);
+    expect(await read("b2")).toMatchObject({ ok: true, value: { bytes: DOC } });
+    expect(await read("b3")).toMatchObject({ ok: true, value: { bytes: DOC } });
+    expect(await read("b1")).toEqual({ ok: false, reason: "invalid" });
+    expect(await drive().listVersions("google", FAKE_ACCESS_TOKEN, "izmisljenaTablica")).toEqual({
+      ok: true,
+      value: [],
     });
   });
 
