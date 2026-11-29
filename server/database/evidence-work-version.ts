@@ -3,21 +3,23 @@
 // from revision 0 to submission, and the version is the schemaVersion in the
 // hashed bytes of its revision 0 (Ductus document-schema-v2.md §7 t. 3).
 // Revision 0 is only ever written by the database from a fixed function
-// (evidence.revision_zero_document, _v2, and the v3 one of contract v3 §7),
-// so its hash names the version exactly: the server's own record of revision
-// 0, never the client's snapshot, decides it. A hash that is none of the
-// three is no revision 0 this server writes, and the caller treats it as a
-// malformed row, never as a version it guesses.
+// (evidence.revision_zero_document, _v2, the v3 one of contract v3 §7 and
+// _v4 of docs/contracts/document-schema-v4.md §10), so its hash names the
+// version exactly: the server's own record of revision 0, never the client's
+// snapshot, decides it. A hash that is none of the four is no revision 0 this
+// server writes, and the caller treats it as a malformed row, never as a
+// version it guesses.
 import {
   isSha256Hex,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_SHA256,
 } from "../domain/index.ts";
 
 import type { ActorTransaction } from "./with-actor.ts";
 
-export type DocumentSchemaVersion = 1 | 2 | 3;
+export type DocumentSchemaVersion = 1 | 2 | 3 | 4;
 
 /**
  * The kinds of work whose revision 0 this file knows: text; spreadsheet
@@ -65,6 +67,9 @@ const VERSION_BY_REVISION_ZERO = new Map<string, DocumentSchemaVersion>([
   [REVISION_ZERO_SHA256, 1],
   [REVISION_ZERO_V2_SHA256, 2],
   [REVISION_ZERO_V3_SHA256, 3],
+  // KR-V4-SRV (docs/contracts/document-schema-v4.md §10): the v4 revision 0 of
+  // migration 20261220920000. app.open_student_work does not write it yet.
+  [REVISION_ZERO_V4_SHA256, 4],
 ]);
 
 /** The version a revision-0 hash names, or null for any other value. */

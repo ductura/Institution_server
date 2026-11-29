@@ -1629,7 +1629,8 @@ const en = {
     lead: "The faculty's default rule for each type of work and all of its published versions. This screen is read-only. A published version does not change; a new version is added next to it.",
     currentHeading: "Rules in force",
     currentNote: "For each type of work the latest published version applies.",
-    versionOf: "Version {n} · published {date}",
+    version: "Version {n}",
+    publishedOn: "published {date}",
     aiPolicy: "AI assistance",
     policies: {
       prohibited: "Not allowed",
@@ -1718,7 +1719,6 @@ const en = {
     older: "Show older days",
     newest: "Show the newest days",
     noOlder: "There are no older openings.",
-    notFound: "The access log is not available to this account.",
     notStarted: "The work has not been started yet, so no one has opened it.",
     signInFirst: "Sign in to see the access log.",
     signIn: "Sign in",
