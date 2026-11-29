@@ -28,6 +28,8 @@ import {
 import { ACTS, execute, type Action } from "./store.ts";
 
 export { createRevisionSendRouteFor } from "./send.ts";
+// SRV-8D: the store alone, for the test over the real RPCs (tests/db).
+export { execute, type Action as RevisionAction } from "./store.ts";
 
 const CONTRACT = ROUTES.find((route) => route.id === "collaboration.revision-requests.post")!;
 const BODY = CONTRACT.request.body!;
