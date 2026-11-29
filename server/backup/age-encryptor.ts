@@ -46,6 +46,12 @@ export const BACKUP_ERROR_CODES = [
   "target_not_local",
   "remote_not_confirmed",
   "restore_failed",
+  // POG-BACKUP-S3: the offsite copy on S3-compatible storage.
+  "s3_config_invalid",
+  "s3_object_too_large",
+  "s3_upload_failed",
+  "s3_verify_failed",
+  "s3_retention_failed",
 ] as const;
 export type BackupErrorCode = (typeof BACKUP_ERROR_CODES)[number];
 

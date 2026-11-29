@@ -45,3 +45,15 @@ export {
   type RestoreOptions,
   type RestoreResult,
 } from "./restore-database-backup.ts";
+export {
+  DEFAULT_S3_PREFIX,
+  MAX_S3_OBJECT_BYTES,
+  S3_OFFSITE_ENV,
+  S3OffsiteDestination,
+  s3OffsiteFromEnv,
+  uploadBackupSet,
+  type S3Fetch,
+  type S3OffsiteConfig,
+  type UploadBackupSetOptions,
+  type UploadBackupSetResult,
+} from "./s3-offsite.ts";

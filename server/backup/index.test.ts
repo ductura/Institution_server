@@ -16,8 +16,12 @@ describe("server/backup public interface", () => {
       "BACKUP_SKIP_REASONS",
       "BackupError",
       "DEFAULT_RETENTION_DAYS",
+      "DEFAULT_S3_PREFIX",
       "MAX_RETENTION_DAYS",
+      "MAX_S3_OBJECT_BYTES",
       "RESTORE_CONFIRM_ENV",
+      "S3OffsiteDestination",
+      "S3_OFFSITE_ENV",
       "ageEncryptor",
       "ageEncryptorFromEnv",
       "createBackupScheduler",
@@ -26,6 +30,8 @@ describe("server/backup public interface", () => {
       "readManifest",
       "restoreDatabaseBackup",
       "restoreTargetProblem",
+      "s3OffsiteFromEnv",
+      "uploadBackupSet",
     ]);
     expect(area.BACKUP_ROUTES).toEqual([]);
     expect(area.BACKUP_SCHEMAS).toEqual({});
