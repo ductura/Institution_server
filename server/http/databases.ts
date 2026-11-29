@@ -1,7 +1,7 @@
 // The databases the server reaches, by name. Only server/database opens a
 // connection, through its registry (S-1F-a, DAN-783), and only on first use,
-// so building this object opens nothing. The logs and legal databases have no
-// caller yet; their state is already in health().
+// so building this object opens nothing. The legal database has no caller yet;
+// its state is already in health().
 import {
   actorReader,
   type ActorReader,
@@ -11,6 +11,8 @@ import {
   databaseHealth,
   type HealthReport,
   metricSampleStore,
+  operatorLogReader,
+  type OperatorLogReader,
   type SettingsWriter,
   type WebAuthnCredentials,
   withActor,
@@ -34,6 +36,12 @@ export type Databases = {
   health(): Promise<HealthReport>;
   /** The metric_sample port over the logs database (DAN-834-5a); it opens on first write. */
   readonly metricSamples: MetricSampleStore;
+  /**
+   * The second login to the logs database, a member of ductus_logs_reader
+   * (LOGS_READER_DATABASE_URL, DAN-843-2): only the operator's read of the log.
+   * Without the variable the read rejects; it never uses the writer's pool.
+   */
+  readonly logsReader: { readonly operatorLog: OperatorLogReader };
   /** Ends every open pool, on shutdown; each database of the registry closes here too. */
   close(): Promise<void>;
 };
@@ -49,6 +57,7 @@ export function createDatabases(): Databases {
     },
     health: databaseHealth,
     metricSamples: metricSampleStore,
+    logsReader: { operatorLog: operatorLogReader },
     close: closePools,
   };
 }

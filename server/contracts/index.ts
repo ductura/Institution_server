@@ -164,6 +164,7 @@ export {
   selfNoteSealedRoutes,
 } from "./routes/index.ts";
 export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./routes/index.ts";
+export { opsEventsGet } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
 export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";

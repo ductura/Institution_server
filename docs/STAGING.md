@@ -139,6 +139,7 @@ Upisuješ ih u **ductura-institution-server-staging → Environment**, ovim redo
 | `APP_DATABASE_URL`              | prijava `ductura_stg_app` u `ductus` (interni host)                                                                                                                       |
 | `AUTH_DATABASE_URL`             | prijava `ductura_stg_auth` u `ductus` (interni host)                                                                                                                      |
 | `LOGS_DATABASE_URL`             | prijava `ductura_stg_logs` u `ductus_logs` (interni host)                                                                                                                 |
+| `LOGS_READER_DATABASE_URL`      | prazno dok vlasnik ne stvori prijavu člana `ductus_logs_reader` (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503                                                    |
 | `LEGAL_DATABASE_URL`            | prazno (pravna baza se na stagingu ne stvara)                                                                                                                             |
 | `TRUSTED_PROXIES`               | `10.0.0.0/8`, privatna mreža Renderova proxyja ispred usluge                                                                                                              |
 | `DUCTUS_AUTH_PROVIDER`          | `fake-oidc` dok vrijedi (b); `aai-eduhr` kad Srce izda testni klijent (STG-AAI)                                                                                           |
