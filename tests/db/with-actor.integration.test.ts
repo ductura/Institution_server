@@ -3,8 +3,11 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { type ActorTransaction, createWithActor } from "../../server/database/index.ts";
-import { ENTER_TIMEOUT_MS } from "../../server/database/with-actor.ts";
+import {
+  type ActorTransaction,
+  createWithActor,
+  ENTER_TIMEOUT_MS,
+} from "../../server/database/index.ts";
 
 // withActor against the compose stack (pnpm stack:up, pnpm db:migrate), over
 // a real pool and a real ductus_app login (B-5, docs/BACKEND.md 4.3).
