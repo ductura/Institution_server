@@ -4,10 +4,16 @@
 // here is a real person, document or key.
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  createPackageCheckpointRecorder,
+  type ReconstructionCheckpointStore,
+} from "../evidence/index.ts";
 import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
 import type { LogLevel } from "../log/index.ts";
+import { buildV2Work, type V2Work } from "../../test-support/v2-work/index.ts";
 
 import {
+  checkpointReplayerFor,
   createWorkerProcess,
   WORKER_EVIDENCE_DOMAIN_VARIABLE,
   workerEnvironmentProblems,
@@ -190,5 +196,88 @@ describe("createWorkerProcess", () => {
     const written = JSON.stringify(lines);
     for (const secret of [RECEIPT, SUBMISSION, INSTITUTION, "izmisljena-potvrda", "pkg-a"])
       expect(written).not.toContain(secret);
+  });
+});
+
+// SRV-33B-POTROSACI: the checkpoint recorder of the worker over a real record
+// of a work of document v2, which records ductus-edit-steps-v1 (v4 §9 t. 9).
+// Before, schema 2 had no replayer and every such package was left alone.
+describe("the reconstruction checkpoints of a work of document v2", () => {
+  const V2_ZERO =
+    '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":2,"sources":[]}';
+  const PACKAGE = "paket-izmisljeni-v2-radnik";
+
+  async function recordV2(work: V2Work) {
+    const store = new InMemoryEvidencePayloadStore();
+    for (const [index, canonicalPayload] of work.segments.entries()) {
+      await store.putImmutable({
+        institutionId: INSTITUTION,
+        evidencePackageId: PACKAGE,
+        segmentHash: work.hashes[index]!,
+        canonicalPayload,
+      });
+    }
+    const rows: { revision: number; contentHash: string; body: string }[] = [];
+    const checkpoints: ReconstructionCheckpointStore = {
+      readAtOrBefore: async () => ({ status: "none" }),
+      async record({ checkpoint }) {
+        rows.push(checkpoint);
+        return { status: "recorded" };
+      },
+    };
+    const recorder = createPackageCheckpointRecorder<unknown>({
+      source: {
+        readChain: async () => ({
+          status: "found",
+          chain: {
+            headSegmentHash: work.head.segmentHash,
+            segmentHashes: [...work.hashes],
+            initialDocument: V2_ZERO,
+          },
+        }),
+      },
+      payloads: store,
+      store: checkpoints,
+      replayerFor: checkpointReplayerFor,
+      interval: 1,
+    });
+    const outcome = await recorder.recordPackage({
+      evidencePackageId: PACKAGE,
+      institutionId: INSTITUTION,
+    });
+    return { outcome, rows };
+  }
+
+  it("writes the checkpoint of every revision, each the document the record reproduces", async () => {
+    const work = await buildV2Work();
+    const { outcome, rows } = await recordV2(work);
+    expect(outcome).toStrictEqual({ status: "recorded", written: 3 });
+    expect(rows.map(({ revision, body }) => [revision, body])).toStrictEqual([
+      [1, work.documents[1]],
+      [2, work.documents[2]],
+      [3, work.documents[3]],
+    ]);
+  });
+
+  it("leaves a v2 package alone whose later segment names another format", async () => {
+    const work = await buildV2Work({
+      formats: ["ductus-edit-steps-v1", "ductus-edit-steps-v3"],
+    });
+    const { outcome, rows } = await recordV2(work);
+    expect(outcome).toStrictEqual({ status: "skipped", reason: "not_reproducible" });
+    expect(rows).toStrictEqual([]);
+  });
+
+  it("replays schema 1 (or none) with v1 steps over v1, schema 2 with v1 steps over v2, and no other", () => {
+    const v1 =
+      '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":1}';
+    for (const version of [null, 1, 2]) {
+      expect(checkpointReplayerFor(version)?.transactionFormat).toBe("ductus-edit-steps-v1");
+    }
+    expect(() => checkpointReplayerFor(1)!.load(JSON.parse(v1))).not.toThrow();
+    expect(() => checkpointReplayerFor(2)!.load(JSON.parse(V2_ZERO))).not.toThrow();
+    expect(() => checkpointReplayerFor(2)!.load(JSON.parse(v1))).toThrow();
+    expect(() => checkpointReplayerFor(1)!.load(JSON.parse(V2_ZERO))).toThrow();
+    for (const version of [0, 3, 4, 5]) expect(checkpointReplayerFor(version)).toBeNull();
   });
 });
