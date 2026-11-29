@@ -17,28 +17,52 @@ Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `cr
 
 ## Instalacija bez tokena (DAN-966)
 
-Svaka objavljena verzija je i `.tgz` na javnom GitHub Releaseu oznake `contracts-v2.1.0`, pa instalacija ne traži token (GitHub Packages ga traži i za javne pakete):
+Svaka objavljena verzija je i `.tgz` na javnom GitHub Releaseu svoje oznake (npr. `contracts-v3.0.0`), pa instalacija ne traži token (GitHub Packages ga traži i za javne pakete):
 
 ```sh
-pnpm add https://github.com/ductura/Institution_server/releases/download/contracts-v2.1.0/ductura-contracts-2.1.0.tgz
+pnpm add https://github.com/ductura/Institution_server/releases/download/contracts-v3.0.0/ductura-contracts-3.0.0.tgz
 ```
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
 
+## Izdanje 3.0.0
+
+Glavno izdanje nakon `contracts-v2.11.0` (OpenAPI 1.24.0 → 1.195.0). API ostaje v1: rute su i dalje pod `/api/v1`, nijedna operacija nije uklonjena ni premještena, a postojećim operacijama nisu promijenjeni statusi ni kodovi grešaka (`x-errors`).
+
+- `version` u `package.json` je već `3.0.0` (dno majora); objavljena verzija je verzija oznake ([scripts/release](../../scripts/release/README.md), DAN-804).
+- „Automatsko izdanje” (`release.yml`) na `main`-u za ovu promjenu staje s `contracts:major` i čeka vlasnika. Oznaku `contracts-v3.0.0` stvara samo vlasnik; ona pokreće `publish.yml`.
+
+Prijelomne promjene (ono što `release:level` vidi kao major):
+
+- `SharedErrorCode` i `SHARED_ERRORS`: novi zajednički kod `session_idle_expired` (401) koji smije vratiti svaka ruta. Iscrpan `switch` nad `SharedErrorCode` ili `Result["code"]` treba novu granu.
+- `profile.me.get` (`GET /api/v1/me`): nova **obavezna** polja odgovora `journalScope` i `sessionTag` (64 heksadecimalna znaka). Klijent koji odbija nepoznata polja mora ih prihvatiti.
+- `collaboration.comments.post`: tijelo je proširilo `anyOf` novom varijantom (opći komentar, `anchor: null`) i neobaveznim poljem `revision` (obavezno za nastavnika); odgovor ima neobavezna polja `comments[].kind` (`must`, `sugg`, `q`, `praise`) i `comments[].revision`.
+- Nova neobavezna polja u postojećim operacijama. Po pravilu klasifikatora svaki novi član postojećeg tipa je major, jer suzi `keyof`, `Required` i iscrpne provjere, a klijent koji odbija nepoznata polja ih mora poznavati:
+  - `evidence.commit.post`: tijelo `resolution` (`kind: "keep_local"`, `conflictBaseRevision`); odgovori 200 i 202 `duplicate: true`;
+  - `evidence.open.post`: odgovor `schemaVersion`, `workSchemaVersion`, `revisionZeroHash`, `documentKind`, `workKind`, `slidesSchemaVersion`, `sheetSchemaVersion`, `lastSignedAt`;
+  - `evidence.replay.post`: odgovor `resolutions` (po hashu segmenta `kind: "keep_local"` i `conflictBaseRevision`);
+  - `institution.assignment-versions.post`: tijelo `documentKind` i `workKind`;
+  - `platform.status.get`: odgovor `maintenanceWindows[]` (`startsAt`, `endsAt`);
+  - `student.assignment-work.get`: odgovor `assignments[].lateException.untilAt`;
+  - `student.assignments.get`: odgovor `courses[].academicYear`, `courses[].groups[]`, `courses[].teachers[]` te `assignments[].workType`, `mentor`, `extendedDueAt`, `documentKind`, `workKind`, `isPractice`.
+- `ROUTE_TABLE` i `Operations`: 360 novih operacija (54 → 414). Nova ruta je inače minor, ali je `scripts/generate-contracts.ts` mijenjan od 2.11.0, pa klasifikator cijelu tablicu vodi kao major. `OperationId` je širi: `Record<OperationId, …>` ili iscrpan `switch` treba nove grane.
+
+Nelomljivo (patch): `README.md`, `errors/catalog.json` (novi unos `session_idle_expired`, 401), `auth/sign-in-failure.json`, generirani `client.js` i `validate.js`.
+
 ## Lokalna provjera kandidata za izdanje
 
-Na commitu odabranom za izdanje pokreni `pnpm install --frozen-lockfile`. Verziju kandidata proslijedi kao `RELEASE_VERSION`. Sljedeći primjer u PowerShellu gradi tarball ugovora 3.2.0:
+Na commitu odabranom za izdanje pokreni `pnpm install --frozen-lockfile`. Verziju kandidata proslijedi kao `RELEASE_VERSION`. Sljedeći primjer u PowerShellu gradi tarball ugovora 3.0.0:
 
 ```powershell
-$env:RELEASE_VERSION = '3.2.0'
+$env:RELEASE_VERSION = '3.0.0'
 pnpm release:tarball contracts
 $env:RELEASE_VERSION = $null
 ```
 
-Naredba provjerava sadržaj tarballa i ispisuje njegov SHA-256. Iz novog direktorija s vlastitim `package.json` instaliraj `dist/release/tarball/ductura-contracts-3.2.0.tgz` preko njegove apsolutne putanje i učitaj javne izvoze:
+Naredba provjerava sadržaj tarballa i ispisuje njegov SHA-256. Iz novog direktorija s vlastitim `package.json` instaliraj `dist/release/tarball/ductura-contracts-3.0.0.tgz` preko njegove apsolutne putanje i učitaj javne izvoze:
 
 ```powershell
-$tarball = 'C:\putanja\do\ductura-contracts-3.2.0.tgz'
+$tarball = 'C:\putanja\do\ductura-contracts-3.0.0.tgz'
 npm install --ignore-scripts $tarball
 @'
 import { createClient } from "@ductura/contracts";
@@ -47,6 +71,6 @@ console.log(typeof createClient, api.info.version);
 '@ | node --input-type=module
 ```
 
-Kandidat 3.2.0 (SRV-32, 20. 11. 2026.) dodaje nastavničke rute iz SRV-27 (`teacher.course-students.get`, `teacher.assignment-overview.get`, `teacher.submission-receipt.get`, `teacher.mentorship-requests.get`, `teacher.mentorship-request-decision.post`; OpenAPI 1.33.0). Lokalno sagrađen tarball na `ead7e12` ima SHA-256 `9bfff7a0c58b699b1e47131167fd971e5508bb022d825d0f06db5267d64c92e5` i instalira se u čistom direktoriju. Objava u Releases ide na kraju migracije, prije `main`.
+Oznaku provjerava `pnpm release:tag` (u `publish.yml`): `contracts-v3.0.0` prolazi na commitu koji je predak `origin/main`, a `contracts-v2.12.0` pada jer je ispod `version` iz `package.json`. SHA-256 tarballa ovisi o commitu oznake (README je u tarballu), pa je mjerodavan onaj iz `publish.yml`.
 
 Za scenarije predaje koristi `@ductura/test-fakes/fake-server` pripremljen iz istog commita (`pnpm release:tarball test-fakes`). Prije drugog pakiranja kopiraj prvi tarball jer naredba isprazni izlazni direktorij. Među vektorima je `student.submission-notes.post` / `unknown-field`, koji očekuje 422 za napomenu s dodatnim poljem `declaration`. Potvrda izjave u ovom valu živi u pregledniku.

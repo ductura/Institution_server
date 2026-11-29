@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 
-import type { Pool, QueryConfig, QueryResultRow } from "pg";
+import type { Pool, PoolClient, QueryConfig, QueryResultRow } from "pg";
 
 /**
  * A query handle that lives for one withActor transaction. It is the only
@@ -43,10 +43,15 @@ export const ENTER_TIMEOUT_MS = 1000;
 
 // The token itself never goes to the database (SRV-WITHACTOR-LOG). withActor
 // sends its SHA-256, the value identity.session stores as token_hash, and
-// app.session_key() looks that up. BEGIN and the entry timeout are one simple
-// query without parameters: the timeout in force is saved first, so the entry
-// statement can give it back for fn.
-const BEGIN_SQL = `BEGIN ISOLATION LEVEL READ COMMITTED; SELECT pg_catalog.set_config('app.with_actor_timeout', pg_catalog.current_setting('statement_timeout'), true); SET LOCAL statement_timeout = ${ENTER_TIMEOUT_MS}`;
+// app.session_key() looks that up. Before the entry statement the timeout in
+// force is saved, so the entry statement can give it back for fn, and the
+// entry timeout is set. The four statements go in one round trip (Batch), and
+// PostgreSQL starts each statement's timeout afresh, also between statements
+// of one round trip, so the entry statement runs under ENTER_TIMEOUT_MS.
+const BEGIN_SQL = "BEGIN ISOLATION LEVEL READ COMMITTED";
+const SAVE_TIMEOUT_SQL =
+  "SELECT pg_catalog.set_config('app.with_actor_timeout', pg_catalog.current_setting('statement_timeout'), true)";
+const ENTER_TIMEOUT_SQL = `SET LOCAL statement_timeout = ${ENTER_TIMEOUT_MS}`;
 
 // The configuration lock (F-018): the connection must be a login with none of
 // SUPERUSER, BYPASSRLS, CREATEROLE, CREATEDB and REPLICATION, whose one
@@ -100,13 +105,23 @@ SELECT pg_catalog.set_config('app.session_token', '', true) = ''
 // so this statement, which runs under fn's timeout, never carries the key),
 // a raw token is there if fn set one, and the lock is checked again in case fn
 // changed role.
+// COMMIT follows in the same round trip, so the statement refuses it itself:
+// unless both checks are true (NULL included) it divides by zero, and an
+// error makes PostgreSQL skip every statement after it up to the Sync. The
+// transaction is then aborted and nothing is committed. withActor still reads
+// the answer and refuses a false check as before.
 const EXIT_ACTOR_SQL = `
-SELECT pg_catalog.current_setting('app.with_actor_tx', true) IS NOT DISTINCT FROM $1
-       AND pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(
-             pg_catalog.current_setting('app.session_token_hash', true), 'UTF8')), 'hex')
-           IS NOT DISTINCT FROM $2
-       AND pg_catalog.current_setting('app.session_token', true) IS NOT DISTINCT FROM '' AS same_tx,
-       ${APP_ROLE_SQL} AS app_role`;
+SELECT checks.same_tx, checks.app_role,
+       pg_catalog.int4div(1, CASE WHEN checks.same_tx AND checks.app_role THEN 1 ELSE 0 END) AS committable
+  FROM (SELECT pg_catalog.current_setting('app.with_actor_tx', true) IS NOT DISTINCT FROM $1
+               AND pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(
+                     pg_catalog.current_setting('app.session_token_hash', true), 'UTF8')), 'hex')
+                   IS NOT DISTINCT FROM $2
+               AND pg_catalog.current_setting('app.session_token', true) IS NOT DISTINCT FROM '' AS same_tx,
+               ${APP_ROLE_SQL} AS app_role) AS checks`;
+
+// The SQLSTATE of the exit statement's refusal (division_by_zero).
+const EXIT_REFUSED = "22012";
 
 // fn may read and change data, nothing else. Transaction control (BEGIN,
 // COMMIT, SAVEPOINT ...) and session state (SET, RESET, DISCARD, PREPARE,
@@ -159,6 +174,120 @@ export function leadingKeyword(text: string): string {
   }
   return "";
 }
+
+/** One statement of a batch and its bind values. */
+type Step = { readonly text: string; readonly values?: readonly string[] };
+/** What one statement of a batch answered: its command tag and rows, every value as text. */
+type StepResult = { command: string; rows: Record<string, string | null>[] };
+/** The statements of a batch that completed, and the error that stopped the rest, if any. */
+type BatchOutcome = { results: StepResult[]; error?: Error };
+
+// The part of pg's connection a batch writes to (pg/lib/connection.js).
+type Wire = {
+  parse(message: { text: string; name: string; types: number[] }): void;
+  bind(message: { portal: string; statement: string; values: readonly string[] }): void;
+  describe(message: { type: "P"; name: string }): void;
+  execute(message: { portal: string; rows: number }): void;
+  sync(): void;
+  stream?: { cork?: () => void; uncork?: () => void };
+};
+
+/**
+ * Statements sent in one round trip (SRV-WITHACTOR-PUTOVANJA): Parse, Bind,
+ * Describe and Execute of each in the extended protocol, then one Sync.
+ * PostgreSQL runs them in order and, after an error, skips every statement up
+ * to the Sync; a statement in an explicit transaction block that follows an
+ * error therefore never runs. Values stay bind parameters, never statement
+ * text (log-settings.ts). pg takes this as a custom query (as pg-cursor does)
+ * and hands it the backend's messages up to ReadyForQuery.
+ */
+class Batch {
+  readonly steps: readonly Step[];
+  private readonly results: StepResult[] = [];
+  private fields: string[] = [];
+  private rows: Record<string, string | null>[] = [];
+  private settled = false;
+  // pg replaces this with its own wrapper (query_timeout), so it is called
+  // through the property.
+  callback: (error: Error | null) => void;
+
+  constructor(steps: readonly Step[], done: (outcome: BatchOutcome) => void) {
+    this.steps = steps;
+    this.callback = (error) => {
+      if (this.settled) return;
+      this.settled = true;
+      done(error ? { results: this.results, error } : { results: this.results });
+    };
+  }
+
+  submit(connection: Wire): void {
+    connection.stream?.cork?.();
+    try {
+      for (const step of this.steps) {
+        connection.parse({ text: step.text, name: "", types: [] });
+        connection.bind({ portal: "", statement: "", values: step.values ?? [] });
+        connection.describe({ type: "P", name: "" });
+        connection.execute({ portal: "", rows: 0 });
+      }
+      connection.sync();
+    } finally {
+      connection.stream?.uncork?.();
+    }
+  }
+
+  handleRowDescription(message: { fields: { name: string }[] }): void {
+    this.fields = message.fields.map((field) => field.name);
+    this.rows = [];
+  }
+
+  handleDataRow(message: { fields: unknown[] }): void {
+    const row: Record<string, string | null> = {};
+    this.fields.forEach((name, at) => {
+      const value = message.fields[at];
+      row[name] = value === null || value === undefined ? null : String(value);
+    });
+    this.rows.push(row);
+  }
+
+  handleCommandComplete(message: { text: string }): void {
+    this.results.push({ command: message.text, rows: this.rows });
+    this.fields = [];
+    this.rows = [];
+  }
+
+  handleEmptyQuery(): void {
+    this.results.push({ command: "", rows: [] });
+  }
+
+  handlePortalSuspended(): void {}
+
+  handleCopyInResponse(connection: { sendCopyFail(message: string): void }): void {
+    connection.sendCopyFail("withActor: COPY is not supported");
+  }
+
+  handleCopyData(): void {}
+
+  handleError(error: Error): void {
+    this.callback(error);
+  }
+
+  handleReadyForQuery(): void {
+    this.callback(null);
+  }
+}
+
+/** Sends `steps` in one round trip; resolves with what completed, never rejects. */
+function runBatch(
+  client: Pick<PoolClient, "query">,
+  steps: readonly Step[],
+): Promise<BatchOutcome> {
+  return new Promise((resolve) => {
+    (client.query as (query: Batch) => unknown)(new Batch(steps, resolve));
+  });
+}
+
+/** Command tag without the row count ("SELECT 1" → "SELECT"). */
+const tag = (result: StepResult | undefined) => result?.command.split(" ")[0];
 
 // Set while fn runs. A withActor inside fn would take a second connection
 // with its own transaction: it would commit apart from the outer one and can
@@ -217,49 +346,56 @@ export function createWithActor(pool: Pick<Pool, "connect">): WithActor {
       },
     };
 
+    // Set once DISCARD ALL has run after this call's transaction ended.
+    let reset = false;
     try {
-      await client.query(BEGIN_SQL);
-      const entered = await client.query(ENTER_ACTOR_SQL, [sessionKey, marker]);
-      if (entered.rows[0]?.token_set !== true || entered.rows[0]?.app_role !== true) {
+      const entry = await runBatch(client, [
+        { text: BEGIN_SQL },
+        { text: SAVE_TIMEOUT_SQL },
+        { text: ENTER_TIMEOUT_SQL },
+        { text: ENTER_ACTOR_SQL, values: [sessionKey, marker] },
+      ]);
+      if (entry.error) throw entry.error;
+      const entered = entry.results[3]?.rows[0];
+      if (entered?.token_set !== "t" || entered?.app_role !== "t") {
         connectionError = new Error("withActor: the database connection is not a ductus_app login");
         throw connectionError;
       }
       open = true;
       const value = await insideActor.run(scope, () => fn(tx));
       open = false;
-      const exited = await client
-        .query(EXIT_ACTOR_SQL, [marker, sessionKeyCheck])
-        .catch((error: unknown) => {
-          // An error that fn swallowed has aborted the transaction.
-          if ((error as { code?: unknown } | null)?.code === "25P02") {
-            throw new Error("withActor: the transaction was rolled back", { cause: error });
-          }
-          throw error;
-        });
-      if (exited.rows[0]?.same_tx !== true || exited.rows[0]?.app_role !== true) {
+      // The exit check, COMMIT and the reset in one round trip. COMMIT runs
+      // only if the check passed (EXIT_ACTOR_SQL), and DISCARD ALL only after
+      // COMMIT ended the transaction: it begins a transaction of its own,
+      // which it may.
+      const exit = await runBatch(client, [
+        { text: EXIT_ACTOR_SQL, values: [marker, sessionKeyCheck] },
+        { text: "COMMIT" },
+        { text: "DISCARD ALL" },
+      ]);
+      const [checked, committed, discarded] = exit.results;
+      if (!checked) {
+        const code = (exit.error as { code?: unknown } | undefined)?.code;
+        // An error that fn swallowed has aborted the transaction.
+        if (code === "25P02") {
+          throw new Error("withActor: the transaction was rolled back", { cause: exit.error });
+        }
+        if (code !== EXIT_REFUSED) throw exit.error ?? new Error("withActor: no exit check");
+      }
+      if (checked?.rows[0]?.same_tx !== "t" || checked.rows[0]?.app_role !== "t") {
         connectionError = new Error(
           "withActor: the transaction, the session key or the role changed inside fn",
         );
         throw connectionError;
       }
+      // A COMMIT that failed (a deferred constraint) has rolled back.
+      if (!committed) throw exit.error ?? new Error("withActor: COMMIT did not complete");
       // COMMIT of a transaction that a swallowed error has aborted succeeds
       // and answers ROLLBACK. That must not look like a saved change.
-      const committed = await client.query("COMMIT");
-      if (committed.command !== "COMMIT") {
+      if (tag(committed) !== "COMMIT") {
+        reset = discarded !== undefined;
         throw new Error("withActor: the transaction was rolled back");
       }
-      return value;
-    } catch (error) {
-      open = false;
-      try {
-        await client.query("ROLLBACK");
-      } catch (rollbackError) {
-        // The connection state is unknown: it must not go back to the pool.
-        connectionError ??=
-          rollbackError instanceof Error ? rollbackError : new Error("rollback failed");
-      }
-      throw error;
-    } finally {
       // fn's own SELECT can set a parameter for the whole session
       // (set_config with is_local false, also inside an SQL function) or take a
       // session-level advisory lock; COMMIT keeps both and ROLLBACK keeps the
@@ -268,12 +404,25 @@ export function createWithActor(pool: Pick<Pool, "connect">): WithActor {
       // restores each parameter to its login value and drops locks, plans,
       // temporary objects and sequence state. A connection it cannot reset is
       // closed. The outcome of the transaction stands either way.
-      if (!connectionError) {
-        await client.query("DISCARD ALL").catch((error: unknown) => {
-          connectionError =
-            error instanceof Error ? error : new Error("withActor: DISCARD ALL failed");
-        });
+      if (!discarded) connectionError ??= exit.error ?? new Error("withActor: DISCARD ALL failed");
+      reset = true;
+      return value;
+    } catch (error) {
+      open = false;
+      if (connectionError) {
+        // Closed anyway; the rollback only spares the server the wait.
+        await client.query("ROLLBACK").catch(() => undefined);
+      } else if (!reset) {
+        // ROLLBACK and the reset in one round trip. A ROLLBACK that fails
+        // leaves the connection state unknown, and the reset behind it never
+        // runs: either way the connection must not go back to the pool.
+        const rollback = await runBatch(client, [{ text: "ROLLBACK" }, { text: "DISCARD ALL" }]);
+        if (rollback.results.length < 2) {
+          connectionError ??= rollback.error ?? new Error("withActor: rollback failed");
+        }
       }
+      throw error;
+    } finally {
       client.removeListener("error", onConnectionError);
       client.release(connectionError);
       scope.active = false;
