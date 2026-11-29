@@ -3,13 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { environmentProblems } from "./env";
 
 // DAN-299: the startup check. Passwords and hosts below are invented.
-const GOOD = "postgres://ductus_app_local:invented-secret@127.0.0.1:54329/ductus";
+const GOOD = "postgres://ductus_app_local:invented-secret@127.0.0.1:54329/ductura";
 
 describe("environmentProblems", () => {
   it("accepts a postgres or postgresql URL with a host", () => {
     expect(environmentProblems({ APP_DATABASE_URL: GOOD })).toEqual([]);
     expect(
-      environmentProblems({ APP_DATABASE_URL: "postgresql://u:p@db.example.invalid:5432/ductus" }),
+      environmentProblems({ APP_DATABASE_URL: "postgresql://u:p@db.example.invalid:5432/ductura" }),
     ).toEqual([]);
   });
 
@@ -19,8 +19,8 @@ describe("environmentProblems", () => {
       ["", "APP_DATABASE_URL is not set"],
       ["   ", "APP_DATABASE_URL is not set"],
       ["invented-secret-not-a-url", "APP_DATABASE_URL is not a URL"],
-      ["mysql://u:invented-secret@127.0.0.1/ductus", "APP_DATABASE_URL is not a postgres URL"],
-      ["postgres:///ductus?password=invented-secret", "APP_DATABASE_URL names no host"],
+      ["mysql://u:invented-secret@127.0.0.1/ductura", "APP_DATABASE_URL is not a postgres URL"],
+      ["postgres:///ductura?password=invented-secret", "APP_DATABASE_URL names no host"],
     ];
     for (const [value, problem] of cases) {
       const problems = environmentProblems({ APP_DATABASE_URL: value });

@@ -167,7 +167,7 @@ describe("tests of authority", () => {
 describe("adminUrl", () => {
   it("takes the local superuser and port of the entry's compose service", () => {
     const url = (name: string) => new URL(adminUrl(testDatabaseNamed(name, DATABASES), COMPOSE));
-    expect([url("main").port, url("main").pathname]).toEqual(["54329", "/ductus"]);
+    expect([url("main").port, url("main").pathname]).toEqual(["54329", "/ductura"]);
     expect([url("logs").port, url("logs").pathname]).toEqual(["54330", "/ductus_logs"]);
     expect([url("legal").port, url("legal").pathname]).toEqual(["54329", "/ductus_legal"]);
   });

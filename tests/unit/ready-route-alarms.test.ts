@@ -29,7 +29,7 @@ vi.mock("../../server/alarms/readiness-store.ts", () => ({ readinessAlarms: { ob
 
 import { GET } from "../../app/api/ready/route";
 
-const SECRET = "postgres://user:pw@db.internal.example/ductus";
+const SECRET = "postgres://user:pw@db.internal.example/ductura";
 type Query = (sql: string) => Promise<{ rows: unknown[] }>;
 const answers =
   (queue: string): Query =>
