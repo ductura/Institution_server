@@ -6,7 +6,7 @@ Izvor: Ductus `docs/backend/baza-i-pogon.md` §4.9 (DAN-1567; kontekst DAN-184, 
 
 `server/log/error-report.ts` šalje jedan Sentry envelope po skupini greške na DSN iz varijable `SENTRY_DSN`, običnim `fetch` pozivom, bez nove ovisnosti. Radi za GlitchTip i Sentry jednako.
 
-- **Bez `SENTRY_DSN` modul ne radi ništa i ne otvara vezu.** Neispravan DSN (ne `https://ključ@host/projekt`) zaustavlja pokretanje, a poruka imenuje samo varijablu (`server/settings/error-report.ts`).
+- **Bez `SENTRY_DSN` (nepostavljen ili prazan, kako ga Render ostavlja) modul ne radi ništa i ne otvara vezu.** Neispravan DSN (ne `https://ključ@host/projekt`) zaustavlja pokretanje, a poruka imenuje samo varijablu (`server/settings/error-report.ts`).
 - **Što se šalje:** zatvoreni kodovi `origin`, `errorClass` i `site`, verzija izdanja (`SERVER_VERSION`) i okolina (`production`, `staging`, `development`). To je ekvivalent `sendDefaultPii=false` i `beforeSend` koji odbacuje tijela. Nema poruke, stoga, zahtjeva, zaglavlja, korisnika ni slobodnog teksta; vrijednost izvan zatvorenog popisa zamjenjuje se s `other` ili `unknown` prije slanja.
 - **Odakle dolazi:** neuhvaćene greške procesa (`server/log/uncaught.ts`, opcija `raise`; proces prije izlaska s 1 čeka slanje najviše 3 s) i prijava grešaka preglednika (`POST /api/v1/client-error`, `server/http/client-error.ts`; `origin` je `client_<vrsta>`, `site` je `page:<kod stranice>`).
 - **Najviše jednom po skupini:** ista skupina (`origin`, `errorClass`, `site`) šalje se najviše jednom po prozoru `UNCAUGHT_WINDOW_MS` (1 min).

@@ -3,7 +3,8 @@
 // error reporter does nothing and opens no connection. Set, it must be an
 // https DSN of the form https://<public key>@<host>/<project number>. Only an
 // own data property counts (as in metrics-interval.ts); problems name the
-// variable, never its value, because a DSN is a credential.
+// variable, never its value, because a DSN is a credential. An empty value is
+// as if unset: Render leaves a variable declared without a value empty.
 import { isNonProductionBuild } from "./non-production.ts";
 import { isStagingDeployment } from "./deployment.ts";
 
@@ -24,6 +25,8 @@ function ownValue(env: Env): string | null | undefined {
   const descriptor = Object.getOwnPropertyDescriptor(env, ERROR_REPORT_VARIABLE);
   if (descriptor === undefined) return undefined;
   const value: unknown = descriptor.value;
+  // Render and compose leave a declared variable empty: empty is as if unset.
+  if (value === "") return undefined;
   return typeof value === "string" ? value : null;
 }
 

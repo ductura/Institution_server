@@ -33,9 +33,13 @@ describe("SENTRY_DSN", () => {
     expect(errorReportProblems(dsnEnv(long))).toEqual([]);
   });
 
+  it("treats an empty value as off, as Render leaves a declared variable", () => {
+    expect(errorReportSettings(dsnEnv(""))).toBeNull();
+    expect(errorReportProblems(dsnEnv(""))).toEqual([]);
+  });
+
   it("refuses anything else by variable name only, never by value", () => {
     for (const bad of [
-      "",
       "http://abcd1234abcd1234@monitor.example.invalid/7",
       "https://monitor.example.invalid/7",
       "https://abcd1234abcd1234:secretvalue@monitor.example.invalid/7",
