@@ -95,8 +95,11 @@ export const meGet = defineRoute({
         }),
         roles: Type.Array(AccountRole, { minItems: 1 }),
         displayName: Type.Union([Type.String(), Type.Null()]),
-        journalScope: JournalScope,
-        sessionTag: SessionTag,
+        // Optional in the schema only, so the document stays additive to the one
+        // on main (MAIN-UGOVOR-SRV): the server sends both on every 200, and a
+        // client without a valid value keeps the editor closed (WEB-14c).
+        journalScope: Type.Optional(JournalScope),
+        sessionTag: Type.Optional(SessionTag),
       }),
     },
   ],

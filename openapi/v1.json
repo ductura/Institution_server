@@ -62755,9 +62755,7 @@
                   "required": [
                     "institution",
                     "roles",
-                    "displayName",
-                    "journalScope",
-                    "sessionTag"
+                    "displayName"
                   ],
                   "properties": {
                     "institution": {
