@@ -2087,6 +2087,9 @@ export const hr = {
       "U prvom retku datoteke nedostaju stupci identifikator, ime i prezime. Provjerite izvoz pa ga učitajte ponovno.",
     rosterTooManyRows: "Popis ima previše redaka. Podijelite ga na manje datoteke.",
     rosterMalformed: "Datoteka nije ispravan CSV: navodnik je ostao otvoren.",
+    // FUN-ASISTENT-POVRATNA-SRV: povratna informacija Asistenta na vježbi.
+    aiDisabled: "Asistent trenutačno nije uključen. Obratite se svojoj ustanovi.",
+    practiceFeedbackOff: "Povratna informacija Asistenta za ovu vježbu trenutačno nije uključena.",
   },
   // Texts of the error catalogue that the server's contract does not answer
   // (server/http/error-catalog.ts, S-1M-c, DAN-802); added after the port.

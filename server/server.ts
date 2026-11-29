@@ -121,6 +121,7 @@ import {
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
+  createPracticeFeedbackRoutesFor,
   openAiBaseUrlOf,
   openAiBaseUrlProblems,
   openAiProviderFrom,
@@ -665,6 +666,8 @@ async function main(): Promise<void> {
       ),
       // SRV-1204: the AI assistant proxy; no provider in production, so ai_disabled.
       ...createAssistantRoutesFor(databases.main, assistantProvider),
+      // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, the same provider (P6).
+      ...createPracticeFeedbackRoutesFor(databases.main, assistantProvider),
       // SRV-ASIST-CITANJE: the student's own assistant conversations of an assignment.
       createStudentConversationsRouteFor(databases.main),
       ...createStatementRoutesFor(databases.main),

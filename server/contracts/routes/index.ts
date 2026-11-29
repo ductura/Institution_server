@@ -195,6 +195,11 @@ export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
+export {
+  PRACTICE_FEEDBACK_BODY,
+  PRACTICE_FEEDBACK_OUTCOMES,
+  practiceFeedbackRoutes,
+} from "./practice-feedback.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
