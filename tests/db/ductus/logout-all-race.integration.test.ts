@@ -13,7 +13,7 @@ import { createWithActor, type WithActor } from "../../../server/database/with-a
 // nothing more. Logins run as a ductus_auth login.
 // Every identifier, token and password below is random and synthetic.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 // The logins exist only while this file runs: pgTAP (010) lists every
 // membership in a ductus_* role, and logins belong to the environment.
 const AUTH_LOGIN = "it_logout_all_auth";

@@ -9,10 +9,10 @@ import { expect, it } from "vitest";
 import { createWithActor } from "../../../server/database/with-actor.ts";
 
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const APP_URL =
   process.env.APP_DATABASE_URL ??
-  "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductus";
+  "postgres://ductus_app_local:ductus-app-local-only@127.0.0.1:54329/ductura";
 const DEMO_SLUG = "demo-fakultet";
 const OTHER_SLUG = "demo-bez-prijave";
 const seed = readFileSync(new URL("../../../db/main/local/seed.sql", import.meta.url), "utf8");

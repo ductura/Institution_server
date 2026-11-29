@@ -13,7 +13,7 @@ import { holdWorkerPresence } from "./worker-presence.ts";
 // the web role reads it through withActor. A synthetic login that inherits
 // ductus_worker stands in for the worker; it is made and dropped here.
 const ADMIN_URL = requireLoopbackDatabaseUrl(
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus",
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
   "DATABASE_URL must point at this machine",
 );
 const WORKER_LOGIN = "it_ready_queue_worker";
