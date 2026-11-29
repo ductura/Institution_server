@@ -23,7 +23,8 @@
 --      - ZD422: the same course twice, no key, shift_days null or outside 0..731, more than 100
 --        assignments, or any copy that copy_assignment refuses (an AI rule wider than the
 --        target's, for one): the whole call writes nothing.
---      - The same key again answers the same pairs (the derived keys replay each copy).
+--      - The same key again answers the same pairs (the derived keys replay each copy). A
+--        replay after an assignment was added to the source is ZD409, not a new copy.
 --    Groups stay with the source's course: the copy of a group's assignment is an assignment
 --    of the whole target course (assignment_group is not carried).
 --
@@ -162,6 +163,8 @@ AS $$
 DECLARE
   actor record;
   v_shift interval;
+  v_replay boolean;
+  v_key uuid;
   r record;
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
@@ -184,6 +187,14 @@ BEGIN
   END IF;
 
   v_shift := p_shift_days * interval '1 day';
+  -- A replay of the key: some assignment of the source already has its copy under it. Then
+  -- every assignment must have one, so an assignment added to the source since is ZD409, not a
+  -- new copy: the same key answers the same pairs or nothing.
+  v_replay := EXISTS (
+    SELECT 1 FROM institution.assignment a
+      JOIN institution.assignment c
+        ON c.created_by = actor.user_id AND c.request_id = md5(p_request_id::text || a.id::text)::uuid
+     WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL);
   -- Any refusal of one copy ends the call, and the statement writes nothing.
   FOR r IN
     SELECT a.id, v.opens_at, v.due_at
@@ -194,9 +205,12 @@ BEGIN
      ORDER BY v.due_at, v.title, a.id
   LOOP
     source_id := r.id;
-    copy_id := institution.copy_assignment(r.id, p_target_course,
-                                           md5(p_request_id::text || r.id::text)::uuid,
-                                           r.opens_at + v_shift, r.due_at + v_shift);
+    v_key := md5(p_request_id::text || r.id::text)::uuid;
+    IF v_replay AND NOT EXISTS (SELECT 1 FROM institution.assignment c
+                                 WHERE c.created_by = actor.user_id AND c.request_id = v_key) THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    copy_id := institution.copy_assignment(r.id, p_target_course, v_key, r.opens_at + v_shift, r.due_at + v_shift);
     RETURN NEXT;
   END LOOP;
 END

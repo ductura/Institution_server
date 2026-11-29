@@ -262,6 +262,18 @@ SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_r
 SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_replay), 'and no milestone');
 SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', '{key3}', '366'), 'ZD409',
   'the same key with another shift is a conflict');
+INSERT INTO ref VALUES ('z7', '00000000-0000-4000-8000-0000000000a7');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('z7'), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('z7'), 1, 'Naknadni esej', 'Upute.', 'essay', now(), now() + interval '40 days', 'prohibited', '{}',
+        'basic', false, pg_temp.id('vesna'));
+SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', '{key3}', '365'), 'ZD409',
+  'a replay after an assignment was added to K1 is a conflict, not one more copy');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_replay) + 1,
+  'and writes nothing but the added source assignment');
+-- Z7 stays in K1 (a version is never deleted); section 6 counts it.
 INSERT INTO ref SELECT 'pairs4', pg_temp.course_copy('marko', '{k2}', '{k4}', '{key4}', '0');
 SELECT is((SELECT val FROM ref WHERE name = 'pairs4'), (
   SELECT pg_temp.id('z2')::text || '>' || a.id::text FROM institution.assignment a
@@ -278,12 +290,12 @@ SELECT is(pg_temp.course_copy('vesna', '{k5}', '{k4}', 'gen_random_uuid()', '0')
 INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
 SELECT ('00000000-0000-4000-8000-0000000b' || lpad(n::text, 4, '0'))::uuid, pg_temp.id('k1'), pg_temp.id('fak_a'), 1,
        pg_temp.id('vesna')
-  FROM generate_series(1, 96) n;
+  FROM generate_series(1, 95) n;
 INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
                                             ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
 SELECT ('00000000-0000-4000-8000-0000000b' || lpad(n::text, 4, '0'))::uuid, 1, 'Izmišljeni zadatak ' || n,
        'Upute.', 'essay', now(), now() + interval '30 days', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna')
-  FROM generate_series(1, 96) n;
+  FROM generate_series(1, 95) n;
 SELECT is((SELECT count(*) FROM institution.assignment WHERE course_id = pg_temp.id('k1')), 100::bigint, 'K1 has 100 assignments');
 SELECT is((SELECT count(*)::text FROM unnest(string_to_array(
   pg_temp.course_copy('vesna', '{k1}', '{k4}', 'gen_random_uuid()', '1'), ','))), '100', '100 are copied');
