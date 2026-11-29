@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Staging baze: koraci 3, 4 i 6 iz docs/STAGING.md kao jedna skripta (bash: Git Bash ili WSL).
+# Staging baze: koraci 3, 4, 6 i 6b iz docs/STAGING.md kao jedna skripta (bash: Git Bash ili WSL).
 # Pokreće Daniel u korijenu repoa, na grani migracija/kopija-ductus-backend, nakon `pnpm install`.
 # Adrese baza i lozinke unosiš skriveno; ništa se ne zapisuje na disk ni u povijest ljuske.
 # Smije se pokrenuti ponovno: uloga koja već postoji ostaje, lozinka se postavlja iznova,
@@ -8,6 +8,7 @@
 #   bash scripts/staging/baze.sh 3     glavna baza: provjera vlasnika, ductus_migrator, migracije
 #   bash scripts/staging/baze.sh 4     prijave ductura_stg_app i ductura_stg_auth, baza zapisa ductus_logs
 #   bash scripts/staging/baze.sh 6     izmišljeni podaci; treba issuer lažnog OIDC servisa (STG-OIDC)
+#   bash scripts/staging/baze.sh 6b    javni ključ KMS-a u registar ključeva; treba aws CLI i ključ ductura-staging-signer
 #   bash scripts/staging/baze.sh sve   koraci 3 i 4
 #
 # Ako se ova skripta i docs/STAGING.md razlikuju, vrijedi docs/STAGING.md; uskladi ih u istom PR-u.
@@ -161,23 +162,67 @@ korak6() {
       | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g or die "issuer not found\n"' \
       | psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
   else
-    echo "rolbypassrls = f: ide samo prvi dio seeda (ustanove i issuer), bez administratora i kolegija (docs/STAGING.md, Otvoreno)."
-    trap 'psql "$STG_MAIN_OWNER_URL" -q -c "REVOKE ductus_identity, ductus_evidence FROM CURRENT_USER"' EXIT
+    echo "rolbypassrls = f: prvi dio seeda (ustanove i issuer), zatim demo blok u jednoj transakciji s privremenim pravilom (docs/STAGING.md, korak 6)."
+    trap 'psql "$STG_MAIN_OWNER_URL" -q -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"' EXIT
     psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q \
-      -c "GRANT ductus_identity, ductus_evidence TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+      -c "GRANT ductus_identity, ductus_evidence, ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
     sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' -e '/^DO \$demo\$$/,$d' db/main/local/seed.sql \
       | perl -0pe '
           s{INSERT INTO evidence\.domain .*?;\n}{SELECT id AS stg_institution FROM identity.institution WHERE slug = \x27demo-fakultet\x27 \\gset\nSET ROLE ductus_evidence;\nINSERT INTO evidence.domain (institution_id, region)\nSELECT :\x27stg_institution\x27, \x27local\x27\n WHERE NOT EXISTS (SELECT 1 FROM evidence.domain WHERE institution_id = :\x27stg_institution\x27);\nRESET ROLE;\n}s or die "evidence.domain not found\n";
           s{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 1 or die "issuer not found\n";' \
       | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
+    {
+      echo "CREATE POLICY stg_seed_admin ON audit.teacher_role_event AS PERMISSIVE FOR INSERT TO ductus_identity WITH CHECK (role = 'admin');"
+      sed -n '/^DO \$demo\$$/,$p' db/main/local/seed.sql \
+        | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g or die "issuer not found\n"'
+      echo "RESET ROLE;"
+      echo "DROP POLICY stg_seed_admin ON audit.teacher_role_event;"
+    } | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q
+    psql "$STG_MAIN_OWNER_URL" -At -c "SELECT string_agg(polname, ',') || ' force=' || bool_and(c.relforcerowsecurity) FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid WHERE p.polrelid = 'audit.teacher_role_event'::regclass"
   fi
   echo "== Korak 6 gotov (privremena članstva uklanjaju se pri izlazu)."
+}
+
+korak6b() {
+  glavni_url
+  read -rp "ARN KMS ključa (isti kao DUCTUS_KMS_KEY_ID na Renderu): " STG_KMS_KEY_ARN
+  read -rp "Regija KMS-a (isti kao DUCTUS_KMS_REGION): " STG_KMS_REGION
+  case "$STG_KMS_KEY_ARN" in arn:aws:kms:*) ;; *) echo "Treba ARN ključa (arn:aws:kms:...)" >&2; exit 1;; esac
+  echo "== Korak 6b: javni ključ KMS-a u registar (pristupni ključ ductura-staging-signer u ovoj ljusci)"
+  local b64u
+  b64u=$(aws kms get-public-key --region "$STG_KMS_REGION" --key-id "$STG_KMS_KEY_ARN" \
+    --query PublicKey --output text | tr -d '\r\n' | tr '+/' '-_' | tr -d '=')
+  [ -n "$b64u" ] || { echo "Javni ključ nije pročitan." >&2; exit 1; }
+  trap 'psql "$STG_MAIN_OWNER_URL" -q -c "REVOKE ductus_identity, ductus_evidence FROM CURRENT_USER"' EXIT
+  psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q \
+    -c "GRANT ductus_identity, ductus_evidence TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+  PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q \
+    -v key_arn="$STG_KMS_KEY_ARN" -v key_b64u="$b64u" <<'SQL'
+SELECT id AS stg_institution FROM identity.institution WHERE slug = 'demo-fakultet' \gset
+SET ROLE ductus_evidence;
+INSERT INTO evidence.signing_key
+  (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+SELECT :'key_arn', :'key_arn', d.id, d.institution_id, 'receipt', 'Ed25519', :'key_b64u',
+       date_trunc('minute', now())
+  FROM evidence.domain d WHERE d.institution_id = :'stg_institution'
+ON CONFLICT DO NOTHING;
+SELECT count(*) = 1 AS registered FROM evidence.signing_key k
+ WHERE k.institution_id = :'stg_institution' AND k.key_base64url = :'key_b64u'
+   AND k.purpose = 'receipt' AND k.revoked_at IS NULL \gset
+\if :registered
+\else
+  DO $$ BEGIN RAISE EXCEPTION 'receipt key not registered'; END $$;
+\endif
+RESET ROLE;
+SQL
+  echo "== Korak 6b gotov."
 }
 
 case "$KORAK" in
   3) korak3;;
   4) korak4;;
   6) korak6;;
+  6b) korak6b;;
   sve) korak3; korak4; echo "Korak 6 (seed) pokreni zasebno kad lažni OIDC radi na Renderu: bash scripts/staging/baze.sh 6";;
-  *) echo "Upotreba: bash scripts/staging/baze.sh 3|4|6|sve" >&2; exit 2;;
+  *) echo "Upotreba: bash scripts/staging/baze.sh 3|4|6|6b|sve" >&2; exit 2;;
 esac
