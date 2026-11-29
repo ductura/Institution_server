@@ -167,6 +167,15 @@ export const open = defineRoute({
         schemaVersion: Type.Optional(
           Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
         ),
+        // KR-V4-SRV (docs/contracts/document-schema-v4.md §10): widening schemaVersion to 4
+        // is refused by contracts:breaking (as DocumentKind and WorkKind, SRV-V14-KIND-ENUM),
+        // so the version of a text work, 1 to 4, is also sent here. The server always sends it
+        // for a text work, beside schemaVersion for 1 to 3; for a v4 work schemaVersion is
+        // absent. The rule for a client: version = workSchemaVersion ?? schemaVersion; a
+        // client without this field sees a v4 work as unconfirmed.
+        workSchemaVersion: Type.Optional(
+          Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3), Type.Literal(4)]),
+        ),
         revisionZeroHash: Type.Optional(Sha256),
         // SRV-V13-UGOVOR-VRSTA: the kind of the work, fixed at its start; the server always
         // sends it, optional only for contracts:breaking. For "slides" the version of the
