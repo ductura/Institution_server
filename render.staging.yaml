@@ -61,6 +61,9 @@ services:
       # Left empty on staging: no storage provider is chosen (D-08).
       - key: EVIDENCE_STORAGE_DOMAINS
         sync: false
+      # Error monitoring (DAN-1567); optional, empty: nothing is sent.
+      - key: SENTRY_DSN
+        sync: false
 
   # The fake OIDC provider of the staging (STG-OIDC; owner decision of
   # 23. 11. 2026., "Idemo B"): its own service, never a route of the server

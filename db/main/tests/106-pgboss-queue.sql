@@ -3,12 +3,13 @@
 -- is installed verbatim (scripts/db/pgboss-contract.mjs); this pins
 -- what the migrations around it decide: the owner, the worker's rights, RLS,
 -- the search_path of the package functions, and that the worker cannot build
--- tables (migrate: false, queues without partition).
+-- tables (migrate: false, queues without partition). Schema 48 (pg-boss
+-- 12.40.0) comes from 20261221110000_pgboss_v48.sql on top of schema 46.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap;
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(24);
+SELECT plan(29);
 
 -- Owner: the schema belongs to the migrator like every schema; everything in
 -- it to ductus_queue, which holds no DDL right once the migrations are done.
@@ -25,9 +26,21 @@ SELECT ok(
   AND NOT has_database_privilege('ductus_queue', current_database(), 'CREATE'),
   'ductus_queue keeps no CREATE on the schema or the database after the plan');
 
--- The installed schema: version 46, the tables of pg-boss 12.38.0, no dated
+-- The installed schema: version 48, the tables of pg-boss 12.40.0, no dated
 -- queue_stats partition and no partitioned queue.
-SELECT is((SELECT version FROM pgboss.version), 46, 'pgboss.version is schema 46');
+SELECT is((SELECT version FROM pgboss.version), 48, 'pgboss.version is schema 48');
+SELECT is((SELECT count(*)::int FROM pgboss.version), 1, 'pgboss.version holds one row');
+-- v47 and v48 of getMigrationPlans: one nullable timestamptz column each,
+-- owned with the table, so the grants and policies below cover them.
+SELECT col_type_is('pgboss', 'schedule', 'sent_on', 'timestamp with time zone',
+  'v47: pgboss.schedule.sent_on is timestamp with time zone');
+SELECT col_type_is('pgboss', 'queue', 'paused_on', 'timestamp with time zone',
+  'v48: pgboss.queue.paused_on is timestamp with time zone');
+SELECT is_empty(
+  $$ SELECT attrelid::regclass::text || '.' || attname FROM pg_attribute
+     WHERE (attrelid, attname) IN (('pgboss.schedule'::regclass, 'sent_on'), ('pgboss.queue'::regclass, 'paused_on'))
+       AND (attnotnull OR atthasdef OR attacl IS NOT NULL) $$,
+  'sent_on and paused_on are nullable, without a default and without column grants');
 SELECT set_eq(
   $$ SELECT relname::text FROM pg_class WHERE relnamespace = 'pgboss'::regnamespace AND relkind IN ('r', 'p') $$,
   ARRAY['bam', 'instance', 'job', 'job_common', 'job_dependency', 'queue', 'queue_stats', 'schedule',
@@ -113,6 +126,8 @@ SELECT lives_ok($$ SELECT pgboss.create_queue('test_sweep', '{"policy":"standard
 SELECT lives_ok($$ INSERT INTO pgboss.job (name, data) VALUES ('test_sweep', '{"domainId":"00000000-0000-4000-8000-000000000001"}') $$,
   'the worker inserts a job');
 SELECT is((SELECT count(*)::int FROM pgboss.job WHERE name = 'test_sweep'), 1, 'the worker reads its job');
+SELECT lives_ok($$ UPDATE pgboss.queue SET paused_on = pgboss.job_now() WHERE name = 'test_sweep' $$,
+  'the worker writes the v48 column paused_on of its queue');
 SELECT throws_ok($$ SELECT pgboss.create_queue('test_partitioned', '{"policy":"standard","partition":true}') $$,
   '42501', NULL, 'a partitioned queue fails: the worker cannot create its table');
 SELECT throws_ok($$ SELECT pgboss.job_table_run('SELECT 1', 'job_common') $$,
