@@ -125,6 +125,9 @@ export {
 export {
   createAssistantRoutes,
   createAssistantRoutesFor,
+  // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
+  createPracticeFeedbackRoutes,
+  createPracticeFeedbackRoutesFor,
   openAiProviderFrom,
   type OpenAiEnv,
 } from "./assistant/index.ts";

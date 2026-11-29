@@ -642,6 +642,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7162920212",
   },
+  // FUN-ASISTENT-POVRATNA-SRV (Ductus#2063): feedback of the assistant on a practice assignment; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/practice-feedback/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261696907",
+  },
   // FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell; Ductus has no such route.
   "app/api/me/upcoming-deadlines/route.ts": {
     methods: ["GET"],

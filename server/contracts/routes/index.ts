@@ -189,6 +189,11 @@ export { lateSubmissionRoutes } from "./late-submission.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
 export {
+  PRACTICE_FEEDBACK_BODY,
+  PRACTICE_FEEDBACK_OUTCOMES,
+  practiceFeedbackRoutes,
+} from "./practice-feedback.ts";
+export {
   UPCOMING_DEADLINES_LIMIT,
   UpcomingDeadlinesBody,
   upcomingDeadlinesGet,
