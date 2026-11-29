@@ -30,9 +30,11 @@ const PROFILE = new Set([
 ]);
 // Files that name docs/ or a folder under it and were checked by hand: each
 // reads only documents named in it (excluded from the list by name), builds a
-// temporary repository, or is docs-links, which runs in the docs profile too.
+// temporary repository, invents file names, or is docs-links, which runs in
+// the docs profile too.
 const DOCS_FOLDER_READERS = [
   "scripts/db/migration-numbers.test.ts",
+  "scripts/engineering/floor.test.ts",
   "server/docs-links.test.ts",
   "server/roles/account-permissions-doc.test.ts",
   "server/server-map.test.ts",
@@ -40,14 +42,19 @@ const DOCS_FOLDER_READERS = [
   "server/structure.ts",
   "tests/unit/server-route-inventory.test.ts",
 ];
-// A quoted docs or docs/<folder> (no file extension), as a path or a join() part.
-const FOLDER = /["'`]docs(?:\/[A-Za-z0-9_.-]+)*\/?["'`]/g;
+// docs or docs/<folder> as a path or a join() part: quoted or after ${…}/, with
+// any ./ or ../ in front, ending at a quote, a glob or a template (a quoted file
+// name with an extension is not a folder).
+const FOLDER = /(?:["'`]|\}\/)(?:\.{1,2}\/)*docs(?:\/[A-Za-z0-9_.-]+)*\/?(?:["'`]|\*|\$\{)/g;
+// A glob over Markdown files anywhere, which would read every document.
+const MARKDOWN_GLOB = /\*\*\/\*\.md|["'`]\*\.md|\*\*\/\*\.\{[^}]*\bmd\b/;
 
-// A folder itself (docs/plan/kartice, "docs/plan/kartice/"), not a path under it
-// (a comment that wraps after the slash names its file on the next line).
+// A folder itself (docs/plan/kartice, "docs/plan/kartice/", ${ROOT}/docs/plan/kartice),
+// not a path under it (a comment that wraps after the slash names its file on
+// the next line) and not the same names under another folder.
 const folderPattern = (folder: string): RegExp =>
   new RegExp(
-    `(?<![A-Za-z0-9_.\\\\/-])${folder.replaceAll(".", "\\.")}(?:/(?=["'\`])|(?=["'\`\\s)\\],;]|$))`,
+    `(?<![A-Za-z0-9_.\\\\-]|[A-Za-z0-9_-]/)${folder.replaceAll(".", "\\.")}(?:/(?=["'\`])|(?=["'\`\\s)\\],;]|$))`,
   );
 
 let modes = new Map<string, string>();
@@ -124,6 +131,13 @@ describe("DOCS_ONLY_PATHS", () => {
         [...text.matchAll(FOLDER)].some(([quoted]) => !/\.[A-Za-z0-9]+["'`]$/.test(quoted)),
     );
     expect(readers.map(([file]) => file).sort()).toEqual(DOCS_FOLDER_READERS);
+  });
+
+  it("no code or config file globs every Markdown file", () => {
+    const globbing = texts.filter(
+      ([file, text]) => !file.endsWith(".md") && MARKDOWN_GLOB.test(text),
+    );
+    expect(globbing.map(([file]) => file)).toEqual([]);
   });
 
   it("no tracked file outside the documents names a folder of a listed document", () => {
