@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CANARY } from "./invented.fixture.ts";
 import {
+  ERROR_REPORT_CLIENT_BUDGET,
   buildEnvelope,
   createErrorReporter,
   createUncaughtCapture,
@@ -172,7 +173,7 @@ describe("one send per group and window", () => {
 
 describe("room of the groups", () => {
   it("lets no number of browser groups silence a crash of the process", async () => {
-    const { r } = reporter({ windowMs: 60_000 });
+    const { r, fetchFake, advance } = reporter({ windowMs: 60_000 });
     const word = (n: number) => String.fromCharCode(97 + (n % 26), 97 + (Math.floor(n / 26) % 26));
     let started = 0;
     for (let i = 0; i < 400; i += 1) {
@@ -180,10 +181,37 @@ describe("room of the groups", () => {
         started += 1;
       }
     }
-    expect(started).toBe(300);
+    expect(started).toBe(ERROR_REPORT_CLIENT_BUDGET);
     expect(r.report(GROUP)).toBe(true);
     expect(r.report({ ...GROUP, origin: "unhandled_rejection" })).toBe(true);
     await r.drain(100);
+    expect(fetchFake).toHaveBeenCalledTimes(ERROR_REPORT_CLIENT_BUDGET + 2);
+    // A new window renews the budget.
+    advance(60_000);
+    expect(r.report({ origin: "client_render", errorClass: "other", site: "page:zz" })).toBe(true);
+    await r.drain(100);
+  });
+
+  it("sends at most 15 of 225 distinct client groups in one window and still sends uncaught_exception", async () => {
+    const { r, fetchFake } = reporter({ windowMs: 60_000 });
+    const origins = ["client_error", "client_unhandledrejection", "client_render"];
+    const classes = ["type_error", "range_error", "other", "syntax_error", "reference_error"];
+    let n = 0;
+    for (const origin of origins) {
+      for (const errorClass of classes) {
+        for (let i = 0; i < 15; i += 1) {
+          r.report({ origin, errorClass, site: `page:p${String.fromCharCode(97 + i)}` });
+          n += 1;
+        }
+      }
+    }
+    expect(n).toBe(225);
+    await r.drain(100);
+    expect(fetchFake.mock.calls.length).toBeLessThanOrEqual(15);
+    expect(r.report(GROUP)).toBe(true);
+    await r.drain(100);
+    expect(fetchFake.mock.calls.length).toBeLessThanOrEqual(16);
+    expect(String(fetchFake.mock.calls.at(-1)?.[1]?.body)).toContain("uncaught_exception");
   });
 });
 

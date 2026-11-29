@@ -33,6 +33,8 @@ export const ERROR_REPORT_TIMEOUT_MS = 3_000;
 export const ERROR_REPORT_MAX_GROUPS = 200;
 /** The closed lists of client.error.post allow 3 x 5 x 15 = 225 groups; they never use the room of the server's own. */
 export const ERROR_REPORT_MAX_CLIENT_GROUPS = 300;
+/** Envelopes of all client_* groups together per window; process groups never spend it. */
+export const ERROR_REPORT_CLIENT_BUDGET = 15;
 
 export type ErrorReportGroup = {
   readonly origin: string;
@@ -126,6 +128,8 @@ export function createErrorReporter(options: ErrorReporterOptions): ErrorReporte
   const timeoutMs = options.timeoutMs ?? ERROR_REPORT_TIMEOUT_MS;
   const sent = new Map<string, number>();
   const sentClient = new Map<string, number>();
+  let clientWindowStart = 0;
+  let clientSpent = 0;
   const inFlight = new Set<Promise<void>>();
 
   return {
@@ -144,6 +148,13 @@ export function createErrorReporter(options: ErrorReporterOptions): ErrorReporte
         if (book.size >= max) {
           for (const [old, time] of book) if (at - time >= windowMs) book.delete(old);
           if (book.size >= max) return false;
+        }
+        if (isClient) {
+          // One shared budget for every client group: a crowd of distinct groups cannot flood the DSN.
+          if (clientSpent > 0 && at - clientWindowStart >= windowMs) clientSpent = 0;
+          if (clientSpent === 0) clientWindowStart = at;
+          if (clientSpent >= ERROR_REPORT_CLIENT_BUDGET) return false;
+          clientSpent += 1;
         }
         book.set(key, at);
         const body = buildEnvelope(closed, {

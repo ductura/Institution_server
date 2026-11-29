@@ -11,6 +11,7 @@ Izvor: Ductus `docs/backend/baza-i-pogon.md` §4.9 (DAN-1567; kontekst DAN-184, 
 - **Što se šalje:** zatvoreni kodovi `origin`, `errorClass` i `site`, verzija izdanja (`SERVER_VERSION`) i okolina (`production`, `staging`, `development`). To je ekvivalent `sendDefaultPii=false` i `beforeSend` koji odbacuje tijela. Nema poruke, stoga, zahtjeva, zaglavlja, korisnika ni slobodnog teksta; vrijednost izvan zatvorenog popisa zamjenjuje se s `other` ili `unknown` prije slanja.
 - **Odakle dolazi:** neuhvaćene greške procesa (`server/log/uncaught.ts`, opcija `raise`; proces prije izlaska s 1 čeka slanje najviše 3 s) i prijava grešaka preglednika (`POST /api/v1/client-error`, `server/http/client-error.ts`; `origin` je `client_<vrsta>`, `site` je `page:<kod stranice>`).
 - **Najviše jednom po skupini:** ista skupina (`origin`, `errorClass`, `site`) šalje se najviše jednom po prozoru `UNCAUGHT_WINDOW_MS` (1 min).
+- **Zajednički proračun klijenta:** najviše 15 envelopea `client_*` po prozoru `UNCAUGHT_WINDOW_MS` za sve klijentske skupine zajedno; procesne skupine (`uncaught_exception`, `unhandled_rejection`) ne troše taj proračun i šalju se uvijek.
 - **Pad slanja ne ruši poslužitelj:** greška mreže, rok od 3 s i odbijanje se odbacuju bez traga; odgovor `204` na `client-error` se ne mijenja.
 - Granice: spajanje skupina na `identity.ops_alarm` i slanje s weba mimo `client-error` (DAN-1568) nisu dio ovoga.
 
