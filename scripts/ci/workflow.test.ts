@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATABASES } from "../db/index.ts";
 import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
@@ -18,8 +18,9 @@ const LEGS: Readonly<Record<string, string>> = { database: "1, 2, 3" };
 const LEG_NAME = /^ {4}name: .+ \(\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\}\)$/;
 // SRV-CI-UBRZANJE: the legs of checks, each test leg its own vitest shard i/n.
 const STATIC_LEG = "provjere";
+const PROPERTY_LEG = "svojstveni";
 const TEST_LEGS = ["1/4", "2/4", "3/4", "4/4"];
-const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: [${[STATIC_LEG, ...TEST_LEGS].join(", ")}]\n`;
+const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: [${[STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS].join(", ")}]\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
 // pnpm test:database as its two vitest runs, each with the leg's shard.
@@ -50,6 +51,111 @@ describe("concurrency", () => {
       expect([...text.matchAll(/^concurrency:/gm)]).toHaveLength(1);
       expect(text).not.toMatch(/cancel-in-progress:.*refs\/heads\/main/);
     }
+  });
+});
+
+// The pull_request path filter of verapdf.yml must cover every file its jobs depend on, or a
+// change that breaks PDF/A export would not run the workflow on its pull request.
+const VERAPDF_ENTRIES = [
+  "server/tests/equality",
+  "server/http/export/work-pdf.pg.integration.test.ts",
+  "scripts/db/migrate-locked.ts",
+  "tests/db/setup.ts",
+  "vitest.config.ts",
+  "spikes/pdf-a",
+];
+// Files the workflow reads without importing them: the database it starts and its configs.
+const VERAPDF_UNIMPORTED = [
+  "compose.yaml",
+  "infra/postgres/Dockerfile",
+  "tsconfig.json",
+  "db/main",
+];
+
+const filesUnder = (path: string): string[] =>
+  statSync(path).isDirectory()
+    ? readdirSync(path).flatMap((name) => filesUnder(join(path, name)))
+    : [path];
+
+const importClosure = (entries: readonly string[]): string[] => {
+  const seen = new Set<string>();
+  const stack = entries
+    .flatMap((entry) => filesUnder(resolve(ROOT, entry)))
+    .filter((file) => file.endsWith(".ts"));
+  while (stack.length > 0) {
+    const file = stack.pop()!;
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
+      const base = resolve(dirname(file), match[1]!);
+      const target = [base, `${base}.ts`, join(base, "index.ts")].find(
+        (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
+      );
+      if (target !== undefined) stack.push(target);
+    }
+  }
+  return [...seen].map((file) => relative(ROOT, file).replaceAll("\\", "/"));
+};
+
+const matchesFilter = (file: string, pattern: string): boolean => {
+  if (pattern.endsWith("/**")) return file.startsWith(pattern.slice(0, -2));
+  if (pattern.includes("*")) {
+    const [head, tail] = pattern.split("*");
+    return !file.includes("/") && file.startsWith(head!) && file.endsWith(tail!);
+  }
+  return file === pattern;
+};
+
+describe("verapdf.yml", () => {
+  const text = readFileSync(resolve(ROOT, ".github/workflows/verapdf.yml"), "utf8");
+  const filter = [
+    ...text
+      .split("\n  pull_request:\n    paths:\n")[1]!
+      .split("\n  push:\n")[0]!
+      .matchAll(/^ {6}- "([^"]+)"$/gm),
+  ].map((match) => match[1]!);
+
+  it("runs on a pull request for every file its jobs import", () => {
+    const closure = importClosure(VERAPDF_ENTRIES);
+    expect(closure.length).toBeGreaterThan(100);
+    expect(
+      closure.filter((file) => !filter.some((pattern) => matchesFilter(file, pattern))),
+    ).toEqual([]);
+  });
+
+  it("runs on a pull request for the database, the configs and itself", () => {
+    for (const file of [
+      ...VERAPDF_UNIMPORTED,
+      "package.json",
+      "pnpm-lock.yaml",
+      ".github/workflows/verapdf.yml",
+    ]) {
+      expect(existsSync(resolve(ROOT, file)), file).toBe(true);
+      const probe = statSync(resolve(ROOT, file)).isDirectory() ? `${file}/x.sql` : file;
+      expect(
+        filter.some((pattern) => matchesFilter(probe, pattern)),
+        file,
+      ).toBe(true);
+    }
+  });
+
+  it("names only paths that exist", () => {
+    for (const pattern of filter) {
+      const fixed = pattern.replace(/\/\*\*$/, "");
+      if (fixed.includes("*")) {
+        expect(
+          readdirSync(ROOT).some((name) => matchesFilter(name, pattern)),
+          pattern,
+        ).toBe(true);
+      } else {
+        expect(existsSync(resolve(ROOT, fixed)), pattern).toBe(true);
+      }
+    }
+  });
+
+  it("filters pull requests only, never pushes", () => {
+    expect(text.split("\n  push:\n")[1]!.split("\npermissions:")[0]).not.toMatch(/paths/);
   });
 });
 
@@ -244,13 +350,24 @@ describe("ci.yml", () => {
       const project = script.slice("test:".length);
       expect(checks).toContain(
         `${CHECKS_SHARD_ENV}        run: |\n` +
-          `          mapfile -t FILES < <(node .github/workflows/shard-plan.ts ${project} "$SHARD" --reserve 3,4)\n` +
+          `          mapfile -t FILES < <(node .github/workflows/shard-plan.ts ${project} "$SHARD")\n` +
           `          [ "\${#FILES[@]}" -gt 0 ]\n` +
           `          pnpm ${script} "\${FILES[@]}"\n`,
       );
     }
-    // Each static check runs on the static leg, the property tests on two test
-    // legs (two seeds per run, as before); the sharded tests on every test leg.
+    // The property tests run twice per run (two fast-check seeds, as before on legs 3/4 and
+    // 4/4), both times on their own leg.
+    const propertyRuns = [...checks.matchAll(/\n {8}run: pnpm test:property\n/g)].map((m) =>
+      checks.slice(checks.lastIndexOf("\n      - ", m.index), m.index + 1),
+    );
+    expect(propertyRuns).toHaveLength(2);
+    // No test leg also runs the property tests, so none is planned with a reserved load.
+    expect(CI).not.toContain("--reserve");
+    for (const step of propertyRuns) {
+      expect(step).toContain(`\n        if: matrix.leg == '${PROPERTY_LEG}'\n`);
+    }
+    // Each static check runs on the static leg, the property tests on their own leg
+    // (both runs checked above); the sharded tests on every test leg.
     // SRV-CI-UBRZANJE: the static leg runs in parallel with the test legs;
     // every check still runs once per run, as on leg 1 before (ZEL-CI-SRV).
     const onStatic = `matrix.leg == '${STATIC_LEG}'`;
@@ -259,14 +376,14 @@ describe("ci.yml", () => {
       "node scripts/db/migrations-ledger.ts --base": onStatic,
       "pnpm lint": onStatic,
       "pnpm format:check": onStatic,
-      "pnpm test:property": "matrix.leg == '3/4' || matrix.leg == '4/4'",
+      "pnpm test:property": `matrix.leg == '${PROPERTY_LEG}'`,
       "pnpm test:equality": onStatic,
       "pnpm release:check": onStatic,
       "pnpm contracts:breaking FETCH_HEAD": `github.event_name == 'pull_request' && ${onStatic}`,
       "docker build -f infra/web/Dockerfile -t ductura-web:ci .": onStatic,
       "docker build -f infra/web/Dockerfile --target test-server": onStatic,
-      'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}'`,
-      'pnpm test:integration "${FILES': `matrix.leg != '${STATIC_LEG}'`,
+      'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
+      'pnpm test:integration "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}'`,
     };
     for (const [command, leg] of Object.entries(legs)) {
       const at = checks.indexOf(command);
@@ -278,7 +395,7 @@ describe("ci.yml", () => {
     const conditions = [...checks.matchAll(/matrix\.leg [!=]= '([^']+)'/g)];
     expect(conditions.length).toBeGreaterThan(0);
     for (const leg of conditions) {
-      expect([STATIC_LEG, ...TEST_LEGS], leg[0]).toContain(leg[1]);
+      expect([STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS], leg[0]).toContain(leg[1]);
     }
     expect(checks).not.toContain("matrix.shard");
   });
