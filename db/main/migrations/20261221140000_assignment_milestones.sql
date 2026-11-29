@@ -91,12 +91,17 @@ DECLARE
   v_park integer;
 BEGIN
   v_institution_id := institution.require_course_assignment_teacher(p_assignment_id);
-  -- One writer of the list of an assignment at a time.
+  -- One writer of the list of an assignment at a time. The row is locked first and the
+  -- current version read by a second statement: after waiting for a new version to be
+  -- published, a locking join would recheck the new current_version against the old
+  -- version row and find nothing.
+  PERFORM 1 FROM institution.assignment a
+   WHERE a.id = p_assignment_id AND a.institution_id = v_institution_id
+     FOR UPDATE;
   SELECT v.opens_at, v.due_at INTO v_opens_at, v_closes_at
     FROM institution.assignment a
     JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
-   WHERE a.id = p_assignment_id AND a.institution_id = v_institution_id
-     FOR UPDATE OF a;
+   WHERE a.id = p_assignment_id AND a.institution_id = v_institution_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
@@ -147,6 +152,13 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- The milestones of the assignment are locked before their state is checked and their
+  -- deadlines removed, so app.set_work_milestone_due (FOR SHARE) and
+  -- app.submit_work_milestone (FOR UPDATE) wait for this replacement.
+  PERFORM 1 FROM institution.work_milestone m
+   WHERE m.institution_id = v_institution_id AND m.assignment_id = p_assignment_id
+   ORDER BY m.id
+     FOR UPDATE;
   -- A milestone that a work submitted or has a state for stays.
   IF EXISTS (
        SELECT 1 FROM institution.work_milestone m
