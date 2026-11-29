@@ -61,13 +61,14 @@ jobs:
       # split the vitest unit and integration projects by measured time
       # (.github/workflows/shard-plan.ts, timings in shard-timings.json;
       # every file on exactly one leg, one the table does not know costs the
-      # median), leg i/4. The property tests run on legs 3/4 and 4/4 (twice per
-      # run, as before). All legs are one job, so ci-ok, which knows exactly
+      # median), leg i/4. The property tests run once per run on their own leg,
+      # svojstveni, in parallel with the others (Daniel, 29 Nov; was twice, on
+      # legs 3/4 and 4/4). All legs are one job, so ci-ok, which knows exactly
       # scope, checks and database, sees one result for them, failed when any
       # leg failed. Every check still runs on every run.
       fail-fast: false
       matrix:
-        leg: [provjere, 1/4, 2/4, 3/4, 4/4]
+        leg: [provjere, svojstveni, 1/4, 2/4, 3/4, 4/4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,11 +109,11 @@ jobs:
         if: matrix.leg == 'provjere'
         run: pnpm format:check
       - name: Unit testovi
-        if: matrix.leg != 'provjere'
+        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
         env:
           SHARD: ${{ matrix.leg }}
         run: |
-          mapfile -t FILES < <(node .github/workflows/shard-plan.ts unit "$SHARD" --reserve 3,4)
+          mapfile -t FILES < <(node .github/workflows/shard-plan.ts unit "$SHARD")
           [ "${#FILES[@]}" -gt 0 ]
           pnpm test:unit "${FILES[@]}"
       # SRV-1512 (plan M7.9, R-07): the text of an invented work in the API, the
@@ -122,14 +123,14 @@ jobs:
         if: matrix.leg == 'provjere'
         run: pnpm test:equality
       - name: Svojstveni testovi
-        if: matrix.leg == '3/4' || matrix.leg == '4/4'
+        if: matrix.leg == 'svojstveni'
         run: pnpm test:property
       - name: Integracijski testovi
-        if: matrix.leg != 'provjere'
+        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
         env:
           SHARD: ${{ matrix.leg }}
         run: |
-          mapfile -t FILES < <(node .github/workflows/shard-plan.ts integration "$SHARD" --reserve 3,4)
+          mapfile -t FILES < <(node .github/workflows/shard-plan.ts integration "$SHARD")
           [ "${#FILES[@]}" -gt 0 ]
           pnpm test:integration "${FILES[@]}"
       # U10-b (DAN-742): the whole path of publish.yml except the upload, with
