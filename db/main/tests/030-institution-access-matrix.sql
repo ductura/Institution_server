@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6590);
+SELECT plan(6612);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -765,6 +765,7 @@ SELECT bag_eq(
     'apply_milestone_template(p_assignment_id uuid, p_from timestamp with time zone) definer',
     'assignment_apply_milestone_template() definer',
     'work_milestone_context(p_document_id text, OUT o_institution_id uuid, OUT o_assignment_id uuid, OUT o_user_id uuid, OUT o_role text, OUT o_mentor boolean)',
+    'require_course_assignment_teacher(p_assignment_id uuid)',
     'work_interview_draft_days()',
     'work_interview_context(p_document_id text, OUT actor_id uuid, OUT role text, OUT institution_id uuid, OUT assignment_id uuid, OUT student_id uuid, OUT interview_id uuid, OUT invited boolean)',
     'work_interview_read(p_document_id text, p_actor_id uuid, p_role text, p_interview_id uuid)',
@@ -2462,6 +2463,7 @@ SELECT is_empty(
        'app.read_milestone_template()', 'app.publish_milestone_template(integer,boolean,jsonb)',
        'app.read_work_milestone_plan(text)', 'app.add_work_milestone(text,text,timestamptz,text)',
        'app.apply_milestone_template_to_work(text)',
+       'app.read_assignment_milestones(uuid)', 'app.replace_assignment_milestones(uuid,jsonb)',
        'app.read_assignment_rubric_teacher(uuid)', 'app.read_assignment_rubric_student(uuid)',
        'app.publish_assignment_rubric(uuid,integer,jsonb)',
        'app.read_work_template(text)', 'app.publish_work_template(text,integer,jsonb,jsonb,text)',
@@ -3176,7 +3178,12 @@ FROM (VALUES
        ARRAY['ana'], 'null', 'ZD403: forbidden'),
   -- 262-submission-reconstruction.sql: only the own submission, and there is none: the same not_found for all.
   (13, 'app.my_submission_reconstruction', $$ SELECT string_agg(outcome, ',') FROM app.my_submission_reconstruction({z1}) $$,
-       ARRAY[]::text[], '', 'not_found')
+       ARRAY[]::text[], '', 'not_found'),
+  -- 301-assignment-milestones.sql: only the teacher of the course of Z1; everybody else as for no assignment.
+  (14, 'app.read_assignment_milestones', $$ SELECT count(*)::text FROM app.read_assignment_milestones({z1}) $$,
+       ARRAY['vesna'], '0', 'ZD404: not found'),
+  (15, 'app.replace_assignment_milestones', $$ SELECT count(*)::text FROM app.replace_assignment_milestones({z1}, '[]'::jsonb) $$,
+       ARRAY['vesna'], '0', 'ZD404: not found')
 ) AS q (n, fn, sql, allowed, ok, refused)
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
@@ -3196,6 +3203,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.apply_milestone_template_to_work(text)'), ('app.approve_mentorship_request_once(uuid)'),
   ('app.approve_mentorship_request_with_work(uuid)'), ('app.approve_student_data_export(uuid,text)'),
   ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
+  ('app.assignment_practice_feedback_read(uuid)'), ('app.assignment_practice_feedback_switch(uuid,boolean)'),
   ('app.assignment_works(uuid)'), ('app.assistant_match_explain(text,text,uuid,text)'),
   ('app.assistant_match_explanations(text)'), ('app.assistant_match_read(text)'),
   ('app.assistant_match_record(text,text,uuid,integer)'), ('app.assistant_match_responses(text)'),
@@ -3218,7 +3226,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.input_rhythm_state(text)'), ('app.input_rhythm_switch(uuid,boolean)'),
   ('app.input_rhythm_switch_clear(uuid)'), ('app.input_rhythm_switch_read(uuid)'),
   ('app.manual_questionnaire_response(uuid,jsonb)'), ('app.move_qual_code(uuid,integer)'), ('app.my_account()'),
-  ('app.my_submission_history(uuid)'), ('app.my_withdrawal_terms(uuid)'), ('app.open_mentorship(uuid,text,text)'),
+  ('app.my_practice_feedback_available(uuid)'), ('app.my_submission_history(uuid)'), ('app.my_withdrawal_terms(uuid)'), ('app.open_mentorship(uuid,text,text)'),
   ('app.open_practice_placement(uuid,text,date,date)'), ('app.open_student_work(uuid,boolean)'),
   ('app.origin_threshold_clear(text)'), ('app.origin_threshold_put(text,numeric,text)'),
   ('app.origin_thresholds_read()'), ('app.origin_work_access(text,boolean)'), ('app.peer_review_work(uuid)'),
