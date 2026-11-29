@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import type { Pool, QueryConfig, QueryResultRow } from "pg";
 
@@ -26,10 +26,27 @@ export type WithActor = <T>(
   fn: (tx: ActorTransaction) => Promise<T>,
 ) => Promise<T>;
 
-// Same format as app.current_actor(): 32 random bytes in base64url. Anything
-// else is anonymous and is not sent to the database at all, so a malformed
+// Same format as identity.open_session: 32 random bytes in base64url. Anything
+// else is anonymous and nothing of it is sent to the database, so a malformed
 // cookie can neither raise an error that echoes it nor reach a log.
 const TOKEN_FORMAT = /^[A-Za-z0-9_-]{43}$/;
+
+/** Lowercase hex SHA-256 of the UTF-8 bytes of `value`. */
+const sha256Hex = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
+
+/**
+ * The statement timeout of the entry statement, the only one that carries the
+ * session key. It is cancelled before any duration logging of at least twice
+ * this value can write it (log-settings.ts).
+ */
+export const ENTER_TIMEOUT_MS = 1000;
+
+// The token itself never goes to the database (SRV-WITHACTOR-LOG). withActor
+// sends its SHA-256, the value identity.session stores as token_hash, and
+// app.session_key() looks that up. BEGIN and the entry timeout are one simple
+// query without parameters: the timeout in force is saved first, so the entry
+// statement can give it back for fn.
+const BEGIN_SQL = `BEGIN ISOLATION LEVEL READ COMMITTED; SELECT pg_catalog.set_config('app.with_actor_timeout', pg_catalog.current_setting('statement_timeout'), true); SET LOCAL statement_timeout = ${ENTER_TIMEOUT_MS}`;
 
 // The configuration lock (F-018): the connection must be a login with none of
 // SUPERUSER, BYPASSRLS, CREATEROLE, CREATEDB and REPLICATION, whose one
@@ -63,22 +80,32 @@ const APP_ROLE_SQL = `
   WHERE a.pid = pg_catalog.pg_backend_pid()
     AND r.rolname = session_user AND session_user = current_user)`;
 
-// One statement sets the token, marks the transaction and checks the
-// connection. `true` makes both settings transaction-local (SET LOCAL); a
-// session-level value would follow the pooled connection to the next request.
-// The token is set on every call, also for anonymous, so a value left on the
-// connection by anything else is overridden for the whole transaction.
+// One statement sets the session key, marks the transaction, checks the
+// connection and gives fn its statement timeout back. `true` makes every
+// setting transaction-local (SET LOCAL); a session-level value would follow
+// the pooled connection to the next request. Both session settings are set on
+// every call, also for anonymous: app.session_token is always '', so a raw
+// token left on the connection by anything else is overridden for the whole
+// transaction, and app.session_token_hash is the key or ''.
 const ENTER_ACTOR_SQL = `
-SELECT pg_catalog.set_config('app.session_token', $1, true) IS NOT NULL
-       AND pg_catalog.set_config('app.with_actor_tx', $2, true) = $2 AS token_set,
+SELECT pg_catalog.set_config('app.session_token', '', true) = ''
+       AND pg_catalog.set_config('app.session_token_hash', $1, true) IS NOT NULL
+       AND pg_catalog.set_config('app.with_actor_tx', $2, true) = $2
+       AND pg_catalog.set_config('statement_timeout',
+             pg_catalog.current_setting('app.with_actor_timeout'), true) IS NOT NULL AS token_set,
        ${APP_ROLE_SQL} AS app_role`;
 
 // Before COMMIT: the marker is gone if the transaction that withActor began
-// has ended, the token differs if fn replaced it, and the lock is checked
-// again in case fn changed role.
+// has ended, the key differs if fn replaced it (compared by its own SHA-256,
+// so this statement, which runs under fn's timeout, never carries the key),
+// a raw token is there if fn set one, and the lock is checked again in case fn
+// changed role.
 const EXIT_ACTOR_SQL = `
 SELECT pg_catalog.current_setting('app.with_actor_tx', true) IS NOT DISTINCT FROM $1
-       AND pg_catalog.current_setting('app.session_token', true) IS NOT DISTINCT FROM $2 AS same_tx,
+       AND pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(
+             pg_catalog.current_setting('app.session_token_hash', true), 'UTF8')), 'hex')
+           IS NOT DISTINCT FROM $2
+       AND pg_catalog.current_setting('app.session_token', true) IS NOT DISTINCT FROM '' AS same_tx,
        ${APP_ROLE_SQL} AS app_role`;
 
 // fn may read and change data, nothing else. Transaction control (BEGIN,
@@ -150,7 +177,9 @@ export function createWithActor(pool: Pick<Pool, "connect">): WithActor {
     if (insideActor.getStore()?.active)
       throw new Error("withActor: nested call inside a withActor transaction");
     const scope = { active: true };
-    const sessionToken = typeof token === "string" && TOKEN_FORMAT.test(token) ? token : "";
+    const sessionKey =
+      typeof token === "string" && TOKEN_FORMAT.test(token) ? sha256Hex(token) : "";
+    const sessionKeyCheck = sha256Hex(sessionKey);
     const marker = randomUUID();
     const client = await pool.connect();
     let open = false;
@@ -189,8 +218,8 @@ export function createWithActor(pool: Pick<Pool, "connect">): WithActor {
     };
 
     try {
-      await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
-      const entered = await client.query(ENTER_ACTOR_SQL, [sessionToken, marker]);
+      await client.query(BEGIN_SQL);
+      const entered = await client.query(ENTER_ACTOR_SQL, [sessionKey, marker]);
       if (entered.rows[0]?.token_set !== true || entered.rows[0]?.app_role !== true) {
         connectionError = new Error("withActor: the database connection is not a ductus_app login");
         throw connectionError;
@@ -199,7 +228,7 @@ export function createWithActor(pool: Pick<Pool, "connect">): WithActor {
       const value = await insideActor.run(scope, () => fn(tx));
       open = false;
       const exited = await client
-        .query(EXIT_ACTOR_SQL, [marker, sessionToken])
+        .query(EXIT_ACTOR_SQL, [marker, sessionKeyCheck])
         .catch((error: unknown) => {
           // An error that fn swallowed has aborted the transaction.
           if ((error as { code?: unknown } | null)?.code === "25P02") {
@@ -209,7 +238,7 @@ export function createWithActor(pool: Pick<Pool, "connect">): WithActor {
         });
       if (exited.rows[0]?.same_tx !== true || exited.rows[0]?.app_role !== true) {
         connectionError = new Error(
-          "withActor: the transaction, the token or the role changed inside fn",
+          "withActor: the transaction, the session key or the role changed inside fn",
         );
         throw connectionError;
       }

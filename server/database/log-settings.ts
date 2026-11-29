@@ -1,14 +1,27 @@
 import type { Pool } from "pg";
 
-import type { WithActor } from "./with-actor.ts";
+import { ENTER_TIMEOUT_MS, type WithActor } from "./with-actor.ts";
 
-// The first statement of every withActor transaction carries the raw session
-// token as a bind parameter (with-actor.ts). A database that writes statement
-// parameters to its log would keep live bearer tokens there (F-036, DAN-169;
-// docs/backend/baza-i-pogon.md). Before the first transaction the web process
-// reads the logging settings its login sees and refuses to run when any of
-// them would log a parameter of that statement. Only the setting's name is
-// reported, never its value.
+// withActor never sends the session token. Its entry statement carries the
+// SHA-256 of the token as a bind parameter, the key that app.current_actor()
+// looks up (with-actor.ts), and runs under a statement timeout of
+// ENTER_TIMEOUT_MS. A database that writes that parameter to its log would
+// still keep a usable key there (F-036, DAN-169; docs/backend/baza-i-pogon.md).
+// Before the first transaction the web process reads the logging settings its
+// login sees and refuses to run when any of them could log a parameter of the
+// entry statement. Only the setting's name is reported, never its value.
+//
+// Duration logging writes a statement only once it has run for the
+// threshold. The entry statement is cancelled at ENTER_TIMEOUT_MS, and a
+// cancelled statement is not written with its duration, so a threshold of at
+// least DURATION_FLOOR_MS (twice the timeout) cannot write it. A managed
+// database that logs statements slower than two seconds with their
+// parameters therefore passes; a lower threshold, 0 included, is refused.
+// Logging that is not bound to duration (log_statement = all, sampled
+// transactions, parameters on error, plans, pgaudit) is refused as before.
+
+/** The lowest duration threshold that cannot write the entry statement. */
+export const DURATION_FLOOR_MS = 2 * ENTER_TIMEOUT_MS;
 
 /** Settings the check reads; a core one that is missing counts as unsafe. */
 export const LOG_SETTINGS = [
@@ -42,13 +55,16 @@ function num(value: string | undefined): number {
 const isOn = (value: string | undefined) => value !== "off";
 /** Logging is off only for -1 (or 0 for a rate); NaN counts as on. */
 const durationLogs = (value: string | undefined) => !(num(value) < 0);
+/** Duration logging that could write the entry statement: on and below the floor; NaN counts as such. */
+const durationLogsEntry = (value: string | undefined) =>
+  !(num(value) < 0 || num(value) >= DURATION_FLOOR_MS);
 const rateLogs = (value: string | undefined) => !(num(value) <= 0);
 /** Parameters are written unless the limit is exactly 0. */
 const parametersLogged = (value: string | undefined) => num(value) !== 0;
 
 /**
- * The name of the first setting that would write a parameter of a withActor
- * statement to the database log, or null when none would.
+ * The name of the first setting that could write a parameter of the withActor
+ * entry statement to the database log, or null when none could.
  */
 export function parameterLoggingSetting(settings: ReadonlyMap<string, string>): string | null {
   const missing = CORE.find((name) => !settings.has(name));
@@ -73,16 +89,16 @@ export function parameterLoggingSetting(settings: ReadonlyMap<string, string>): 
     ) {
       return "log_statement";
     }
-    if (durationLogs(get("log_min_duration_statement"))) return "log_min_duration_statement";
+    if (durationLogsEntry(get("log_min_duration_statement"))) return "log_min_duration_statement";
     if (
-      durationLogs(get("log_min_duration_sample")) &&
+      durationLogsEntry(get("log_min_duration_sample")) &&
       rateLogs(get("log_statement_sample_rate"))
     ) {
       return "log_min_duration_sample";
     }
     if (rateLogs(get("log_transaction_sample_rate"))) return "log_transaction_sample_rate";
   }
-  // A logged plan can hold the bound token as a constant (a verbose plan of a
+  // A logged plan can hold the bound key as a constant (a verbose plan of a
   // custom plan), whatever log_parameter_max_length says, so auto_explain
   // that logs at all is refused.
   if (
