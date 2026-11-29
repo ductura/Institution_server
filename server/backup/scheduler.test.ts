@@ -54,6 +54,37 @@ async function advance(ms: number): Promise<void> {
 
 const CANARY = "secret-message.invalid";
 
+// SRV-VITEST-VISI: a global a job replaces stays replaced across real turns of
+// the event loop, where vitest's own timers run too (its task update calls
+// p.then). A replaced then that dropped vitest's reaction left the worker
+// waiting forever after every test had passed. So a replacement is hostile to
+// every caller except code under node_modules (vitest, its fakes and spies)
+// and Node's own (node:*); the scheduler and this file still meet only the
+// hostile one.
+const nativePrepare = Error.prepareStackTrace;
+const nativeThen = Promise.prototype.then;
+function calledFromTooling(): boolean {
+  const { prepareStackTrace, stackTraceLimit } = Error;
+  Error.stackTraceLimit = 4;
+  Error.prepareStackTrace = (_error, frames) => frames;
+  try {
+    // 0 this function, 1 the replacement, 2 its caller.
+    const frames = new Error().stack as unknown as NodeJS.CallSite[];
+    const file = frames[2]?.getFileName() ?? "";
+    return file.includes("node_modules") || file.startsWith("node:");
+  } finally {
+    Error.prepareStackTrace = prepareStackTrace ?? nativePrepare;
+    Error.stackTraceLimit = stackTraceLimit;
+  }
+}
+function sparingTooling<F extends (...args: never[]) => unknown>(original: F, hostile: F): F {
+  return function replaced(this: unknown, ...args: never[]) {
+    return calledFromTooling()
+      ? (original as (...a: never[]) => unknown).apply(this, args)
+      : (hostile as (...a: never[]) => unknown).apply(this, args);
+  } as F;
+}
+
 function setup(
   initial: Iterable<[string, unknown]>,
   overrides: Partial<BackupSchedulerOptions> = {},
@@ -1578,7 +1609,7 @@ describe("backup scheduler: results the scheduler does not follow", () => {
       "util.types.isPromise",
       () => {
         const original = types.isPromise;
-        types.isPromise = (() => false) as never;
+        types.isPromise = sparingTooling(original, (() => false) as never);
         return () => (types.isPromise = original);
       },
     ],
@@ -1586,7 +1617,8 @@ describe("backup scheduler: results the scheduler does not follow", () => {
       "Promise.resolve",
       () => {
         const original = Promise.resolve;
-        Promise.resolve = (() => original.call(Promise, undefined)) as never;
+        Promise.resolve = sparingTooling(original, (() =>
+          original.call(Promise, undefined)) as never);
         return () => (Promise.resolve = original);
       },
     ],
@@ -1594,7 +1626,7 @@ describe("backup scheduler: results the scheduler does not follow", () => {
       "Reflect.apply",
       () => {
         const original = Reflect.apply;
-        Reflect.apply = (() => undefined) as never;
+        Reflect.apply = sparingTooling(original, (() => undefined) as never);
         return () => (Reflect.apply = original);
       },
     ],
@@ -1633,7 +1665,8 @@ describe("backup scheduler: results the scheduler does not follow", () => {
     const { scheduler } = setup(on(1), {
       onSkip: (reason) => void order.push(reason),
       run: () => {
-        Promise.resolve = (() => original.call(Promise, undefined)) as never;
+        Promise.resolve = sparingTooling(original, (() =>
+          original.call(Promise, undefined)) as never);
         void box.stop?.().then(() => order.push("stopped"));
         return new Promise<void>((_, reject) =>
           setTimeout(() => reject(new Error(CANARY)), 0.5 * H),
@@ -1677,9 +1710,9 @@ describe("backup scheduler: results the scheduler does not follow", () => {
     const original = Object.getOwnPropertyDescriptor(Promise.prototype, "then");
     const { run, onSkip } = setup(on(1));
     run.mockImplementationOnce(() => {
-      Promise.prototype.then = function then(this: unknown) {
+      Promise.prototype.then = sparingTooling(nativeThen, function then(this: unknown) {
         return this;
-      } as never;
+      } as never);
       return new Promise<void>((resolve) => setTimeout(resolve, 1.5 * H));
     });
     try {
@@ -1728,7 +1761,7 @@ describe("backup scheduler: a job that leaves Promise.prototype.then replaced", 
       run: () => {
         calls.push((performance.now() - t0) / H);
         if (calls.length === 1) {
-          Promise.prototype.then = make() as never;
+          Promise.prototype.then = sparingTooling(nativeThen, make() as never);
           return new Promise<void>((resolve) => setTimeout(resolve, 0.5 * H));
         }
         // The second job, while then is still replaced, fails.
