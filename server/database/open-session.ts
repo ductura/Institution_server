@@ -33,6 +33,12 @@ export type OpenSessionInput = {
    */
   staffAffiliation?: OpenSessionAffiliation;
   /**
+   * The student affiliation of this login (F4S-V4-STUDENT; hrEduPersonAffiliation
+   * `student`). Only true keeps it; false or absent removes it, and without it
+   * the database enrols the person in no course as a student.
+   */
+  studentEligible?: boolean;
+  /**
    * The provider's session id (DAN-474). Only its SHA-256 is stored, on this
    * session; one the database finds invalid is left out and the login stands.
    */
@@ -62,10 +68,10 @@ SELECT CASE WHEN (SELECT NOT r.rolsuper AND NOT r.rolbypassrls
                          AND NOT pg_catalog.pg_has_role(r.oid, 'ductus_app', 'MEMBER')
                     FROM pg_catalog.pg_roles r
                    WHERE r.rolname = session_user AND session_user = current_user)
-            THEN identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            THEN identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        END AS expires`;
 
-/** The source and scope the ten-argument open_session takes; both null for no affiliation. */
+/** The source and scope open_session takes (its 9th and 10th arguments); both null for no affiliation. */
 export function affiliationArguments(
   input: Pick<OpenSessionInput, "teacherEligible" | "staffAffiliation">,
 ): [string | null, string | null] {
@@ -89,6 +95,7 @@ export function createOpenSession(pool: Pick<Pool, "query">): OpenSession {
         input.familyName ?? null,
         input.sid ?? null,
         ...affiliationArguments(input),
+        input.studentEligible === true,
       ]);
       const expires = rows[0]?.expires;
       if (!(expires instanceof Date)) {

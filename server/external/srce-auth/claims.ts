@@ -6,7 +6,11 @@
  * A refusal names the reason, never a value, so nothing the provider sent
  * reaches a log or a response.
  */
-import { type StaffAffiliation, staffAffiliationFromClaims } from "./affiliation.ts";
+import {
+  type StaffAffiliation,
+  staffAffiliationFromClaims,
+  studentAffiliationFromClaims,
+} from "./affiliation.ts";
 
 export { TEACHER_AFFILIATIONS } from "./affiliation.ts";
 
@@ -32,6 +36,12 @@ export type LoginIdentity = {
    * teacherEligible is true; never the value itself.
    */
   staffAffiliation?: StaffAffiliation;
+  /**
+   * Whether the login released the student affiliation (hrEduPersonAffiliation
+   * `student`, affiliation.ts). Only this fact leaves here; false never refuses
+   * the login, but the database then enrols the person in no course as a student.
+   */
+  studentEligible: boolean;
   /**
    * The provider's login session id from the ID token (Back-Channel Logout
    * 1.0 2.1), kept so a back-channel logout can name this session (DAN-474).
@@ -123,6 +133,7 @@ export function identityFromClaims(idToken: Claims, userinfo?: Claims): ClaimsRe
     uniqueId: uniqueId.value,
     homeOrg: homeOrg.value,
     teacherEligible: false,
+    studentEligible: studentAffiliationFromClaims(merged),
   };
   const affiliation = staffAffiliationFromClaims(merged, homeOrg.value);
   if (affiliation !== undefined) {
