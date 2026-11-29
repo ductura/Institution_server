@@ -422,6 +422,21 @@ async function usedOn(scope: string, key: string, ago = "0", period?: string): P
   );
 }
 
+/** The counter summed over the distinct days that rows planted at these ages fall on. */
+async function usedOnDaysOf(scope: string, key: string, ages: string[]): Promise<bigint> {
+  return BigInt(
+    (
+      await admin.query<{ u: string }>(
+        `SELECT coalesce(sum(used_micro), 0)::text AS u FROM assistant.budget_counter
+          WHERE scope = $1 AND scope_key = $2
+            AND period_start IN (
+              SELECT assistant.budget_day(now() - a::interval) FROM unnest($3::text[]) AS a)`,
+        [scope, key, ages],
+      )
+    ).rows[0]!.u,
+  );
+}
+
 /** The current period of the service cap, and its counter row (made if missing). */
 async function serviceCounterPeriod(): Promise<string> {
   const row = (
@@ -661,7 +676,14 @@ describe("assistant sweep: twice settles once", () => {
     const sentFresh = await planted(w, student, "sent", `${STALE_SENT_AFTER_SECONDS - 60} seconds`);
     const sentStale = await planted(w, student, "sent", `${STALE_SENT_AFTER_SECONDS + 60} seconds`);
     const day = `${w.institutionId}:${student.id}`;
-    expect(await usedOn("student_day", day)).toBe(4n * R);
+    // Just after midnight the older rows count on yesterday, so sum each row's own day.
+    const ages = [
+      `${STALE_RESERVED_AFTER_SECONDS + 60} seconds`,
+      `${STALE_RESERVED_AFTER_SECONDS - 60} seconds`,
+      `${STALE_SENT_AFTER_SECONDS - 60} seconds`,
+      `${STALE_SENT_AFTER_SECONDS + 60} seconds`,
+    ];
+    expect(await usedOnDaysOf("student_day", day, ages)).toBe(4n * R);
 
     await sweepNow();
     await sweepNow();
@@ -678,7 +700,7 @@ describe("assistant sweep: twice settles once", () => {
       [stale],
     );
     expect(reason.rows[0]!.reason).toBe("request_outcome_unknown");
-    expect(await usedOn("student_day", day)).toBe(3n * R);
+    expect(await usedOnDaysOf("student_day", day, ages)).toBe(3n * R);
   });
 });
 
