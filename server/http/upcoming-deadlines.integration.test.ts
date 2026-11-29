@@ -179,7 +179,7 @@ const REVIEW = {
 
 /** A fake withActor that answers rows (or throws) and records every statement. */
 function fakeWithActor(rows: () => Record<string, unknown>[]) {
-  const statements: { token: string; sql: string; args: readonly unknown[] }[] = [];
+  const statements: { token: unknown; sql: string; args: readonly unknown[] }[] = [];
   const withActor: WithActor = async (token, run) =>
     run({
       async query<Row>(sql: string, args: readonly unknown[] = []) {
