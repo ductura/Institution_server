@@ -1,6 +1,6 @@
 # Staging: Render i Vercel
 
-Staging Ducture diže se s migracijskih grana, ne s `main` (odluka vlasnika 23. 11. 2026., „b i a, postavi staging s migracijske grane”, Ductus#2055 c.7101552311):
+Staging Ducture diže se s migracijskih grana, ne s `main` (odluka vlasnika 23. 11. 2026., „b i a, postavi staging s migracijske grane”, Ductus#2055 c.7101552311). Kod servera se od 29. 11. 2026. razvija na `main`: migracijska grana spojena je u `main` (#1062, `5dc3a3b2`), PR-ovi idu u `main`, a `migracija/kopija-ductus-backend` ostaje samo grana s koje Blueprint objavljuje staging dok `render.staging.yaml` ne prijeđe na `main` (otvoreno, niže). Na nju se ne grana i ne otvaraju PR-ovi zadataka:
 
 | Dio                                    | Repo i grana                                                            | Gdje                                       |
 | -------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------ |
@@ -23,7 +23,7 @@ Produkcija ostaje u `render.yaml` i [DEPLOY.md](DEPLOY.md); ovaj dokument je ne 
 
 ## Što Daniel radi, redom
 
-Potrebno na računalu: repo `Institution_server` na grani `migracija/kopija-ductus-backend`, `pnpm install` (daje `dbmate`), `psql` 15 ili noviji (zbog `\getenv`) i `perl`. Naredbe su za bash (Git Bash ili WSL na Windowsu) i pokreću se u korijenu repoa.
+Potrebno na računalu: repo `Institution_server` na točno onom commitu koji je objavljen na stagingu (grana iz Blueprinta, danas `migracija/kopija-ductus-backend`), jer migracije i kod moraju biti iz istog commita, `pnpm install` (daje `dbmate`), `psql` 15 ili noviji (zbog `\getenv`) i `perl`. Naredbe su za bash (Git Bash ili WSL na Windowsu) i pokreću se u korijenu repoa.
 
 Koraci 3, 4 i 6 postoje i kao jedna skripta: `bash scripts/staging/baze.sh 3|4|6|sve`. Adrese baza i lozinke traži skriveno i smije se pokrenuti ponovno. Ako se skripta i ovaj dokument razlikuju, vrijedi dokument, a skripta se usklađuje u istom PR-u.
 
@@ -94,7 +94,7 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q -f db/main/local/migrator.sql
 node scripts/db/migrate-locked.ts --url "$STG_MAIN_OWNER_URL&role=ductus_migrator"
 ```
 
-`createrole_self_grant` vrijedi samo za tu jednu naredbu `CREATE ROLE`. Grupne uloge zatim stvara `migrator.sql` kao `ductus_migrator`, s istim članstvima kao lokalno. Svaka sljedeća objava ponavlja samo zadnji redak (migracije su idempotentne; runner drži zaključavanje, D-91).
+`createrole_self_grant` vrijedi samo za tu jednu naredbu `CREATE ROLE`. Grupne uloge zatim stvara `migrator.sql` kao `ductus_migrator`, s istim članstvima kao lokalno. Ovo je prvo postavljanje. Svaka sljedeća objava migrira se s `pnpm release:migrate` (preflight prema knjizi, kopija prije migracije, `migrate-locked.ts`, provjera `/api/v1/ready`; [OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3), a ne ponavljanjem zadnjeg retka: tako postoji kopija za put natrag (§5 istog dokumenta). Dok grana iz Blueprinta nema `scripts/operations/release-migrate/` (stiže iz `main`), vrijedi zadnji redak (migracije su idempotentne; runner drži zaključavanje, D-91).
 
 ### 4. Prijave procesa i baza zapisa
 
@@ -258,6 +258,7 @@ Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje 
 
 ## Otvoreno
 
+- **Grana staginga**: kod se razvija na `main` (#1062), a `render.staging.yaml` (obje usluge) i njegov test `infra/web/render-staging-blueprint.test.ts` još traže `migracija/kopija-ductus-backend`. Prelazak Blueprinta na `main` je jedna izmjena tih dviju datoteka i ovog dokumenta, uz Danielovu odluku i ručni **Manual Deploy**; do tada se promjene iz `main` moraju prenijeti na migracijsku granu prije objave na stagingu.
 - **Pravna baza na upravljanoj bazi** (B0.1): `ductus_legal` se bez superusera ne može postaviti s današnjim `db/legal/local/migrator.sql` i prvom pravnom migracijom. Treba odluka kako se pravna baza provizionira na Renderu (zaseban zadatak trake S-B; migracija koja je već na bazi se ne mijenja, D-91).
 - **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Treba provjeriti `rolbypassrls` vlasnika na Renderu; ako je `f`, demo na stagingu treba vlasnikovu odluku o načinu postavljanja prvog administratora.
 - **Administrator ustanove na stagingu** (STG-OIDC): subjekt administratora u seedu je `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj namjerno odbija `sim:*` račune, pa se na stagingu nitko ne prijavljuje kao administrator ustanove. Rješenje je zaseban zadatak: `demo-*` administratorski račun (npr. `demo-admin`) u `packages/test-fakes/oidc/accounts.ts` i usklađen subjekt u seedu. Obrazac `sim:*` se u stagingu ne otvara.
