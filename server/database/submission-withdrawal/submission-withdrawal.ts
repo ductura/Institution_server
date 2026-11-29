@@ -28,7 +28,9 @@ export const WITHDRAW_REFUSALS = [
   "not_found",
   "none",
   "pending",
+  "returned",
   "disabled",
+  "limit",
   "after_deadline",
   "key_unavailable",
 ] as const;

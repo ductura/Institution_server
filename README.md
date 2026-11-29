@@ -139,7 +139,7 @@ Akcije su prikvačene na puni SHA. Uz `ci.yml` postoje `engineering-gate.yml`, `
 
 ## API
 
-Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Ugovor ima 363 operacije (`openapi/v1.json`). Samo četiri su ugovorene, a nemontirane (`CONTRACT_ONLY` u `server/contracts/inventory.ts`): `institution.enrollments.post`, `institution.role-confirmation.post`, `institution.role-revocation.post` i `ops.events.get`; `tests/contracts/contract-only.test.ts` čuva da popis odgovara montiranim rutama. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
+Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Ugovor ima 363 operacije (`openapi/v1.json`). Nijedna nije ugovorena, a nemontirana: popis takvih ruta (`CONTRACT_ONLY` u `server/contracts/inventory.ts`) je prazan otkad je montirana zadnja, `ops.events.get` (DAN-843-2); `tests/contracts/contract-only.test.ts` čuva da popis odgovara montiranim rutama. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
 
 Stare rute kostura `/api/documents` uklonjene su (DAN-1537) i odgovaraju 404.
 

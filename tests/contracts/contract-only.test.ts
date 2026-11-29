@@ -36,6 +36,7 @@ import {
   createTeacherSubmissionDetailRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
+  createOpsEventsRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
@@ -358,7 +359,8 @@ const SRV_27 = [
 ] as const;
 
 // The operation of DAN-843-1 (the operator's read of events, Ductus#2028
-// OPSEG c.6979453212: contract now, handler in 843-2), frozen the same way.
+// OPSEG c.6979453212: contract in 843-1, handler mounted in 843-2), frozen the
+// same way.
 export const DAN_843: readonly string[] = ["ops.events.get"];
 
 /** Every route a task has put on the list; nothing else may be there. */
@@ -376,6 +378,7 @@ const FROZEN: readonly string[] = [
 // out, is not a mount.
 const NO_WRITER: SettingsWriter = { setValue: () => Promise.reject(new Error("no writer")) };
 const NO_ACTOR = { withActor: () => Promise.reject(new Error("no database")) };
+const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
 const NO_WEBAUTHN = { ...NO_ACTOR, webauthnCredentials: {} as WebAuthnCredentials };
 const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => string[] }[] = [
@@ -525,6 +528,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createPilotMetricsRouteFor(databases.main)",
     ids: ["ops.pilot-metrics.get"],
     routes: () => [createPilotMetricsRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    call: "createOpsEventsRouteFor(databases.logsReader, databases.main)",
+    ids: ["ops.events.get"],
+    routes: () => [
+      createOpsEventsRouteFor(NO_OPERATOR_LOG, { actorReader: NO_READER }).contract.id,
+    ],
   },
   {
     call: "createRetentionRouteFor(databases.main)",
@@ -1112,7 +1122,8 @@ describe("CONTRACT_ONLY", () => {
       // manifest (DAN-932), the teacher's reads (SRV-13) and the assignment
       // routes (SRV-14), group routes (SRV-15), student work state (SRV-AWG)
       // and submission (SRV-18), process summary (SRV-23), submission state and
-      // requirements (SRV-22) and the public check (SRV-9B) are missing too.
+      // requirements (SRV-22), the public check (SRV-9B) and the operator's read
+      // of events (DAN-843-2) are missing too.
       [
         ...["support.problem-report.post", "projection.process-summary.post"],
         ...TEACHER_READ_ROUTES,
@@ -1142,6 +1153,7 @@ describe("CONTRACT_ONLY", () => {
         ...SRV_9C,
         ...["teacher.fast-path.post", "student.assignments.get", "student.access-log.get"],
         ...STUDENT_WRITE_ROUTES,
+        ...DAN_843,
       ]
         .map((id) => `${id}: contract without a handler, not in CONTRACT_ONLY`)
         .sort(),
@@ -1198,6 +1210,7 @@ describe("routes the entry point mounts itself", () => {
       "analysis.catalogue.get",
       "analysis.runs.post",
       "ops.pilot-metrics.get",
+      "ops.events.get",
       "institution.retention.get",
       "work.access.get",
       ...TEACHER_ROSTER_ROUTES,
