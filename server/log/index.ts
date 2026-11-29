@@ -66,3 +66,15 @@ export {
   type LogActor,
   type LogRecord,
 } from "./events/index.ts";
+export {
+  buildEnvelope,
+  CLIENT_REPORT_ORIGINS,
+  closedGroup,
+  createErrorReporter,
+  ERROR_REPORT_MAX_GROUPS,
+  ERROR_REPORT_TIMEOUT_MS,
+  exitAfterReports,
+  type ErrorReporter,
+  type ErrorReporterOptions,
+  type ErrorReportGroup,
+} from "./error-report.ts";

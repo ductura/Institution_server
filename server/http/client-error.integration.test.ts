@@ -14,7 +14,7 @@ import { CLIENT_ERROR_VALUES } from "../contracts/index.ts";
 import { checkEvent, EVENT_CATALOG, type LogWriter } from "../log/index.ts";
 import { createRateLimiter, type RateLimits } from "../traffic/index.ts";
 
-import { createClientErrorRoute } from "./client-error.ts";
+import { type ClientErrorGroup, createClientErrorRoute } from "./client-error.ts";
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { type Running, startServer } from "./start.ts";
@@ -45,7 +45,13 @@ const recording: LogWriter = async (input) => {
   return { ok: false, error: { code: "LOG_STORE_FAILED", messageKey: "x" } };
 };
 
-async function start(options: { log?: LogWriter; perIp?: number } = {}) {
+async function start(
+  options: {
+    log?: LogWriter;
+    perIp?: number;
+    report?: (group: ClientErrorGroup) => unknown;
+  } = {},
+) {
   const limits: RateLimits = {
     login: { perIp: 30, perAccount: null },
     enroll: { perIp: 60, perAccount: 10 },
@@ -65,6 +71,7 @@ async function start(options: { log?: LogWriter; perIp?: number } = {}) {
       createClientErrorRoute({
         log: options.log ?? recording,
         timeoutMs: 300,
+        ...(options.report === undefined ? {} : { report: options.report }),
         now: () => new Date(Date.UTC(2026, 10, 16, 8, 0, 0)),
       }),
     ],
@@ -375,5 +382,30 @@ describe("the pipeline", () => {
       `GET /api/v1/client-error HTTP/1.1\r\nhost: 127.0.0.1\r\nconnection: close\r\n\r\n`,
     );
     expect(answer.status).toBe(405);
+  });
+
+  it("hands the error monitor three closed codes only, and its failure never changes the 204 (DAN-1567)", async () => {
+    const groups: ClientErrorGroup[] = [];
+    await start({ report: (group) => void groups.push(group) });
+    expect((await post(jcs(BODY))).status).toBe(204);
+    expect(groups).toHaveLength(1);
+    expect(Object.keys(groups[0]!).sort()).toEqual(["errorClass", "origin", "site"]);
+    expect(groups[0]!.origin).toBe(`client_${BODY.kind}`);
+    expect(groups[0]!.site).toBe(`page:${BODY.page}`);
+    expect(JSON.stringify(groups)).not.toContain(BODY.appVersion!);
+    await server?.close();
+    await start({
+      report: () => {
+        throw new Error("monitor down");
+      },
+    });
+    expect((await post(jcs(BODY))).status).toBe(204);
+  });
+
+  it("reports nothing for a refused body", async () => {
+    const groups: ClientErrorGroup[] = [];
+    await start({ report: (group) => void groups.push(group) });
+    expect((await post(jcs({ ...BODY, extra: "x" }))).status).toBe(400);
+    expect(groups).toHaveLength(0);
   });
 });
