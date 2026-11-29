@@ -16,7 +16,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // schema (db/tests/111); here a database of its own is migrated up to the one
 // before. Every identifier is random.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   ADMIN_URL,
   "The migration test runs only against a loopback database (DATABASE_URL).",

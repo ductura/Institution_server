@@ -15,7 +15,7 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // the up section in one transaction, as ductus_migrator. Every institution,
 // person and assignment is random or invented.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
   ADMIN_URL,
   "The migration test runs only against a loopback database (DATABASE_URL).",

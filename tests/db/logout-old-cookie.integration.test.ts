@@ -186,7 +186,7 @@ import { newSessionToken } from "../../server/session/index.ts";
 // 401 (they are idempotent): there the old cookie closes nothing. Every person,
 // token and password is random and synthetic; the auth login lives only here.
 const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductus";
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const AUTH_LOGIN = "it_logout_old_cookie_auth";
 const ORIGIN = "https://ductura.example.invalid";
 const ROOT = join(import.meta.dirname, "../..");
