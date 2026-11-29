@@ -62,19 +62,19 @@ Povratne adrese su zadane i sve su na `APP_ORIGIN`: prijava `/api/v1/auth/callba
 4. Varijabla okoline (Production): `INSTITUTION_SERVER_URL` = adresa usluge iz koraka 1.4, bez kose crte na kraju. Čita se pri gradnji (`packages/app/src/rewrites.ts`), pa nakon promjene pokreni **Redeploy**.
 5. Zapiši stalnu adresu projekta, npr. `https://ductura-staging.vercel.app`. Ona je `APP_ORIGIN` servera. Front je pod `/aplikacija` (`basePath` u `packages/app/next.config.ts` fronta, DAN-1574), a `/api/v1/*` Vercel prosljeđuje serveru.
 
-### 3. Glavna baza `ductus`: uloge i migracije
+### 3. Glavna baza `ductura`: uloge i migracije
 
 Vlasnik baze na Renderu nije superuser. Lokalno `db/main/local/migrator.sql` radi kao superuser, pa na Renderu ide jedan korak prije njega: vlasnik sam stvori `ductus_migrator` i pritom dobije SET i INHERIT nad njim. Bez toga `ALTER DATABASE ... OWNER TO ductus_migrator` pada („must be able to SET ROLE”), a nakon prve migracije vlasnik više ne bi mogao ni spojiti se na bazu jer migracije oduzimaju CONNECT svima osim vlasnika baze.
 
-Render bazi zadanoj s `databaseName: ductus` može dati ime sa sufiksom (npr. `ductus_dqq0`), a `migrate-locked.ts` za glavnu bazu prima samo ime `ductus`. Tada vlasnik na istoj instanci stvori bazu `ductus`, a URL vlasnika i internih prijava pokazuje na nju. Baza sa sufiksom ostaje prazna. Na novoj bazi shema `public` pripada `pg_database_owner` kao lokalno, a na bazi koju je stvorio Render (i kad joj je ime točno `ductus`) pripada Renderovom korisniku, pa se vlasništvo vraća na `pg_database_owner` prije `migrator.sql` (inače `ductus_migrator` ne može stvoriti `public.schema_migrations`). Korak je idempotentan.
+Render bazi zadanoj s `databaseName: ductura` može dati ime sa sufiksom (npr. `ductura_ab12`), a `migrate-locked.ts` za glavnu bazu prima samo ime `ductura` (staro ime `ductus` još prolazi, `alsoNamed` u `scripts/db/databases.ts`, dok ga staging ne napusti). Tada vlasnik na istoj instanci stvori bazu `ductura`, a URL vlasnika i internih prijava pokazuje na nju. Baza sa sufiksom ostaje prazna. Na novoj bazi shema `public` pripada `pg_database_owner` kao lokalno, a na bazi koju je stvorio Render (i kad joj je ime točno `ductura`) pripada Renderovom korisniku, pa se vlasništvo vraća na `pg_database_owner` prije `migrator.sql` (inače `ductus_migrator` ne može stvoriti `public.schema_migrations`). Korak je idempotentan. Postojeći staging je 29. 11. 2026. prešao na `ductura` preimenovanjem (`ALTER DATABASE ductus RENAME TO ductura` dok je usluga suspendirana), pa na njemu novu bazu ne treba stvarati.
 
 ```sh
 # URL vlasnika iz Rendera (External Database URL), samo u ovoj ljusci.
-export STG_MAIN_OWNER_URL='postgres://...frankfurt-postgres.render.com/ductus?sslmode=require'
-# Ako Render u URL-u ima drugo ime baze (npr. /ductus_dqq0): stvori ductus i prebaci URL na nju.
-printf '%s\n' "SELECT 'CREATE DATABASE ductus' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'ductus')" '\gexec' \
+export STG_MAIN_OWNER_URL='postgres://...frankfurt-postgres.render.com/ductura?sslmode=require'
+# Ako Render u URL-u ima drugo ime baze (npr. /ductura_ab12): stvori ductura i prebaci URL na nju.
+printf '%s\n' "SELECT 'CREATE DATABASE ductura' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'ductura')" '\gexec' \
   | psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q
-# zatim u STG_MAIN_OWNER_URL zamijeni ime baze s /ductus
+# zatim u STG_MAIN_OWNER_URL zamijeni ime baze s /ductura
 
 # Vlasništvo sheme public natrag na pg_database_owner (Render ga daje svom korisniku).
 psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q -c "DO \$\$ BEGIN
@@ -159,8 +159,8 @@ Upisuješ ih u **ductura-institution-server-staging → Environment**, ovim redo
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DUCTURA_DEPLOYMENT`            | `staging`; bez nje produkcijska gradnja odbija lažni pružatelj (STG-PRIJAVA)                                                                                              |
 | `APP_ORIGIN`                    | stalna adresa Vercel projekta iz koraka 2.5, samo podrijetlo, npr. `https://ductura-staging.vercel.app`; nikad `ductura.org` ni `www.ductura.org`                         |
-| `APP_DATABASE_URL`              | prijava `ductura_stg_app` u `ductus` (interni host)                                                                                                                       |
-| `AUTH_DATABASE_URL`             | prijava `ductura_stg_auth` u `ductus` (interni host)                                                                                                                      |
+| `APP_DATABASE_URL`              | prijava `ductura_stg_app` u `ductura` (interni host)                                                                                                                      |
+| `AUTH_DATABASE_URL`             | prijava `ductura_stg_auth` u `ductura` (interni host)                                                                                                                     |
 | `LOGS_DATABASE_URL`             | prijava `ductura_stg_logs` u `ductus_logs` (interni host)                                                                                                                 |
 | `LOGS_READER_DATABASE_URL`      | prazno dok vlasnik ne stvori prijavu člana `ductus_logs_reader` (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503                                                    |
 | `LEGAL_DATABASE_URL`            | prazno (pravna baza se na stagingu ne stvara)                                                                                                                             |
