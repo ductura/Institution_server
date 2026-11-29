@@ -43,3 +43,6 @@ export { createEditStepsV1Replayer } from "./edit-steps-v1-replayer.ts";
 export { createEditStepsV3Replayer } from "./edit-steps-v2-replayer.ts";
 // F4S-08: the commit checks a v2 work's steps with the reader a submission uses.
 export { createEditStepsV1OnV2Replayer } from "./edit-steps-v2-replayer.ts";
+// KR-V4-SRV: the replayer of `ductus-edit-steps-v4`, a work of document v4.
+export { createEditStepsV4Replayer } from "./edit-steps-v4-replayer.ts";
+export { editStepJsonV4, editStepsV4Schema } from "./edit-steps-v4-rules.ts";
