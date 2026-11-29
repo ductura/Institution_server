@@ -10,6 +10,7 @@ SET LOCAL lc_messages TO 'C';
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
 \ir fixtures/mentorship.inc
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
+\ir fixtures/work-reach.inc
 SELECT no_plan();
 
 -- The three functions keep their shape: SECURITY DEFINER, empty search_path, only the
@@ -100,6 +101,41 @@ SELECT is(pg_temp.ask('vesna', format('SELECT string_agg(state, %L ORDER BY titl
 -- Delete stays the mentor's.
 SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.delete_work_milestone(%L, %L::uuid)', 'doc-a', '00000000-0000-4000-8000-000000000402')),
   'ZD403: forbidden', 'the course teacher cannot delete a milestone of a work');
+
+-- The boundary of the course (review of #1121): a teacher who reaches the work, but not as
+-- the teacher of its course, still writes no transition. On a submitted milestone, so that a
+-- wider rule would let the call through instead of answering ZD403.
+SELECT is(pg_temp.submit('ana', '00000000-0000-4000-8000-000000000402'), 'submitted|t|0|-|-', 'Ana submits the second milestone');
+-- Marko (teacher of K2 only) teaches Ana in a seminar group of K1 that Vesna opens.
+INSERT INTO ref VALUES ('g1', pg_temp.ask('vesna', $$ SELECT institution.create_seminar_group({k1}, 'Izmišljena grupa') $$));
+SELECT is(pg_temp.ask('vesna', v.sql), 'ok', v.what)
+FROM (VALUES
+  (1, $$ SELECT 'ok' FROM institution.assign_group_teacher({g1}, {marko}) $$, 'Marko becomes the teacher of the group'),
+  (2, $$ SELECT 'ok' FROM institution.assign_group_student({g1}, {ana}) $$, 'Ana joins the group')
+) AS v (n, sql, what) ORDER BY v.n;
+SELECT is(pg_temp.ask('marko', $$ SELECT institution.can('read', 'doc-a')::text $$), 'true',
+  'the group teacher reaches Ana''s work');
+SELECT is(pg_temp.revise('marko', '00000000-0000-4000-8000-000000000402', 'x'), 'ZD403: forbidden',
+  'a teacher who reaches the work only through a seminar group cannot ask for a revision');
+SELECT is(pg_temp.approve('marko', '00000000-0000-4000-8000-000000000402', NULL), 'ZD403: forbidden',
+  'nor approve');
+-- A minute later Marko joins the teaching team of K1: Ana's work was started before his
+-- membership, so the course does not reach it (actor_course_work); the group still does.
+SELECT pg_temp.tick();
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher');
+SELECT is(pg_temp.ask('marko', $$ SELECT institution.can('read', 'doc-a')::text $$), 'true',
+  'the late teacher of the course still reaches Ana''s work through the group');
+SELECT is(pg_temp.revise('marko', '00000000-0000-4000-8000-000000000402', 'x'), 'ZD403: forbidden',
+  'a teacher of the course whose membership began after the work cannot ask for a revision');
+SELECT is(pg_temp.approve('marko', '00000000-0000-4000-8000-000000000402', NULL), 'ZD403: forbidden',
+  'nor approve');
+SELECT is((SELECT string_agg(e.kind, ',') FROM institution.work_milestone_event e
+            WHERE e.milestone_id = '00000000-0000-4000-8000-000000000402'),
+  'submitted', 'the refused calls of the group and the late teacher left no event');
+-- The teacher of the course still approves the same milestone.
+SELECT is(pg_temp.approve('vesna', '00000000-0000-4000-8000-000000000402', NULL), 'approved|t|0|-|-',
+  'the course teacher approves the second milestone');
 
 SELECT * FROM finish();
 ROLLBACK;
