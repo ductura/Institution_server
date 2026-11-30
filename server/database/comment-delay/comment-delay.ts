@@ -8,6 +8,15 @@
 // and "no relation", C-23), ZD409 conflict, ZD422 invalid, anything else
 // unavailable. A row of an unexpected shape is unavailable too. Nothing here
 // reads or writes a document, a revision, a segment or a receipt.
+//
+// V11-RUNDA-PREDANE: the review state also names the submitted revisions of
+// the work, so that the changes of a round compare two submissions and never
+// the text the student is still writing. They come in the same transaction,
+// after get_work_review has found the caller a teacher of the work, from two
+// existing RPCs (no migration): app.teacher_work_get names the assignment and
+// the student of the work, app.teacher_submission_history every submission of
+// that student on that assignment with its revision (the live one, a returned
+// one and a withdrawn one alike: each was handed in, with its receipt).
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export type CommentDraft = {
@@ -35,6 +44,11 @@ export type CommentDelayResult<T> = ({ readonly status: "ok" } & T) | CommentDel
 export type WorkReviewState = {
   readonly reviewedRevision: number | null;
   readonly currentRevision: number;
+  /**
+   * The revision of every submission of the work, ascending and distinct,
+   * none above the current revision; empty when nothing was ever submitted.
+   */
+  readonly submittedRevisions: readonly number[];
 };
 
 export type CommentDelay = {
@@ -99,7 +113,12 @@ const SQL = {
     'SELECT reviewed_revision::text AS "reviewedRevision", reviewed_at AS "reviewedAt" FROM collaboration.mark_work_reviewed($1)',
   reviewState:
     'SELECT reviewed_revision::text AS "reviewedRevision", current_revision::text AS "currentRevision" FROM collaboration.get_work_review($1)',
+  work: 'SELECT assignment_id::text AS "assignmentId", student_id::text AS "studentId" FROM app.teacher_work_get($1)',
+  submissions:
+    "SELECT kind, revision::text AS revision FROM app.teacher_submission_history($1::uuid, $2::uuid)",
 } as const;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** Thrown inside the transaction for a row of an unexpected shape. */
 class Malformed extends Error {}
@@ -181,6 +200,37 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
     return rows[0]!;
   };
 
+  // The submissions of the work: none when the work names no student of an
+  // assignment the caller teaches (a work outside the teacher's list has no
+  // round to compare). A row other than a submission or a withdrawal, a
+  // revision below 1 or above the current one is unavailable.
+  const submittedRevisions = async (
+    tx: ActorTransaction,
+    documentId: string,
+    currentRevision: number,
+  ): Promise<readonly number[]> => {
+    const works = await rowsOf(tx, SQL.work, [documentId]);
+    if (works.length === 0) return [];
+    const work = works[0]!;
+    if (
+      works.length !== 1 ||
+      typeof work.assignmentId !== "string" ||
+      !UUID.test(work.assignmentId) ||
+      typeof work.studentId !== "string" ||
+      !UUID.test(work.studentId)
+    ) {
+      throw new Malformed();
+    }
+    const found = new Set<number>();
+    for (const event of await rowsOf(tx, SQL.submissions, [work.assignmentId, work.studentId])) {
+      if (event.kind !== "submission" && event.kind !== "withdrawal") throw new Malformed();
+      const at = revision(event.revision);
+      if (at < 1 || at > currentRevision) throw new Malformed();
+      if (event.kind === "submission") found.add(at);
+    }
+    return [...found].sort((a, b) => a - b);
+  };
+
   const published = async (tx: ActorTransaction, documentId: string) => {
     const count = (await one(tx, SQL.publish, [documentId])).published;
     if (!Number.isSafeInteger(count) || (count as number) < 1) throw new Malformed();
@@ -258,11 +308,14 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
       }),
     reviewState: (token, documentId) =>
       run(token, async (tx) => {
+        // First: it refuses everybody but a teacher of the work (ZD403).
         const row = await one(tx, SQL.reviewState, [documentId]);
+        const currentRevision = revision(row.currentRevision);
         return {
           status: "ok" as const,
           reviewedRevision: row.reviewedRevision === null ? null : revision(row.reviewedRevision),
-          currentRevision: revision(row.currentRevision),
+          currentRevision,
+          submittedRevisions: await submittedRevisions(tx, documentId, currentRevision),
         };
       }),
   };
