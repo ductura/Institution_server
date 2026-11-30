@@ -19,7 +19,9 @@ import {
 // - unavailable: every request gets 503;
 // - malformed: 200 with bytes that are not DER;
 // - wrong-signer: the intermediate's CRL is signed by a key that is not the intermediate's;
-// - stale: both CRLs had their nextUpdate a day before now.
+// - stale: both CRLs had their nextUpdate a day before now;
+// - delta: the intermediate's CRL is a delta CRL (deltaCRLIndicator) that does
+//   not list the TSA certificate, which its base CRL would.
 // Every CRL is made once, when the server is created; nothing is on disk.
 export const FAKE_CRL_MODES = [
   "valid",
@@ -28,6 +30,7 @@ export const FAKE_CRL_MODES = [
   "malformed",
   "wrong-signer",
   "stale",
+  "delta",
 ] as const;
 
 export type FakeCrlMode = (typeof FAKE_CRL_MODES)[number];
@@ -42,6 +45,8 @@ export type TestCrlSpec = {
   readonly thisUpdate: Date;
   readonly nextUpdate: Date;
   readonly signingKey?: TestKeyPair["privateKey"];
+  /** Marks the CRL as a delta CRL (deltaCRLIndicator, critical, base CRL number 1). */
+  readonly delta?: boolean;
 };
 
 /** DER of a CRL v2 (RFC 5280 §5) over `spec`. */
@@ -67,6 +72,16 @@ export async function issueTestCrl(spec: TestCrlSpec): Promise<Uint8Array> {
           ),
         }),
   });
+  if (spec.delta)
+    crl.crlExtensions = new pkijs.Extensions({
+      extensions: [
+        new pkijs.Extension({
+          extnID: "2.5.29.27",
+          critical: true,
+          extnValue: new asn1js.Integer({ value: 1 }).toBER(false),
+        }),
+      ],
+    });
   await crl.sign(spec.signingKey ?? spec.issuer.keys.privateKey, "SHA-256");
   return new Uint8Array(crl.toSchema(true).toBER(false));
 }
@@ -103,6 +118,7 @@ export async function createFakeCrlServer(options: FakeCrlServerOptions): Promis
         ...times,
         ...(mode === "revoked" ? { revoked: [pki.tsa] } : {}),
         ...(mode === "wrong-signer" ? { signingKey: pki.foreignRoot.keys.privateKey } : {}),
+        ...(mode === "delta" ? { delta: true } : {}),
       }),
     ],
   ]);

@@ -70,6 +70,14 @@ describe("fake CRL server (ISTR-2 step 3, O-5 (b))", () => {
     expect(await crl.verify({ issuerCertificate: pki.intermediate.certificate })).toBe(false);
   });
 
+  it("delta: the intermediate's CRL carries a critical deltaCRLIndicator and is validly signed", async () => {
+    const server = await createFakeCrlServer({ mode: "delta", pki, clock });
+    const crl = parseCrl(await body(await server.fetch(FAKE_CRL_INTERMEDIATE_URL)));
+    const delta = crl.crlExtensions?.extensions.find((e) => e.extnID === "2.5.29.27");
+    expect(delta?.critical).toBe(true);
+    expect(await crl.verify({ issuerCertificate: pki.intermediate.certificate })).toBe(true);
+  });
+
   it("stale: nextUpdate is before now", async () => {
     const server = await createFakeCrlServer({ mode: "stale", pki, clock });
     const crl = parseCrl(await body(await server.fetch(FAKE_CRL_ROOT_URL)));

@@ -55,7 +55,14 @@ beforeAll(async () => {
 
 function depsFor(fetch: TsaFetch): TsaClientDeps {
   const clock = createFakeClock(START);
-  return { fetch, now: () => clock.now(), sleep: async () => {} };
+  // No request times out unless a test asks for it: a 20 ms deadline would
+  // otherwise depend on how busy the machine is.
+  return {
+    fetch,
+    now: () => clock.now(),
+    sleep: async () => {},
+    timeout: () => new AbortController().signal,
+  };
 }
 
 async function network(tsaMode: FakeTsaMode, crlMode: FakeCrlMode) {
@@ -75,11 +82,12 @@ function okOutcome(outcome: DailyTimeStampOutcome | undefined) {
 describe("createDailyTimeStamper", () => {
   it("stamps with both TSAs and keeps the response, the chain and both CRLs exactly as received", async () => {
     const { tsa, crl, fetch } = await network("valid", "valid");
-    const responses: Uint8Array[] = [];
+    // By URL: the two TSAs are called concurrently, so the order of answers is not fixed.
+    const responses = new Map<string, Uint8Array>();
     const recording: TsaFetch = async (url, init) => {
       const response = await fetch(url, init);
       if (!url.startsWith("http://crl."))
-        responses.push(new Uint8Array(await response.clone().arrayBuffer()));
+        responses.set(url, new Uint8Array(await response.clone().arrayBuffer()));
       return response;
     };
     const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(recording))(DIGEST);
@@ -92,7 +100,8 @@ describe("createDailyTimeStamper", () => {
     expect(Buffer.from(tsa.requests[0]!.der).equals(Buffer.from(tsa.requests[1]!.der))).toBe(false);
     for (const [i, outcome] of outcomes.entries()) {
       const stamp = okOutcome(outcome);
-      expect(Buffer.from(stamp.tsr).equals(Buffer.from(responses[i]!))).toBe(true);
+      const received = responses.get(CONFIG.tsas[i]!.url)!;
+      expect(Buffer.from(stamp.tsr).equals(Buffer.from(received))).toBe(true);
       expect(stamp.certificates.map((c) => Buffer.from(c).toString("hex"))).toEqual(
         path().map((c) => Buffer.from(c).toString("hex")),
       );
@@ -114,6 +123,8 @@ describe("createDailyTimeStamper", () => {
     ["malformed", "TSA_REVOCATION_INVALID"],
     ["wrong-signer", "TSA_REVOCATION_INVALID"],
     ["stale", "TSA_REVOCATION_INVALID"],
+    // A delta CRL alone cannot say "not revoked" (RFC 5280 §5.2.4).
+    ["delta", "TSA_REVOCATION_INVALID"],
   ] as const)("CRL %s: the stamp is kept and the missing CRL is named (%s)", async (mode, code) => {
     const { fetch } = await network("valid", mode);
     const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST);

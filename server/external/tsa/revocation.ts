@@ -29,6 +29,10 @@ export const MAX_CRL_BYTES = 1024 * 1024;
 /** Distribution points tried per certificate; the rest are ignored. */
 export const MAX_CRL_URLS = 3;
 const OID_CRL_DISTRIBUTION_POINTS = "2.5.29.31";
+/** RFC 5280 §5.2.4: a delta CRL only lists changes since its base CRL. */
+const OID_DELTA_CRL_INDICATOR = "2.5.29.27";
+/** RFC 5280 §5.2.5: the scope of the CRL. */
+const OID_ISSUING_DISTRIBUTION_POINT = "2.5.29.28";
 /** GeneralName uniformResourceIdentifier [6]. */
 const GENERAL_NAME_URI = 6;
 
@@ -88,6 +92,34 @@ function sameAlgorithms(crl: pkijs.CertificateRevocationList): boolean {
   return equalBytes(der(crl.signature), der(crl.signatureAlgorithm));
 }
 
+/**
+ * A complete CRL whose silence about a certificate means "not revoked": not a
+ * delta CRL (RFC 5280 §5.2.4, read without its base it misses revocations),
+ * no partial or indirect scope (issuingDistributionPoint with onlySomeReasons,
+ * indirectCRL or attribute certificates only) and no critical CRL or entry
+ * extension this check does not read.
+ */
+function completeCrl(crl: pkijs.CertificateRevocationList): boolean {
+  for (const extension of crl.crlExtensions?.extensions ?? []) {
+    if (extension.extnID === OID_DELTA_CRL_INDICATOR) return false;
+    if (extension.extnID === OID_ISSUING_DISTRIBUTION_POINT) {
+      const scope = extension.parsedValue;
+      if (
+        !(scope instanceof pkijs.IssuingDistributionPoint) ||
+        scope.onlySomeReasons !== undefined ||
+        scope.indirectCRL ||
+        scope.onlyContainsAttributeCerts
+      )
+        return false;
+      continue;
+    }
+    if (extension.critical) return false;
+  }
+  return (crl.revokedCertificates ?? []).every(
+    (entry) => !(entry.crlEntryExtensions?.extensions ?? []).some((e) => e.critical),
+  );
+}
+
 /** Checks one CRL for `certificate`; ok(false) when it does not list it. */
 async function checkCrl(
   der: Uint8Array,
@@ -100,7 +132,8 @@ async function checkCrl(
   const asn = strictDer(der) ? parseOne(der) : null;
   const crl =
     asn === null ? null : attempt(() => new pkijs.CertificateRevocationList({ schema: asn }));
-  if (crl === null || !sameAlgorithms(crl)) return tsaFailure("TSA_REVOCATION_INVALID");
+  if (crl === null || !sameAlgorithms(crl) || !completeCrl(crl))
+    return tsaFailure("TSA_REVOCATION_INVALID");
   if (!crl.issuer.isEqual(certificate.issuer) || !crl.issuer.isEqual(issuer.subject))
     return tsaFailure("TSA_REVOCATION_INVALID");
   if ((await attemptAsync(() => crl.verify({ issuerCertificate: issuer }))) !== true)
