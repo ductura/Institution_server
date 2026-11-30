@@ -2713,6 +2713,19 @@ const SESSION_ROUTES = {
     body: () => ({ paragraph: "Izmišljeni odlomak." }),
     live: 404,
   },
+  // FUN-ASISTENT-POVRATNA-SRV2: an assignment nobody teaches is 404.
+  "teacher.practice-feedback.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/practice-feedback`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.practice-feedback.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/practice-feedback`,
+    body: () => ({ enabled: true }),
+    live: 404,
+  },
   "student.declaration.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/declaration`,
