@@ -271,3 +271,39 @@ describe("the bodies and the order of the checks", () => {
     expect(calls).toEqual([["read", token, ASSIGNMENT, 3]]);
   });
 });
+
+// SRV-ENROLL-KLASA: enrolment is its own rate-limit class. The address bucket is
+// wide (a classroom behind one NAT address), the guess guard is per session.
+describe("the enrol rate-limit class", () => {
+  const headers = vectorsOf("student.enrollments.post")[0]!.request.headers;
+  const asUser = (n: number) => ({
+    ...headers,
+    cookie: `__Host-ductus_session=${String(n).padStart(43, "u")}`,
+  });
+  const body = '{"code":"IZMISLJENIKOD"}';
+
+  it("lets 30 different users behind one address enrol within a minute", async () => {
+    enrolled = fail("ENROLLMENT_REFUSED");
+    await start();
+    const statuses: number[] = [];
+    for (let n = 1; n <= 30; n += 1) statuses.push((await post(ENROLL, body, asUser(n))).status);
+    expect(statuses).toEqual(Array<number>(30).fill(422));
+    expect(calls).toHaveLength(30);
+  });
+
+  it.each([ENROLL, V1_ENROLL])(
+    "answers one user's 11th guess on %s with 429 and Retry-After, without calling the port",
+    async (path) => {
+      enrolled = fail("ENROLLMENT_REFUSED");
+      await start();
+      for (let n = 1; n <= 10; n += 1) expect((await post(path, body, asUser(1))).status).toBe(422);
+      const refused = await post(path, body, asUser(1));
+      expect(refused.status).toBe(429);
+      expect(Number(refused.head["retry-after"])).toBeGreaterThanOrEqual(1);
+      expect(Number(refused.head["retry-after"])).toBeLessThanOrEqual(60);
+      expect(calls).toHaveLength(10);
+      // Another user behind the same address is not affected.
+      expect((await post(path, body, asUser(2))).status).toBe(422);
+    },
+  );
+});

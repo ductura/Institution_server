@@ -411,6 +411,24 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  // SRV-PLAN-VERZIJA: the same for the plan with its version.
+  "work.plan.state.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/plan-state`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.plan.state.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/plan-state`,
+    body: () => ({
+      question: null,
+      purposes: [],
+      terms: [{ term: "Pojam", definition: "Izmišljena definicija.", kind: "term" }],
+      expectedStateVersion: "0",
+    }),
+    live: 404,
+  },
   // SRV-NF6-SIFRA: a work that is not the caller's is 404 for the sealed note; the caller's own key answers.
   "work.sealed-self-note.get": {
     method: "GET",

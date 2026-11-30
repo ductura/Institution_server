@@ -20,31 +20,40 @@ const PLAN = {
   purposes: [{ nodeId: NODE, purpose: "Izmišljena svrha." }],
   terms: [{ term: "Pojam", definition: "Izmišljena definicija.", kind: "term" as const }],
 };
+const EMPTY = { question: null, purposes: [], terms: [] };
+
+type Db = Awaited<ReturnType<typeof createTestDatabase>>;
+
+/** The fixtures of db/main/tests and a withActor over this test's transaction. */
+async function open(): Promise<{ db: Db; withActor: WithActor }> {
+  const db = await createTestDatabase("main", { authority: true });
+  await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+  await db.exec(
+    readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
+      /^\\ir institution\.inc\r?\n/mu,
+      "",
+    ),
+  );
+  const withActor: WithActor = async (token, run) => {
+    await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
+    await db.exec("SET LOCAL ROLE ductus_app");
+    try {
+      return await run({
+        async query<Row>(sql: string, args?: readonly unknown[]) {
+          const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
+          return { rows, rowCount: rows.length };
+        },
+      });
+    } finally {
+      await db.exec("RESET ROLE");
+    }
+  };
+  return { db, withActor };
+}
 
 it("keeps the plan of a work for its owner alone, whole, and drops an empty one", async () => {
-  const db = await createTestDatabase("main", { authority: true });
+  const { db, withActor } = await open();
   try {
-    await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
-    await db.exec(
-      readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
-        /^\\ir institution\.inc\r?\n/mu,
-        "",
-      ),
-    );
-    const withActor: WithActor = async (token, run) => {
-      await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
-      await db.exec("SET LOCAL ROLE ductus_app");
-      try {
-        return await run({
-          async query<Row>(sql: string, args?: readonly unknown[]) {
-            const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
-            return { rows, rowCount: rows.length };
-          },
-        });
-      } finally {
-        await db.exec("RESET ROLE");
-      }
-    };
     const plans = createWorkPlanStore(withActor);
 
     const none = { question: null, purposes: [], terms: [], updatedAt: null };
@@ -91,6 +100,152 @@ it("keeps the plan of a work for its owner alone, whole, and drops an empty one"
       "SELECT count(*)::text AS n FROM collaboration.work_plan",
     );
     expect(rows.rows[0]!.n).toBe("0");
+  } finally {
+    await db.close();
+  }
+});
+
+/** The evidence of a work: document, revisions, segments and receipts with their hashes. */
+async function evidenceOf(db: Db, documentId: string): Promise<string> {
+  const { rows } = await db.query<{ digest: string }>(
+    `SELECT md5(concat_ws('#',
+       (SELECT string_agg(to_jsonb(d)::text, ',') FROM evidence.document d WHERE d.id = $1),
+       (SELECT string_agg(to_jsonb(r)::text, ',' ORDER BY r.revision) FROM evidence.document_revision r WHERE r.document_id = $1),
+       (SELECT string_agg(to_jsonb(s)::text, ',' ORDER BY s.id) FROM evidence.segment s WHERE s.document_id = $1),
+       (SELECT string_agg(to_jsonb(c)::text, ',' ORDER BY c.id) FROM evidence.receipt c
+         WHERE c.segment_id IN (SELECT s.id FROM evidence.segment s WHERE s.document_id = $1)))) AS digest`,
+    [documentId],
+  );
+  return rows[0]!.digest;
+}
+
+const versionRow = async (db: Db) =>
+  (
+    await db.query<{ v: string }>(
+      `SELECT state_version || '|' || last_cleared_version AS v
+         FROM collaboration.work_plan_version WHERE document_id = $1`,
+      [WORK],
+    )
+  ).rows[0]?.v ?? "none";
+
+it("writes the plan only at the version read, and a late write behind an emptying is refused", async () => {
+  const { db, withActor } = await open();
+  try {
+    const plans = createWorkPlanStore(withActor);
+    const evidence = await evidenceOf(db, WORK);
+
+    expect(await plans.readVersioned(STUDENT, WORK)).toEqual({
+      status: "ok",
+      plan: { ...EMPTY, updatedAt: null, stateVersion: "0", lastClearedVersion: "0" },
+    });
+    // Two devices read version 0; the first write wins, the second is a conflict.
+    const first = await plans.writeVersioned(STUDENT, WORK, PLAN, "0");
+    expect(first).toMatchObject({
+      status: "ok",
+      plan: { ...PLAN, stateVersion: "1", lastClearedVersion: "0" },
+    });
+    expect(
+      await plans.writeVersioned(STUDENT, WORK, { ...PLAN, question: "Drugi uređaj?" }, "0"),
+    ).toEqual({
+      status: "conflict",
+    });
+    expect(await plans.readVersioned(STUDENT, WORK)).toEqual(first);
+
+    // The same from a version that exists.
+    const second = await plans.writeVersioned(STUDENT, WORK, { ...PLAN, question: "Drugo?" }, "1");
+    expect(second).toMatchObject({ status: "ok", plan: { question: "Drugo?", stateVersion: "2" } });
+    expect(await plans.writeVersioned(STUDENT, WORK, { ...PLAN, question: "Kasno?" }, "1")).toEqual(
+      {
+        status: "conflict",
+      },
+    );
+
+    // The emptying; a late write from before it is refused, and still behind a new plan.
+    expect(await plans.writeVersioned(STUDENT, WORK, EMPTY, "2")).toEqual({
+      status: "ok",
+      plan: { ...EMPTY, updatedAt: null, stateVersion: "3", lastClearedVersion: "3" },
+    });
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "2")).toEqual({ status: "conflict" });
+    expect(await plans.read(STUDENT, WORK)).toEqual({
+      status: "ok",
+      plan: { ...EMPTY, updatedAt: null },
+    });
+    expect(
+      await plans.writeVersioned(STUDENT, WORK, { ...PLAN, question: "Novo?" }, "3"),
+    ).toMatchObject({
+      status: "ok",
+      plan: { question: "Novo?", stateVersion: "4", lastClearedVersion: "3" },
+    });
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "2")).toEqual({ status: "conflict" });
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "0")).toEqual({ status: "conflict" });
+
+    // Access before the version: another's work is not_found at its own version too.
+    for (const other of [TEACHER, OTHER_STUDENT]) {
+      expect(await plans.writeVersioned(other, WORK, PLAN, "4")).toEqual({ status: "not_found" });
+      expect(await plans.readVersioned(other, WORK)).toEqual({ status: "not_found" });
+    }
+    expect(await plans.writeVersioned("Z".repeat(43), WORK, PLAN, "4")).toEqual({
+      status: "unauthenticated",
+    });
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "-1")).toEqual({ status: "invalid" });
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "9223372036854775808")).toEqual({
+      status: "invalid",
+    });
+
+    // The old write goes through the same row: it raises the version.
+    expect(await plans.write(STUDENT, WORK, PLAN)).toMatchObject({ status: "ok", plan: PLAN });
+    expect(await versionRow(db)).toBe("5|3");
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "4")).toEqual({ status: "conflict" });
+
+    // Past 2^53 the version is exact.
+    await db.query(
+      "UPDATE collaboration.work_plan_version SET state_version = 9007199254740993 WHERE document_id = $1",
+      [WORK],
+    );
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "9007199254740992")).toEqual({
+      status: "conflict",
+    });
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "9007199254740993")).toMatchObject({
+      status: "ok",
+      plan: { stateVersion: "9007199254740994", lastClearedVersion: "3" },
+    });
+
+    // The plan is not the document: the evidence of the work is the same.
+    expect(await evidenceOf(db, WORK)).toBe(evidence);
+  } finally {
+    await db.close();
+  }
+});
+
+it("an error between the version and the plan leaves neither changed", async () => {
+  const { db, withActor } = await open();
+  try {
+    const plans = createWorkPlanStore(withActor);
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "0")).toMatchObject({ status: "ok" });
+    // A failure once the version is raised, while the plan row is written.
+    await db.exec(`
+      CREATE FUNCTION public.it_work_plan_fails() RETURNS trigger LANGUAGE plpgsql AS
+        $$ BEGIN RAISE EXCEPTION 'injected' USING ERRCODE = 'XX000'; END $$;
+      CREATE TRIGGER it_work_plan_fails BEFORE INSERT OR UPDATE OR DELETE ON collaboration.work_plan
+        FOR EACH ROW EXECUTE FUNCTION public.it_work_plan_fails();`);
+    expect(await plans.writeVersioned(STUDENT, WORK, { ...PLAN, question: "Ne?" }, "1")).toEqual({
+      status: "unavailable",
+    });
+    expect(await plans.writeVersioned(STUDENT, WORK, EMPTY, "1")).toEqual({
+      status: "unavailable",
+    });
+    expect(await plans.write(STUDENT, WORK, EMPTY)).toEqual({ status: "unavailable" });
+    expect(await versionRow(db)).toBe("1|0");
+    await db.exec("DROP TRIGGER it_work_plan_fails ON collaboration.work_plan");
+    expect(await plans.readVersioned(STUDENT, WORK)).toMatchObject({
+      status: "ok",
+      plan: { ...PLAN, stateVersion: "1", lastClearedVersion: "0" },
+    });
+    // The version the device read is still the one to write at.
+    expect(await plans.writeVersioned(STUDENT, WORK, EMPTY, "1")).toMatchObject({
+      status: "ok",
+      plan: { stateVersion: "2", lastClearedVersion: "2" },
+    });
   } finally {
     await db.close();
   }

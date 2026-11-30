@@ -24,7 +24,11 @@ export type RateLimits = { readonly [C in RateLimitClass]: ClassLimits };
  */
 export const DEFAULT_RATE_LIMITS: RateLimits = Object.freeze({
   login: Object.freeze({ perIp: 30, perAccount: null }),
-  enroll: Object.freeze({ perIp: 60, perAccount: 10 }),
+  // Enrolment: the guess guard is per account (10 a minute) and, in the
+  // database, per account and per code. The address bucket is only a flood
+  // guard, kept wide enough for a whole classroom behind one NAT address
+  // (30 students entering a code in the same minute); it is not what stops guessing.
+  enroll: Object.freeze({ perIp: 300, perAccount: 10 }),
   save: Object.freeze({ perIp: 1200, perAccount: 120 }),
   default: Object.freeze({ perIp: 3000, perAccount: 300 }),
 });
@@ -38,8 +42,9 @@ export const DEFAULT_MAX_BUCKETS = 50_000;
 /**
  * The exact paths of a class; any other spelling (a trailing slash, another
  * case, an encoded slash) falls into default, which has a limit too (N11).
- * Enrolment is the path of the contract institution.enrollments.post
- * (DAN-853-1a); server/http tests it against that contract.
+ * Enrolment is the path of the contracts institution.enrollments.post
+ * (DAN-853-1a) and student.enrollments.post (SRV-ENROLL-KLASA); server/http
+ * tests both against those contracts.
  */
 const CLASS_ROUTES: ReadonlyMap<string, RateLimitClass> = new Map([
   ["GET /api/v1/auth/login", "login"],
@@ -48,6 +53,7 @@ const CLASS_ROUTES: ReadonlyMap<string, RateLimitClass> = new Map([
   ["HEAD /api/v1/auth/callback", "login"],
   ["POST /api/v1/evidence/commit", "save"],
   ["POST /api/v1/institution/enrollments", "enroll"],
+  ["POST /api/v1/student/enrollments", "enroll"],
 ]);
 
 export type RateLimitDecision =
