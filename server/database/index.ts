@@ -207,6 +207,13 @@ export {
   type MyStaffAffiliationReader,
   type MyStaffAffiliationResult,
 } from "./staff-affiliation.ts";
+// SRV-DS-ISVU-SINK: the caller's own last ISVU sync (app.my_isvu_sync).
+export {
+  createMyIsvuSyncReader,
+  type MyIsvuSync,
+  type MyIsvuSyncReader,
+  type MyIsvuSyncResult,
+} from "./isvu-sync.ts";
 export {
   createSchemaReadinessReader,
   MIGRATION_LOCK_KEY,
