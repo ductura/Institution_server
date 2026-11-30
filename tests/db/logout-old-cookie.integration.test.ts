@@ -524,6 +524,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "notifications.questionnaires.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/questionnaires",
+    body: () => undefined,
+    live: 200,
+  },
   "notifications.read.post": {
     path: `/api/v1/notifications/${randomUUID()}/read`,
     body: () => undefined,

@@ -76,6 +76,7 @@ export {
   NotificationsPage,
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
+  QuestionnaireNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
   notificationsRoutes,
 } from "./notifications.ts";

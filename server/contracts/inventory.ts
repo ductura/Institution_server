@@ -81,6 +81,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7196660869",
   },
+  // SRV-DS-OBAVIJESTI (Ductus#2063): a questionnaire of the course opened; Ductus has no such route.
+  "app/api/notifications/questionnaires/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7282722667",
+  },
   "app/api/notifications/mentorship-opened/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116183714",

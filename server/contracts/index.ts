@@ -291,6 +291,7 @@ export {
   NOTIFICATIONS_PAGE_SIZE,
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
+  QuestionnaireNotificationsPage,
   notificationsRoutes,
 } from "./routes/index.ts";
 
