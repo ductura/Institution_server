@@ -199,6 +199,7 @@ SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k5}', 'gen_random_uuid()', '0')
   'one assignment whose AI rule is wider than K5''s makes the whole copy ZD422');
 SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_course),
   'no refusal wrote an assignment, not even the copy of Z4 that came first');
+SELECT is((SELECT count(*) FROM institution.course_copy_request), 0::bigint, 'nor recorded a request');
 
 -- 4. The copy of K1 into K4, a year later.
 INSERT INTO ref VALUES ('key3', '00000000-0000-4000-8000-00000000c2f3'), ('key4', '00000000-0000-4000-8000-00000000c2f4');
@@ -211,6 +212,11 @@ SELECT is((SELECT array_agg(source_id ORDER BY ord) FROM pair),
   'every course assignment of K1, by deadline, then title; the mentorship assignment is not among them');
 SELECT is((SELECT count(*) FROM institution.assignment WHERE mentorship_id IS NOT NULL), 1::bigint,
   'the mentorship assignment was not copied');
+SELECT is((SELECT row(r.institution_id, r.source_course, r.target_course, r.shift_days, r.source_ids)::text
+             FROM institution.course_copy_request r
+            WHERE r.created_by = pg_temp.id('vesna') AND r.request_id = pg_temp.id('key3')),
+  row(pg_temp.id('fak_a'), pg_temp.id('k1'), pg_temp.id('k4'), 365, (SELECT array_agg(source_id ORDER BY ord) FROM pair))::text,
+  'the request is recorded: Vesna''s key, both courses, the shift and the source assignments in order');
 SELECT is((SELECT array_agg(copy_id ORDER BY ord) FROM pair),
   (SELECT array_agg(a.id ORDER BY p.ord) FROM pair p JOIN institution.assignment a
      ON a.request_id = md5(pg_temp.id('key3')::text || p.source_id::text)::uuid AND a.created_by = pg_temp.id('vesna')),
@@ -262,6 +268,10 @@ SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_r
 SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_replay), 'and no milestone');
 SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', '{key3}', '366'), 'ZD409',
   'the same key with another shift is a conflict');
+SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k5}', '{key3}', '365'), 'ZD409',
+  'the same key with another target is a conflict');
+SELECT is(pg_temp.course_copy('vesna', '{k5}', '{k4}', '{key3}', '365'), 'ZD409',
+  'the same key with another source is a conflict, though that source has nothing to copy');
 INSERT INTO ref VALUES ('z7', '00000000-0000-4000-8000-0000000000a7');
 INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
 VALUES (pg_temp.id('z7'), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
@@ -283,8 +293,27 @@ SELECT is((SELECT v.due_at FROM institution.assignment a JOIN institution.assign
             WHERE a.request_id = md5(pg_temp.id('key4')::text || pg_temp.id('z2')::text)::uuid),
   (SELECT due_at FROM institution.assignment_version WHERE assignment_id = pg_temp.id('z2')),
   'with shift 0 the copy keeps the deadline');
-SELECT is(pg_temp.course_copy('vesna', '{k5}', '{k4}', 'gen_random_uuid()', '0'), 'none',
+-- An empty source is recorded too: the same key after an assignment was added to it is ZD409.
+INSERT INTO ref VALUES ('key10', '00000000-0000-4000-8000-00000000c210'), ('z8', '00000000-0000-4000-8000-0000000000a8');
+SELECT is(pg_temp.course_copy('vesna', '{k5}', '{k4}', '{key10}', '0'), 'none',
   'a course without assignments copies nothing');
+SELECT is((SELECT cardinality(source_ids) FROM institution.course_copy_request
+            WHERE created_by = pg_temp.id('vesna') AND request_id = pg_temp.id('key10')), 0,
+  'and the request is recorded with no source assignment');
+SELECT is(pg_temp.course_copy('vesna', '{k5}', '{k4}', '{key10}', '0'), 'none', 'its replay answers nothing again');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('z8'), pg_temp.id('k5'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('z8'), 1, 'Prvi esej K5', 'Upute.', 'essay', now(), now() + interval '9 days', 'prohibited', '{}',
+        'basic', false, pg_temp.id('vesna'));
+CREATE TEMP TABLE before_empty AS SELECT count(*) AS n FROM institution.assignment;
+SELECT is(pg_temp.course_copy('vesna', '{k5}', '{k4}', '{key10}', '0'), 'ZD409',
+  'the replay of the empty copy after an assignment was added to K5 is a conflict, not a new copy');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_empty), 'and writes no assignment');
+SELECT is((SELECT count(*) FROM institution.assignment
+            WHERE request_id = md5(pg_temp.id('key10')::text || pg_temp.id('z8')::text)::uuid), 0::bigint,
+  'no copy of the added assignment exists under the derived key');
 
 -- 6. More than 100 course assignments is ZD422.
 INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
@@ -358,7 +387,21 @@ INSERT INTO ref SELECT 'copy9', pg_temp.ask('vesna', format(
 SELECT is(pg_temp.milestones(pg_temp.id('copy9')), pg_temp.milestones(pg_temp.id('z1')),
   'a new opening alone on the first milestone''s date is made, the milestones as they are');
 
--- 7. Only the application may run it, through the function only.
+-- 7. Races: each source assignment is locked FOR SHARE before it is read, the lock that
+-- app.replace_assignment_milestones and a new version wait for (FOR UPDATE), so the checks
+-- and the copy see one list of milestones. One session cannot interleave two calls, so this
+-- holds the lock statements in the bodies.
+SELECT ok(prosrc ~ 'PERFORM 1 FROM institution\.assignment a\s+WHERE a\.id = p_assignment_id[^;]*FOR SHARE;',
+  'copy_assignment locks its source assignment FOR SHARE before reading it')
+  FROM pg_proc WHERE oid = 'institution.copy_assignment(uuid,uuid,uuid,timestamptz,timestamptz)'::regprocedure;
+SELECT ok(prosrc ~ 'PERFORM 1 FROM institution\.assignment a\s+WHERE a\.course_id = p_source_course[^;]*ORDER BY a\.id\s+FOR SHARE;',
+  'copy_course_assignments locks every source assignment FOR SHARE, by id, before reading them')
+  FROM pg_proc WHERE oid = 'institution.copy_course_assignments(uuid,uuid,uuid,integer)'::regprocedure;
+SELECT ok(position('FOR SHARE' IN prosrc) < position('institution.work_milestone' IN prosrc),
+  'copy_assignment takes the lock before it reads the milestones')
+  FROM pg_proc WHERE oid = 'institution.copy_assignment(uuid,uuid,uuid,timestamptz,timestamptz)'::regprocedure;
+
+-- 8. Only the application may run it, through the function only.
 SELECT is_definer('institution', 'copy_course_assignments', ARRAY['uuid', 'uuid', 'uuid', 'integer'],
   'copy_course_assignments is SECURITY DEFINER');
 SELECT is((SELECT proconfig FROM pg_proc WHERE oid = 'institution.copy_course_assignments(uuid,uuid,uuid,integer)'::regprocedure),

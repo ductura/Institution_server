@@ -25,10 +25,20 @@
 --      - ZD422: the same course twice, no key, shift_days null or outside 0..731, more than 100
 --        assignments, or any copy that copy_assignment refuses (an AI rule wider than the
 --        target's, for one): the whole call writes nothing.
---      - The same key again answers the same pairs (the derived keys replay each copy). A
---        replay after an assignment was added to the source is ZD409, not a new copy.
+--      - The same key again answers the same pairs (the derived keys replay each copy). The
+--        request is recorded (institution.course_copy_request: source, target, shift and the
+--        source assignments, in order) even when the source has none, so a replay with other
+--        arguments, or after an assignment was added to the source, is ZD409, not a new copy.
+--        A refused call records nothing.
+--      - Races: the source assignments are locked FOR SHARE (by id) before they are read, and
+--        copy_assignment locks its source the same way, so a new version or a new list of
+--        milestones (app.replace_assignment_milestones, FOR UPDATE on the assignment) cannot
+--        land between the checks and the copy.
 --    Groups stay with the source's course: the copy of a group's assignment is an assignment
 --    of the whole target course (assignment_group is not carried).
+--
+-- institution.course_copy_request has RLS forced, an owner policy and no grant: only the
+-- function reads and writes it. It holds no row about a student.
 --
 -- EXECUTE only for ductus_app. Errors carry no input: ZD401 no session, ZD403 no relation,
 -- ZD409 a key replayed with other content, ZD422 invalid input.
@@ -36,6 +46,29 @@ SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+
+-- One row per request of copy_course_assignments that wrote its copies: the key of its
+-- creator, what it was asked, and the source assignments it copied, in the order answered.
+CREATE TABLE institution.course_copy_request (
+  institution_id uuid NOT NULL,
+  created_by uuid NOT NULL,
+  request_id uuid NOT NULL,
+  source_course uuid NOT NULL,
+  target_course uuid NOT NULL,
+  shift_days integer NOT NULL CHECK (shift_days BETWEEN 0 AND 731),
+  source_ids uuid[] NOT NULL CHECK (cardinality(source_ids) <= 100 AND array_position(source_ids, NULL) IS NULL),
+  created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  PRIMARY KEY (created_by, request_id),
+  CHECK (source_course <> target_course),
+  FOREIGN KEY (created_by, institution_id) REFERENCES identity.user_account (id, institution_id),
+  FOREIGN KEY (source_course, institution_id) REFERENCES institution.course (id, institution_id),
+  FOREIGN KEY (target_course, institution_id) REFERENCES institution.course (id, institution_id)
+);
+ALTER TABLE institution.course_copy_request ENABLE ROW LEVEL SECURITY;
+ALTER TABLE institution.course_copy_request FORCE ROW LEVEL SECURITY;
+CREATE POLICY course_copy_request_owner ON institution.course_copy_request TO ductus_identity
+  USING (true) WITH CHECK (true);
+REVOKE ALL ON institution.course_copy_request FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION institution.copy_assignment(
   p_assignment_id uuid, p_course_id uuid, p_request_id uuid, p_opens_at timestamptz, p_due_at timestamptz
@@ -52,6 +85,14 @@ DECLARE
   v_shift interval;
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
+  -- One reading of the source: its row is locked first, as app.replace_assignment_milestones
+  -- locks it to write the list (FOR UPDATE), so neither a new version nor a new list of
+  -- milestones lands between the checks below and the copy. The version is read by a second
+  -- statement: a locking join would recheck a new current_version against the old version row.
+  PERFORM 1 FROM institution.assignment a
+   WHERE a.id = p_assignment_id AND a.institution_id = actor.institution_id AND a.course_id IS NOT NULL
+     AND institution.actor_course_role(a.course_id) = 'teacher'
+     FOR SHARE;
   -- The source's current version, only of a course assignment of the
   -- caller's institution that the caller teaches.
   SELECT v.title, v.instructions, v.work_type, v.opens_at, v.due_at, v.ai_policy, v.ai_purposes,
@@ -168,10 +209,12 @@ LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   actor record;
+  earlier record;
   v_shift interval;
-  v_replay boolean;
-  v_key uuid;
-  r record;
+  v_ids uuid[];
+  v_id uuid;
+  v_opens_at timestamptz;
+  v_due_at timestamptz;
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
   -- One answer for every refusal: no such course, another institution's, or not taught.
@@ -185,38 +228,64 @@ BEGIN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   IF p_source_course = p_target_course OR p_request_id IS NULL
-     OR p_shift_days IS NULL OR p_shift_days NOT BETWEEN 0 AND 731
-     OR (SELECT count(*) FROM institution.assignment a
-          WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id
-            AND a.mentorship_id IS NULL) > 100 THEN
+     OR p_shift_days IS NULL OR p_shift_days NOT BETWEEN 0 AND 731 THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
 
+  -- The source's course assignments are locked (in one order, by id) before they are read, so
+  -- the set, every version and every list of milestones copied below is the one checked here:
+  -- a new version and app.replace_assignment_milestones lock the assignment FOR UPDATE.
+  PERFORM 1 FROM institution.assignment a
+   WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL
+   ORDER BY a.id
+     FOR SHARE;
+  SELECT coalesce(array_agg(a.id ORDER BY v.due_at, v.title, a.id), '{}')
+    INTO v_ids
+    FROM institution.assignment a
+    JOIN institution.assignment_version v
+      ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
+   WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL;
+  IF cardinality(v_ids) > 100 THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+
+  -- The request is recorded before any copy, also when the source has nothing to copy: a
+  -- replay of the key then answers the same pairs, or is ZD409 when it asks something else
+  -- (another course, shift or set of source assignments, one added since included). A call
+  -- running with the same key waits here for the first one and then reads its row. A refusal
+  -- below ends the statement and the row goes with it.
+  INSERT INTO institution.course_copy_request
+    (institution_id, created_by, request_id, source_course, target_course, shift_days, source_ids)
+  VALUES (actor.institution_id, actor.user_id, p_request_id, p_source_course, p_target_course, p_shift_days, v_ids)
+  ON CONFLICT (created_by, request_id) DO NOTHING;
+  IF NOT FOUND THEN
+    SELECT r.institution_id, r.source_course, r.target_course, r.shift_days, r.source_ids
+      INTO earlier
+      FROM institution.course_copy_request r
+     WHERE r.created_by = actor.user_id AND r.request_id = p_request_id;
+    IF earlier.institution_id IS DISTINCT FROM actor.institution_id
+       OR earlier.source_course IS DISTINCT FROM p_source_course
+       OR earlier.target_course IS DISTINCT FROM p_target_course
+       OR earlier.shift_days IS DISTINCT FROM p_shift_days
+       OR NOT (earlier.source_ids @> v_ids AND v_ids @> earlier.source_ids) THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    -- The same pairs in the same order as the first answer.
+    v_ids := earlier.source_ids;
+  END IF;
+
   v_shift := p_shift_days * interval '1 day';
-  -- A replay of the key: some assignment of the source already has its copy under it. Then
-  -- every assignment must have one, so an assignment added to the source since is ZD409, not a
-  -- new copy: the same key answers the same pairs or nothing.
-  v_replay := EXISTS (
-    SELECT 1 FROM institution.assignment a
-      JOIN institution.assignment c
-        ON c.created_by = actor.user_id AND c.request_id = md5(p_request_id::text || a.id::text)::uuid
-     WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL);
-  -- Any refusal of one copy ends the call, and the statement writes nothing.
-  FOR r IN
-    SELECT a.id, v.opens_at, v.due_at
+  -- Any refusal of one copy ends the call, and the statement writes nothing. On a replay each
+  -- copy_assignment answers its earlier copy, or ZD409 if the source has changed since.
+  FOREACH v_id IN ARRAY v_ids LOOP
+    SELECT v.opens_at, v.due_at INTO v_opens_at, v_due_at
       FROM institution.assignment a
       JOIN institution.assignment_version v
         ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
-     WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL
-     ORDER BY v.due_at, v.title, a.id
-  LOOP
-    source_id := r.id;
-    v_key := md5(p_request_id::text || r.id::text)::uuid;
-    IF v_replay AND NOT EXISTS (SELECT 1 FROM institution.assignment c
-                                 WHERE c.created_by = actor.user_id AND c.request_id = v_key) THEN
-      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
-    END IF;
-    copy_id := institution.copy_assignment(r.id, p_target_course, v_key, r.opens_at + v_shift, r.due_at + v_shift);
+     WHERE a.id = v_id AND a.institution_id = actor.institution_id;
+    source_id := v_id;
+    copy_id := institution.copy_assignment(v_id, p_target_course, md5(p_request_id::text || v_id::text)::uuid,
+                                           v_opens_at + v_shift, v_due_at + v_shift);
     RETURN NEXT;
   END LOOP;
 END
@@ -238,6 +307,7 @@ GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
 DROP FUNCTION institution.copy_course_assignments(uuid, uuid, uuid, integer);
+DROP TABLE institution.course_copy_request;
 
 -- The body of 20261221120000_assignment_copy_rubric.sql.
 CREATE OR REPLACE FUNCTION institution.copy_assignment(
