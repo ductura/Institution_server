@@ -54,6 +54,7 @@ jobs:
   checks:
     name: Provjere i testovi (${{ matrix.leg }})
     runs-on: ubuntu-latest
+    needs: scope
     strategy:
       # SRV-CI-UBRZANJE: leg "provjere" runs every static check (types,
       # ledger, lint, format, equality, the release dry run, the contract
@@ -65,10 +66,14 @@ jobs:
       # seeds, as before on legs 3/4 and 4/4), one after the other on their own
       # leg, svojstveni, in parallel with the others. All legs are one job, so ci-ok, which knows exactly
       # scope, checks and database, sees one result for them, failed when any
-      # leg failed. Every check still runs on every run.
+      # leg failed. Every check still runs on every full run.
+      # DOCS-CI-BRZO: on the docs profile (only documents on the exact list in
+      # scripts/ci/docs-allowlist.ts changed) checks is one leg, dokumenti: the
+      # format check and the document links. Any other profile output, empty
+      # included, gives every leg.
       fail-fast: false
       matrix:
-        leg: [provjere, svojstveni, 1/4, 2/4, 3/4, 4/4]
+        leg: ${{ fromJSON(needs.scope.outputs.profile == 'docs' && '["dokumenti"]' || '["provjere", "svojstveni", "1/4", "2/4", "3/4", "4/4"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -106,10 +111,15 @@ jobs:
         if: matrix.leg == 'provjere'
         run: pnpm lint
       - name: Formatiranje
-        if: matrix.leg == 'provjere'
+        if: matrix.leg == 'provjere' || matrix.leg == 'dokumenti'
         run: pnpm format:check
+      # DOCS-CI-BRZO: on the full profile the links are checked with the other
+      # unit tests of a test leg.
+      - name: Poveznice dokumenata
+        if: matrix.leg == 'dokumenti'
+        run: pnpm test:unit server/docs-links.test.ts
       - name: Unit testovi
-        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
+        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni' && matrix.leg != 'dokumenti'
         env:
           SHARD: ${{ matrix.leg }}
         run: |
@@ -129,7 +139,7 @@ jobs:
         if: matrix.leg == 'svojstveni'
         run: pnpm test:property
       - name: Integracijski testovi
-        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni'
+        if: matrix.leg != 'provjere' && matrix.leg != 'svojstveni' && matrix.leg != 'dokumenti'
         env:
           SHARD: ${{ matrix.leg }}
         run: |
@@ -153,7 +163,7 @@ jobs:
       # DAN-893: the image of the web process (infra/web), built and started as a
       # deployment would, with an invented database URL on an .invalid host. In
       # checks, not a job of its own: ci-ok runs from main and refuses an
-      # unknown job. Also on the docs profile, an accepted cost.
+      # unknown job. Not on the docs profile (leg dokumenti).
       - name: Slika web procesa (DAN-893)
         if: matrix.leg == 'provjere'
         run: |
