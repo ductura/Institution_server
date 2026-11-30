@@ -94,9 +94,13 @@ const NOT_RETRIED: ReadonlySet<TsaErrorCode> = new Set([
   "TSA_ANCHORS_INVALID",
 ]);
 
-async function readBody(response: Response): Promise<Uint8Array | null> {
+/** The body, or null once it would exceed `limit` bytes (read no further). */
+export async function readBody(
+  response: Response,
+  limit: number = MAX_RESPONSE_BYTES,
+): Promise<Uint8Array | null> {
   const declared = Number(response.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_RESPONSE_BYTES) {
+  if (Number.isFinite(declared) && declared > limit) {
     await response.body?.cancel();
     return null;
   }
@@ -108,7 +112,7 @@ async function readBody(response: Response): Promise<Uint8Array | null> {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_RESPONSE_BYTES) {
+    if (total > limit) {
       await reader.cancel();
       return null;
     }

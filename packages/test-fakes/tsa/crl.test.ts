@@ -83,7 +83,7 @@ describe("fake CRL server (ISTR-2 step 3, O-5 (b))", () => {
     expect(() => parseCrl(new Uint8Array([0x30, 0x82, 0xff, 0xff]))).toThrow();
     expect((await body(await bad.fetch(FAKE_CRL_ROOT_URL))).byteLength).toBe(4);
     const valid = await createFakeCrlServer({ mode: "valid", pki, clock });
-    expect((await valid.fetch("http://crl.ductura.test/other.crl")).status).toBe(503);
+    expect((await valid.fetch("http://crl.ductura.invalid/other.crl")).status).toBe(503);
   });
 
   it("refuses an unknown mode", async () => {

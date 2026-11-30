@@ -18,8 +18,8 @@ const OID_CRL_DISTRIBUTION_POINTS = "2.5.29.31";
 /** GeneralName uniformResourceIdentifier [6]. */
 const GENERAL_NAME_URI = 6;
 
-/** Where the fake CRL server (crl.ts) answers; `.test` never resolves (RFC 6761). */
-export const FAKE_CRL_BASE = "http://crl.ductura.test/";
+/** Where the fake CRL server (crl.ts) answers; `.invalid` never resolves (RFC 6761). */
+export const FAKE_CRL_BASE = "http://crl.ductura.invalid/";
 /** The CRL of the root: it lists revoked intermediates. */
 export const FAKE_CRL_ROOT_URL = `${FAKE_CRL_BASE}root.crl`;
 /** The CRL of the intermediate: it lists revoked TSA certificates. */

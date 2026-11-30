@@ -24,6 +24,10 @@ export const TSA_ERROR_CODES = [
   "TSA_EKU",
   "TSA_SIGNATURE",
   "TSA_CHAIN",
+  // Revocation material of the chain at the time of the stamp (ISTR-2 step 3, O-5 (b)).
+  "TSA_REVOKED",
+  "TSA_REVOCATION_UNAVAILABLE",
+  "TSA_REVOCATION_INVALID",
 ] as const;
 
 export type TsaErrorCode = (typeof TSA_ERROR_CODES)[number];

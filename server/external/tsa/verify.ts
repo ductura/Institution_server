@@ -51,13 +51,13 @@ export type VerifiedTimeStamp = {
 
 const fail = <T>(code: TsaErrorCode): TsaResult<T> => tsaFailure(code);
 
-function bytesOf(view: ArrayBuffer | ArrayBufferView): Uint8Array {
+export function bytesOf(view: ArrayBuffer | ArrayBufferView): Uint8Array {
   return view instanceof ArrayBuffer
     ? new Uint8Array(view)
     : new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
 }
 
-function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
+export function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a.byteLength !== b.byteLength) return false;
   let diff = 0;
   for (let i = 0; i < a.byteLength; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
@@ -65,7 +65,7 @@ function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 /** The magnitude of a DER INTEGER: leading zero bytes do not count. */
-function integerMagnitude(bytes: Uint8Array): Uint8Array {
+export function integerMagnitude(bytes: Uint8Array): Uint8Array {
   let start = 0;
   while (start < bytes.byteLength - 1 && bytes[start] === 0) start++;
   return bytes.subarray(start);
@@ -76,7 +76,7 @@ function toHex(bytes: Uint8Array): string {
 }
 
 /** Parse exactly one DER value, or null for anything else (trailing bytes too). */
-function parseOne(der: Uint8Array): asn1js.AsnType | null {
+export function parseOne(der: Uint8Array): asn1js.AsnType | null {
   if (der.byteLength === 0) return null;
   const asn = asn1js.fromBER(der);
   if (asn.offset === -1 || asn.offset !== der.byteLength) return null;
@@ -158,7 +158,7 @@ export function strictDer(bytes: Uint8Array): boolean {
   return derValue(bytes, 0, bytes.byteLength, 0) === bytes.byteLength;
 }
 
-function attempt<T>(build: () => T): T | null {
+export function attempt<T>(build: () => T): T | null {
   try {
     return build();
   } catch {
@@ -166,7 +166,7 @@ function attempt<T>(build: () => T): T | null {
   }
 }
 
-async function attemptAsync<T>(build: () => Promise<T>): Promise<T | null> {
+export async function attemptAsync<T>(build: () => Promise<T>): Promise<T | null> {
   try {
     return await build();
   } catch {

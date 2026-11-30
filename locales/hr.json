@@ -184,6 +184,9 @@
     "certificate_expired": "Certifikat koji je potpisao žig nije vrijedio u trenutku žiga.",
     "eku": "Certifikat koji je potpisao žig nije namijenjen samo za žigove vremena.",
     "signature": "Potpis žiga vremena nije ispravan.",
-    "chain": "Certifikat koji je potpisao žig ne vodi do pouzdanog korijenskog certifikata u trenutku žiga."
+    "chain": "Certifikat koji je potpisao žig ne vodi do pouzdanog korijenskog certifikata u trenutku žiga.",
+    "revoked": "Popis opozvanih certifikata navodi certifikat iz lanca žiga vremena.",
+    "revocation_unavailable": "Popis opozvanih certifikata za lanac žiga vremena trenutačno nije dostupan.",
+    "revocation_invalid": "Popis opozvanih certifikata za lanac žiga vremena nije ispravan ili nije vrijedio u trenutku žiga."
   }
 }
