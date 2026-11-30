@@ -40,7 +40,9 @@ export const PILOT_TSA_CONFIG: TsaConfig = {
   format: TSA_CONFIG_FORMAT,
   tsas: [
     { id: "digicert", url: "http://timestamp.digicert.com", timeoutMs: 15_000 },
-    { id: "sectigo", url: "https://timestamp.sectigo.com", timeoutMs: 15_000 },
+    // Sectigo Code Signing CPS 1.0.9 §6.8 and Document Signing CP/CPS 1.1.1
+    // §6.8 (both effective 30 September 2026) name this RFC 3161 URL.
+    { id: "sectigo", url: "http://timestamp.sectigo.com/rfc3161", timeoutMs: 15_000 },
   ],
   maxAttempts: 4,
   initialBackoffMs: 60_000,

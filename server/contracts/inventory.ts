@@ -383,6 +383,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7062876936",
   },
+  // SRV-DS-ISVU-SINK: the caller's own last ISVU sync and whether ISVU did not recognise them; Ductus has no such route.
+  "app/api/me/isvu-sync/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7282722667",
+  },
   // SRV-02 (Ductus#2028 c.7008147932, A-2): the outcomes of enrolment told apart.
   "app/api/student/enrollments/route.ts": {
     methods: ["POST"],

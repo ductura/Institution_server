@@ -13,6 +13,8 @@ import type { DailyRootSigner } from "./job.ts";
 
 export const INSTITUTION = "0f0e0d0c-0b0a-4908-8706-050403020100";
 export const DAY = "2026-11-20";
+/** The test origin of the Ductus ADR 2026-11-02 §3 t. 3 (BACKEND §4.1 KAT); no real host exists yet (O1). */
+export const ORIGIN = "ductus.example/log";
 
 export type FakeSigner = DailyRootSigner & {
   calls: number;

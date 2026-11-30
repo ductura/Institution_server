@@ -167,7 +167,9 @@ export {
 } from "./export/index.ts";
 export {
   finishLogin,
+  LOGIN_COOKIE_MAX_AGE,
   LOGIN_COOKIE_NAME,
+  loginAttemptOf,
   logout,
   logoutAll,
   startLogin,
@@ -360,6 +362,7 @@ export { createRateLimitLog } from "./rate-limit-layer.ts";
 export {
   createAccountRateLimiter,
   createAddressRateLimiter,
+  createEgressRateLimiter,
   readRateLimitConfig,
 } from "./rate-limit/index.ts";
 export {
@@ -422,6 +425,7 @@ export {
   createStaffAffiliationRoute,
   createStaffAffiliationRouteFor,
 } from "./staff-affiliation.ts";
+export { createIsvuSyncRoute, createIsvuSyncRouteFor } from "./isvu-sync.ts";
 export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
 export {

@@ -1465,6 +1465,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "profile.interface-locale.post": {
     request: { path: "/api/v1/profile/interface-locale", as: "student", body: { locale: "en" } },
   },
+  "profile.isvu-sync.get": { request: { path: "/api/v1/me/isvu-sync", as: "student" } },
   "profile.me.get": { request: { path: "/api/v1/me", as: "administrator" } },
   "profile.staff-affiliation.get": {
     request: { path: "/api/v1/me/staff-affiliation", as: "nastavnik" },
