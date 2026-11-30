@@ -573,6 +573,15 @@ export {
   createStudentAssignmentsReader,
   createStudentMentoredAssignmentsReader,
 } from "./student-assignments.ts";
+// FUN-ROKOVI-LJUSKA-SRV: the caller's nearest deadlines for the shell.
+export {
+  createUpcomingDeadlinesReader,
+  UPCOMING_DEADLINES_SQL,
+  upcomingDeadlineOf,
+  type UpcomingDeadline,
+  type UpcomingDeadlinesRead,
+  type UpcomingDeadlinesReader,
+} from "./upcoming-deadlines.ts";
 export type {
   StudentAssignmentRow,
   StudentAssignmentsRead,
@@ -962,6 +971,11 @@ export {
 } from "./assistant/index.ts";
 export * from "./assistant-tools/index.ts";
 export { SWEEP_DUE_MAX, sweepDue, type SweepDue } from "./assistant/index.ts";
+export {
+  createPracticeFeedbackPort,
+  type PracticeFeedbackAvailability,
+  type PracticeFeedbackPort,
+} from "./assistant/index.ts";
 
 export {
   checkExternalAttachmentBytes,

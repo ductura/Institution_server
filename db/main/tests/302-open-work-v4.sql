@@ -1,5 +1,5 @@
 -- KR-V4-SRV (F4-V18-22-R03-SRV, Ductus#2063; docs/contracts/document-schema-v4.md
--- §10), migration 20261221170000: app.open_student_work makes a new text work
+-- §10), migration 20261221230000: app.open_student_work makes a new text work
 -- as document v4. Dora starts a new work on Z1 through the RPC; Ana's work on
 -- Z1 already exists at the v1 revision 0 and stays v1. A revision of the other
 -- version is refused (ZD422, read by server/database/commit-evidence.ts as
@@ -72,7 +72,7 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 -- Ana's work on Z1 exists from before, at the v1 revision 0, as the RPC wrote
--- it before 20261221170000. Dora acknowledges the current version of Z1.
+-- it before 20261221230000. Dora acknowledges the current version of Z1.
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.domain (id, institution_id, region) VALUES

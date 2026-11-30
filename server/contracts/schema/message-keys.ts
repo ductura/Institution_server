@@ -18,6 +18,8 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["chain_conflict", "errors.chainConflict"],
   ["challenge_invalid", "errors.challengeInvalid"],
   ["closed", "errors.closed"],
+  ["cloud_import_disabled", "errors.cloudImportDisabled"],
+  ["cloud_not_connected", "errors.cloudNotConnected"],
   ["conflict", "errors.conflict"],
   ["content_length_invalid", "errors.contentLengthInvalid"],
   ["content_length_mismatch", "errors.contentLengthMismatch"],
@@ -96,6 +98,9 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["invalid_ai_purposes", "errors.invalidAiPurposes"],
   ["invalid_evidence_profile", "errors.invalidEvidenceProfile"],
   ["invalid_code_tests", "errors.invalidCodeTests"],
+  // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
+  ["ai_disabled", "errors.aiDisabled"],
+  ["practice_feedback_off", "errors.practiceFeedbackOff"],
 ]);
 
 /** The message key of a code; throws for a code the table does not have. */

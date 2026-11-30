@@ -41,6 +41,7 @@ import {
   createStudentConversationsRouteFor,
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentAccessLogRouteFor,
   createStudentWriteRoutesFor,
   createStudentNotesRoutesFor,
@@ -121,6 +122,7 @@ import {
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
+  createPracticeFeedbackRoutesFor,
   openAiBaseUrlOf,
   openAiBaseUrlProblems,
   openAiProviderFrom,
@@ -152,6 +154,8 @@ import {
   createDirectEditRoutesFor,
   createSuggestionRoutesFor,
   createImportRoutesFor,
+  createCloudImportRoutesFor,
+  cloudImportProblems,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
   createWorkMilestonesRoutesFor,
@@ -256,6 +260,7 @@ const problems = [
   ...listenProblems(process.env),
   ...shutdownProblems(process.env),
   ...originProblems(process.env),
+  ...cloudImportProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...errorReportProblems(process.env),
   ...institutionsProblems(),
@@ -472,6 +477,9 @@ async function main(): Promise<void> {
       ...createSuggestionRoutesFor(databases.main),
       // SRV-1803: a DOCX import into a work and its idempotent confirmation.
       ...createImportRoutesFor(databases.main),
+      // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint
+      // and Google Drive; off (503) until the OAuth clients are in the environment.
+      ...createCloudImportRoutesFor(databases.main, process.env, { fetch, appOrigin: APP_ORIGIN }),
       ...createConsultationRecordRoutesFor(databases.main),
       // SRV-1315: amendments and disputes of process summary events of a work.
       ...createEventDisputeRoutesFor(databases.main),
@@ -597,6 +605,8 @@ async function main(): Promise<void> {
       createStudentAssignmentsRouteFor(databases.main),
       // INT-31: the assignments of the student's open mentorships (a thesis has no course).
       createStudentMentoredAssignmentsRouteFor(databases.main),
+      // FUN-ROKOVI-LJUSKA-SRV: the nearest deadlines of the shell, one statement per read.
+      createUpcomingDeadlinesRouteFor(databases.main),
       createStudentAccessLogRouteFor(databases.main),
       ...createStudentWriteRoutesFor(databases.main),
       // The signed-in account for the front of the institution (Ductus#2028 c.6993786629 §3.3).
@@ -659,6 +669,8 @@ async function main(): Promise<void> {
       ),
       // SRV-1204: the AI assistant proxy; no provider in production, so ai_disabled.
       ...createAssistantRoutesFor(databases.main, assistantProvider),
+      // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, the same provider (P6).
+      ...createPracticeFeedbackRoutesFor(databases.main, assistantProvider),
       // SRV-ASIST-CITANJE: the student's own assistant conversations of an assignment.
       createStudentConversationsRouteFor(databases.main),
       ...createStatementRoutesFor(databases.main),

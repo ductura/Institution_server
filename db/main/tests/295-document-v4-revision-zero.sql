@@ -49,7 +49,7 @@ SELECT ok(NOT has_function_privilege('ductus_app', 'evidence.revision_zero_docum
 SELECT ok(NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'),
   'the evidence role keeps no CREATE on its schema after the migration');
 
--- 3. KR-V4-SRV (20261221170000, contract §10 "a later step of the
+-- 3. KR-V4-SRV (20261221230000, contract §10 "a later step of the
 -- database"): the opener writes this revision 0 for a new text work; no work
 -- of the fixture is v4 before it is opened (db/main/tests/302-open-work-v4.sql).
 SELECT ok(

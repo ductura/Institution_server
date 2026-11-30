@@ -38,12 +38,12 @@ describe(`migration ${FILE}`, () => {
       .filter((file) => file.endsWith(".sql"))
       .sort()
       .filter((file) => bodies(halves(file).up).length > 0);
-    // KR-V4-SRV (20261221170000) redefines it later, keeping this check: every
+    // KR-V4-SRV (20261221230000) redefines it later, keeping this check: every
     // newer body still holds it (server/database/open-work-v4-migration.test.ts).
     const index = defining.indexOf(FILE);
     expect(index).toBeGreaterThanOrEqual(0);
     for (const later of defining.slice(index + 1)) {
-      expect(later).toBe("20261221170000_open_work_v4.sql");
+      expect(later).toBe("20261221230000_open_work_v4.sql");
       expect(bodies(halves(later).up).join("")).toContain(CHECK);
     }
     expect(bodies(up)).toHaveLength(1);

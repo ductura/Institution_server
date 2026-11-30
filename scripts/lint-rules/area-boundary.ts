@@ -27,6 +27,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   "external/assistant": ["domain"],
   "external/assistant-tools": ["domain"],
   "external/isvu": [],
+  // F4-PM2-R21-SRV (M8.11): the cloud-drive port; fetch is injected by http.
+  "external/cloud-drive": [],
   "external/tsa": [],
   traffic: ["settings", "log", "metrics"],
   session: ["settings", "log", "metrics", "domain", "database", "external/srce-auth"],
@@ -69,6 +71,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     "external/assistant",
     "external/assistant-tools",
     "external/isvu",
+    "external/cloud-drive",
     "identity",
     "import",
     // The composition of the worker process (F4-PM2-R01B, D-71, D-102); the web process builds no worker.

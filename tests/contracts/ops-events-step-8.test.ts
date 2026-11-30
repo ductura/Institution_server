@@ -32,6 +32,7 @@ import {
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
   createAssistantRoutesFor,
+  createPracticeFeedbackRoutesFor,
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createAuthRoutes,
@@ -63,6 +64,7 @@ import {
   createFacultyThresholdRoutesFor,
   createHealthRoute,
   createImportRoutesFor,
+  createCloudImportRoutesFor,
   createInputRhythmRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -135,6 +137,7 @@ import {
   createStudentDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createStudentMentoredAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentNotesRoutesFor,
   createStudentNoticeRouteFor,
   createStudentSubmissionRoutesFor,
@@ -608,6 +611,16 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
   ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
   ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],
+  // F4-PM2-R21-SRV: the cloud import; no OAuth client here, so both providers are off.
+  [
+    "createCloudImportRoutesFor",
+    () =>
+      createCloudImportRoutesFor(
+        STAND_IN,
+        {},
+        { fetch: () => Promise.reject(new Error("no provider")), appOrigin: null },
+      ),
+  ],
   ["createConsultationRecordRoutesFor", () => createConsultationRecordRoutesFor(STAND_IN)],
   ["createEventDisputeRoutesFor", () => createEventDisputeRoutesFor(STAND_IN)],
   ["createWorkMilestonesRoutesFor", () => createWorkMilestonesRoutesFor(STAND_IN)],
@@ -689,6 +702,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createStudentMentoredAssignmentsRouteFor",
     () => [createStudentMentoredAssignmentsRouteFor(STAND_IN)],
   ],
+  ["createUpcomingDeadlinesRouteFor", () => [createUpcomingDeadlinesRouteFor(STAND_IN)]],
   ["createStudentAccessLogRouteFor", () => [createStudentAccessLogRouteFor(STAND_IN)]],
   ["createStudentWriteRoutesFor", () => createStudentWriteRoutesFor(STAND_IN)],
   ["createMeRouteFor", () => [createMeRouteFor(STAND_IN)]],
@@ -738,6 +752,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => createTeacherSubmissionsBulkRoutesFor(STAND_IN, STAND_IN),
   ],
   ["createAssistantRoutesFor", () => createAssistantRoutesFor(STAND_IN)],
+  ["createPracticeFeedbackRoutesFor", () => createPracticeFeedbackRoutesFor(STAND_IN)],
   ["createStudentConversationsRouteFor", () => [createStudentConversationsRouteFor(STAND_IN)]],
   ["createStatementRoutesFor", () => createStatementRoutesFor(STAND_IN)],
   [

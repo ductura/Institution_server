@@ -83,6 +83,81 @@ function parseOne(der: Uint8Array): asn1js.AsnType | null {
   return asn.result;
 }
 
+/** Deeper nesting than any TSA response or certificate has; it stops the walk early. */
+const MAX_DER_DEPTH = 32;
+
+/**
+ * One value at `at` in the distinguished encoding (X.690 §10), and the same for
+ * everything nested in it: the offset after it, or null. Lengths are definite
+ * and minimal, INTEGER and ENUMERATED minimal, BOOLEAN 0x00 or 0xFF, a BIT
+ * STRING has at most 7 unused bits and they are zero (§11.2.1), NULL is empty
+ * (§8.8.2), an OBJECT IDENTIFIER has minimal subidentifiers (§8.19.2), universal
+ * tag 0 is refused, and of the
+ * universal types only SEQUENCE and SET are constructed (§10.2: a string, such
+ * as the OCTET STRING of eContent, is primitive). BER allows other bytes for
+ * the same content; asn1js reads them, so they would carry an accepted response.
+ * Not checked: omitted DEFAULT values (§11.5), the order of SET OF (§11.6) and
+ * the content of implicitly tagged primitive values.
+ */
+function derValue(bytes: Uint8Array, at: number, end: number, depth: number): number | null {
+  const tag = bytes[at];
+  const first = bytes[at + 1];
+  if (depth > MAX_DER_DEPTH || tag === undefined || first === undefined || at + 2 > end)
+    return null;
+  // Tag numbers above 30 take more bytes; no TSA structure uses them.
+  if ((tag & 0x1f) === 0x1f) return null;
+  let length = first;
+  let next = at + 2;
+  if (first >= 0x80) {
+    const count = first & 0x7f;
+    // 0x80 alone is the indefinite length; more than 3 bytes is not a response.
+    if (count === 0 || count > 3 || bytes[next] === 0) return null;
+    length = 0;
+    for (let i = 0; i < count; i++) length = length * 256 + (bytes[next + i] ?? 0);
+    if (length < 0x80) return null;
+    next += count;
+  }
+  const stop = next + length;
+  if (stop > end) return null;
+  if (tag & 0x20) {
+    if ((tag & 0xc0) === 0 && tag !== 0x30 && tag !== 0x31) return null;
+    for (let inner = next; inner < stop;) {
+      const after = derValue(bytes, inner, stop, depth + 1);
+      if (after === null) return null;
+      inner = after;
+    }
+    return stop;
+  }
+  const lead = bytes[next] ?? 0;
+  const second = bytes[next + 1] ?? 0;
+  if (tag === 0x02 || tag === 0x0a) {
+    if (length === 0) return null;
+    if (length > 1 && ((lead === 0 && second < 0x80) || (lead === 0xff && second >= 0x80)))
+      return null;
+  }
+  if (tag === 0x01 && (length !== 1 || (lead !== 0 && lead !== 0xff))) return null;
+  if (tag === 0x03) {
+    if (length === 0 || lead > 7 || (length === 1 && lead !== 0)) return null;
+    if (((bytes[stop - 1] ?? 0) & ((1 << lead) - 1)) !== 0) return null;
+  }
+  // Universal tag 0 is the end-of-contents of the indefinite length only (§8.1.5).
+  if (tag === 0x00) return null;
+  if (tag === 0x05 && length !== 0) return null;
+  // OBJECT IDENTIFIER and RELATIVE-OID: each subidentifier in the fewest bytes
+  // (§8.19.2: no leading 0x80), and the last byte ends one.
+  if (tag === 0x06 || tag === 0x0d) {
+    if (length === 0 || ((bytes[stop - 1] ?? 0) & 0x80) !== 0) return null;
+    for (let i = next; i < stop; i++)
+      if (bytes[i] === 0x80 && (i === next || ((bytes[i - 1] ?? 0) & 0x80) === 0)) return null;
+  }
+  return stop;
+}
+
+/** Exactly one value in the distinguished encoding, nothing after it. */
+export function strictDer(bytes: Uint8Array): boolean {
+  return derValue(bytes, 0, bytes.byteLength, 0) === bytes.byteLength;
+}
+
 function attempt<T>(build: () => T): T | null {
   try {
     return build();
@@ -340,6 +415,10 @@ type Token = {
 
 /** Status, then the token structure: SignedData with one signer over a TSTInfo v1. */
 function readToken(der: Uint8Array): TsaResult<Token> {
+  // The whole response, so the token and every certificate in it, in DER: one
+  // content has one encoding, and a byte changed outside the signatures can no
+  // longer pass as another reading of the same response.
+  if (!strictDer(der)) return fail("TSA_MALFORMED");
   const asn = parseOne(der);
   const response = asn === null ? null : attempt(() => new pkijs.TimeStampResp({ schema: asn }));
   if (response === null) return fail("TSA_MALFORMED");
@@ -359,7 +438,7 @@ function readToken(der: Uint8Array): TsaResult<Token> {
   if (!signedData.digestAlgorithms.some((a) => a.algorithmId === digestOid))
     return fail("TSA_MALFORMED");
   const content = attempt(() => bytesOf(eContent.getValue()));
-  const tstAsn = content === null ? null : parseOne(content);
+  const tstAsn = content === null || !strictDer(content) ? null : parseOne(content);
   const tstInfo = tstAsn === null ? null : attempt(() => new pkijs.TSTInfo({ schema: tstAsn }));
   if (tstInfo === null || tstInfo.version !== 1) return fail("TSA_MALFORMED");
   const certificates = (signedData.certificates ?? []).filter(

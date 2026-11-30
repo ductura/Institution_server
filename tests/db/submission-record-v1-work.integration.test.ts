@@ -238,7 +238,7 @@ beforeAll(async () => {
   withActor = createWithActor(appPool);
   // KR-V4-SRV: app.open_student_work makes every new text work v4 now. This
   // work existed before that step, so it is written as the RPC wrote it until
-  // 20261221170000: from the v1 revision 0. Opening it keeps it v1.
+  // 20261221230000: from the v1 revision 0. Opening it keeps it v1.
   documentId = randomUUID();
   const project = randomUUID();
   const v1Work: [string, unknown[]][] = [

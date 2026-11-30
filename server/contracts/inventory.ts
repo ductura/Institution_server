@@ -642,6 +642,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7162920212",
   },
+  // FUN-ASISTENT-POVRATNA-SRV (Ductus#2063): feedback of the assistant on a practice assignment; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/practice-feedback/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261696907",
+  },
+  // FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell; Ductus has no such route.
+  "app/api/me/upcoming-deadlines/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
+  },
   // SRV-V18-KODIRANJE-GRADIVO (Ductus#2055, val 18): the student's material for qualitative coding.
   "app/api/student/qual/materials/route.ts": {
     methods: ["GET", "POST"],
@@ -1046,6 +1056,31 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/imports/[importId]/confirm/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7062877544",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the providers of a cloud import and whether each is on; Ductus has no such route.
+  "app/api/cloud-imports/providers/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): start delegated read access to a cloud provider for a work; Ductus has no such route.
+  "app/api/works/[documentId]/cloud-imports/[provider]/connect/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the return from the provider's consent page; Ductus has no such route.
+  "app/api/cloud-imports/[provider]/callback/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): list and import the saved versions of one cloud file; Ductus has no such route.
+  "app/api/works/[documentId]/cloud-imports/[provider]/versions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): withdraw the delegated access to a cloud provider; Ductus has no such route.
+  "app/api/cloud-imports/[provider]/disconnect/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
   },
   "app/api/student/assignments/[assignmentId]/attachments/route.ts": {
     methods: ["POST"],

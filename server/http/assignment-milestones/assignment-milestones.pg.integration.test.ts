@@ -109,7 +109,7 @@ async function at(offset: string): Promise<string> {
 const url = (assignment: string) => `/api/v1/teacher/assignments/${assignment}/milestones`;
 type Listed = { milestones: { id: string; title: string; description: string; dueAt: string }[] };
 
-it("lets the course teacher set the milestones the student owner then reads, but not submits", async () => {
+it("lets the course teacher set the milestones the student owner then reads and submits", async () => {
   expect(await call("GET", url(Z1), VESNA)).toEqual({ status: 200, body: { milestones: [] } });
   const first = await at("5 days");
   const put = await call("PUT", url(Z1), VESNA, {
@@ -139,19 +139,97 @@ it("lets the course teacher set the milestones the student owner then reads, but
   expect(
     (states.body as { milestones: { state: string }[] }).milestones.map((m) => m.state),
   ).toEqual(["not_submitted", "not_submitted"]);
-  // A course milestone is a deadline only: submitting it is 409 and writes nothing.
+  // FUN-ETAPE-PREDAJA-BAZA: the student owner submits a course milestone too.
   const submit = await call("POST", `/api/v1/works/doc-a/milestones/${set[0]!.id}/submit`, ANA);
-  expect(submit).toMatchObject({ status: 409, body: { code: "conflict" } });
+  expect(submit).toMatchObject({
+    status: 200,
+    body: { id: set[0]!.id, state: "submitted", everSubmitted: true },
+  });
 
-  // Keeping one by its id, dropping the other.
+  // Keeping the submitted one by its id, dropping the other.
   const kept = await call("PUT", url(Z1), VESNA, {
-    milestones: [{ id: set[1]!.id, title: "Poglavlje v2", dueAt: await at("12 days") }],
+    milestones: [{ id: set[0]!.id, title: "Nacrt v2", dueAt: await at("12 days") }],
   });
   expect((kept.body as Listed).milestones.map((m) => [m.id, m.title])).toEqual([
-    [set[1]!.id, "Poglavlje v2"],
+    [set[0]!.id, "Nacrt v2"],
   ]);
   const after = await call("GET", "/api/v1/works/doc-a/milestones", ANA);
-  expect((after.body as Listed).milestones.map((m) => m.title)).toEqual(["Poglavlje v2"]);
+  expect((after.body as Listed).milestones.map((m) => m.title)).toEqual(["Nacrt v2"]);
+});
+
+// FUN-ETAPE-PREDAJA-SRV: the milestone routes of a work review a course milestone end to end.
+// The student owner submits, the course teacher asks for a revision or approves. Whoever has
+// another part in the work gets 403; whoever has none gets 404, so the work stays hidden.
+// The rules are db/main/tests/302-course-milestone-review.sql.
+it("lets the course teacher review a course milestone the student owner submits, and nobody else", async () => {
+  const put = await call("PUT", url(Z1), VESNA, {
+    milestones: [{ title: "Izmišljeni nacrt", dueAt: await at("5 days") }],
+  });
+  const id = (put.body as Listed).milestones[0]!.id;
+  const route = (action: string) => `/api/v1/works/doc-a/milestones/${id}/${action}`;
+  const revise = { comment: "Dopuni izmišljeni uvod." };
+
+  // Before the submission: only the student owner may submit.
+  expect(await call("POST", route("submit"), VESNA)).toMatchObject({
+    status: 403,
+    body: { code: "forbidden" },
+  });
+  for (const token of [DORA, MARKO, PETRA])
+    expect(await call("POST", route("submit"), token)).toMatchObject({
+      status: 404,
+      body: { code: "not_found" },
+    });
+  expect(await call("POST", route("approve"), VESNA, {})).toMatchObject({
+    status: 409,
+    body: { code: "conflict" },
+  });
+
+  expect(await call("POST", route("submit"), ANA)).toMatchObject({
+    status: 200,
+    body: { id, state: "submitted" },
+  });
+  // Once submitted, still only the course teacher reviews it.
+  for (const [action, body] of [
+    ["request-revision", revise],
+    ["approve", {}],
+  ] as const) {
+    expect(await call("POST", route(action), ANA, body)).toMatchObject({
+      status: 403,
+      body: { code: "forbidden" },
+    });
+    for (const token of [DORA, MARKO, PETRA])
+      expect(await call("POST", route(action), token, body)).toMatchObject({
+        status: 404,
+        body: { code: "not_found" },
+      });
+  }
+  expect(await call("POST", route("request-revision"), VESNA, { comment: "   " })).toMatchObject({
+    status: 422,
+    body: { code: "invalid_input" },
+  });
+
+  expect(await call("POST", route("request-revision"), VESNA, revise)).toMatchObject({
+    status: 200,
+    body: { id, state: "revision_requested", revisionComment: revise.comment },
+  });
+  expect(await call("POST", route("submit"), ANA)).toMatchObject({
+    status: 200,
+    body: { state: "submitted", revisionComment: null },
+  });
+  expect(await call("POST", route("approve"), VESNA, { message: "Dobro." })).toMatchObject({
+    status: 200,
+    body: { id, state: "approved" },
+  });
+  expect(await call("POST", route("submit"), ANA)).toMatchObject({ status: 409 });
+
+  // Every transition is an event of the milestone, the refused calls none. One test
+  // transaction gives the events one time, so they are compared without their order.
+  const { rows } = await db.query<{ kinds: string; actors: number }>(
+    `SELECT string_agg(kind, ',' ORDER BY kind) AS kinds, count(DISTINCT actor_id)::int AS actors
+       FROM institution.work_milestone_event WHERE milestone_id = $1::uuid`,
+    [id],
+  );
+  expect(rows[0]).toEqual({ kinds: "approved,revision_requested,submitted,submitted", actors: 2 });
 });
 
 it("is the same 404 for a student, a teacher of another course or institution, the mentor and an unknown assignment", async () => {

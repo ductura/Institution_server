@@ -1,4 +1,4 @@
-// KR-V4-SRV: migration 20261221170000 makes every new text work start at the
+// KR-V4-SRV: migration 20261221230000 makes every new text work start at the
 // v4 revision 0 (docs/contracts/document-schema-v4.md §10). The newest
 // app.open_student_work is the body of 20261221080000 with that one change,
 // and the way down restores that body. The pgTAP side is
@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const DIR = new URL("../../db/main/migrations/", import.meta.url);
-const FILE = "20261221170000_open_work_v4.sql";
+const FILE = "20261221230000_open_work_v4.sql";
 const PREVIOUS = "20261221080000_student_affiliation.sql";
 const read = (file: string) => readFileSync(new URL(file, DIR), "utf8");
 const halves = (file: string) => {

@@ -56,6 +56,7 @@ import {
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
+  createPracticeFeedbackRoutesFor,
   createStatementRoutesFor,
   createTeacherMentorshipRequestRoutesFor,
   createMentorshipRequestRoutesFor,
@@ -111,6 +112,7 @@ import {
   createProcessSummaryRouteFor,
   createStudentAccessLogRouteFor,
   createStudentAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
   createWebAuthnRoutesFor,
@@ -645,6 +647,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createAssistantRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, the same provider.
+    call: "...createPracticeFeedbackRoutesFor(databases.main, assistantProvider)",
+    ids: ["student.practice-feedback.post"],
+    routes: () => createPracticeFeedbackRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createStatementRoutesFor(databases.main)",
     ids: [
       "student.declaration.get",
@@ -1032,6 +1040,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createStudentAssignmentsRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // FUN-ROKOVI-LJUSKA-SRV: the caller's nearest deadlines for the shell.
+    call: "createUpcomingDeadlinesRouteFor(databases.main)",
+    ids: ["profile.upcoming-deadlines.get"],
+    routes: () => [createUpcomingDeadlinesRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     // Faza 3 readiness: the student's own access log over the main database (DAN-904).
     call: "createStudentAccessLogRouteFor(databases.main)",
     ids: ["student.access-log.get"],
@@ -1249,6 +1263,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.merlin-package-download.get",
       "student.assistant-request.post",
       "student.assistant-conversation.get",
+      "student.practice-feedback.post",
       "student.declaration.get",
       "student.declaration-conversations.get",
       "student.declaration.put",
@@ -1364,6 +1379,7 @@ describe("routes the entry point mounts itself", () => {
       "auth.webauthn-assertion.post",
       "teacher.fast-path.post",
       "student.assignments.get",
+      "profile.upcoming-deadlines.get",
       "student.access-log.get",
       ...STUDENT_WRITE_ROUTES,
     ]);
