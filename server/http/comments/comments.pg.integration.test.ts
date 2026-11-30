@@ -168,6 +168,7 @@ it("keeps a draft from the student until it is published, keeps the bank private
       status: "ok",
       reviewedRevision: null,
       currentRevision: 1,
+      submittedRevisions: [],
     });
     expect(await delay.markReviewed(TEACHER, WORK)).toMatchObject({
       status: "ok",

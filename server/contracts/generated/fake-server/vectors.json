@@ -42498,7 +42498,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.208.0",
+        "apiVersion": "1.209.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -42514,7 +42514,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.208.0",
+        "apiVersion": "1.209.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -108612,6 +108612,8 @@
       "body": {
         "reviewedRevision": null,
         "currentRevision": 4,
+        "fromRevision": null,
+        "toRevision": 4,
         "changed": false,
         "blocks": []
       }
@@ -108636,7 +108638,9 @@
       },
       "body": {
         "reviewedRevision": 4,
-        "currentRevision": 4,
+        "currentRevision": 6,
+        "fromRevision": 4,
+        "toRevision": 4,
         "changed": false,
         "blocks": []
       }
@@ -108661,7 +108665,9 @@
       },
       "body": {
         "reviewedRevision": 2,
-        "currentRevision": 4,
+        "currentRevision": 6,
+        "fromRevision": 2,
+        "toRevision": 4,
         "changed": true,
         "blocks": [
           {

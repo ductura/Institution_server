@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.208.0",
+    "version": "1.209.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -159300,7 +159300,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the changes since the last review",
+            "description": "the changes of the round since the last review, between two submitted revisions: fromRevision is the last submission at or before reviewedRevision and toRevision the last submission of the work; blocks is the difference from fromRevision to toRevision and never contains text written after the last submission (currentRevision only says how far the live text is). Either is null when there is no such submission (no review yet, or nothing submitted at or before it): then changed is false and blocks is empty, as when toRevision is fromRevision. The server always sends both fields.",
             "content": {
               "application/json": {
                 "schema": {
@@ -159329,6 +159329,30 @@
                       "minimum": 0,
                       "maximum": 9007199254740991,
                       "type": "integer"
+                    },
+                    "fromRevision": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toRevision": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "changed": {
                       "type": "boolean"

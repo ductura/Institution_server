@@ -260,6 +260,7 @@ export const EVIDENCE_HANDLERS: Handlers = {
       if (entry.documentId === work.documentId) entry.closed = true;
     work.state = "submitted";
     work.submittedAt = requestedAt;
+    work.submittedRevisions = [...(work.submittedRevisions ?? []), work.revision];
     work.submittedDocument = Buffer.from(work.document, "base64").toString("utf8");
     // After the submission the live view serves the submitted revision's bytes.
     work.live = {
