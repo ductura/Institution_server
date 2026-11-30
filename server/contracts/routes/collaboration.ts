@@ -175,6 +175,23 @@ const RevisionKind = literals(["done", "declined"]);
 const RevisionState = literals(["open", "responded", "accepted", "reopened", "withdrawn"]);
 const Version = Type.Integer({ minimum: 1, maximum: 1000 });
 const Seq = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+/**
+ * SRV-8D (C-8 "Rok dorade: Da"): the due date of one revision request, a whole
+ * UTC minute in the one D-24 spelling (Date.toISOString). Sent only on create
+ * and only after the present (422 otherwise); never changed afterwards.
+ */
+const DueMinute = Type.String({
+  pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+  description:
+    "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+});
+/** In an answer: the request's due date, or null when it has none. */
+const DueAt = Type.Optional(
+  Type.Union([DueMinute, Type.Null()], {
+    description:
+      "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+  }),
+);
 
 /** One body per action; the exact JCS bytes of it, as the server reads it. */
 const REVISION_BODIES = [
@@ -183,6 +200,7 @@ const REVISION_BODIES = [
     documentId: WorkId,
     instruction: RevisionText,
     requestedRevision: RevisionNumber,
+    dueAt: Type.Optional(DueMinute),
   }),
   closed({
     expectedSeq: ExpectedSeq,
@@ -274,6 +292,7 @@ const ListRow = Type.Union(
         opened_window: Window,
         ...response,
         ...closing,
+        due_at: DueAt,
       }),
     ),
   ),
@@ -300,7 +319,7 @@ export const revisionRequestsPost = defineRoute({
       status: 200,
       description: "created, applied, or the requests (list)",
       body: Type.Union([
-        closed({ request_id: RequestId, ...current }),
+        closed({ request_id: RequestId, ...current, due_at: DueAt }),
         closed({ outcome: Type.Literal("applied"), ...current }),
         closed({ requests: Type.Array(ListRow) }),
       ]),

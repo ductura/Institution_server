@@ -33,6 +33,8 @@ const WIRE_NAMES = [
   ...["requested_revision", "opened_is_own", "opened_window", "response_kind"],
   ...["response_explanation", "response_revision", "response_is_own", "response_window"],
   ...["closed_as", "closed_is_own", "closed_window", "accepted_revision", "accepted_range_hash"],
+  // SRV-8D: the due date of a revision request, the column of the same RPCs.
+  "due_at",
   // The seats per role of an institution instance, keys on the wire of the
   // provisioning contract (Ductus#2028 c.6993786629 §2).
   "network_engineer",

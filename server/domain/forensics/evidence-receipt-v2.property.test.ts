@@ -30,11 +30,34 @@ import { canonicalizeJcs } from "./jcs.ts";
  */
 
 // Every verification judges the key and the R of the signature in BigInt
-// arithmetic (isSoundEd25519Point: [L]P, about 380 point additions each), on
-// purpose and in the verifier itself. A property of 120 to 400 runs therefore
-// takes seconds, past the 5 s default of the property project on a loaded
-// runner (ZEL-SRV-NESTABILNI-2). The runs stay; the time limit is the file's.
+// arithmetic (isSoundEd25519Point: [L]P, about 380 point additions, some 5 ms
+// each), on purpose and in the verifier itself. Here the key is one and the
+// same in every call, and a receipt changed after signing keeps its R, so most
+// of those checks repeat a verdict already given: the 400 runs of the change
+// property took about 9 s and ran past the 5 s limit of the property project
+// on a loaded runner (seeds -1612541213 and -140605391, SRV-RECEIPT-V2-TIMEOUT).
+// Both checks are pure functions of their bytes, so this file keeps each
+// verdict of the real function by those bytes: every distinct point is still
+// judged by the code under test, once. The runs and the assertions stay; the
+// time limit of the file stays as a margin for a loaded runner.
 vi.setConfig({ testTimeout: 60_000 });
+vi.mock("./ed25519-encoding.ts", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./ed25519-encoding.ts")>();
+  const once = (judge: (bytes: Uint8Array) => boolean) => {
+    const verdicts = new Map<string, boolean>();
+    return (bytes: Uint8Array) => {
+      const known = Buffer.from(bytes).toString("hex");
+      let verdict = verdicts.get(known);
+      if (verdict === undefined) verdicts.set(known, (verdict = judge(bytes)));
+      return verdict;
+    };
+  };
+  return {
+    ...real,
+    isSoundEd25519Point: once(real.isSoundEd25519Point),
+    isCanonicalEd25519Signature: once(real.isCanonicalEd25519Signature),
+  };
+});
 
 const { receiptV2 } = loadGoldenVectors();
 const DOMAIN = receiptV2.evidenceDomainId;
