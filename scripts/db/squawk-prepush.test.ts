@@ -9,8 +9,10 @@ import { test } from "vitest";
 import { binaryPath, missingMessage, run } from "./squawk-prepush.ts";
 import { pinFor, SQUAWK } from "./squawk-migrations.ts";
 
+const withBin = (bin: string): Record<string, string> => Object.fromEntries([["SQUAWK_BIN", bin]]);
+
 test("SQUAWK_BIN wins; the default place carries the pinned version and asset", () => {
-  assert.equal(binaryPath({ SQUAWK_BIN: "/x/squawk" }, "linux", "x64"), path.resolve("/x/squawk"));
+  assert.equal(binaryPath(withBin("/x/squawk"), "linux", "x64"), path.resolve("/x/squawk"));
   assert.equal(
     binaryPath({}, "win32", "x64"),
     path.resolve(".local", "squawk", SQUAWK.version, "squawk-windows-x64.exe"),
@@ -31,7 +33,7 @@ test("a missing binary stops the push before anything is linted", () => {
   console.error = (line: string) => void errors.push(line);
   try {
     const status = run(
-      { SQUAWK_BIN: "/none" },
+      withBin("/none"),
       () => false,
       () => {
         throw new Error("base must not be read");
@@ -50,7 +52,7 @@ test("without a merge base the push stops instead of linting nothing", () => {
   try {
     assert.equal(
       run(
-        { SQUAWK_BIN: "/b" },
+        withBin("/b"),
         () => true,
         () => null,
       ),
@@ -58,7 +60,7 @@ test("without a merge base the push stops instead of linting nothing", () => {
     );
     assert.equal(
       run(
-        { SQUAWK_BIN: "/b" },
+        withBin("/b"),
         () => true,
         () => "main",
       ),
