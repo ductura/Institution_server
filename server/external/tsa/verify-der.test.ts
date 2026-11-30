@@ -10,6 +10,7 @@ import {
   type TrustMaterial,
   verifyTimeStampResponse,
 } from "./index.ts";
+import { strictDer } from "./verify.ts";
 
 // SRV-TSA-PROVJERA: the response is read in DER only. Each case below keeps
 // the content of a valid response and changes only its encoding, outside every
@@ -63,11 +64,133 @@ const parts = () => {
   return { content, token: content.subarray(5) };
 };
 
+/** A value read as a tree: a constructed one keeps its children, a primitive one its content. */
+type Node = { tag: number; children?: Node[]; content?: Uint8Array };
+
+/** Reads definite lengths only (the fake TSA writes no other); no DER check of its own. */
+function read(input: Uint8Array): Node {
+  const one = (at: number): [Node, number] => {
+    const tag = input[at]!;
+    let length = input[at + 1]!;
+    let next = at + 2;
+    if (length >= 0x80) {
+      const count = length & 0x7f;
+      length = 0;
+      for (let i = 0; i < count; i++) length = length * 256 + input[next + i]!;
+      next += count;
+    }
+    const stop = next + length;
+    if (!(tag & 0x20)) return [{ tag, content: input.subarray(next, stop) }, stop];
+    const children: Node[] = [];
+    for (let inner = next; inner < stop;) {
+      const [child, after] = one(inner);
+      children.push(child);
+      inner = after;
+    }
+    return [{ tag, children }, stop];
+  };
+  return one(0)[0];
+}
+
+/** Writes the tree back with minimal lengths. */
+function write(node: Node): Uint8Array {
+  const content = node.children
+    ? bytes(...node.children.map(write))
+    : (node.content ?? new Uint8Array());
+  return bytes([node.tag], length(content.byteLength), content);
+}
+
+/**
+ * TimeStampResp > timeStampToken ContentInfo > [0] > SignedData >
+ * encapContentInfo > [0] > eContent, the OCTET STRING that holds TSTInfo.
+ */
+const explicitEContent = (tree: Node): Node =>
+  tree.children![1]!.children![1]!.children![0]!.children![2]!.children![1]!;
+
+function withEContent(change: (eContent: Node) => Node): Uint8Array {
+  const tree = read(der);
+  const explicit = explicitEContent(tree);
+  explicit.children![0] = change(explicit.children![0]!);
+  return write(tree);
+}
+
 describe("the response is read in DER only", () => {
   it("rebuilt in DER, the response is the same bytes and verifies", async () => {
     const rebuilt = sequence(parts().content);
     expect(rebuilt).toEqual(der);
     expect((await verifyTimeStampResponse(rebuilt, expectation, trust)).ok).toBe(true);
+  });
+
+  it("the whole response of the fake TSA is DER at every level, eContent primitive", async () => {
+    expect(strictDer(der)).toBe(true);
+    expect(write(read(der))).toEqual(der);
+    const eContent = explicitEContent(read(der)).children![0]!;
+    expect(eContent.tag).toBe(0x04);
+    expect(strictDer(eContent.content!)).toBe(true);
+  });
+
+  it("refuses eContent in the constructed form of BER, in two pieces", async () => {
+    const changed = withEContent((node) => {
+      const tstInfo = node.content!;
+      return {
+        tag: 0x24,
+        children: [
+          { tag: 0x04, content: tstInfo.subarray(0, 10) },
+          { tag: 0x04, content: tstInfo.subarray(10) },
+        ],
+      };
+    });
+    expect(strictDer(changed)).toBe(false);
+    const result = await verifyTimeStampResponse(changed, expectation, trust);
+    expect(!result.ok && result.error.code).toBe("TSA_MALFORMED");
+  });
+
+  it("refuses a TSTInfo in BER inside a DER response", async () => {
+    // TSTInfo ::= SEQUENCE { version INTEGER 1, ... }: version written as 02 02 00 01.
+    const changed = withEContent((node) => {
+      const tstInfo = read(node.content!);
+      expect(tstInfo.children![0]).toEqual({ tag: 0x02, content: new Uint8Array([1]) });
+      tstInfo.children![0] = { tag: 0x02, content: new Uint8Array([0, 1]) };
+      return { tag: 0x04, content: write(tstInfo) };
+    });
+    // The response itself is DER; only the check of the TSTInfo bytes refuses it,
+    // before the message digest that would also differ.
+    expect(strictDer(changed)).toBe(true);
+    const result = await verifyTimeStampResponse(changed, expectation, trust);
+    expect(!result.ok && result.error.code).toBe("TSA_MALFORMED");
+  });
+
+  it.each([
+    ["BOOLEAN other than 00 and FF", [0x30, 0x03, 0x01, 0x01, 0x01], false],
+    ["BOOLEAN of two bytes", [0x30, 0x04, 0x01, 0x02, 0x00, 0x00], false],
+    ["BOOLEAN FF", [0x30, 0x03, 0x01, 0x01, 0xff], true],
+    ["BIT STRING without the unused-bits byte", [0x30, 0x02, 0x03, 0x00], false],
+    ["BIT STRING with more than 7 unused bits", [0x30, 0x04, 0x03, 0x02, 0x08, 0x00], false],
+    ["empty BIT STRING with unused bits", [0x30, 0x03, 0x03, 0x01, 0x01], false],
+    ["BIT STRING whose unused bits are not zero", [0x30, 0x04, 0x03, 0x02, 0x01, 0x01], false],
+    ["BIT STRING whose unused bits are zero", [0x30, 0x04, 0x03, 0x02, 0x01, 0x02], true],
+    ["empty ENUMERATED", [0x30, 0x02, 0x0a, 0x00], false],
+    ["ENUMERATED with a leading zero", [0x30, 0x04, 0x0a, 0x02, 0x00, 0x01], false],
+    ["ENUMERATED with a leading FF", [0x30, 0x04, 0x0a, 0x02, 0xff, 0x80], false],
+    ["ENUMERATED 0x0080", [0x30, 0x04, 0x0a, 0x02, 0x00, 0x80], true],
+    ["tag number above 30", [0x30, 0x03, 0x1f, 0x1f, 0x00], false],
+    ["constructed OCTET STRING", [0x30, 0x05, 0x24, 0x03, 0x04, 0x01, 0x00], false],
+    ["constructed BIT STRING", [0x30, 0x06, 0x23, 0x04, 0x03, 0x02, 0x00, 0x00], false],
+    ["constructed UTF8String", [0x30, 0x05, 0x2c, 0x03, 0x0c, 0x01, 0x41], false],
+    ["SET and an explicit tag", [0x30, 0x04, 0x31, 0x00, 0xa0, 0x00], true],
+    ["a byte after the value", [0x30, 0x00, 0x00], false],
+  ])("%s: DER is %s", (_name, value, ok) => {
+    expect(strictDer(new Uint8Array(value))).toBe(ok);
+  });
+
+  it("stops the walk past MAX_DER_DEPTH (32) nested values", () => {
+    const nested = (levels: number): Uint8Array => {
+      let value: Uint8Array = new Uint8Array([0x30, 0x00]);
+      for (let i = 1; i < levels; i++) value = sequence(value);
+      return value;
+    };
+    expect(strictDer(nested(33))).toBe(true);
+    expect(strictDer(nested(34))).toBe(false);
   });
 
   it("refuses a length in the long form where the short one fits", async () => {

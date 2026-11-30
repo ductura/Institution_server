@@ -90,8 +90,12 @@ const MAX_DER_DEPTH = 32;
  * One value at `at` in the distinguished encoding (X.690 §10), and the same for
  * everything nested in it: the offset after it, or null. Lengths are definite
  * and minimal, INTEGER and ENUMERATED minimal, BOOLEAN 0x00 or 0xFF, a BIT
- * STRING has at most 7 unused bits. BER allows other bytes for the same
- * content; asn1js reads them, so they would carry an accepted response.
+ * STRING has at most 7 unused bits and they are zero (§11.2.1), and of the
+ * universal types only SEQUENCE and SET are constructed (§10.2: a string, such
+ * as the OCTET STRING of eContent, is primitive). BER allows other bytes for
+ * the same content; asn1js reads them, so they would carry an accepted response.
+ * Not checked: omitted DEFAULT values (§11.5), the order of SET OF (§11.6) and
+ * the content of implicitly tagged primitive values.
  */
 function derValue(bytes: Uint8Array, at: number, end: number, depth: number): number | null {
   const tag = bytes[at];
@@ -114,6 +118,7 @@ function derValue(bytes: Uint8Array, at: number, end: number, depth: number): nu
   const stop = next + length;
   if (stop > end) return null;
   if (tag & 0x20) {
+    if ((tag & 0xc0) === 0 && tag !== 0x30 && tag !== 0x31) return null;
     for (let inner = next; inner < stop;) {
       const after = derValue(bytes, inner, stop, depth + 1);
       if (after === null) return null;
@@ -129,12 +134,15 @@ function derValue(bytes: Uint8Array, at: number, end: number, depth: number): nu
       return null;
   }
   if (tag === 0x01 && (length !== 1 || (lead !== 0 && lead !== 0xff))) return null;
-  if (tag === 0x03 && (length === 0 || lead > 7 || (length === 1 && lead !== 0))) return null;
+  if (tag === 0x03) {
+    if (length === 0 || lead > 7 || (length === 1 && lead !== 0)) return null;
+    if (((bytes[stop - 1] ?? 0) & ((1 << lead) - 1)) !== 0) return null;
+  }
   return stop;
 }
 
 /** Exactly one value in the distinguished encoding, nothing after it. */
-function strictDer(bytes: Uint8Array): boolean {
+export function strictDer(bytes: Uint8Array): boolean {
   return derValue(bytes, 0, bytes.byteLength, 0) === bytes.byteLength;
 }
 

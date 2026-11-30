@@ -163,12 +163,13 @@ async function grantedResponse(
   });
   const eContent = tstInfo.toSchema().toBER(false);
   const digest = await crypto.subtle.digest("SHA-256", eContent);
+  const encapContentInfo = new pkijs.EncapsulatedContentInfo({ eContentType: OID_TST_INFO });
+  // DER (X.690 §10.2): eContent in the primitive form. The pkijs constructor
+  // turns a primitive OCTET STRING into the constructed BER one, so it is set after.
+  encapContentInfo.eContent = new asn1js.OctetString({ valueHex: eContent });
   const signedData = new pkijs.SignedData({
     version: 3,
-    encapContentInfo: new pkijs.EncapsulatedContentInfo({
-      eContentType: OID_TST_INFO,
-      eContent: new asn1js.OctetString({ valueHex: eContent }),
-    }),
+    encapContentInfo,
     signerInfos: [
       new pkijs.SignerInfo({
         version: 1,
