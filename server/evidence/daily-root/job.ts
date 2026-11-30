@@ -36,7 +36,7 @@ import {
   DAILY_CHECKPOINT_FORMAT,
   dailyCheckpointBody,
   encodeDailyCheckpoint,
-  entriesThroughDay,
+  readCheckpointEntries,
   verifyDailyCheckpoint,
   type DailyCheckpointRecord,
 } from "./checkpoint.ts";
@@ -253,9 +253,9 @@ export function createDailyCheckpointService(deps: DailyCheckpointDeps): DailyCh
     if (start === null) throw fail("day_invalid");
     // The whole log as it stood at the end of the day: from the epoch.
     const raw = await deps.readEntries(new Date(0), new Date(start + DAY_MS), signal);
-    const entries = readDailyRootEntries(raw);
-    if (entries === null) throw fail("entries_malformed");
-    if (!entriesThroughDay(entries, day)) throw fail("entry_outside_day");
+    // The bound of 1 000 000 entries is of the day, not of the whole log.
+    const entries = readCheckpointEntries(raw, day);
+    if (typeof entries === "string") throw fail(entries);
     return entries;
   }
 

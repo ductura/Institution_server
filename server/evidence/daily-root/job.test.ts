@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { parseSignedCheckpointNote } from "./checkpoint-note.ts";
-import { DAILY_CHECKPOINT_FORMAT, verifyDailyCheckpoint } from "./checkpoint.ts";
+import {
+  DAILY_CHECKPOINT_FORMAT,
+  dayWithinEntryBound,
+  readCheckpointEntries,
+  verifyDailyCheckpoint,
+} from "./checkpoint.ts";
+import { DAY_MS, MAX_DAILY_ROOT_ENTRIES } from "./daily-root.ts";
 import {
   createDailyCheckpointService,
   DAILY_ROOT_EVERY_MS,
@@ -249,5 +255,74 @@ describe("daily root job", () => {
     await expect(
       dailyRootJob(plain).execute(new Date("2026-11-21T10:00:00.000Z"), signal),
     ).rejects.toMatchObject({ code: "day_invalid" });
+  });
+});
+
+// Codex P2 on #1157: MAX_DAILY_ROOT_ENTRIES bounds the entries of one day,
+// never the cumulative log of D-93, so a log past it keeps its daily
+// checkpoint. A full build over a million leaves hashes for minutes, so the
+// read goes through the dry run, which reads and orders exactly as execute
+// does, and the verifier is shown to read the log past the bound before it
+// compares the tree size.
+describe("daily bound of the cumulative log", () => {
+  const LONG = 60_000;
+  const start = Date.parse(`${DAY}T00:00:00.000Z`);
+  const digest = "a".repeat(64);
+  /** `count` invented entries, all accepted before DAY, one millisecond apart. */
+  const earlier = (count: number) =>
+    Array.from({ length: count }, (_, n) => ({
+      receiptId: `earlier-${n}`,
+      acceptedAt: new Date(start - 1 - n).toISOString(),
+      digest,
+    }));
+
+  it(
+    "a log over 1 000 000 entries with a small day is read, not entries_malformed",
+    async () => {
+      const log = [...earlier(MAX_DAILY_ROOT_ENTRIES + 1), entry(1), entry(2)];
+      const d = deps({ readEntries: async () => log });
+      expect(await dailyRootJob(d.deps).candidates(SLOT, signal)).toBe(MAX_DAILY_ROOT_ENTRIES + 3);
+      expect(d.signer.calls).toBe(0);
+
+      // The verifier reads the same log and only then finds that the note of
+      // three entries does not describe it.
+      const small = deps();
+      const { bytes } = await createDailyCheckpointService(small.deps).build(DAY, signal);
+      expect(await verifyDailyCheckpoint(bytes, log, small.signer.publicKey, ORIGIN)).toEqual({
+        ok: false,
+        problem: "count_mismatch",
+      });
+    },
+    LONG,
+  );
+
+  it(
+    "more than 1 000 000 entries on the day itself is still entries_malformed, signing nothing",
+    async () => {
+      const day = Array.from({ length: MAX_DAILY_ROOT_ENTRIES + 1 }, (_, n) => ({
+        receiptId: `today-${n}`,
+        acceptedAt: new Date(start + (n % DAY_MS)).toISOString(),
+        digest,
+      }));
+      const d = deps({ readEntries: async () => [...earlier(2), ...day] });
+      await expect(dailyRootJob(d.deps).execute(SLOT, signal)).rejects.toMatchObject({
+        code: "entries_malformed",
+      });
+      expect(d.signer.calls).toBe(0);
+      expect(d.store.objects.size).toBe(0);
+    },
+    LONG,
+  );
+
+  it("counts only the entries accepted on the day against the bound", () => {
+    const log = [...earlier(3), entry(1), entry(2)];
+    expect(readCheckpointEntries(log, DAY)).toHaveLength(5);
+    expect(dayWithinEntryBound(log, DAY)).toBe(true);
+    expect(readCheckpointEntries([...log, entry(3, 0, "2026-11-21")], DAY)).toBe(
+      "entry_outside_day",
+    );
+    expect(readCheckpointEntries("not a list", DAY)).toBe("entries_malformed");
+    expect(readCheckpointEntries([entry(1), entry(1)], DAY)).toBe("entries_malformed");
+    expect(dayWithinEntryBound(log, "not a day")).toBe(false);
   });
 });

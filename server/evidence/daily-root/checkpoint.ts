@@ -31,7 +31,8 @@ import {
   DAY_MS,
   dailyRootOf,
   dayStart,
-  readDailyRootEntries,
+  MAX_DAILY_ROOT_ENTRIES,
+  readEvidenceLogEntries,
   type DailyRootEntry,
   type DailyRootProblem,
 } from "./daily-root.ts";
@@ -65,6 +66,40 @@ export function entriesThroughDay(entries: readonly DailyRootEntry[], day: strin
   const start = dayStart(day);
   if (start === null) return false;
   return entries.every((entry) => Date.parse(entry.acceptedAt) < start + DAY_MS);
+}
+
+/**
+ * Whether at most MAX_DAILY_ROOT_ENTRIES of `entries` were accepted on `day`
+ * itself (UTC). The bound is of one day, as in v1; the tree size of the note
+ * is the whole log and passes it after enough days.
+ */
+export function dayWithinEntryBound(entries: readonly DailyRootEntry[], day: string): boolean {
+  const start = dayStart(day);
+  if (start === null) return false;
+  let onDay = 0;
+  for (const entry of entries) {
+    const time = Date.parse(entry.acceptedAt);
+    if (time >= start && time < start + DAY_MS) onDay += 1;
+  }
+  return onDay <= MAX_DAILY_ROOT_ENTRIES;
+}
+
+/**
+ * The log as it stood at the end of `day`, read once and ordered, or the
+ * code of the first thing wrong with it: a bad entry, a repeated receipt id
+ * or more than MAX_DAILY_ROOT_ENTRIES accepted on `day` is entries_malformed,
+ * an entry accepted after `day` is entry_outside_day. Asked before anything
+ * is hashed.
+ */
+export function readCheckpointEntries(
+  value: unknown,
+  day: string,
+): DailyRootEntry[] | "entries_malformed" | "entry_outside_day" {
+  const read = readEvidenceLogEntries(value);
+  if (read === null) return "entries_malformed";
+  if (!entriesThroughDay(read, day)) return "entry_outside_day";
+  if (!dayWithinEntryBound(read, day)) return "entries_malformed";
+  return read;
 }
 
 /** The body of the checkpoint over entries already read and ordered. */
@@ -154,9 +189,8 @@ export async function verifyDailyCheckpoint(
     if (!note.ok)
       return refuse(note.problem === "note_malformed" ? "record_malformed" : note.problem);
 
-    const read = readDailyRootEntries(entries);
-    if (read === null) return refuse("entries_malformed");
-    if (!entriesThroughDay(read, stored.day)) return refuse("entry_outside_day");
+    const read = readCheckpointEntries(entries, stored.day);
+    if (typeof read === "string") return refuse(read);
     if (read.length !== note.treeSize) return refuse("count_mismatch");
     const root = await dailyRootOf(read);
     return root === Buffer.from(note.rootHash).toString("hex")
