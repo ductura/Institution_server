@@ -48,6 +48,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   institution: ["settings", "log", "metrics", "domain", "database"],
   support: ["settings", "log", "metrics", "domain", "database"],
   "source-lookup": [],
+  // A1-AUTOTIPKAC-ZASTAVICA (C14): pure rule and setting file; only http calls it.
+  "review-flags": [],
   "public-verification": ["domain", "database"],
   assistant: ["domain", "database"],
   worker: ["log", "database", "evidence", "external/storage"],
@@ -64,6 +66,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
       "institution",
       "support",
       "source-lookup",
+      "review-flags",
       "public-verification",
       "database",
     ],
