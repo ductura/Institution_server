@@ -6,10 +6,14 @@ import {
   FAKE_CRL_INTERMEDIATE_URL,
   FAKE_CRL_ROOT_URL,
   fakeTsaNetwork,
+  generateTestKeys,
+  issueTestCertificate,
+  issueTestCrl,
   type FakeCrlMode,
   type FakeTsaMode,
   type TestPki,
 } from "@ductura/test-fakes/tsa";
+import * as pkijs from "pkijs";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -32,6 +36,7 @@ import {
 
 const START = "2026-11-29T00:05:00.000Z";
 const DIGEST = new Uint8Array(32).fill(9);
+const SIGNAL = new AbortController().signal;
 const CONFIG: TsaConfig = {
   format: "ductura-tsa-v1",
   tsas: [
@@ -90,7 +95,11 @@ describe("createDailyTimeStamper", () => {
         responses.set(url, new Uint8Array(await response.clone().arrayBuffer()));
       return response;
     };
-    const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(recording))(DIGEST);
+    const outcomes = await createDailyTimeStamper(
+      CONFIG,
+      trust,
+      depsFor(recording),
+    )(DIGEST, SIGNAL);
     expect(outcomes.map((o) => [o.tsaId, o.ok, o.attempts])).toEqual([
       ["digicert", true, 1],
       ["sectigo", true, 1],
@@ -114,7 +123,7 @@ describe("createDailyTimeStamper", () => {
 
   it("a revoked TSA certificate is no stamp (TSA_REVOKED)", async () => {
     const { fetch } = await network("valid", "revoked");
-    const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST);
+    const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST, SIGNAL);
     expect(outcomes.map((o) => (o.ok ? "ok" : o.code))).toEqual(["TSA_REVOKED", "TSA_REVOKED"]);
   });
 
@@ -127,7 +136,7 @@ describe("createDailyTimeStamper", () => {
     ["delta", "TSA_REVOCATION_INVALID"],
   ] as const)("CRL %s: the stamp is kept and the missing CRL is named (%s)", async (mode, code) => {
     const { fetch } = await network("valid", mode);
-    const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST);
+    const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST, SIGNAL);
     for (const outcome of outcomes) {
       const stamp = okOutcome(outcome);
       expect(stamp.revocationProblem).toBe(code);
@@ -137,7 +146,7 @@ describe("createDailyTimeStamper", () => {
 
   it("a failing TSA gives its code after every attempt and fetches no CRL", async () => {
     const { tsa, crl, fetch } = await network("wrong-nonce", "valid");
-    const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST);
+    const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST, SIGNAL);
     expect(outcomes).toEqual([
       { tsaId: "digicert", attempts: 2, ok: false, code: "TSA_NONCE_MISMATCH" },
       { tsaId: "sectigo", attempts: 2, ok: false, code: "TSA_NONCE_MISMATCH" },
@@ -146,13 +155,31 @@ describe("createDailyTimeStamper", () => {
     expect(crl.requests).toHaveLength(0);
   });
 
+  it("the job's aborted signal ends every request and skips the waits between attempts", async () => {
+    const { tsa, crl } = await network("timeout", "valid");
+    const sleeps: number[] = [];
+    const controller = new AbortController();
+    const deps: TsaClientDeps = {
+      fetch: fakeTsaNetwork(tsa, crl) as TsaFetch,
+      now: () => new Date(START),
+      // A wait that would never end on its own: only the abort can end it.
+      sleep: (ms) => new Promise(() => void sleeps.push(ms)),
+      timeout: () => new AbortController().signal,
+    };
+    const pending = createDailyTimeStamper(CONFIG, trust, deps)(DIGEST, controller.signal);
+    setTimeout(() => controller.abort(), 5);
+    const outcomes = await pending;
+    expect(outcomes.map((o) => (o.ok ? "ok" : o.code))).toEqual(["TSA_TIMEOUT", "TSA_TIMEOUT"]);
+    expect(tsa.requests.length).toBeLessThanOrEqual(4);
+  });
+
   it("a TSA without trust material is TSA_ANCHORS_INVALID and is never called", async () => {
     const { tsa, fetch } = await network("valid", "valid");
     const outcomes = await createDailyTimeStamper(
       CONFIG,
       { digicert: trust["digicert"]! },
       depsFor(fetch),
-    )(DIGEST);
+    )(DIGEST, SIGNAL);
     expect(outcomes.map((o) => (o.ok ? "ok" : o.code))).toEqual(["ok", "TSA_ANCHORS_INVALID"]);
     expect(tsa.requests).toHaveLength(1);
   });
@@ -246,5 +273,105 @@ describe("collectRevocation", () => {
       expect(result.ok ? "ok" : result.error.code).toBe("TSA_REVOCATION_INVALID");
     }
     expect(calls).toBe(0);
+  });
+
+  describe("refuses a CRL that cannot prove a certificate is not revoked (RFC 5280 §5.2, §6.3.3)", () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const times = () => ({
+      thisUpdate: new Date(Date.parse(START) - 60_000),
+      nextUpdate: new Date(Date.parse(START) + 7 * DAY_MS),
+    });
+    const idp = (fields: Record<string, unknown>) =>
+      new pkijs.Extension({
+        extnID: "2.5.29.28",
+        critical: true,
+        extnValue: new pkijs.IssuingDistributionPoint(fields).toSchema().toBER(false),
+      });
+    /** The TSA certificate's CRL replaced by `intermediateCrl`; the root's CRL as served. */
+    async function withIntermediateCrl(intermediateCrl: Uint8Array) {
+      const { fetch } = await network("valid", "valid");
+      const swapped: TsaFetch = async (url, init) =>
+        url === FAKE_CRL_INTERMEDIATE_URL
+          ? new Response(new Uint8Array(intermediateCrl).buffer, { status: 200 })
+          : fetch(url, init);
+      const result = await collectRevocation(path(), new Date(START), OPTIONS, depsFor(swapped));
+      if (!result.ok) throw new Error(result.error.code);
+      return result.value;
+    }
+
+    it.each([
+      ["only some reasons", { onlySomeReasons: 1 }],
+      ["indirect", { indirectCRL: true }],
+      ["only CA certificates, for an end-entity certificate", { onlyContainsCACerts: true }],
+    ])("issuingDistributionPoint %s", async (_, fields) => {
+      const crl = await issueTestCrl({
+        issuer: pki.intermediate,
+        ...times(),
+        extensions: [idp(fields)],
+      });
+      expect((await withIntermediateCrl(crl)).problem).toBe("TSA_REVOCATION_INVALID");
+    });
+
+    it("accepts the scope only end-entity certificates for the TSA certificate", async () => {
+      const crl = await issueTestCrl({
+        issuer: pki.intermediate,
+        ...times(),
+        extensions: [idp({ onlyContainsUserCerts: true })],
+      });
+      expect(await withIntermediateCrl(crl)).toEqual({
+        crls: [crl, expect.any(Uint8Array)],
+        problem: null,
+      });
+    });
+
+    it("an unknown critical CRL extension", async () => {
+      const unknown = new pkijs.Extension({
+        extnID: "2.999.7",
+        critical: true,
+        extnValue: new Uint8Array([0x05, 0x00]).buffer,
+      });
+      const crl = await issueTestCrl({
+        issuer: pki.intermediate,
+        ...times(),
+        extensions: [unknown],
+      });
+      expect((await withIntermediateCrl(crl)).problem).toBe("TSA_REVOCATION_INVALID");
+    });
+
+    it("a CRL signed by a CA whose keyUsage lacks cRLSign", async () => {
+      const at = (days: number) => new Date(Date.parse(START) + days * DAY_MS);
+      const noCrlSign = await issueTestCertificate({
+        commonName: "Posrednik bez cRLSign (izmišljen)",
+        keys: await generateTestKeys(),
+        issuer: pki.root,
+        notBefore: at(-30),
+        notAfter: at(30),
+        ca: true,
+        crlSign: false,
+        crlUrl: FAKE_CRL_ROOT_URL,
+      });
+      const tsaCert = await issueTestCertificate({
+        commonName: "TSA pod posrednikom bez cRLSign (izmišljen)",
+        keys: await generateTestKeys(),
+        issuer: noCrlSign,
+        notBefore: at(-30),
+        notAfter: at(30),
+        ca: false,
+        crlUrl: FAKE_CRL_INTERMEDIATE_URL,
+      });
+      const crl = await issueTestCrl({ issuer: noCrlSign, ...times() });
+      const { fetch } = await network("valid", "valid");
+      const serve: TsaFetch = async (url, init) =>
+        url === FAKE_CRL_INTERMEDIATE_URL
+          ? new Response(new Uint8Array(crl).buffer, { status: 200 })
+          : fetch(url, init);
+      const result = await collectRevocation(
+        [tsaCert.der, noCrlSign.der, pki.root.der],
+        new Date(START),
+        OPTIONS,
+        depsFor(serve),
+      );
+      expect(result.ok && result.value.problem).toBe("TSA_REVOCATION_INVALID");
+    });
   });
 });

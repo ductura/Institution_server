@@ -18,6 +18,7 @@ Potpisani dnevni korijen evidencije i njegov posao u rasporedu workera (SRV-1311
 - Drugo izvođenje istog termina traži nove žigove, ali ključ dana i TSA-a već drži prvi žig: odgovor `conflict` znači „dan je već žigosan” i ništa se ne prepisuje. Posao pada samo kad pohrana odbije zapis ili nije dostupna (`storage_invalid`, `storage_unavailable`), pa raspored ponavlja termin.
 - Dan bez novih unosa ima istu bilješku i isti potpis, a dobiva nov žig pod svojim danom (ADR §7 t. 9, O-2 (c)).
 - Granice (otvoreno, izvan ove mape): (1) ključevi žiga i praznine adresirani su danom, kao i ključ kontrolne točke v2 (`dailyCheckpointObjectHash`); adapter S3 (`s3-evidence-payload-store.ts`) prima samo ključ jednak SHA-256 sadržaja i takav zapis odbija kao `invalid`. Spremanje objekata adresiranih danom traži promjenu porta `external/storage`. (2) Zapis praznine i alarm opisuju jedno izvođenje: pohrana ne daje čitanje objekta adresiranog danom, pa ponovljeni termin u kojem TSA padne ne zna za žig istog TSA-a spremljen u ranijem izvođenju.
+- Signal posla ide portu: kad raspored prekine termin, svaki zahtjev TSA-u i CRL poslužitelju završava, a čekanje između pokušaja se preskače. Prekinut termin zadržava već dobivene valjane žigove, ali ne sprema prazninu i ne diže alarm (padovi su posljedica prekida); termin se ponavlja.
 - Bez `timeStamps` (ili s `null`) posao samo sprema kontrolnu točku; probni prolaz nikad ne žigosava.
 
 ### Format v1 (SRV-1311; samo čitanje i fiksture)
@@ -30,7 +31,7 @@ Potpisani dnevni korijen evidencije i njegov posao u rasporedu workera (SRV-1311
 
 ## Tko ga zove
 
-Ulazna točka workera (planirana, VS-1b) registrira posao s `registerDailyRoot(registerScheduledJob, deps)` i predaje mu čitač unosa iz baze, potpisni port, pohranu i `timeStamps` (`createDailyTimeStamper(PILOT_TSA_CONFIG, pinnedTrustMaterial(), …)` iz `server/external/tsa` i alarm), kao `registerPurgeEndedSessions` u `server/session/purge-ended`. Dok posao nije na popisu `EXECUTE_ALLOWED` rasporeda (`server/database/queue/schedule`), raspored ga izvodi kao probni prolaz. Provjeru izvan mreže i baze radi CLI `scripts/evidence-verify` (`--root` za v1, `--checkpoint … --origin` za v2).
+Ulazna točka workera (planirana, VS-1b) registrira posao s `registerDailyRoot(registerScheduledJob, deps)` i predaje mu čitač unosa iz baze, potpisni port, pohranu i `timeStamps` (`createDailyTimeStamper(PILOT_TSA_CONFIG, trust, …)` iz `server/external/tsa`, gdje je `trust` vrijednost uspješnog `pinnedTrustMaterial()`, i alarm), kao `registerPurgeEndedSessions` u `server/session/purge-ended`. Dok posao nije na popisu `EXECUTE_ALLOWED` rasporeda (`server/database/queue/schedule`), raspored ga izvodi kao probni prolaz. Provjeru izvan mreže i baze radi CLI `scripts/evidence-verify` (`--root` za v1, `--checkpoint … --origin` za v2).
 
 ## Koje podatke dira
 

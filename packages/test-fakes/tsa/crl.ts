@@ -47,6 +47,8 @@ export type TestCrlSpec = {
   readonly signingKey?: TestKeyPair["privateKey"];
   /** Marks the CRL as a delta CRL (deltaCRLIndicator, critical, base CRL number 1). */
   readonly delta?: boolean;
+  /** Further CRL extensions, after the delta indicator. */
+  readonly extensions?: readonly pkijs.Extension[];
 };
 
 /** DER of a CRL v2 (RFC 5280 §5) over `spec`. */
@@ -72,16 +74,19 @@ export async function issueTestCrl(spec: TestCrlSpec): Promise<Uint8Array> {
           ),
         }),
   });
-  if (spec.delta)
-    crl.crlExtensions = new pkijs.Extensions({
-      extensions: [
-        new pkijs.Extension({
-          extnID: "2.5.29.27",
-          critical: true,
-          extnValue: new asn1js.Integer({ value: 1 }).toBER(false),
-        }),
-      ],
-    });
+  const extensions = [
+    ...(spec.delta
+      ? [
+          new pkijs.Extension({
+            extnID: "2.5.29.27",
+            critical: true,
+            extnValue: new asn1js.Integer({ value: 1 }).toBER(false),
+          }),
+        ]
+      : []),
+    ...(spec.extensions ?? []),
+  ];
+  if (extensions.length > 0) crl.crlExtensions = new pkijs.Extensions({ extensions });
   await crl.sign(spec.signingKey ?? spec.issuer.keys.privateKey, "SHA-256");
   return new Uint8Array(crl.toSchema(true).toBER(false));
 }

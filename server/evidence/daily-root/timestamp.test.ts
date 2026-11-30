@@ -63,6 +63,7 @@ const failed = (tsaId: string, code: string, attempts = 4): DailyTimeStampOutcom
 function setup(answer: (digest: Uint8Array, call: number) => unknown) {
   const store = createFakeStore();
   const digests: Uint8Array[] = [];
+  const signals: AbortSignal[] = [];
   const alarms: DailyTimeStampAlarm[] = [];
   const deps: DailyCheckpointDeps = {
     institutionId: INSTITUTION,
@@ -71,7 +72,8 @@ function setup(answer: (digest: Uint8Array, call: number) => unknown) {
     signer: createFakeSigner(),
     store,
     timeStamps: {
-      stamper: async (digest) => {
+      stamper: async (digest, given) => {
+        signals.push(given);
         digests.push(new Uint8Array(digest));
         return answer(digest, digests.length) as readonly DailyTimeStampOutcome[];
       },
@@ -90,7 +92,7 @@ function setup(answer: (digest: Uint8Array, call: number) => unknown) {
     const text = object(dailyTimeStampGapObjectHash(day));
     return text === undefined ? undefined : JSON.parse(text);
   };
-  return { deps, store, digests, alarms, note, stored, gap };
+  return { deps, store, digests, signals, alarms, note, stored, gap };
 }
 
 describe("daily time stamps (ISTR-2 step 3)", () => {
@@ -264,6 +266,27 @@ describe("daily time stamps (ISTR-2 step 3)", () => {
     await dailyRootJob({ ...t.deps, timeStamps: null }).execute(SLOT, signal);
     expect(t.digests).toHaveLength(0);
     expect(t.store.objects.size).toBe(1);
+  });
+
+  it("passes the job's signal to the stamper", async () => {
+    const t = setup(() => [stamp("digicert", 10)]);
+    const controller = new AbortController();
+    await dailyRootJob(t.deps).execute(SLOT, controller.signal);
+    expect(t.signals).toEqual([controller.signal]);
+  });
+
+  it("an aborted slot keeps its valid stamps but records no gap and raises no alarm", async () => {
+    const controller = new AbortController();
+    const t = setup(() => {
+      controller.abort(new Error("slot ended"));
+      return [stamp("digicert", 10), failed("sectigo", "TSA_TIMEOUT")];
+    });
+    await expect(dailyRootJob(t.deps).execute(SLOT, controller.signal)).rejects.toThrow(
+      "slot ended",
+    );
+    expect(t.stored(DAY, "digicert")).toBeDefined();
+    expect(t.gap()).toBeUndefined();
+    expect(t.alarms).toEqual([]);
   });
 
   it("the dry run stamps nothing", async () => {

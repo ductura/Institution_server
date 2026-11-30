@@ -34,7 +34,30 @@ export type DailyTimeStampOutcome =
       readonly code: TsaErrorCode;
     };
 
-export type DailyTimeStamper = (digest: Uint8Array) => Promise<readonly DailyTimeStampOutcome[]>;
+/** `signal` is the job's: once it aborts, every request ends and no further attempt waits. */
+export type DailyTimeStamper = (
+  digest: Uint8Array,
+  signal: AbortSignal,
+) => Promise<readonly DailyTimeStampOutcome[]>;
+
+/** Resolves when `signal` aborts; never rejects. */
+function whenAborted(signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal.aborted) resolve();
+    else signal.addEventListener("abort", () => resolve(), { once: true });
+  });
+}
+
+/** `deps` whose requests and waits also end when `signal` aborts. */
+function boundTo(deps: TsaClientDeps, signal: AbortSignal): TsaClientDeps {
+  const timeout = deps.timeout ?? ((ms: number) => AbortSignal.timeout(ms));
+  return {
+    ...deps,
+    timeout: (ms) => AbortSignal.any([signal, timeout(ms)]),
+    sleep: (ms) =>
+      signal.aborted ? Promise.resolve() : Promise.race([deps.sleep(ms), whenAborted(signal)]),
+  };
+}
 
 /** Trust material per TSA id from the pinned roots; TSA_ANCHORS_INVALID if one does not parse. */
 export function pinnedTrustMaterial(
@@ -64,8 +87,9 @@ export function createDailyTimeStamper(
   trustByTsa: Readonly<Record<string, TrustMaterial>>,
   deps: TsaClientDeps,
 ): DailyTimeStamper {
-  return async (digest) => {
-    const outcomes = await stampWithAll(config, digest, trustByTsa, deps);
+  return async (digest, signal) => {
+    const bound = boundTo(deps, signal);
+    const outcomes = await stampWithAll(config, digest, trustByTsa, bound);
     return Promise.all(
       outcomes.map(async ({ tsaId, attempts, result }): Promise<DailyTimeStampOutcome> => {
         if (!result.ok) return { tsaId, attempts, ok: false, code: result.error.code };
@@ -75,7 +99,7 @@ export function createDailyTimeStamper(
           stamp.certificatePath,
           stamp.genTime,
           { timeoutMs, clockSkewMs: config.clockSkewMs },
-          deps,
+          bound,
         );
         if (!revocation.ok) return { tsaId, attempts, ok: false, code: revocation.error.code };
         return {

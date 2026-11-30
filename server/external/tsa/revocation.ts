@@ -1,3 +1,4 @@
+import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
 
 import { readBody, type TsaFetch } from "./client.ts";
@@ -33,6 +34,26 @@ const OID_CRL_DISTRIBUTION_POINTS = "2.5.29.31";
 const OID_DELTA_CRL_INDICATOR = "2.5.29.27";
 /** RFC 5280 §5.2.5: the scope of the CRL. */
 const OID_ISSUING_DISTRIBUTION_POINT = "2.5.29.28";
+const OID_BASIC_CONSTRAINTS = "2.5.29.19";
+const OID_KEY_USAGE = "2.5.29.15";
+/** KeyUsage cRLSign is bit 6: 0x02 in the first byte. */
+const CRL_SIGN_BIT = 0x02;
+
+function isCa(certificate: pkijs.Certificate): boolean {
+  const value = certificate.extensions?.find(
+    (e) => e.extnID === OID_BASIC_CONSTRAINTS,
+  )?.parsedValue;
+  return value instanceof pkijs.BasicConstraints && value.cA === true;
+}
+
+/** RFC 5280 §6.3.3 (f): a CRL issuer whose keyUsage is present must have cRLSign. */
+function maySignCrl(issuer: pkijs.Certificate): boolean {
+  const extension = issuer.extensions?.find((e) => e.extnID === OID_KEY_USAGE);
+  if (extension === undefined) return true;
+  const bits = extension.parsedValue;
+  if (!(bits instanceof asn1js.BitString)) return false;
+  return ((bits.valueBlock.valueHexView[0] ?? 0) & CRL_SIGN_BIT) !== 0;
+}
 /** GeneralName uniformResourceIdentifier [6]. */
 const GENERAL_NAME_URI = 6;
 
@@ -96,10 +117,14 @@ function sameAlgorithms(crl: pkijs.CertificateRevocationList): boolean {
  * A complete CRL whose silence about a certificate means "not revoked": not a
  * delta CRL (RFC 5280 §5.2.4, read without its base it misses revocations),
  * no partial or indirect scope (issuingDistributionPoint with onlySomeReasons,
- * indirectCRL or attribute certificates only) and no critical CRL or entry
- * extension this check does not read.
+ * indirectCRL or attribute certificates only, or a scope of only CA or only
+ * end-entity certificates that leaves `certificate` out) and no critical CRL
+ * or entry extension this check does not read.
  */
-function completeCrl(crl: pkijs.CertificateRevocationList): boolean {
+function completeCrl(
+  crl: pkijs.CertificateRevocationList,
+  certificate: pkijs.Certificate,
+): boolean {
   for (const extension of crl.crlExtensions?.extensions ?? []) {
     if (extension.extnID === OID_DELTA_CRL_INDICATOR) return false;
     if (extension.extnID === OID_ISSUING_DISTRIBUTION_POINT) {
@@ -108,7 +133,9 @@ function completeCrl(crl: pkijs.CertificateRevocationList): boolean {
         !(scope instanceof pkijs.IssuingDistributionPoint) ||
         scope.onlySomeReasons !== undefined ||
         scope.indirectCRL ||
-        scope.onlyContainsAttributeCerts
+        scope.onlyContainsAttributeCerts ||
+        (scope.onlyContainsUserCerts && isCa(certificate)) ||
+        (scope.onlyContainsCACerts && !isCa(certificate))
       )
         return false;
       continue;
@@ -132,8 +159,9 @@ async function checkCrl(
   const asn = strictDer(der) ? parseOne(der) : null;
   const crl =
     asn === null ? null : attempt(() => new pkijs.CertificateRevocationList({ schema: asn }));
-  if (crl === null || !sameAlgorithms(crl) || !completeCrl(crl))
+  if (crl === null || !sameAlgorithms(crl) || !completeCrl(crl, certificate))
     return tsaFailure("TSA_REVOCATION_INVALID");
+  if (!maySignCrl(issuer)) return tsaFailure("TSA_REVOCATION_INVALID");
   if (!crl.issuer.isEqual(certificate.issuer) || !crl.issuer.isEqual(issuer.subject))
     return tsaFailure("TSA_REVOCATION_INVALID");
   if ((await attemptAsync(() => crl.verify({ issuerCertificate: issuer }))) !== true)
@@ -144,6 +172,8 @@ async function checkCrl(
     return tsaFailure("TSA_REVOCATION_INVALID");
   if (nextUpdate !== undefined && nextUpdate < genTime) return tsaFailure("TSA_REVOCATION_INVALID");
   const serial = integerMagnitude(bytesOf(certificate.serialNumber.valueBlock.valueHexView));
+  // Any entry for the serial counts as revoked, whatever its revocationDate
+  // or reason: deliberately conservative (a complete CRL has no removeFromCRL).
   const listed = (crl.revokedCertificates ?? []).some((entry) =>
     equalBytes(integerMagnitude(bytesOf(entry.userCertificate.valueBlock.valueHexView)), serial),
   );

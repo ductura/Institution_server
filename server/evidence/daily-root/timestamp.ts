@@ -49,7 +49,11 @@ export type DailyTimeStampOutcome =
     };
 
 /** The time-stamper port: one outcome per configured TSA for a 32-byte digest. */
-export type DailyTimeStamper = (digest: Uint8Array) => Promise<readonly DailyTimeStampOutcome[]>;
+/** `signal` is the job's, so the schedule can end every TSA and CRL request of the slot. */
+export type DailyTimeStamper = (
+  digest: Uint8Array,
+  signal: AbortSignal,
+) => Promise<readonly DailyTimeStampOutcome[]>;
 
 export type DailyTimeStampAlarm = {
   readonly day: string;
@@ -227,6 +231,10 @@ function idOf(outcome: unknown): string {
   return typeof id === "string" && id.length <= 40 && TSA_ID.test(id) ? id : "unknown";
 }
 
+function abortReason(signal: AbortSignal): Error {
+  return signal.reason instanceof Error ? signal.reason : new Error("aborted");
+}
+
 export type StampDailyCheckpointInput = {
   readonly institutionId: string;
   readonly objectGroup: string;
@@ -236,6 +244,8 @@ export type StampDailyCheckpointInput = {
   readonly store: Pick<EvidencePayloadStore, "putImmutable">;
   readonly timeStamps: DailyTimeStampDeps;
   readonly fail: (code: DailyTimeStampStoreProblem) => Error;
+  /** The job's signal; an aborted slot records no gap and raises no alarm. */
+  readonly signal: AbortSignal;
 };
 
 /**
@@ -252,7 +262,7 @@ export async function stampDailyCheckpoint(
   const noteSha256 = Buffer.from(digest).toString("hex");
   let outcomes: readonly unknown[];
   try {
-    const result: unknown = await input.timeStamps.stamper(digest);
+    const result: unknown = await input.timeStamps.stamper(digest, input.signal);
     outcomes = Array.isArray(result) ? result : [];
   } catch {
     outcomes = [];
@@ -297,6 +307,9 @@ export async function stampDailyCheckpoint(
     if (outcome.revocationProblem !== null)
       withoutCrl.push({ tsaId: outcome.tsaId, code: outcome.revocationProblem });
   }
+  // An aborted slot: the valid stamps above are kept, but its failures are
+  // the abort's, not the TSAs', so no gap and no alarm; the slot runs again.
+  if (input.signal.aborted) throw abortReason(input.signal);
   if (outcomes.length === 0)
     missing.push({ tsaId: "unknown", attempts: 0, code: "STAMPER_FAILED" });
 

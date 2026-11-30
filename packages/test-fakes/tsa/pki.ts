@@ -78,10 +78,14 @@ function extension(extnID: string, critical: boolean, value: asn1js.BaseBlock): 
 }
 
 /** KeyUsage bits: digitalSignature (0) for a TSA, keyCertSign (5) and cRLSign (6) for a CA. */
-function keyUsage(ca: boolean): asn1js.BitString {
+function keyUsage(ca: boolean, crlSign: boolean): asn1js.BitString {
   // Bit 0 is the most significant bit of the first byte.
-  const bits = ca ? 0b0000_0110 : 0b1000_0000;
-  return new asn1js.BitString({ valueHex: new Uint8Array([bits]).buffer, unusedBits: ca ? 1 : 7 });
+  if (!ca) return new asn1js.BitString({ valueHex: new Uint8Array([0x80]).buffer, unusedBits: 7 });
+  const bits = crlSign ? 0b0000_0110 : 0b0000_0100;
+  return new asn1js.BitString({
+    valueHex: new Uint8Array([bits]).buffer,
+    unusedBits: crlSign ? 1 : 2,
+  });
 }
 
 let serialCounter = 1;
@@ -97,6 +101,8 @@ export type CertificateSpec = {
   /** Extended key usages; omitted means no EKU extension. */
   readonly eku?: readonly string[];
   readonly ekuCritical?: boolean;
+  /** For a CA: whether keyUsage has cRLSign; default true. */
+  readonly crlSign?: boolean;
   /** CRL distribution point (one URI); omitted means no such extension. */
   readonly crlUrl?: string;
 };
@@ -116,7 +122,7 @@ export async function issueTestCertificate(spec: CertificateSpec): Promise<TestC
   certificate.notAfter.value = spec.notAfter;
   const extensions = [
     extension(OID_BASIC_CONSTRAINTS, true, new pkijs.BasicConstraints({ cA: spec.ca }).toSchema()),
-    extension(OID_KEY_USAGE, true, keyUsage(spec.ca)),
+    extension(OID_KEY_USAGE, true, keyUsage(spec.ca, spec.crlSign ?? true)),
   ];
   if (spec.eku)
     extensions.push(

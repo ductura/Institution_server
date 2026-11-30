@@ -373,6 +373,7 @@ export function dailyRootJob(deps: DailyCheckpointDeps): DailyRootJob {
           note: stored.record.note,
           store: deps.store,
           timeStamps: deps.timeStamps,
+          signal,
           fail: (code) => (deps.fail ? deps.fail(code) : new DailyRootError(code)),
         });
       return stored.treeSize;
