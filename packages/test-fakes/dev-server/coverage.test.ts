@@ -3182,6 +3182,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { requestKey: "00000000-0000-4000-8000-000000190401", courseId: IDS.course },
     },
   },
+  "teacher.course-assignments-copy.post": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/assignments-copy`,
+      as: "nastavnik",
+      body: {
+        requestKey: "00000000-0000-4000-8000-000000220001",
+        targetCourseId: IDS.emptyCourse,
+        shiftDays: 364,
+      },
+    },
+  },
   "teacher.merlin-roster.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/merlin/roster`,

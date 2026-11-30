@@ -122,3 +122,35 @@ export const ASSIGNMENT_MILESTONES_HANDLERS: Handlers = {
     return { status: 200, body: answer(next) };
   },
 };
+
+/**
+ * FUN-KOPIJA-SRV: the milestones of a source assignment as a copy carries them, each deadline moved
+ * by `move` (epoch milliseconds in and out), fresh ids and nothing about a work; null when one
+ * would leave the copy's [opensAt, dueAt] (institution.copy_assignment refuses that with ZD422).
+ */
+export function shiftedAssignmentMilestones(
+  state: State,
+  fromId: string,
+  move: (dueAtMs: number) => number,
+  opensAt: string,
+  dueAt: string,
+): readonly Stored[] | null {
+  const opens = Date.parse(opensAt);
+  const closes = Date.parse(dueAt);
+  const out: Stored[] = [];
+  for (const m of lists.get(state.assignments)?.get(fromId) ?? []) {
+    const at = move(Date.parse(m.dueAt));
+    if (!Number.isFinite(at) || at < opens || at > closes) return null;
+    out.push({ ...m, id: randomUUID(), dueAt: new Date(at).toISOString() });
+  }
+  return out;
+}
+
+/** FUN-KOPIJA-SRV: the milestones of a new copy (from shiftedAssignmentMilestones). */
+export function putAssignmentMilestones(
+  state: State,
+  assignmentId: string,
+  milestones: readonly Stored[],
+): void {
+  if (milestones.length > 0) listsOf(state).set(assignmentId, [...milestones]);
+}

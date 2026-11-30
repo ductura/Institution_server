@@ -289,6 +289,7 @@ export {
   WITHDRAWAL_RECEIPT_SCHEMA,
 } from "./submissions.ts";
 export { AssignmentCopyInput, assignmentCopyRoutes } from "./assignment-copy.ts";
+export { CourseAssignmentsCopyInput, courseCopyRoutes } from "./course-copy.ts";
 export {
   InstitutionConfigInput,
   InstitutionConfigVersion,

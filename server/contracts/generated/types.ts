@@ -1737,6 +1737,13 @@ export type Operations = {
     success: { status: 201; body: { "id": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
+  "teacher.course-assignments-copy.post": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "requestKey": string; "targetCourseId": string; "shiftDays": number };
+    success: { status: 201; body: { "copies": ({ "sourceId": string; "id": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
   "teacher.course-assistant.get": {
     params: { "courseId": string };
     query: undefined;
