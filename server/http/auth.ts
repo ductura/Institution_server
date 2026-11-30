@@ -33,6 +33,7 @@ import {
 import { readBodyWithLimit } from "./mutation-request.ts";
 import { sendBareRefusal, sendHtmlProblem } from "./problem.ts";
 import type { Route } from "./router.ts";
+import { noteLoginAttempt } from "./rate-limit/index.ts";
 
 type Flow = (request: Request, deps: AuthDeps) => Promise<Response>;
 
@@ -128,6 +129,8 @@ function route(id: string, flow: Flow, load: () => AuthDeps): Route {
       }
       const origin = deps.config.redirectUri.origin;
       const answer = await flow(webRequest(request, origin, contract.method), deps);
+      // SRV-NAT-POLITIKA: a login start the egress policy allowed gets its return pass.
+      if (id === "auth.login.get") noteLoginAttempt(request, answer.headers.getSetCookie());
       await writeResponse(answer, response, contract);
     },
   };
