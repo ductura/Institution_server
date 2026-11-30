@@ -159,3 +159,161 @@ it("a work id that is not one is the same 404 as another's work and reaches no d
   expect((await put(PLAN, plan("%00"))).status).toBe(404);
   expect(query).not.toHaveBeenCalled();
 });
+
+// SRV-PLAN-VERZIJA: the version of the plan on /plan-state.
+const planState = (id = "izmisljeni-rad") =>
+  `http://127.0.0.1:${server.port}/api/v1/works/${id}/plan-state`;
+const VERSIONED_ROW = { ...ROW, stateVersion: "9007199254740994", lastClearedVersion: "3" };
+const VERSIONED = { ...STATE, stateVersion: "9007199254740994", lastClearedVersion: "3" };
+
+it("reads the plan with both versions as decimal strings, a work never written as 0 and 0", async () => {
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  const none = await fetch(planState(), { headers: cookie });
+  expect(none.status).toBe(200);
+  expect(none.headers.get("cache-control")).toBe("no-store");
+  expect(await none.json()).toEqual({
+    question: null,
+    purposes: [],
+    terms: [],
+    updatedAt: null,
+    stateVersion: "0",
+    lastClearedVersion: "0",
+  });
+  query.mockResolvedValueOnce({ rows: [VERSIONED_ROW], rowCount: 1 });
+  const kept = await fetch(planState(), { headers: cookie });
+  // Past 2^53 the text is passed on exactly; a JSON number would round it.
+  expect(await kept.text()).toContain('"stateVersion":"9007199254740994"');
+  expect(query.mock.calls[1]![0]).toMatch(/state_version::text AS "stateVersion"/u);
+  expect(query.mock.calls[1]![0]).toMatch(/collaboration\.get_work_plan\(\$1\)/u);
+});
+
+it("reads an emptied plan as no plan with the version it was emptied at", async () => {
+  const emptied = {
+    question: null,
+    purposes: [],
+    terms: [],
+    updatedAt: null,
+    stateVersion: "5",
+    lastClearedVersion: "5",
+  };
+  query.mockResolvedValueOnce({ rows: [emptied], rowCount: 1 });
+  expect(await (await fetch(planState(), { headers: cookie })).json()).toEqual(emptied);
+  // The old route reads the same row as no plan.
+  query.mockResolvedValueOnce({ rows: [emptied], rowCount: 1 });
+  expect(await (await fetch(plan(), { headers: cookie })).json()).toEqual({
+    question: null,
+    purposes: [],
+    terms: [],
+    updatedAt: null,
+  });
+});
+
+it("writes the whole plan at the expected version through the conditional RPC", async () => {
+  query.mockResolvedValueOnce({ rows: [VERSIONED_ROW], rowCount: 1 });
+  const written = await put({ ...PLAN, expectedStateVersion: "9007199254740993" }, planState());
+  expect(written.status).toBe(200);
+  expect(written.headers.get("cache-control")).toBe("no-store");
+  expect(await written.json()).toEqual(VERSIONED);
+  expect(query.mock.calls[0]![0]).toMatch(
+    /collaboration\.put_work_plan_v\(\$1, \$2, \$3::jsonb, \$4::jsonb, \$5::bigint\)/u,
+  );
+  expect(query.mock.calls[0]![1]).toEqual([
+    "izmisljeni-rad",
+    PLAN.question,
+    JSON.stringify(PLAN.purposes),
+    JSON.stringify(PLAN.terms),
+    "9007199254740993",
+  ]);
+});
+
+it("a write at a version that is no longer the plan's is 409 with no plan in the answer", async () => {
+  query.mockRejectedValueOnce(
+    Object.assign(new Error("Izmišljeno pitanje rada?"), { code: "ZD409" }),
+  );
+  const refused = await put({ ...PLAN, expectedStateVersion: "2" }, planState());
+  expect(refused.status).toBe(409);
+  const text = await refused.text();
+  expect((JSON.parse(text) as { code: string }).code).toBe("conflict");
+  expect(text).not.toContain("Izmišljen");
+  expect(text).not.toContain("stateVersion");
+});
+
+it("the old write has no conflict of its own: a ZD409 there is 503", async () => {
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
+  expect((await put(PLAN)).status).toBe(503);
+});
+
+it.each([
+  ["missing", undefined],
+  ["a JSON number", 3],
+  ["with a leading zero", "03"],
+  ["negative", "-1"],
+  ["with a sign", "+1"],
+  ["decimal", "1.0"],
+  ["with a space", " 1"],
+  ["past 2^63 - 1", "9223372036854775808"],
+  ["empty", ""],
+  ["null", null],
+])("refuses an expected version %s as 422 and never reaches the database", async (_n, value) => {
+  const refused = await put({ ...PLAN, expectedStateVersion: value }, planState());
+  expect(refused.status).toBe(422);
+  expect(((await refused.json()) as { code: string }).code).toBe("invalid_input");
+  expect(query).not.toHaveBeenCalled();
+});
+
+it("accepts the greatest version and refuses a plan that is not one at any version", async () => {
+  query.mockResolvedValueOnce({ rows: [VERSIONED_ROW], rowCount: 1 });
+  const top = await put({ ...PLAN, expectedStateVersion: "9223372036854775807" }, planState());
+  expect(top.status).toBe(200);
+  expect(query.mock.calls[0]![1]![4]).toBe("9223372036854775807");
+  const bad = await put({ ...PLAN, question: "", expectedStateVersion: "1" }, planState());
+  expect(bad.status).toBe(422);
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+it("answers the closed refusals on /plan-state: 401, 404 before 409, 422 and 503", async () => {
+  for (const [code, status] of [
+    ["ZD401", 401],
+    ["ZD403", 404],
+    ["ZD422", 422],
+    ["XX000", 503],
+  ] as const) {
+    query.mockRejectedValueOnce(Object.assign(new Error("secret text"), { code }));
+    const response = await put({ ...PLAN, expectedStateVersion: "1" }, planState());
+    expect(response.status).toBe(status);
+    expect(JSON.stringify(await response.json())).not.toContain("secret text");
+    query.mockRejectedValueOnce(Object.assign(new Error("secret text"), { code }));
+    expect((await fetch(planState(), { headers: cookie })).status).toBe(status);
+  }
+});
+
+it("a versioned row of an unexpected shape is 503", async () => {
+  for (const row of [
+    { ...VERSIONED_ROW, stateVersion: 4 },
+    { ...VERSIONED_ROW, stateVersion: "04" },
+    { ...VERSIONED_ROW, stateVersion: "2", lastClearedVersion: "3" },
+    { ...VERSIONED_ROW, lastClearedVersion: null },
+    { ...VERSIONED_ROW, updatedAt: null },
+  ]) {
+    query.mockResolvedValueOnce({ rows: [row], rowCount: 1 });
+    expect((await fetch(planState(), { headers: cookie })).status).toBe(503);
+  }
+});
+
+it("/plan-state needs a session and a work id, before any database", async () => {
+  expect((await fetch(planState())).status).toBe(401);
+  expect((await fetch(planState(), { method: "PUT", headers: { origin: ORIGIN } })).status).toBe(
+    401,
+  );
+  expect((await fetch(planState("%20x"), { headers: cookie })).status).toBe(404);
+  expect((await put({ ...PLAN, expectedStateVersion: "0" }, planState("%00"))).status).toBe(404);
+  expect(
+    (
+      await put({ ...PLAN, expectedStateVersion: "0" }, planState(), {
+        "content-type": "text/plain",
+      })
+    ).status,
+  ).toBe(415);
+  expect((await put("{", planState())).status).toBe(400);
+  expect(query).not.toHaveBeenCalled();
+});

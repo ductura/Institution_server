@@ -6,13 +6,26 @@
 // The database decides who may (the student who owns the work); a refusal of the
 // relation is 404, a malformed plan 422 and writes nothing. A throw is 503 and
 // reported. The plan is never read against the document.
+//
+// SRV-PLAN-VERZIJA: work.plan.state.get and work.plan.state.put on
+// /api/v1/works/{documentId}/plan-state carry the version of the plan. The
+// write is accepted only at expectedStateVersion; another version is 409
+// conflict, with no plan in the answer. Access is decided before the version,
+// so another's work is 404 at any version.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
 
-import { isWorkId, workIdFromPath, workPlanRoutes, WorkPlanInput } from "../../contracts/index.ts";
+import {
+  isWorkId,
+  workIdFromPath,
+  workPlanRoutes,
+  WorkPlanInput,
+  WorkPlanVersionedInput,
+} from "../../contracts/index.ts";
 import {
   createWorkPlanStore,
+  type VersionedWorkPlanAnswer,
   type WithActor,
   type WorkPlanAnswer,
   type WorkPlanInput as PlanInput,
@@ -38,9 +51,10 @@ type Contract = (typeof workPlanRoutes)[number];
 /** Answers a closed refusal of the port with its status and problem code. */
 function refusalOf(
   response: ServerResponse,
-  status: Exclude<WorkPlanAnswer["status"], "ok">,
+  status: Exclude<VersionedWorkPlanAnswer["status"], "ok">,
 ): void {
   if (status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+  if (status === "conflict") return sendProblem(response, 409, "conflict");
   if (status === "not_found") return sendProblem(response, 404, "not_found");
   if (status === "invalid") return sendProblem(response, 422, "invalid_input");
   return sendProblem(response, 503, "unavailable");
@@ -79,7 +93,7 @@ async function jsonBody(
 async function answer(
   response: ServerResponse,
   contract: Contract,
-  call: () => Promise<WorkPlanAnswer>,
+  call: () => Promise<WorkPlanAnswer | VersionedWorkPlanAnswer>,
 ): Promise<void> {
   try {
     const result = await call();
@@ -106,16 +120,36 @@ function routeFor(plans: WorkPlanStore, contract: Contract): Route {
       if (documentId === null || !isWorkId(documentId)) {
         return write ? refuse(response, 404, "not_found") : sendProblem(response, 404, "not_found");
       }
+      const versioned =
+        contract.id === "work.plan.state.get" || contract.id === "work.plan.state.put";
       if (contract.method === "GET") {
-        return answer(response, contract, () => plans.read(token, documentId));
+        return answer(response, contract, () =>
+          versioned ? plans.readVersioned(token, documentId) : plans.read(token, documentId),
+        );
       }
       const body = await jsonBody(request, response, contract);
       if (!body.ok) return;
-      if (!Value.Check(WorkPlanInput, body.value)) {
+      if (!versioned) {
+        if (!Value.Check(WorkPlanInput, body.value)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        const plan = body.value as PlanInput;
+        return answer(response, contract, () => plans.write(token, documentId, plan));
+      }
+      if (!Value.Check(WorkPlanVersionedInput, body.value)) {
         return sendProblem(response, 422, "invalid_input");
       }
-      const plan = body.value as PlanInput;
-      return answer(response, contract, () => plans.write(token, documentId, plan));
+      const { question, purposes, terms, expectedStateVersion } = body.value as PlanInput & {
+        expectedStateVersion: string;
+      };
+      return answer(response, contract, () =>
+        plans.writeVersioned(
+          token,
+          documentId,
+          { question, purposes, terms },
+          expectedStateVersion,
+        ),
+      );
     },
   };
 }
@@ -125,7 +159,7 @@ export function createWorkPlanRoutes(plans: WorkPlanStore): Route[] {
   return workPlanRoutes.map((contract) => routeFor(plans, contract));
 }
 
-/** Both routes over main's application withActor. */
+/** The four routes over main's application withActor. */
 export function createWorkPlanRoutesFor(main: { withActor: WithActor }): Route[] {
   return createWorkPlanRoutes(createWorkPlanStore(main.withActor));
 }
