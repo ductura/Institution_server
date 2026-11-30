@@ -129,6 +129,7 @@ import {
   createSourceNotebookRoutesFor,
   createSourceProofRoutesFor,
   createStaffAffiliationRouteFor,
+  createIsvuSyncRouteFor,
   createStatementRoutesFor,
   createStatusRouteFor,
   createStudentAccessLogRouteFor,
@@ -708,6 +709,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createStudentWriteRoutesFor", () => createStudentWriteRoutesFor(STAND_IN)],
   ["createMeRouteFor", () => [createMeRouteFor(STAND_IN)]],
   ["createStaffAffiliationRouteFor", () => [createStaffAffiliationRouteFor(STAND_IN)]],
+  ["createIsvuSyncRouteFor", () => [createIsvuSyncRouteFor(STAND_IN)]],
   ["createTeacherReadRoutesFor", () => createTeacherReadRoutesFor(STAND_IN)],
   [
     "createTeacherSubmissionDetailRouteFor",

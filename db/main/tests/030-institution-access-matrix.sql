@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6720);
+SELECT plan(6731);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3222,7 +3222,11 @@ FROM (VALUES
   (17, 'app.assignment_practice_feedback_switch', $$ SELECT enabled::text FROM app.assignment_practice_feedback_switch({vjezba_k1}, false) $$,
        ARRAY['vesna'], 'false', 'ZD403: forbidden'),
   (18, 'app.my_practice_feedback_available', $$ SELECT outcome || '/' || coalesce(available::text, '-') FROM app.my_practice_feedback_available({z1}) $$,
-       ARRAY['ana', 'dora'], 'found/false', 'not_found/-')
+       ARRAY['ana', 'dora'], 'found/false', 'not_found/-'),
+  -- 305-isvu-sync-status.sql: only the own session; with no ISVU import every signed-in caller reads
+  -- no sync and is not unrecognised.
+  (19, 'app.my_isvu_sync', $$ SELECT coalesce(synced_at::text, '-') || '/' || unrecognized FROM app.my_isvu_sync() $$,
+       ARRAY[]::text[], '', '-/false')
 ) AS q (n, fn, sql, allowed, ok, refused)
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)

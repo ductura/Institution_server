@@ -108,6 +108,7 @@ import {
   createReceiptPdfRoutesFor,
   createStudentNoticeRouteFor,
   createStaffAffiliationRouteFor,
+  createIsvuSyncRouteFor,
   createStudentNotesRoutesFor,
   createSubmissionRouteFor,
   createProcessSummaryRouteFor,
@@ -1016,6 +1017,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createStaffAffiliationRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // SRV-DS-ISVU-SINK: the caller's own last ISVU sync over the main database.
+    call: "createIsvuSyncRouteFor(databases.main)",
+    ids: ["profile.isvu-sync.get"],
+    routes: () => [createIsvuSyncRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     // SRV-9B and design 1.1: the public check of a receipt, by pair and by
     // code, over the main database and one limiter.
     call: "createPublicVerificationRoutesFor(databases.main)",
@@ -1380,6 +1387,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.receipt-pdf.get",
       "student.notice.get",
       "profile.staff-affiliation.get",
+      "profile.isvu-sync.get",
       "public.verification.post",
       "public.verification-code.post",
       "auth.webauthn-challenge.post",
