@@ -39,7 +39,7 @@ Poznata granica: prekinuto pokretanje migracija koje je otpustilo lokot ne razli
 }
 ```
 
-Redak imenuje varijablu, nikad njezinu vrijednost. Obvezna je samo `APP_DATABASE_URL`; ostale su neobvezne, ali postavljene moraju biti ispravne (`PORT`, `HOST`, `APP_ORIGIN`, `TRUSTED_PROXIES`, `SHUTDOWN_GRACE_MS`, `METRICS_INTERVAL_MS`, `DUCTURA_MODE`, datoteka ustanova). Popis i značenje varijabli: [DEPLOY.md](DEPLOY.md), „Varijable okoline”.
+Redak imenuje varijablu, nikad njezinu vrijednost. Obvezna je samo `APP_DATABASE_URL`; ostale su neobvezne, ali postavljene moraju biti ispravne (`PORT`, `HOST`, `APP_ORIGIN`, `TRUSTED_PROXIES`, `DUCTURA_EDGE_IP_KEY`, `SHUTDOWN_GRACE_MS`, `METRICS_INTERVAL_MS`, `DUCTURA_MODE`, datoteka ustanova). Popis i značenje varijabli: [DEPLOY.md](DEPLOY.md), „Varijable okoline”.
 
 | Izlazni kod | Značenje                                                                                | Što napraviti                                                    |
 | ----------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |

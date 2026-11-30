@@ -401,6 +401,7 @@ export {
   type SecondFactor,
 } from "./operator-policy-layer.ts";
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
+export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
 export { createIdleMinutesFor, facultyRulesProblems } from "../database/index.ts";
 export {
   createSettingsValuesPutRoute,
