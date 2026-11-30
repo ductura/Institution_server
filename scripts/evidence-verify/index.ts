@@ -3,6 +3,9 @@
 // Exit code 0 when the record verifies, 1 otherwise. No network, no database.
 // SRV-1312: the unpacked portable record of a submission, with the same CLI:
 //   node scripts/evidence-verify/index.ts --record <directory>
+// M3.9-P05: the daily checkpoint of format v2 (signed note) against the origin
+// and key given apart from it:
+//   node scripts/evidence-verify/index.ts --checkpoint checkpoint.json --entries entries.ndjson --public-key key.pem --origin <origin>
 // DAN-1563: the evidence chain of one work from its files (segments, receipts,
 // Merkle proof) against public keys given apart from the package:
 //   node scripts/evidence-verify/index.ts --chain <directory> --public-keys keys.json [--json]
@@ -11,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
 import { runChainVerify } from "./chain.ts";
+import { runCheckpointVerify } from "./checkpoint.ts";
 import { runPortableRecordVerify, type ListDirectory } from "./portable-record.ts";
 import { runEvidenceVerify, type ReadFile } from "./verify.ts";
 
@@ -22,6 +26,12 @@ export {
   runChainVerify,
   type ChainOutcome,
 } from "./chain.ts";
+export {
+  CHECKPOINT_USAGE,
+  parseCheckpointArgs,
+  runCheckpointVerify,
+  type CheckpointOutcome,
+} from "./checkpoint.ts";
 export { runEvidenceVerify, parseArgs, parseEntries, USAGE, type VerifyOutcome } from "./verify.ts";
 export {
   checkDailyRootSignature,
@@ -75,13 +85,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const chain = argv.includes("--chain");
   const outcome = chain
     ? await runChainVerify(argv, { readFile: readLocalFile, join })
-    : argv[0] === "--record"
-      ? await runPortableRecordVerify(argv, {
-          readFile: readLocalFile,
-          listDirectory: listLocalDirectory,
-          join,
-        })
-      : await runEvidenceVerify(argv, readLocalFile);
+    : argv.includes("--checkpoint")
+      ? await runCheckpointVerify(argv, readLocalFile)
+      : argv[0] === "--record"
+        ? await runPortableRecordVerify(argv, {
+            readFile: readLocalFile,
+            listDirectory: listLocalDirectory,
+            join,
+          })
+        : await runEvidenceVerify(argv, readLocalFile);
   // --json is for a program: its one object goes to stdout whatever the answer.
   const toStdout = outcome.exitCode === 0 || (chain && argv.includes("--json"));
   (toStdout ? process.stdout : process.stderr).write(`${outcome.line}\n`);
