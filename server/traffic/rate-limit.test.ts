@@ -87,6 +87,8 @@ describe("classOf (N11)", () => {
     ["POST", "/api/v1/institution/enrollments", "enroll"],
     ["POST", "/api/v1/institution/enrollments?x=1", "enroll"],
     ["POST", "/api/v1/institution/enrollments?", "enroll"],
+    ["POST", "/api/v1/student/enrollments", "enroll"],
+    ["POST", "/api/v1/student/enrollments?x=1", "enroll"],
   ])("%s %s is %s", (method, url, expected) => {
     expect(classOf(method, url)).toBe(expected);
   });
@@ -100,6 +102,8 @@ describe("classOf (N11)", () => {
     ["POST", "/api/v1/evidence/commit/"],
     ["POST", "/api/v1/evidence/open"],
     ["POST", "/api/v1/institution/enrollments/"],
+    ["POST", "/api/v1/student/enrollments/"],
+    ["GET", "/api/v1/student/enrollments"],
     ["POST", "/API/v1/institution/enrollments"],
     ["POST", "/api/v1/institution/Enrollments"],
     ["POST", "//api/v1/institution/enrollments"],

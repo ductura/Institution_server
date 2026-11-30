@@ -23,6 +23,17 @@ import { MUTATION_GUARD } from "./shared.ts";
 //
 // Identity, role and institution are never in a request: the RPCs of
 // 20261220380000 take them from the session (server/database/work-plan).
+//
+// SRV-PLAN-VERZIJA (DAN-622, 20261221240000): the plan has a version. Every
+// accepted write raises stateVersion by one, and a write that leaves the plan
+// empty sets lastClearedVersion to it; a work never written is version "0",
+// nothing cleared. work.plan.state.put is accepted only at the version the
+// device last read (expectedStateVersion), so a second device or a write that
+// arrives late cannot replace or empty a newer plan unseen: it is 409 conflict,
+// with no plan in the answer, and the device reads the plan again. A version is
+// a canonical decimal string up to 2^63 - 1, never a JSON number (it may pass
+// 2^53). work.plan.put stays as it was on the wire and raises the version too
+// (SRV-PLAN-V1-ZATVORI closes it).
 
 const CODE_POINT = "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]";
 const END = "(?![\\s\\S])";
@@ -126,4 +137,108 @@ export const workPlanPut = defineRoute({
   ],
 });
 
-export const workPlanRoutes = [workPlanGet, workPlanPut] as const;
+/** The greatest version of a plan: PostgreSQL bigint. */
+export const WORK_PLAN_VERSION_MAX = "9223372036854775807";
+
+/**
+ * A pattern for the canonical decimal strings from 0 to `max` (no sign, no
+ * leading zero): shorter numbers, then each number of max's length that is
+ * smaller at its first differing digit, then max itself.
+ */
+export function decimalAtMostPattern(max: string): string {
+  if (!/^[1-9][0-9]*$/u.test(max)) throw new Error("max is a canonical positive decimal");
+  const shorter = max.length === 1 ? [] : [`0|[1-9][0-9]{0,${max.length - 2}}`];
+  const sameLength: string[] = [];
+  for (let i = 0; i < max.length; i += 1) {
+    const digit = Number(max[i]);
+    const low = i === 0 ? 1 : 0;
+    if (digit <= low) continue;
+    const rest = max.length - i - 1;
+    sameLength.push(`${max.slice(0, i)}[${low}-${digit - 1}]${rest > 0 ? `[0-9]{${rest}}` : ""}`);
+  }
+  if (max.length === 1) shorter.push("0");
+  return `^(?:${[...shorter, ...sameLength, max].join("|")})${END}`;
+}
+
+/** A version of the plan: "0" to "9223372036854775807", as a string. */
+export const WorkPlanVersion = Type.String({
+  pattern: decimalAtMostPattern(WORK_PLAN_VERSION_MAX),
+});
+
+/** The plan with both its versions (work.plan.state.*). */
+export const WorkPlanVersionedState = closed({
+  question: Type.Union([Type.String(), Type.Null()]),
+  purposes: Type.Array(Purpose, { maxItems: WORK_PLAN_MAX_ITEMS }),
+  terms: Type.Array(Term, { maxItems: WORK_PLAN_MAX_ITEMS }),
+  updatedAt: Type.Union([Instant, Type.Null()]),
+  stateVersion: WorkPlanVersion,
+  lastClearedVersion: WorkPlanVersion,
+});
+
+/** The whole plan and the version it was written over. */
+export const WorkPlanVersionedInput = closed({
+  question: Type.Union([line(WORK_PLAN_QUESTION_MAX), Type.Null()]),
+  purposes: Type.Array(Purpose, { maxItems: WORK_PLAN_MAX_ITEMS }),
+  terms: Type.Array(Term, { maxItems: WORK_PLAN_MAX_ITEMS }),
+  expectedStateVersion: WorkPlanVersion,
+});
+
+const VERSIONS =
+  'stateVersion counts the accepted writes and lastClearedVersion is the version of the last write that left the plan empty; both are decimal strings, "0" up to "9223372036854775807", and a work never written is "0" and "0".';
+
+export const workPlanStateGet = defineRoute({
+  id: "work.plan.state.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/plan-state",
+  inventory: "app/api/works/[documentId]/plan-state/route.ts",
+  access: "student_owner",
+  summary: `The plan of the work with its version (SRV-PLAN-VERZIJA): the plan as work.plan.get answers it, and ${VERSIONS} ${OWNER_ONLY}`,
+  request: { params },
+  responses: [
+    {
+      status: 200,
+      description: "the plan the owner keeps and its versions",
+      body: WorkPlanVersionedState,
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const workPlanStatePut = defineRoute({
+  id: "work.plan.state.put",
+  method: "PUT",
+  path: "/api/v1/works/{documentId}/plan-state",
+  inventory: "app/api/works/[documentId]/plan-state/route.ts",
+  access: "student_owner",
+  summary: `Writes the whole plan at the version the device last read: {question, purposes, terms, expectedStateVersion}, the plan as for work.plan.put (a plan with no question, no purpose and no term empties it). Accepted only when the plan is still at expectedStateVersion ("0" for a work never written); then the version is raised by one, and an emptying sets lastClearedVersion to it. Otherwise 409 conflict, with no plan in the answer and nothing written: read the plan again. A missing or malformed version is 422. Answers the plan as kept and both versions. ${VERSIONS} ${OWNER_ONLY}`,
+  request: {
+    params,
+    contentType: "application/json",
+    maxBodyBytes: BODY_MAX_BYTES,
+    body: WorkPlanVersionedInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the plan the owner keeps and its versions",
+      body: WorkPlanVersionedState,
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const workPlanRoutes = [
+  workPlanGet,
+  workPlanPut,
+  workPlanStateGet,
+  workPlanStatePut,
+] as const;

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6731);
+SELECT plan(6742);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3223,9 +3223,15 @@ FROM (VALUES
        ARRAY['vesna'], 'false', 'ZD403: forbidden'),
   (18, 'app.my_practice_feedback_available', $$ SELECT outcome || '/' || coalesce(available::text, '-') FROM app.my_practice_feedback_available({z1}) $$,
        ARRAY['ana', 'dora'], 'found/false', 'not_found/-'),
+  -- 261-work-plan.sql (SRV-PLAN-VERZIJA): the conditional write of the plan, the student owner alone, at
+  -- the version she reads; the reading is refused to everybody else first, as the write is.
+  (19, 'collaboration.put_work_plan_v', $$ SELECT question FROM collaboration.put_work_plan_v('doc-ana-z1',
+         'Kako se izmišljeni primjer mijenja?', '[]'::jsonb, '[]'::jsonb,
+         (SELECT coalesce(max(state_version), 0) FROM collaboration.get_work_plan('doc-ana-z1'))) $$,
+       ARRAY['ana'], 'Kako se izmišljeni primjer mijenja?', 'ZD403: forbidden'),
   -- 305-isvu-sync-status.sql: only the own session; with no ISVU import every signed-in caller reads
   -- no sync and is not unrecognised.
-  (19, 'app.my_isvu_sync', $$ SELECT coalesce(synced_at::text, '-') || '/' || unrecognized FROM app.my_isvu_sync() $$,
+  (20, 'app.my_isvu_sync', $$ SELECT coalesce(synced_at::text, '-') || '/' || unrecognized FROM app.my_isvu_sync() $$,
        ARRAY[]::text[], '', '-/false')
 ) AS q (n, fn, sql, allowed, ok, refused)
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),

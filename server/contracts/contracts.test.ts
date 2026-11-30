@@ -342,6 +342,8 @@ describe("route inventory", () => {
       "mentorship.overview.get: app/api/teacher/mentorship-overview/route.ts is not in the inventory",
       "work.plan.get: app/api/works/[documentId]/plan/route.ts is not in the inventory",
       "work.plan.put: app/api/works/[documentId]/plan/route.ts is not in the inventory",
+      "work.plan.state.get: app/api/works/[documentId]/plan-state/route.ts is not in the inventory",
+      "work.plan.state.put: app/api/works/[documentId]/plan-state/route.ts is not in the inventory",
       "work.sealed-self-note.get: app/api/works/[documentId]/sealed-self-note/route.ts is not in the inventory",
       "work.sealed-self-note.put: app/api/works/[documentId]/sealed-self-note/route.ts is not in the inventory",
       "work.sealed-self-note.delete: app/api/works/[documentId]/sealed-self-note/route.ts is not in the inventory",

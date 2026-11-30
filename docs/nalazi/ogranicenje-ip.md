@@ -17,7 +17,7 @@ Klijentski IP je adresa socketa; `X-Forwarded-For` se čita samo od proxyja iz `
 | Ograničenje                       | Zadano                            | Gdje                                                                       | Što broji                                                                                                                           | Konfigurabilno                                               |
 | --------------------------------- | --------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `login_per_ip`                    | 30 u min (bucket 30, 0,5/s)       | `server/traffic/rate-limit.ts`, korak 4 pipelinea                          | `GET`/`HEAD` `auth/login` i `auth/callback`; **oba troše isti bucket**, jedna prijava = 2                                           | `DUCTURA_RATE_LIMIT_LOGIN_PER_IP`                            |
-| `enroll_per_ip`                   | 60 u min                          | isto                                                                       | `POST institution/enrollments` (stara ruta; **studentska `POST student/enrollments` je klase `default`**)                           | `DUCTURA_RATE_LIMIT_ENROLL_PER_IP`                           |
+| `enroll_per_ip`                   | 300 u min                         | isto                                                                       | `POST institution/enrollments` i `POST student/enrollments` (klasa `enroll` od SRV-ENROLL-KLASA)                                    | `DUCTURA_RATE_LIMIT_ENROLL_PER_IP`                           |
 | `save_per_ip`                     | 1200 u min (bucket 1200, 20/s)    | isto                                                                       | `POST evidence/commit`                                                                                                              | `DUCTURA_RATE_LIMIT_SAVE_PER_IP`                             |
 | `default_per_ip`                  | 3000 u min (bucket 3000, 50/s)    | isto                                                                       | **svaki drugi zahtjev**, i prijavljeni: `evidence/open`, `submission`, čitanja, odjava, javne rute; i svaki neprepoznat oblik staze | `DUCTURA_RATE_LIMIT_DEFAULT_PER_IP`                          |
 | Javna provjera potvrde            | 30 u min                          | `server/http/public-verification.ts`, vlastiti limiter uz `default_per_ip` | samo adresa, sesija se ne čita                                                                                                      | konstanta `PUBLIC_VERIFICATION_PER_MINUTE`, nije u okruženju |
@@ -26,11 +26,11 @@ Klijentski IP je adresa socketa; `X-Forwarded-For` se čita samo od proxyja iz `
 
 Vrijednosti su cijeli brojevi 1 do 100 000; izvan toga server ne starta. Svaki proces drži bucket u memoriji (nema dijeljenja između instanci). Odbijen zahtjev ne troši žetone, `Retry-After` je 1 do 60 s.
 
-**Klasifikacija upisa:** `classOf` (`server/traffic/rate-limit.ts`) u klasu `enroll` svrstava samo `POST /api/v1/institution/enrollments`. Ruta `POST /api/v1/student/enrollments` (`student.enrollments.post`, montirana kroz `createStudentWriteRoutesFor`) pada u `default`, pa ima 3000 po IP-u i 300 po računu i operaciji, ne 60 i 10. Varijable `ENROLL_*` je dakle ne mijenjaju.
+**Klasifikacija upisa:** `classOf` (`server/traffic/rate-limit.ts`) u klasu `enroll` svrstava `POST /api/v1/institution/enrollments` i, od SRV-ENROLL-KLASA, `POST /api/v1/student/enrollments` (`student.enrollments.post`); prije toga je studentska ruta bila u `default`. Zadano za `enroll` je 300 po IP-u (zaštita od poplave; učionica od 30 studenata iza istog NAT-a ne dijeli uski spremnik) i 10 po računu (pogađanje koda).
 
 **Nije po IP-u, ali se ponaša slično:** upis kodom ima i ograničenje po korisniku u bazi (`enrollment_attempt_limit` po ustanovi, `too_many_attempts`); ono je po korisniku i NAT ga ne dira.
 
-**Već po korisniku** (`server/http/rate-limit/index.ts`): prozor od 60 s po paru (operacija, `actor.scope`), samo za rute koje traže sesiju. Zadano 120 (spremanje), 300 (ostalo), 10 (upis, samo stara ruta `institution/enrollments`). Sesije istog računa dijele kvotu.
+**Već po korisniku** (`server/http/rate-limit/index.ts`): prozor od 60 s po paru (operacija, `actor.scope`), samo za rute koje traže sesiju. Zadano 120 (spremanje), 300 (ostalo), 10 (upis, obje rute). Sesije istog računa dijele kvotu.
 
 ### Redoslijed i posljedica
 
@@ -120,18 +120,18 @@ Ostaje što je danas (spremanje 120, ostalo 300, upis 10 u minuti po paru operac
 
 Podiže se IP prag kroz postojeće varijable (`DUCTURA_RATE_LIMIT_*`), uz ciljnu populaciju 2000 studenata i spremanje svakih 15 s.
 
-| Varijabla               | Zadano | Preporuka | Obrazloženje                                                                                                                                                                                                                   |
-| ----------------------- | -----: | --------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `…_SAVE_PER_IP`         |   1200 |    12 000 | 2000 × 4 spremanja u minuti = 8000, plus 50 % za ponovno slanje nakon prekida veze.                                                                                                                                            |
-| `…_DEFAULT_PER_IP`      |   3000 |    60 000 | 2000 × 10 u minuti = 20 000 stalno; nalet 2000 × 20 = 40 000 stane u bucket.                                                                                                                                                   |
-| `…_LOGIN_PER_IP`        |     30 |       600 | 2000 studenata uđe za oko 7 minuta (300 prijava u minuti); 300 studenata za 1 minutu. Vidi napomenu niže.                                                                                                                      |
-| `…_ENROLL_PER_IP`       |     60 |     1 200 | Početak kolegija: cijela grupa upisuje kod u prvoj minuti; vrijedi samo za staru rutu `institution/enrollments`; studentska ruta je `default` (vidi napomenu niže), a po korisniku je ograničena u bazi (`too_many_attempts`). |
-| `…_SAVE_PER_ACCOUNT`    |    120 |       120 | bez promjene                                                                                                                                                                                                                   |
-| `…_DEFAULT_PER_ACCOUNT` |    300 |       300 | bez promjene                                                                                                                                                                                                                   |
-| `…_ENROLL_PER_ACCOUNT`  |     10 |        10 | bez promjene                                                                                                                                                                                                                   |
-| Javna provjera potvrde  |     30 |        30 | namjerno stroga, ne dijeli se; javna ruta bez sesije (stranica `/provjera`). Zasebno razmotriti ako fakultet provjerava skupno.                                                                                                |
+| Varijabla               | Zadano | Preporuka | Obrazloženje                                                                                                                                                              |
+| ----------------------- | -----: | --------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `…_SAVE_PER_IP`         |   1200 |    12 000 | 2000 × 4 spremanja u minuti = 8000, plus 50 % za ponovno slanje nakon prekida veze.                                                                                       |
+| `…_DEFAULT_PER_IP`      |   3000 |    60 000 | 2000 × 10 u minuti = 20 000 stalno; nalet 2000 × 20 = 40 000 stane u bucket.                                                                                              |
+| `…_LOGIN_PER_IP`        |     30 |       600 | 2000 studenata uđe za oko 7 minuta (300 prijava u minuti); 300 studenata za 1 minutu. Vidi napomenu niže.                                                                 |
+| `…_ENROLL_PER_IP`       |     60 |     1 200 | Početak kolegija: cijela grupa upisuje kod u prvoj minuti; vrijedi za obje rute upisa (od SRV-ENROLL-KLASA), a po korisniku je ograničena i u bazi (`too_many_attempts`). |
+| `…_SAVE_PER_ACCOUNT`    |    120 |       120 | bez promjene                                                                                                                                                              |
+| `…_DEFAULT_PER_ACCOUNT` |    300 |       300 | bez promjene                                                                                                                                                              |
+| `…_ENROLL_PER_ACCOUNT`  |     10 |        10 | bez promjene                                                                                                                                                              |
+| Javna provjera potvrde  |     30 |        30 | namjerno stroga, ne dijeli se; javna ruta bez sesije (stranica `/provjera`). Zasebno razmotriti ako fakultet provjerava skupno.                                           |
 
-**Upis studentskom rutom:** faza 1 (samo varijable) ne može je odvojiti od ostalog prometa jer je klase `default`: tamo vrijedi 60 000 po IP-u i 300 po računu. Odvajanje (npr. preslikavanje `POST /api/v1/student/enrollments` u klasu `enroll` uz 10 po računu) traži promjenu `CLASS_ROUTES` i ide u fazu 2. Do tada je upis zaštićen ograničenjem po korisniku u bazi.
+**Upis studentskom rutom:** odvojena je u klasu `enroll` (SRV-ENROLL-KLASA): 10 po računu i operaciji, a IP kvota je široka za učionicu iza NAT-a.
 
 Sve su vrijednosti unutar 1 do 100 000.
 

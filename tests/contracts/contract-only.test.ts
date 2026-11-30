@@ -332,8 +332,13 @@ const SRV_V18_OZNAKE = [
   "student.qual-segment.delete",
   "student.qual-export.get",
 ];
-// SRV-F4-PM2-R15: the two routes of the plan of a work.
-const SRV_F4_PLAN = ["work.plan.get", "work.plan.put"];
+// SRV-F4-PM2-R15: the two routes of the plan of a work; SRV-PLAN-VERZIJA: and the two of its version.
+const SRV_F4_PLAN = [
+  "work.plan.get",
+  "work.plan.put",
+  "work.plan.state.get",
+  "work.plan.state.put",
+];
 const SRV_MENTOR_2 = [
   "institution.thesis-forms.get",
   "institution.thesis-forms.post",
