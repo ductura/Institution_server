@@ -1,5 +1,5 @@
 // SRV-1311 (plan M3.9, B5): the signed daily root of the evidence log and its
-// scheduled job. The worker's composition root registers the job; the CLI
+// scheduled job; since M3.9-P05 the job stores the signed checkpoint note (v2). The worker's composition root registers the job; the CLI
 // scripts/evidence-verify runs the same check offline.
 export {
   DAILY_ROOT_FORMAT,
@@ -25,7 +25,42 @@ export {
   type DailyRootVerification,
 } from "./daily-root.ts";
 export {
+  CHECKPOINT_NOTE_KEY_ID_BYTES,
+  CHECKPOINT_NOTE_MAX_BYTES,
+  CHECKPOINT_NOTE_MAX_SIGNATURE_BASE64,
+  CHECKPOINT_NOTE_MAX_SIGNATURE_LINE_BYTES,
+  CHECKPOINT_NOTE_MAX_SIGNATURES,
+  CHECKPOINT_NOTE_MAX_TEXT_BYTES,
+  checkpointNoteKeyId,
+  checkpointNoteSignatureLine,
+  checkpointNoteText,
+  isCheckpointOrigin,
+  parseSignedCheckpointNote,
+  signedCheckpointNote,
+  verifyCheckpointNote,
+  type CheckpointNoteBody,
+  type CheckpointNoteProblem,
+  type CheckpointNoteSignature,
+  type CheckpointNoteVerification,
+  type ParsedCheckpointNote,
+} from "./checkpoint-note.ts";
+export {
+  DAILY_CHECKPOINT_FORMAT,
+  dailyCheckpointBody,
+  decodeDailyCheckpoint,
+  encodeDailyCheckpoint,
+  entriesThroughDay,
+  MAX_DAILY_CHECKPOINT_RECORD_BYTES,
+  readDailyCheckpointRecord,
+  verifyDailyCheckpoint,
+  type DailyCheckpointProblem,
+  type DailyCheckpointRecord,
+  type DailyCheckpointVerification,
+} from "./checkpoint.ts";
+export {
+  createDailyCheckpointService,
   createDailyRootService,
+  dailyCheckpointObjectHash,
   DAILY_ROOT_EVERY_MS,
   DAILY_ROOT_JOB,
   DAILY_ROOT_OBJECT_GROUP,
@@ -34,6 +69,8 @@ export {
   dailyRootObjectHash,
   DailyRootError,
   registerDailyRoot,
+  type DailyCheckpointDeps,
+  type DailyCheckpointService,
   type DailyRootBuildProblem,
   type DailyRootDeps,
   type DailyRootEntriesReader,
@@ -41,5 +78,6 @@ export {
   type DailyRootService,
   type DailyRootSigner,
   type RegisterJob,
+  type StoredDailyCheckpoint,
   type StoredDailyRoot,
 } from "./job.ts";
