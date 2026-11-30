@@ -101,7 +101,7 @@ describe("signed client address on a real server", () => {
   let keyed: Running;
   let keyless: Running;
   beforeAll(async () => {
-    keyed = await start("", key.toString("hex"));
+    keyed = await start("", key.toString("utf8"));
     keyless = await start("");
   });
   afterAll(async () => {

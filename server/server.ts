@@ -255,7 +255,7 @@ installUncaughtCapture(
 //    DUCTURA_MODE=test never starts in production (S-1H.7, DAN-938-1), and
 //    NODE_ENV development or test never on a public https address. Any
 //    DUCTUS_KMS_* variable asks for all three, usable (DAN-963).
-//    DUCTURA_EDGE_IP_KEY (one or two hex keys of at least 32 bytes) is
+//    DUCTURA_EDGE_IP_KEY (one or two keys of at least 32 UTF-8 bytes) is
 //    optional; unset, the web server's signed client address is never read
 //    (SRV-IP-LANAC).
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
@@ -284,7 +284,7 @@ const problems = [
     ? ["TRUSTED_PROXIES is not a list of addresses and CIDR ranges"]
     : []),
   ...(EDGE_IP_KEYS === null
-    ? ["DUCTURA_EDGE_IP_KEY is not one or two hex keys of at least 32 bytes"]
+    ? ["DUCTURA_EDGE_IP_KEY is not one or two keys of at least 32 bytes"]
     : []),
 ];
 

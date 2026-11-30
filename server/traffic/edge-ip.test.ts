@@ -27,8 +27,9 @@ import {
 
 const KEY_01 = Buffer.alloc(32, 0x01);
 const KEY_02 = Buffer.alloc(32, 0x02);
-const HEX_01 = KEY_01.toString("hex");
-const HEX_02 = KEY_02.toString("hex");
+// DUCTURA_EDGE_IP_KEY holds the key text itself; these are its 32 bytes.
+const TEXT_01 = KEY_01.toString("utf8");
+const TEXT_02 = KEY_02.toString("utf8");
 
 // The shared vector of SRV-IP-LANAC and WEB-IP-LANAC: both PRs check this value.
 const VECTOR_MESSAGE = "v1|192.0.2.10|1700000000|GET|/api/v1/session";
@@ -79,7 +80,7 @@ describe("shared vector", () => {
       VECTOR_MESSAGE,
     );
     expect(signEdgeIp(KEY_01, VECTOR_MESSAGE)).toBe(VECTOR_SIGNATURE);
-    expect(edgeIpSignatureValid(keys(HEX_01), VECTOR_MESSAGE, VECTOR_SIGNATURE)).toBe(true);
+    expect(edgeIpSignatureValid(keys(TEXT_01), VECTOR_MESSAGE, VECTOR_SIGNATURE)).toBe(true);
   });
 });
 
@@ -90,29 +91,35 @@ describe("parseEdgeIpKeys", () => {
     expect(parseEdgeIpKeys(" \t ")).toEqual([]);
   });
 
-  it("takes one key or two for rotation, hex of either case", () => {
-    expect(keys(HEX_01)).toEqual([KEY_01]);
-    expect(keys(` ${HEX_01} , ${HEX_02.toUpperCase()} `)).toEqual([KEY_01, KEY_02]);
-    expect(keys("ab".repeat(64))).toEqual([Buffer.alloc(64, 0xab)]);
-    expect(Object.isFrozen(keys(HEX_01))).toBe(true);
+  it("takes one key or two for rotation, as the UTF-8 bytes of the trimmed text", () => {
+    expect(keys(TEXT_01)).toEqual([KEY_01]);
+    expect(keys(` ${TEXT_01} , ${TEXT_02} `)).toEqual([KEY_01, KEY_02]);
+    const hexLooking = "ab".repeat(32);
+    expect(keys(hexLooking)).toEqual([Buffer.from(hexLooking, "utf8")]);
+    // 16 two-byte characters are 32 bytes.
+    expect(keys("č".repeat(16))).toEqual([Buffer.from("č".repeat(16), "utf8")]);
+    expect(Object.isFrozen(keys(TEXT_01))).toBe(true);
   });
 
   it.each([
-    ["31 bytes", "01".repeat(31)],
-    ["an odd length", `${HEX_01}0`],
-    ["not hex", `${"01".repeat(31)}zz`],
-    ["base64 instead of hex", KEY_01.toString("base64")],
-    ["an empty entry", `${HEX_01},`],
-    ["three keys", `${HEX_01},${HEX_02},${"03".repeat(32)}`],
-    ["the same key twice", `${HEX_01},${HEX_01.toUpperCase()}`],
-    ["a key over 512 bytes", "01".repeat(513)],
+    ["31 bytes", "k".repeat(31)],
+    ["31 bytes once trimmed", ` ${"k".repeat(31)} `],
+    ["an empty entry", `${TEXT_01},`],
+    ["three keys", `${TEXT_01},${TEXT_02},${"m".repeat(32)}`],
+    ["the same key twice", `${TEXT_01}, ${TEXT_01}`],
   ])("refuses %s", (_name, text) => {
     expect(parseEdgeIpKeys(text)).toBeNull();
+  });
+
+  it("never decodes the text as hex", () => {
+    const hex = "01".repeat(32);
+    const vector = signEdgeIp(KEY_01, VECTOR_MESSAGE);
+    expect(edgeIpSignatureValid(keys(hex), VECTOR_MESSAGE, vector)).toBe(false);
   });
 });
 
 describe("signedClientIp", () => {
-  const one = keys(HEX_01);
+  const one = keys(TEXT_01);
 
   it("takes the signed address", () => {
     expect(signedClientIp(edgeRequest(signed()), one, NOW_MS)).toBe(CLIENT);
@@ -186,10 +193,10 @@ describe("signedClientIp", () => {
   });
 
   it("takes either key while one is rotated", () => {
-    const both = keys(`${HEX_02},${HEX_01}`);
+    const both = keys(`${TEXT_02},${TEXT_01}`);
     expect(signedClientIp(edgeRequest(signed({ key: KEY_01 })), both, NOW_MS)).toBe(CLIENT);
     expect(signedClientIp(edgeRequest(signed({ key: KEY_02 })), both, NOW_MS)).toBe(CLIENT);
-    const retired = keys(HEX_02);
+    const retired = keys(TEXT_02);
     expect(signedClientIp(edgeRequest(signed({ key: KEY_01 })), retired, NOW_MS)).toBeNull();
   });
 });
@@ -219,7 +226,7 @@ async function layerIp(
 }
 
 describe("clientIpLayer with DUCTURA_EDGE_IP_KEY", () => {
-  const one = keys(HEX_01);
+  const one = keys(TEXT_01);
   const forwarded = { "x-forwarded-for": "198.51.100.9" };
 
   it("a valid signature gives the signed address", async () => {
@@ -253,10 +260,10 @@ describe("clientIpLayer with DUCTURA_EDGE_IP_KEY", () => {
   });
 
   it("rotation: both keys count, a removed key does not", async () => {
-    const both = keys(`${HEX_01},${HEX_02}`);
+    const both = keys(`${TEXT_01},${TEXT_02}`);
     for (const key of [KEY_01, KEY_02]) {
       expect(await layerIp(message(PEER, signed({ key })), both)).toBe(CLIENT);
     }
-    expect(await layerIp(message(PEER, signed({ key: KEY_01 })), keys(HEX_02))).toBe(PEER);
+    expect(await layerIp(message(PEER, signed({ key: KEY_01 })), keys(TEXT_02))).toBe(PEER);
   });
 });
