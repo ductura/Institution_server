@@ -166,54 +166,68 @@ async function freePort(): Promise<number> {
 async function stack(mode: FakeOidcMode, failing: "close" | null = null) {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(console, "log").mockImplementation(() => undefined);
-  // The fake provider takes loopback callbacks alone, so the origin is known before the server starts.
-  const port = await freePort();
-  const origin = `http://127.0.0.1:${port}`;
   const server = createServer();
   provider = server;
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const fake = createFakeOidc({
-    issuer,
-    redirectUris: [`${origin}/api/v1/auth/callback`],
-    postLogoutRedirectUris: [`${origin}/`],
-    backchannelLogoutUri: `${origin}/api/v1/auth/backchannel-logout`,
-    mode,
-  });
-  server.on("request", (req, res) => fake.emit("request", req, res));
-  const env = {
-    NODE_ENV: "test",
-    DUCTUS_AUTH_PROVIDER: "fake-oidc",
-    OIDC_ISSUER: issuer,
-    OIDC_CLIENT_ID: "ductus-local",
-    OIDC_CLIENT_SECRET: "ductus-local-only",
-    OIDC_REDIRECT_URI: `${origin}/api/v1/auth/callback`,
-  };
-  const fail = () => Promise.reject(new Error("database down"));
-  const load = (): AuthDeps => {
-    const config = loadAuthConfig(env);
-    return {
-      config,
-      oidc: createOidcClient(config),
-      openSession: async () => ({ ok: true, expires: EXPIRES }),
-      closeSession:
-        failing === "close"
-          ? fail
-          : async (token) => {
-              closed.push(token);
-              return true;
-            },
-      closeAllSessions: failing === "close" ? fail : async () => undefined,
+  const boot = async (port: number) => {
+    const origin = `http://127.0.0.1:${port}`;
+    // The fake provider takes loopback callbacks alone, so the origin is known before the server starts.
+    const fake = createFakeOidc({
+      issuer,
+      redirectUris: [`${origin}/api/v1/auth/callback`],
+      postLogoutRedirectUris: [`${origin}/`],
+      backchannelLogoutUri: `${origin}/api/v1/auth/backchannel-logout`,
+      mode,
+    });
+    server.removeAllListeners("request");
+    server.on("request", (req, res) => fake.emit("request", req, res));
+    const env = {
+      NODE_ENV: "test",
+      DUCTUS_AUTH_PROVIDER: "fake-oidc",
+      OIDC_ISSUER: issuer,
+      OIDC_CLIENT_ID: "ductus-local",
+      OIDC_CLIENT_SECRET: "ductus-local-only",
+      OIDC_REDIRECT_URI: `${origin}/api/v1/auth/callback`,
     };
+    const fail = () => Promise.reject(new Error("database down"));
+    const load = (): AuthDeps => {
+      const config = loadAuthConfig(env);
+      return {
+        config,
+        oidc: createOidcClient(config),
+        openSession: async () => ({ ok: true, expires: EXPIRES }),
+        closeSession:
+          failing === "close"
+            ? fail
+            : async (token) => {
+                closed.push(token);
+                return true;
+              },
+        closeAllSessions: failing === "close" ? fail : async () => undefined,
+      };
+    };
+    const routes = createAuthRoutes(env, load);
+    app = await startServer({
+      host: "127.0.0.1",
+      port,
+      layers: createLayers({ expectedOrigin: origin }),
+      databases: createDatabases(),
+      routes,
+    });
+    return { origin, routes };
   };
-  const routes = createAuthRoutes(env, load);
-  app = await startServer({
-    host: "127.0.0.1",
-    port,
-    layers: createLayers({ expectedOrigin: origin }),
-    databases: createDatabases(),
-    routes,
-  });
+  // The port is probed and released, so another process can take it before the server binds it
+  // (EADDRINUSE); the set-up is then repeated with a new port. Any other error is raised.
+  let booted: Awaited<ReturnType<typeof boot>> | undefined;
+  for (let attempt = 1; !booted; attempt++) {
+    try {
+      booted = await boot(await freePort());
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EADDRINUSE" || attempt >= 5) throw error;
+    }
+  }
+  const { origin, routes } = booted;
   const jar = new Map<string, string>();
   /** A browser with one cookie jar and manual redirects. */
   const go = async (url: string, method = "GET", form?: Record<string, string>) => {
