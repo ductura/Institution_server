@@ -12,6 +12,7 @@ describe("server/traffic public interface", () => {
       "MAX_ENTRIES",
       "MAX_WINDOW_MINUTES",
       "NO_ALLOWED_NETWORKS",
+      "NO_EDGE_IP_KEYS",
       "NO_TRUSTED_PROXIES",
       "RATE_LIMIT_CLASSES",
       "STATUS_CLOSED_EARLY",
@@ -30,6 +31,7 @@ describe("server/traffic public interface", () => {
       "isOpsPath",
       "networkAllows",
       "parseAllowedNetworks",
+      "parseEdgeIpKeys",
       "parseTrustedProxies",
     ]);
     expect(area.TRAFFIC_ROUTES).toEqual([]);
