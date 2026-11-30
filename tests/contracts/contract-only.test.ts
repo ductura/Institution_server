@@ -51,6 +51,7 @@ import {
   createStudentDeadlineHistoryRouteFor,
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
+  createAutotyperFlagRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
   createWorkInterviewPdfRouteFor,
@@ -1076,6 +1077,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: [...STUDENT_WRITE_ROUTES],
     routes: () => createStudentWriteRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
+  {
+    // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag of a work over the main database.
+    call: "createAutotyperFlagRouteFor(databases.main)",
+    ids: ["work.autotyper-flag.get"],
+    routes: () => [createAutotyperFlagRouteFor(NO_ACTOR).contract.id],
+  },
 ];
 const ENTRY_TEXT = readFileSync(new URL("../../server/server.ts", import.meta.url), "utf8");
 
@@ -1403,6 +1410,7 @@ describe("routes the entry point mounts itself", () => {
       "profile.upcoming-deadlines.get",
       "student.access-log.get",
       ...STUDENT_WRITE_ROUTES,
+      "work.autotyper-flag.get",
     ]);
     expect(mounted()).toContain("settings.values.put");
     expect(mounted()).toContain("profile.interface-locale.get");
