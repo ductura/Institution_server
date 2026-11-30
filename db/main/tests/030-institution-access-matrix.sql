@@ -489,6 +489,7 @@ SELECT bag_eq(
         'peer_review: peer_review_append_only 27 O', 'peer_review: peer_review_no_truncate 34 O',
         'peer_review_withdrawal: peer_review_withdrawal_append_only 27 O', 'peer_review_withdrawal: peer_review_withdrawal_no_truncate 34 O',
         'questionnaire: questionnaire_guard 27 O', 'questionnaire: questionnaire_no_truncate 34 O',
+        'questionnaire: questionnaire_notify_insert 5 O', 'questionnaire: questionnaire_notify_update 17 O',
         'questionnaire_question: questionnaire_question_guard 31 O', 'questionnaire_question: questionnaire_question_no_truncate 34 O',
         'questionnaire_response: questionnaire_response_append_only 27 O', 'questionnaire_response: questionnaire_response_no_truncate 34 O',
         'questionnaire_answer: questionnaire_answer_append_only 27 O', 'questionnaire_answer: questionnaire_answer_no_truncate 34 O',
