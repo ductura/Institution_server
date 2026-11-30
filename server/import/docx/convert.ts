@@ -24,12 +24,15 @@ import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
-type BlockKind =
+export type BlockKind =
   | { kind: "paragraph" }
   | { kind: "heading"; level: HeadingLevel }
   | { kind: "bulletItem" }
   | { kind: "quote" };
-type Run = { text: string; marks: Mark[] };
+export type TextRun = { text: string; marks: Mark[] };
+/** A footnote reference in the text; only the v4 reader (convert-v4.ts) makes one. */
+export type FootnoteRun = { footnote: string };
+export type Run = TextRun | FootnoteRun;
 type StyleInfo = {
   name: string;
   basedOn: string | undefined;
@@ -37,10 +40,11 @@ type StyleInfo = {
   list: boolean;
 };
 
-const isW = (element: XmlElement, local: string) => element.ns === W_NS && element.local === local;
-const childW = (element: XmlElement, local: string) =>
+export const isW = (element: XmlElement, local: string) =>
+  element.ns === W_NS && element.local === local;
+export const childW = (element: XmlElement, local: string) =>
   elementsOf(element).find((child) => isW(child, local));
-const valOf = (element: XmlElement | undefined) =>
+export const valOf = (element: XmlElement | undefined) =>
   element === undefined ? undefined : attributeOf(element, W_NS, "val");
 
 /** A w:b or w:i toggle: present without a value, or with a true value. */
@@ -121,18 +125,37 @@ export function cleanText(text: string): string {
   return out.normalize("NFC");
 }
 
-type Context = {
+/**
+ * What the v4 reader (convert-v4.ts) adds to the walk. Without it the walk is
+ * the v2 reader, unchanged: nothing is counted and every hook is skipped.
+ */
+export type V4Sink = {
+  /** Counts one thing the content leaves out (a field code, an endnote). */
+  omit(kind: "endnote" | "field"): void;
+  /** An element outside WordprocessingML, or a drawing, picture or object: counted by kind. */
+  other(element: XmlElement): void;
+  /** A paragraph read, in place of the v2 block. */
+  paragraph(kind: BlockKind, runs: readonly Run[]): void;
+  /** A table, in place of reading its cells as paragraphs. */
+  table(table: XmlElement, context: Context): void;
+};
+
+export type Context = {
   readonly styles: Map<string, StyleInfo>;
   /** Open fields: true while in the instruction part (begin to separate). */
   readonly fields: boolean[];
   readonly traces: { insertion: number; deletion: number };
   readonly blocks: DocumentNodeV2[];
   readonly uuid: (() => string) | undefined;
+  readonly v4?: V4Sink;
 };
 
-function collectRuns(element: XmlElement, context: Context, runs: Run[]): void {
+export function collectRuns(element: XmlElement, context: Context, runs: Run[]): void {
   for (const child of elementsOf(element)) {
-    if (child.ns !== W_NS) continue;
+    if (child.ns !== W_NS) {
+      context.v4?.other(child);
+      continue;
+    }
     switch (child.local) {
       case "r":
         readRun(child, context, runs);
@@ -144,10 +167,13 @@ function collectRuns(element: XmlElement, context: Context, runs: Run[]): void {
       case "del":
         context.traces.deletion += 1;
         break;
+      case "fldSimple":
+        context.v4?.omit("field");
+        collectRuns(child, context, runs);
+        break;
       case "hyperlink":
       case "smartTag":
       case "customXml":
-      case "fldSimple":
       case "moveTo":
       case "dir":
       case "bdo":
@@ -177,12 +203,17 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   const inInstruction = () => context.fields.includes(true);
   let text = "";
   for (const child of elementsOf(run)) {
-    if (child.ns !== W_NS) continue;
+    if (child.ns !== W_NS) {
+      context.v4?.other(child);
+      continue;
+    }
     switch (child.local) {
       case "fldChar": {
         const type = attributeOf(child, W_NS, "fldCharType");
-        if (type === "begin") context.fields.push(true);
-        else if (type === "separate" && context.fields.length > 0)
+        if (type === "begin") {
+          context.fields.push(true);
+          context.v4?.omit("field");
+        } else if (type === "separate" && context.fields.length > 0)
           context.fields[context.fields.length - 1] = false;
         else if (type === "end") context.fields.pop();
         break;
@@ -200,6 +231,22 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       case "noBreakHyphen":
         if (!inInstruction()) text += "-";
         break;
+      case "footnoteReference": {
+        const id = attributeOf(child, W_NS, "id");
+        if (context.v4 === undefined || inInstruction() || id === undefined) break;
+        if (text !== "") runs.push({ text, marks: canonicalMarks(marks) });
+        text = "";
+        runs.push({ footnote: id });
+        break;
+      }
+      case "endnoteReference":
+        if (!inInstruction()) context.v4?.omit("endnote");
+        break;
+      case "drawing":
+      case "pict":
+      case "object":
+        context.v4?.other(child);
+        break;
       default:
         break;
     }
@@ -210,6 +257,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
 function inlineOf(runs: readonly Run[]): InlineNode[] {
   const nodes: InlineNode[] = [];
   for (const run of runs) {
+    if (!("text" in run)) continue;
     const text = cleanText(run.text);
     if (text === "") continue;
     const last = nodes.at(-1);
@@ -222,7 +270,7 @@ function inlineOf(runs: readonly Run[]): InlineNode[] {
   return nodes;
 }
 
-function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>): BlockKind {
+export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>): BlockKind {
   const pPr = childW(paragraph, "pPr");
   const style = styleKind(styles, valOf(pPr === undefined ? undefined : childW(pPr, "pStyle")));
   const outline = outlineLevel(pPr) ?? style.outline;
@@ -237,8 +285,12 @@ function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>): Block
 function readParagraph(paragraph: XmlElement, context: Context): void {
   const runs: Run[] = [];
   collectRuns(paragraph, context, runs);
-  const children = inlineOf(runs);
   const kind = blockKind(paragraph, context.styles);
+  if (context.v4 !== undefined) {
+    context.v4.paragraph(kind, runs);
+    return;
+  }
+  const children = inlineOf(runs);
   const id = newNodeId(context.uuid);
   // An empty heading or list item says nothing; an empty paragraph keeps the spacing.
   if (children.length === 0 && kind.kind !== "paragraph") {
@@ -252,10 +304,14 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   }
 }
 
-function readBlocks(container: XmlElement, context: Context): void {
+export function readBlocks(container: XmlElement, context: Context): void {
   for (const child of elementsOf(container)) {
-    if (child.ns !== W_NS) continue;
+    if (child.ns !== W_NS) {
+      context.v4?.other(child);
+      continue;
+    }
     if (child.local === "p") readParagraph(child, context);
+    else if (child.local === "tbl" && context.v4 !== undefined) context.v4.table(child, context);
     else if (child.local === "tbl" || child.local === "tr" || child.local === "tc")
       readBlocks(child, context);
     else if (child.local === "sdt") {
@@ -274,11 +330,25 @@ export type Converted = {
   readonly traces: ImportTraceV1[];
 };
 
-/** null when the main part is not a WordprocessingML document (Strict OOXML included). */
-export function convertDocument(
-  parts: { document: XmlElement; styles: XmlElement | null; comments: XmlElement | null },
-  uuid?: () => string,
-): Converted | null {
+type MainParts = { document: XmlElement; styles: XmlElement | null; comments: XmlElement | null };
+
+/** The number of comments of the comments part, 0 without one. */
+export function commentCount(comments: XmlElement | null): number {
+  return comments !== null && isW(comments, "comments")
+    ? elementsOf(comments).filter((c) => isW(c, "comment")).length
+    : 0;
+}
+
+/**
+ * Walks the body of the main part with the v2 rules, and the v4 sink when one
+ * is given; null when the main part is not a WordprocessingML document
+ * (Strict OOXML included). The traces are the same with and without a sink.
+ */
+export function walkDocument(
+  parts: MainParts,
+  uuid: (() => string) | undefined,
+  v4?: V4Sink,
+): { context: Context; traces: ImportTraceV1[] } | null {
   const { document } = parts;
   if (!isW(document, "document")) return null;
   const body = childW(document, "body");
@@ -289,24 +359,30 @@ export function convertDocument(
     traces: { insertion: 0, deletion: 0 },
     blocks: [],
     uuid,
+    ...(v4 === undefined ? {} : { v4 }),
   };
   readBlocks(body, context);
-  if (context.blocks.length === 0) {
-    context.blocks.push({ type: "paragraph", id: newNodeId(uuid), children: [] });
-  }
-  const comments =
-    parts.comments !== null && isW(parts.comments, "comments")
-      ? elementsOf(parts.comments).filter((c) => isW(c, "comment")).length
-      : 0;
+  const comments = commentCount(parts.comments);
   const counts: [ImportTraceV1["traceKind"], number][] = [
     ["comment", comments],
     ["deletion", context.traces.deletion],
     ["insertion", context.traces.insertion],
   ];
   return {
-    nodes: context.blocks,
+    context,
     traces: counts
       .filter(([, count]) => count > 0)
       .map(([traceKind, count]) => ({ traceKind, count })),
   };
+}
+
+/** null when the main part is not a WordprocessingML document (Strict OOXML included). */
+export function convertDocument(parts: MainParts, uuid?: () => string): Converted | null {
+  const walked = walkDocument(parts, uuid);
+  if (walked === null) return null;
+  const { context, traces } = walked;
+  if (context.blocks.length === 0) {
+    context.blocks.push({ type: "paragraph", id: newNodeId(uuid), children: [] });
+  }
+  return { nodes: context.blocks, traces };
 }

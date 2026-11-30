@@ -1,0 +1,388 @@
+// UVOZ-DOCX-FUSNOTE-SRV (ADR docs/adr/import-manifest-v2.md §5): the DOCX
+// reader into document v4 carries footnotes as footnote atoms and tables as
+// tables, and counts what the content leaves out. The v2 reader of the same
+// bytes stays as it was. Every package is built here in memory from invented
+// text; no binary file and no real document is used.
+import { createHash } from "node:crypto";
+
+import { strToU8, zipSync, type Zippable } from "fflate";
+import { describe, expect, it } from "vitest";
+
+import { IMPORT_READ_LIMITS, parseImportManifestV2Text } from "../../contracts/index.ts";
+import { canonicalizeJcs, MAX_TABLE_CELL_CODE_POINTS } from "../../domain/index.ts";
+
+import { prepareDocxImportV4, readDocx, readDocxV4 } from "./index.ts";
+
+const W_URI = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const W = `xmlns:w="${W_URI}"`;
+const R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
+
+const run = (text: string, rPr = "") =>
+  `<w:r>${rPr === "" ? "" : `<w:rPr>${rPr}</w:rPr>`}<w:t xml:space="preserve">${text}</w:t></w:r>`;
+const para = (inner: string, pPr = "") =>
+  `<w:p>${pPr === "" ? "" : `<w:pPr>${pPr}</w:pPr>`}${inner}</w:p>`;
+const note = (id: string) => `<w:r><w:footnoteReference w:id="${id}"/></w:r>`;
+const cell = (inner: string, tcPr = "") =>
+  `<w:tc>${tcPr === "" ? "" : `<w:tcPr>${tcPr}</w:tcPr>`}${inner}</w:tc>`;
+const row = (inner: string, trPr = "") =>
+  `<w:tr>${trPr === "" ? "" : `<w:trPr>${trPr}</w:trPr>`}${inner}</w:tr>`;
+const table = (inner: string) => `<w:tbl><w:tblPr/><w:tblGrid/>${inner}</w:tbl>`;
+const rel = (id: string, type: string, target: string) =>
+  `<Relationship Id="${id}" Type="${R_NS}/${type}" Target="${target}"/>`;
+const rels = (inner: string) =>
+  `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${inner}</Relationships>`;
+const footnotesXml = (notes: string) =>
+  `${HEAD}<w:footnotes ${W}>` +
+  '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>' +
+  '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>' +
+  `${notes}</w:footnotes>`;
+const footnote = (id: string, inner: string) => `<w:footnote w:id="${id}">${inner}</w:footnote>`;
+
+type Options = { readonly documentRels?: string; readonly extra?: Zippable; readonly ns?: string };
+
+function pack(body: string, options: Options = {}): Uint8Array {
+  const types =
+    `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    `<Override PartName="/word/document.xml" ContentType="${MAIN}"/></Types>`;
+  return zipSync({
+    "[Content_Types].xml": strToU8(types),
+    "_rels/.rels": strToU8(rels(rel("rId1", "officeDocument", "word/document.xml"))),
+    "word/document.xml": strToU8(
+      `${HEAD}<w:document ${W} ${options.ns ?? ""}><w:body>${body}<w:sectPr/></w:body></w:document>`,
+    ),
+    "word/_rels/document.xml.rels": strToU8(rels(options.documentRels ?? "")),
+    ...options.extra,
+  });
+}
+
+/** A package with a footnotes part. */
+const withNotes = (body: string, notes: string, more: Options = {}) =>
+  pack(body, {
+    ...more,
+    documentRels: rel("rId5", "footnotes", "footnotes.xml") + (more.documentRels ?? ""),
+    extra: { "word/footnotes.xml": strToU8(footnotesXml(notes)), ...more.extra },
+  });
+
+let counter = 0;
+const uuid = () => {
+  counter += 1;
+  return `00000000-0000-4000-8000-${counter.toString(16).padStart(12, "0")}`;
+};
+const limits = IMPORT_READ_LIMITS;
+
+function readOk(bytes: Uint8Array) {
+  counter = 0;
+  const read = readDocxV4(bytes, limits, uuid);
+  if (!read.ok) throw new Error(`refused: ${read.code}`);
+  return read;
+}
+const imported = (text: string, marks: string[] = []) => ({
+  type: "text",
+  text,
+  marks: [...marks, "imported"],
+});
+
+describe("readDocxV4: footnotes", () => {
+  const bytes = withNotes(
+    para(run("Kompost se zrije ") + note("1") + run(" tri mjeseca.", "<w:i/>")),
+    footnote(
+      "1",
+      para("<w:r><w:footnoteRef/></w:r>" + run(" Izmišljeni izvor, str. 4.")) +
+        para(run("Drugi odlomak bilješke.")),
+    ),
+  );
+
+  it("carries a footnote reference as a footnote atom with the plain text of the note", () => {
+    const read = readOk(bytes);
+    expect(read.content.schemaVersion).toBe(4);
+    expect(read.content.nodes).toEqual([
+      {
+        type: "paragraph",
+        id: "00000000-0000-4000-8000-000000000001",
+        children: [
+          imported("Kompost se zrije "),
+          { type: "footnote", text: "Izmišljeni izvor, str. 4. Drugi odlomak bilješke." },
+          imported(" tri mjeseca.", ["italic"]),
+        ],
+      },
+    ]);
+    expect(read.omitted).toEqual([]);
+    expect(read.contentCanonical).toBe(canonicalizeJcs(read.content));
+  });
+
+  it("the v2 reader of the same bytes stays without the footnote", () => {
+    const v2 = readDocx(bytes, limits);
+    expect(v2.ok).toBe(true);
+    if (!v2.ok) return;
+    expect(JSON.stringify(v2.content)).not.toContain("footnote");
+    expect(v2.content.schemaVersion).toBe(2);
+  });
+
+  it("counts a footnote it cannot carry: in a heading, unknown, empty or too long", () => {
+    const long = "a".repeat(2001);
+    const read = readOk(
+      withNotes(
+        para(run("Naslov") + note("1"), '<w:outlineLvl w:val="0"/>') +
+          para(run("Tekst") + note("9") + note("2") + note("3") + note("4")),
+        footnote("1", para(run("Bilješka u naslovu."))) +
+          footnote("2", para(run("   "))) +
+          footnote("3", para(run(long))) +
+          footnote("4", para(run("Ova ostaje."))),
+      ),
+    );
+    expect(read.content.nodes.map((n) => ("children" in n ? n.children : null))).toEqual([
+      [imported("Naslov")],
+      [imported("Tekst"), { type: "footnote", text: "Ova ostaje." }],
+    ]);
+    expect(read.omitted).toEqual([{ omittedKind: "footnote", count: 4 }]);
+  });
+
+  it("refuses a broken footnotes part, which the v2 reader never opens", () => {
+    const broken = pack(para(run("Tekst") + note("1")), {
+      documentRels: rel("rId5", "footnotes", "footnotes.xml"),
+      extra: { "word/footnotes.xml": strToU8(`${HEAD}<w:footnotes ${W}><w:footnote>`) },
+    });
+    expect(readDocx(broken, limits).ok).toBe(true);
+    const v4 = readDocxV4(broken, limits);
+    expect(v4.ok).toBe(false);
+  });
+
+  it("does not count the traces of a footnote, as v1 never read them", () => {
+    const tracked = withNotes(
+      para(run("Tekst") + note("1")),
+      footnote(
+        "1",
+        para('<w:ins w:id="7" w:author="Iva Izmišljena">' + run("umetnuto") + "</w:ins>"),
+      ),
+    );
+    expect(readOk(tracked).traces).toEqual([]);
+    const v2 = readDocx(tracked, limits);
+    expect(v2.ok && v2.traces).toEqual([]);
+  });
+});
+
+describe("readDocxV4: tables", () => {
+  it("carries a table as a v4 table with a header row; v2 reads it as paragraphs", () => {
+    const bytes = pack(
+      table(
+        row(cell(para(run("Ulaz"))) + cell(para(run("Masa"))), "<w:tblHeader/>") +
+          row(cell(para(run("Lišće")) + para(run("i trava"))) + cell(para(run("12 kg")))),
+      ),
+    );
+    const read = readOk(bytes);
+    expect(read.content.nodes).toEqual([
+      {
+        type: "table",
+        id: "00000000-0000-4000-8000-000000000001",
+        rows: [
+          ["Ulaz", "Masa"],
+          ["Lišće i trava", "12 kg"],
+        ],
+        header: true,
+        stripes: false,
+        landscape: false,
+      },
+    ]);
+    expect(read.omitted).toEqual([]);
+    const v2 = readDocx(bytes, limits);
+    expect(v2.ok && v2.content.nodes.map((n) => n.type)).toEqual([
+      "paragraph",
+      "paragraph",
+      "paragraph",
+      "paragraph",
+      "paragraph",
+    ]);
+  });
+
+  it("turns gridSpan and vMerge into merges and pads a short row", () => {
+    const read = readOk(
+      pack(
+        table(
+          row(cell(para(run("Spojeno")), '<w:gridSpan w:val="2"/>') + cell(para(run("C")))) +
+            row(cell(para(run("Gore")), '<w:vMerge w:val="restart"/>') + cell(para(run("B2")))) +
+            row(cell(para(run("dolje")), "<w:vMerge/>") + cell(para(run("B3")))) +
+            row(cell(para(run("D")))),
+        ),
+      ),
+    );
+    expect(read.content.nodes[0]).toMatchObject({
+      type: "table",
+      rows: [
+        ["Spojeno", "", "C"],
+        ["Gore dolje", "B2", ""],
+        ["", "B3", ""],
+        ["D", "", ""],
+      ],
+      header: false,
+      merges: [
+        { row: 0, column: 0, rowSpan: 1, columnSpan: 2 },
+        { row: 1, column: 0, rowSpan: 2, columnSpan: 1 },
+      ],
+    });
+  });
+
+  it("reads a table v4 cannot hold as paragraphs and counts it, each field once", () => {
+    const long = "b".repeat(MAX_TABLE_CELL_CODE_POINTS + 1);
+    const field = '<w:fldSimple w:instr="PAGE">' + run("3") + "</w:fldSimple>";
+    const read = readOk(
+      pack(
+        table(
+          row(
+            cell(para(run(long))) +
+              cell(para('<w:del w:id="1"><w:r><w:delText>x</w:delText></w:r></w:del>' + field)),
+          ),
+        ),
+      ),
+    );
+    expect(read.content.nodes.map((n) => n.type)).toEqual(["paragraph", "paragraph"]);
+    expect(read.omitted).toEqual([
+      { omittedKind: "field", count: 1 },
+      { omittedKind: "table", count: 1 },
+    ]);
+    expect(read.traces).toEqual([{ traceKind: "deletion", count: 1 }]);
+  });
+
+  it("flattens a nested table into its cell and counts it; a footnote in a cell is counted", () => {
+    const read = readOk(
+      withNotes(
+        table(
+          row(
+            cell(para(run("Vanjska")) + table(row(cell(para(run("unutarnja")))))) +
+              cell(para(run("s bilješkom") + note("1"))),
+          ),
+        ),
+        footnote("1", para(run("Bilješka."))),
+      ),
+    );
+    expect(read.content.nodes[0]).toMatchObject({ rows: [["Vanjska unutarnja", "s bilješkom"]] });
+    expect(read.omitted).toEqual([
+      { omittedKind: "footnote", count: 1 },
+      { omittedKind: "table", count: 1 },
+    ]);
+  });
+});
+
+describe("readDocxV4: what the content leaves out", () => {
+  const MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"';
+  const WPS = 'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"';
+  const M = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+  const image = '<w:r><w:drawing><wp:inline xmlns:wp="urn:invented"/></w:drawing></w:r>';
+  const textBox =
+    '<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wps:wsp><wps:txbx>' +
+    "<w:txbxContent>" +
+    para(run("Okvir")) +
+    "</w:txbxContent></wps:txbx></wps:wsp></w:drawing></mc:Choice>" +
+    "<mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent></w:r>";
+  const complexField =
+    '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>DATE</w:instrText></w:r>' +
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+    run("1. 12. 2026.") +
+    '<w:r><w:fldChar w:fldCharType="end"/></w:r>';
+  const comments =
+    `${HEAD}<w:comments ${W}>` +
+    '<w:comment w:id="0"><w:p><w:r><w:t>Prvi.</w:t></w:r></w:p></w:comment>' +
+    '<w:comment w:id="1"><w:p><w:r><w:t>Drugi.</w:t></w:r></w:p></w:comment>' +
+    "</w:comments>";
+
+  it("counts images, text boxes, fields, equations, endnotes, comments, headers and footers by kind", () => {
+    const bytes = pack(
+      para(run("Slika: ") + image + image) +
+        para(textBox + complexField) +
+        para('<w:fldSimple w:instr="PAGE">' + run("2") + "</w:fldSimple>") +
+        para("<m:oMathPara><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></m:oMathPara>") +
+        para(run("Kraj") + '<w:r><w:endnoteReference w:id="1"/></w:r>'),
+      {
+        ns: `${MC} ${WPS} ${M}`,
+        documentRels:
+          rel("rId3", "comments", "comments.xml") +
+          rel("rId6", "header", "header1.xml") +
+          rel("rId7", "footer", "footer1.xml") +
+          rel("rId8", "footer", "footer2.xml"),
+        extra: {
+          "word/comments.xml": strToU8(comments),
+          "word/header1.xml": strToU8(`${HEAD}<w:hdr ${W}/>`),
+          "word/footer1.xml": strToU8(`${HEAD}<w:ftr ${W}/>`),
+          "word/footer2.xml": strToU8(`${HEAD}<w:ftr ${W}/>`),
+        },
+      },
+    );
+    const read = readOk(bytes);
+    expect(read.omitted).toEqual([
+      { omittedKind: "comment", count: 2 },
+      { omittedKind: "endnote", count: 1 },
+      { omittedKind: "equation", count: 1 },
+      { omittedKind: "field", count: 2 },
+      { omittedKind: "headerFooter", count: 3 },
+      { omittedKind: "image", count: 2 },
+      { omittedKind: "textBox", count: 1 },
+    ]);
+    // The text is the v2 text: a field keeps its stored result, a text box and an image give none.
+    const v2 = readDocx(bytes, limits);
+    expect(v2.ok).toBe(true);
+    if (!v2.ok) return;
+    const texts = (nodes: readonly { children?: readonly unknown[] }[]) =>
+      nodes.map((n) => (n.children ?? []).map((c) => (c as { text?: string }).text ?? "").join(""));
+    expect(texts(read.content.nodes)).toEqual(texts(v2.content.nodes));
+    expect(read.traces).toEqual(v2.traces);
+  });
+
+  it("gives an empty document one empty paragraph and refuses what v2 refuses", () => {
+    expect(readOk(pack("")).content.nodes).toEqual([
+      { type: "paragraph", id: "00000000-0000-4000-8000-000000000001", children: [] },
+    ]);
+    expect(readDocxV4(new Uint8Array(), limits)).toEqual({ ok: false, code: "FILE_EMPTY" });
+    expect(readDocxV4(strToU8("%PDF-1.7"), limits)).toEqual({
+      ok: false,
+      code: "FORMAT_NOT_ALLOWED",
+    });
+    const macro = pack(para(run("x")), { extra: { "word/vbaProject.bin": strToU8("x") } });
+    expect(readDocxV4(macro, limits)).toEqual(readDocx(macro, limits));
+  });
+});
+
+describe("prepareDocxImportV4: manifest v2", () => {
+  it("builds a canonical manifest v2 whose hashes and lists are the read ones", () => {
+    const bytes = withNotes(
+      para(run("Tekst") + note("1")) + para("<w:r><w:drawing/></w:r>"),
+      footnote("1", para(run("Bilješka."))),
+    );
+    const prepared = prepareDocxImportV4({
+      bytes,
+      documentId: "dokument-izmisljeni-uvoz",
+      fileName: " seminar.docx ",
+      limits,
+      importId: "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+    });
+    expect(prepared.ok).toBe(true);
+    if (!prepared.ok) return;
+    const { preview } = prepared;
+    const sha = (text: Uint8Array | string) => createHash("sha256").update(text).digest("hex");
+    expect(parseImportManifestV2Text(preview.manifestText).ok).toBe(true);
+    expect(preview.manifest).toMatchObject({
+      manifestSchema: "ductus-import-manifest-v2",
+      fileFormat: "docx",
+      contentSchemaVersion: 4,
+      rawSha256: sha(bytes),
+      contentSha256: sha(canonicalizeJcs(preview.content)),
+      traces: [],
+      omitted: [{ omittedKind: "image", count: 1 }],
+    });
+    expect(preview.manifestSha256).toBe(sha(preview.manifestText));
+    expect(preview.fileName).toBe("seminar.docx");
+    expect(preview.manifestText).not.toContain("seminar");
+  });
+
+  it("refuses a document id the manifest cannot hold", () => {
+    const prepared = prepareDocxImportV4({
+      bytes: pack(para(run("x"))),
+      documentId: " ",
+      fileName: null,
+      limits,
+    });
+    expect(prepared).toEqual({ ok: false, code: "MANIFEST_INVALID" });
+  });
+});
