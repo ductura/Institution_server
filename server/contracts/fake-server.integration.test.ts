@@ -144,6 +144,7 @@ describe("fake server over HTTP", () => {
     // SRV-1814: five framing vectors for the minimal problem report.
     // work.imports.post and work.imports.confirm.post (SRV-1803) five each.
     // teacher.assignment-copy.post (SRV-1904) five.
+    // teacher.course-assignments-copy.post (FUN-KOPIJA-SRV) five.
     // institution.config-versions.post (SRV-1406) five.
     // SRV-1903: the student's withdrawal and the teacher's switch five each.
     // student-work.start.post (SRV-1412) five.
@@ -209,7 +210,7 @@ describe("fake server over HTTP", () => {
     // FUN-PLANER-SRV: teacher.assignment-milestones.put five.
     // F4-PM2-R21-SRV: work.cloud-imports.connect.post, work.cloud-imports.versions.post and cloud-imports.disconnect.post five each.
     // FUN-ASISTENT-POVRATNA-SRV: student.practice-feedback.post five.
-    expect(VECTORS.length - overHttp.length).toBe(984);
+    expect(VECTORS.length - overHttp.length).toBe(989);
   });
 
   it.each(overHttp.map((v) => [`${v.route} ${v.name}`, v] as const))(

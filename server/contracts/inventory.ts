@@ -1359,6 +1359,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064495167",
   },
+  // FUN-KOPIJA-SRV: copying the assignments of a course; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/assignments-copy/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7277908663",
+  },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
     methods: ["GET"],

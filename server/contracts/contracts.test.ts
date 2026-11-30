@@ -206,6 +206,7 @@ describe("route inventory", () => {
       "teacher.submission-withdrawal.get: app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts is not in the inventory",
       "teacher.submission-withdrawal.post: app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts is not in the inventory",
       "teacher.assignment-copy.post: app/api/teacher/assignments/[assignmentId]/copy/route.ts is not in the inventory",
+      "teacher.course-assignments-copy.post: app/api/teacher/courses/[courseId]/assignments-copy/route.ts is not in the inventory",
       "teacher.merlin-roster.get: app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts is not in the inventory",
       "teacher.merlin-roster-csv.get: app/api/teacher/assignments/[assignmentId]/merlin/csv/route.ts is not in the inventory",
       "institution.roster-imports.post: app/api/institution/admin/courses/[courseId]/roster-imports/route.ts is not in the inventory",
