@@ -53,6 +53,7 @@ import {
   createAssistantMatchRoutesFor,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
+  createAutotyperFlagRouteFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSourceRoutesFor,
@@ -432,6 +433,8 @@ async function main(): Promise<void> {
       ...createAiTransferRoutesFor(databases.main),
       // The rhythm of typing and the teacher's switch of it (PIL-P1-RITAM-SRV, P-1 rule 4).
       ...createInputRhythmRoutesFor(databases.main),
+      // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
+      createAutotyperFlagRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
