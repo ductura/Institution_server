@@ -84,12 +84,21 @@ const withdrawBody = canonical({
 it("creates a request: the answer is the one of the vector, under the session of the cookie", async () => {
   const { response, request } = vector("created");
   query.mockResolvedValueOnce({
-    rows: [{ request_id: response.body.request_id, row_seq: "1", version: 1, state: "open" }],
+    rows: [
+      {
+        request_id: response.body.request_id,
+        row_seq: "1",
+        version: 1,
+        state: "open",
+        due_at: null,
+      },
+    ],
     rowCount: 1,
   });
   const result = await post("create", bodyOf("created"));
   expect(result.status).toBe(200);
-  expect(await result.json()).toEqual(response.body);
+  // SRV-8D: the answer always names the due date, null without one.
+  expect(await result.json()).toEqual({ ...response.body, due_at: null });
   expect(actor.mock.calls).toEqual([[TOKEN]]);
   expect(query.mock.calls[0]?.[0]).toContain("collaboration.create_revision_request(");
   expect(query.mock.calls[0]?.[1]).toEqual([
@@ -97,6 +106,7 @@ it("creates a request: the answer is the one of the vector, under the session of
     canonical(request.body!.anchor),
     request.body!.instruction,
     request.body!.requestedRevision,
+    null,
   ]);
 });
 
@@ -130,26 +140,34 @@ it("a stale counter is the answer 409 with the current state, not a problem", as
   });
 });
 
-it("lists the requests with every column named as the contract names it", async () => {
-  const wanted = vector("listed").response.body.requests as Record<string, unknown>[];
-  const date = (value: unknown) => (value === null ? null : new Date(value as string));
-  const big = (value: unknown) => (value === null ? null : String(value));
-  const rows = wanted.map((entry) => ({
-    ...entry,
-    request_row_seq: big(entry.request_row_seq),
-    requested_revision: big(entry.requested_revision),
-    response_revision: big(entry.response_revision),
-    accepted_revision: big(entry.accepted_revision),
-    opened_window: date(entry.opened_window),
-    response_window: date(entry.response_window),
-    closed_window: date(entry.closed_window),
-  }));
-  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
-  const result = await post("list", bodyOf("listed"));
-  expect(result.status).toBe(200);
-  expect(await result.json()).toEqual(vector("listed").response.body);
-  expect(result.headers.get("cache-control")).toBe("no-store");
-});
+it.each(["listed", "listed-with-due"])(
+  "lists the requests with every column named as the contract names it (%s)",
+  async (name) => {
+    // SRV-8D: every row names the due date of its request, null without one.
+    const wanted = (vector(name).response.body.requests as Record<string, unknown>[]).map(
+      (entry): Record<string, unknown> => ({ due_at: null, ...entry }),
+    );
+    const date = (value: unknown) => (value === null ? null : new Date(value as string));
+    const big = (value: unknown) => (value === null ? null : String(value));
+    const rows = wanted.map((entry) => ({
+      ...entry,
+      request_row_seq: big(entry.request_row_seq),
+      requested_revision: big(entry.requested_revision),
+      response_revision: big(entry.response_revision),
+      accepted_revision: big(entry.accepted_revision),
+      opened_window: date(entry.opened_window),
+      response_window: date(entry.response_window),
+      closed_window: date(entry.closed_window),
+      due_at: date(entry.due_at),
+    }));
+    query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+    const result = await post("list", bodyOf(name));
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({ requests: wanted });
+    expect(query.mock.calls[0]?.[0]).toContain("collaboration.list_revision_requests_due(");
+    expect(result.headers.get("cache-control")).toBe("no-store");
+  },
+);
 
 it.each([
   ["ZD401", 401, "unauthorized"],
@@ -237,4 +255,88 @@ it("a malformed id reads as a foreign one: 403", async () => {
 it("a body over 16 KiB is 413", async () => {
   expect((await post("withdraw", "x".repeat(16 * 1024 + 1))).status).toBe(413);
   expect(query).not.toHaveBeenCalled();
+});
+
+// SRV-8D (dorada-zahtjev-rok): the due date of a revision request.
+it("creates a request with a due date: the database gets it and the answer carries it back", async () => {
+  const { response, request } = vector("created-with-due");
+  query.mockResolvedValueOnce({
+    rows: [
+      {
+        request_id: response.body.request_id,
+        row_seq: "5",
+        version: 1,
+        state: "open",
+        due_at: new Date(request.body!.dueAt as string),
+      },
+    ],
+    rowCount: 1,
+  });
+  const result = await post("create", bodyOf("created-with-due"));
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(response.body);
+  expect(query.mock.calls[0]?.[1]).toEqual([
+    request.body!.documentId,
+    canonical(request.body!.anchor),
+    request.body!.instruction,
+    request.body!.requestedRevision,
+    request.body!.dueAt,
+  ]);
+});
+
+it("the database refusing a due date that is not after its present is 422", async () => {
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD422" }));
+  const result = await post("create", bodyOf("created-with-due"));
+  expect(result.status).toBe(422);
+  expect(((await result.json()) as { error: string }).error).toBe("invalid_input");
+});
+
+it.each([
+  ["not a whole minute", "2030-01-15T22:00:30.000Z"],
+  ["a 13th month", "2030-13-15T22:00:00.000Z"],
+  ["a 30 February", "2030-02-30T22:00:00.000Z"],
+  ["in year zero, which PostgreSQL has not", "0000-01-15T22:00:00.000Z"],
+  ["without milliseconds", "2030-01-15T22:00:00Z"],
+  ["with an offset", "2030-01-15T23:00:00.000+01:00"],
+  ["a number", 1894053600000],
+  ["null", null],
+])("a due date that is %s is 422 before the database", async (_name, dueAt) => {
+  const body = { ...vector("created").request.body!, dueAt };
+  const result = await post("create", canonical(body));
+  expect(result.status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it.each([
+  [
+    "reopen",
+    {
+      expectedSeq: 2,
+      instruction: "Izmišljena uputa.",
+      requestId: "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c01",
+      requestedRevision: 1,
+    },
+  ],
+  ["withdraw", { expectedSeq: 1, requestId: "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c01" }],
+  ["list", { documentId: "izmisljeni-rad-0001" }],
+])("a due date sent with %s is an extra key: 422 before the database", async (action, body) => {
+  const result = await post(action, canonical({ ...body, dueAt: "2030-01-15T22:00:00.000Z" }));
+  expect(result.status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it("a due date row that is not a whole minute is 503, never passed on", async () => {
+  query.mockResolvedValueOnce({
+    rows: [
+      {
+        request_id: vector("created").response.body.request_id,
+        row_seq: "1",
+        version: 1,
+        state: "open",
+        due_at: new Date("2030-01-15T22:00:30.000Z"),
+      },
+    ],
+    rowCount: 1,
+  });
+  expect((await post("create", bodyOf("created"))).status).toBe(503);
 });

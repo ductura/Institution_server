@@ -188,6 +188,132 @@
       }
     },
     {
+      "name": "created-with-due",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-revizije-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "action": "create"
+        },
+        "body": {
+          "anchor": {
+            "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
+            "quote": "izmišljeni odlomak",
+            "prefix": "",
+            "suffix": " teksta",
+            "startHint": 10,
+            "endHint": 28
+          },
+          "documentId": "izmisljeni-rad-0001",
+          "instruction": "Izmišljena uputa za doradu.",
+          "requestedRevision": 40,
+          "dueAt": "2030-01-15T22:00:00.000Z"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "request_id": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c03",
+          "row_seq": 5,
+          "version": 1,
+          "state": "open",
+          "due_at": "2030-01-15T22:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "listed-with-due",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-revizije-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "action": "list"
+        },
+        "body": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "requests": [
+            {
+              "request_id": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c01",
+              "request_state": "open",
+              "request_version": 1,
+              "request_row_seq": 1,
+              "anchor": {
+                "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
+                "quote": "izmišljeni odlomak",
+                "prefix": "",
+                "suffix": " teksta",
+                "startHint": 10,
+                "endHint": 28
+              },
+              "version": 1,
+              "instruction": "Izmišljena uputa za doradu.",
+              "requested_revision": 40,
+              "opened_is_own": true,
+              "opened_window": "2026-11-04T09:00:00.000Z",
+              "response_kind": null,
+              "response_explanation": null,
+              "response_revision": null,
+              "response_is_own": null,
+              "response_window": null,
+              "closed_as": null,
+              "closed_is_own": null,
+              "closed_window": null,
+              "accepted_revision": null,
+              "accepted_range_hash": null,
+              "due_at": "2030-01-15T22:00:00.000Z"
+            },
+            {
+              "request_id": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c02",
+              "request_state": "accepted",
+              "request_version": 1,
+              "request_row_seq": 3,
+              "anchor": {
+                "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
+                "quote": "izmišljeni odlomak",
+                "prefix": "",
+                "suffix": " teksta",
+                "startHint": 10,
+                "endHint": 28
+              },
+              "version": 1,
+              "instruction": "Izmišljena uputa za doradu.",
+              "requested_revision": 40,
+              "opened_is_own": true,
+              "opened_window": "2026-11-04T09:00:00.000Z",
+              "response_kind": "done",
+              "response_explanation": "Izmišljeno objašnjenje dorade.",
+              "response_revision": 44,
+              "response_is_own": false,
+              "response_window": "2026-11-05T10:00:00.000Z",
+              "closed_as": "accepted",
+              "closed_is_own": true,
+              "closed_window": "2026-11-05T12:00:00.000Z",
+              "accepted_revision": 44,
+              "accepted_range_hash": "b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5",
+              "due_at": null
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "stale-counter",
       "kind": "success",
       "request": {
@@ -562,6 +688,47 @@
         "body": {
           "expectedSeq": 0,
           "requestId": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c01"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000030"
+        }
+      }
+    },
+    {
+      "name": "due-not-whole-minute",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-revizije-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "action": "create"
+        },
+        "body": {
+          "anchor": {
+            "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
+            "quote": "izmišljeni odlomak",
+            "prefix": "",
+            "suffix": " teksta",
+            "startHint": 10,
+            "endHint": 28
+          },
+          "documentId": "izmisljeni-rad-0001",
+          "instruction": "Izmišljena uputa za doradu.",
+          "requestedRevision": 40,
+          "dueAt": "2030-01-15T22:00:30.000Z"
         }
       },
       "response": {
