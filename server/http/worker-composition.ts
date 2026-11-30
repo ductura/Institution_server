@@ -22,6 +22,8 @@ import {
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
+  createEditStepsV3Replayer,
+  createEditStepsV4Replayer,
 } from "../external/storage/index.ts";
 import { logEvent, type LogEvent } from "../log/index.ts";
 import {
@@ -42,6 +44,8 @@ export const WORKER_EVIDENCE_DOMAIN_VARIABLE = "WORKER_EVIDENCE_DOMAIN_ID";
 /** The document schemas this worker replays (domain DOCUMENT_SCHEMA_VERSION*, whose area http may not import). */
 const DOCUMENT_SCHEMA_V1 = 1;
 const DOCUMENT_SCHEMA_V2 = 2;
+const DOCUMENT_SCHEMA_V3 = 3;
+const DOCUMENT_SCHEMA_V4 = 4;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** What is wrong with the worker's configuration, without a value; empty for a good one. */
@@ -62,7 +66,11 @@ export function workerEnvironmentProblems(env: Env): string[] {
  * Schema 1 (none declared counts as 1) is replayed with the v1 edit steps, as a
  * submission is (submission-record.ts); schema 2 with the v1 edit steps over
  * document v2, the one step format a work of document v2 records
- * (SRV-33B-POTROSACI; v4 §9 t. 9, SRV-33C). The replay compares every segment's
+ * (SRV-33B-POTROSACI; v4 §9 t. 9, SRV-33C); schema 3 with the v3 steps and
+ * schema 4 with `ductus-edit-steps-v4`, the version student.work.open gives a
+ * new text work (KR-V4-SRV, 20261221230000_open_work_v4.sql). The versions are
+ * those a submission reconstructs (submission-record.ts, textReplayerOf in
+ * evidence-deps.ts). The replay compares every segment's
  * recorded format with the replayer's and the first segment's
  * `initialDocumentHash` with this revision 0, so a segment of another format
  * or start is refused, never read.
@@ -72,6 +80,8 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
     return createEditStepsV1Replayer();
   }
   if (schemaVersion === DOCUMENT_SCHEMA_V2) return createEditStepsV1OnV2Replayer();
+  if (schemaVersion === DOCUMENT_SCHEMA_V3) return createEditStepsV3Replayer();
+  if (schemaVersion === DOCUMENT_SCHEMA_V4) return createEditStepsV4Replayer();
   return null;
 }
 

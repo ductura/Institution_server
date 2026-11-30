@@ -15,16 +15,16 @@ import {
 } from "../database/index.ts";
 import {
   canonicalizeJcs,
-  EDIT_STEP_FORMAT_V1,
+  EDIT_STEP_FORMAT_V4,
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
   type JcsJsonValue,
-  revisionZeroDocument,
+  revisionZeroDocumentV4,
   sha256WebCrypto,
 } from "../domain/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV4Replayer,
   InMemoryEvidencePayloadStore,
 } from "../external/storage/index.ts";
 import { createEvidenceService } from "./index.ts";
@@ -37,7 +37,8 @@ const KEY_ID = "kljuc-izmisljeni-f4s";
 const STUDENT_TOKEN = "D".repeat(43);
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
 const ENCODER = new TextEncoder();
-const replayer = createEditStepsV1Replayer();
+// KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
+const replayer = createEditStepsV4Replayer();
 
 type Edit = {
   documentId: string;
@@ -92,7 +93,7 @@ async function editOf(edit: Edit) {
     finalDocumentHash: hash,
     predecessorSegmentHash: edit.predecessor,
     events: [event],
-    captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
+    captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V4 },
     evidenceProfileId: edit.evidenceProfileId,
   });
   return {
@@ -147,11 +148,11 @@ it("checks a commit's steps and its keep_local against the rows earlier commits 
       committer: createEvidenceCommitter(withActor, signer.provider),
       payloads,
       history,
-      textReplayerOf: (version) => (version === 1 ? replayer : null),
+      textReplayerOf: (version) => (version === 4 ? replayer : null),
     });
     const base = { documentId, evidenceProfileId };
     const zero = {
-      canonical: revisionZeroDocument() as unknown as JcsJsonValue,
+      canonical: revisionZeroDocumentV4() as unknown as JcsJsonValue,
       hash: documentHash,
     };
 

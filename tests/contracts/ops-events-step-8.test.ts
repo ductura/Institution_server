@@ -26,6 +26,7 @@ import {
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
   createAssignmentCopyRouteFor,
+  createCourseCopyRouteFor,
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
@@ -745,6 +746,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => createSubmissionWithdrawalRoutesFor(STAND_IN, STAND_IN),
   ],
   ["createAssignmentCopyRouteFor", () => [createAssignmentCopyRouteFor(STAND_IN)]],
+  ["createCourseCopyRouteFor", () => [createCourseCopyRouteFor(STAND_IN)]],
   ["createMerlinRosterRoutesFor", () => createMerlinRosterRoutesFor(STAND_IN)],
   ["createMerlinPackageRoutesFor", () => createMerlinPackageRoutesFor(STAND_IN)],
   [

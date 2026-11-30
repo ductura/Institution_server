@@ -16,10 +16,14 @@ import { SERVER_NODE_FLAGS } from "../build/index.ts";
 import {
   canonicalizeJcs,
   type EvidenceDomainKey,
+  type EvidenceStepReplayerV2,
   type JcsJsonValue,
   verifySignedEvidenceReceiptV2,
 } from "../../server/domain/index.ts";
-import { createEditStepsV1Replayer } from "../../server/external/storage/index.ts";
+import {
+  createEditStepsV1Replayer,
+  createEditStepsV4Replayer,
+} from "../../server/external/storage/index.ts";
 import { INSTITUTION_SLUG } from "./evidence.ts";
 import {
   commandLine,
@@ -155,12 +159,19 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
     Buffer.from(opened.document as string, "base64").toString("utf8"),
   ) as JcsJsonValue & { nodes: { id: string }[] };
   const event = { ...template.events[0], touchedNodeIds: [start.nodes[0]!.id] };
-  const replayer = createEditStepsV1Replayer();
+  // KR-V4-SRV: a new text work is v4 (workSchemaVersion 4) and records
+  // ductus-edit-steps-v4; a v1 work keeps ductus-edit-steps-v1.
+  const replayer: EvidenceStepReplayerV2<unknown> =
+    opened.workSchemaVersion === 4 ? createEditStepsV4Replayer() : createEditStepsV1Replayer();
   const document = canonicalizeJcs(
     replayer.toCanonical(replayer.apply(replayer.load(start), event as never)),
   );
   const segment = canonicalizeJcs({
     ...template,
+    captureContext: {
+      ...(template.captureContext as object),
+      transactionFormat: replayer.transactionFormat,
+    },
     documentId: opened.documentId,
     sessionId: `sesija-${transaction}`,
     segmentId: `segment-${transaction}`,

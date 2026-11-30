@@ -110,3 +110,7 @@ export {
   type VerdictKeysRead,
   type VerdictQuery,
 } from "./submission-verdict.ts";
+// KR-V4-SRV: the reconstruction and submission of a v1 work, for its database test.
+export { decideSubmission } from "./submission-decision.ts";
+export { reconstructSubmissionRecord } from "./submission-record.ts";
+export { handleSubmissionRequest } from "./submission-route.ts";
