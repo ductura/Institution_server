@@ -295,6 +295,7 @@ it.each([
   ["not a whole minute", "2030-01-15T22:00:30.000Z"],
   ["a 13th month", "2030-13-15T22:00:00.000Z"],
   ["a 30 February", "2030-02-30T22:00:00.000Z"],
+  ["in year zero, which PostgreSQL has not", "0000-01-15T22:00:00.000Z"],
   ["without milliseconds", "2030-01-15T22:00:00Z"],
   ["with an offset", "2030-01-15T23:00:00.000+01:00"],
   ["a number", 1894053600000],

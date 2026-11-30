@@ -84,14 +84,20 @@ function textsWellFormed(input: Record<string, unknown>): boolean {
 /**
  * SRV-8D: a due date is a real instant in its one spelling; the contract's
  * pattern alone would let a 13th month or a 30 February through. Whether it
- * is after the present is the database's decision (ZD422).
+ * is after the present is the database's decision (ZD422). Year 0000 is an
+ * ISO year to JavaScript but not to PostgreSQL, whose cast would fail before
+ * the RPC (22008, a 503), so it is refused here.
  */
+const FIRST_DUE_INSTANT = Date.parse("0001-01-01T00:00:00.000Z");
+
 function dueWellFormed(input: Record<string, unknown>): boolean {
   const value = input.dueAt;
   if (value === undefined) return true;
   if (typeof value !== "string") return false;
   const time = Date.parse(value);
-  return Number.isFinite(time) && new Date(time).toISOString() === value;
+  return (
+    Number.isFinite(time) && time >= FIRST_DUE_INSTANT && new Date(time).toISOString() === value
+  );
 }
 
 export function createRevisionRequestsRouteFor(main: { withActor: WithActor }): Route {
