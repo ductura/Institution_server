@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DOCS_ONLY_PATHS } from "./docs-allowlist.ts";
 
 export type Profile = "docs" | "full";
 export type Job = "checks" | "database";
@@ -15,18 +16,13 @@ export function jobsFor(profile: Profile): Job[] {
   return [...JOBS[profile]];
 }
 
-// Only a plain Markdown document is ordinary: docs/**/*.md or README.md at any
-// depth. Segments are ASCII letters, digits, `_`, `-` and inner dots, and the
-// names are exact, so case variants, backslashes, `.`/`..`, whitespace and controls
-// (CRLF, tab, NBSP, DEL, C1, U+2028, BOM) never qualify.
-const SEGMENT = "[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*";
-const DOC_PATH = new RegExp(
-  `^(?:docs/(?:${SEGMENT}/)*${SEGMENT}\\.md|(?:${SEGMENT}/)*README\\.md)$`,
-);
+// DOCS-CI-BRZO: a document is ordinary only when its exact path is on
+// DOCS_ONLY_PATHS (docs-allowlist.ts). No pattern: case variants, backslashes,
+// `.`/`..`, whitespace, controls, a README or a new document never qualify.
 
-/** True when a changed path is an ordinary document that cannot affect the database job. */
+/** True when a changed path is on the exact list of documents nothing else reads. */
 export function isOrdinaryDoc(path: unknown): boolean {
-  return typeof path === "string" && DOC_PATH.test(path);
+  return typeof path === "string" && DOCS_ONLY_PATHS.has(path);
 }
 
 // A regular file added, modified or deleted; anything else (mode change,
