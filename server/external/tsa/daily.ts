@@ -3,7 +3,7 @@ import { stampWithAll, type TsaClientDeps } from "./client.ts";
 import type { TsaConfig } from "./config.ts";
 import { tsaFailure, type TsaErrorCode, type TsaResult } from "./errors.ts";
 import { collectRevocation } from "./revocation.ts";
-import { parseAnchorsPem, type TrustMaterial } from "./verify.ts";
+import { parseCertificates, type TrustMaterial } from "./verify.ts";
 
 // The time stamper of the daily checkpoint job (ISTR-2 step 3). For one
 // SHA-256 digest it calls every configured TSA independently, with retries and
@@ -42,10 +42,13 @@ export function pinnedTrustMaterial(
 ): TsaResult<Record<string, TrustMaterial>> {
   const out: Record<string, TrustMaterial> = {};
   for (const anchor of anchors) {
-    const parsed = parseAnchorsPem(anchor.pem);
-    if (!parsed.ok) return parsed;
-    if (Object.hasOwn(out, anchor.tsaId)) return tsaFailure("TSA_ANCHORS_INVALID");
-    out[anchor.tsaId] = { anchors: parsed.value };
+    const der = /^(?:[0-9a-f]{2})+$/u.test(anchor.derHex)
+      ? Buffer.from(anchor.derHex, "hex")
+      : null;
+    const parsed = der === null ? null : parseCertificates([new Uint8Array(der)]);
+    if (parsed === null || Object.hasOwn(out, anchor.tsaId))
+      return tsaFailure("TSA_ANCHORS_INVALID");
+    out[anchor.tsaId] = { anchors: parsed };
   }
   return { ok: true, value: out };
 }

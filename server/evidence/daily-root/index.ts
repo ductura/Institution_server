@@ -1,5 +1,6 @@
 // SRV-1311 (plan M3.9, B5): the signed daily root of the evidence log and its
-// scheduled job; since M3.9-P05 the job stores the signed checkpoint note (v2). The worker's composition root registers the job; the CLI
+// scheduled job; since M3.9-P05 the job stores the signed checkpoint note (v2),
+// and since ISTR-2 step 3 it stamps that note with every configured TSA. The worker's composition root registers the job; the CLI
 // scripts/evidence-verify runs the same check offline.
 export {
   DAILY_ROOT_FORMAT,
@@ -84,3 +85,24 @@ export {
   type StoredDailyCheckpoint,
   type StoredDailyRoot,
 } from "./job.ts";
+export {
+  checkpointNoteDigest,
+  DAILY_TIMESTAMP_FORMAT,
+  DAILY_TIMESTAMP_GAP_FORMAT,
+  dailyTimeStampGapObjectHash,
+  dailyTimeStampObjectHash,
+  decodeDailyTimeStamp,
+  encodeDailyTimeStamp,
+  MAX_DAILY_TIMESTAMP_ITEMS,
+  MAX_DAILY_TIMESTAMP_RECORD_BYTES,
+  stampDailyCheckpoint,
+  type DailyTimeStampAlarm,
+  type DailyTimeStampDeps,
+  type DailyTimeStampGap,
+  type DailyTimeStampOutcome,
+  type DailyTimeStampRecord,
+  type DailyTimeStampResult,
+  type DailyTimeStamper,
+  type DailyTimeStampStoreProblem,
+  type StampDailyCheckpointInput,
+} from "./timestamp.ts";

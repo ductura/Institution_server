@@ -4,7 +4,7 @@ Područje iz [karte servera](../../../docs/server-map.md).
 
 ## Što radi
 
-Port žiga vremena RFC 3161 za dnevnu kontrolnu točku (ISTR-2 koraci 1 i 2, redak plana M3.9a; D-72, D-209). Plan je `docs/plan/ISTR-2-TSA.md` u `ductura/.github`; odluke O-1 do O-6 donesene su 27. 11. 2026.
+Port žiga vremena RFC 3161 za dnevnu kontrolnu točku (ISTR-2 koraci 1, 2 i 3, redak plana M3.9a; D-72, D-209). Plan je `docs/plan/ISTR-2-TSA.md` u `ductura/.github`; odluke O-1 do O-6 donesene su 27. 11. 2026.
 
 - `buildTimeStampRequest` gradi `TimeStampReq` v1: otisak SHA-256 od točno 32 bajta, nov jednokratni broj (`newNonce`, 16 bajtova, 126 slučajnih bitova) za svaki pokušaj i `certReq = true`. TSA-u ide samo otisak; sadržaj, identifikator ni ime nikad ne dolaze do ovog modula.
 - `verifyTimeStampResponse` provjerava `TimeStampResp` ovim redom: DER bez viška bajtova, za cijeli odgovor i za `TSTInfo` (`strictDer`; BER zapis istog sadržaja je `TSA_MALFORMED`). Provjerava se ovo iz X.690 §10 i §11: određene i minimalne duljine, minimalni INTEGER i ENUMERATED, BOOLEAN samo `00` ili `FF`, BIT STRING s najviše 7 neiskorištenih bitova koji su nula, prazan NULL, OBJECT IDENTIFIER s minimalnim podidentifikatorima, bez univerzalne oznake 0, oznake do 30 i konstruirani oblik od univerzalnih tipova samo za SEQUENCE i SET (OCTET STRING s `eContent` je primitivan). Od pravila DER-a ne provjerava se izostavljanje vrijednosti DEFAULT (§11.5), poredak SET OF (§11.6) ni sadržaj implicitno označenih primitivnih vrijednosti. Zatim se provjeravaju status (`granted` ili `grantedWithMods`), `SignedData` s jednim potpisnikom nad `TSTInfo` v1, algoritam i vrijednost otiska, jednokratni broj, `genTime` unutar prozora oko zahtjeva, certifikat potpisnika u odgovoru, ESSCertIDv2 (RFC 5035), valjanost certifikata u `genTime`, EKU (jedno kritično proširenje, samo `timeStamping`), potpis CMS-a (content-type, message-digest, potpis nad potpisanim atributima) i lanac do fiksiranog sidra u trenutku `genTime`. Lanac se gradi samo iz odgovora, `extraCertificates` i sidara, bez mreže. Dijelovi izvan potpisa moraju se slagati s potpisanima: `digestAlgorithms` sadrži algoritam potpisnika, a svaki certifikat na putu ima isti vanjski i unutarnji algoritam, BIT STRING potpisa bez neiskorištenih bitova i ECDSA potpis u strogom DER-u.
@@ -13,15 +13,19 @@ Port žiga vremena RFC 3161 za dnevnu kontrolnu točku (ISTR-2 koraci 1 i 2, red
 - Popis TSA-ova je konfiguracija (`parseTsaConfig`, format `ductura-tsa-v1`). `PILOT_TSA_CONFIG` su DigiCert i Sectigo (adresa RFC 3161 iz Sectigova CPS-a, §6.8); FINA kasnije ulazi kao treći unos bez promjene koda (O-1 (b)).
 - `fetch` uvijek ubacuje pozivatelj: modul nikad ne dohvaća globalni `fetch` i ne uvozi mrežne module (`no-network.test.ts`). Testovi i CI zovu samo lažni TSA iz `@ductura/test-fakes/tsa`.
 
+- `PINNED_TSA_ANCHORS` (`anchors.ts`, O-3 (a)): korijenski certifikati obaju TSA-ova fiksirani su u repou s otiskom SHA-256 DER-a i mijenjaju se samo PR-om. DigiCert Trusted Root G4 (`552f7bdc…0ac89988`; izvori: DigiCertovo preuzimanje certifikata i Mozillin skup korijena u Node.js-u i Debianovim `ca-certificates`) i Sectigo Public Time Stamping Root R46, samopotpisani (`4941b001…3ac046a5`; izvori: Sectigovo preuzimanje `.p7c` i zapis Certificate Transparency na crt.sh, id 4256644600). `anchors.test.ts` provjerava otisak, samopotpis i to da svaki TSA iz `PILOT_TSA_CONFIG` ima svoj korijen. `pinnedTrustMaterial()` daje materijal povjerenja po TSA-u.
+- `collectRevocation` (`revocation.ts`, O-5 (b)): za svaki certifikat puta osim sidra dohvaća CRL s njegove točke distribucije (http/https, `GET` bez preusmjeravanja, najviše `MAX_CRL_BYTES`, najviše `MAX_CRL_URLS` adresa) i zadržava ga točno kako je primljen tek kad je DER, izdavatelj je onaj iz certifikata, potpisuje ga sljedeći certifikat puta, vanjski i unutarnji algoritam su isti, `thisUpdate` nije u budućnosti (uz razmak sata) i `nextUpdate` nije prije `genTime`. CRL koji navodi certifikat daje `TSA_REVOKED`; certifikat bez upotrebljivog CRL-a daje `problem` (`TSA_REVOCATION_INVALID` ili `TSA_REVOCATION_UNAVAILABLE`), a ne neuspjeh. OCSP se ne koristi: certifikati obaju TSA-ova imaju točku distribucije CRL-a.
+- `createDailyTimeStamper` (`daily.ts`, korak 3): za jedan otisak zove `stampWithAll`, za svaki provjeren žig skuplja CRL-ove i vraća ishod po TSA-u u obliku porta `DailyTimeStamper` iz `server/evidence/daily-root` (odgovor točno kako je primljen, put certifikata, CRL-ovi, `revocationProblem`). Opozvan certifikat znači da žiga nema (`TSA_REVOKED`).
+
 Tvrdnja ostaje ograničena (`BACKEND.md` §4.2, ADR §10 t. 1): žig pokazuje da su ti bajtovi postojali najkasnije u `genTime`, ništa o sadržaju, autorstvu ni potpunosti dnevnika.
 
-Nije ovdje: dnevni posao radnika i pohrana `.tsr`, CRL-a ili OCSP odgovora (korak 3, čeka M3.2 i M3.9-P05, O-6 (a)), provjera spremljenog žiga u `evidence:verify` (korak 4) i stvarni korijenski certifikati DigiCerta i Sectiga (O-3 (a), uz korak 3).
+Nije ovdje: pohrana žiga i praznine (`server/evidence/daily-root`, `timestamp.ts`), provjera spremljenog žiga u `evidence:verify` (korak 4) i stvarne snimke odgovora DigiCerta i Sectiga (zaseban operativni korak s vlasnikom).
 
-Testovi: `golden.integration.test.ts` (svaki način lažnog TSA-a daje točan kod), `client.integration.test.ts` (prijenos, pokušaji, dva TSA-a), `verify.property.test.ts` (promjena jednog bajta otiska, jednokratnog broja ili odgovora), `request.test.ts`, `config.test.ts`, `errors.test.ts`, `no-network.test.ts`. Vektor bez mreže provjerava `scripts/tsa-vektor`.
+Testovi: `daily.integration.test.ts` (stamper s lažnim TSA-om i lažnim poslužiteljem CRL-ova: oba TSA-a, opoziv, svaki način CRL-a, istek, preveliko tijelo), `anchors.test.ts`, `golden.integration.test.ts` (svaki način lažnog TSA-a daje točan kod), `client.integration.test.ts` (prijenos, pokušaji, dva TSA-a), `verify.property.test.ts` (promjena jednog bajta otiska, jednokratnog broja ili odgovora), `request.test.ts`, `config.test.ts`, `errors.test.ts`, `no-network.test.ts`. Vektor bez mreže provjerava `scripts/tsa-vektor`.
 
 ## Tko ga zove
 
-Još nitko u produkcijskom kodu. Prvi pozivatelj je radnik dnevne kontrolne točke (ISTR-2 korak 3); on jedini zove stvarne TSA-ove, u okolini s mrežom.
+Sastavljač radnika predaje `createDailyTimeStamper` poslu dnevne kontrolne točke (`server/evidence/daily-root`, port `DailyTimeStamper`); on jedini zove stvarne TSA-ove i CRL poslužitelje, u okolini s mrežom. Ulazna točka radnika koja registrira taj posao još ne postoji (VS-1b), pa ga zasad zovu samo testovi.
 
 ## Koje podatke dira
 
@@ -31,6 +35,8 @@ Ništa trajno. Otisak, jednokratni broj i odgovor postoje samo tijekom poziva; b
 
 - `buildTimeStampRequest`, `newNonce`, `DIGEST_BYTES`, `NONCE_BYTES`, `RandomSource`;
 - `verifyTimeStampResponse`, `parseAnchorsPem`, `parseCertificates`, `TimeStampExpectation`, `TrustMaterial`, `VerifiedTimeStamp`;
+- `createDailyTimeStamper`, `pinnedTrustMaterial`, `DailyTimeStampOutcome`, `DailyTimeStamper`, `PINNED_TSA_ANCHORS`, `PinnedTsaAnchor`;
+- `collectRevocation`, `crlUrlsOf`, `MAX_CRL_BYTES`, `MAX_CRL_URLS`, `RevocationDeps`, `RevocationMaterial`, `RevocationOptions`;
 - `requestTimeStamp`, `stampWithTsa`, `stampWithAll`, `anyVerified`, `isTimeStampReply`, `MAX_CONTENT_TYPE_LENGTH`, `TsaClientDeps`, `TsaFetch`, `TsaStampOutcome`, `TIME_STAMP_QUERY`, `TIME_STAMP_REPLY`, `MAX_RESPONSE_BYTES`;
 - `parseTsaConfig`, `PILOT_TSA_CONFIG`, `TsaConfig`, `TsaEndpoint`, `TSA_CONFIG_FORMAT` i granice `TSA_MAX_*`;
 - `TSA_ERROR_CODES`, `tsaError`, `tsaMessageKey`, `TsaError`, `TsaErrorCode`, `TsaResult`.

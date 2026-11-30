@@ -6,7 +6,8 @@
 // port and stores { day, format, note } through the storage port. A log with
 // no entries gives tree size 0 and the root of the empty tree; it is not an
 // error. The v1 builder (createDailyRootService) stays for records and
-// fixtures of format v1; no job writes v1 any more.
+// fixtures of format v1; no job writes v1 any more. Since ISTR-2 step 3 the
+// job then stamps the stored note with every configured TSA (timestamp.ts).
 //
 // The day is the slot's, never the clock's, so a second run of one slot
 // gives the same record and the store answers `existing`. A second, different
@@ -57,6 +58,7 @@ import {
   type DailyRootEntry,
   type DailyRootRecord,
 } from "./daily-root.ts";
+import { stampDailyCheckpoint, type DailyTimeStampDeps } from "./timestamp.ts";
 
 export const DAILY_ROOT_JOB = "evidence_daily_root";
 /** One slot a day, from midnight UTC. */
@@ -131,6 +133,13 @@ export type DailyCheckpointDeps = DailyRootDeps & {
    * §11, O1) only tests give one (`ductus.example/log`).
    */
   origin: string;
+  /**
+   * The RFC 3161 stamps of the stored note (ISTR-2 step 3): the time-stamper
+   * port (createDailyTimeStamper of external/tsa) and the alarm. Absent or
+   * null stamps nothing (the CLI fixtures and checkpoint-only tests); the
+   * composition root of a worker with network access passes it.
+   */
+  timeStamps?: DailyTimeStampDeps | null;
 };
 
 export type StoredDailyCheckpoint = {
@@ -351,8 +360,23 @@ export function dailyRootJob(deps: DailyCheckpointDeps): DailyRootJob {
     everyMs: DAILY_ROOT_EVERY_MS,
     candidates: async (slot: Date, signal: AbortSignal) =>
       (await service.entriesThrough(dayOfSlot(slot), signal)).length,
-    execute: async (slot: Date, signal: AbortSignal) =>
-      (await service.build(dayOfSlot(slot), signal)).treeSize,
+    execute: async (slot: Date, signal: AbortSignal) => {
+      const day = dayOfSlot(slot);
+      const stored = await service.build(day, signal);
+      // ADR §7 t. 7-9: sign, store, then stamp. Also on a second run of the
+      // slot (`existing`), so a run that stopped after storing still stamps.
+      if (deps.timeStamps)
+        await stampDailyCheckpoint({
+          institutionId: deps.institutionId,
+          objectGroup: DAILY_ROOT_OBJECT_GROUP,
+          day,
+          note: stored.record.note,
+          store: deps.store,
+          timeStamps: deps.timeStamps,
+          fail: (code) => (deps.fail ? deps.fail(code) : new DailyRootError(code)),
+        });
+      return stored.treeSize;
+    },
   });
 }
 
