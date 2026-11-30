@@ -1,4 +1,5 @@
 import { DEFAULT_RATE_LIMITS, type RateLimits } from "../../traffic/index.ts";
+import { readEgressPolicy } from "./institution-policy.ts";
 
 const MIN_LIMIT = 1;
 const MAX_LIMIT = 100_000;
@@ -30,5 +31,7 @@ export function readRateLimitConfig(env: NodeJS.ProcessEnv) {
     save: readClass("save"),
     default: readClass("default"),
   };
-  return { limits, problems };
+  // SRV-NAT-POLITIKA: the egress policy of an institution, read in its own file.
+  const egress = readEgressPolicy(env);
+  return { limits, problems: [...problems, ...egress.problems], egress: egress.policy };
 }

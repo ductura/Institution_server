@@ -17,9 +17,9 @@ import {
 import {
   type AreaWithRoutes,
   createAccountRateLimiter,
-  createAddressRateLimiter,
   createAuthRoutes,
   createClientContextRoute,
+  createEgressRateLimiter,
   createClientErrorRoute,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
@@ -261,6 +261,9 @@ installUncaughtCapture(
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
 const EDGE_IP_KEYS = parseEdgeIpKeys(process.env.DUCTURA_EDGE_IP_KEY);
 const rateLimitConfig = readRateLimitConfig(process.env);
+// SRV-NAT-POLITIKA: one policy for the early check and the route check; no
+// DUCTURA_RATE_LIMIT_EGRESS_POLICY is the base limiter alone.
+const egressLimiter = createEgressRateLimiter(rateLimitConfig.limits, rateLimitConfig.egress);
 const problems = [
   ...environmentProblems(process.env),
   ...listenProblems(process.env),
@@ -312,7 +315,7 @@ const layersFor = (databases: ReturnType<typeof createDatabases>) =>
     expectedOrigin: APP_ORIGIN,
     trustedProxies: TRUSTED_PROXIES ?? [],
     edgeIpKeys: EDGE_IP_KEYS ?? [],
-    rateLimiter: createAddressRateLimiter(rateLimitConfig.limits),
+    rateLimiter: egressLimiter.limiter,
     ...(logsConfigured(process.env) ? { trafficLog: trafficLogFor(databases.metricSamples) } : {}),
   });
 
@@ -380,7 +383,12 @@ async function main(): Promise<void> {
       console.info(JSON.stringify({ event: "assistant.provider_call", ...metadata })),
   });
   const reminderCooldown = process.env.DUCTURA_NOTIFICATION_REMINDER_INTERVAL_SECONDS;
-  const limitAccount = createAccountRateLimiter(rateLimitConfig.limits, databases.main.actorReader);
+  const limitAccount = createAccountRateLimiter(
+    rateLimitConfig.limits,
+    databases.main.actorReader,
+    undefined,
+    egressLimiter,
+  );
   // One signer and one storage per process, shared by commit and replay.
   const evidenceDeps = evidenceIngestDependencies(process.env, process.cwd());
   const checkReadiness = readinessCheckFor(databases.main, evidenceDeps);

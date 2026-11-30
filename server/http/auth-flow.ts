@@ -93,14 +93,18 @@ export const signedOutSetCookie = () =>
 /** The Set-Cookie that drops the sign-out mark. */
 export const clearedSignedOutSetCookie = () => signedOutCookie("", "Max-Age=0");
 
-/** Every value the Cookie header carries under this name, in order. */
-function readCookies(request: Request, name: string): string[] {
+/** Every value a Cookie header carries under this name, in order. */
+function cookieValues(header: string, name: string): string[] {
   const values: string[] = [];
-  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
+  for (const part of header.split(";")) {
     const at = part.indexOf("=");
     if (at > 0 && part.slice(0, at).trim() === name) values.push(part.slice(at + 1).trim());
   }
   return values;
+}
+
+function readCookies(request: Request, name: string): string[] {
+  return cookieValues(request.headers.get("cookie") ?? "", name);
 }
 
 function readCookie(request: Request, name: string): string | undefined {
@@ -169,6 +173,19 @@ function decodeAttempt(value: string | undefined): Attempt | undefined {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The state and start of the login attempt a Cookie header carries, read as
+ * finishLogin reads it (SRV-NAT-POLITIKA: the institution policy binds its
+ * return pass to both); undefined for no or an unreadable attempt.
+ */
+export function loginAttemptOf(
+  cookieHeader: string | undefined,
+): { readonly state: string; readonly startedAt: number } | undefined {
+  if (typeof cookieHeader !== "string") return undefined;
+  const attempt = decodeAttempt(cookieValues(cookieHeader, LOGIN_COOKIE_NAME)[0]);
+  return attempt === undefined ? undefined : { state: attempt.state, startedAt: attempt.startedAt };
 }
 
 function errorCode(error: unknown): string {
