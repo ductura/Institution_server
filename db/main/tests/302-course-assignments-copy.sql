@@ -579,6 +579,65 @@ SELECT is(pg_temp.ask('vesna', format(
   '2', format('the teacher saves the list of %s''s copy unchanged', c))
   FROM unnest(ARRAY['zk1', 'zk2']) c;
 
+-- 6f. The rest of a move beyond whole days is elapsed time, whatever the session's TimeZone (Codex
+-- on SRV#1134). A deadline moved from 30 October 00:15 to 31 October 23:45 (Europe/Zagreb) is a
+-- calendar day and 24 h 30 min of elapsed time, as the end of summer time repeats an hour: a
+-- difference of timestamptz would be '1 day 00:30', and its day a calendar day in the session's
+-- TimeZone, an hour off in Europe/Zagreb. ZW: due 30 October 00:15, its milestone on 29 October
+-- at 12:00 summer time, which moves a calendar day to 30 October 12:00 summer time (10:00Z) and
+-- 24 h 30 min on, to 31 October 10:30Z (11:30 standard time). ZV, across the start of summer time:
+-- due 27 March 00:15, a deadline of 28 March 23:45 is a calendar day and 22 h 30 min (no day can
+-- be left over there); its milestone on 26 March at 12:00 standard time (11:00Z) moves to
+-- 27 March 11:00Z and on to 28 March 09:30Z (11:30 summer time). Both moves are over 24 hours, and
+-- each copy is made in three TimeZones with its own key: the same instants in every one.
+INSERT INTO ref VALUES ('zw', '00000000-0000-4000-8000-0000000000a9'), ('zv', '00000000-0000-4000-8000-0000000000aa');
+INSERT INTO ref SELECT 'keyf' || z || n, format('00000000-0000-4000-8000-000000000f%s%s', CASE z WHEN 'w' THEN 'a' ELSE 'b' END, n)::uuid
+  FROM unnest(ARRAY['w', 'v']) z, generate_series(1, 3) n;
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('zw'), pg_temp.id('k6'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna')),
+       (pg_temp.id('zv'), pg_temp.id('k6'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('zw'), 1, 'Izmišljeni esej ZW', 'Upute.', 'essay', '2027-10-25 12:00 Europe/Zagreb',
+        '2027-10-30 00:15 Europe/Zagreb', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna')),
+       (pg_temp.id('zv'), 1, 'Izmišljeni esej ZV', 'Upute.', 'essay', '2027-03-20 12:00 Europe/Zagreb',
+        '2027-03-27 00:15 Europe/Zagreb', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna'));
+INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, due_at)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('zw'), 1, 'Izmišljena tema', '2027-10-29 12:00 Europe/Zagreb'),
+       (pg_temp.id('fak_a'), pg_temp.id('zv'), 1, 'Izmišljena tema', '2027-03-26 12:00 Europe/Zagreb');
+SELECT is(pg_temp.milestones_utc(pg_temp.id('zw')) || ' ' || pg_temp.milestones_utc(pg_temp.id('zv')),
+  '1@2027-10-29T10:00:00Z 1@2027-03-26T11:00:00Z', 'ZW''s and ZV''s milestones as written');
+CREATE TEMP TABLE elapsed_rest (z text, tz text, copy uuid);
+GRANT SELECT, INSERT ON elapsed_rest TO PUBLIC;
+SET LOCAL TimeZone TO 'UTC';
+INSERT INTO elapsed_rest SELECT 'zw', 'UTC', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zw}, {k7}, {keyfw1}, NULL, '2027-10-31 23:45 Europe/Zagreb') $$)::uuid;
+INSERT INTO elapsed_rest SELECT 'zv', 'UTC', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zv}, {k7}, {keyfv1}, NULL, '2027-03-28 23:45 Europe/Zagreb') $$)::uuid;
+SET LOCAL TimeZone TO 'Europe/Zagreb';
+INSERT INTO elapsed_rest SELECT 'zw', 'Europe/Zagreb', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zw}, {k7}, {keyfw2}, NULL, '2027-10-31 23:45 Europe/Zagreb') $$)::uuid;
+INSERT INTO elapsed_rest SELECT 'zv', 'Europe/Zagreb', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zv}, {k7}, {keyfv2}, NULL, '2027-03-28 23:45 Europe/Zagreb') $$)::uuid;
+SET LOCAL TimeZone TO 'America/New_York';
+INSERT INTO elapsed_rest SELECT 'zw', 'America/New_York', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zw}, {k7}, {keyfw3}, NULL, '2027-10-31 23:45 Europe/Zagreb') $$)::uuid;
+INSERT INTO elapsed_rest SELECT 'zv', 'America/New_York', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zv}, {k7}, {keyfv3}, NULL, '2027-03-28 23:45 Europe/Zagreb') $$)::uuid;
+SET LOCAL TimeZone TO 'UTC';
+SELECT is(pg_temp.milestones_utc(e.copy), '1@2027-10-31T10:30:00Z',
+  format('in %s, a deadline a day and 23.5 local hours later across the end of summer time moves the milestone by a calendar day and 24 h 30 min', e.tz))
+  FROM elapsed_rest e WHERE e.z = 'zw';
+SELECT is(pg_temp.milestones_utc(e.copy), '1@2027-03-28T09:30:00Z',
+  format('in %s, a deadline a day and 23.5 local hours later across the start of summer time moves the milestone by a calendar day and 22 h 30 min', e.tz))
+  FROM elapsed_rest e WHERE e.z = 'zv';
+SELECT is((SELECT count(DISTINCT copy) FROM elapsed_rest), 6::bigint, 'six copies, one per key');
+-- The rest of the move holds no day or month, which + would add in the session's TimeZone.
+SELECT ok(prosrc ~ 'v_rest := make_interval\(secs => extract\(epoch FROM v_due_at\)'
+          AND prosrc !~ 'v_rest := v_due_at -',
+  'copy_assignment keeps the rest of the move as seconds only')
+  FROM pg_proc WHERE oid = 'institution.copy_assignment(uuid,uuid,uuid,timestamptz,timestamptz)'::regprocedure;
+
 -- 7. Races: each source assignment is locked FOR SHARE before it is read, the lock that
 -- app.replace_assignment_milestones and a new version wait for (FOR UPDATE), so the checks
 -- and the copy see one list of milestones. One session cannot interleave two calls, so this

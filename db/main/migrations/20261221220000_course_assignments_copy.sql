@@ -7,7 +7,8 @@
 --    the source's milestones (institution.work_milestone, 20261221140000): position, title,
 --    description and submits. With a new deadline (p_due_at) each milestone moves by as much as
 --    the deadline: by the same number of calendar days in Europe/Zagreb (the local time of day
---    stays, across a change of summer time as well), plus what is left of the difference;
+--    stays, across a change of summer time as well), plus what is left of the difference as
+--    elapsed seconds, whatever the session's TimeZone;
 --    without one it keeps its date; no date stays none.
 --    Not carried, as nothing else about a student: the deadlines per work
 --    (work_milestone_deadline), the states (work_milestone_progress) and the events
@@ -162,11 +163,18 @@ BEGIN
     -- dates, plus the rest of the difference as elapsed time (none when the deadline moved by
     -- whole days). An elapsed interval alone would be an hour short or long across a change of
     -- summer time, and a milestone at the opening would fall before the copy's opening.
+    -- The rest is seconds only: a difference of timestamptz past 24 hours (an hour longer across
+    -- the end of summer time) has a day, which + adds as a calendar day in the session's
+    -- TimeZone, so the copy would depend on it (Codex on SRV#1134). Every other step is in
+    -- Europe/Zagreb's local time (AT TIME ZONE, ::date, whole days on a timestamp), whatever the
+    -- session's TimeZone.
     IF p_due_at IS NOT NULL THEN
       v_days := (v_due_at AT TIME ZONE 'Europe/Zagreb')::date - (src.due_at AT TIME ZONE 'Europe/Zagreb')::date;
-      v_rest := v_due_at - CASE WHEN v_days = 0 THEN src.due_at
-                                ELSE ((src.due_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
-                                     AT TIME ZONE 'Europe/Zagreb' END;
+      v_rest := make_interval(secs => extract(epoch FROM v_due_at)
+                                      - extract(epoch FROM CASE WHEN v_days = 0 THEN src.due_at
+                                                                ELSE ((src.due_at AT TIME ZONE 'Europe/Zagreb')
+                                                                      + v_days * interval '1 day')
+                                                                     AT TIME ZONE 'Europe/Zagreb' END));
     END IF;
     -- Two rules, checked here, before the table constraint, whose error quotes the row; either
     -- broken is ZD422 and nothing is written:
