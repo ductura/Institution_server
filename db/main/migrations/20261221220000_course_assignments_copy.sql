@@ -6,7 +6,9 @@
 -- 1. institution.copy_assignment (20261202190400, 20261219260000, 20261221120000) now also carries
 --    the source's milestones (institution.work_milestone, 20261221140000): position, title,
 --    description and submits. With a new deadline (p_due_at) each milestone moves by as much as
---    the deadline (new minus the source's); without one it keeps its date; no date stays none.
+--    the deadline: by the same number of calendar days in Europe/Zagreb (the local time of day
+--    stays, across a change of summer time as well), plus what is left of the difference;
+--    without one it keeps its date; no date stays none.
 --    Not carried, as nothing else about a student: the deadlines per work
 --    (work_milestone_deadline), the states (work_milestone_progress) and the events
 --    (work_milestone_event); the copy's milestones start 'open'. A milestone that the move would
@@ -18,7 +20,9 @@
 -- 2. institution.copy_course_assignments(source, target, key, shift_days) copies every
 --    assignment of the source course that is not a mentorship's, ordered by deadline, title and
 --    id, each through copy_assignment with the key md5(key || source id) and both dates moved by
---    shift_days whole days. It answers the pairs (source_id, copy_id) in that order.
+--    shift_days calendar days in Europe/Zagreb (the local time of day stays, also across a change
+--    of summer time, whatever the session's TimeZone), and the milestones move alike. It answers
+--    the pairs (source_id, copy_id) in that order.
 --      - Who may (C-23, from relations only): the caller teaches both courses, in the caller's
 --        institution. Every other refusal, a course that does not exist or of another
 --        institution included, is one ZD403.
@@ -30,10 +34,12 @@
 --        source assignments, in order) even when the source has none, so a replay with other
 --        arguments, or after an assignment was added to the source, is ZD409, not a new copy.
 --        A refused call records nothing.
---      - Races: the source assignments are locked FOR SHARE (by id) before they are read, and
---        copy_assignment locks its source the same way, so a new version or a new list of
---        milestones (app.replace_assignment_milestones, FOR UPDATE on the assignment) cannot
---        land between the checks and the copy.
+--      - Races (READ COMMITTED): the set copied is the set of rows locked FOR SHARE (by id), taken
+--        by the locking statement itself, and their versions are read by a later statement, once
+--        the locks are held; copy_assignment locks its source the same way. So neither an
+--        assignment published meanwhile, nor a new version or a new list of milestones
+--        (app.replace_assignment_milestones, FOR UPDATE on the assignment), lands between the
+--        checks and the copy.
 --    Groups stay with the source's course: the copy of a group's assignment is an assignment
 --    of the whole target course (assignment_group is not carried).
 --
@@ -82,7 +88,8 @@ DECLARE
   v_opens_at timestamptz;
   v_due_at timestamptz;
   v_assignment uuid;
-  v_shift interval;
+  v_days integer := 0;
+  v_rest interval := interval '0';
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
   -- One reading of the source: its row is locked first, as app.replace_assignment_milestones
@@ -147,21 +154,36 @@ BEGIN
      LIMIT 1;
     -- The source's milestones as the teacher set them: no deadline per work, no state, no event.
     -- A new deadline of the assignment moves them by as much; without one they keep theirs.
-    v_shift := CASE WHEN p_due_at IS NULL THEN interval '0' ELSE v_due_at - src.due_at END;
+    -- The move is in calendar days of Europe/Zagreb, as copy_course_assignments moves both
+    -- dates, plus the rest of the difference as elapsed time (none when the deadline moved by
+    -- whole days). An elapsed interval alone would be an hour short or long across a change of
+    -- summer time, and a milestone at the opening would fall before the copy's opening.
+    IF p_due_at IS NOT NULL THEN
+      v_days := (v_due_at AT TIME ZONE 'Europe/Zagreb')::date - (src.due_at AT TIME ZONE 'Europe/Zagreb')::date;
+      v_rest := v_due_at - CASE WHEN v_days = 0 THEN src.due_at
+                                ELSE ((src.due_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
+                                     AT TIME ZONE 'Europe/Zagreb' END;
+    END IF;
     -- Every moved milestone must fall in the copy's [opens_at, due_at], the rule of
     -- app.set_milestones (20261221140000), or the teacher could not save the copy's list
     -- unchanged: a new opens_at alone or a narrower window is ZD422 and nothing is written.
     -- Checked here, before the table constraint, whose error quotes the row.
     IF EXISTS (SELECT 1 FROM institution.work_milestone m
+                CROSS JOIN LATERAL (SELECT CASE WHEN v_days = 0 THEN m.due_at
+                                                ELSE ((m.due_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
+                                                     AT TIME ZONE 'Europe/Zagreb' END + v_rest AS due_at) moved
                 WHERE m.assignment_id = p_assignment_id AND m.institution_id = actor.institution_id
                   AND m.due_at IS NOT NULL
-                  AND (NOT (m.due_at + v_shift >= '0001-01-01T00:00:00Z' AND m.due_at + v_shift < '10000-01-01T00:00:00Z')
-                       OR m.due_at + v_shift < v_opens_at OR m.due_at + v_shift > v_due_at)) THEN
+                  AND (NOT (moved.due_at >= '0001-01-01T00:00:00Z' AND moved.due_at < '10000-01-01T00:00:00Z')
+                       OR moved.due_at < v_opens_at OR moved.due_at > v_due_at)) THEN
       RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
     END IF;
     INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, description, due_at, submits)
-    SELECT actor.institution_id, v_assignment, m.position, m.title, m.description, m.due_at + v_shift, m.submits
+    SELECT actor.institution_id, v_assignment, m.position, m.title, m.description, moved.due_at, m.submits
       FROM institution.work_milestone m
+     CROSS JOIN LATERAL (SELECT CASE WHEN v_days = 0 THEN m.due_at
+                                     ELSE ((m.due_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
+                                          AT TIME ZONE 'Europe/Zagreb' END + v_rest AS due_at) moved
      WHERE m.assignment_id = p_assignment_id AND m.institution_id = actor.institution_id;
     RETURN v_assignment;
   END IF;
@@ -210,7 +232,6 @@ AS $$
 DECLARE
   actor record;
   earlier record;
-  v_shift interval;
   v_ids uuid[];
   v_id uuid;
   v_opens_at timestamptz;
@@ -232,19 +253,26 @@ BEGIN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
 
-  -- The source's course assignments are locked (in one order, by id) before they are read, so
-  -- the set, every version and every list of milestones copied below is the one checked here:
-  -- a new version and app.replace_assignment_milestones lock the assignment FOR UPDATE.
-  PERFORM 1 FROM institution.assignment a
-   WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL
-   ORDER BY a.id
-     FOR SHARE;
+  -- The source's course assignments are locked (in one order, by id), and the set copied is the
+  -- set this statement locked: under READ COMMITTED an assignment published after it is not in
+  -- the set, so nothing below reads a row that is not locked. The versions are read by the
+  -- next statement, once the locks are held (a locking join would recheck a new
+  -- current_version against the old version row), so every version and every list of
+  -- milestones copied below is the one checked here: a new version and
+  -- app.replace_assignment_milestones lock the assignment FOR UPDATE.
+  SELECT coalesce(array_agg(l.id), '{}')
+    INTO v_ids
+    FROM (SELECT a.id FROM institution.assignment a
+           WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id
+             AND a.mentorship_id IS NULL
+           ORDER BY a.id
+             FOR SHARE) l;
   SELECT coalesce(array_agg(a.id ORDER BY v.due_at, v.title, a.id), '{}')
     INTO v_ids
     FROM institution.assignment a
     JOIN institution.assignment_version v
       ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
-   WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL;
+   WHERE a.id = ANY (v_ids) AND a.institution_id = actor.institution_id;
   IF cardinality(v_ids) > 100 THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
@@ -274,7 +302,6 @@ BEGIN
     v_ids := earlier.source_ids;
   END IF;
 
-  v_shift := p_shift_days * interval '1 day';
   -- Any refusal of one copy ends the call, and the statement writes nothing. On a replay each
   -- copy_assignment answers its earlier copy, or ZD409 if the source has changed since.
   FOREACH v_id IN ARRAY v_ids LOOP
@@ -283,9 +310,16 @@ BEGIN
       JOIN institution.assignment_version v
         ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
      WHERE a.id = v_id AND a.institution_id = actor.institution_id;
+    -- p_shift_days calendar days in Europe/Zagreb, whatever the session's TimeZone: the local
+    -- time of day stays across a change of summer time, and copy_assignment moves the
+    -- milestones by the same days. No shift leaves both dates exactly as they are.
+    IF p_shift_days <> 0 THEN
+      v_opens_at := ((v_opens_at AT TIME ZONE 'Europe/Zagreb') + p_shift_days * interval '1 day') AT TIME ZONE 'Europe/Zagreb';
+      v_due_at := ((v_due_at AT TIME ZONE 'Europe/Zagreb') + p_shift_days * interval '1 day') AT TIME ZONE 'Europe/Zagreb';
+    END IF;
     source_id := v_id;
     copy_id := institution.copy_assignment(v_id, p_target_course, md5(p_request_id::text || v_id::text)::uuid,
-                                           v_opens_at + v_shift, v_due_at + v_shift);
+                                           v_opens_at, v_due_at);
     RETURN NEXT;
   END LOOP;
 END

@@ -387,6 +387,87 @@ INSERT INTO ref SELECT 'copy9', pg_temp.ask('vesna', format(
 SELECT is(pg_temp.milestones(pg_temp.id('copy9')), pg_temp.milestones(pg_temp.id('z1')),
   'a new opening alone on the first milestone''s date is made, the milestones as they are');
 
+-- 6d. Summer time (Europe/Zagreb): the dates move by calendar days, the local time of day stays,
+-- and the milestones move by the same days as the assignment, whatever the session's TimeZone.
+-- In 2027 summer time starts on 28 March and ends on 31 October. K6 and K7 (AI prohibited) are
+-- Vesna's; ZS opens on 26 March at noon and is due on 27 March at noon, its first milestone at
+-- the opening; ZA opens on 29 October at noon and is due on 30 October at noon, its second
+-- milestone at the deadline. An elapsed day (23 or 25 hours) would take ZS's first milestone
+-- before the copy's opening (ZD422), or ZA's first an hour off.
+INSERT INTO ref VALUES ('k6', '00000000-0000-4000-8000-0000000000c6'), ('k7', '00000000-0000-4000-8000-0000000000c7'),
+  ('zs', '00000000-0000-4000-8000-0000000000b7'), ('za', '00000000-0000-4000-8000-0000000000b8'),
+  ('keyd1', '00000000-0000-4000-8000-00000000d2f1'), ('keyd2', '00000000-0000-4000-8000-00000000d2f2'),
+  ('keyd3', '00000000-0000-4000-8000-00000000d2f3'), ('keyd4', '00000000-0000-4000-8000-00000000d2f4');
+INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by)
+VALUES (pg_temp.id('k6'), pg_temp.id('fak_a'), 'K6', '2026/2027', 'prohibited', pg_temp.id('iva')),
+       (pg_temp.id('k7'), pg_temp.id('fak_a'), 'K7', '2027/2028', 'prohibited', pg_temp.id('iva'));
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k6'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher'),
+       (pg_temp.id('k7'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('zs'), pg_temp.id('k6'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna')),
+       (pg_temp.id('za'), pg_temp.id('k6'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('zs'), 1, 'Izmišljeni proljetni esej', 'Upute.', 'essay', '2027-03-26 12:00 Europe/Zagreb',
+        '2027-03-27 12:00 Europe/Zagreb', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna')),
+       (pg_temp.id('za'), 1, 'Izmišljeni jesenski esej', 'Upute.', 'essay', '2027-10-29 12:00 Europe/Zagreb',
+        '2027-10-30 12:00 Europe/Zagreb', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna'));
+INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, due_at)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('zs'), 1, 'Izmišljena tema', '2027-03-26 12:00 Europe/Zagreb'),
+       (pg_temp.id('fak_a'), pg_temp.id('zs'), 2, 'Izmišljeni nacrt', '2027-03-27 09:00 Europe/Zagreb'),
+       (pg_temp.id('fak_a'), pg_temp.id('za'), 1, 'Izmišljena tema', '2027-10-29 12:00 Europe/Zagreb'),
+       (pg_temp.id('fak_a'), pg_temp.id('za'), 2, 'Izmišljeni nacrt', '2027-10-30 12:00 Europe/Zagreb');
+-- An assignment's dates and milestones in local time of Europe/Zagreb.
+CREATE FUNCTION pg_temp.zagreb(p_assignment uuid) RETURNS text LANGUAGE sql AS $$
+  SELECT (SELECT to_char(v.opens_at AT TIME ZONE 'Europe/Zagreb', 'YYYY-MM-DD HH24:MI') || '..'
+                 || to_char(v.due_at AT TIME ZONE 'Europe/Zagreb', 'YYYY-MM-DD HH24:MI')
+            FROM institution.assignment a JOIN institution.assignment_version v
+              ON v.assignment_id = a.id AND v.version_no = a.current_version
+           WHERE a.id = p_assignment)
+         || ' ' || coalesce((SELECT string_agg(position || '@' || to_char(due_at AT TIME ZONE 'Europe/Zagreb', 'YYYY-MM-DD HH24:MI'),
+                                               ';' ORDER BY position)
+                               FROM institution.work_milestone WHERE assignment_id = p_assignment), 'none')
+$$;
+-- The copy of a source assignment that copy_course_assignments made under a key.
+CREATE FUNCTION pg_temp.course_copy_of(p_key text, p_source text) RETURNS uuid LANGUAGE sql AS $$
+  SELECT id FROM institution.assignment
+   WHERE created_by = pg_temp.id('vesna') AND request_id = md5(pg_temp.id(p_key)::text || pg_temp.id(p_source)::text)::uuid
+$$;
+
+SET LOCAL TimeZone TO 'Europe/Zagreb';
+CREATE TEMP TABLE dst_pairs AS SELECT pg_temp.course_copy('vesna', '{k6}', '{k7}', '{keyd1}', '1') AS pairs;
+SELECT is((SELECT pairs FROM dst_pairs),
+  format('%s>%s,%s>%s', pg_temp.id('zs'), pg_temp.course_copy_of('keyd1', 'zs'), pg_temp.id('za'), pg_temp.course_copy_of('keyd1', 'za')),
+  'in Europe/Zagreb a one-day shift across the start and the end of summer time copies both assignments');
+SELECT is(pg_temp.zagreb(pg_temp.course_copy_of('keyd1', 'zs')),
+  '2027-03-27 12:00..2027-03-28 12:00 1@2027-03-27 12:00;2@2027-03-28 09:00',
+  'across the start of summer time the dates and the milestones keep their local time, the first still at the opening');
+SELECT is(pg_temp.zagreb(pg_temp.course_copy_of('keyd1', 'za')),
+  '2027-10-30 12:00..2027-10-31 12:00 1@2027-10-30 12:00;2@2027-10-31 12:00',
+  'across the end of summer time as well, the second still at the deadline');
+-- The session's TimeZone does not change the move: a replay in UTC answers the same pairs (the
+-- same dates, or copy_assignment would be ZD409), and a new copy in UTC has the same dates.
+SET LOCAL TimeZone TO 'UTC';
+SELECT is(pg_temp.course_copy('vesna', '{k6}', '{k7}', '{keyd1}', '1'), (SELECT pairs FROM dst_pairs),
+  'a replay of the key in UTC answers the same pairs');
+SELECT is(pg_temp.course_copy('vesna', '{k6}', '{k7}', '{keyd2}', '1') IS NOT NULL
+          AND pg_temp.zagreb(pg_temp.course_copy_of('keyd2', 'zs')) = pg_temp.zagreb(pg_temp.course_copy_of('keyd1', 'zs'))
+          AND pg_temp.zagreb(pg_temp.course_copy_of('keyd2', 'za')) = pg_temp.zagreb(pg_temp.course_copy_of('keyd1', 'za')),
+  true, 'a new copy in UTC has the same local dates and milestones as the one in Europe/Zagreb');
+-- copy_assignment alone: a deadline one calendar day later moves the milestones by one calendar
+-- day; what is left beyond whole days moves them as elapsed time.
+INSERT INTO ref SELECT 'copyd3', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zs}, {k7}, {keyd3}, NULL, '2027-03-28 12:00 Europe/Zagreb') $$);
+SELECT is(pg_temp.zagreb(pg_temp.id('copyd3')),
+  '2027-03-26 12:00..2027-03-28 12:00 1@2027-03-27 12:00;2@2027-03-28 09:00',
+  'copy_assignment with a deadline a day later, across the start of summer time, moves the milestones a calendar day');
+INSERT INTO ref SELECT 'copyd4', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zs}, {k7}, {keyd4}, NULL, '2027-03-28 14:30 Europe/Zagreb') $$);
+SELECT is(pg_temp.zagreb(pg_temp.id('copyd4')),
+  '2027-03-26 12:00..2027-03-28 14:30 1@2027-03-27 14:30;2@2027-03-28 11:30',
+  'and a deadline a day and two and a half hours later moves them by a calendar day and two and a half hours');
+
 -- 7. Races: each source assignment is locked FOR SHARE before it is read, the lock that
 -- app.replace_assignment_milestones and a new version wait for (FOR UPDATE), so the checks
 -- and the copy see one list of milestones. One session cannot interleave two calls, so this
@@ -394,8 +475,14 @@ SELECT is(pg_temp.milestones(pg_temp.id('copy9')), pg_temp.milestones(pg_temp.id
 SELECT ok(prosrc ~ 'PERFORM 1 FROM institution\.assignment a\s+WHERE a\.id = p_assignment_id[^;]*FOR SHARE;',
   'copy_assignment locks its source assignment FOR SHARE before reading it')
   FROM pg_proc WHERE oid = 'institution.copy_assignment(uuid,uuid,uuid,timestamptz,timestamptz)'::regprocedure;
-SELECT ok(prosrc ~ 'PERFORM 1 FROM institution\.assignment a\s+WHERE a\.course_id = p_source_course[^;]*ORDER BY a\.id\s+FOR SHARE;',
-  'copy_course_assignments locks every source assignment FOR SHARE, by id, before reading them')
+-- Under READ COMMITTED the set copied is the set that the locking statement took (an assignment
+-- published after it is not read unlocked), and the versions are read only for that set.
+SELECT ok(prosrc ~ 'SELECT coalesce\(array_agg\(l\.id\), ''\{\}''\)\s+INTO v_ids\s+FROM \(SELECT a\.id FROM institution\.assignment a\s+WHERE a\.course_id = p_source_course[^;]*ORDER BY a\.id\s+FOR SHARE\) l;',
+  'copy_course_assignments takes the set it copies from the rows it locks FOR SHARE, by id')
+  FROM pg_proc WHERE oid = 'institution.copy_course_assignments(uuid,uuid,uuid,integer)'::regprocedure;
+SELECT ok(prosrc ~ 'FOR SHARE\) l;\s+SELECT coalesce\(array_agg\(a\.id ORDER BY v\.due_at, v\.title, a\.id\), ''\{\}''\)[^;]*WHERE a\.id = ANY \(v_ids\)'
+          AND prosrc !~ 'JOIN institution\.assignment_version[^;]*WHERE a\.course_id = p_source_course',
+  'and reads the versions, by a later statement, of that locked set only')
   FROM pg_proc WHERE oid = 'institution.copy_course_assignments(uuid,uuid,uuid,integer)'::regprocedure;
 SELECT ok(position('FOR SHARE' IN prosrc) < position('institution.work_milestone' IN prosrc),
   'copy_assignment takes the lock before it reads the milestones')
