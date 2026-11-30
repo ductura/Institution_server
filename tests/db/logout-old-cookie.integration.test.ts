@@ -143,6 +143,7 @@ import {
   createStudentDeadlineHistoryRouteFor,
   createSubmissionWithdrawalRoutesFor,
   createAssignmentCopyRouteFor,
+  createCourseCopyRouteFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
@@ -2614,6 +2615,12 @@ const SESSION_ROUTES = {
     body: () => ({ requestKey: randomUUID(), courseId: randomUUID() }),
     live: 404,
   },
+  // FUN-KOPIJA-SRV: a live session that teaches no such course gets 404.
+  "teacher.course-assignments-copy.post": {
+    path: `/api/v1/teacher/courses/${randomUUID()}/assignments-copy`,
+    body: () => ({ requestKey: randomUUID(), targetCourseId: randomUUID(), shiftDays: 0 }),
+    live: 404,
+  },
   // SRV-1109: a live session that teaches no such assignment gets 404.
   "teacher.merlin-roster.get": {
     method: "GET",
@@ -3131,6 +3138,7 @@ const FACTORIES = [
   "createStudentDeadlineHistoryRouteFor",
   "createSubmissionWithdrawalRoutesFor",
   "createAssignmentCopyRouteFor",
+  "createCourseCopyRouteFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
   "createTeacherSubmissionsBulkRoutesFor",
@@ -3311,6 +3319,7 @@ const MOUNTED = [
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
   createStudentDeadlineHistoryRouteFor(databases.main),
   createAssignmentCopyRouteFor(databases.main),
+  createCourseCopyRouteFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),

@@ -174,23 +174,25 @@ describe("the repo's own versions", () => {
   // DAN-974-3: test-fakes-v3.0.0 sits on an older commit and tags cannot move
   // (U10), so 3.0.0 is skipped and 3.0.1 is the floor.
   // DAN-974-4: 3.1.0 was the floor (two new routes, additive; API_VERSION unchanged).
-  // #343: FakeOidcOptions gained `accounts?`, a major by the #92 rule; 4.0.0 is the floor.
-  it("takes test-fakes-v4.0.0 and refuses the 3.x and older lines", () => {
+  // #343: FakeOidcOptions gained `accounts?`, a major by the #92 rule; 4.0.0 was the floor.
+  // 30. 11.: oidc/staging (StagingSettings in FakeOidcOptions, Env changed) is a major
+  // by the #92 rule, approved by the owner; 5.0.0 is the floor.
+  it("takes test-fakes-v5.0.0 and refuses the 4.x and older lines", () => {
     for (const name of [
-      "test-fakes-v3.0.0",
-      "test-fakes-v3.0.1",
-      "test-fakes-v3.1.0",
+      "test-fakes-v4.0.0",
+      "test-fakes-v4.0.1",
+      "test-fakes-v4.1.0",
+      "test-fakes-v4.99.0",
       "test-fakes-v3.1.1",
-      "test-fakes-v3.99.0",
       "test-fakes-v2.0.0",
       "test-fakes-v1.99.0",
       "test-fakes-v0.2.1",
     ])
       expect(() => checkTag(input(name, real))).toThrow(/version/);
-    expect(() => checkTag(input("test-fakes-v5.0.0", real))).toThrow(/version 5\.0\.0/);
-    expect(checkTag(input("test-fakes-v4.0.0", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v4.0.1", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v4.1.0", real))).toBe("test-fakes");
+    expect(() => checkTag(input("test-fakes-v6.0.0", real))).toThrow(/version 6\.0\.0/);
+    expect(checkTag(input("test-fakes-v5.0.0", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v5.0.1", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v5.1.0", real))).toBe("test-fakes");
   });
 });
 

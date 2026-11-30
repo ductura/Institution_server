@@ -50,6 +50,7 @@ import {
   createSubmissionWithdrawalRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createAssignmentCopyRouteFor,
+  createCourseCopyRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
   createWorkInterviewPdfRouteFor,
@@ -623,6 +624,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createAssignmentCopyRouteFor(databases.main)",
     ids: ["teacher.assignment-copy.post"],
     routes: () => [createAssignmentCopyRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // FUN-KOPIJA-SRV: copying the assignments of a course over the main database.
+    call: "createCourseCopyRouteFor(databases.main)",
+    ids: ["teacher.course-assignments-copy.post"],
+    routes: () => [createCourseCopyRouteFor(NO_ACTOR).contract.id],
   },
   {
     // SRV-1109: the Merlin roster of an assignment and its CSV over the main database.
@@ -1256,6 +1263,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.submission-withdrawal.get",
       "teacher.submission-withdrawal.post",
       "teacher.assignment-copy.post",
+      "teacher.course-assignments-copy.post",
       "teacher.merlin-roster.get",
       "teacher.merlin-roster-csv.get",
       "teacher.merlin-packages.post",

@@ -119,6 +119,7 @@ import {
   createSubmissionWithdrawalRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createAssignmentCopyRouteFor,
+  createCourseCopyRouteFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
@@ -657,6 +658,8 @@ async function main(): Promise<void> {
       ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
       // SRV-1904 (P-D4): the teacher copies an assignment into a course they teach.
       createAssignmentCopyRouteFor(databases.main),
+      // FUN-KOPIJA-SRV: the teacher copies the assignments of a course into another they teach.
+      createCourseCopyRouteFor(databases.main),
       // SRV-1109: the Merlin roster of an assignment and its CSV, for its teacher.
       ...createMerlinRosterRoutesFor(databases.main).map((route) =>
         excludePracticeAssignment(route, databases.main),

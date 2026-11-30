@@ -1,0 +1,5 @@
+# HTTP za kopiranje zadataka kolegija
+
+`POST /api/v1/teacher/courses/{courseId}/assignments-copy` (FUN-KOPIJA-SRV): nastavnik dvaju kolegija kopira sve zadatke izvornog kolegija `{courseId}` koji nisu mentorski u ciljni kolegij. Tijelo je `{requestKey, targetCourseId, shiftDays}` (`shiftDays` 0..731 kalendarskih dana), najviše 1 KiB. Odgovor 201 nosi `copies: [{sourceId, id}]` (najviše 100) redom roka, naslova i id-a izvora. Svaka kopija je ono što daje kopiranje jednog zadatka (verzija 1, rubrika zadnje verzije i međurokovi), s otvaranjem, rokom i međurokovima pomaknutima za `shiftDays` dana po Europe/Zagreb; izvori se ne mijenjaju, a predaje i retci o studentima se ne kopiraju.
+
+Kolegij bez pristupa, druge ustanove, nepoznat i neispravan id daju isti 404 (C-23). Isti kolegij dvaput, više od 100 zadataka, AI pravilo šire od ciljnog kolegija i međurok izvan datuma kopije daju 422 i ništa se ne upisuje. Isti ključ s istim argumentima daje iste parove, inače 409. Pravila su u bazi (`institution.copy_course_assignments`); ovdje je samo HTTP rub. Testovi prolaze kroz rukovatelj s dvojnikom porta, a PostgreSQL test kroz stvarnu bazu.

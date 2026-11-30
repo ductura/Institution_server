@@ -109,6 +109,7 @@ export {
   createAssignmentCopyRoute,
   createAssignmentCopyRouteFor,
 } from "./assignment-copy/index.ts";
+export { createCourseCopyRoute, createCourseCopyRouteFor } from "./course-copy/index.ts";
 export { createTeacherSubmissionDetailRouteFor } from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationRouteFor,
