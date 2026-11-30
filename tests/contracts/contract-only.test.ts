@@ -56,6 +56,7 @@ import {
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
+  createPracticeFeedbackRoutesFor,
   createStatementRoutesFor,
   createTeacherMentorshipRequestRoutesFor,
   createMentorshipRequestRoutesFor,
@@ -87,6 +88,7 @@ import {
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
+  createAssignmentMilestonesRoutesFor,
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
@@ -110,6 +112,7 @@ import {
   createProcessSummaryRouteFor,
   createStudentAccessLogRouteFor,
   createStudentAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
   createWebAuthnRoutesFor,
@@ -644,6 +647,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createAssistantRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, the same provider.
+    call: "...createPracticeFeedbackRoutesFor(databases.main, assistantProvider)",
+    ids: ["student.practice-feedback.post"],
+    routes: () => createPracticeFeedbackRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createStatementRoutesFor(databases.main)",
     ids: [
       "student.declaration.get",
@@ -870,6 +879,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createAssignmentRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createAssignmentMilestonesRoutesFor(databases.main)",
+    ids: ["teacher.assignment-milestones.get", "teacher.assignment-milestones.put"],
+    routes: () => createAssignmentMilestonesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createAssignmentCodeTestsRoutesFor(databases.main)",
     ids: [
       "teacher.assignment-code-tests.get",
@@ -1024,6 +1038,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createStudentAssignmentsRouteFor(databases.main)",
     ids: ["student.assignments.get"],
     routes: () => [createStudentAssignmentsRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // FUN-ROKOVI-LJUSKA-SRV: the caller's nearest deadlines for the shell.
+    call: "createUpcomingDeadlinesRouteFor(databases.main)",
+    ids: ["profile.upcoming-deadlines.get"],
+    routes: () => [createUpcomingDeadlinesRouteFor(NO_ACTOR).contract.id],
   },
   {
     // Faza 3 readiness: the student's own access log over the main database (DAN-904).
@@ -1243,6 +1263,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.merlin-package-download.get",
       "student.assistant-request.post",
       "student.assistant-conversation.get",
+      "student.practice-feedback.post",
       "student.declaration.get",
       "student.declaration-conversations.get",
       "student.declaration.put",
@@ -1314,6 +1335,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.assignment-rubric.get",
       "teacher.assignment-rubric.put",
       "student.assignment-rubric.get",
+      "teacher.assignment-milestones.get",
+      "teacher.assignment-milestones.put",
       "teacher.assignment-code-tests.get",
       "teacher.assignment-code-tests.put",
       "student.assignment-code-tests.get",
@@ -1356,6 +1379,7 @@ describe("routes the entry point mounts itself", () => {
       "auth.webauthn-assertion.post",
       "teacher.fast-path.post",
       "student.assignments.get",
+      "profile.upcoming-deadlines.get",
       "student.access-log.get",
       ...STUDENT_WRITE_ROUTES,
     ]);

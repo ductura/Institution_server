@@ -599,6 +599,14 @@ describe("the port is called only for a request in state sent (R2, S5)", () => {
     expect((port as ReturnType<typeof createSyntheticAssistant>).calls).toHaveLength(1);
   });
 
+  it("practice_feedback is refused here before any row, so it spends no budget (FUN-ASISTENT-POVRATNA-SRV)", async () => {
+    const { requests, port, base } = await start();
+    const body = await answerOf(await post(base, { ...BODY, purposeKey: "practice_feedback" }));
+    expect(body).toEqual({ outcome: "purpose_not_allowed", requestId: null, conversationId: null });
+    expect(names(requests)).toEqual([]);
+    expect((port as ReturnType<typeof createSyntheticAssistant>).calls).toHaveLength(0);
+  });
+
   it("the policy revoked between begin and mark_sent: rejected, no call (I3)", async () => {
     const requests = createFakeRequests();
     requests.switches.revoke = true;

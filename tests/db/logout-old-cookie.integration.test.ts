@@ -50,6 +50,7 @@ import {
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
+  createAssignmentMilestonesRoutesFor,
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
@@ -74,6 +75,7 @@ import {
   createNotificationsRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
+  createCloudImportRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
   createWorkExportRouteFor,
@@ -93,6 +95,7 @@ import {
   createStudentNoticeRouteFor,
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentAccessLogRouteFor,
   createStudentConversationsRouteFor,
   createStudentWriteRoutesFor,
@@ -143,6 +146,7 @@ import {
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
+  createPracticeFeedbackRoutesFor,
   createStatementRoutesFor,
   createTeacherMentorshipRequestRoutesFor,
   createWebAuthnRoutesFor,
@@ -624,6 +628,35 @@ const SESSION_ROUTES = {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
     live: 404,
+  },
+  // F4-PM2-R21-SRV: the cloud import; a work it may not import into is 404 before the
+  // provider (off here: no OAuth client); the providers list and disconnect need a live session.
+  "cloud-imports.providers.get": {
+    method: "GET",
+    path: "/api/v1/cloud-imports/providers",
+    body: () => undefined,
+    live: 200,
+  },
+  "work.cloud-imports.connect.post": {
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/google/connect`,
+    body: () => ({ returnPath: "/" }),
+    live: 404,
+  },
+  "work.cloud-imports.versions.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/microsoft/versions?fileRef=b!izmisljeni:01RAD`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.cloud-imports.versions.post": {
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/google/versions`,
+    body: () => ({ fileRef: "izmisljenaDatoteka", versionId: "r1" }),
+    live: 404,
+  },
+  "cloud-imports.disconnect.post": {
+    path: "/api/v1/cloud-imports/google/disconnect",
+    body: () => undefined,
+    live: 204,
   },
   // SRV-18: a live session naming a work it does not own gets 404 and submits nothing.
   "submission.submit.post": {
@@ -1294,6 +1327,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // FUN-ROKOVI-LJUSKA-SRV: the nearest deadlines of the shell.
+  "profile.upcoming-deadlines.get": {
+    method: "GET",
+    path: "/api/v1/me/upcoming-deadlines",
+    body: () => undefined,
+    live: 200,
+  },
   "student.access-log.get": {
     method: "GET",
     path: `/api/v1/student/works/${randomUUID()}/access-log`,
@@ -1399,6 +1439,18 @@ const SESSION_ROUTES = {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/rubric`,
     body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-milestones.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/milestones`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-milestones.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/milestones`,
+    body: () => ({ milestones: [{ title: "Izmišljena etapa", dueAt: "2026-12-05T12:00:00Z" }] }),
     live: 404,
   },
   "teacher.assignment-code-tests.get": {
@@ -2613,6 +2665,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // FUN-ASISTENT-POVRATNA-SRV: an assignment nobody is a student of is 404.
+  "student.practice-feedback.post": {
+    path: `/api/v1/student/assignments/${randomUUID()}/practice-feedback`,
+    headers: { "idempotency-key": randomUUID() },
+    body: () => ({ paragraph: "Izmišljeni odlomak." }),
+    live: 404,
+  },
   "student.declaration.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/declaration`,
@@ -2974,11 +3033,13 @@ const FACTORIES = [
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
+  "createCloudImportRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
   "createWorkMilestonesRoutesFor",
   "createMilestoneTemplateRoutesFor",
   "createAssignmentRubricRoutesFor",
+  "createAssignmentMilestonesRoutesFor",
   "createAssignmentCodeTestsRoutesFor",
   "createQuestionnaireRoutesFor",
   "createWorkRubricRoutesFor",
@@ -3039,6 +3100,7 @@ const FACTORIES = [
   "createStudentNoticeRouteFor",
   "createStudentAssignmentsRouteFor",
   "createStudentMentoredAssignmentsRouteFor",
+  "createUpcomingDeadlinesRouteFor",
   "createStudentAccessLogRouteFor",
   "createStudentWriteRoutesFor",
   "createMeRouteFor",
@@ -3073,6 +3135,7 @@ const FACTORIES = [
   "createMerlinPackageRoutesFor",
   "createTeacherSubmissionsBulkRoutesFor",
   "createAssistantRoutesFor",
+  "createPracticeFeedbackRoutesFor",
   "createStudentConversationsRouteFor",
   "createStatementRoutesFor",
   "createTeacherMentorshipRequestRoutesFor",
@@ -3144,11 +3207,16 @@ const MOUNTED = [
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
+  ...createCloudImportRoutesFor(databases.main, ENV, {
+    fetch: () => Promise.reject(new Error("no provider in this test")),
+    appOrigin: ORIGIN,
+  }),
   ...createConsultationRecordRoutesFor(databases.main),
   ...createEventDisputeRoutesFor(databases.main),
   ...createWorkMilestonesRoutesFor(databases.main),
   ...createMilestoneTemplateRoutesFor(databases.main),
   ...createAssignmentRubricRoutesFor(databases.main),
+  ...createAssignmentMilestonesRoutesFor(databases.main),
   ...createAssignmentCodeTestsRoutesFor(databases.main),
   ...createQuestionnaireRoutesFor(databases.main),
   ...createWorkRubricRoutesFor(databases.main),
@@ -3210,6 +3278,7 @@ const MOUNTED = [
   createStudentNoticeRouteFor(databases.main),
   createStudentAssignmentsRouteFor(databases.main),
   createStudentMentoredAssignmentsRouteFor(databases.main),
+  createUpcomingDeadlinesRouteFor(databases.main),
   createStudentAccessLogRouteFor(databases.main),
   ...createStudentWriteRoutesFor(databases.main),
   createMeRouteFor(databases.main),
@@ -3246,6 +3315,7 @@ const MOUNTED = [
   ...createMerlinPackageRoutesFor(databases.main),
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),
   ...createAssistantRoutesFor(databases.main),
+  ...createPracticeFeedbackRoutesFor(databases.main),
   createStudentConversationsRouteFor(databases.main),
   ...createStatementRoutesFor(databases.main),
   ...createTeacherMentorshipRequestRoutesFor(databases.main),
@@ -3515,6 +3585,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("student.") ||
         id.startsWith("student-work.") ||
         id.startsWith("work.") ||
+        id.startsWith("cloud-imports.") ||
         id.startsWith("mentorship.") ||
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||

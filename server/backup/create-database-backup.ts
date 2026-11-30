@@ -129,7 +129,8 @@ function setName(date: Date): string {
   return `ductura-backup-${iso.slice(0, 19).replace(/[-:]/g, "")}Z`;
 }
 
-function setTime(name: string): number | null {
+/** The UTC time in a set name, or null for any other name. */
+export function backupSetTime(name: string): number | null {
   const match = BACKUP_SET_PATTERN.exec(name);
   if (!match) return null;
   const [, y, mo, d, h, mi, s] = match.map(Number) as number[];
@@ -232,7 +233,7 @@ export async function removeExpiredSets(
   const removed: string[] = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name === keep) continue;
-    const time = setTime(entry.name);
+    const time = backupSetTime(entry.name);
     if (time === null || time >= limit) continue;
     await rm(join(directory, entry.name), { recursive: true, force: true });
     removed.push(entry.name);

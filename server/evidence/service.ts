@@ -31,6 +31,7 @@ import {
   REVISION_ZERO_JCS,
   REVISION_ZERO_V2_JCS,
   REVISION_ZERO_V3_JCS,
+  REVISION_ZERO_V4_JCS,
   sheetRevisionZeroDocument,
   SLIDES_REVISION_ZERO_JCS,
   verifyCanonicalEvidencePayloadV2,
@@ -195,6 +196,8 @@ function revisionZeroOf(kind: "text" | "slides" | "spreadsheet", version: number
   if (version === 1) return REVISION_ZERO_JCS;
   if (version === 2) return REVISION_ZERO_V2_JCS;
   if (version === 3) return REVISION_ZERO_V3_JCS;
+  // KR-V4-SRV: a work opened at the v4 revision 0 is checked from it too.
+  if (version === 4) return REVISION_ZERO_V4_JCS;
   return null;
 }
 

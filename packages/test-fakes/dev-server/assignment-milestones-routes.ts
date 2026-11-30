@@ -1,0 +1,123 @@
+import { randomUUID } from "node:crypto";
+
+import type { Handlers } from "./server.ts";
+import { teachesCourse, type Account, type State, type Work, type WorkMilestone } from "./state.ts";
+
+// FUN-PLANER-SRV: the milestones (interim deadlines) of a course assignment on the dev fake
+// server. The teacher of the course reads and replaces the whole list; anyone else, a mentorship
+// assignment, an unknown and a foreign assignment read the same 404. The list is shared with
+// milestone-routes.ts: work.milestones.get and work.milestone-states.get of a work in the
+// assignment answer these milestones after the work's own, a teacher of the work moves the
+// deadline of one for that work only, and submitting one is 409 (a deadline only, nobody
+// approves it). The real rules are 20261221140000_assignment_milestones.sql.
+
+type Stored = { id: string; title: string; description: string; dueAt: string };
+
+// Keyed by the assignments array, which a reset of the state replaces (the State object itself is kept).
+const lists = new WeakMap<object, Map<string, Stored[]>>();
+/** The deadline of one course milestone moved for one work: key documentId + "/" + milestoneId. */
+const moved = new WeakMap<object, Map<string, string>>();
+
+const listsOf = (state: State): Map<string, Stored[]> => {
+  const all = lists.get(state.assignments) ?? new Map<string, Stored[]>();
+  lists.set(state.assignments, all);
+  return all;
+};
+const movedOf = (state: State): Map<string, string> => {
+  const all = moved.get(state.assignments) ?? new Map<string, string>();
+  moved.set(state.assignments, all);
+  return all;
+};
+
+/** The course milestones of a work, in their order, with this work's own deadlines. */
+export function courseMilestonesOfWork(state: State, work: Work): WorkMilestone[] {
+  const own = movedOf(state);
+  return (lists.get(state.assignments)?.get(work.assignmentId) ?? []).map((m) => ({
+    id: m.id,
+    title: m.title,
+    description: m.description,
+    dueAt: own.get(`${work.documentId}/${m.id}`) ?? m.dueAt,
+    state: "open" as const,
+  }));
+}
+
+/** Moves the deadline of one course milestone for one work; null when the work has no such milestone. */
+export function moveCourseMilestoneDue(
+  state: State,
+  work: Work,
+  milestoneId: string,
+  dueAt: string,
+): WorkMilestone | null {
+  const known = lists.get(state.assignments)?.get(work.assignmentId) ?? [];
+  if (!known.some((m) => m.id === milestoneId)) return null;
+  movedOf(state).set(`${work.documentId}/${milestoneId}`, dueAt);
+  return courseMilestonesOfWork(state, work).find((m) => m.id === milestoneId) ?? null;
+}
+
+/** The course assignment the account teaches the course of, or null (C-23: one answer for all else). */
+function taught(state: State, account: Account, id: string) {
+  const assignment = state.assignments.find((a) => a.id === id.toLowerCase());
+  const course = state.courses.find((c) => c.id === assignment?.courseId);
+  if (assignment === undefined || course === undefined || !teachesCourse(course, account)) {
+    return null;
+  }
+  if (state.mentorships.some((m) => m.assignmentId === assignment.id)) return null;
+  return assignment;
+}
+
+const answer = (list: readonly Stored[]) => ({
+  milestones: list.map(({ id, title, description, dueAt }) => ({ id, title, description, dueAt })),
+});
+
+export const ASSIGNMENT_MILESTONES_HANDLERS: Handlers = {
+  "teacher.assignment-milestones.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = taught(state, account, params.assignmentId);
+    if (assignment === null) return { error: "not_found" };
+    return { status: 200, body: answer(listsOf(state).get(assignment.id) ?? []) };
+  },
+  "teacher.assignment-milestones.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = taught(state, account, params.assignmentId);
+    if (assignment === null) return { error: "not_found" };
+    const before = listsOf(state).get(assignment.id) ?? [];
+    const opens = Date.parse(assignment.content.opensAt);
+    const closes = Date.parse(assignment.content.dueAt);
+    const kept = new Set<string>();
+    const next: Stored[] = [];
+    let previous = -Infinity;
+    for (const item of body.milestones) {
+      const at = Date.parse(item.dueAt);
+      const id = item.id?.toLowerCase();
+      if (
+        item.title.trim() === "" ||
+        !Number.isFinite(at) ||
+        at < opens ||
+        at > closes ||
+        at < previous ||
+        (id !== undefined && (kept.has(id) || !before.some((m) => m.id === id)))
+      ) {
+        return { error: "invalid_input" };
+      }
+      previous = at;
+      if (id !== undefined) kept.add(id);
+      next.push({
+        id: id ?? randomUUID(),
+        title: item.title,
+        description: item.description ?? "",
+        dueAt: new Date(at).toISOString(),
+      });
+    }
+    const removed = before.filter((m) => !kept.has(m.id)).map((m) => m.id);
+    const progress = [...state.milestoneProgress.keys()];
+    if (removed.some((id) => progress.some((key) => key.endsWith(`/${id}`)))) {
+      return { error: "conflict" };
+    }
+    const own = movedOf(state);
+    for (const key of [...own.keys()]) {
+      if (removed.some((id) => key.endsWith(`/${id}`))) own.delete(key);
+    }
+    listsOf(state).set(assignment.id, next);
+    return { status: 200, body: answer(next) };
+  },
+};

@@ -1,5 +1,26 @@
+import { courseMilestonesOfWork, moveCourseMilestoneDue } from "./assignment-milestones-routes.ts";
 import type { Handlers } from "./server.ts";
-import { readerOf, type MilestoneProgress, type State, type WorkMilestone } from "./state.ts";
+import {
+  readerOf,
+  type MilestoneProgress,
+  type State,
+  type Work,
+  type WorkMilestone,
+} from "./state.ts";
+
+/** The work's own milestones, then those its course teacher set on the assignment (FUN-PLANER-SRV). */
+function milestonesOf(state: State, work: Work): WorkMilestone[] {
+  return [...(state.milestones.get(work.documentId) ?? []), ...courseMilestonesOfWork(state, work)];
+}
+
+/** One milestone of the work; `course` when it is a deadline the course teacher set on the assignment. */
+function findMilestone(state: State, work: Work, milestoneId: string) {
+  const id = milestoneId.toLowerCase();
+  const own = state.milestones.get(work.documentId)?.find((entry) => entry.id === id);
+  if (own !== undefined) return { milestone: own, course: false };
+  const set = courseMilestonesOfWork(state, work).find((entry) => entry.id === id);
+  return set === undefined ? undefined : { milestone: set, course: true };
+}
 
 // SRV-1520: the dev server has no mentorship of a work, so "the mentor" is the
 // teacher reader of the work; the server decides through the mentorship (C-23).
@@ -29,8 +50,10 @@ export const MILESTONE_HANDLERS: Handlers = {
   "work.milestones.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((entry) => entry.documentId === params.documentId);
-    if (readerOf(state, work, account) === null) return { error: "not_found" };
-    return { status: 200, body: { milestones: state.milestones.get(params.documentId) ?? [] } };
+    if (work === undefined || readerOf(state, work, account) === null) {
+      return { error: "not_found" };
+    }
+    return { status: 200, body: { milestones: milestonesOf(state, work) } };
   },
   "work.milestones.patch": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
@@ -38,10 +61,9 @@ export const MILESTONE_HANDLERS: Handlers = {
     const reader = readerOf(state, work, account);
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "teacher") return { error: "forbidden" };
-    const milestone = state.milestones
-      .get(work.documentId)
-      ?.find((entry) => entry.id === params.milestoneId.toLowerCase());
-    if (milestone === undefined) return { error: "not_found" };
+    const found = findMilestone(state, work, params.milestoneId);
+    if (found === undefined) return { error: "not_found" };
+    const { milestone } = found;
     if (work.state === "submitted") return { error: "conflict" };
     const date = new Date(body.dueAt);
     const year = date.getUTCFullYear();
@@ -54,14 +76,20 @@ export const MILESTONE_HANDLERS: Handlers = {
     ) {
       return { error: "invalid_input" };
     }
+    if (found.course) {
+      const set = moveCourseMilestoneDue(state, work, milestone.id, date.toISOString());
+      return set === null ? { error: "not_found" } : { status: 200, body: set };
+    }
     milestone.dueAt = date.toISOString();
     return { status: 200, body: milestone };
   },
   "work.milestone-states.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((entry) => entry.documentId === params.documentId);
-    if (readerOf(state, work, account) === null) return { error: "not_found" };
-    const list = state.milestones.get(params.documentId) ?? [];
+    if (work === undefined || readerOf(state, work, account) === null) {
+      return { error: "not_found" };
+    }
+    const list = milestonesOf(state, work);
     return {
       status: 200,
       body: { milestones: list.map((m) => stateOf(state, params.documentId, m)) },
@@ -73,10 +101,11 @@ export const MILESTONE_HANDLERS: Handlers = {
     const reader = readerOf(state, work, account);
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "owner") return { error: "forbidden" };
-    const milestone = state.milestones
-      .get(work.documentId)
-      ?.find((entry) => entry.id === params.milestoneId.toLowerCase());
-    if (milestone === undefined) return { error: "not_found" };
+    const found = findMilestone(state, work, params.milestoneId);
+    if (found === undefined) return { error: "not_found" };
+    const { milestone } = found;
+    // A milestone of an assignment without a mentorship is a deadline only: nobody approves it.
+    if (found.course) return { error: "conflict" };
     const key = `${work.documentId}/${milestone.id}`;
     const current = state.milestoneProgress.get(key);
     if (current !== undefined && current.state !== "revision_requested")
@@ -99,10 +128,9 @@ export const MILESTONE_HANDLERS: Handlers = {
     const reader = readerOf(state, work, account);
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "teacher") return { error: "forbidden" };
-    const milestone = state.milestones
-      .get(work.documentId)
-      ?.find((entry) => entry.id === params.milestoneId.toLowerCase());
-    if (milestone === undefined) return { error: "not_found" };
+    const found = findMilestone(state, work, params.milestoneId);
+    if (found === undefined) return { error: "not_found" };
+    const { milestone } = found;
     if (body.comment.trim() === "") return { error: "invalid_input" };
     const progress = state.milestoneProgress.get(`${work.documentId}/${milestone.id}`);
     if (progress?.state !== "submitted") return { error: "conflict" };
@@ -118,10 +146,9 @@ export const MILESTONE_HANDLERS: Handlers = {
     const reader = readerOf(state, work, account);
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "teacher") return { error: "forbidden" };
-    const milestone = state.milestones
-      .get(work.documentId)
-      ?.find((entry) => entry.id === params.milestoneId.toLowerCase());
-    if (milestone === undefined) return { error: "not_found" };
+    const found = findMilestone(state, work, params.milestoneId);
+    if (found === undefined) return { error: "not_found" };
+    const { milestone } = found;
     const progress = state.milestoneProgress.get(`${work.documentId}/${milestone.id}`);
     if (progress?.state !== "submitted") return { error: "conflict" };
     progress.state = "approved";
@@ -135,12 +162,20 @@ export const MILESTONE_HANDLERS: Handlers = {
     const reader = readerOf(state, work, account);
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "teacher") return { error: "forbidden" };
-    const milestone = state.milestones
-      .get(work.documentId)
-      ?.find((entry) => entry.id === params.milestoneId.toLowerCase());
-    if (milestone === undefined) return { error: "not_found" };
+    const found = findMilestone(state, work, params.milestoneId);
+    if (found === undefined) return { error: "not_found" };
+    const { milestone } = found;
     if (body.title === undefined && body.dueAt === undefined) return { error: "invalid_input" };
     if (body.dueAt !== undefined && work.state === "submitted") return { error: "conflict" };
+    if (found.course) {
+      // A title changes only on the assignment of a mentorship.
+      if (body.title !== undefined) return { error: "conflict" };
+      const due = new Date(body.dueAt!).toISOString();
+      const set = moveCourseMilestoneDue(state, work, milestone.id, due);
+      return set === null
+        ? { error: "not_found" }
+        : { status: 200, body: stateOf(state, work.documentId, set) };
+    }
     if (body.title !== undefined) milestone.title = body.title;
     if (body.dueAt !== undefined) milestone.dueAt = new Date(body.dueAt).toISOString();
     return { status: 200, body: stateOf(state, work.documentId, milestone) };
@@ -153,7 +188,12 @@ export const MILESTONE_HANDLERS: Handlers = {
     if (reader !== "teacher") return { error: "forbidden" };
     const list = state.milestones.get(work.documentId) ?? [];
     const at = list.findIndex((entry) => entry.id === params.milestoneId.toLowerCase());
-    if (at < 0) return { error: "not_found" };
+    if (at < 0) {
+      // The course teacher sets those on the assignment; no mentor deletes them here.
+      return findMilestone(state, work, params.milestoneId) === undefined
+        ? { error: "not_found" }
+        : { error: "forbidden" };
+    }
     if (state.milestoneProgress.has(`${work.documentId}/${list[at]!.id}`)) {
       return { error: "conflict" };
     }

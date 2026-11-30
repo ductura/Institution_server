@@ -1,4 +1,4 @@
--- SRV-8D dorada-zahtjev-rok (20261221150000): the due date of one revision
+-- SRV-8D dorada-zahtjev-rok (20261221210000): the due date of one revision
 -- request. Who may set and read it, which values are refused, and that no
 -- transition changes it. Every person, document and text below is invented.
 BEGIN;

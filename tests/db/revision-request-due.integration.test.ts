@@ -8,7 +8,7 @@ import { execute } from "../../server/http/revision-requests/index.ts";
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
-// SRV-8D dorada-zahtjev-rok (20261221150000): the due date of a revision
+// SRV-8D dorada-zahtjev-rok (20261221210000): the due date of a revision
 // request through the store of POST /api/v1/revision-requests/{action} over
 // the real createWithActor and the real RPCs. The teacher sets it on create,
 // a due date not after the database's present is ZD422 and writes nothing,
