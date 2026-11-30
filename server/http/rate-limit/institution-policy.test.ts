@@ -96,7 +96,14 @@ async function startLogin(egress: ReturnType<typeof setup>["egress"], ip = INSID
 const callback = (state: string, cookie: string, ip = INSIDE) =>
   request(ip, "GET", `/api/v1/auth/callback?code=c&state=${state}`, cookie);
 
+/** Sixteen ranges of RFC 5737 (198.51.100.0/24 in /28 pieces), the most a policy holds. */
+const SIXTEEN_RANGES = Array.from({ length: 16 }, (_, i) => `198.51.100.${i * 16}/28=300`);
+
 describe("parseEgressPolicy", () => {
+  it("holds up to sixteen ranges", () => {
+    expect(parseEgressPolicy(SIXTEEN_RANGES.join(","))).toHaveLength(16);
+  });
+
   it("is off when unset or blank", () => {
     expect(parseEgressPolicy(undefined)).toEqual([]);
     expect(parseEgressPolicy("  ")).toEqual([]);
@@ -118,7 +125,7 @@ describe("parseEgressPolicy", () => {
     "198.51.100.0/24 = 300",
     "198.51.100.0/24=300;203.0.113.0/24=300",
     "not-an-address=300",
-    Array.from({ length: 17 }, (_, i) => `198.51.${i}.0/24=300`).join(","),
+    [...SIXTEEN_RANGES, "203.0.113.0/28=300"].join(","),
   ])("refuses %j and names the variable, never the value", (value) => {
     expect(parseEgressPolicy(value)).toBeNull();
     const { policy, problems } = readEgressPolicy({ [EGRESS_POLICY_VARIABLE]: value });
