@@ -989,8 +989,11 @@ export * from "./assistant-tools/index.ts";
 export { SWEEP_DUE_MAX, sweepDue, type SweepDue } from "./assistant/index.ts";
 export {
   createPracticeFeedbackPort,
+  createPracticeFeedbackSwitchPort,
   type PracticeFeedbackAvailability,
   type PracticeFeedbackPort,
+  type PracticeFeedbackSwitch,
+  type PracticeFeedbackSwitchPort,
 } from "./assistant/index.ts";
 
 export {

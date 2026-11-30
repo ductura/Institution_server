@@ -58,6 +58,7 @@ import {
   type AssistantProvider,
   type InstructionsComposer,
 } from "./index.ts";
+import { createPracticeFeedbackSwitchRoutesFor } from "./practice-feedback-switch.ts";
 import { practiceNoticeFrom, type PracticeNoticeReader } from "./practice-notice.ts";
 
 export { practiceNoticeFrom, type PracticeNoticeReader } from "./practice-notice.ts";
@@ -185,17 +186,22 @@ export function createPracticeFeedbackRoutes(deps: PracticeFeedbackRouteDeps): R
 }
 
 /**
- * The production route over main's withActor and the server's provider (null
- * without a key: every request answers 503 ai_disabled after the relation).
+ * The production routes over main's withActor and the server's provider (null
+ * without a key: every request answers 503 ai_disabled after the relation),
+ * and the teacher's switch of the feedback (teacher.practice-feedback.get, .put).
  */
 export function createPracticeFeedbackRoutesFor(
   main: { withActor: WithActor },
   provider: AssistantProvider | null = PRODUCTION_ASSISTANT_PROVIDER,
 ): Route[] {
-  return createPracticeFeedbackRoutes({
-    requests: createAssistantRequests(main.withActor),
-    practice: createPracticeFeedbackPort(main.withActor),
-    notice: practiceNoticeFrom(main.withActor),
-    provider,
-  });
+  return [
+    ...createPracticeFeedbackRoutes({
+      requests: createAssistantRequests(main.withActor),
+      practice: createPracticeFeedbackPort(main.withActor),
+      notice: practiceNoticeFrom(main.withActor),
+      provider,
+    }),
+    // FUN-ASISTENT-POVRATNA-SRV2: the teacher's switch of the same feedback.
+    ...createPracticeFeedbackSwitchRoutesFor(main),
+  ];
 }

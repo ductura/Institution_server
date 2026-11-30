@@ -100,6 +100,11 @@ export {
   type PracticeFeedbackRouteDeps,
   type PracticeNoticeReader,
 } from "./practice-feedback.ts";
+// FUN-ASISTENT-POVRATNA-SRV2: the teacher's switch of that feedback.
+export {
+  createPracticeFeedbackSwitchRoutes,
+  createPracticeFeedbackSwitchRoutesFor,
+} from "./practice-feedback-switch.ts";
 export {
   CONFIG_VERSION_PATTERN,
   parseAssistantProviderConfig,
