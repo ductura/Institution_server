@@ -11,7 +11,9 @@ import {
   type AllowedNetworks,
   clientIpLayer,
   createTrafficRecorder,
+  type EdgeIpKeys,
   NO_ALLOWED_NETWORKS,
+  NO_EDGE_IP_KEYS,
   NO_TRUSTED_PROXIES,
   type RateLimiter,
   type TrafficRecorder,
@@ -167,7 +169,9 @@ const armedBefore =
 
 /**
  * Without trustedProxies (TRUSTED_PROXIES) X-Forwarded-For is never read and
- * the client IP is the direct peer (S-1C.1, DAN-790). Without rateLimiter
+ * the client IP is the direct peer (S-1C.1, DAN-790); without edgeIpKeys
+ * (DUCTURA_EDGE_IP_KEY) the web server's signed address is never read
+ * (SRV-IP-LANAC). Without rateLimiter
  * the limit has the catalogue's defaults (S-1C.3, DAN-814); every server
  * built here has one, so no caller can leave step 4 open. Without
  * allowedNetworks operator paths are open to every network (S-1C.2, DAN-832-1);
@@ -179,6 +183,7 @@ const armedBefore =
 export function createLayers(options: {
   readonly expectedOrigin: string | null;
   readonly trustedProxies?: TrustedProxies;
+  readonly edgeIpKeys?: EdgeIpKeys;
   readonly rateLimiter?: RateLimiter;
   readonly rateLimitLog?: RateLimitLog;
   readonly allowedNetworks?: () => AllowedNetworks;
@@ -194,7 +199,10 @@ export function createLayers(options: {
       ? undefined
       : createTrafficRecorder({ write: options.trafficLog, routeOf: trafficRouteOf, requestIdOf });
   return Object.freeze({
-    clientIp: clientIpLayer(options.trustedProxies ?? NO_TRUSTED_PROXIES),
+    clientIp: clientIpLayer(
+      options.trustedProxies ?? NO_TRUSTED_PROXIES,
+      options.edgeIpKeys ?? NO_EDGE_IP_KEYS,
+    ),
     ipRules: armedBefore(
       recorder,
       ipRulesLayer(options.allowedNetworks ?? (() => NO_ALLOWED_NETWORKS), denials),
