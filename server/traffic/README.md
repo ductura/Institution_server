@@ -17,6 +17,13 @@ IP klijenta (`client-ip.ts`, ugovor Ductus#1836 c.6900102277):
 - Unos dulji od 53 znaka (nakon skidanja razmaka) je neispravan i ne čita se.
 - Sloj nikad ne odbija ni ne baca. Bez adrese socketa IP je `null`. Nijedna vrijednost zaglavlja ne ide u zapis.
 
+Potpisana adresa web poslužitelja (`edge-ip.ts` i `signedClientIp` u `client-ip.ts`, SRV-IP-LANAC, Ductus#2063 c.7281319823, žica c.7281379758; isto u WEB-IP-LANAC):
+
+- Web poslužitelj (Next.js skok) šalje `x-ductura-client-ip` (adresa svog klijenta), `x-ductura-client-ip-ts` (unix sekunde) i `x-ductura-client-ip-sig` = base64url bez `=` od HMAC-SHA256(ključ, `v1|adresa|ts|METODA|putanja`), UTF-8. Putanja je request-target koji server prima, do prvog `?`, bez dekodiranja.
+- `DUCTURA_EDGE_IP_KEY`: jedan ili dva heks ključa (32 do 512 bajta) odvojena zarezom; drugi je za rotaciju i potpis vrijedi pod bilo kojim. Prazno ili neodređeno: zaglavlja se nikad ne čitaju i ništa se ne mijenja. Neheks, kraći ključ, prazan unos, isti ključ dvaput ili više od dva ključa zaustavljaju pokretanje.
+- Potpisana adresa ima prednost pred `X-Forwarded-For` samo kad je svako od tri zaglavlja jedan niz, `ts` unutar ±60 s od sata servera (znamenke bez vodeće nule), adresa kanonska (IPv4 točkasto bez vodećih nula, IPv6 po RFC 5952; mapped IPv4, zona, port i zagrade nisu kanonski) i potpis valjan za metodu i putanju zahtjeva. Potpis se uspoređuje u konstantnom vremenu sa svim ključevima, a nekanonski base64url (`=`, `+`, `/`, neiskorišteni bitovi) se odbija. Inače se zaglavlja zanemaruju i vrijede pravila gore, nepromijenjena.
+- Zaglavlja, potpis i ključ nikad ne idu u zapis.
+
 IP prava (`ip-rules.ts`, ugovor Ductus#1836, DAN-832-1):
 
 - Popis dopuštenih mreža vrijedi samo za operatorske staze: `/api/v1/ops` i sve ispod. Staza se čita šire od routera: bez sheme i hosta apsolutnog cilja, bez upita i `#`, bez obzira na velika slova i s nizom `/` kao jednim. Ostale staze pravilo ne gleda.
@@ -67,7 +74,8 @@ Brojači ograničenja, brojači metrike prometa i zbrojevi prometa po minuti u m
 - `TRAFFIC_SCHEMAS`: sheme, za sada prazne (`schemas.ts`);
 - `TrafficService`: tip servisa bez članova (`service.ts`);
 - `parseTrustedProxies`, `NO_TRUSTED_PROXIES`, `TrustedProxies`: popis povjerljivih proxyja (`client-ip.ts`);
-- `clientIpLayer`: korak 2 pipelinea; `clientIpOf(request)`: IP koji je korak zapisao, za korake 3 do 5 (`client-ip.ts`);
+- `parseEdgeIpKeys`, `NO_EDGE_IP_KEYS`, `EdgeIpKeys`: ključevi `DUCTURA_EDGE_IP_KEY` (`edge-ip.ts`);
+- `clientIpLayer`: korak 2 pipelinea (s ključevima iz `DUCTURA_EDGE_IP_KEY` prvo potpisana adresa); `clientIpOf(request)`: IP koji je korak zapisao, za korake 3 do 5 (`client-ip.ts`);
 - `createTrafficRecorder`, `TRAFFIC_METHODS`, `STATUS_CLOSED_EARLY`, `MAX_DURATION_MS` i tipovi: zapis prometa, korak 5 (`traffic-record.ts`);
 - `createTrafficTally` i tipovi `TrafficTally`, `TrafficSample`, `TrafficMetric`: izvor metrike iz zapisa prometa (`traffic-tally.ts`);
 - `createTrafficSummary`, `MAX_WINDOW_MINUTES`, `MAX_ENTRIES`, `TRAFFIC_SUMMARY_ERROR_CODES` i tipovi: zbrojevi prometa po ruti, statusu i prozoru (`traffic-summary.ts`);

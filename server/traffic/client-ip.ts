@@ -6,8 +6,23 @@
 // compared as numbers (32 or 128 bits), never as text, and an IPv4-mapped
 // IPv6 address is the IPv4 address everywhere. Nothing here throws on input
 // from the network, and no value from it is ever logged.
+//
+// SRV-IP-LANAC (Ductus#2063 c.7281319823): before all of that, a client
+// address signed by the web server's hop (edge-ip.ts) wins when
+// DUCTURA_EDGE_IP_KEY is set, the signature is valid, the timestamp is within
+// 60 seconds and the address is canonical. Otherwise the signed headers are
+// ignored and the rules above apply unchanged; without a key they are never read.
 import type { IncomingMessage } from "node:http";
 import { isIPv6 } from "node:net";
+
+import {
+  EDGE_IP_HEADERS,
+  EDGE_IP_MAX_SKEW_SECONDS,
+  edgeIpMessage,
+  edgeIpSignatureValid,
+  type EdgeIpKeys,
+  NO_EDGE_IP_KEYS,
+} from "./edge-ip.ts";
 
 type Ip = { readonly v: 4 | 6; readonly n: bigint };
 export type IpRange = { readonly v: 4 | 6; readonly net: bigint; readonly mask: bigint };
@@ -225,6 +240,53 @@ export function resolveClientIp(
   return resolve(remote, () => forwarded, trusted);
 }
 
+/** Unix seconds as the web server writes them: digits, no leading zero. */
+const SECONDS_RE = /^[1-9]\d{0,11}$/u;
+
+/** An address in the one form format() writes; anything else is not canonical. */
+function canonicalIp(text: string): string | null {
+  const ip = text.length <= 45 ? parseIp(text) : null;
+  return ip !== null && format(ip) === text ? text : null;
+}
+
+type HeaderValue = string | readonly string[] | undefined;
+
+/** What the signed check reads from a request; tests build it by hand. */
+export type EdgeIpRequest = {
+  readonly method: string | undefined;
+  readonly url: string | undefined;
+  readonly header: (name: string) => HeaderValue;
+};
+
+/**
+ * The client address the web server signed, or null when there is no key or
+ * the headers do not pass every check: each of the three a single string,
+ * the timestamp within EDGE_IP_MAX_SKEW_SECONDS of nowMs, the address
+ * canonical and the signature valid for this method and path (the
+ * request-target up to "?", as received).
+ */
+export function signedClientIp(
+  request: EdgeIpRequest,
+  keys: EdgeIpKeys,
+  nowMs: number,
+): string | null {
+  if (keys.length === 0) return null;
+  const address = request.header(EDGE_IP_HEADERS.address);
+  const timestamp = request.header(EDGE_IP_HEADERS.timestamp);
+  const signature = request.header(EDGE_IP_HEADERS.signature);
+  if (typeof address !== "string" || typeof timestamp !== "string") return null;
+  if (typeof signature !== "string") return null;
+  const { method, url } = request;
+  if (typeof method !== "string" || typeof url !== "string" || !url.startsWith("/")) return null;
+  if (!SECONDS_RE.test(timestamp)) return null;
+  if (Math.abs(Number(timestamp) - nowMs / 1000) > EDGE_IP_MAX_SKEW_SECONDS) return null;
+  if (canonicalIp(address) === null) return null;
+  const query = url.indexOf("?");
+  const path = query < 0 ? url : url.slice(0, query);
+  const message = edgeIpMessage(address, timestamp, method, path);
+  return edgeIpSignatureValid(keys, message, signature) ? address : null;
+}
+
 const RESOLVED = new WeakMap<IncomingMessage, string | null>();
 
 /** The client IP the clientIp layer recorded; null before it ran or without an address. */
@@ -232,16 +294,26 @@ export function clientIpOf(request: IncomingMessage): string | null {
   return RESOLVED.get(request) ?? null;
 }
 
-/** Step 2: records the client IP and always lets the request through. */
-export function clientIpLayer(trusted: TrustedProxies) {
+/**
+ * Step 2: records the client IP and always lets the request through. With
+ * edgeIpKeys (DUCTURA_EDGE_IP_KEY) a valid signed address comes first; now
+ * is the clock for its timestamp.
+ */
+export function clientIpLayer(
+  trusted: TrustedProxies,
+  edgeIpKeys: EdgeIpKeys = NO_EDGE_IP_KEYS,
+  now: () => number = Date.now,
+) {
   return async (request: IncomingMessage): Promise<"next"> => {
     let ip: string | null = null;
     try {
-      ip = resolve(
-        request.socket?.remoteAddress,
-        () => request.headers["x-forwarded-for"],
-        trusted,
-      );
+      ip =
+        signedClientIp(
+          { method: request.method, url: request.url, header: (name) => request.headers[name] },
+          edgeIpKeys,
+          now(),
+        ) ??
+        resolve(request.socket?.remoteAddress, () => request.headers["x-forwarded-for"], trusted);
     } catch {
       ip = null;
     }
