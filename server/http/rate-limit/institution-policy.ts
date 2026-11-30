@@ -1,6 +1,6 @@
 // SRV-NAT-POLITIKA: a separate traffic policy for a confirmed egress of an
 // institution (a faculty NAT). The base limits of the public entrance stay as
-// they are (login 30, save 1200, default 3000, enroll 60 per IP a minute);
+// they are (DEFAULT_RATE_LIMITS of server/traffic and their variables);
 // only a client IP inside a range of DUCTURA_RATE_LIMIT_EGRESS_POLICY gets the
 // buckets of its profile. The address is the one the clientIp layer resolved
 // (server/traffic client-ip.ts), never a header read here. Every bucket has a
