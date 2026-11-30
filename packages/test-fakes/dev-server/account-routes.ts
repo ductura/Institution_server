@@ -114,6 +114,26 @@ export const ACCOUNT_HANDLERS: Handlers = {
         }
       : { status: 200, body: { confirmed: false, code: "staff_affiliation_missing" } };
   },
+  // SRV-DS-ISVU-SINK: the fake has no roster import, so every course it holds
+  // counts as synced by ISVU now; an account in no course with no role but
+  // student is unrecognised (it reads enrolment by code), any other is not.
+  "profile.isvu-sync.get": ({ state, account, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const member = state.courses.some(
+      (course) =>
+        course.holderId === account.id ||
+        course.studentIds.includes(account.id) ||
+        course.groups.some(
+          (group) => group.teacherIds.includes(account.id) || group.studentIds.includes(account.id),
+        ),
+    );
+    return {
+      status: 200,
+      body: member
+        ? { syncedAt: now.toISOString(), unrecognized: false }
+        : { syncedAt: null, unrecognized: account.roles.every((role) => role === "student") },
+    };
+  },
   "profile.interface-locale.get": ({ account }) =>
     account === null
       ? { error: "unauthorized" }
