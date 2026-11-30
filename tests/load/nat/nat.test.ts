@@ -5,7 +5,7 @@
 // default 3000 a minute), not read back from the limiter.
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_RATE_LIMITS } from "../../../server/traffic/rate-limit.ts";
+import { DEFAULT_RATE_LIMITS } from "../../../server/traffic/index.ts";
 import {
   burst,
   CLASS_OF_STEP,

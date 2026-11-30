@@ -3,16 +3,14 @@
 // ranges only (RFC 5737); cookies and accounts are invented.
 import type { IncomingMessage } from "node:http";
 
-import { createFakeClock } from "@ductura/test-fakes";
-
-import { clientIpLayer } from "../../../server/traffic/client-ip.ts";
 import {
+  clientIpLayer,
   createRateLimiter,
   DEFAULT_RATE_LIMITS,
   type RateLimitClass,
   type RateLimiter,
   type RateLimits,
-} from "../../../server/traffic/rate-limit.ts";
+} from "../../../server/traffic/index.ts";
 
 /** The three documentation ranges the task allows (RFC 5737). */
 export const NAT_ADDRESS = "192.0.2.10";
@@ -51,7 +49,14 @@ export const REQUESTS = {
 export type Step = keyof typeof REQUESTS;
 
 export function createNatLab(limits: RateLimits = DEFAULT_RATE_LIMITS) {
-  const clock = createFakeClock(0);
+  let current = 0;
+  // A virtual clock: time moves only when the scenario says so.
+  const clock = {
+    nowMs: (): number => current,
+    advance: (ms: number): void => {
+      current += ms;
+    },
+  };
   const limiter: RateLimiter = createRateLimiter({
     limits,
     now: clock.nowMs,
