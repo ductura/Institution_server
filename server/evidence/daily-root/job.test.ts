@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { verifyDailyRoot } from "./daily-root.ts";
+import { parseSignedCheckpointNote } from "./checkpoint-note.ts";
+import { DAILY_CHECKPOINT_FORMAT, verifyDailyCheckpoint } from "./checkpoint.ts";
 import {
-  createDailyRootService,
+  createDailyCheckpointService,
   DAILY_ROOT_EVERY_MS,
   DAILY_ROOT_JOB,
   DAILY_ROOT_OBJECT_GROUP,
+  dailyCheckpointObjectHash,
   dailyRootDay,
   dailyRootJob,
   dailyRootObjectHash,
   DailyRootError,
   registerDailyRoot,
-  type DailyRootDeps,
+  type DailyCheckpointDeps,
   type DailyRootJob,
 } from "./job.ts";
 import {
@@ -20,18 +22,20 @@ import {
   entries,
   entry,
   INSTITUTION,
+  ORIGIN,
 } from "./daily-root.fixture.ts";
 
 const signal = new AbortController().signal;
 // The slot that closes DAY starts at midnight of the next day.
 const SLOT = new Date("2026-11-21T00:00:00.000Z");
 
-function deps(over: Partial<DailyRootDeps> = {}) {
+function deps(over: Partial<DailyCheckpointDeps> = {}) {
   const reads: [string, string][] = [];
   const store = createFakeStore();
   const signer = createFakeSigner();
-  const all: DailyRootDeps = {
+  const all: DailyCheckpointDeps = {
     institutionId: INSTITUTION,
+    origin: ORIGIN,
     readEntries: async (from, to) => {
       reads.push([from.toISOString(), to.toISOString()]);
       return entries(3);
@@ -60,10 +64,10 @@ describe("daily root job", () => {
     expect(seen.map((job) => job.name)).toEqual([DAILY_ROOT_JOB]);
   });
 
-  it("closes the day before the slot, read as [midnight, next midnight)", async () => {
+  it("closes the day before the slot, reading the whole log up to the next midnight", async () => {
     const { deps: d, reads } = deps();
     expect(await dailyRootJob(d).candidates(SLOT, signal)).toBe(3);
-    expect(reads).toEqual([["2026-11-20T00:00:00.000Z", "2026-11-21T00:00:00.000Z"]]);
+    expect(reads).toEqual([["1970-01-01T00:00:00.000Z", "2026-11-21T00:00:00.000Z"]]);
     expect(dailyRootDay(SLOT)).toBe(DAY);
     expect(dailyRootDay(new Date("2026-11-21T00:00:01.000Z"))).toBeNull();
   });
@@ -75,20 +79,87 @@ describe("daily root job", () => {
     expect(store.objects.size).toBe(0);
   });
 
-  it("execute stores one record under the day's key and returns its count", async () => {
+  it("execute stores one v2 checkpoint under the day's key and returns its tree size", async () => {
     const { deps: d, store, signer } = deps();
     expect(await dailyRootJob(d).execute(SLOT, signal)).toBe(3);
-    const key = `v2/${INSTITUTION}/${DAILY_ROOT_OBJECT_GROUP}/${dailyRootObjectHash(DAY)}.json`;
+    const key = `v2/${INSTITUTION}/${DAILY_ROOT_OBJECT_GROUP}/${dailyCheckpointObjectHash(DAY)}.json`;
     const text = store.objects.get(key)!;
     const record = JSON.parse(text);
+    expect(Object.keys(record)).toEqual(["day", "format", "note"]);
     expect(record.day).toBe(DAY);
-    expect(record.count).toBe(3);
-    expect(await verifyDailyRoot(record, entries(3), signer.publicKey)).toEqual({ ok: true });
+    expect(record.format).toBe(DAILY_CHECKPOINT_FORMAT);
+    const note = parseSignedCheckpointNote(record.note)!;
+    expect(note.origin).toBe(ORIGIN);
+    expect(note.treeSize).toBe(3);
+    expect(note.signatures.map((line) => line.name)).toEqual([ORIGIN]);
+    expect(await verifyDailyCheckpoint(record, entries(3), signer.publicKey, ORIGIN)).toEqual({
+      ok: true,
+      day: DAY,
+      treeSize: 3,
+    });
+  });
+
+  it("signs the exact text of the note, never a JSON payload, and never under the v1 key", async () => {
+    const { deps: d, store } = deps();
+    const seen: Uint8Array[] = [];
+    const sign = d.signer.sign.bind(d.signer);
+    d.signer.sign = async (message) => {
+      seen.push(message);
+      return sign(message);
+    };
+    const built = await createDailyCheckpointService(d).build(DAY, signal);
+    expect(seen).toHaveLength(1);
+    expect(Buffer.from(seen[0]!).toString("utf8")).toBe(
+      parseSignedCheckpointNote(built.record.note)!.text,
+    );
+    expect(dailyCheckpointObjectHash(DAY)).not.toBe(dailyRootObjectHash(DAY));
+    expect([...store.objects.keys()][0]).not.toContain(dailyRootObjectHash(DAY));
+  });
+
+  it("the checkpoint of a later day extends the log of the day before (D-93)", async () => {
+    const before = [entry(1, 10, "2026-11-19"), entry(2, 20, "2026-11-19")];
+    const today = [...before, entry(3, 30)];
+    const { deps: d1, signer } = deps({ readEntries: async () => before });
+    const first = await createDailyCheckpointService(d1).build("2026-11-19", signal);
+    const second = await createDailyCheckpointService({
+      ...d1,
+      readEntries: async () => today,
+    }).build(DAY, signal);
+    expect(parseSignedCheckpointNote(first.record.note)!.treeSize).toBe(2);
+    expect(parseSignedCheckpointNote(second.record.note)!.treeSize).toBe(3);
+    expect(
+      await verifyDailyCheckpoint(second.bytes, today, signer.publicKey, ORIGIN),
+    ).toMatchObject({ ok: true });
+    // The day before is not enough for today's checkpoint: the log is cumulative.
+    expect(
+      await verifyDailyCheckpoint(second.bytes, [entry(3, 30)], signer.publicKey, ORIGIN),
+    ).toEqual({
+      ok: false,
+      problem: "count_mismatch",
+    });
+  });
+
+  it("refuses an origin that cannot be a key name before reading or signing", async () => {
+    for (const origin of ["", "ductus example/log", "a+b"]) {
+      const { deps: d, signer, store, reads } = deps({ origin });
+      await expect(dailyRootJob(d).execute(SLOT, signal)).rejects.toMatchObject({
+        code: "origin_invalid",
+      });
+      expect(signer.calls + store.objects.size + reads.length).toBe(0);
+    }
+  });
+
+  it("refuses a note text over 4096 bytes before the key port signs", async () => {
+    const { deps: d, signer, store } = deps({ origin: "a".repeat(4096) });
+    await expect(dailyRootJob(d).execute(SLOT, signal)).rejects.toMatchObject({
+      code: "note_too_large",
+    });
+    expect(signer.calls + store.objects.size).toBe(0);
   });
 
   it("a second run of the same slot gives the same record: existing, not a second object", async () => {
     const { deps: d, store } = deps();
-    const service = createDailyRootService(d);
+    const service = createDailyCheckpointService(d);
     const one = await service.build(DAY, signal);
     const two = await service.build(DAY, signal);
     expect(one.stored).toBe("stored");
@@ -97,12 +168,20 @@ describe("daily root job", () => {
     expect(store.objects.size).toBe(1);
   });
 
-  it("acceptance 4: a day with no entries stores a record with count 0 and does not fail", async () => {
-    const { deps: d, store } = deps({ readEntries: async () => [] });
+  it("acceptance 4: an empty log stores tree size 0 with the empty root and does not fail", async () => {
+    const { deps: d, store, signer } = deps({ readEntries: async () => [] });
     expect(await dailyRootJob(d).execute(SLOT, signal)).toBe(0);
     const record = JSON.parse([...store.objects.values()][0]!);
-    expect(record.count).toBe(0);
-    expect(record.root).toBe("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    expect(
+      record.note.startsWith(
+        `${ORIGIN}\n0\n47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=\n\n— ${ORIGIN} `,
+      ),
+    ).toBe(true);
+    expect(await verifyDailyCheckpoint(record, [], signer.publicKey, ORIGIN)).toEqual({
+      ok: true,
+      day: DAY,
+      treeSize: 0,
+    });
   });
 
   it("a different record for a day already stored is a conflict and is never overwritten", async () => {
@@ -118,7 +197,7 @@ describe("daily root job", () => {
     expect([...store.objects.values()]).toEqual(before);
   });
 
-  it("refuses entries of another day and malformed entries by code, storing nothing", async () => {
+  it("refuses entries after the day and malformed entries by code, storing nothing", async () => {
     const outside = deps({ readEntries: async () => [entry(1, 1, "2026-11-21")] });
     await expect(dailyRootJob(outside.deps).execute(SLOT, signal)).rejects.toMatchObject({
       code: "entry_outside_day",

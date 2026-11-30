@@ -44,6 +44,8 @@ const TREE_SIZE = /^(0|[1-9][0-9]*)$/;
 // A signed-note key name: no Unicode space, no plus sign (signed-note), and
 // here also no control or format character, so one name has one spelling.
 const NAME_FORBIDDEN = /[\s+\p{Cc}\p{Cf}\p{Cs}]/u;
+// Under the u flag a surrogate matches only when it is lone: text that is not well formed.
+const LONE_SURROGATE = /\p{Cs}/u;
 const STANDARD_BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
 /** What the text of a checkpoint says. `rootHash` is the 32-byte Merkle root. */
@@ -78,12 +80,7 @@ const encoder = new TextEncoder();
 
 /** Whether `value` can be an origin and so a key name: non-empty, no space, plus or control character. */
 export function isCheckpointOrigin(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    value.length > 0 &&
-    value.isWellFormed() &&
-    !NAME_FORBIDDEN.test(value)
-  );
+  return typeof value === "string" && value.length > 0 && !NAME_FORBIDDEN.test(value);
 }
 
 /** Standard base64 with padding of exactly `length` bytes in its one spelling, or null. */
@@ -158,7 +155,8 @@ export function signedCheckpointNote(
 
 function decodeNote(note: Uint8Array | string): string | null {
   if (typeof note === "string") {
-    return note.isWellFormed() && encoder.encode(note).byteLength <= CHECKPOINT_NOTE_MAX_BYTES
+    return !LONE_SURROGATE.test(note) &&
+      encoder.encode(note).byteLength <= CHECKPOINT_NOTE_MAX_BYTES
       ? note
       : null;
   }

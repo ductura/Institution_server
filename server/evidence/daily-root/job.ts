@@ -1,9 +1,12 @@
-// SRV-1311 (plan M3.9, B5): the scheduled job of the daily root. Once a day,
-// for the slot that starts at midnight UTC, it reads the evidence log entries
-// of the day before through the reader port, computes their Merkle root,
-// signs { day, root, count, keyId } with the key port and stores the record
-// through the storage port. A day with no entries gives a record with
-// count 0 and the root of the empty tree; it is not an error.
+// SRV-1311 (plan M3.9, B5), format v2 since M3.9-P05: the scheduled job of
+// the daily checkpoint. Once a day, for the slot that starts at midnight UTC,
+// it reads every evidence log entry accepted before the end of the day before
+// through the reader port, computes the root of that cumulative log (D-93),
+// signs the checkpoint note of the Ductus ADR 2026-11-02 §5 t. 4 with the key
+// port and stores { day, format, note } through the storage port. A log with
+// no entries gives tree size 0 and the root of the empty tree; it is not an
+// error. The v1 builder (createDailyRootService) stays for records and
+// fixtures of format v1; no job writes v1 any more.
 //
 // The day is the slot's, never the clock's, so a second run of one slot
 // gives the same record and the store answers `existing`. A second, different
@@ -16,12 +19,27 @@
 // may name it (server/database/registry-boundary.test.ts).
 import {
   canonicalizeJcs,
+  ed25519KeyFromSpki,
   type PublicVerificationKey,
   type Result,
   type SignatureEnvelope,
 } from "../../domain/index.ts";
 import type { EvidencePayloadStore } from "../../external/storage/index.ts";
 
+import {
+  checkpointNoteKeyId,
+  checkpointNoteText,
+  isCheckpointOrigin,
+  signedCheckpointNote,
+} from "./checkpoint-note.ts";
+import {
+  DAILY_CHECKPOINT_FORMAT,
+  dailyCheckpointBody,
+  encodeDailyCheckpoint,
+  entriesThroughDay,
+  verifyDailyCheckpoint,
+  type DailyCheckpointRecord,
+} from "./checkpoint.ts";
 import {
   DAY_MS,
   dailyRootPayload,
@@ -65,6 +83,8 @@ export type DailyRootSigner = {
 
 export type DailyRootBuildProblem =
   | "day_invalid"
+  | "origin_invalid"
+  | "note_too_large"
   | "entries_malformed"
   | "entry_outside_day"
   | "signing_unavailable"
@@ -104,6 +124,23 @@ export type DailyRootDeps = {
   fail?: (code: DailyRootBuildProblem) => Error;
 };
 
+export type DailyCheckpointDeps = DailyRootDeps & {
+  /**
+   * The origin of the institution's log and the name of its key (ADR §3 t. 3
+   * and 4). It is never derived here; until the operator's host exists (ADR
+   * §11, O1) only tests give one (`ductus.example/log`).
+   */
+  origin: string;
+};
+
+export type StoredDailyCheckpoint = {
+  record: DailyCheckpointRecord;
+  bytes: Uint8Array<ArrayBuffer>;
+  treeSize: number;
+  storageRef: string;
+  stored: "stored" | "existing";
+};
+
 /** The shape of the schedule's ScheduledJobDefinition. */
 export type DailyRootJob = {
   readonly name: string;
@@ -126,6 +163,11 @@ export function dailyRootDay(slot: Date): string | null {
 /** The object key of a day: one object per day and institution, never overwritten. */
 export function dailyRootObjectHash(day: string): string {
   return sha256Hex(`${DAILY_ROOT_FORMAT}\n${day}`);
+}
+
+/** The object key of a day in format v2: never the key of its v1 record, so v1 stays as stored. */
+export function dailyCheckpointObjectHash(day: string): string {
+  return sha256Hex(`${DAILY_CHECKPOINT_FORMAT}\n${day}`);
 }
 
 export type DailyRootService = {
@@ -195,14 +237,108 @@ export function createDailyRootService(deps: DailyRootDeps): DailyRootService {
   return { entriesOf, build };
 }
 
+export type DailyCheckpointService = {
+  /** Reads, checks and orders every entry accepted before the end of `day`. */
+  entriesThrough(day: string, signal: AbortSignal): Promise<DailyRootEntry[]>;
+  /** Builds, self-checks, signs and stores the checkpoint of `day`. */
+  build(day: string, signal: AbortSignal): Promise<StoredDailyCheckpoint>;
+};
+
+export function createDailyCheckpointService(deps: DailyCheckpointDeps): DailyCheckpointService {
+  const fail = (code: DailyRootBuildProblem): Error =>
+    deps.fail ? deps.fail(code) : new DailyRootError(code);
+
+  async function entriesThrough(day: string, signal: AbortSignal): Promise<DailyRootEntry[]> {
+    const start = dayStart(day);
+    if (start === null) throw fail("day_invalid");
+    // The whole log as it stood at the end of the day: from the epoch.
+    const raw = await deps.readEntries(new Date(0), new Date(start + DAY_MS), signal);
+    const entries = readDailyRootEntries(raw);
+    if (entries === null) throw fail("entries_malformed");
+    if (!entriesThroughDay(entries, day)) throw fail("entry_outside_day");
+    return entries;
+  }
+
+  async function build(day: string, signal: AbortSignal): Promise<StoredDailyCheckpoint> {
+    if (!isCheckpointOrigin(deps.origin)) throw fail("origin_invalid");
+    const entries = await entriesThrough(day, signal);
+    const key = await deps.signer.publicVerificationKey();
+    if (!key.ok) throw fail("signing_unavailable");
+    if (key.value.algorithm !== "Ed25519" || key.value.encoding !== "spki-der")
+      throw fail("signer_not_ed25519");
+    const keyId = key.value.keyId;
+    if (keyId.length === 0 || keyId.length > MAX_KEY_ID_LENGTH) throw fail("signer_not_ed25519");
+    const spki = new Uint8Array(Buffer.from(key.value.keyBase64Url, "base64url"));
+    const raw = ed25519KeyFromSpki(spki);
+    const publicKey = dailyRootPublicKey(spki);
+    if (raw === null || publicKey === null) throw fail("signer_not_ed25519");
+
+    const body = await dailyCheckpointBody(deps.origin, entries);
+    // A text over 4096 bytes is refused before the key port is asked (ADR §5 t. 4).
+    const text = checkpointNoteText(body);
+    if (text === null) throw fail("note_too_large");
+    const signed = await deps.signer.sign(new TextEncoder().encode(text));
+    if (!signed.ok) throw fail("signing_unavailable");
+    if (signed.value.algorithm !== "Ed25519" || signed.value.signatureEncoding !== "raw")
+      throw fail("signer_not_ed25519");
+    if (signed.value.keyId !== keyId) throw fail("self_check_failed");
+    const signature = Buffer.from(signed.value.signatureBase64Url, "base64url");
+    if (signature.byteLength !== 64) throw fail("self_check_failed");
+
+    // The key ID of the note is derived from the origin and the key, never
+    // taken from the port's key id (a KMS name is not a C2SP key ID).
+    const note = signedCheckpointNote(
+      text,
+      deps.origin,
+      checkpointNoteKeyId(deps.origin, raw),
+      signature,
+    );
+    const record: DailyCheckpointRecord = { day, format: DAILY_CHECKPOINT_FORMAT, note };
+    const bytes = encodeDailyCheckpoint(record);
+
+    // Stored only once the key the port names verifies the note over the
+    // same entries: a wrong key or a broken signer stores nothing.
+    const check = await verifyDailyCheckpoint(bytes, entries, publicKey, deps.origin);
+    if (!check.ok) throw fail("self_check_failed");
+
+    const put = await deps.store.putImmutable({
+      institutionId: deps.institutionId,
+      evidencePackageId: DAILY_ROOT_OBJECT_GROUP,
+      segmentHash: dailyCheckpointObjectHash(day),
+      // The same JCS text encodeDailyCheckpoint gives as bytes.
+      canonicalPayload: canonicalizeJcs(record),
+    });
+    switch (put.status) {
+      case "stored":
+      case "existing":
+        return {
+          record,
+          bytes,
+          treeSize: body.treeSize,
+          storageRef: put.storageRef,
+          stored: put.status,
+        };
+      case "conflict":
+        throw fail("daily_root_conflict");
+      case "invalid":
+        throw fail("storage_invalid");
+      case "unavailable":
+        throw fail("storage_unavailable");
+    }
+  }
+
+  return { entriesThrough, build };
+}
+
 /**
  * The job definition. `candidates` (the dry run) counts the entries of the
- * day and signs and stores nothing; `execute` stores the record and returns
- * its count. The job asks to execute; until it is on the schedule's
- * EXECUTE_ALLOWED list the schedule runs it as a dry run.
+ * log through the day and signs and stores nothing; `execute` stores the
+ * checkpoint (format v2) and returns its tree size. The job asks to execute;
+ * until it is on the schedule's EXECUTE_ALLOWED list the schedule runs it as
+ * a dry run.
  */
-export function dailyRootJob(deps: DailyRootDeps): DailyRootJob {
-  const service = createDailyRootService(deps);
+export function dailyRootJob(deps: DailyCheckpointDeps): DailyRootJob {
+  const service = createDailyCheckpointService(deps);
   const dayOfSlot = (slot: Date): string => {
     const day = dailyRootDay(slot);
     if (day === null)
@@ -214,13 +350,13 @@ export function dailyRootJob(deps: DailyRootDeps): DailyRootJob {
     mode: "execute",
     everyMs: DAILY_ROOT_EVERY_MS,
     candidates: async (slot: Date, signal: AbortSignal) =>
-      (await service.entriesOf(dayOfSlot(slot), signal)).length,
+      (await service.entriesThrough(dayOfSlot(slot), signal)).length,
     execute: async (slot: Date, signal: AbortSignal) =>
-      (await service.build(dayOfSlot(slot), signal)).record.count,
+      (await service.build(dayOfSlot(slot), signal)).treeSize,
   });
 }
 
 /** Registers the job on the worker's schedule. */
-export function registerDailyRoot(register: RegisterJob, deps: DailyRootDeps): void {
+export function registerDailyRoot(register: RegisterJob, deps: DailyCheckpointDeps): void {
   register(dailyRootJob(deps));
 }
