@@ -14,6 +14,8 @@
 /CLAUDE.md @danielrisavi77-create
 /AGENTS.md @danielrisavi77-create
 /scripts/engineering/ @danielrisavi77-create
+/scripts/db/squawk-migrations.ts @danielrisavi77-create
+/scripts/db/squawk-fixtures/ @danielrisavi77-create
 /server/server.ts @danielrisavi77-create
 /server/http/ @danielrisavi77-create
 /server/traffic/ip-rules* @danielrisavi77-create
