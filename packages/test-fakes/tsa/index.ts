@@ -15,7 +15,20 @@ export {
   type FakeTsaRequest,
 } from "./fake-tsa.ts";
 export {
+  createFakeCrlServer,
+  FAKE_CRL_MODES,
+  fakeTsaNetwork,
+  issueTestCrl,
+  type FakeCrlMode,
+  type FakeCrlServer,
+  type FakeCrlServerOptions,
+  type TestCrlSpec,
+} from "./crl.ts";
+export {
   createTestPki,
+  FAKE_CRL_BASE,
+  FAKE_CRL_INTERMEDIATE_URL,
+  FAKE_CRL_ROOT_URL,
   generateTestKeys,
   issueTestCertificate,
   OID_CODE_SIGNING,

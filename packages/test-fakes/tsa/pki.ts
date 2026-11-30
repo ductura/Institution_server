@@ -14,6 +14,16 @@ const OID_COMMON_NAME = "2.5.4.3";
 const OID_BASIC_CONSTRAINTS = "2.5.29.19";
 const OID_KEY_USAGE = "2.5.29.15";
 const OID_EXT_KEY_USAGE = "2.5.29.37";
+const OID_CRL_DISTRIBUTION_POINTS = "2.5.29.31";
+/** GeneralName uniformResourceIdentifier [6]. */
+const GENERAL_NAME_URI = 6;
+
+/** Where the fake CRL server (crl.ts) answers; `.test` never resolves (RFC 6761). */
+export const FAKE_CRL_BASE = "http://crl.ductura.test/";
+/** The CRL of the root: it lists revoked intermediates. */
+export const FAKE_CRL_ROOT_URL = `${FAKE_CRL_BASE}root.crl`;
+/** The CRL of the intermediate: it lists revoked TSA certificates. */
+export const FAKE_CRL_INTERMEDIATE_URL = `${FAKE_CRL_BASE}intermediate.crl`;
 
 const KEY_ALGORITHM: webcrypto.EcKeyGenParams = { name: "ECDSA", namedCurve: "P-256" };
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -87,6 +97,8 @@ export type CertificateSpec = {
   /** Extended key usages; omitted means no EKU extension. */
   readonly eku?: readonly string[];
   readonly ekuCritical?: boolean;
+  /** CRL distribution point (one URI); omitted means no such extension. */
+  readonly crlUrl?: string;
 };
 
 export async function generateTestKeys(): Promise<TestKeyPair> {
@@ -112,6 +124,22 @@ export async function issueTestCertificate(spec: CertificateSpec): Promise<TestC
         OID_EXT_KEY_USAGE,
         spec.ekuCritical ?? true,
         new pkijs.ExtKeyUsage({ keyPurposes: [...spec.eku] }).toSchema(),
+      ),
+    );
+  if (spec.crlUrl)
+    extensions.push(
+      extension(
+        OID_CRL_DISTRIBUTION_POINTS,
+        false,
+        new pkijs.CRLDistributionPoints({
+          distributionPoints: [
+            new pkijs.DistributionPoint({
+              distributionPoint: [
+                new pkijs.GeneralName({ type: GENERAL_NAME_URI, value: spec.crlUrl }),
+              ],
+            }),
+          ],
+        }).toSchema(),
       ),
     );
   certificate.extensions = extensions;
@@ -141,6 +169,7 @@ export async function createTestPki(now: Date = new Date()): Promise<TestPki> {
     notBefore: at(-1825),
     notAfter: at(1825),
     ca: true,
+    crlUrl: FAKE_CRL_ROOT_URL,
   });
   const tsaSpec = (commonName: string, keys: TestKeyPair) => ({
     commonName,
@@ -150,6 +179,7 @@ export async function createTestPki(now: Date = new Date()): Promise<TestPki> {
     notAfter: at(365),
     ca: false,
     eku: [OID_TIME_STAMPING],
+    crlUrl: FAKE_CRL_INTERMEDIATE_URL,
   });
   const tsa = await issueTestCertificate(
     tsaSpec("Ductura testni TSA (izmišljen)", await generateTestKeys()),
