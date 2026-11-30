@@ -47,6 +47,11 @@ export function prepareDocxImport(input: {
   readonly limits: ImportReadLimitsV1;
   readonly importId?: string;
   readonly uuid?: () => string;
+  /**
+   * A saved version read from a cloud provider (F4-PM2-R21-SRV, M8.11): the
+   * manifest is importKind cloud-version with savedAt, a whole UTC minute (M10).
+   */
+  readonly cloudVersion?: { readonly savedAt: string };
 }): DocxImportPrepared {
   const read = readDocx(input.bytes, input.limits, input.uuid);
   if (!read.ok) return read;
@@ -61,9 +66,10 @@ export function prepareDocxImport(input: {
     manifestSchema: IMPORT_MANIFEST_SCHEMA_V1,
     importId,
     documentId: input.documentId,
-    importKind: "file-upload",
+    importKind: input.cloudVersion === undefined ? "file-upload" : "cloud-version",
     fileFormat: "docx",
     ...recomputed,
+    ...(input.cloudVersion === undefined ? {} : { savedAt: input.cloudVersion.savedAt }),
   };
   // The contract's reader is the gate: a document id it refuses never gets a manifest.
   const manifestText = canonicalImportManifestV1(draft as ImportManifestV1);
