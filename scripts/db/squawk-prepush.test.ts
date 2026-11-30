@@ -27,34 +27,92 @@ test("the missing-binary message names the pinned download, the place and the SH
   assert.ok(message.includes("/p/squawk") && message.includes("SQUAWK_BIN"));
 });
 
-test("a missing binary stops the push before anything is linted", () => {
+const SHA = "a".repeat(40);
+const quiet = <T>(fn: (errors: string[], logs: string[]) => T): T => {
   const errors: string[] = [];
-  const original = console.error;
+  const logs: string[] = [];
+  const [error, log] = [console.error, console.log];
   console.error = (line: string) => void errors.push(line);
+  console.log = (line: string) => void logs.push(line);
   try {
-    const status = run(
-      withBin("/none"),
-      () => false,
-      () => {
-        throw new Error("base must not be read");
-      },
-    );
-    assert.equal(status, 1);
+    return fn(errors, logs);
   } finally {
-    console.error = original;
+    console.error = error;
+    console.log = log;
   }
-  assert.ok(errors.join("\n").includes("is not at"));
+};
+const never = (): never => {
+  throw new Error("must not be called");
+};
+
+test("no changed migration: exit 0 without asking for the binary", () => {
+  quiet((_errors, logs) => {
+    assert.equal(
+      run(
+        withBin("/none"),
+        never,
+        () => SHA,
+        () => [],
+      ),
+      0,
+    );
+    assert.equal(
+      run(
+        {},
+        never,
+        () => SHA,
+        () => [],
+        "darwin",
+        "arm64",
+      ),
+      0,
+    );
+    assert.ok(logs.join("\n").includes("nothing to lint"));
+  });
+});
+
+test("a changed migration and a missing binary stop the push with the steps", () => {
+  quiet((errors) => {
+    assert.equal(
+      run(
+        withBin("/none"),
+        () => false,
+        () => SHA,
+        () => ["20261201000000_x.sql"],
+      ),
+      1,
+    );
+    assert.ok(errors.join("\n").includes("is not at"));
+  });
+});
+
+test("a changed migration on a platform without a pin says so, not macOS steps", () => {
+  quiet((errors) => {
+    assert.equal(
+      run(
+        {},
+        never,
+        () => SHA,
+        () => ["20261201000000_x.sql"],
+        "darwin",
+        "arm64",
+      ),
+      1,
+    );
+    const text = errors.join("\n");
+    assert.ok(text.includes("not darwin-arm64") && text.includes("linux-x64"));
+    assert.ok(!missingMessage("/p", "linux", "x64").includes("macOS"));
+  });
 });
 
 test("without a merge base the push stops instead of linting nothing", () => {
-  const original = console.error;
-  console.error = () => {};
-  try {
+  quiet(() => {
     assert.equal(
       run(
         withBin("/b"),
         () => true,
         () => null,
+        never,
       ),
       1,
     );
@@ -63,12 +121,11 @@ test("without a merge base the push stops instead of linting nothing", () => {
         withBin("/b"),
         () => true,
         () => "main",
+        never,
       ),
       1,
     );
-  } finally {
-    console.error = original;
-  }
+  });
 });
 
 test("lefthook runs only squawk and typecheck on pre-push, no tests, and no bypass", () => {
