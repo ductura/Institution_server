@@ -353,18 +353,18 @@ const WORK = rows({
   assignmentId: "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0a",
   studentId: "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0b",
 });
-/** The three reads of the review state: the mark, the work, the submissions. */
+/** The reads of the review state: the mark, the work, the submissions, the mark again. */
 const reviewRows = (reviewed: number | null, current: number, submitted: readonly number[]) => {
-  query.mockResolvedValueOnce(
-    rows({
-      reviewedRevision: reviewed === null ? null : String(reviewed),
-      currentRevision: String(current),
-    }),
-  );
+  const mark = rows({
+    reviewedRevision: reviewed === null ? null : String(reviewed),
+    currentRevision: String(current),
+  });
+  query.mockResolvedValueOnce(mark);
   query.mockResolvedValueOnce(WORK);
   query.mockResolvedValueOnce(
     rows(...submitted.map((revision) => ({ kind: "submission", revision: String(revision) }))),
   );
+  query.mockResolvedValueOnce(mark);
 };
 const changes = () =>
   fetch(`${base()}/works/izmisljeni-rad/changes-since-review`, { headers: cookie });

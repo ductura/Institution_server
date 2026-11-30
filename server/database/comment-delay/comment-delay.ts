@@ -16,7 +16,9 @@
 // existing RPCs (no migration): app.teacher_work_get names the assignment and
 // the student of the work, app.teacher_submission_history every submission of
 // that student on that assignment with its revision (the live one, a returned
-// one and a withdrawn one alike: each was handed in, with its receipt).
+// one and a withdrawn one alike: each was handed in, with its receipt). The
+// state is read again after the history (READ COMMITTED gives each statement
+// its own snapshot), so a submission made between the reads is never an error.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export type CommentDraft = {
@@ -200,17 +202,16 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
     return rows[0]!;
   };
 
-  // The submissions of the work: none when the work names no student of an
+  // The submissions of the work, or null when the work names no student of an
   // assignment the caller teaches (a work outside the teacher's list has no
-  // round to compare). A row other than a submission or a withdrawal, a
-  // revision below 1 or above the current one is unavailable.
-  const submittedRevisions = async (
+  // round to compare). A row other than a submission or a withdrawal, or a
+  // revision below 1, is unavailable.
+  const submissionsOf = async (
     tx: ActorTransaction,
     documentId: string,
-    currentRevision: number,
-  ): Promise<readonly number[]> => {
+  ): Promise<readonly number[] | null> => {
     const works = await rowsOf(tx, SQL.work, [documentId]);
-    if (works.length === 0) return [];
+    if (works.length === 0) return null;
     const work = works[0]!;
     if (
       works.length !== 1 ||
@@ -225,10 +226,18 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
     for (const event of await rowsOf(tx, SQL.submissions, [work.assignmentId, work.studentId])) {
       if (event.kind !== "submission" && event.kind !== "withdrawal") throw new Malformed();
       const at = revision(event.revision);
-      if (at < 1 || at > currentRevision) throw new Malformed();
+      if (at < 1) throw new Malformed();
       if (event.kind === "submission") found.add(at);
     }
     return [...found].sort((a, b) => a - b);
+  };
+
+  const reviewRow = async (tx: ActorTransaction, documentId: string) => {
+    const row = await one(tx, SQL.reviewState, [documentId]);
+    return {
+      reviewedRevision: row.reviewedRevision === null ? null : revision(row.reviewedRevision),
+      currentRevision: revision(row.currentRevision),
+    };
   };
 
   const published = async (tx: ActorTransaction, documentId: string) => {
@@ -309,14 +318,17 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
     reviewState: (token, documentId) =>
       run(token, async (tx) => {
         // First: it refuses everybody but a teacher of the work (ZD403).
-        const row = await one(tx, SQL.reviewState, [documentId]);
-        const currentRevision = revision(row.currentRevision);
-        return {
-          status: "ok" as const,
-          reviewedRevision: row.reviewedRevision === null ? null : revision(row.reviewedRevision),
-          currentRevision,
-          submittedRevisions: await submittedRevisions(tx, documentId, currentRevision),
-        };
+        const first = await reviewRow(tx, documentId);
+        const submitted = await submissionsOf(tx, documentId);
+        if (submitted === null) return { status: "ok" as const, ...first, submittedRevisions: [] };
+        // READ COMMITTED: each statement has its own snapshot, so a submission
+        // recorded after the first read may already be in the history. The state
+        // is read again after the history: revisions only grow, so every
+        // submission the history saw is at or below this current revision, and
+        // one above it is a record the server cannot vouch for.
+        const state = await reviewRow(tx, documentId);
+        if (submitted.some((at) => at > state.currentRevision)) throw new Malformed();
+        return { status: "ok" as const, ...state, submittedRevisions: submitted };
       }),
   };
 }

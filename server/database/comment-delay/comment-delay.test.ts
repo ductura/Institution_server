@@ -142,6 +142,7 @@ describe("createCommentDelay", () => {
         { kind: "submission", revision: "2" },
         { kind: "submission", revision: "7" },
       ],
+      [{ reviewedRevision: "2", currentRevision: "9" }],
     );
     expect(await run.port.reviewState("t", "doc-a")).toEqual({
       status: "ok",
@@ -153,8 +154,34 @@ describe("createCommentDelay", () => {
       expect.stringContaining("collaboration.get_work_review($1)"),
       expect.stringContaining("app.teacher_work_get($1)"),
       expect.stringContaining("app.teacher_submission_history($1::uuid, $2::uuid)"),
+      expect.stringContaining("collaboration.get_work_review($1)"),
     ]);
-    expect(run.calls.map((c) => c.values)).toEqual([["doc-a"], ["doc-a"], [ASSIGNMENT, STUDENT]]);
+    expect(run.calls.map((c) => c.values)).toEqual([
+      ["doc-a"],
+      ["doc-a"],
+      [ASSIGNMENT, STUDENT],
+      ["doc-a"],
+    ]);
+  });
+
+  it("takes the state read after the history, so a submission made between the reads is no error", async () => {
+    // READ COMMITTED: the first read saw revision 1, the student then wrote and
+    // submitted revision 2 before the history was read.
+    const run = sequenced(
+      [{ reviewedRevision: "1", currentRevision: "1" }],
+      [WORK_ROW],
+      [
+        { kind: "submission", revision: "1" },
+        { kind: "submission", revision: "2" },
+      ],
+      [{ reviewedRevision: "1", currentRevision: "2" }],
+    );
+    expect(await run.port.reviewState("t", "doc-a")).toEqual({
+      status: "ok",
+      reviewedRevision: 1,
+      currentRevision: 2,
+      submittedRevisions: [1, 2],
+    });
   });
 
   it("has no submitted revision for a work outside the teacher's list and asks no history", async () => {
@@ -177,6 +204,7 @@ describe("createCommentDelay", () => {
         [{ reviewedRevision: "2", currentRevision: "4" }],
         work as Record<string, unknown>[],
         history as Record<string, unknown>[],
+        [{ reviewedRevision: "2", currentRevision: "4" }],
       ).port.reviewState("t", "doc-a"),
     ).toEqual({ status: "unavailable" });
   });
