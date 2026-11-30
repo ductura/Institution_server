@@ -85,6 +85,27 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unsupported_media_type" | "invalid_json" | "invalid_input";
   };
+  "cloud-imports.callback.get": {
+    params: { "provider": "microsoft" | "google" };
+    query: { "code"?: string; "state"?: string; "error"?: string; [key: string]: unknown };
+    body: undefined;
+    success: { status: 303; body: undefined; headers: { "location"?: string } };
+    errorCode: "unavailable";
+  };
+  "cloud-imports.disconnect.post": {
+    params: { "provider": "microsoft" | "google" };
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unavailable";
+  };
+  "cloud-imports.providers.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "providers": ({ "provider": "microsoft" | "google"; "enabled": boolean; "connected": boolean })[] }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
   "collaboration.comments.post": {
     params: { "action": "create" | "reply" | "resolve" | "reopen" | "delete" | "list" };
     query: undefined;
@@ -931,6 +952,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "confirmed": true; "source": "hrEduPersonAffiliation" | "eduPersonAffiliation" | "eduPersonScopedAffiliation"; "confirmedAt": string } | { "confirmed": false; "code": "staff_affiliation_missing" }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "profile.upcoming-deadlines.get": {
+    params: undefined;
+    query: { "limit"?: string };
+    body: undefined;
+    success: { status: 200; body: { "items": ({ "kind": "submission"; "assignmentId": string; "courseId": string | null; "courseName": string | null; "title": string; "dueAt": string; "extended": boolean } | { "kind": "review"; "assignmentId": string; "courseId": string | null; "courseName": string | null; "title": string; "dueAt": string; "pendingCount": number })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "projection.process-summary-details.post": {
     params: undefined;
@@ -2261,6 +2289,27 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "reviewedRevision": number | null; "currentRevision": number; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added" } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added" })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.cloud-imports.connect.post": {
+    params: { "documentId": string; "provider": "microsoft" | "google" };
+    query: undefined;
+    body: { "returnPath": string };
+    success: { status: 200; body: { "authorizationUrl": string; "expiresAt": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "import_not_allowed" | "not_found" | "cloud_import_disabled" | "unavailable";
+  };
+  "work.cloud-imports.versions.get": {
+    params: { "documentId": string; "provider": "microsoft" | "google" };
+    query: { "fileRef": string };
+    body: undefined;
+    success: { status: 200; body: { "provider": "microsoft" | "google"; "fileRef": string; "versions": ({ "versionId": string; "savedAt": string; "byteLength": number | null })[]; "complete": false }; headers: {  } };
+    errorCode: "unauthorized" | "invalid_input" | "import_not_allowed" | "not_found" | "cloud_not_connected" | "cloud_import_disabled" | "unavailable";
+  };
+  "work.cloud-imports.versions.post": {
+    params: { "documentId": string; "provider": "microsoft" | "google" };
+    query: undefined;
+    body: { "fileRef": string; "versionId": string };
+    success: { status: 201; body: { "importId": string; "manifestSha256": string; "source": "import"; "evidenceKind": "imported"; "importKind": "cloud-version"; "fileFormat": "docx"; "content": { "schemaVersion": 2; "nodes": ({ "type": "paragraph"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] } | { "type": "heading"; "id": string; "level": 1 | 2 | 3; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] } | { "type": "bulletItem"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] } | { "type": "quote"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] })[]; "sources": ({  })[] }; "traces": ({ "traceKind": "comment" | "deletion" | "insertion"; "count": number })[]; "rawByteLength": number; "fileName": null; "savedAt": string; "baseRevision": number; "expiresAt": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "invalid_document" | "import_not_allowed" | "not_found" | "cloud_not_connected" | "cloud_import_disabled" | "unavailable";
   };
   "work.comment-draft.delete": {
     params: { "commentId": string };

@@ -132,6 +132,28 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "cloud-imports.callback.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['provider'] === 'microsoft')) || ((value['provider'] === 'google'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "cloud-imports.callback.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['code'] !== undefined ? ((typeof value['code'] === 'string') && value['code'].length <= 4096) : true) &&
+      (value['state'] !== undefined ? ((typeof value['state'] === 'string') && value['state'].length <= 512) : true) &&
+      (value['error'] !== undefined ? ((typeof value['error'] === 'string') && value['error'].length <= 512) : true)
+    )
+  }),
+  "cloud-imports.disconnect.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['provider'] === 'microsoft')) || ((value['provider'] === 'google'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "collaboration.comments.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1728,6 +1750,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value['recovery']).length === 3 &&
       (((typeof value['ifVersion'] === 'number' && Number.isInteger(value['ifVersion'])) && value['ifVersion'] >= 1) || ((value['ifVersion'] === null))) &&
       Object.getOwnPropertyNames(value).length === 6
+    )
+  }
+  })(),
+  "profile.upcoming-deadlines.get:query": (() => {
+  const local0 = /^[1-5]$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['limit'] !== undefined ? ((typeof value['limit'] === 'string') && local0.test(value['limit'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['limit'].includes(key))
     )
   }
   })(),
@@ -4206,6 +4238,78 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['documentId'] === 'string') &&
       local0.test(value['documentId']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.cloud-imports.connect.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (((value['provider'] === 'microsoft')) || ((value['provider'] === 'google'))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.cloud-imports.connect.post:body": (() => {
+  const local0 = /^\/(?![/\\])[A-Za-z0-9._~!$&'()*+,;=:@%/?-]{0,511}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['returnPath'] === 'string') &&
+      local0.test(value['returnPath']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.cloud-imports.versions.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (((value['provider'] === 'microsoft')) || ((value['provider'] === 'google'))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.cloud-imports.versions.get:query": (() => {
+  const local0 = /^[A-Za-z0-9!._-]{1,256}(?::[A-Za-z0-9!._-]{1,256})?(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['fileRef'] === 'string') &&
+      local0.test(value['fileRef']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.cloud-imports.versions.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (((value['provider'] === 'microsoft')) || ((value['provider'] === 'google'))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.cloud-imports.versions.post:body": (() => {
+  const local0 = /^[A-Za-z0-9!._-]{1,256}(?::[A-Za-z0-9!._-]{1,256})?(?![\s\S])/;
+  const local1 = /^[A-Za-z0-9!._:-]{1,256}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['fileRef'] === 'string') &&
+      local0.test(value['fileRef']) &&
+      (typeof value['versionId'] === 'string') &&
+      local1.test(value['versionId']) &&
+      Object.getOwnPropertyNames(value).length === 2
     )
   }
   })(),

@@ -84,6 +84,13 @@ export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
 export {
+  CLOUD_CONNECT_LIFETIME_MS,
+  CLOUD_IMPORT_PROVIDERS,
+  cloudImportRoutes,
+  MAX_LISTED_CLOUD_VERSIONS,
+  type CloudImportProvider,
+} from "./cloud-import.ts";
+export {
   WorkMilestoneApprovalInput,
   WorkMilestoneChangeInput,
   WorkMilestoneDueInput,
@@ -193,6 +200,12 @@ export {
   PRACTICE_FEEDBACK_OUTCOMES,
   practiceFeedbackRoutes,
 } from "./practice-feedback.ts";
+export {
+  UPCOMING_DEADLINES_LIMIT,
+  UpcomingDeadlinesBody,
+  upcomingDeadlinesGet,
+  upcomingDeadlinesRoutes,
+} from "./upcoming-deadlines.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";

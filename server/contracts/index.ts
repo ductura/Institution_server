@@ -90,6 +90,7 @@ import {
   submissionReconstructionRoutes,
   courseAssistantRoutes,
   practiceFeedbackRoutes,
+  upcomingDeadlinesRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
   collaborationSuggestionsRoutes,
@@ -115,6 +116,7 @@ import {
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
+  cloudImportRoutes,
   workMilestonesRoutes,
   milestoneTemplateRoutes,
   workTemplateRoutes,
@@ -174,6 +176,12 @@ export { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY } from "./routes/index.ts"
 export { WORK_ACCESS_ROLES, WORK_ACCESS_SURFACES, workAccessGet } from "./routes/index.ts";
 export { RESTORE_MAX_FROM_REVISION, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./routes/index.ts";
 export { WORK_INTERVIEW_NOTE_MAX_BYTES } from "./routes/index.ts";
+export {
+  CLOUD_CONNECT_LIFETIME_MS,
+  CLOUD_IMPORT_PROVIDERS,
+  MAX_LISTED_CLOUD_VERSIONS,
+  type CloudImportProvider,
+} from "./routes/index.ts";
 export { MentorshipNotificationsPage } from "./routes/index.ts";
 export {
   ROSTER_IMPORT_MAX_CSV_LENGTH,
@@ -240,6 +248,11 @@ export {
   PEER_REVIEW_MIN_SUBMISSIONS,
 } from "./routes/index.ts";
 export { KeyDatesBody, KeyDatesParams, keyDatesGet } from "./routes/index.ts";
+export {
+  UPCOMING_DEADLINES_LIMIT,
+  UpcomingDeadlinesBody,
+  upcomingDeadlinesGet,
+} from "./routes/index.ts";
 export { sourceNotebookRoutes };
 export { teachingTeamRoutes };
 export { workTeamRoutes };
@@ -451,6 +464,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,
+  ...cloudImportRoutes,
   ...consultationRecordsRoutes,
   ...eventDisputesRoutes,
   ...facultyRulesRoutes,
@@ -474,6 +488,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...submissionReconstructionRoutes,
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
+  ...upcomingDeadlinesRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,
   ...collaborationSuggestionsRoutes,

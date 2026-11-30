@@ -34,6 +34,7 @@ import { WORK_PLAN_HANDLERS } from "./work-plan-routes.ts";
 import { SELF_NOTE_SEALED_HANDLERS } from "./self-note-sealed-routes.ts";
 import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
+import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
@@ -66,6 +67,7 @@ import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts"
 import { LATE_SUBMISSION_HANDLERS } from "./late-submission-routes.ts";
 import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
 import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
+import { UPCOMING_DEADLINES_HANDLERS } from "./upcoming-deadlines-routes.ts";
 import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.ts";
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
@@ -172,6 +174,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COMMENTS_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
+  ...CLOUD_IMPORT_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,
@@ -199,6 +202,7 @@ export const DEV_HANDLERS: Handlers = {
   ...LATE_SUBMISSION_HANDLERS,
   ...COURSE_ASSISTANT_HANDLERS,
   ...PRACTICE_FEEDBACK_HANDLERS,
+  ...UPCOMING_DEADLINES_HANDLERS,
   ...QUALITATIVE_MATERIALS_HANDLERS,
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,

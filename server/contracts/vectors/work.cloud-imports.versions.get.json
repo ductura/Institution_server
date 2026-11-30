@@ -1,0 +1,262 @@
+{
+  "route": "work.cloud-imports.versions.get",
+  "vectors": [
+    {
+      "name": "versions",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "1izmisljeniDatoteka-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "provider": "google",
+          "fileRef": "1izmisljeniDatoteka-0001",
+          "versions": [
+            {
+              "versionId": "izmisljena-verzija-0002",
+              "savedAt": "2026-11-20T10:15:00.000Z",
+              "byteLength": 18432
+            },
+            {
+              "versionId": "izmisljena-verzija-0001",
+              "savedAt": "2026-11-18T09:00:00.000Z",
+              "byteLength": null
+            }
+          ],
+          "complete": false
+        }
+      }
+    },
+    {
+      "name": "versions-microsoft-none",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "microsoft"
+        },
+        "query": {
+          "fileRef": "b!izmisljeni-disk-0001:izmisljena-stavka-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "provider": "microsoft",
+          "fileRef": "b!izmisljeni-disk-0001:izmisljena-stavka-0001",
+          "versions": [],
+          "complete": false
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "1izmisljeniDatoteka-0001"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000f113"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "nije/dobro"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000f114"
+        }
+      }
+    },
+    {
+      "name": "import-not-allowed",
+      "kind": "error",
+      "code": "import_not_allowed",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "1izmisljeniDatoteka-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "import_not_allowed",
+          "code": "import_not_allowed",
+          "messageKey": "errors.importNotAllowed",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000f115"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "1izmisljeniDatoteka-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000000f116"
+        }
+      }
+    },
+    {
+      "name": "not-connected",
+      "kind": "error",
+      "code": "cloud_not_connected",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "1izmisljeniDatoteka-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "cloud_not_connected",
+          "code": "cloud_not_connected",
+          "messageKey": "errors.cloudNotConnected",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-00000000f117"
+        }
+      }
+    },
+    {
+      "name": "cloud-import-disabled",
+      "kind": "error",
+      "code": "cloud_import_disabled",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "1izmisljeniDatoteka-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "cloud_import_disabled",
+          "code": "cloud_import_disabled",
+          "messageKey": "errors.cloudImportDisabled",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000f118"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "provider": "google"
+        },
+        "query": {
+          "fileRef": "1izmisljeniDatoteka-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-oblak-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000f119"
+        }
+      }
+    }
+  ]
+}

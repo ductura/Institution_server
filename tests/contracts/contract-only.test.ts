@@ -112,6 +112,7 @@ import {
   createProcessSummaryRouteFor,
   createStudentAccessLogRouteFor,
   createStudentAssignmentsRouteFor,
+  createUpcomingDeadlinesRouteFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
   createWebAuthnRoutesFor,
@@ -1039,6 +1040,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createStudentAssignmentsRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // FUN-ROKOVI-LJUSKA-SRV: the caller's nearest deadlines for the shell.
+    call: "createUpcomingDeadlinesRouteFor(databases.main)",
+    ids: ["profile.upcoming-deadlines.get"],
+    routes: () => [createUpcomingDeadlinesRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     // Faza 3 readiness: the student's own access log over the main database (DAN-904).
     call: "createStudentAccessLogRouteFor(databases.main)",
     ids: ["student.access-log.get"],
@@ -1372,6 +1379,7 @@ describe("routes the entry point mounts itself", () => {
       "auth.webauthn-assertion.post",
       "teacher.fast-path.post",
       "student.assignments.get",
+      "profile.upcoming-deadlines.get",
       "student.access-log.get",
       ...STUDENT_WRITE_ROUTES,
     ]);
