@@ -1,4 +1,4 @@
--- FUN-KOPIJA-BAZA (20261221200000): a copy of an assignment carries the source's milestones, and a
+-- FUN-KOPIJA-BAZA (20261221220000): a copy of an assignment carries the source's milestones, and a
 -- teacher copies every assignment of one course they teach into another (copy_course_assignments).
 -- The milestones keep position, title, description and submits; their dates move with the
 -- deadline, or stay without a new one, and none stays none. No deadline per work, state or event
