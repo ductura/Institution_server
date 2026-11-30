@@ -99,6 +99,22 @@ SELECT is(pg_temp.ask('ana', $$ SELECT count(*)::text FROM institution.list_ques
 SELECT matches(pg_temp.ask('dora', format('SELECT * FROM institution.list_questionnaire_notifications(%L)',
     (SELECT id FROM institution.notification WHERE kind = 'questionnaire_opened' AND recipient_id = pg_temp.id('ana') LIMIT 1))), '^ZD403',
   'another student cannot use a notification as a cursor');
+INSERT INTO institution.notification (institution_id, recipient_id, kind, event_key, target_id)
+  SELECT institution_id, recipient_id, 'comment_posted',
+         'comment_posted:33333333-3333-4333-8333-333333333333', '33333333-3333-4333-8333-333333333333'
+    FROM institution.notification WHERE kind = 'questionnaire_opened' AND recipient_id = pg_temp.id('ana') LIMIT 1;
+SELECT matches(pg_temp.ask('ana', format('SELECT * FROM institution.list_questionnaire_notifications(%L)',
+    (SELECT id FROM institution.notification WHERE kind = 'comment_posted' AND recipient_id = pg_temp.id('ana')))), '^ZD403',
+  'her own notification of another kind is not a cursor here');
+SELECT is(pg_temp.ask('ana', format('SELECT string_agg(id::text, '','') FROM institution.list_questionnaire_notifications(%L)',
+    (SELECT id FROM institution.notification WHERE kind = 'questionnaire_opened' AND recipient_id = pg_temp.id('ana')
+      ORDER BY created_at DESC, id DESC LIMIT 1))),
+  (SELECT id::text FROM institution.notification WHERE kind = 'questionnaire_opened' AND recipient_id = pg_temp.id('ana')
+    ORDER BY created_at ASC, id ASC LIMIT 1),
+  'the newest as a cursor gives the page after it: the older one');
+SELECT is(pg_temp.ask('ana', format('SELECT count(*)::text FROM institution.list_questionnaire_notifications(%L)',
+    (SELECT id FROM institution.notification WHERE kind = 'questionnaire_opened' AND recipient_id = pg_temp.id('ana')
+      ORDER BY created_at ASC, id ASC LIMIT 1))), '0', 'and the oldest as a cursor gives an empty page');
 SELECT is(pg_temp.ask('anon', $$ SELECT count(*)::text FROM institution.list_questionnaire_notifications(NULL) $$) ~ '^ZD401',
   true, 'without a session it is refused');
 SELECT is(pg_temp.ask('ana', format('SELECT institution.read_notification(%L)::text',

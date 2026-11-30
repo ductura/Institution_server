@@ -1,4 +1,5 @@
 import type { Handlers } from "./server.ts";
+import { FILL_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
 import { IDS, type State } from "./state.ts";
 
 export const DEMO_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001701";
@@ -97,7 +98,7 @@ export const NOTIFICATION_HANDLERS: Handlers = {
     const notification = {
       id: DEMO_QUESTIONNAIRE_NOTIFICATION_ID,
       kind: "questionnaire_opened" as const,
-      targetId: "00000000-0000-4000-8000-000000001732",
+      targetId: FILL_QUESTIONNAIRE_ID,
       courseId: IDS.course,
       createdAt: "2026-11-30T09:00:00.000Z",
       readAt: questionnaireReadAt.get(state) ?? null,

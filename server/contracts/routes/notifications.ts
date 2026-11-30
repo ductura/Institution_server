@@ -186,7 +186,7 @@ export const notificationsQuestionnairesGet = defineRoute({
   inventory: "app/api/notifications/questionnaires/route.ts",
   access: "signed_in",
   summary:
-    "The signed-in student's notifications that a questionnaire of their course opened, newest first, each with the questionnaire and the course (identifiers only, no title). Only an active student of the course is told, never the author, and only while they stay a student of the course; a questionnaire that opens again after closing does not notify twice. Start without a cursor; pass nextBefore as before to continue. Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+    "The signed-in student's notifications that a questionnaire of their course opened, newest first, each with the questionnaire and the course (identifiers only, no title). A questionnaire that has since closed stays listed, but student.questionnaires.get gives a title only for an open one, so a closed one shows no title. Only an active student of the course is told, never the author, and only while they stay a student of the course; a questionnaire that opens again after closing does not notify twice. Start without a cursor; pass nextBefore as before to continue. Mark one read with notifications.read.post. notifications.list.get leaves these out.",
   request: { query: closed({ before: Type.Optional(NotificationId) }) },
   responses: [
     {

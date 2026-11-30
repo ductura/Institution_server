@@ -7,6 +7,7 @@ import {
   DEMO_NOTIFICATION_ID,
   DEMO_QUESTIONNAIRE_NOTIFICATION_ID,
 } from "./notification-routes.ts";
+import { FILL_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
 import { send, signIn } from "./testing.ts";
 
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
@@ -52,5 +53,18 @@ describe("notifications.read.post", () => {
     expect((await read(DEMO_QUESTIONNAIRE_NOTIFICATION_ID)).status).toBe(204);
     expect(await list("/api/v1/notifications/questionnaires")).not.toBeNull();
     expect(await list(LIST)).toBeNull();
+  });
+
+  it("points the questionnaire notification at a questionnaire the student can open", async () => {
+    const state = createState();
+    const student = { ...(await signIn(state, "student")), ...ORIGIN };
+    const body = (await send(state, "/api/v1/notifications/questionnaires", { headers: student }))
+      .json as { notifications: { targetId: string }[] };
+    const targetId = body.notifications[0]?.targetId;
+    expect(targetId).toBe(FILL_QUESTIONNAIRE_ID);
+    const opened = await send(state, `/api/v1/student/questionnaires/${targetId}`, {
+      headers: student,
+    });
+    expect(opened.status).toBe(200);
   });
 });
