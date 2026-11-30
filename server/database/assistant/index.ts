@@ -16,6 +16,9 @@ export {
 export { SWEEP_DUE_MAX, sweepDue, type SweepDue } from "./assistant-sweep.ts";
 export {
   createPracticeFeedbackPort,
+  createPracticeFeedbackSwitchPort,
   type PracticeFeedbackAvailability,
   type PracticeFeedbackPort,
+  type PracticeFeedbackSwitch,
+  type PracticeFeedbackSwitchPort,
 } from "./practice-feedback.ts";

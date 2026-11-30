@@ -81,4 +81,65 @@ export const studentPracticeFeedbackPost = defineRoute({
   ],
 });
 
-export const practiceFeedbackRoutes = [studentPracticeFeedbackPost] as const;
+// FUN-ASISTENT-POVRATNA-SRV2 (Daniel 29. 11. 2026., FUN2-P4; Ductus#2063
+// c.7291278147): a teacher of the assignment's course reads and switches the
+// feedback on or off, off by default, only on a practice assignment. Database:
+// app.assignment_practice_feedback_read and app.assignment_practice_feedback_switch
+// (20261221150000): anyone but a teacher of the course, an unknown and a
+// mentorship assignment are the same ZD403, answered 404 (C-23); an assignment
+// that is not a practice one is ZD422, answered 422.
+const PRACTICE_SWITCH_PATH = "/api/v1/teacher/assignments/{assignmentId}/practice-feedback";
+const PRACTICE_SWITCH_INVENTORY =
+  "app/api/teacher/assignments/[assignmentId]/practice-feedback/route.ts";
+const AssignmentParams = closed({ assignmentId: Type.String({ minLength: 1 }) });
+const PracticeSwitch = closed({ enabled: Type.Boolean() });
+
+export const teacherPracticeFeedbackGet = defineRoute({
+  id: "teacher.practice-feedback.get",
+  method: "GET",
+  path: PRACTICE_SWITCH_PATH,
+  inventory: PRACTICE_SWITCH_INVENTORY,
+  access: "course_teacher",
+  summary:
+    "A teacher of the assignment's course reads whether the assistant's feedback on the practice assignment is switched on, off by default. An assignment that is not a practice one is 422. A student, a teacher of another course, a mentorship, an unknown or a malformed assignment returns 404.",
+  request: { params: AssignmentParams },
+  responses: [{ status: 200, description: "the state of the switch", body: PracticeSwitch }],
+  errors: [
+    error(401, "unauthorized"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherPracticeFeedbackPut = defineRoute({
+  id: "teacher.practice-feedback.put",
+  method: "PUT",
+  path: PRACTICE_SWITCH_PATH,
+  inventory: PRACTICE_SWITCH_INVENTORY,
+  access: "course_teacher",
+  summary:
+    "Only a teacher of the assignment's course switches the assistant's feedback on the practice assignment on or off, exactly {enabled}. Answers 200 with the state in force; setting the state in force changes nothing. Every change is recorded in the audit trail in the same transaction. A body that is not exactly this and an assignment that is not a practice one are 422. A student, a teacher of another course, a mentorship, an unknown or a malformed assignment returns 404.",
+  request: {
+    params: AssignmentParams,
+    contentType: "application/json",
+    maxBodyBytes: 256,
+    body: PracticeSwitch,
+  },
+  responses: [{ status: 200, description: "the state in force", body: PracticeSwitch }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const practiceFeedbackRoutes = [
+  studentPracticeFeedbackPost,
+  teacherPracticeFeedbackGet,
+  teacherPracticeFeedbackPut,
+] as const;

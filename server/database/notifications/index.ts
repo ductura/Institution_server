@@ -28,6 +28,15 @@ type MessageSlotRow = {
   readAt: Date | null;
 };
 
+type QuestionnaireRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  courseId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 export function createNotifications(withActor: WithActor) {
   return {
     list: (token: string, before: string | null, reminderSeconds: number) =>
@@ -73,6 +82,23 @@ export function createNotifications(withActor: WithActor) {
           `SELECT id, kind, target_id AS "targetId", document_id AS "documentId", slot_id AS "slotId",
                   created_at AS "createdAt", read_at AS "readAt"
              FROM institution.list_message_slot_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return result.rows.map(({ createdAt, readAt, ...row }) => ({
+          ...row,
+          createdAt: createdAt.toISOString(),
+          readAt: readAt === null ? null : readAt.toISOString(),
+        }));
+      }),
+    // SRV-DS-OBAVIJESTI: the notifications that a questionnaire of the caller's course opened.
+    // Identifiers only; institution.list_questionnaire_notifications leaves a row out when the
+    // caller is no longer an active student of the course. Up to 51 rows: one more than a page.
+    listQuestionnaires: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<QuestionnaireRow>(
+          `SELECT id, kind, target_id AS "targetId", course_id AS "courseId",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_questionnaire_notifications($1) ORDER BY created_at DESC, id DESC`,
           [before],
         );
         return result.rows.map(({ createdAt, readAt, ...row }) => ({

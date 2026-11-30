@@ -25,7 +25,10 @@ import {
   type Result,
   type SignatureEnvelope,
 } from "../../domain/index.ts";
-import type { EvidencePayloadStore } from "../../external/storage/index.ts";
+import type {
+  DayAddressedObjectStore,
+  EvidencePayloadStore,
+} from "../../external/storage/index.ts";
 
 import {
   checkpointNoteKeyId,
@@ -126,7 +129,13 @@ export type DailyRootDeps = {
   fail?: (code: DailyRootBuildProblem) => Error;
 };
 
-export type DailyCheckpointDeps = DailyRootDeps & {
+export type DailyCheckpointDeps = Omit<DailyRootDeps, "store"> & {
+  /**
+   * The key of a checkpoint is derived from its day, not its bytes, so it is
+   * stored day-addressed (ISTR-2-K3-POHRANA); a content-addressed store
+   * refuses it.
+   */
+  store: Pick<DayAddressedObjectStore, "putDayAddressed">;
   /**
    * The origin of the institution's log and the name of its key (ADR §3 t. 3
    * and 4). It is never derived here; until the operator's host exists (ADR
@@ -310,10 +319,10 @@ export function createDailyCheckpointService(deps: DailyCheckpointDeps): DailyCh
     const check = await verifyDailyCheckpoint(bytes, entries, publicKey, deps.origin);
     if (!check.ok) throw fail("self_check_failed");
 
-    const put = await deps.store.putImmutable({
+    const put = await deps.store.putDayAddressed({
       institutionId: deps.institutionId,
-      evidencePackageId: DAILY_ROOT_OBJECT_GROUP,
-      segmentHash: dailyCheckpointObjectHash(day),
+      group: DAILY_ROOT_OBJECT_GROUP,
+      dayKey: dailyCheckpointObjectHash(day),
       // The same JCS text encodeDailyCheckpoint gives as bytes.
       canonicalPayload: canonicalizeJcs(record),
     });

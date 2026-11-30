@@ -78,7 +78,7 @@ SELECT i.id, 'local' FROM identity.institution i
 --   demo-admin      administrator of demo-fakultet (file account, djelatnik)
 --   demo-teacher    confirmed teacher, holder of both courses
 --   demo-teacher-2  confirmed teacher, teaches group B (course team, collaborator)
---   demo-student    enrolled in the seminar, group A, notice confirmed, work open
+--   demo-student    enrolled in the seminar, group A, notice confirmed, work open (v4, revision 0)
 --   demo-student-2  not enrolled (empty "Moji zadaci")
 --   demo-operater   second administrator (djelatnik): the local operator
 --   demo-bez-uloge  file account (djelatnik) with no confirmed role; not made here
@@ -225,6 +225,18 @@ BEGIN
     RAISE EXCEPTION 'the work of demo-student did not open';
   END IF;
   RESET ROLE;
+  -- F4-V18-22-R10-SEED: the WEB e2e e2e/val21-razlika.spec.js needs the demo
+  -- work of demo-student to be a v4 work (revision 0, schemaVersion 4). Since
+  -- KR-V4-SRV (20261221230000) app.open_student_work starts every new text work
+  -- from evidence.revision_zero_document_v4(), so no extra row is made; this
+  -- only fails the seed loudly if that ever stops being true. The area that
+  -- offers the tool `formula` is the student's own choice in the client (the
+  -- "Zahtjevi rada" card), not a server field.
+  IF NOT EXISTS (SELECT 1 FROM evidence.document_checkpoint c
+                  WHERE c.document_id = v_document AND c.revision = 0
+                    AND c.body = evidence.revision_zero_document_v4()) THEN
+    RAISE EXCEPTION 'the work of demo-student does not start from the v4 revision 0';
+  END IF;
 
   -- 6. One access log row: demo-teacher opened the work of demo-student.
   IF NOT EXISTS (SELECT 1 FROM audit.access_log l WHERE l.document_id = v_document AND l.reader_id = v_ids[2]) THEN

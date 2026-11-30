@@ -123,3 +123,44 @@ export type EvidencePayloadPresence = {
     payloadBytes: number;
   }): Promise<EvidencePayloadPresenceResult>;
 };
+
+/**
+ * The object groups kept under a key the caller derives from a day, not from
+ * the bytes (ISTR-2-K3-POHRANA, decision (a) of c.7288707324): the daily
+ * checkpoint of an institution's log, its time stamps and its gap records.
+ * A closed list; any other group is refused before a request is made.
+ */
+export const DAY_ADDRESSED_GROUPS = Object.freeze(["evidence-daily-root"] as const);
+export type DayAddressedGroup = (typeof DAY_ADDRESSED_GROUPS)[number];
+
+export type DayAddressedObjectStore = {
+  /**
+   * Stores exact canonical bytes immutably under
+   * `v2/<institution>/<group>/<dayKey>.json`, where `dayKey` is the
+   * SHA-256 hex the caller derives from the record's format and day (and TSA).
+   * The key is not the hash of the bytes, so it is not checked against
+   * them; the write is conditional (`If-None-Match: *`) and carries the
+   * SHA-256 checksum of the bytes, which the store must echo. Outcomes are
+   * those of `putImmutable`: the same bytes again are `existing`, other bytes
+   * under the key `conflict`, a key or payload outside the allowed forms
+   * `invalid`.
+   */
+  putDayAddressed(input: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+    canonicalPayload: string;
+  }): Promise<EvidencePayloadPutResult>;
+  /**
+   * Reads the bytes under the day key exactly as stored. `found` only when
+   * the SHA-256 checksum the store keeps in the object's metadata is the hash
+   * of the bytes read; `not_found` only when the institution's own storage
+   * says there is no object; a missing or other checksum, and every other
+   * answer, is `unavailable`. One request, no retry inside.
+   */
+  readDayAddressed(input: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+  }): Promise<EvidencePayloadReadResult>;
+};

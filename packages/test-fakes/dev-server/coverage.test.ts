@@ -2228,6 +2228,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     // No provider in the dev server: a student of the assignment reads ai_disabled.
     refused: "ai_disabled",
   },
+  // FUN-ASISTENT-POVRATNA-SRV2: the teacher's switch on a practice assignment.
+  "teacher.practice-feedback.get": {
+    prepare: (state) => {
+      state.assignments.find((a) => a.id === IDS.assignment)!.content.isPractice = true;
+    },
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/practice-feedback`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.practice-feedback.put": {
+    prepare: (state) => {
+      state.assignments.find((a) => a.id === IDS.assignment)!.content.isPractice = true;
+    },
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/practice-feedback`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
   "student.assignment-assistant-requests.get": {
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/assistant/requests`,
@@ -2534,6 +2556,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "notifications.messages-and-slots.list.get": {
     request: { path: "/api/v1/notifications/messages-and-slots", as: "student" },
+  },
+  "notifications.questionnaires.list.get": {
+    request: { path: "/api/v1/notifications/questionnaires", as: "student" },
   },
   "notifications.read.post": {
     request: {

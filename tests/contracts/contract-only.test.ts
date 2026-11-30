@@ -663,7 +663,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, the same provider.
     call: "...createPracticeFeedbackRoutesFor(databases.main, assistantProvider)",
-    ids: ["student.practice-feedback.post"],
+    ids: [
+      "student.practice-feedback.post",
+      "teacher.practice-feedback.get",
+      "teacher.practice-feedback.put",
+    ],
     routes: () => createPracticeFeedbackRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -848,6 +852,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.list.get",
       "notifications.returned-for-revision.list.get",
       "notifications.messages-and-slots.list.get",
+      "notifications.questionnaires.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1291,6 +1296,8 @@ describe("routes the entry point mounts itself", () => {
       "student.assistant-request.post",
       "student.assistant-conversation.get",
       "student.practice-feedback.post",
+      "teacher.practice-feedback.get",
+      "teacher.practice-feedback.put",
       "student.declaration.get",
       "student.declaration-conversations.get",
       "student.declaration.put",
@@ -1343,6 +1350,7 @@ describe("routes the entry point mounts itself", () => {
       "notifications.list.get",
       "notifications.returned-for-revision.list.get",
       "notifications.messages-and-slots.list.get",
+      "notifications.questionnaires.list.get",
       "notifications.read.post",
       "work.attachments.post",
       "work.attachments.get",

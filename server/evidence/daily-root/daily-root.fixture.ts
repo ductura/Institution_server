@@ -6,6 +6,7 @@ import { createHash, generateKeyPairSync, sign, type KeyObject } from "node:cryp
 import type { PublicVerificationKey, Result, SignatureEnvelope } from "../../domain/index.ts";
 import type {
   EvidencePayloadPutResult,
+  DayAddressedObjectStore,
   EvidencePayloadStore,
 } from "../../external/storage/index.ts";
 import type { DailyRootEntry } from "./daily-root.ts";
@@ -58,10 +59,11 @@ export function createFakeSigner(keyId = "daily-root-test-key"): FakeSigner {
   return signer;
 }
 
-export type FakeStore = Pick<EvidencePayloadStore, "putImmutable"> & {
-  objects: Map<string, string>;
-  answer: EvidencePayloadPutResult | null;
-};
+export type FakeStore = Pick<EvidencePayloadStore, "putImmutable"> &
+  Pick<DayAddressedObjectStore, "putDayAddressed"> & {
+    objects: Map<string, string>;
+    answer: EvidencePayloadPutResult | null;
+  };
 
 /** Never overwritten, as the storage port promises: the same key with other bytes is a conflict. */
 export function createFakeStore(): FakeStore {
@@ -80,6 +82,15 @@ export function createFakeStore(): FakeStore {
       }
       store.objects.set(key, input.canonicalPayload);
       return { status: "stored", storageRef };
+    },
+    // The same key and outcomes as the storage port's day-addressed write.
+    async putDayAddressed(input) {
+      return store.putImmutable({
+        institutionId: input.institutionId,
+        evidencePackageId: input.group,
+        segmentHash: input.dayKey,
+        canonicalPayload: input.canonicalPayload,
+      });
     },
   };
   return store;

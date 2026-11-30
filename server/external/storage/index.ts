@@ -4,6 +4,9 @@
 // Ported from Ductus src/adapters/evidence at d52a92c3 (S-0.19, DAN-732).
 export {
   bindPayloadReader,
+  DAY_ADDRESSED_GROUPS,
+  type DayAddressedGroup,
+  type DayAddressedObjectStore,
   type EvidencePayloadLocator,
   type EvidencePayloadPresence,
   type EvidencePayloadPresenceResult,
@@ -35,6 +38,8 @@ export {
   STORAGE_UNAVAILABLE,
   type DomainPayloadStore,
 } from "./institution-routed-payload-store.ts";
+// ISTR-2-K3-POHRANA: the key of a record addressed by its day.
+export { dayAddressedObjectKey, isDayAddressedGroup } from "./day-addressed-key.ts";
 export { InMemoryEvidencePayloadStore } from "./in-memory-evidence-payload-store.ts";
 // The replayer of edit steps v1 that a submission reconstructs with (SRV-18);
 // a test builds the hashes of its invented events with the same one.
