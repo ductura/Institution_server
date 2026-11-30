@@ -25,7 +25,7 @@ Testovi: `daily.integration.test.ts` (stamper s lažnim TSA-om i lažnim posluž
 
 ## Tko ga zove
 
-Sastavljač radnika predaje `createDailyTimeStamper` poslu dnevne kontrolne točke (`server/evidence/daily-root`, port `DailyTimeStamper`); on jedini zove stvarne TSA-ove i CRL poslužitelje, u okolini s mrežom. Ulazna točka radnika koja registrira taj posao još ne postoji (VS-1b), pa ga zasad zovu samo testovi.
+Sastavljač radnika predaje `createDailyTimeStamper` poslu dnevne kontrolne točke (`server/evidence/daily-root`, port `DailyTimeStamper`) zajedno s popisom id-eva iste konfiguracije (`tsaIds: PILOT_TSA_CONFIG.tsas.map((t) => t.id)`), po kojem posao prepoznaje već žigosan dan; on jedini zove stvarne TSA-ove i CRL poslužitelje, u okolini s mrežom. Ulazna točka radnika koja registrira taj posao još ne postoji (VS-1b), pa ga zasad zovu samo testovi.
 
 ## Koje podatke dira
 

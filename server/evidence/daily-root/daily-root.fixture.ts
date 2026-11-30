@@ -60,7 +60,7 @@ export function createFakeSigner(keyId = "daily-root-test-key"): FakeSigner {
 }
 
 export type FakeStore = Pick<EvidencePayloadStore, "putImmutable"> &
-  Pick<DayAddressedObjectStore, "putDayAddressed"> & {
+  Pick<DayAddressedObjectStore, "putDayAddressed" | "readDayAddressed"> & {
     objects: Map<string, string>;
     answer: EvidencePayloadPutResult | null;
   };
@@ -91,6 +91,15 @@ export function createFakeStore(): FakeStore {
         segmentHash: input.dayKey,
         canonicalPayload: input.canonicalPayload,
       });
+    },
+    // The exact bytes under the day key, or not_found.
+    async readDayAddressed(input) {
+      const text = store.objects.get(
+        `v2/${input.institutionId}/${input.group}/${input.dayKey}.json`,
+      );
+      return text === undefined
+        ? { status: "not_found" }
+        : { status: "found", bytes: new TextEncoder().encode(text) };
     },
   };
   return store;

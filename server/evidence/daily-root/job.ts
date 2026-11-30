@@ -131,25 +131,34 @@ export type DailyRootDeps = {
 
 export type DailyCheckpointDeps = Omit<DailyRootDeps, "store"> & {
   /**
-   * The key of a checkpoint is derived from its day, not its bytes, so it is
-   * stored day-addressed (ISTR-2-K3-POHRANA); a content-addressed store
-   * refuses it.
-   */
-  store: Pick<DayAddressedObjectStore, "putDayAddressed">;
-  /**
    * The origin of the institution's log and the name of its key (ADR §3 t. 3
    * and 4). It is never derived here; until the operator's host exists (ADR
    * §11, O1) only tests give one (`ductus.example/log`).
    */
   origin: string;
-  /**
-   * The RFC 3161 stamps of the stored note (ISTR-2 step 3): the time-stamper
-   * port (createDailyTimeStamper of external/tsa) and the alarm. Absent or
-   * null stamps nothing (the CLI fixtures and checkpoint-only tests); the
-   * composition root of a worker with network access passes it.
-   */
-  timeStamps?: DailyTimeStampDeps | null;
-};
+} & (
+    | {
+        /**
+         * The key of a checkpoint is derived from its day, not its bytes, so it is
+         * stored day-addressed (ISTR-2-K3-POHRANA); a content-addressed store
+         * refuses it.
+         */
+        store: Pick<DayAddressedObjectStore, "putDayAddressed">;
+        /** No stamps: the CLI fixtures and checkpoint-only tests. */
+        timeStamps?: null;
+      }
+    | {
+        /** Stamps and gap records are day-addressed too; earlier ones are read back. */
+        store: Pick<DayAddressedObjectStore, "putDayAddressed" | "readDayAddressed">;
+        /**
+         * The RFC 3161 stamps of the stored note (ISTR-2 step 3): the
+         * time-stamper port (createDailyTimeStamper of external/tsa), the
+         * configured TSA ids and the alarm. The composition root of a worker
+         * with network access passes it.
+         */
+        timeStamps: DailyTimeStampDeps;
+      }
+  );
 
 export type StoredDailyCheckpoint = {
   record: DailyCheckpointRecord;
@@ -377,7 +386,7 @@ export function dailyRootJob(deps: DailyCheckpointDeps): DailyRootJob {
       if (deps.timeStamps)
         await stampDailyCheckpoint({
           institutionId: deps.institutionId,
-          objectGroup: DAILY_ROOT_OBJECT_GROUP,
+          group: DAILY_ROOT_OBJECT_GROUP,
           day,
           note: stored.record.note,
           store: deps.store,
