@@ -93,6 +93,15 @@ const DOWN = "-- migrate:down";
 // pkg/dbmate/migration.go) contains this, in any case, spacing or position.
 const DIRECTIVE_LIKE = /--\s*migrate:/gi;
 
+/** What a failing migration's author can do, printed once after the failures. */
+export const HINT = [
+  "A rule in INLINE_RULES is acknowledged for one statement by a line right before the",
+  'line Squawk flags: "-- squawk-ignore <rule>[, <rule>]". Those rules are:',
+  ...Object.keys(INLINE_RULES).map((rule) => `  ${rule}`),
+  "Any other rule needs the migration changed (or a reviewed change of the lists in",
+  "scripts/db/squawk-migrations.ts).",
+].join("\n");
+
 /** The pinned asset of this platform; any other platform is an error. */
 export function pinFor(
   platform: string = process.platform,
@@ -335,6 +344,7 @@ export function main(argv: string[]): number {
   console.log(
     `squawk ${SQUAWK.version}: ${files.length - failed} of ${files.length} migration(s) pass`,
   );
+  if (failed > 0) console.error(HINT);
   return failed > 0 ? 1 : 0;
 }
 

@@ -22,6 +22,7 @@ import {
   checkCanary,
   EXCLUDED_RULES,
   FIXTURES,
+  HINT,
   INLINE_RULES,
   MIGRATION_NAME,
   PG_VERSION,
@@ -188,6 +189,14 @@ test("the exception lists are disjoint, each with a reason, and the canary rule 
     "prefer-bigint-over-int",
     "prefer-bigint-over-smallint",
   ]);
+});
+
+test("the failure hint names the inline form and every inline rule", () => {
+  assert.ok(HINT.includes('"-- squawk-ignore <rule>[, <rule>]"'));
+  const listed = HINT.split("\n")
+    .filter((line) => line.startsWith("  "))
+    .map((line) => line.trim());
+  assert.deepEqual(listed, Object.keys(INLINE_RULES));
 });
 
 test("only migrations the base lacks or that differ from it are selected", () => {
