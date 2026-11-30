@@ -40,6 +40,9 @@ export const CRITICAL_PATHS: readonly string[] = [
   "AGENTS.md",
   // This list protects itself, as in Ductus.
   "scripts/engineering/**",
+  // SRV-SQUAWK-CI (Ductus DAN-319): the Squawk pin, its rule exceptions and its fixtures.
+  "scripts/db/squawk-migrations.ts",
+  "scripts/db/squawk-fixtures/**",
   // The removed transitional entry point (DAN-775), HTTP server and test
   // access rules (DAN-1537): a file that comes back at these paths stays critical.
   "server/index.ts",
