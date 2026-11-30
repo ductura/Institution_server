@@ -253,12 +253,19 @@ export const COMMENTS_HANDLERS: Handlers = {
       return { error: "not_found" };
     }
     const reviewed = reviewsOf(state).get(`${account.id}:${work.documentId}`) ?? null;
+    // As the server: two submitted revisions, never the current one (V11-RUNDA-PREDANE).
+    const submitted = work.submittedRevisions ?? [];
+    const last = (all: number[]) => (all.length === 0 ? null : Math.max(...all));
+    const fromRevision = reviewed === null ? null : last(submitted.filter((r) => r <= reviewed));
+    const toRevision = last(submitted);
     return {
       status: 200,
       body: {
         reviewedRevision: reviewed,
         currentRevision: work.revision,
-        changed: reviewed !== null && work.revision > reviewed,
+        fromRevision,
+        toRevision,
+        changed: fromRevision !== null && toRevision !== null && toRevision > fromRevision,
         blocks: [],
       },
     };

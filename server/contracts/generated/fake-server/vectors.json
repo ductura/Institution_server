@@ -110078,6 +110078,8 @@
       "body": {
         "reviewedRevision": null,
         "currentRevision": 4,
+        "fromRevision": null,
+        "toRevision": 4,
         "changed": false,
         "blocks": []
       }
@@ -110102,7 +110104,9 @@
       },
       "body": {
         "reviewedRevision": 4,
-        "currentRevision": 4,
+        "currentRevision": 6,
+        "fromRevision": 4,
+        "toRevision": 4,
         "changed": false,
         "blocks": []
       }
@@ -110127,7 +110131,9 @@
       },
       "body": {
         "reviewedRevision": 2,
-        "currentRevision": 4,
+        "currentRevision": 6,
+        "fromRevision": 2,
+        "toRevision": 4,
         "changed": true,
         "blocks": [
           {

@@ -116,6 +116,8 @@ export type Work = {
   lastChangeAt: string | null;
   /** When the submission was asked for, or null. */
   submittedAt: string | null;
+  /** The revision of every submission so far, withdrawn or returned too (V11-RUNDA-PREDANE). */
+  submittedRevisions?: number[];
   submissionReceipt: Operations["submission.submit.post"]["success"]["body"]["receipt"] | null;
   submittedDocument: string | null;
   /** The document of `revision`: standard base64 of its JSON bytes. */

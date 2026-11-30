@@ -407,6 +407,28 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
   ];
 }
 
+/**
+ * The two submissions a round compares (V11-RUNDA-PREDANE): from the last one
+ * the teacher had when marking the work reviewed (at or before the mark) to the
+ * last one of the work. Never the current revision: what the student writes
+ * after a submission is not in a round. null where there is no such submission.
+ */
+function roundOf(state: {
+  readonly reviewedRevision: number | null;
+  readonly submittedRevisions: readonly number[];
+}): { fromRevision: number | null; toRevision: number | null } {
+  const { reviewedRevision, submittedRevisions } = state;
+  const last = (revisions: readonly number[]) =>
+    revisions.length === 0 ? null : Math.max(...revisions);
+  return {
+    fromRevision:
+      reviewedRevision === null
+        ? null
+        : last(submittedRevisions.filter((revision) => revision <= reviewedRevision)),
+    toRevision: last(submittedRevisions),
+  };
+}
+
 /** What the comparison needs besides the session: the storage of every institution. */
 export type ChangesDeps = { readonly payloads: InstitutionEvidencePayloadReader };
 
@@ -445,24 +467,20 @@ export function createWorkReviewRoutes(
           const state = await delay.reviewState(scope.token, scope.documentId);
           if (state.status !== "ok") return refusalOf(response, state.status);
           const { reviewedRevision, currentRevision } = state;
-          // No baseline, or nothing since: the comparison is not asked (and no access log row).
-          if (reviewedRevision === null || currentRevision <= reviewedRevision) {
-            return sendJson(response, 200, {
-              reviewedRevision,
-              currentRevision,
-              changed: false,
-              blocks: [],
-            });
+          const { fromRevision, toRevision } = roundOf(state);
+          const head = { reviewedRevision, currentRevision, fromRevision, toRevision };
+          // No baseline, or no submission since: the comparison is not asked (and no access log row).
+          if (fromRevision === null || toRevision === null || toRevision <= fromRevision) {
+            return sendJson(response, 200, { ...head, changed: false, blocks: [] });
           }
           const result = await compareFor(scope.token).compare(
             scope.documentId,
-            reviewedRevision,
-            currentRevision,
+            fromRevision,
+            toRevision,
           );
           if (result.status === "ok") {
             return sendJson(response, 200, {
-              reviewedRevision,
-              currentRevision,
+              ...head,
               changed: result.blocks.some((block) => block.change !== "unchanged"),
               blocks: result.blocks,
             });
