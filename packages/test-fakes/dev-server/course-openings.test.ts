@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createState, IDS } from "./index.ts";
+import { courseTeachers } from "./state.ts";
 import { contractProblems, send, signIn } from "./testing.ts";
 
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
@@ -116,9 +117,41 @@ describe("course openings", () => {
       state: "merged",
       mergedInto: IDS.course,
     });
-    // A course merged away is not offered by the same name any more.
+    // A course merged away stands for its target: the same name is offered the target.
     const reopened = await open({ name: "Izmišljeni kolegij za spajanje" });
-    expect(reopened.status).toBe(201);
+    expect(reopened.status).toBe(200);
+    expect(reopened.json).toMatchObject({ outcome: "existing", courseId: IDS.course });
+  });
+
+  it("moves the opener's teaching into the target and closes the merged course", async () => {
+    const { state, resolveAs } = await setUp();
+    const teacher2 = { ...(await signIn(state, "nastavnik-2")), ...ORIGIN };
+    const target = { ...state.courses.find((c) => c.id === IDS.course)! };
+    const targetId = "00000000-0000-4000-8000-0000002810c1";
+    state.courses.push({
+      ...target,
+      id: targetId,
+      name: "Izmišljeni ciljni kolegij",
+      groups: [],
+      studentIds: [],
+      teacherIds: [],
+    });
+    const made = await send(state, OPEN, {
+      method: "POST",
+      headers: teacher2,
+      body: { ...COURSE, name: "Izmišljeni kolegij Maje", aiPolicy: "prohibited" },
+    });
+    const { courseId } = made.json as Opened;
+    expect(courseTeachers(state.courses.find((c) => c.id === targetId)!)).not.toContain(
+      IDS.teacher2,
+    );
+    expect(
+      (await resolveAs(courseId, { resolution: "merged", targetCourseId: targetId })).status,
+    ).toBe(200);
+    expect(courseTeachers(state.courses.find((c) => c.id === targetId)!)).toContain(IDS.teacher2);
+    const source = state.courses.find((c) => c.id === courseId)!;
+    expect(courseTeachers(source)).not.toContain(IDS.teacher2);
+    expect(source.codes.some((c) => c.active)).toBe(false);
   });
 
   it("answers 404 for an unknown or not opened course and 422 for a bad pairing", async () => {

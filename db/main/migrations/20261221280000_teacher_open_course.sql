@@ -23,7 +23,8 @@
 -- one that was merged away excepted. If there is one, nothing is written and
 -- the answer is 'existing' with that course's id, name and year and whether
 -- the teacher is already its member, so the client can offer it instead of a
--- second course. Otherwise the course is created, the teacher becomes its
+-- second course; a course merged away stands for the course it was merged
+-- into. Otherwise the course is created, the teacher becomes its
 -- first teacher and its open holder (assigned by themselves), the 'opened' row
 -- is written and an enrolment code valid for 30 days is issued through
 -- institution.create_enrollment_code (so the code is stored only hashed, as
@@ -43,7 +44,9 @@
 -- for a confirmed administrator (role row FOR SHARE). 'kept' takes no target.
 -- 'merged' needs a target: another course of the institution and the same
 -- academic year that was not merged away itself; the opened course must have
--- no assignment yet (ZD409), since assignments and works are not moved. Every
+-- no assignment yet (ZD409), since assignments and works are not moved, and
+-- a trigger on institution.assignment refuses one on a merged course (ZD409),
+-- serialised with the merge on the course row. Every
 -- open member of the opened course becomes an open member of the target in
 -- the same role unless already one there, the opened course's memberships and
 -- holder are closed, and its active enrolment code is revoked (written to
@@ -145,15 +148,26 @@ BEGIN
     'institution.teacher_open_course:' || actor.institution_id || ':' || p_academic_year || ':' || v_key, 0));
 
   -- An existing course of the same name key and year: an institution's course
-  -- (no 'opened' row, or one an administrator kept) before a pending one.
+  -- (no 'opened' row, or one an administrator kept) before a pending one. A
+  -- course merged away stands for the course it was merged into (followed to
+  -- the end of the chain), so the teacher who opened it is offered that course
+  -- and never collides with course's UNIQUE (institution, creator, year, name).
   RETURN QUERY
+  WITH RECURSIVE chain (at, depth) AS (
+    SELECT c.id, 0 FROM institution.course c
+     WHERE c.institution_id = actor.institution_id AND c.academic_year = p_academic_year
+       AND institution.course_label_key(c.name) = v_key
+    UNION ALL
+    SELECT e.target_course_id, ch.depth + 1 FROM chain ch
+      JOIN audit.teacher_course_event e ON e.course_id = ch.at AND e.kind = 'merged'
+     WHERE ch.depth < 16
+  )
   SELECT 'existing'::text, c.id, c.name, c.academic_year,
          EXISTS (SELECT 1 FROM institution.course_member m
                   WHERE m.course_id = c.id AND m.user_id = actor.user_id AND m.member_to IS NULL),
          NULL::text, NULL::timestamptz
     FROM institution.course c
-   WHERE c.institution_id = actor.institution_id AND c.academic_year = p_academic_year
-     AND institution.course_label_key(c.name) = v_key
+   WHERE c.id IN (SELECT ch.at FROM chain ch)
      AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event e WHERE e.course_id = c.id AND e.kind = 'merged')
    ORDER BY EXISTS (SELECT 1 FROM audit.teacher_course_event e
                      WHERE e.course_id = c.id AND e.kind = 'opened'
@@ -288,7 +302,29 @@ BEGIN
 END
 $$;
 
+-- No assignment on a course merged away. Every insert first takes the course
+-- row FOR KEY SHARE, which waits for a merge holding it FOR UPDATE; the check
+-- after it reads the merge once that committed (a new statement, a new
+-- snapshot), so an assignment created while a merge runs is refused instead of
+-- landing on the closed course. The other order is the merge's own check: it
+-- waits for this lock, then sees the assignment and refuses (ZD409).
+CREATE FUNCTION institution.refuse_merged_course_assignment() RETURNS trigger
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  PERFORM 1 FROM institution.course c WHERE c.id = NEW.course_id FOR KEY SHARE;
+  IF EXISTS (SELECT 1 FROM audit.teacher_course_event e
+              WHERE e.course_id = NEW.course_id AND e.kind = 'merged') THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER assignment_not_on_merged_course BEFORE INSERT ON institution.assignment
+  FOR EACH ROW EXECUTE FUNCTION institution.refuse_merged_course_assignment();
+
 REVOKE ALL ON FUNCTION institution.course_label_key(text), institution.lock_admin_role(),
+  institution.refuse_merged_course_assignment(),
   institution.teacher_open_course(text, text, text), institution.admin_teacher_courses(),
   institution.admin_resolve_teacher_course(uuid, text, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION institution.teacher_open_course(text, text, text), institution.admin_teacher_courses(),
@@ -305,6 +341,8 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA audit TO ductus_identity;
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+DROP TRIGGER assignment_not_on_merged_course ON institution.assignment;
+DROP FUNCTION institution.refuse_merged_course_assignment();
 DROP FUNCTION institution.admin_resolve_teacher_course(uuid, text, uuid);
 DROP FUNCTION institution.admin_teacher_courses();
 DROP FUNCTION institution.teacher_open_course(text, text, text);

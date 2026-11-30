@@ -453,6 +453,8 @@ SELECT bag_eq(
         'assignment_template_pin: assignment_template_pin_frozen 19 O',
         'milestone_template_version: milestone_template_version_immutable 27 O', 'milestone_template_version: milestone_template_version_no_truncate 34 O',
         'assignment: assignment_apply_milestone_template 5 O',
+        -- NAS-KOLEGIJ-SRV: no assignment on a course merged away (306-teacher-open-course.sql).
+        'assignment: assignment_not_on_merged_course 7 O',
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
         'institution_role: institution_role_admin_appointed 5 O', 'institution_role: institution_role_admin_reappointed 17 O',
@@ -647,6 +649,7 @@ SELECT bag_eq(
     -- NAS-KOLEGIJ-SRV (Ductus#2063): a teacher opens a course as a fallback; the administrator keeps or merges it.
     'course_label_key(p_name text)',
     'lock_admin_role()',
+    'refuse_merged_course_assignment() definer',
     'teacher_open_course(p_name text, p_academic_year text, p_ai_policy text) definer app',
     'admin_teacher_courses() definer app',
     'admin_resolve_teacher_course(p_course_id uuid, p_resolution text, p_target_course_id uuid) definer app',

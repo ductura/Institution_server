@@ -58,12 +58,27 @@ export const COURSE_OPENINGS_HANDLERS: Handlers = {
     if (!account.roles.includes("teacher")) return { error: "forbidden" };
     const openings = openingsOf(state);
     const wanted = readName(body.name);
-    const same = state.courses.find(
-      (c) =>
-        c.academicYear === body.academicYear &&
-        readName(c.name) === wanted &&
-        !openings.some((o) => o.courseId === c.id && o.resolution === "merged"),
+    // A course merged away stands for the course it was merged into, as in the database.
+    const resolved = (c: (typeof state.courses)[number]) => {
+      let at = c;
+      for (let depth = 0; depth < 16; depth += 1) {
+        const merged = openings.find((o) => o.courseId === at.id && o.resolution === "merged");
+        const next = state.courses.find((x) => x.id === merged?.mergedInto);
+        if (next === undefined) return at;
+        at = next;
+      }
+      return at;
+    };
+    const live = state.courses.filter(
+      (c) => c.academicYear === body.academicYear && readName(c.name) === wanted,
     );
+    const same = live
+      .map(resolved)
+      .sort(
+        (a, b) =>
+          Number(openings.some((o) => o.courseId === a.id && o.resolution === null)) -
+          Number(openings.some((o) => o.courseId === b.id && o.resolution === null)),
+      )[0];
     if (same !== undefined) {
       return {
         status: 200,
@@ -171,10 +186,23 @@ export const COURSE_OPENINGS_HANDLERS: Handlers = {
       )
         return { error: "invalid_input" };
       if (state.assignments.some((a) => a.courseId === course.id)) return { error: "conflict" };
+      // As institution.admin_resolve_teacher_course: every open member moves to the target in the
+      // same role, and the opened course keeps no member, holder or active code.
+      const intoTeachers = courseTeachers(into);
+      for (const teacherId of courseTeachers(course))
+        if (!intoTeachers.includes(teacherId) && !into.studentIds.includes(teacherId))
+          (into.teacherIds ??= []).push(teacherId);
       for (const studentId of course.studentIds)
-        if (!into.studentIds.includes(studentId)) into.studentIds.push(studentId);
-      course.studentIds = [];
-      for (const code of course.codes) code.active = false;
+        if (!into.studentIds.includes(studentId) && !intoTeachers.includes(studentId))
+          into.studentIds.push(studentId);
+      state.courses[state.courses.indexOf(course)] = {
+        ...course,
+        holderId: "",
+        teacherIds: [],
+        studentIds: [],
+        groups: course.groups.map((g) => ({ ...g, teacherIds: [], studentIds: [] })),
+        codes: course.codes.map((c) => ({ ...c, active: false })),
+      };
     }
     opening.resolution = body.resolution;
     opening.resolvedAt = now.toISOString();

@@ -7,7 +7,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(70);
+SELECT plan(75);
 
 -- One row of teacher_open_course as "outcome course is_member has_code".
 CREATE FUNCTION pg_temp.open(p_actor text, p_args text) RETURNS text
@@ -205,6 +205,22 @@ SELECT is(pg_temp.resolve('iva', format('%L, ''kept'', NULL', pg_temp.course('Iz
 SELECT is(pg_temp.open('marko', $$ 'Izmišljeni kolegij', '2026/2027', 'encouraged' $$),
           'existing Izmišljeni Kolegij 2026/2027 t f', 'Marko asking again is offered the target, where he now teaches');
 
+-- 9b. Codex findings on #1186. No assignment lands on a merged course, and a
+-- teacher reopening a course merged into a differently named one is offered
+-- that course instead of colliding with course's unique (creator, year, name).
+SELECT throws_ok(
+  format($$ INSERT INTO institution.assignment (course_id, institution_id, created_by) VALUES (%L, %L, %L) $$,
+         pg_temp.course('Izmišljeni kolegij', '2026/2027'), pg_temp.id('fak_a'), pg_temp.id('marko')),
+  'ZD409', 'conflict', 'no assignment is created on a merged course');
+SELECT is(pg_temp.open('vesna', $$ 'Kolegij za spajanje', '2026/2027', 'prohibited' $$),
+          'created Kolegij za spajanje 2026/2027 t t', 'Vesna opens a course of another name');
+SELECT is(pg_temp.resolve('iva', format('%L, ''merged'', %L', pg_temp.course('Kolegij za spajanje', '2026/2027'), pg_temp.id('k1'))),
+          'merged', 'Iva merges it into K1');
+SELECT is(pg_temp.open('vesna', $$ 'Kolegij za spajanje', '2026/2027', 'prohibited' $$),
+          'existing K1 2026/2027 t f', 'Vesna asking for it again is offered K1, where it was merged');
+SELECT is((SELECT count(*) FROM institution.course WHERE name = 'Kolegij za spajanje'), 1::bigint,
+          'and no second course of that name is written');
+
 -- 10. Keeping, and no merge once the course has an assignment.
 INSERT INTO institution.assignment (course_id, institution_id, created_by)
 VALUES (pg_temp.course('K1', '2027/2028'), pg_temp.id('fak_a'), pg_temp.id('marko'));
@@ -218,8 +234,8 @@ SELECT is(pg_temp.resolve('iva', format('%L, ''kept'', NULL', pg_temp.course('K1
           'kept', 'but the administrator keeps it');
 SELECT is(pg_temp.resolve('lea', format('%L, ''kept'', NULL', pg_temp.course('K2', '2026/2027'))),
           'kept', 'Lea keeps Petra''s course in fak-b');
-SELECT is(pg_temp.ask('iva', $$ SELECT string_agg(concat_ws(' ', course_name, academic_year, state, merged_into IS NOT NULL, similar_course_id IS NULL), ', ' ORDER BY academic_year) FROM institution.admin_teacher_courses() $$),
-          'Izmišljeni kolegij 2026/2027 merged t t, K1 2027/2028 kept f t', 'the list shows each state');
+SELECT is(pg_temp.ask('iva', $$ SELECT string_agg(concat_ws(' ', course_name, academic_year, state, merged_into IS NOT NULL, similar_course_id IS NULL), ', ' ORDER BY academic_year, course_name) FROM institution.admin_teacher_courses() $$),
+          'Izmišljeni kolegij 2026/2027 merged t t, Kolegij za spajanje 2026/2027 merged t t, K1 2027/2028 kept f t', 'the list shows each state');
 
 -- 11. The trail stays as written.
 SELECT is(pg_temp.ask_as('ductus_identity', 'anon', $$ UPDATE audit.teacher_course_event SET kind = 'kept' WHERE kind = 'merged' RETURNING 'changed' $$),
