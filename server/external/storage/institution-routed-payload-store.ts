@@ -1,4 +1,5 @@
 import { evidenceObjectKey, evidenceStorageRef, isInstitutionId } from "../../domain/index.ts";
+import type { DayAddressedGroup, DayAddressedObjectStore } from "./port.ts";
 import type {
   EvidencePayloadPresence,
   EvidencePayloadPresenceResult,
@@ -22,11 +23,13 @@ import {
   type StorageIdentityResult,
 } from "./s3-evidence-payload-store.ts";
 import { sha256Hex } from "./s3-signature.ts";
+import { isDayAddressedGroup } from "./day-addressed-key.ts";
 
 /** What the router needs from one domain's store. */
 export type DomainPayloadStore = EvidencePayloadStore &
   InstitutionEvidencePayloadReader &
-  Partial<EvidencePayloadPresence> & {
+  Partial<EvidencePayloadPresence> &
+  Partial<DayAddressedObjectStore> & {
     verifyIdentity(expected: { institutionId: string }): Promise<StorageIdentityResult>;
   };
 
@@ -70,7 +73,8 @@ export class InstitutionRoutedPayloadStore
     EvidencePayloadStore,
     EvidencePayloadLocator,
     InstitutionEvidencePayloadReader,
-    EvidencePayloadPresence
+    EvidencePayloadPresence,
+    DayAddressedObjectStore
 {
   private readonly domains = new Map<string, Domain>();
   private readonly warn: Warn;
@@ -234,6 +238,109 @@ export class InstitutionRoutedPayloadStore
       read = null;
     }
     const result = normalizeReadResult(read, input.segmentHash) ?? {
+      status: "unavailable",
+      reason: "storage_request_failed",
+    };
+    if (result.status !== "unavailable") return result;
+    this.log("evidence storage domain is unavailable", {
+      storageDomain: domain.label,
+      reason: result.reason,
+    });
+    return UNAVAILABLE;
+  }
+
+  /**
+   * Writes a day-addressed record (ISTR-2-K3-POHRANA) to the one domain of
+   * the institution, under the same P2 and P3 gates as `putImmutable`. A
+   * domain whose store cannot write such records is `unavailable`, never
+   * another domain.
+   */
+  async putDayAddressed(given: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+    canonicalPayload: string;
+  }): Promise<EvidencePayloadPutResult> {
+    let input: {
+      institutionId: string;
+      group: DayAddressedGroup;
+      dayKey: string;
+      canonicalPayload: string;
+    };
+    try {
+      input = {
+        institutionId: given.institutionId,
+        group: given.group,
+        dayKey: given.dayKey,
+        canonicalPayload: given.canonicalPayload,
+      };
+    } catch {
+      this.log("evidence storage request could not be read", {
+        reason: "storage_request_failed",
+      });
+      return UNAVAILABLE;
+    }
+    if (!isInstitutionId(input.institutionId) || !isDayAddressedGroup(input.group)) {
+      return { status: "invalid" };
+    }
+    const domain = await this.ready(input.institutionId);
+    if (domain === null) return UNAVAILABLE;
+    let stored: unknown;
+    try {
+      stored =
+        domain.store.putDayAddressed === undefined
+          ? { status: "unavailable", reason: "storage_day_addressed_unsupported" }
+          : await domain.store.putDayAddressed(input);
+    } catch {
+      stored = { status: "unavailable", reason: "storage_request_failed" };
+    }
+    const result: EvidencePayloadPutResult = normalizePutResult(stored) ?? {
+      status: "unavailable",
+      reason: "storage_request_failed",
+    };
+    if (result.status !== "unavailable") return result;
+    this.log("evidence storage domain is unavailable", {
+      storageDomain: domain.label,
+      reason: result.reason,
+    });
+    return UNAVAILABLE;
+  }
+
+  /**
+   * Reads a day-addressed record from the one domain of the institution,
+   * under the same gates as `readImmutable`. The domain's adapter proves the
+   * bytes by the checksum it kept; the key is not their hash, so only the
+   * shape of the answer is checked here.
+   */
+  async readDayAddressed(given: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+  }): Promise<EvidencePayloadReadResult> {
+    let input: { institutionId: string; group: DayAddressedGroup; dayKey: string };
+    try {
+      input = { institutionId: given.institutionId, group: given.group, dayKey: given.dayKey };
+    } catch {
+      this.log("evidence storage request could not be read", {
+        reason: "storage_request_failed",
+      });
+      return UNAVAILABLE;
+    }
+    if (!isInstitutionId(input.institutionId) || !isDayAddressedGroup(input.group)) {
+      this.log("evidence storage request is not valid", {
+        reason: "storage_request_invalid",
+      });
+      return UNAVAILABLE;
+    }
+    const domain = await this.ready(input.institutionId);
+    if (domain === null || domain.store.readDayAddressed === undefined) return UNAVAILABLE;
+    let read: unknown;
+    try {
+      read = await domain.store.readDayAddressed(input);
+    } catch {
+      read = null;
+    }
+    const result = normalizeReadResult(read, null) ?? {
       status: "unavailable",
       reason: "storage_request_failed",
     };
@@ -413,12 +520,13 @@ function normalizePutResult(value: unknown): EvidencePayloadPutResult | null {
 }
 
 /**
- * A copy of the domain's answer, read once. `found` holds only bytes of the
- * requested hash; other bytes are a corrupt object, never `found`.
+ * A copy of the domain's answer, read once. With a `segmentHash`, `found`
+ * holds only bytes of that hash; other bytes are a corrupt object, never
+ * `found`. A day-addressed read passes null: its key is not a hash.
  */
 function normalizeReadResult(
   value: unknown,
-  segmentHash: string,
+  segmentHash: string | null,
 ): EvidencePayloadReadResult | null {
   try {
     if (!isObject(value)) return null;
@@ -428,7 +536,7 @@ function normalizeReadResult(
         const bytes = value.bytes;
         if (!(bytes instanceof Uint8Array)) return null;
         const copy = new Uint8Array(bytes);
-        return sha256Hex(copy) === segmentHash
+        return segmentHash === null || sha256Hex(copy) === segmentHash
           ? { status, bytes: copy }
           : { status: "unavailable", reason: "storage_object_corrupt" };
       }

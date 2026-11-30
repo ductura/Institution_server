@@ -64,7 +64,7 @@ function createFakeSigner(): DailyRootSigner & { publicPem: string } {
 }
 
 const store = {
-  async putImmutable() {
+  async putDayAddressed() {
     return { status: "stored", storageRef: "memory:cli-test" } as const;
   },
 };

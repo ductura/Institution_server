@@ -4,7 +4,10 @@ import { evidenceObjectKey, evidenceStorageRef, isStorageDomainLabel } from "../
 import type { EvidencePayloadReadResult, InstitutionEvidencePayloadReader } from "./port.ts";
 import type { EvidencePayloadPutResult, EvidencePayloadStore } from "./port.ts";
 import type { EvidencePayloadPresence, EvidencePayloadPresenceResult } from "./port.ts";
+import type { DayAddressedGroup, DayAddressedObjectStore } from "./port.ts";
 import { MAX_EVIDENCE_SEGMENT_BYTES } from "../../domain/index.ts";
+
+import { dayAddressedObjectKey } from "./day-addressed-key.ts";
 
 import {
   assertS3SigningConfig,
@@ -151,6 +154,14 @@ type WritePhase = {
   expired: boolean;
 };
 
+/** The fields of one write, each read once from the caller's object. */
+type WriteInput = {
+  institutionId: string;
+  evidencePackageId: string;
+  segmentHash: string;
+  canonicalPayload: string;
+};
+
 /** What a bucket's identity label proves; the reason is for the operator only. */
 export type StorageIdentityResult =
   { status: "verified" } | { status: "mismatch" } | { status: "unavailable"; reason: string };
@@ -193,7 +204,11 @@ type Fetched =
  * `headImmutable` asks for its length and checksum only.
  */
 export class S3EvidencePayloadStore
-  implements EvidencePayloadStore, InstitutionEvidencePayloadReader, EvidencePayloadPresence
+  implements
+    EvidencePayloadStore,
+    InstitutionEvidencePayloadReader,
+    EvidencePayloadPresence,
+    DayAddressedObjectStore
 {
   private readonly endpoint: URL;
   private readonly region: string;
@@ -272,6 +287,54 @@ export class S3EvidencePayloadStore
     segmentHash: string;
     canonicalPayload: string;
   }): Promise<EvidencePayloadPutResult> {
+    return this.boundedWrite(
+      () => ({
+        institutionId: given.institutionId,
+        evidencePackageId: given.evidencePackageId,
+        segmentHash: given.segmentHash,
+        canonicalPayload: given.canonicalPayload,
+      }),
+      (input, phase, signal) => this.attempt(input, phase, signal),
+    );
+  }
+
+  /**
+   * The write of a record addressed by its day (ISTR-2-K3-POHRANA): the same
+   * conditional PUT, checksum echo, read-back and deadline as `putImmutable`,
+   * under `v2/<institution>/<group>/<dayKey>.json`. Only the check differs:
+   * the key is not the hash of the bytes, so it is checked for its form only.
+   * In the operator log the group stands where the package does and the day
+   * key where the segment hash does.
+   */
+  async putDayAddressed(given: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+    canonicalPayload: string;
+  }): Promise<EvidencePayloadPutResult> {
+    return this.boundedWrite(
+      () => ({
+        institutionId: given.institutionId,
+        evidencePackageId: given.group,
+        segmentHash: given.dayKey,
+        canonicalPayload: given.canonicalPayload,
+      }),
+      (input, phase, signal) => this.attemptDayAddressed(input, phase, signal),
+    );
+  }
+
+  /**
+   * One write under one deadline. `read` takes each field of the caller's
+   * object exactly once; `attempt` checks it, builds the key and writes.
+   */
+  private async boundedWrite(
+    read: () => WriteInput,
+    attempt: (
+      input: WriteInput,
+      phase: WritePhase,
+      signal: AbortSignal,
+    ) => Promise<EvidencePayloadPutResult>,
+  ): Promise<EvidencePayloadPutResult> {
     // One deadline for the whole call, so checking the input and a slow PUT
     // leave the read-back only what is left of it. The deadline itself is a
     // monotonic instant, checked by `send` right before every request and
@@ -293,17 +356,12 @@ export class S3EvidencePayloadStore
     // the comparison and the logged identifiers all use these values, so a
     // caller that changes its object (or a getter) during the call cannot
     // rebind them.
-    const input = {
-      institutionId: given.institutionId,
-      evidencePackageId: given.evidencePackageId,
-      segmentHash: given.segmentHash,
-      canonicalPayload: given.canonicalPayload,
-    };
+    const input = read();
     const abort = new AbortController();
     // Runs synchronously up to its first fetch, whose deadline check is the
     // last clock reading; the timer gets what is left of the deadline from
     // there, never a fresh interval. No reading at all leaves nothing.
-    const run = this.attempt(input, phase, abort.signal);
+    const run = attempt(input, phase, abort.signal);
     const left = phase.deadline - phase.read;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const expired = new Promise<EvidencePayloadPutResult>((resolve) => {
@@ -323,12 +381,7 @@ export class S3EvidencePayloadStore
   }
 
   private async attempt(
-    input: {
-      institutionId: string;
-      evidencePackageId: string;
-      segmentHash: string;
-      canonicalPayload: string;
-    },
+    input: WriteInput,
     phase: WritePhase,
     signal: AbortSignal,
   ): Promise<EvidencePayloadPutResult> {
@@ -345,6 +398,35 @@ export class S3EvidencePayloadStore
     const path = [this.bucket, ...key];
     const storageRef = evidenceStorageRef(this.storageDomain, key);
     // The signer adds and signs If-None-Match: * and the SHA-256 checksum.
+    const signedPut = this.sign("PUT", path, bytes);
+    return this.write(input, path, bytes, signedPut, storageRef, phase, signal);
+  }
+
+  /**
+   * As `attempt`, for a day-addressed record: the group must be on the closed
+   * list and the day key 64 lowercase hex digits; the bytes are bounded as a
+   * segment's but never compared with the key. The checksum the signer adds
+   * is what the store keeps and `readDayAddressed` checks the bytes against.
+   */
+  private async attemptDayAddressed(
+    input: WriteInput,
+    phase: WritePhase,
+    signal: AbortSignal,
+  ): Promise<EvidencePayloadPutResult> {
+    const key = dayAddressedObjectKey({
+      institutionId: input.institutionId,
+      group: input.evidencePackageId,
+      dayKey: input.segmentHash,
+    });
+    if (key === null || typeof input.canonicalPayload !== "string") {
+      return { status: "invalid" };
+    }
+    const bytes = new TextEncoder().encode(input.canonicalPayload);
+    if (bytes.byteLength === 0 || bytes.byteLength > MAX_EVIDENCE_SEGMENT_BYTES) {
+      return { status: "invalid" };
+    }
+    const path = [this.bucket, ...key];
+    const storageRef = evidenceStorageRef(this.storageDomain, key);
     const signedPut = this.sign("PUT", path, bytes);
     return this.write(input, path, bytes, signedPut, storageRef, phase, signal);
   }
@@ -559,6 +641,33 @@ export class S3EvidencePayloadStore
   }
 
   /**
+   * Reads one day-addressed record (ISTR-2-K3-POHRANA). One signed GET with
+   * `x-amz-checksum-mode: ENABLED`, under the same deadline rule and with no
+   * retry. The key is not the hash of the bytes, so the proof of the bytes
+   * is the SHA-256 checksum the store kept from the write: `found` only when
+   * it is sent and equals the hash of the bytes read. A missing checksum is
+   * `unavailable` (fail closed), another one a corrupt object; `not_found`
+   * only on S3's own `NoSuchKey`.
+   */
+  async readDayAddressed(given: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+  }): Promise<EvidencePayloadReadResult> {
+    return this.bounded<EvidencePayloadReadResult>(
+      (phase, signal) => {
+        const input = {
+          institutionId: given.institutionId,
+          evidencePackageId: given.group,
+          segmentHash: given.dayKey,
+        };
+        return this.readDayPayload(input, phase, signal);
+      },
+      { status: "unavailable", reason: "storage_timeout" },
+    );
+  }
+
+  /**
    * One HEAD for the object a pending receipt names (DAN-301), under the
    * same deadline rule, with no retry and no redirect. `present` only for a
    * 200 whose `content-length` is exactly `payloadBytes` and whose SHA-256
@@ -708,6 +817,50 @@ export class S3EvidencePayloadStore
     return { status: "unavailable", reason: "storage_object_corrupt" };
   }
 
+  private async readDayPayload(
+    input: { institutionId: string; evidencePackageId: string; segmentHash: string },
+    phase: WritePhase,
+    signal: AbortSignal,
+  ): Promise<EvidencePayloadReadResult> {
+    const key = dayAddressedObjectKey({
+      institutionId: input.institutionId,
+      group: input.evidencePackageId,
+      dayKey: input.segmentHash,
+    });
+    if (key === null) {
+      return { status: "unavailable", reason: "storage_request_invalid" };
+    }
+    const signed = this.sign("GET", [this.bucket, ...key], null, true);
+    const got = await this.send("GET", signed, null, phase, signal, PAYLOAD_READ);
+    const checksum = got.ok ? got.checksum : null;
+    const intact =
+      got.ok && got.status === 200 && got.body !== null && checksum !== null
+        ? createHash("sha256").update(got.body).digest("base64") === checksum
+        : null;
+    // Before every outcome: past the deadline only a timeout, and no late log.
+    if (late(phase)) return { status: "unavailable", reason: "storage_timeout" };
+    if (!got.ok && got.reason !== "storage_object_too_large") {
+      return this.unavailable(got.reason);
+    }
+    if (got.ok && got.status === 404 && got.noSuchKey) return { status: "not_found" };
+    if (got.ok && (got.status !== 200 || got.body === null)) {
+      return { status: "unavailable", reason: `storage_get_status_${got.status}` };
+    }
+    if (got.ok && checksum === null) {
+      return { status: "unavailable", reason: "storage_checksum_missing" };
+    }
+    if (got.ok && checksum !== null && !SHA256_BASE64.test(checksum)) {
+      return { status: "unavailable", reason: "storage_checksum_unreadable" };
+    }
+    if (got.ok && intact === true && got.body !== null) {
+      return { status: "found", bytes: got.body };
+    }
+    // More bytes than any record, or bytes whose hash is not the checksum the
+    // store kept: never passed on, and an incident for the operator.
+    this.log("evidence payload corrupt", idsOf(input));
+    return { status: "unavailable", reason: "storage_object_corrupt" };
+  }
+
   /** Configuration faults are also logged, by fixed reason only. */
   private unavailable(reason: string): { status: "unavailable"; reason: string } {
     if (isSignatureFault(reason)) {
@@ -747,6 +900,7 @@ export class S3EvidencePayloadStore
     method: "GET" | "HEAD" | "PUT",
     path: string[],
     body: Uint8Array<ArrayBuffer> | null,
+    checksumMode = false,
   ): SignedS3Request | null {
     try {
       return signS3Request({
@@ -756,7 +910,7 @@ export class S3EvidencePayloadStore
         headers:
           method === "PUT"
             ? { "content-type": "application/json" }
-            : method === "HEAD"
+            : method === "HEAD" || checksumMode
               ? // Signed, so a proxy that drops it breaks the signature
                 // instead of turning the answer into one without a checksum.
                 { "x-amz-checksum-mode": "ENABLED" }
@@ -839,9 +993,15 @@ export class S3EvidencePayloadStore
         return { ok: false, reason: "storage_get_encoded" };
       }
       const bytes = await readLimited(response, read.limit, signal);
+      // The checksum is read for `readDayAddressed`; other reads ignore it.
       return bytes === null
         ? { ok: false, reason: "storage_object_too_large" }
-        : { ok: true, status: 200, body: bytes, checksum: null };
+        : {
+            ok: true,
+            status: 200,
+            body: bytes,
+            checksum: response.headers.get("x-amz-checksum-sha256"),
+          };
     } catch {
       return {
         ok: false,
