@@ -72,6 +72,12 @@ const TeacherAssignment = closed({
   currentVersion: Count(1),
   /** The number of students of the course; no student is named. */
   enrolledStudents: Count(0),
+  /**
+   * The key the assignment was published under (institution.course-assignments.post),
+   * so a client can match an interrupted publication; null for assignments made before it was kept.
+   * Only for assignments of the courses the teacher already sees.
+   */
+  requestKey: Type.Optional(Type.Union([Uuid, Type.Null()])),
 });
 
 export const teacherCoursesGet = defineRoute({

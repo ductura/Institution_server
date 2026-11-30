@@ -43,6 +43,7 @@ const assignment = (id: string, due: string, title: string) => ({
   dueAt: new Date(due),
   currentVersion: 1,
   enrolledStudents: 2,
+  requestKey: null,
 });
 const course = (id: string, name: string, year = "2026/2027") => ({
   courseId: id,
@@ -69,6 +70,7 @@ describe("teacherCoursesOf", () => {
       dueAt: "2026-12-14T22:59:00.000Z",
       currentVersion: 1,
       enrolledStudents: 2,
+      requestKey: null,
     });
     expect(list[0]!.assignments).toEqual([]);
   });
@@ -86,11 +88,32 @@ describe("teacherCoursesOf", () => {
       { ...course(C1, "X"), ...assignment(A1, "2027-01-01T00:00:00Z", "T"), currentVersion: 0 },
     ],
     [
+      "a request key that is not a UUID",
+      { ...course(C1, "X"), ...assignment(A1, "2027-01-01T00:00:00Z", "T"), requestKey: "x" },
+    ],
+    [
+      "a missing request key",
+      { ...course(C1, "X"), ...assignment(A1, "2027-01-01T00:00:00Z", "T"), requestKey: undefined },
+    ],
+    [
       "a text date",
       { ...course(C1, "X"), ...assignment(A1, "2027-01-01T00:00:00Z", "T"), dueAt: "2027" },
     ],
   ])("throws on %s", (_name, row) => {
     expect(() => teacherCoursesOf([row])).toThrow("malformed");
+  });
+
+  it("returns the stored request key, null for an older assignment", () => {
+    const KEY = "7b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e";
+    const list = teacherCoursesOf([
+      {
+        ...course(C1, "X"),
+        ...assignment(A1, "2027-01-01T00:00:00Z", "T"),
+        requestKey: KEY,
+      },
+      { ...course(C1, "X"), ...assignment(A2, "2027-02-01T00:00:00Z", "U") },
+    ]);
+    expect(list[0]!.assignments.map((a) => a.requestKey)).toEqual([KEY, null]);
   });
 
   it("throws when one course comes with two names", () => {
