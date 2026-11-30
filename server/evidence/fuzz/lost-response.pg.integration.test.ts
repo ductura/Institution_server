@@ -7,11 +7,11 @@ import { DOMAIN, testSigner } from "../../../test-support/pending-receipt/index.
 import { createEvidenceCommitter, createWorkOpener, type WithActor } from "../../database/index.ts";
 import {
   canonicalizeJcs,
-  EDIT_STEP_FORMAT_V1,
+  EDIT_STEP_FORMAT_V4,
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
-  revisionZeroDocument,
+  revisionZeroDocumentV4,
   sha256WebCrypto,
 } from "../../domain/index.ts";
 import { InMemoryEvidencePayloadStore } from "../../external/storage/index.ts";
@@ -68,7 +68,8 @@ it("returns the same signed receipt after a lost response and records the eviden
     const { documentId, documentHash, evidenceProfileId } = opened.value;
     expect(opened.value.currentRevision).toBe(0);
 
-    const document = revisionZeroDocument();
+    // KR-V4-SRV: a new text work starts at the v4 revision 0 and records ductus-edit-steps-v4.
+    const document = revisionZeroDocumentV4();
     const paragraph = document.nodes[0]!;
     if (paragraph.type !== "paragraph") throw new Error("expected a paragraph at revision zero");
     paragraph.children.push({ type: "text", text: TEXT, marks: [] });
@@ -105,7 +106,7 @@ it("returns the same signed receipt after a lost response and records the eviden
           afterDocumentHash: finalHash,
         },
       ],
-      captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
+      captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V4 },
       evidenceProfileId,
     });
     const request = {

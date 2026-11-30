@@ -17,9 +17,14 @@ import {
   type JcsJsonValue,
   REVISION_ZERO_NODE_ID,
   REVISION_ZERO_SHA256,
+  REVISION_ZERO_V4_SHA256,
+  type EvidenceStepReplayerV2,
 } from "../../server/domain/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
-import { createEditStepsV1Replayer } from "../../server/external/storage/index.ts";
+import {
+  createEditStepsV1Replayer,
+  createEditStepsV4Replayer,
+} from "../../server/external/storage/index.ts";
 import { SESSION_COOKIE_NAME, sessionTokenFromCookie } from "../../server/session/index.ts";
 
 import { adminTarget, assertLocal, DATABASE, ISSUER, loginUrl, stackOptions } from "./config.ts";
@@ -186,9 +191,14 @@ const base64 = (value: string) => Buffer.from(value, "utf8").toString("base64");
 
 export function initialCommit(work: Work, text: string, now: string) {
   const initial = Buffer.from(work.document, "base64").toString("utf8");
-  if (hash(initial) !== REVISION_ZERO_SHA256 || work.documentHash !== REVISION_ZERO_SHA256)
+  // KR-V4-SRV: a new text work starts at the v4 revision 0 and records
+  // ductus-edit-steps-v4; one opened before, at v1, keeps ductus-edit-steps-v1.
+  const v4 = work.documentHash === REVISION_ZERO_V4_SHA256;
+  if (hash(initial) !== work.documentHash || !(v4 || work.documentHash === REVISION_ZERO_SHA256))
     throw new Error("Neočekivan sadržaj početne revizije.");
-  const replayer = createEditStepsV1Replayer();
+  const replayer: EvidenceStepReplayerV2<unknown> = v4
+    ? createEditStepsV4Replayer()
+    : createEditStepsV1Replayer();
   const event: EvidenceEventV2 = {
     sequence: 1,
     source: "editor",
@@ -216,7 +226,7 @@ export function initialCommit(work: Work, text: string, now: string) {
     initialDocumentHash: work.documentHash,
     finalDocumentHash: event.afterDocumentHash,
     predecessorSegmentHash: null,
-    captureContext: { editorModel: "prosemirror", transactionFormat: "ductus-edit-steps-v1" },
+    captureContext: { editorModel: "prosemirror", transactionFormat: replayer.transactionFormat },
     events: [event],
   });
   return {
