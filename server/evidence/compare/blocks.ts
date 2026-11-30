@@ -185,15 +185,14 @@ function placesOf(blocks: readonly CompareBlock[]): BlockPlace[] {
 /**
  * The blocks that moved or changed by id between two versions, in the order of
  * the current version. An id that is missing or repeated in either version
- * pairs nothing (no guess). Moved means the diff by blocks leaves the block
- * out of the common part: its content is equal, so that is a relocation.
+ * pairs nothing (no guess). Moved means the same content under the same id
+ * is off the longest run of blocks that kept their order.
  */
 export function moveSummary(
   before: readonly CompareBlock[],
   after: readonly CompareBlock[],
   beforeIds: readonly (string | null)[],
   afterIds: readonly (string | null)[],
-  maxCells: number = MAX_COMPARE_DIFF_CELLS,
 ): CompareMove[] {
   if (beforeIds.length !== before.length || afterIds.length !== after.length) return [];
   const unique = (ids: readonly (string | null)[]) => {
@@ -210,27 +209,47 @@ export function moveSummary(
   const was = unique(beforeIds);
   const now = unique(afterIds);
   if (was.size === 0 || now.size === 0) return [];
-  // Which blocks the diff keeps in place: walk its entries in order.
-  const kept = new Set<number>();
-  let i = 0;
-  let j = 0;
-  for (const entryOf of diffBlocks(before, after, maxCells)) {
-    if (entryOf.change === "unchanged") {
-      kept.add(j);
-      i++;
-      j++;
-    } else if (entryOf.change === "removed") i++;
-    else j++;
-  }
   const from = placesOf(before);
   const to = placesOf(after);
   const moves: CompareMove[] = [];
+  // Pairs of one id with the same shown content, in the order of the reviewed
+  // version: those on the longest increasing run of current positions kept
+  // their order, the rest moved. Independent of the diff by blocks, so its
+  // size fallback and equal texts under different ids cannot mislead it.
+  const same: { i: number; j: number; nodeId: string }[] = [];
   for (const [nodeId, j2] of now) {
     const i2 = was.get(nodeId);
     if (i2 === undefined) continue;
-    const same = keyOf(before[i2]!) === keyOf(after[j2]!);
-    if (same && kept.has(j2)) continue;
-    moves.push({ nodeId, state: same ? "moved" : "changed", from: from[i2]!, to: to[j2]! });
+    if (keyOf(before[i2]!) === keyOf(after[j2]!)) same.push({ i: i2, j: j2, nodeId });
+    else moves.push({ nodeId, state: "changed", from: from[i2]!, to: to[j2]! });
+  }
+  same.sort((x, y) => x.i - y.i);
+  const keptIds = new Set<string>();
+  const tails: number[] = []; // index in `same` ending the best run of each length
+  const previous: number[] = [];
+  same.forEach((pair, k) => {
+    let low = 0;
+    let high = tails.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (same[tails[mid]!]!.j < pair.j) low = mid + 1;
+      else high = mid;
+    }
+    previous[k] = low > 0 ? tails[low - 1]! : -1;
+    tails[low] = k;
+  });
+  for (let k = tails.length > 0 ? tails[tails.length - 1]! : -1; k >= 0; k = previous[k]!) {
+    keptIds.add(same[k]!.nodeId);
+  }
+  for (const pair of same) {
+    if (!keptIds.has(pair.nodeId)) {
+      moves.push({
+        nodeId: pair.nodeId,
+        state: "moved",
+        from: from[pair.i]!,
+        to: to[pair.j]!,
+      });
+    }
   }
   return moves.sort((x, y) => x.to.position - y.to.position);
 }

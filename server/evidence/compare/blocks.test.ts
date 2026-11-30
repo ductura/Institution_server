@@ -145,6 +145,24 @@ describe("moveSummary", () => {
     ).toStrictEqual([]);
   });
 
+  it("finds a swap of equal texts under different ids", () => {
+    const b = [h("Uvod"), p("Isti tekst."), h("Metoda"), p("Isti tekst.")];
+    const moves = moveSummary(b, b, ids("h1", "a", "h2", "b"), ids("h1", "b", "h2", "a"));
+    expect(moves.length).toBeGreaterThan(0);
+    expect(moves.every((m) => m.state === "moved")).toBe(true);
+  });
+
+  it("does not report unchanged blocks when the diff falls back for size", () => {
+    const many = (first: string, last: string) => [
+      p(first),
+      ...Array.from({ length: 1999 }, (_, k) => p(`Blok ${k}.`)),
+      p(last),
+    ];
+    const idsOf = Array.from({ length: 2001 }, (_, k) => `id-${k}`);
+    const moves = moveSummary(many("A", "Z"), many("A2", "Z2"), idsOf, idsOf);
+    expect(moves.map((m) => m.state)).toStrictEqual(["changed", "changed"]);
+  });
+
   it("reads ids in the order of blocksOf", () => {
     const text = (value: string) => ({ type: "text", text: value, marks: [] });
     expect(
