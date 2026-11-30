@@ -146,11 +146,25 @@ export function readDailyRootEntry(value: unknown): DailyRootEntry | null {
 }
 
 /**
- * The entries in leaf order, each read once, or null for a bad entry, a
- * repeated receipt id or more than MAX_DAILY_ROOT_ENTRIES.
+ * The entries of one day (format v1) in leaf order, each read once, or null
+ * for a bad entry, a repeated receipt id or more than MAX_DAILY_ROOT_ENTRIES.
  */
 export function readDailyRootEntries(value: unknown): DailyRootEntry[] | null {
-  if (!Array.isArray(value) || value.length > MAX_DAILY_ROOT_ENTRIES) return null;
+  return readEntries(value, MAX_DAILY_ROOT_ENTRIES);
+}
+
+/**
+ * The entries of the cumulative log (format v2, D-93) in leaf order, each
+ * read once, or null for a bad entry or a repeated receipt id. The log grows
+ * past MAX_DAILY_ROOT_ENTRIES over the days, so its length is not bounded
+ * here; the bound of one day is asked by the checkpoint (checkpoint.ts).
+ */
+export function readEvidenceLogEntries(value: unknown): DailyRootEntry[] | null {
+  return readEntries(value, Number.POSITIVE_INFINITY);
+}
+
+function readEntries(value: unknown, max: number): DailyRootEntry[] | null {
+  if (!Array.isArray(value) || value.length > max) return null;
   const entries: DailyRootEntry[] = [];
   for (let index = 0; index < value.length; index += 1) {
     const entry = readDailyRootEntry(value[index]);

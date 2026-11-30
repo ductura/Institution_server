@@ -15,6 +15,20 @@ Izlaz je kod 0 i redak `ISPRAVNO: …` kad je zapis potpisan tim ključem i obuh
 
 Provjera je ista funkcija koju posao koristi prije spremanja (`verifyDailyRoot`). Vanjski žig vremena (RFC 3161) nije dio ovog koraka. Testovi: `verify.test.ts` (i kao stvarni proces).
 
+## Dnevna kontrolna točka v2: potpisana bilješka (M3.9-P05)
+
+Od M3.9-P05 posao dana sprema potpisanu bilješku C2SP iz Ductusova ADR-a 2026-11-02 §5 t. 4 (format `ductura.evidence-daily-checkpoint.v2`). Zapisi v1 iznad ostaju čitljivi načinom `--root`.
+
+```sh
+node scripts/evidence-verify/index.ts --checkpoint checkpoint.json --entries entries.ndjson --public-key key.pem --origin <ishodište>
+```
+
+- `checkpoint.json`: spremljeni zapis `{ day, format, note }`; `note` su točni bajtovi bilješke (tri retka teksta: ishodište, veličina stabla, korijen u base64; prazan redak; potpisni redak `— <ime> base64(keyID ‖ potpis)`).
+- `entries.ndjson`: **svi** unosi dnevnika do kraja tog dana (dnevnik je kumulativan, D-93), u istom obliku kao gore.
+- `key.pem`: javni Ed25519 ključ kontrolne točke; `--origin`: ishodište dnevnika ustanove, zadano odvojeno od zapisa (kao ime u ključu provjeravatelja). U testovima `ductus.example/log`; stvarno ishodište čeka O1.
+
+Izlaz je kod 0 i `ISPRAVNO: velicina stabla …, korijen …; dan … iz zapisa nije pod potpisom` ili kod 1 i `NEISPRAVNO: <kod>` (`DailyCheckpointProblem`: kodovi v1 te `origin_mismatch` i `signature_missing` kad bilješka nema potpisni redak s tim imenom i key ID-em izvedenim iz ključa). Potpis se provjerava nad točnim bajtovima teksta, bez prefiksa i bez SHA-256. Potpis bilješke pokriva ishodište, veličinu stabla i korijen, ali ne i dan: dan stoji uz bilješku u spremljenom zapisu, pa ga ispis navodi kao podatak iz zapisa, ne kao provjeren (vremenski žig nad bilješkom, ISTR-2 korak 3, tek će je vezati uz vrijeme). Zapis s kasnijim danom prolazi jednako; dan prije nekog unosa daje `entry_outside_day`. Ulazni podaci se nikad ne ispisuju. Testovi: `checkpoint.test.ts` (i kao stvarni proces; prazan dan je known-answer vektor iz Ductusova `docs/backend/evidencija.md` §4.1).
+
 ## Prenosivi zapis predaje (SRV-1312)
 
 ```sh
