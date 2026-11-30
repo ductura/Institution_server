@@ -10,7 +10,7 @@ Stanja `not_submitted`, `submitted`, `revision_requested`, `approved` vraćaju n
 
 - `GET /works/{documentId}/milestone-states`: etape rada sa stanjem, datumima i zatraženom dorada; student vidi isto što i nastavnik.
 - `POST .../milestones/{milestoneId}/submit` (student vlasnik, bez tijela): zamrzava reviziju rada (`submittedRevisionId`), iz `not_submitted` ili `revision_requested`.
-- `POST .../request-revision` (mentor) `{comment, revisionDueAt?}` i `POST .../approve` (mentor) `{message?}`, samo iz `submitted`.
+- `POST .../request-revision` `{comment, revisionDueAt?}` i `POST .../approve` `{message?}`, samo iz `submitted`. Zove ih mentor rada, a na zadatku kolegija nastavnik tog kolegija (FUN-ETAPE-PREDAJA-SRV; pravila u `db/main/tests/302-course-milestone-review.sql`). Ruta ne gleda uloge, odluku donosi baza: tko ima drugi udio u radu (student vlasnik, nastavnik seminarske grupe) dobiva 403, a tko ga nema 404, pa se postojanje rada ne otkriva. Ugovor (`access: mentor_teacher`, sažetak) ostaje isti da se `/api/v1` ne lomi.
 - `PATCH .../milestones/{milestoneId}/details` `{title?, dueAt?}`: i nakon slanja; naziv samo na zadatku mentorstva, inače 409.
 - `DELETE .../milestones/{milestoneId}`: 204; etapa koja je ikad poslana vraća 409.
 

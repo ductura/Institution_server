@@ -1,7 +1,7 @@
 import { createFakeClock } from "@ductura/test-fakes/clock";
 import { createFakeTsa, createTestPki } from "@ductura/test-fakes/tsa";
 import fc from "fast-check";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   buildTimeStampRequest,
@@ -17,6 +17,11 @@ import {
 // caller expects and of the response itself.
 const START = "2026-11-27T03:00:00.000Z";
 const DIGEST = new Uint8Array(32).map((_, i) => (i * 37 + 11) & 0xff);
+
+// A response that parses runs ECDSA and the chain engine of pkijs; 100 to 300
+// runs of that pass the 5 s default of the property project on a loaded
+// machine. The runs stay; the time limit is the file's.
+vi.setConfig({ testTimeout: 60_000 });
 
 let der: Uint8Array;
 let expectation: TimeStampExpectation;
@@ -147,18 +152,24 @@ describe("arbitrary input", () => {
     throw new Error("intermediate signature not found");
   }
 
+  // One unused bit: DER (X.690 §11.2.1) wants it zero. The last byte of the
+  // signature is random, so each case sets its lowest bit: odd, the DER check
+  // refuses the response first; even, the response is DER and the path check
+  // refuses the unused bit.
   it.each([
-    ["unused bits in the signature BIT STRING", 2],
-    ["the length of the ECDSA signature SEQUENCE", 4],
-  ])("refuses a path certificate with changed %s", async (_, offset) => {
+    ["one unused bit in the signature BIT STRING, last byte even", 2, 0, "TSA_CHAIN"],
+    ["one unused bit in the signature BIT STRING, last byte odd", 2, 1, "TSA_MALFORMED"],
+    ["the length of the ECDSA signature SEQUENCE", 4, null, "TSA_CHAIN"],
+  ] as const)("refuses a path certificate with %s", async (_, offset, lowBit, code) => {
     const { at, bitString } = intermediateSignature();
     expect(at).toBeGreaterThan(0);
-    const result = await verifyTimeStampResponse(
-      flip(der, at + bitString + offset, 0x01),
-      expectation,
-      trust,
-    );
-    expect(!result.ok && result.error.code).toBe("TSA_CHAIN");
+    const changed = flip(der, at + bitString + offset, 0x01);
+    if (lowBit !== null) {
+      const last = at + bitString + 1 + (der[at + bitString + 1] ?? 0);
+      changed[last] = ((changed[last] ?? 0) & 0xfe) | lowBit;
+    }
+    const result = await verifyTimeStampResponse(changed, expectation, trust);
+    expect(!result.ok && result.error.code).toBe(code);
   });
 
   // Offsets inside the ECDSA signature: 3 SEQUENCE tag, 4 its length, 5 the
