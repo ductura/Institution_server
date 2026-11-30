@@ -14,7 +14,11 @@
 --    (work_milestone_event); the copy's milestones start 'open'. A milestone that the move would
 --    take outside the table's range, or outside the copy's [opens_at, due_at] (a new opens_at
 --    alone, or a narrower window), is ZD422 and nothing is written (orchestrator's decision on
---    Ductus#2063); copy_course_assignments moves both dates alike. The replay check of the key is unchanged: the
+--    Ductus#2063); copy_course_assignments moves both dates alike. So is a move that would change
+--    the order of the milestones, the deadline and the opening moved alike: across a change of
+--    summer time a local time the new day skips is read an hour later and one it repeats is the
+--    later of the two, so 02:45 and 03:15 would become 03:45 and 03:15 (Codex on SRV#1133). The
+--    replay check of the key is unchanged: the
 --    milestones, like the rubric, are carried once, when the copy is made.
 --
 -- 2. institution.copy_course_assignments(source, target, key, shift_days) copies every
@@ -164,18 +168,41 @@ BEGIN
                                 ELSE ((src.due_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
                                      AT TIME ZONE 'Europe/Zagreb' END;
     END IF;
-    -- Every moved milestone must fall in the copy's [opens_at, due_at], the rule of
-    -- app.set_milestones (20261221140000), or the teacher could not save the copy's list
-    -- unchanged: a new opens_at alone or a narrower window is ZD422 and nothing is written.
-    -- Checked here, before the table constraint, whose error quotes the row.
-    IF EXISTS (SELECT 1 FROM institution.work_milestone m
-                CROSS JOIN LATERAL (SELECT CASE WHEN v_days = 0 THEN m.due_at
-                                                ELSE ((m.due_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
-                                                     AT TIME ZONE 'Europe/Zagreb' END + v_rest AS due_at) moved
-                WHERE m.assignment_id = p_assignment_id AND m.institution_id = actor.institution_id
-                  AND m.due_at IS NOT NULL
-                  AND (NOT (moved.due_at >= '0001-01-01T00:00:00Z' AND moved.due_at < '10000-01-01T00:00:00Z')
-                       OR moved.due_at < v_opens_at OR moved.due_at > v_due_at)) THEN
+    -- Two rules, checked here, before the table constraint, whose error quotes the row; either
+    -- broken is ZD422 and nothing is written:
+    -- (a) Every moved milestone falls in the copy's [opens_at, due_at], the rule of
+    --     app.replace_assignment_milestones (20261221140000), or the teacher could not save the
+    --     copy's list unchanged: a new opens_at alone or a narrower window breaks it.
+    -- (b) The move keeps the source's order. A local time that the new day does not have (the
+    --     hour skipped when summer time starts) is read in the offset before the change, so an
+    --     hour later (02:45 becomes 03:45), and one it has twice (the hour repeated when summer
+    --     time ends) is the later of the two, in standard time; either way, whatever the session's
+    --     TimeZone. So dates an hour or less apart across a change can swap or meet: 02:45 and
+    --     03:15 become 03:45 and 03:15. Of the dated milestones, the deadline and the opening
+    --     (when the copy's opening is the source's moved alike, as copy_course_assignments moves
+    --     it), every pair keeps its order: an earlier one stays strictly earlier, two at the same
+    --     time stay together. The deadline is moved alike by construction (v_days and v_rest).
+    IF EXISTS (WITH moved AS (
+                 SELECT m.due_at AS before,
+                        CASE WHEN v_days = 0 THEN m.due_at
+                             ELSE ((m.due_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
+                                  AT TIME ZONE 'Europe/Zagreb' END + v_rest AS after,
+                        true AS milestone
+                   FROM institution.work_milestone m
+                  WHERE m.assignment_id = p_assignment_id AND m.institution_id = actor.institution_id
+                    AND m.due_at IS NOT NULL
+                 UNION ALL
+                 SELECT src.due_at, v_due_at, false
+                 UNION ALL
+                 SELECT src.opens_at, v_opens_at, false
+                  WHERE v_opens_at = CASE WHEN v_days = 0 THEN src.opens_at
+                                          ELSE ((src.opens_at AT TIME ZONE 'Europe/Zagreb') + v_days * interval '1 day')
+                                               AT TIME ZONE 'Europe/Zagreb' END + v_rest)
+               SELECT 1 FROM moved x
+                WHERE (x.milestone
+                       AND (NOT (x.after >= '0001-01-01T00:00:00Z' AND x.after < '10000-01-01T00:00:00Z')
+                            OR x.after < v_opens_at OR x.after > v_due_at))
+                   OR EXISTS (SELECT 1 FROM moved y WHERE x.before < y.before AND NOT x.after < y.after)) THEN
       RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
     END IF;
     INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, description, due_at, submits)

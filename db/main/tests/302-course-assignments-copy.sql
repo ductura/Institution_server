@@ -468,6 +468,117 @@ SELECT is(pg_temp.zagreb(pg_temp.id('copyd4')),
   '2027-03-26 12:00..2027-03-28 14:30 1@2027-03-27 14:30;2@2027-03-28 11:30',
   'and a deadline a day and two and a half hours later moves them by a calendar day and two and a half hours');
 
+-- 6e. The move keeps the order (Codex on SRV#1133). A local time the new day skips (02:00-03:00 on
+-- 28 March 2027) is read an hour later, one it repeats (02:00-03:00 on 31 October 2027) is the
+-- later of the two, in standard time, whatever the session's TimeZone. A move that would swap two
+-- dates, or bring two different ones together, is ZD422 for the whole call and writes nothing;
+-- one that keeps the order is made and its list saves unchanged. K8 to K11 (AI prohibited) are
+-- Vesna's; every window is wide enough for rule (a) to hold.
+--   ZG (K8): milestones on 27 March at 02:45 and 03:15; a day later 03:45 and 03:15 (swapped).
+--   ZF (K9): on 31 October at 02:45 summer time and 02:15 standard time (half an hour later);
+--            a day later 02:45 and 02:15 (swapped).
+--   ZT (K10): on 31 October at 02:30 summer time and 02:30 standard time; a day later both 02:30.
+--   ZO (K10): opens on 31 October at 02:30 summer time, first milestone at 02:30 standard time;
+--            a day later both 02:30.
+--   ZD (K10): first milestone on 31 October at 02:30 summer time, due at 02:30 standard time;
+--            a day later both 02:30.
+--   ZK1, ZK2 (K11): 27 March at 02:45 and 04:00 become 03:45 and 04:00 summer time; 30 October
+--            at 02:15 and 02:45 become the standard-time 02:15 and 02:45 of 31 October.
+INSERT INTO ref VALUES ('k8', '00000000-0000-4000-8000-0000000000c8'), ('k9', '00000000-0000-4000-8000-0000000000c9'),
+  ('k10', '00000000-0000-4000-8000-0000000000ca'), ('k11', '00000000-0000-4000-8000-0000000000cb'),
+  ('zg', '00000000-0000-4000-8000-0000000000b9'), ('zf', '00000000-0000-4000-8000-0000000000ba'),
+  ('zt', '00000000-0000-4000-8000-0000000000bb'), ('zo', '00000000-0000-4000-8000-0000000000bc'),
+  ('zk1', '00000000-0000-4000-8000-0000000000bd'), ('zk2', '00000000-0000-4000-8000-0000000000be'),
+  ('zd', '00000000-0000-4000-8000-0000000000bf'), ('keye7', '00000000-0000-4000-8000-00000000e2f7'),
+  ('keye1', '00000000-0000-4000-8000-00000000e2f1'), ('keye2', '00000000-0000-4000-8000-00000000e2f2'),
+  ('keye3', '00000000-0000-4000-8000-00000000e2f3'), ('keye4', '00000000-0000-4000-8000-00000000e2f4'),
+  ('keye5', '00000000-0000-4000-8000-00000000e2f5'), ('keye6', '00000000-0000-4000-8000-00000000e2f6');
+INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by)
+SELECT pg_temp.id(c), pg_temp.id('fak_a'), upper(c), '2026/2027', 'prohibited', pg_temp.id('iva')
+  FROM unnest(ARRAY['k8', 'k9', 'k10', 'k11']) c;
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+SELECT pg_temp.id(c), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher'
+  FROM unnest(ARRAY['k8', 'k9', 'k10', 'k11']) c;
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+SELECT pg_temp.id(z), pg_temp.id(c), pg_temp.id('fak_a'), 1, pg_temp.id('vesna')
+  FROM (VALUES ('zg', 'k8'), ('zf', 'k9'), ('zt', 'k10'), ('zo', 'k10'), ('zd', 'k10'), ('zk1', 'k11'), ('zk2', 'k11')) x (z, c);
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+SELECT pg_temp.id(z), 1, 'Izmišljeni esej ' || z, 'Upute.', 'essay', o::timestamptz, d::timestamptz,
+       'prohibited', '{}', 'basic', false, pg_temp.id('vesna')
+  FROM (VALUES ('zg', '2027-03-20 12:00 Europe/Zagreb', '2027-03-30 12:00 Europe/Zagreb'),
+               ('zf', '2027-10-25 12:00 Europe/Zagreb', '2027-11-05 12:00 Europe/Zagreb'),
+               ('zt', '2027-10-25 12:00 Europe/Zagreb', '2027-11-05 12:00 Europe/Zagreb'),
+               ('zo', '2027-10-31 00:30Z', '2027-11-05 12:00 Europe/Zagreb'),
+               ('zd', '2027-10-25 12:00 Europe/Zagreb', '2027-10-31 01:30Z'),
+               ('zk1', '2027-03-27 01:00 Europe/Zagreb', '2027-03-27 12:00 Europe/Zagreb'),
+               ('zk2', '2027-10-30 01:00 Europe/Zagreb', '2027-10-30 12:00 Europe/Zagreb')) x (z, o, d);
+INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, due_at)
+SELECT pg_temp.id('fak_a'), pg_temp.id(z), p, 'Izmišljena etapa ' || p, d::timestamptz
+  FROM (VALUES ('zg', 1, '2027-03-27 02:45 Europe/Zagreb'), ('zg', 2, '2027-03-27 03:15 Europe/Zagreb'),
+               ('zf', 1, '2027-10-31 00:45Z'), ('zf', 2, '2027-10-31 01:15Z'),
+               ('zt', 1, '2027-10-31 00:30Z'), ('zt', 2, '2027-10-31 01:30Z'),
+               ('zo', 1, '2027-10-31 01:30Z'), ('zd', 1, '2027-10-31 00:30Z'),
+               ('zk1', 1, '2027-03-27 02:45 Europe/Zagreb'), ('zk1', 2, '2027-03-27 04:00 Europe/Zagreb'),
+               ('zk2', 1, '2027-10-30 02:15 Europe/Zagreb'), ('zk2', 2, '2027-10-30 02:45 Europe/Zagreb')) x (z, p, d);
+-- The milestones of an assignment, in UTC.
+CREATE FUNCTION pg_temp.milestones_utc(p_assignment uuid) RETURNS text LANGUAGE sql AS $$
+  SELECT coalesce(string_agg(position || '@' || pg_temp.utc(due_at), ';' ORDER BY position), 'none')
+    FROM institution.work_milestone WHERE assignment_id = p_assignment
+$$;
+SELECT is(pg_temp.milestones_utc(pg_temp.id('zg')), '1@2027-03-27T01:45:00Z;2@2027-03-27T02:15:00Z',
+  'ZG''s milestones are half an hour apart, in order');
+SELECT is(pg_temp.milestones_utc(pg_temp.id('zf')), '1@2027-10-31T00:45:00Z;2@2027-10-31T01:15:00Z',
+  'and so are ZF''s, the first in summer time, the second in standard time');
+
+SET LOCAL TimeZone TO 'Europe/Zagreb';
+CREATE TEMP TABLE before_order AS SELECT count(*) AS n, (SELECT count(*) FROM institution.work_milestone) AS m,
+  (SELECT count(*) FROM institution.assignment_version) AS v, (SELECT count(*) FROM institution.course_copy_request) AS q
+  FROM institution.assignment;
+GRANT SELECT ON before_order TO PUBLIC;
+SELECT is(pg_temp.course_copy('vesna', '{k8}', '{k7}', '{keye1}', '1'), 'ZD422',
+  'a day later across the start of summer time, 02:45 and 03:15 would become 03:45 and 03:15: ZD422');
+SELECT is(pg_temp.course_copy('vesna', '{k9}', '{k7}', '{keye2}', '1'), 'ZD422',
+  'a day later across the end of summer time, the repeated hour''s 02:45 and 02:15 would swap: ZD422');
+SET LOCAL TimeZone TO 'UTC';
+SELECT is(pg_temp.course_copy('vesna', '{k8}', '{k7}', '{keye1}', '1'), 'ZD422', 'in UTC as well');
+SELECT is(substr(pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zt}, {k7}, {keye3}, '2027-10-26 12:00 Europe/Zagreb', '2027-11-06 12:00 Europe/Zagreb') $$), 1, 5),
+  'ZD422', 'two milestones an hour apart in the repeated hour would meet at 02:30 the next day: ZD422 (the window holds them)');
+SELECT is(substr(pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zo}, {k7}, {keye4}, '2027-11-01 02:30 Europe/Zagreb', '2027-11-06 12:00 Europe/Zagreb') $$), 1, 5),
+  'ZD422', 'a milestone an hour after the opening would meet the opening moved alike: ZD422');
+SELECT is(substr(pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zd}, {k7}, {keye7}, '2027-10-26 12:00 Europe/Zagreb', '2027-11-01 02:30 Europe/Zagreb') $$), 1, 5),
+  'ZD422', 'a milestone an hour before the deadline would meet the deadline: ZD422 (rule (a) alone allows it)');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_order), 'none writes an assignment');
+SELECT is((SELECT count(*) FROM institution.assignment_version), (SELECT v FROM before_order), 'nor a version');
+SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_order), 'nor a milestone');
+SELECT is((SELECT count(*) FROM institution.course_copy_request), (SELECT q FROM before_order), 'nor a request');
+-- The same moves, opened earlier (not moved alike), are made: the opening is outside the order.
+INSERT INTO ref SELECT 'copye5', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({zo}, {k7}, {keye5}, '2027-11-01 01:00 Europe/Zagreb', '2027-11-06 12:00 Europe/Zagreb') $$);
+SELECT is(pg_temp.milestones_utc(pg_temp.id('copye5')), '1@2027-11-01T01:30:00Z',
+  'an opening not moved alike keeps only rule (a): the milestone moves a calendar day');
+
+-- A move that keeps the order is made: a skipped local time an hour later, a repeated one in
+-- standard time.
+SELECT is(pg_temp.course_copy('vesna', '{k11}', '{k7}', '{keye6}', '1'),
+  format('%s>%s,%s>%s', pg_temp.id('zk1'), pg_temp.course_copy_of('keye6', 'zk1'),
+         pg_temp.id('zk2'), pg_temp.course_copy_of('keye6', 'zk2')),
+  'a move that keeps the order across either change is made');
+SELECT is(pg_temp.milestones_utc(pg_temp.course_copy_of('keye6', 'zk1')), '1@2027-03-28T01:45:00Z;2@2027-03-28T02:00:00Z',
+  '02:45, skipped on 28 March, is 03:45 summer time, before 04:00');
+SELECT is(pg_temp.milestones_utc(pg_temp.course_copy_of('keye6', 'zk2')), '1@2027-10-31T01:15:00Z;2@2027-10-31T01:45:00Z',
+  '02:15 and 02:45, repeated on 31 October, are the standard-time ones, in order');
+SELECT is(pg_temp.ask('vesna', format(
+  'SELECT count(*)::text FROM app.replace_assignment_milestones(%L::uuid, %L::jsonb)',
+  pg_temp.course_copy_of('keye6', c),
+  (SELECT jsonb_agg(jsonb_build_object('title', title, 'dueAt', pg_temp.utc(due_at)) ORDER BY position)
+     FROM institution.work_milestone WHERE assignment_id = pg_temp.course_copy_of('keye6', c)))),
+  '2', format('the teacher saves the list of %s''s copy unchanged', c))
+  FROM unnest(ARRAY['zk1', 'zk2']) c;
+
 -- 7. Races: each source assignment is locked FOR SHARE before it is read, the lock that
 -- app.replace_assignment_milestones and a new version wait for (FOR UPDATE), so the checks
 -- and the copy see one list of milestones. One session cannot interleave two calls, so this
