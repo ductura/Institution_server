@@ -1,12 +1,16 @@
 import { expect, it } from "vitest";
 
 import { DEFAULT_RATE_LIMITS } from "../../traffic/index.ts";
-import { readRateLimitConfig } from "./index.ts";
+import { NO_EGRESS_POLICY, readRateLimitConfig } from "./index.ts";
 
 const KEY = "DUCTURA_RATE_LIMIT_SAVE_PER_ACCOUNT";
 
 it("uses the catalogue defaults for unset limits", () => {
-  expect(readRateLimitConfig({})).toEqual({ limits: DEFAULT_RATE_LIMITS, problems: [] });
+  expect(readRateLimitConfig({})).toEqual({
+    limits: DEFAULT_RATE_LIMITS,
+    problems: [],
+    egress: NO_EGRESS_POLICY,
+  });
 });
 
 it.each(["1", "100000"])("accepts a configurable limit of %s", (value) => {
