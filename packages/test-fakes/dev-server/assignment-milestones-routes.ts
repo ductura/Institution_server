@@ -8,8 +8,9 @@ import { teachesCourse, type Account, type State, type Work, type WorkMilestone 
 // assignment, an unknown and a foreign assignment read the same 404. The list is shared with
 // milestone-routes.ts: work.milestones.get and work.milestone-states.get of a work in the
 // assignment answer these milestones after the work's own, a teacher of the work moves the
-// deadline of one for that work only, and submitting one is 409 (a deadline only, nobody
-// approves it). The real rules are 20261221140000_assignment_milestones.sql.
+// deadline of one for that work only, the student owner submits one and the teacher of the
+// course asks for a revision or approves it (FUN-ETAPE-PREDAJA-FAKE, in milestone-routes.ts). The
+// real rules are 20261221140000_assignment_milestones.sql and 20261221200000_course_milestone_review.sql.
 
 type Stored = { id: string; title: string; description: string; dueAt: string };
 
