@@ -45,11 +45,17 @@ export {
   WORK_PLAN_QUESTION_MAX,
   WORK_PLAN_TERM_KINDS,
   WORK_PLAN_TERM_MAX,
+  WORK_PLAN_VERSION_MAX,
   workPlanGet,
   workPlanPut,
   workPlanRoutes,
+  workPlanStateGet,
+  workPlanStatePut,
   WorkPlanInput,
   WorkPlanState,
+  WorkPlanVersion,
+  WorkPlanVersionedInput,
+  WorkPlanVersionedState,
 } from "./work-plan.ts";
 export {
   mentorshipFollowRoutes,
