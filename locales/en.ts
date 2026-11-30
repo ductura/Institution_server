@@ -2083,6 +2083,8 @@ const en = {
     alreadyAllocated: "The reviews are already allocated, so the round can no longer be changed.",
     alreadyReviewed: "This work has already been reviewed.",
     closed: "The time for this action has passed.",
+    cloudImportDisabled: "Importing from the cloud is not switched on.",
+    cloudNotConnected: "The connection to the cloud is not open or has expired. Connect again.",
     unknownAnalysisVersion:
       "This version of the analysis is no longer available. Choose an analysis from the list.",
     tooFewSubmissions:
@@ -2104,6 +2106,10 @@ const en = {
       "The first line of the file lacks the columns identifikator, ime and prezime. Check the export and upload it again.",
     rosterTooManyRows: "The list has too many rows. Split it into smaller files.",
     rosterMalformed: "The file is not valid CSV: a quote was left open.",
+    // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
+    aiDisabled: "The assistant is not switched on at the moment. Contact your institution.",
+    practiceFeedbackOff:
+      "Assistant feedback is not switched on for this practice assignment at the moment.",
   },
   // Texts of the error catalogue the server's contract does not answer (S-1M-c, DAN-802); added after the port.
   clientErrors: {

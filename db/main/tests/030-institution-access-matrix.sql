@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6590);
+SELECT plan(6645);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -637,6 +637,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
+    -- FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell.
+    'upcoming_deadlines(p_limit integer) definer app',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
     'student_assignment_differs_from_faculty_rule(p_assignment_id uuid) definer app',
     'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
@@ -765,6 +767,7 @@ SELECT bag_eq(
     'apply_milestone_template(p_assignment_id uuid, p_from timestamp with time zone) definer',
     'assignment_apply_milestone_template() definer',
     'work_milestone_context(p_document_id text, OUT o_institution_id uuid, OUT o_assignment_id uuid, OUT o_user_id uuid, OUT o_role text, OUT o_mentor boolean)',
+    'require_course_assignment_teacher(p_assignment_id uuid)',
     'work_interview_draft_days()',
     'work_interview_context(p_document_id text, OUT actor_id uuid, OUT role text, OUT institution_id uuid, OUT assignment_id uuid, OUT student_id uuid, OUT interview_id uuid, OUT invited boolean)',
     'work_interview_read(p_document_id text, p_actor_id uuid, p_role text, p_interview_id uuid)',
@@ -2462,6 +2465,7 @@ SELECT is_empty(
        'app.read_milestone_template()', 'app.publish_milestone_template(integer,boolean,jsonb)',
        'app.read_work_milestone_plan(text)', 'app.add_work_milestone(text,text,timestamptz,text)',
        'app.apply_milestone_template_to_work(text)',
+       'app.read_assignment_milestones(uuid)', 'app.replace_assignment_milestones(uuid,jsonb)',
        'app.read_assignment_rubric_teacher(uuid)', 'app.read_assignment_rubric_student(uuid)',
        'app.publish_assignment_rubric(uuid,integer,jsonb)',
        'app.read_work_template(text)', 'app.publish_work_template(text,integer,jsonb,jsonb,text)',
@@ -3126,6 +3130,18 @@ FROM (VALUES ('vesna', 'all,ana,ana,dora'), ('marko', 'all,dora')) AS c (actor, 
 UPDATE institution.course_member SET member_to = now() + interval '1 hour'
  WHERE user_id = pg_temp.id('marko') AND course_id = pg_temp.id('k1') AND member_to IS NULL;
 
+-- FUN-ASISTENT-POVRATNA-SRV: an invented practice assignment of K1 for the
+-- switch's cell below; its feedback stays off, so nothing else sees it change.
+INSERT INTO ref VALUES ('vjezba_k1', '00000000-0000-4000-8000-000000030f01');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by, is_practice)
+SELECT pg_temp.id('vjezba_k1'), c.id, c.institution_id, 1, pg_temp.id('vesna'), true
+  FROM institution.course c WHERE c.id = pg_temp.id('k1');
+INSERT INTO institution.assignment_version (
+  assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+  evidence_profile, import_allowed, created_by
+) VALUES (pg_temp.id('vjezba_k1'), 1, 'Izmišljena vježba', 'Upute za izmišljenu vježbu.', 'essay', now(),
+          now() + interval '30 days', 'partially_allowed', '{}', 'basic', true, pg_temp.id('vesna'));
+
 -- 8. F4S-PRISTUP: one cell per actor for each RPC of the application that
 -- had no row in this matrix or in 103 (SK-12 and twelve later ones). The
 -- relation decides; the rest of each RPC is in its own file (named on the
@@ -3176,7 +3192,21 @@ FROM (VALUES
        ARRAY['ana'], 'null', 'ZD403: forbidden'),
   -- 262-submission-reconstruction.sql: only the own submission, and there is none: the same not_found for all.
   (13, 'app.my_submission_reconstruction', $$ SELECT string_agg(outcome, ',') FROM app.my_submission_reconstruction({z1}) $$,
-       ARRAY[]::text[], '', 'not_found')
+       ARRAY[]::text[], '', 'not_found'),
+  -- 301-assignment-milestones.sql: only the teacher of the course of Z1; everybody else as for no assignment.
+  (14, 'app.read_assignment_milestones', $$ SELECT count(*)::text FROM app.read_assignment_milestones({z1}) $$,
+       ARRAY['vesna'], '0', 'ZD404: not found'),
+  (15, 'app.replace_assignment_milestones', $$ SELECT count(*)::text FROM app.replace_assignment_milestones({z1}, '[]'::jsonb) $$,
+       ARRAY['vesna'], '0', 'ZD404: not found'),
+  -- 303-assistant-practice-feedback.sql: only the teacher of the course reads and sets the switch (set to
+  -- the value in force on the invented practice assignment, so nothing changes); the students of Z1, not a
+  -- practice assignment, read the feedback as not available.
+  (16, 'app.assignment_practice_feedback_read', $$ SELECT is_practice || '/' || enabled FROM app.assignment_practice_feedback_read({z1}) $$,
+       ARRAY['vesna'], 'false/false', 'ZD403: forbidden'),
+  (17, 'app.assignment_practice_feedback_switch', $$ SELECT enabled::text FROM app.assignment_practice_feedback_switch({vjezba_k1}, false) $$,
+       ARRAY['vesna'], 'false', 'ZD403: forbidden'),
+  (18, 'app.my_practice_feedback_available', $$ SELECT outcome || '/' || coalesce(available::text, '-') FROM app.my_practice_feedback_available({z1}) $$,
+       ARRAY['ana', 'dora'], 'found/false', 'not_found/-')
 ) AS q (n, fn, sql, allowed, ok, refused)
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
@@ -3388,7 +3418,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
-  ('institution.teachers_without_affiliation()'), ('institution.withdraw_mentorship_request(uuid)'),
+  ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
+  ('institution.withdraw_mentorship_request(uuid)'),
   ('institution.work_accommodation(uuid,uuid)'), ('institution.work_interview_get(text)'),
   ('institution.work_language(uuid,uuid)'), ('settings.read_values(text,uuid)'),
   ('settings.set_value(text,uuid,text,jsonb,jsonb)');

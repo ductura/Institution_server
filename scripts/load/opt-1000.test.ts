@@ -101,6 +101,13 @@ describe("priprema --velicina", () => {
   });
 });
 
+describe("priprema --zaglavlje", () => {
+  it("is off unless the flag is given", () => {
+    expect(parseLoadFlags(["--pokret=a1"]).forwarded).toBe(false);
+    expect(parseLoadFlags(["--pokret=a1", "--zaglavlje"]).forwarded).toBe(true);
+  });
+});
+
 describe("preparationId", () => {
   it("turns every label of the matrix into an id priprema.ts accepts", () => {
     for (const run of buildMatrix()) {

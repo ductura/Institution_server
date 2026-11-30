@@ -17,6 +17,7 @@ import {
   type AccountKey,
   type State,
 } from "./index.ts";
+import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
@@ -263,6 +264,20 @@ const FIRST_IMPORT = (() => {
   if (!prepared.ok) throw new Error("the invented DOCX must read");
   return { importId: ids.importId, manifestSha256: prepared.preview.manifestSha256 };
 })();
+const CLOUD_VERSIONS = `/api/v1/works/${IDS.document}/cloud-imports/google/versions`;
+const CLOUD_FILE = "1izmisljeniDatoteka-0001";
+const CLOUD_CONNECT: Step = {
+  path: `/api/v1/works/${IDS.document}/cloud-imports/google/connect`,
+  as: "student",
+  headers: ORIGIN,
+  body: { returnPath: `/rad/${IDS.document}` },
+};
+const CLOUD_PREVIEW: Step = {
+  path: CLOUD_VERSIONS,
+  as: "student",
+  headers: ORIGIN,
+  body: { fileRef: CLOUD_FILE, versionId: "izmisljena-verzija-0002" },
+};
 const C = `/api/v1/institution/courses/${IDS.course}`;
 const TEAM = `/api/v1/courses/${IDS.course}/team`;
 const SET_TEAM: Step = {
@@ -1508,6 +1523,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.mentored-assignments.get": {
     request: { path: "/api/v1/student/mentored-assignments", as: "student" },
   },
+  "profile.upcoming-deadlines.get": {
+    request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
   "student-work.start.post": {
     request: {
       path: `/api/v1/assignments/${IDS.assignment}/start`,
@@ -1775,6 +1793,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
               { label: "Dobro", descriptor: "" },
               { label: "Vrlo dobro", descriptor: "" },
             ],
+          },
+        ],
+      },
+    },
+  },
+  "teacher.assignment-milestones.get": {
+    request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/milestones`, as: "nastavnik" },
+  },
+  "teacher.assignment-milestones.put": {
+    request: {
+      method: "PUT",
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/milestones`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        milestones: [
+          { title: "Izmišljeni nacrt", dueAt: "2026-12-05T12:00:00Z" },
+          {
+            title: "Izmišljeno poglavlje",
+            description: "Izmišljeni opis.",
+            dueAt: "2027-01-10T12:00:00+01:00",
           },
         ],
       },
@@ -2175,6 +2214,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "student.practice-feedback.post": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/practice-feedback`,
+      as: "student",
+      headers: { ...ORIGIN, "idempotency-key": "5f0c3a9e-2b7d-4c1e-9a6f-0d8e7b4c2a11" },
+      body: { paragraph: "Izmišljeni odlomak vježbe o vodenim mlinovima." },
+    },
+    // No provider in the dev server: a student of the assignment reads ai_disabled.
+    refused: "ai_disabled",
+  },
   "student.assignment-assistant-requests.get": {
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/assistant/requests`,
@@ -2502,6 +2551,29 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.imports.get": {
     before: [POST_IMPORT],
     request: { path: IMPORTS, as: "student" },
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198): a cloud import; both providers are on in the fake.
+  "cloud-imports.providers.get": {
+    request: { path: "/api/v1/cloud-imports/providers", as: "student" },
+  },
+  "work.cloud-imports.connect.post": { request: CLOUD_CONNECT },
+  "cloud-imports.callback.get": {
+    request: {
+      path: "/api/v1/cloud-imports/google/callback?code=izmisljeni-kod-0001&state=izmisljeno-stanje",
+      as: "student",
+    },
+  },
+  "work.cloud-imports.versions.get": {
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    request: { path: `${CLOUD_VERSIONS}?fileRef=${CLOUD_FILE}`, as: "student" },
+  },
+  "work.cloud-imports.versions.post": {
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    request: CLOUD_PREVIEW,
+  },
+  "cloud-imports.disconnect.post": {
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    request: { path: "/api/v1/cloud-imports/google/disconnect", as: "student", headers: ORIGIN },
   },
   "work.imports.confirm.post": {
     before: [POST_IMPORT],

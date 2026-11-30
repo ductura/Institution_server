@@ -84,6 +84,13 @@ export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
 export {
+  CLOUD_CONNECT_LIFETIME_MS,
+  CLOUD_IMPORT_PROVIDERS,
+  cloudImportRoutes,
+  MAX_LISTED_CLOUD_VERSIONS,
+  type CloudImportProvider,
+} from "./cloud-import.ts";
+export {
   WorkMilestoneApprovalInput,
   WorkMilestoneChangeInput,
   WorkMilestoneDueInput,
@@ -188,6 +195,17 @@ export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
+export {
+  PRACTICE_FEEDBACK_BODY,
+  PRACTICE_FEEDBACK_OUTCOMES,
+  practiceFeedbackRoutes,
+} from "./practice-feedback.ts";
+export {
+  UPCOMING_DEADLINES_LIMIT,
+  UpcomingDeadlinesBody,
+  upcomingDeadlinesGet,
+  upcomingDeadlinesRoutes,
+} from "./upcoming-deadlines.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
@@ -221,6 +239,14 @@ export {
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
+export {
+  AssignmentMilestone,
+  AssignmentMilestoneInput,
+  AssignmentMilestones,
+  AssignmentMilestonesInput,
+  ASSIGNMENT_MILESTONES_MAX,
+  assignmentMilestonesRoutes,
+} from "./assignment-milestones.ts";
 export {
   Questionnaire,
   QuestionnaireInput,

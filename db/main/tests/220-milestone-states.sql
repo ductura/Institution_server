@@ -92,11 +92,13 @@ SELECT is(pg_temp.ask('ana', format('SELECT app.delete_work_milestone(%L, %L::uu
 SELECT is(pg_temp.ask('marko', format('SELECT app.delete_work_milestone(%L, %L::uuid)::text', pg_temp.mdoc(), '00000000-0000-4000-8000-000000000202')), '', 'the mentor deletes a milestone never submitted');
 SELECT is(pg_temp.states('ana'), 'approved:true', 'one milestone is left');
 
--- A course teacher is no mentor: no transition, no rename.
-SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.approve_work_milestone(%L, %L::uuid, NULL)', 'doc-a', '00000000-0000-4000-8000-000000000203')), 'ZD403: forbidden', 'a course teacher cannot approve');
+-- The teacher of the course reviews a course milestone (FUN-ETAPE-PREDAJA-BAZA, 302) but
+-- neither renames nor deletes it here.
+SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.approve_work_milestone(%L, %L::uuid, NULL)', 'doc-a', '00000000-0000-4000-8000-000000000203')), 'ZD409: conflict', 'a course teacher has nothing to approve before the submission');
 SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.change_work_milestone(%L, %L::uuid, %L, NULL)', 'doc-a', '00000000-0000-4000-8000-000000000203', 'Nova')), 'ZD409: conflict', 'a course assignment keeps its title');
 SELECT is(pg_temp.ask('vesna', format('SELECT 1 FROM app.delete_work_milestone(%L, %L::uuid)', 'doc-a', '00000000-0000-4000-8000-000000000203')), 'ZD403: forbidden', 'a course teacher cannot delete');
-SELECT is(pg_temp.act('ana', 'submit_work_milestone', ', ''00000000-0000-4000-8000-000000000203''::uuid', 'doc-a'), 'submitted|t|0|-|-', 'a student submits a course milestone');
+-- FUN-ETAPE-PREDAJA-BAZA: the student submits a course milestone too (the flow is in 302).
+SELECT is(pg_temp.act('ana', 'submit_work_milestone', ', ''00000000-0000-4000-8000-000000000203''::uuid', 'doc-a'), 'submitted|t|0|-|-', 'a course milestone is submitted');
 
 SELECT * FROM finish();
 ROLLBACK;

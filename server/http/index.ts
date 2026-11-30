@@ -50,6 +50,10 @@ export {
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export {
+  createAssignmentMilestonesRoutes,
+  createAssignmentMilestonesRoutesFor,
+} from "./assignment-milestones/index.ts";
 export { createAssignmentCodeTestsRoutesFor } from "./assignment-code-tests/index.ts";
 export { createQuestionnaireRoutesFor } from "./questionnaires/index.ts";
 export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
@@ -121,6 +125,9 @@ export {
 export {
   createAssistantRoutes,
   createAssistantRoutesFor,
+  // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
+  createPracticeFeedbackRoutes,
+  createPracticeFeedbackRoutesFor,
   openAiProviderFrom,
   type OpenAiEnv,
 } from "./assistant/index.ts";
@@ -451,6 +458,11 @@ export {
   createStudentMentoredAssignmentsRoute,
   createStudentMentoredAssignmentsRouteFor,
 } from "./student-assignments.ts";
+// FUN-ROKOVI-LJUSKA-SRV: the caller's nearest deadlines for the shell.
+export {
+  createUpcomingDeadlinesRoute,
+  createUpcomingDeadlinesRouteFor,
+} from "./upcoming-deadlines.ts";
 export {
   createStudentWriteRoutes,
   createStudentWriteRoutesFor,
@@ -506,6 +518,14 @@ export {
   createImportPostRoute,
   createImportRoutesFor,
 } from "./import/index.ts";
+export {
+  cloudImportProblems,
+  createCloudImportRoutes,
+  createCloudImportRoutesFor,
+  createCloudSessionStore,
+  type CloudImportDeps,
+  type CloudSessionStore,
+} from "./cloud-import/index.ts";
 export {
   createStudentSubmissionRoutes,
   createStudentSubmissionRoutesFor,
