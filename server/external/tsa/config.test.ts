@@ -23,6 +23,12 @@ describe("PILOT_TSA_CONFIG", () => {
     expect(parseTsaConfig(base())).toEqual({ ok: true, value: PILOT_TSA_CONFIG });
   });
 
+  it("uses the RFC 3161 URL that Sectigo's CPS publishes, not its Authenticode one", () => {
+    expect(PILOT_TSA_CONFIG.tsas.find((t) => t.id === "sectigo")?.url).toBe(
+      "http://timestamp.sectigo.com/rfc3161",
+    );
+  });
+
   it("a third TSA is a configuration change only (O-1 (b))", () => {
     const result = parseTsaConfig(withTsas([...PILOT_TSA_CONFIG.tsas, entry()]));
     expect(result.ok && result.value.tsas.map((t) => t.id)).toEqual([

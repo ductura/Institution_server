@@ -40,7 +40,7 @@ describe("no network in the TSA port", () => {
     );
     expect(addresses.sort()).toEqual([
       "config.ts http://timestamp.digicert.com",
-      "config.ts https://timestamp.sectigo.com",
+      "config.ts http://timestamp.sectigo.com/rfc3161",
     ]);
   });
 });
