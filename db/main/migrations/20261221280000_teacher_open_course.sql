@@ -46,7 +46,8 @@
 -- academic year that was not merged away itself; the opened course must have
 -- no assignment yet (ZD409), since assignments and works are not moved, and
 -- a trigger on institution.assignment refuses one on a merged course (ZD409),
--- serialised with the merge on the course row. Every
+-- serialised with the merge on the course row; a trigger on
+-- institution.course_member refuses a new membership of it the same way (ZD403). Every
 -- open member of the opened course becomes an open member of the target in
 -- the same role unless already one there, the opened course's memberships and
 -- holder are closed, and its active enrolment code is revoked (written to
@@ -323,8 +324,29 @@ $$;
 CREATE TRIGGER assignment_not_on_merged_course BEFORE INSERT ON institution.assignment
   FOR EACH ROW EXECUTE FUNCTION institution.refuse_merged_course_assignment();
 
+-- No new membership of a course merged away (orchestrator review on #1186):
+-- enroll_with_code reads the code without a lock, so its insert could wait for
+-- a merge on the course row and land after it, leaving a student alone in the
+-- closed course. The same protocol as the assignment trigger above: the course
+-- row FOR KEY SHARE first, then the merge is read. ZD403, which enrolment
+-- answers as a refusal; the merge itself only inserts into its target.
+CREATE FUNCTION institution.refuse_merged_course_member() RETURNS trigger
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  PERFORM 1 FROM institution.course c WHERE c.id = NEW.course_id FOR KEY SHARE;
+  IF EXISTS (SELECT 1 FROM audit.teacher_course_event e
+              WHERE e.course_id = NEW.course_id AND e.kind = 'merged') THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER course_member_not_on_merged_course BEFORE INSERT ON institution.course_member
+  FOR EACH ROW EXECUTE FUNCTION institution.refuse_merged_course_member();
+
 REVOKE ALL ON FUNCTION institution.course_label_key(text), institution.lock_admin_role(),
-  institution.refuse_merged_course_assignment(),
+  institution.refuse_merged_course_assignment(), institution.refuse_merged_course_member(),
   institution.teacher_open_course(text, text, text), institution.admin_teacher_courses(),
   institution.admin_resolve_teacher_course(uuid, text, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION institution.teacher_open_course(text, text, text), institution.admin_teacher_courses(),
@@ -341,6 +363,8 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA audit TO ductus_identity;
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+DROP TRIGGER course_member_not_on_merged_course ON institution.course_member;
+DROP FUNCTION institution.refuse_merged_course_member();
 DROP TRIGGER assignment_not_on_merged_course ON institution.assignment;
 DROP FUNCTION institution.refuse_merged_course_assignment();
 DROP FUNCTION institution.admin_resolve_teacher_course(uuid, text, uuid);

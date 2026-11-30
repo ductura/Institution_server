@@ -7,7 +7,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(75);
+SELECT plan(78);
 
 -- One row of teacher_open_course as "outcome course is_member has_code".
 CREATE FUNCTION pg_temp.open(p_actor text, p_args text) RETURNS text
@@ -220,6 +220,22 @@ SELECT is(pg_temp.open('vesna', $$ 'Kolegij za spajanje', '2026/2027', 'prohibit
           'existing K1 2026/2027 t f', 'Vesna asking for it again is offered K1, where it was merged');
 SELECT is((SELECT count(*) FROM institution.course WHERE name = 'Kolegij za spajanje'), 1::bigint,
           'and no second course of that name is written');
+
+-- 9c. Orchestrator review on #1186: an enrolment that waited for the merge
+-- finds the course closed. A code still active on the merged course stands for
+-- a code read before the merge revoked it; without the trigger Dora would be
+-- enrolled alone in the closed course.
+INSERT INTO institution.course_enrollment_code (course_id, code_hash, valid_until, created_by)
+VALUES (pg_temp.course('Izmišljeni kolegij', '2026/2027'), pg_temp.code_hash('SPOJEN-KOD-0001'), now() + interval '1 day', pg_temp.id('marko'));
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM institution.enroll_with_code('SPOJEN-KOD-0001') $$),
+          'ZD403: forbidden', 'Dora cannot enrol in the merged course, even with a code read before the merge');
+SELECT throws_ok(
+  format($$ INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES (%L, %L, %L, 'student') $$,
+         pg_temp.course('Izmišljeni kolegij', '2026/2027'), pg_temp.id('fak_a'), pg_temp.id('dora')),
+  'ZD403', 'forbidden', 'no membership of a merged course is written by any path');
+SELECT is((SELECT count(*) FROM institution.course_member
+            WHERE course_id = pg_temp.course('Izmišljeni kolegij', '2026/2027') AND member_to IS NULL), 0::bigint,
+          'the merged course still has no open member');
 
 -- 10. Keeping, and no merge once the course has an assignment.
 INSERT INTO institution.assignment (course_id, institution_id, created_by)
