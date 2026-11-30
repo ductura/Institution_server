@@ -324,8 +324,12 @@ describe("readDocxV4: what the content leaves out", () => {
     const v2 = readDocx(bytes, limits);
     expect(v2.ok).toBe(true);
     if (!v2.ok) return;
-    const texts = (nodes: readonly { children?: readonly unknown[] }[]) =>
-      nodes.map((n) => (n.children ?? []).map((c) => (c as { text?: string }).text ?? "").join(""));
+    const texts = (nodes: readonly object[]) =>
+      nodes.map((n) =>
+        ((n as { children?: readonly { text?: string }[] }).children ?? [])
+          .map((c) => c.text ?? "")
+          .join(""),
+      );
     expect(texts(read.content.nodes)).toEqual(texts(v2.content.nodes));
     expect(read.traces).toEqual(v2.traces);
   });

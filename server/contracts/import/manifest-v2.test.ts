@@ -158,6 +158,7 @@ describe("import manifest v2: B3", () => {
     traces: [{ traceKind: "comment", count: 2 }],
     omitted: [{ omittedKind: "image", count: 3 }],
   };
+  const { omitted: _omitted, ...withoutOmitted } = same;
   it.each([
     ["same", same, "ok"],
     ["raw hash", { ...same, rawSha256: "3".repeat(64) }, "RAW_SHA256_MISMATCH"],
@@ -169,7 +170,7 @@ describe("import manifest v2: B3", () => {
       { ...same, omitted: [{ omittedKind: "image" as const, count: 4 }] },
       "OMITTED_MISMATCH",
     ],
-    ["omitted missing", { ...same, omitted: undefined }, "OMITTED_MISMATCH"],
+    ["omitted missing", withoutOmitted, "OMITTED_MISMATCH"],
   ])("%s", (_name, recomputed, expected) => {
     const result = checkImportManifestV2(manifest, recomputed);
     expect(result.ok ? "ok" : result.code).toBe(expected);

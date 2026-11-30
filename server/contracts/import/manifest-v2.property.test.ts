@@ -61,10 +61,17 @@ describe("import manifest v2: schema and reader agree", () => {
       { arbitrary: fc.constantFrom(...values), weight: 2 },
     );
   const manifest = fc
-    .record(Object.fromEntries(Object.entries(field).map(([key, values]) => [key, pick(values)])))
+    .record(
+      Object.fromEntries(
+        Object.entries(field as Record<string, readonly unknown[]>).map(([key, values]) => [
+          key,
+          pick(values),
+        ]),
+      ),
+    )
     .map((choice) => {
       const value: Record<string, unknown> = docx();
-      for (const [key, chosen] of Object.entries(choice)) {
+      for (const [key, chosen] of Object.entries(choice as Record<string, unknown>)) {
         if (chosen === absent) delete value[key];
         else value[key] = chosen;
       }
