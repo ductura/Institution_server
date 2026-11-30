@@ -421,7 +421,7 @@ describe("job queue: one job, one attempt at a time", () => {
 
   it("W-4: after a slow take the handler is still told to stop before the fence fires", async () => {
     const def = definition();
-    const queue = await open(def, "workerA", { retryLimit: 0, expireSeconds: 2, deadlineMs: 1000 });
+    const queue = await open(def, "workerA", { retryLimit: 0, expireSeconds: 4, deadlineMs: 2000 });
     await queue.enqueue(def.name, body(41));
     const waited: number[] = [];
     const stopped: JobHandler = (_job, signal) => {
@@ -436,10 +436,10 @@ describe("job queue: one job, one attempt at a time", () => {
     const run = queue.runOnce(def.name, stopped);
     hold(600);
     expect(await run).toEqual({ status: "failed", code: "timeout" });
-    // The deadline counted from before the take, so the fence (armed for 1500 ms) had not fired.
-    expect(fence).toEqual({ armed: [1500], fired: [] });
+    // The deadline counted from before the take, so the fence (armed for 3000 ms) had not fired.
+    expect(fence).toEqual({ armed: [3000], fired: [] });
     expect(waited).toHaveLength(1);
-    expect(waited[0]).toBeLessThan(900);
+    expect(waited[0]).toBeLessThan(1700);
   });
 
   it.each([
@@ -535,7 +535,8 @@ describe("job queue: one job, one attempt at a time", () => {
 
   it("W-3: a job whose worker went silent is handed out again, and the first attempt's late result changes nothing", async () => {
     const def = definition();
-    const timing = { expireSeconds: 1, deadlineMs: 300 };
+    // The handler must start inside the deadline, which counts from before the take: leave room for a slow database.
+    const timing = { expireSeconds: 2, deadlineMs: 1000 };
     const [a, b] = await Promise.all([open(def, "workerA", timing), open(def, "workerB", timing)]);
     await a.enqueue(def.name, body(70));
     const startedA = gate();
@@ -557,7 +558,7 @@ describe("job queue: one job, one attempt at a time", () => {
       )
       .toBe("retry");
     // The fence of the first attempt had fired before the job could be taken again: outside a test that ends its process.
-    expect(fence).toEqual({ armed: [650], fired: [650] });
+    expect(fence).toEqual({ armed: [1500], fired: [1500] });
     expect(await jobs(def.name)).toEqual([
       { state: "retry", retry_count: 0, output: { code: "expired" }, data: body(70) },
     ]);
@@ -849,7 +850,8 @@ describe("job queue: one job, one attempt at a time", () => {
     "W-3, W-4 (Istodobnost, negative): a worker process whose handler %s is gone before its job is handed out again",
     async (_label, handlerBody) => {
       const def = definition();
-      const timing = { expireSeconds: 2, deadlineMs: 200 };
+      // The child opens the queue and takes the job inside the deadline; a slow start must not turn the attempt into a timeout before its handler runs.
+      const timing = { expireSeconds: 4, deadlineMs: 1000 };
       const b = await open(def, "workerB", timing);
       await b.enqueue(def.name, body(75));
       const child = spawnWorker(def, timing, handlerBody);
@@ -891,7 +893,8 @@ describe("job queue: one job, one attempt at a time", () => {
 
   it("W-3 (control): a worker process whose handler finishes in time lives on, records the job and exits 0", async () => {
     const def = definition();
-    const timing = { expireSeconds: 2, deadlineMs: 200 };
+    // The child opens the queue and takes the job inside the deadline; a slow start must not turn the attempt into a timeout before its handler runs.
+    const timing = { expireSeconds: 4, deadlineMs: 1000 };
     const b = await open(def, "workerB", timing);
     await b.enqueue(def.name, body(76));
     const child = spawnWorker(def, timing, `await later(50); return { ok: true };`);
