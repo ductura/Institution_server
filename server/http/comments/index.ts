@@ -452,6 +452,7 @@ export function createWorkReviewRoutes(
               currentRevision,
               changed: false,
               blocks: [],
+              moves: [],
             });
           }
           const result = await compareFor(scope.token).compare(
@@ -465,6 +466,7 @@ export function createWorkReviewRoutes(
               currentRevision,
               changed: result.blocks.some((block) => block.change !== "unchanged"),
               blocks: result.blocks,
+              moves: result.moves,
             });
           }
           if (result.status === "unauthenticated")

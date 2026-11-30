@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.208.0",
+    "version": "1.209.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -159300,7 +159300,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the changes since the last review",
+            "description": "the changes since the last review. moves (added to the response, so an older client still reads the same blocks) names the blocks that kept their id: moved is the same block with the same text at another place, which blocks shows as one removed and one added block; changed is the same block with other text. from is the place in the reviewed revision and to in the current one: position is the index of the block and heading the text of the nearest heading before it (null before the first).",
             "content": {
               "application/json": {
                 "schema": {
@@ -159425,6 +159425,89 @@
                             }
                           }
                         ]
+                      }
+                    },
+                    "moves": {
+                      "maxItems": 10000,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "nodeId",
+                          "state",
+                          "from",
+                          "to"
+                        ],
+                        "properties": {
+                          "nodeId": {
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "type": "string"
+                          },
+                          "state": {
+                            "anyOf": [
+                              {
+                                "const": "moved",
+                                "type": "string"
+                              },
+                              {
+                                "const": "changed",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "from": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "position",
+                              "heading"
+                            ],
+                            "properties": {
+                              "position": {
+                                "minimum": 0,
+                                "maximum": 10000,
+                                "type": "integer"
+                              },
+                              "heading": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "to": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "position",
+                              "heading"
+                            ],
+                            "properties": {
+                              "position": {
+                                "minimum": 0,
+                                "maximum": 10000,
+                                "type": "integer"
+                              },
+                              "heading": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
                       }
                     }
                   }

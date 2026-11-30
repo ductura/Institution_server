@@ -2,7 +2,7 @@
 // Synthetic only: invented ids and filler text.
 import { describe, expect, it } from "vitest";
 
-import { blocksOf, type CompareBlock, diffBlocks } from "./blocks.ts";
+import { blockIdsOf, blocksOf, type CompareBlock, diffBlocks, moveSummary } from "./blocks.ts";
 
 const ID = "aaaaaaaa-0000-4000-8000-000000000001";
 const text = (value: string) => ({ type: "text", text: value, marks: [] });
@@ -105,5 +105,55 @@ describe("diffBlocks", () => {
       { ...p("B"), change: "added" },
       { ...p("Z"), change: "unchanged" },
     ]);
+  });
+});
+
+describe("moveSummary", () => {
+  const h = (t: string): CompareBlock => ({ kind: "heading", level: 1, text: t });
+  const ids = (...v: (string | null)[]) => v;
+  const before = [h("Uvod"), p("Prvi."), p("Drugi."), h("Metoda"), p("Treci.")];
+  const beforeIds = ids("h1", "a", "b", "h2", "c");
+
+  it("names a paragraph moved from the introduction to the method as moved, with both places", () => {
+    const after = [h("Uvod"), p("Prvi."), h("Metoda"), p("Drugi."), p("Treci.")];
+    const afterIds = ids("h1", "a", "h2", "b", "c");
+    expect(moveSummary(before, after, beforeIds, afterIds)).toStrictEqual([
+      {
+        nodeId: "b",
+        state: "moved",
+        from: { position: 2, heading: "Uvod" },
+        to: { position: 3, heading: "Metoda" },
+      },
+    ]);
+  });
+
+  it("names the same id with other text as changed", () => {
+    const after = [...before];
+    after[1] = p("Prvi, izmijenjen.");
+    const moves = moveSummary(before, after, beforeIds, beforeIds);
+    expect(moves.map((m) => [m.nodeId, m.state])).toStrictEqual([["a", "changed"]]);
+  });
+
+  it("reports nothing without a change, without ids or with repeated ids", () => {
+    expect(moveSummary(before, before, beforeIds, beforeIds)).toStrictEqual([]);
+    const after = [h("Uvod"), p("Prvi."), h("Metoda"), p("Drugi."), p("Treci.")];
+    expect(moveSummary(before, after, ids(null, null, null, null, null), beforeIds)).toStrictEqual(
+      [],
+    );
+    expect(
+      moveSummary(before, after, ids("x", "x", "x", "x", "x"), ids("x", "x", "x", "x", "x")),
+    ).toStrictEqual([]);
+  });
+
+  it("reads ids in the order of blocksOf", () => {
+    const text = (value: string) => ({ type: "text", text: value, marks: [] });
+    expect(
+      blockIdsOf(
+        doc([
+          { type: "paragraph", id: ID, children: [text("A")] },
+          { type: "paragraph", children: [text("B")] },
+        ]),
+      ),
+    ).toStrictEqual([ID, null]);
   });
 });

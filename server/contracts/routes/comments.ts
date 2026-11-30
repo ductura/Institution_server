@@ -397,6 +397,18 @@ const ChangeBlock = Type.Union([
   }),
 ]);
 
+const MovePlace = closed({
+  position: Type.Integer({ minimum: 0, maximum: 10_000 }),
+  heading: Type.Union([Type.String(), Type.Null()]),
+});
+
+const BlockMove = closed({
+  nodeId: Type.String({ minLength: 1, maxLength: 64 }),
+  state: literals(["moved", "changed"]),
+  from: MovePlace,
+  to: MovePlace,
+});
+
 export const workChangesSinceReviewGet = defineRoute({
   id: "work.changes-since-review.get",
   method: "GET",
@@ -409,12 +421,14 @@ export const workChangesSinceReviewGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the changes since the last review",
+      description:
+        "the changes since the last review. moves (added to the response, so an older client still reads the same blocks) names the blocks that kept their id: moved is the same block with the same text at another place, which blocks shows as one removed and one added block; changed is the same block with other text. from is the place in the reviewed revision and to in the current one: position is the index of the block and heading the text of the nearest heading before it (null before the first).",
       body: closed({
         reviewedRevision: Type.Union([Revision, Type.Null()]),
         currentRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
         changed: Type.Boolean(),
         blocks: Type.Array(ChangeBlock, { maxItems: 10_000 }),
+        moves: Type.Optional(Type.Array(BlockMove, { maxItems: 10_000 })),
       }),
     },
   ],

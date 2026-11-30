@@ -358,6 +358,7 @@ it("answers the changes without asking for a comparison before a review or when 
     currentRevision: 4,
     changed: false,
     blocks: [],
+    moves: [],
   });
   query.mockResolvedValueOnce(rows({ reviewedRevision: "4", currentRevision: "4" }));
   expect(await (await changes()).json()).toEqual({
@@ -365,6 +366,7 @@ it("answers the changes without asking for a comparison before a review or when 
     currentRevision: 4,
     changed: false,
     blocks: [],
+    moves: [],
   });
   expect(compare).not.toHaveBeenCalled();
 });
@@ -377,12 +379,21 @@ it("compares the reviewed revision with the current one and says whether anythin
     { kind: "paragraph", text: "Novi.", change: "added" },
   ];
   query.mockResolvedValueOnce(rows({ reviewedRevision: "2", currentRevision: "4" }));
-  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 4, blocks });
+  const moves = [
+    {
+      nodeId: "izmisljeni-blok",
+      state: "moved",
+      from: { position: 2, heading: "Uvod" },
+      to: { position: 3, heading: "Metoda" },
+    },
+  ];
+  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 4, blocks, moves });
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: 2,
     currentRevision: 4,
     changed: true,
     blocks,
+    moves,
   });
   expect(compare).toHaveBeenCalledWith("izmisljeni-rad", 2, 4);
   query.mockResolvedValueOnce(rows({ reviewedRevision: "2", currentRevision: "4" }));
@@ -391,6 +402,7 @@ it("compares the reviewed revision with the current one and says whether anythin
     from: 2,
     to: 4,
     blocks: [{ kind: "paragraph", text: "Isti.", change: "unchanged" }],
+    moves: [],
   });
   expect(((await (await changes()).json()) as { changed: boolean }).changed).toBe(false);
 });
