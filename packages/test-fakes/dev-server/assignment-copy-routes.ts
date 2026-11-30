@@ -67,8 +67,11 @@ function zagrebDaysBetween(from: number, to: number): number {
   return Math.floor(zagrebWall(to) / DAY_MS) - Math.floor(zagrebWall(from) / DAY_MS);
 }
 
-/** The key of each copy and what it was made with, per fake state. */
-const COPIES = new WeakMap<State, Map<string, { id: string; content: string }>>();
+/**
+ * The key of each copy and what it was made with, keyed by the assignments array, which a reset
+ * of the state (POST /__lazni/ponovno) replaces; the State object itself is kept.
+ */
+const COPIES = new WeakMap<object, Map<string, { id: string; content: string }>>();
 
 /** One copy checked and not yet written: its id and the write, or the refusal. */
 export type AssignmentCopyPlan =
@@ -100,8 +103,8 @@ export function planAssignmentCopy(
   // The work language is copied too and lives outside the content, so a
   // replay after it changed is a conflict, as in institution.copy_assignment.
   const text = JSON.stringify([to.id, content, source.language]);
-  let seen = COPIES.get(state);
-  if (seen === undefined) COPIES.set(state, (seen = new Map()));
+  let seen = COPIES.get(state.assignments);
+  if (seen === undefined) COPIES.set(state.assignments, (seen = new Map()));
   const copies = seen;
   const key = `${accountId}:${requestKey.toLowerCase()}`;
   const earlier = copies.get(key);
@@ -115,13 +118,14 @@ export function planAssignmentCopy(
   const from = Date.parse(source.content.dueAt);
   const days = zagrebDaysBetween(from, Date.parse(dueAt));
   const rest = Date.parse(dueAt) - shiftZagrebDays(from, days);
-  const milestones = shiftedAssignmentMilestones(
-    state,
-    source.id,
-    (at) => shiftZagrebDays(at, days) + rest,
-    opensAt,
-    dueAt,
-  );
+  const move = (at: number) => shiftZagrebDays(at, days) + rest;
+  // The order is kept with the deadline, and with the opening when it moved alike (as the
+  // course copy moves it), as institution.copy_assignment checks it.
+  const opened = Date.parse(source.content.opensAt);
+  const anchors = [{ before: from, after: Date.parse(dueAt) }];
+  if (move(opened) === Date.parse(opensAt))
+    anchors.push({ before: opened, after: Date.parse(opensAt) });
+  const milestones = shiftedAssignmentMilestones(state, source.id, move, opensAt, dueAt, anchors);
   if (milestones === null) return { error: "invalid_input" };
   const id = randomUUID();
   return {

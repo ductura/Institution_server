@@ -236,4 +236,81 @@ describe("course assignments copy", () => {
     expect(replay.status).toBe(201);
     expect(replay.json).toEqual(first.json);
   });
+
+  it("refuses a move across the start of summer time that swaps two milestones, as the database does", async () => {
+    const { state, teacher, copy } = await setUp();
+    // Invented: 27. 3. 2027 at 02:45 and 03:15 Europe/Zagreb (+01:00). A day later 02:45 does
+    // not exist and reads 03:45 (+02:00), after 03:15: institution.copy_assignment says ZD422.
+    const source = state.assignments.find((a) => a.id === IDS.assignment)!;
+    source.content = {
+      ...source.content,
+      opensAt: "2027-03-20T08:00:00.000Z",
+      dueAt: "2027-03-30T21:59:00.000Z",
+    };
+    const put = await send(state, milestonesOf(IDS.assignment), {
+      method: "PUT",
+      headers: teacher,
+      body: {
+        milestones: [
+          { title: "Izmišljeni prvi nacrt", dueAt: "2027-03-27T01:45:00.000Z" },
+          { title: "Izmišljeni drugi nacrt", dueAt: "2027-03-27T02:15:00.000Z" },
+        ],
+      },
+    });
+    expect(put.status).toBe(200);
+    const before = state.assignments.length;
+    const course = await copy(teacher, IDS.course, {
+      requestKey: "00000000-0000-4000-8000-000000220041",
+      targetCourseId: IDS.emptyCourse,
+      shiftDays: 1,
+    });
+    expect(course.status).toBe(422);
+    const single = await send(state, `/api/v1/teacher/assignments/${IDS.assignment}/copy`, {
+      method: "POST",
+      headers: teacher,
+      body: {
+        courseId: IDS.emptyCourse,
+        requestKey: "00000000-0000-4000-8000-000000220042",
+        dueAt: "2027-03-31T21:59:00.000Z",
+      },
+    });
+    expect(single.status).toBe(422);
+    expect(state.assignments).toHaveLength(before);
+    // Two days later both local times exist, so the order is kept and the copy is made.
+    const later = await copy(teacher, IDS.course, {
+      requestKey: "00000000-0000-4000-8000-000000220043",
+      targetCourseId: IDS.emptyCourse,
+      shiftDays: 2,
+    });
+    expect(later.status).toBe(201);
+  });
+
+  it("forgets the copy keys when the fake state is reset", async () => {
+    const { state } = await setUp();
+    const reset = async () => {
+      expect((await send(state, "/__lazni/ponovno", { method: "POST" })).status).toBe(200);
+      return { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    };
+    const course = (headers: Record<string, string>, shiftDays: number) =>
+      send(state, path(IDS.emptyCourse), {
+        method: "POST",
+        headers,
+        body: { requestKey: KEY, targetCourseId: IDS.course, shiftDays },
+      });
+    const single = (headers: Record<string, string>, dueAt: string) =>
+      send(state, `/api/v1/teacher/assignments/${IDS.assignment}/copy`, {
+        method: "POST",
+        headers,
+        body: { courseId: IDS.emptyCourse, requestKey: KEY, dueAt },
+      });
+    let teacher = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    expect((await course(teacher, 0)).status).toBe(201);
+    expect((await single(teacher, "2027-02-07T22:59:00.000Z")).status).toBe(201);
+    // Without a reset the same keys with other arguments are 409.
+    expect((await course(teacher, 1)).status).toBe(409);
+    expect((await single(teacher, "2027-02-08T22:59:00.000Z")).status).toBe(409);
+    teacher = await reset();
+    expect((await course(teacher, 1)).status).toBe(201);
+    expect((await single(teacher, "2027-02-08T22:59:00.000Z")).status).toBe(201);
+  });
 });

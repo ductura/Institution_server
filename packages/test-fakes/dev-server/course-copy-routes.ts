@@ -15,8 +15,12 @@ import { teachesCourse, type State } from "./state.ts";
 
 const MAX_COPIES = 100;
 
-/** Each course copy request by teacher and key: its arguments and the sources in order. */
-const REQUESTS = new WeakMap<State, Map<string, { args: string; sourceIds: readonly string[] }>>();
+/**
+ * Each course copy request by teacher and key: its arguments and the sources in order. Keyed by
+ * the assignments array, which a reset of the state (POST /__lazni/ponovno) replaces; the State
+ * object itself is kept (Codex on SRV#1148).
+ */
+const REQUESTS = new WeakMap<object, Map<string, { args: string; sourceIds: readonly string[] }>>();
 
 /** The key of one copy, as the database derives it: md5(key || source id) read as a UUID. */
 function copyKey(requestKey: string, sourceId: string): string {
@@ -53,8 +57,8 @@ export const COURSE_COPY_HANDLERS: Handlers = {
           a.id.localeCompare(b.id),
       );
     if (sources.length > MAX_COPIES) return { error: "invalid_input" };
-    let requests = REQUESTS.get(state);
-    if (requests === undefined) REQUESTS.set(state, (requests = new Map()));
+    let requests = REQUESTS.get(state.assignments);
+    if (requests === undefined) REQUESTS.set(state.assignments, (requests = new Map()));
     const key = `${account.id}:${requestKey}`;
     const args = JSON.stringify([from.id, to.id, body.shiftDays]);
     const earlier = requests.get(key);

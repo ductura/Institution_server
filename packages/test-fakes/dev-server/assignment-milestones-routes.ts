@@ -123,10 +123,17 @@ export const ASSIGNMENT_MILESTONES_HANDLERS: Handlers = {
   },
 };
 
+/** One date before and after a copy's move, in epoch milliseconds. */
+export type MovedInstant = { readonly before: number; readonly after: number };
+
 /**
  * FUN-KOPIJA-SRV: the milestones of a source assignment as a copy carries them, each deadline moved
- * by `move` (epoch milliseconds in and out), fresh ids and nothing about a work; null when one
- * would leave the copy's [opensAt, dueAt] (institution.copy_assignment refuses that with ZD422).
+ * by `move` (epoch milliseconds in and out), fresh ids and nothing about a work; null when
+ * institution.copy_assignment refuses the copy with ZD422: (a) one would leave the copy's
+ * [opensAt, dueAt], or (b) the move would not keep the order of the milestones and `anchors` (the
+ * deadline, and the opening when it moved alike): across a change of summer time 02:45 and 03:15
+ * can become 03:45 and 03:15 (Codex on SRV#1148). Every pair keeps its order: an earlier one stays
+ * strictly earlier.
  */
 export function shiftedAssignmentMilestones(
   state: State,
@@ -134,14 +141,21 @@ export function shiftedAssignmentMilestones(
   move: (dueAtMs: number) => number,
   opensAt: string,
   dueAt: string,
+  anchors: readonly MovedInstant[] = [],
 ): readonly Stored[] | null {
   const opens = Date.parse(opensAt);
   const closes = Date.parse(dueAt);
   const out: Stored[] = [];
+  const all: MovedInstant[] = [...anchors];
   for (const m of lists.get(state.assignments)?.get(fromId) ?? []) {
-    const at = move(Date.parse(m.dueAt));
+    const before = Date.parse(m.dueAt);
+    const at = move(before);
     if (!Number.isFinite(at) || at < opens || at > closes) return null;
+    all.push({ before, after: at });
     out.push({ ...m, id: randomUUID(), dueAt: new Date(at).toISOString() });
+  }
+  for (const x of all) {
+    if (all.some((y) => x.before < y.before && !(x.after < y.after))) return null;
   }
   return out;
 }
