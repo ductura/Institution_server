@@ -344,7 +344,12 @@ describe("student.practice-feedback.post", () => {
         throw Object.assign(new Error("izmišljeno"), { code: "ZD401" });
       },
     });
-    expect(routes.map((r) => r.contract.id)).toEqual(["student.practice-feedback.post"]);
+    // FUN-ASISTENT-POVRATNA-SRV2 mounts the teacher's switch with it.
+    expect(routes.map((r) => r.contract.id)).toEqual([
+      "student.practice-feedback.post",
+      "teacher.practice-feedback.get",
+      "teacher.practice-feedback.put",
+    ]);
   });
 
   it("refuses a body outside {paragraph} with 422 and a bad key with 428, before the database", async () => {
