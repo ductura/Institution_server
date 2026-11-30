@@ -544,8 +544,9 @@ describe("evidence commit context over real PostgreSQL with RLS", () => {
         transactionKnown: false,
         // SRV-V14-SHEET-COMMIT: the kind of the work, read from evidence.document.
         documentKind: "text",
-        // SRV-7F: a work opened today is v1, read from its revision 0.
-        documentSchemaVersion: 1,
+        // SRV-7F: the version is read from its revision 0. KR-V4-SRV: a new text
+        // work is document v4 and records ductus-edit-steps-v4.
+        documentSchemaVersion: 4,
         state: {
           currentRevision: 0,
           documentHash: mia.documentHash,

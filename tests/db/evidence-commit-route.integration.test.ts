@@ -23,20 +23,21 @@ import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
   type JcsJsonValue,
-  revisionZeroDocument,
   SLIDE_STEP_FORMAT_V1,
   SLIDES_REVISION_ZERO_SHA256,
   slidesRevisionZeroDocument,
   type EvidenceDomainKey,
   type EvidenceReceiptPayloadV2,
   verifySignedEvidenceReceiptV2,
+  revisionZeroDocumentV4,
+  EDIT_STEP_FORMAT_V4,
 } from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV4Replayer,
   EVIDENCE_STORAGE_DOMAINS,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
@@ -112,8 +113,20 @@ const { chain } = JSON.parse(
  * document, so the first edit is the golden chain's first event applied to
  * the work's own revision 0 (its paragraph, not the golden one).
  */
-const replayer = createEditStepsV1Replayer();
-const zero = revisionZeroDocument() as unknown as { nodes: { id: string }[] };
+// KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
+const replayer = createEditStepsV4Replayer();
+const zero = revisionZeroDocumentV4() as unknown as { nodes: { id: string }[] };
+/** The golden chain's first segment, recorded in the one format of a v4 work. */
+const textTemplate = (): GoldenSegment => {
+  const template = chain.segments[0]!.segment;
+  return {
+    ...template,
+    captureContext: {
+      ...(template.captureContext as Record<string, unknown>),
+      transactionFormat: EDIT_STEP_FORMAT_V4,
+    },
+  };
+};
 const firstEvent = {
   ...chain.segments[0]!.segment.events[0],
   touchedNodeIds: [zero.nodes[0]!.id],
@@ -381,7 +394,7 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
       evidenceProfileId: string;
       receiptKeys: EvidenceDomainKey[];
     };
-    const template = chain.segments[0]!.segment;
+    const template = textTemplate();
     const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
@@ -584,7 +597,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
       evidenceProfileId: string;
       receiptKeys: EvidenceDomainKey[];
     };
-    const template = chain.segments[0]!.segment;
+    const template = textTemplate();
     const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,
@@ -773,7 +786,7 @@ describe("the entry point mounts evidence/commit over its own environment", () =
       documentHash: string;
       evidenceProfileId: string;
     };
-    const template = chain.segments[0]!.segment;
+    const template = textTemplate();
     const document = firstEditDocument;
     const segment = canonicalizeJcs({
       ...template,

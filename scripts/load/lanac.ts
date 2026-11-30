@@ -10,8 +10,13 @@ import {
   type JcsJsonValue,
   REVISION_ZERO_NODE_ID,
   REVISION_ZERO_SHA256,
+  REVISION_ZERO_V4_SHA256,
+  type EvidenceStepReplayerV2,
 } from "../../server/domain/index.ts";
-import { createEditStepsV1Replayer } from "../../server/external/storage/index.ts";
+import {
+  createEditStepsV1Replayer,
+  createEditStepsV4Replayer,
+} from "../../server/external/storage/index.ts";
 
 /** What `evidence/open` answers for a work that was just started. */
 export type OpenedWork = {
@@ -47,10 +52,15 @@ export function buildCommitChain(
   runId: string,
 ): CommitBody[] {
   const initial = Buffer.from(work.document, "base64").toString("utf8");
-  if (sha256(initial) !== REVISION_ZERO_SHA256 || work.documentHash !== REVISION_ZERO_SHA256)
+  // KR-V4-SRV: a new text work starts at the v4 revision 0 and records
+  // ductus-edit-steps-v4; one opened before, at v1, keeps ductus-edit-steps-v1.
+  const v4 = work.documentHash === REVISION_ZERO_V4_SHA256;
+  if (sha256(initial) !== work.documentHash || !(v4 || work.documentHash === REVISION_ZERO_SHA256))
     throw new Error("The opened work is not at revision zero.");
   if (texts.length === 0) throw new Error("A chain needs at least one text.");
-  const replayer = createEditStepsV1Replayer();
+  const replayer: EvidenceStepReplayerV2<unknown> = v4
+    ? createEditStepsV4Replayer()
+    : createEditStepsV1Replayer();
   let document = replayer.load(JSON.parse(initial) as JcsJsonValue);
   let documentHash = work.documentHash;
   let previousSegmentHash: string | null = null;
@@ -88,7 +98,7 @@ export function buildCommitChain(
       initialDocumentHash: documentHash,
       finalDocumentHash: event.afterDocumentHash,
       predecessorSegmentHash: previousSegmentHash,
-      captureContext: { editorModel: "prosemirror", transactionFormat: "ductus-edit-steps-v1" },
+      captureContext: { editorModel: "prosemirror", transactionFormat: replayer.transactionFormat },
       events: [event] as unknown as JcsJsonValue,
     });
     documentHash = event.afterDocumentHash;

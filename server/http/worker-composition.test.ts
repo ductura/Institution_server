@@ -11,6 +11,7 @@ import {
 import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
 import type { LogLevel } from "../log/index.ts";
 import { buildV2Work, type V2Work } from "../../test-support/v2-work/index.ts";
+import { buildV4Work, type V4Work } from "../../test-support/v4-work/index.ts";
 
 import {
   checkpointReplayerFor,
@@ -268,7 +269,7 @@ describe("the reconstruction checkpoints of a work of document v2", () => {
     expect(rows).toStrictEqual([]);
   });
 
-  it("replays schema 1 (or none) with v1 steps over v1, schema 2 with v1 steps over v2, and no other", () => {
+  it("replays schema 1 (or none) with v1 steps over v1, schema 2 with v1 steps over v2, 3 and 4 with their own steps, and no other", () => {
     const v1 =
       '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":1}';
     for (const version of [null, 1, 2]) {
@@ -278,6 +279,81 @@ describe("the reconstruction checkpoints of a work of document v2", () => {
     expect(() => checkpointReplayerFor(2)!.load(JSON.parse(V2_ZERO))).not.toThrow();
     expect(() => checkpointReplayerFor(2)!.load(JSON.parse(v1))).toThrow();
     expect(() => checkpointReplayerFor(1)!.load(JSON.parse(V2_ZERO))).toThrow();
-    for (const version of [0, 3, 4, 5]) expect(checkpointReplayerFor(version)).toBeNull();
+    expect(checkpointReplayerFor(3)?.transactionFormat).toBe("ductus-edit-steps-v3");
+    expect(checkpointReplayerFor(4)?.transactionFormat).toBe("ductus-edit-steps-v4");
+    for (const version of [0, 5]) expect(checkpointReplayerFor(version)).toBeNull();
+  });
+});
+
+// KR-V4-SRV (codex P2 on SRV#1147): student.work.open opens every new text work
+// at revision 0 of document v4 (20261221230000_open_work_v4.sql). Before, the
+// worker had no replayer for schema 4 and left every such package alone
+// (`unsupported_document`), so a new work never had a checkpoint.
+describe("the reconstruction checkpoints of a work of document v4", () => {
+  const V4_ZERO =
+    '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":4,"sources":[]}';
+  const PACKAGE = "paket-izmisljeni-v4-radnik";
+
+  async function recordV4(work: V4Work) {
+    const store = new InMemoryEvidencePayloadStore();
+    for (const [index, canonicalPayload] of work.segments.entries()) {
+      await store.putImmutable({
+        institutionId: INSTITUTION,
+        evidencePackageId: PACKAGE,
+        segmentHash: work.hashes[index]!,
+        canonicalPayload,
+      });
+    }
+    const rows: { revision: number; contentHash: string; body: string }[] = [];
+    const checkpoints: ReconstructionCheckpointStore = {
+      readAtOrBefore: async () => ({ status: "none" }),
+      async record({ checkpoint }) {
+        rows.push(checkpoint);
+        return { status: "recorded" };
+      },
+    };
+    const recorder = createPackageCheckpointRecorder<unknown>({
+      source: {
+        readChain: async () => ({
+          status: "found",
+          chain: {
+            headSegmentHash: work.head.segmentHash,
+            segmentHashes: [...work.hashes],
+            initialDocument: V4_ZERO,
+          },
+        }),
+      },
+      payloads: store,
+      store: checkpoints,
+      replayerFor: checkpointReplayerFor,
+      interval: 1,
+    });
+    const outcome = await recorder.recordPackage({
+      evidencePackageId: PACKAGE,
+      institutionId: INSTITUTION,
+    });
+    return { outcome, rows };
+  }
+
+  it("writes the checkpoint of every revision of a new v4 work, each the document the record reproduces", async () => {
+    const work = await buildV4Work();
+    expect(work.documents[0]).toBe(V4_ZERO);
+    const { outcome, rows } = await recordV4(work);
+    expect(outcome).toStrictEqual({ status: "recorded", written: 3 });
+    expect(rows.map(({ revision, body }) => [revision, body])).toStrictEqual([
+      [1, work.documents[1]],
+      [2, work.documents[2]],
+      [3, work.documents[3]],
+    ]);
+    expect(JSON.parse(rows[2]!.body)).toMatchObject({ schemaVersion: 4 });
+  });
+
+  it("leaves a v4 package alone whose later segment names another format", async () => {
+    const work = await buildV4Work({
+      formats: ["ductus-edit-steps-v4", "ductus-edit-steps-v1"],
+    });
+    const { outcome, rows } = await recordV4(work);
+    expect(outcome).toStrictEqual({ status: "skipped", reason: "not_reproducible" });
+    expect(rows).toStrictEqual([]);
   });
 });
