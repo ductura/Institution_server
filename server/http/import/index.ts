@@ -1,4 +1,6 @@
-// GET and POST /api/v1/works/{documentId}/imports (work.imports.get, SRV-F4-PM2-R14-SRV) and
+// GET and POST /api/v1/works/{documentId}/imports (work.imports.get, SRV-F4-PM2-R14-SRV),
+// POST /api/v1/works/{documentId}/imports/preview (work.imports.preview.post,
+// UVOZ-DOCX-FUSNOTE-SRV: a DOCX as document v4, nothing stored) and
 // POST /api/v1/works/{documentId}/imports/{importId}/confirm (work.imports.post
 // and work.imports.confirm.post, SRV-1803; M8.2, M8.2b, D-282, D-290 to D-292;
 // contract docs/adr/import-contract.md). The HTTP edge only, as direct-edit: a
@@ -30,7 +32,13 @@ import {
   type Imports,
   type WithActor,
 } from "../../database/index.ts";
-import { hasPdfHeader, prepareDocxImport, preparePdfImport } from "../../import/index.ts";
+import {
+  hasPdfHeader,
+  importFormatOf,
+  prepareDocxImport,
+  prepareDocxImportV4,
+  preparePdfImport,
+} from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -52,6 +60,7 @@ const find = (id: string) => {
 const POST_CONTRACT = find("work.imports.post");
 const CONFIRM_CONTRACT = find("work.imports.confirm.post");
 const LIST_CONTRACT = find("work.imports.get");
+const PREVIEW_CONTRACT = find("work.imports.preview.post");
 const POST_BODY = POST_CONTRACT.request.body!;
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
@@ -72,35 +81,54 @@ function refusalOf(
 const isJson = (types: string[] | undefined) =>
   types?.length === 1 && types[0]?.split(";")[0]?.trim().toLowerCase() === "application/json";
 
+type ReceivedFile = {
+  readonly token: string;
+  readonly documentId: string;
+  readonly bytes: Buffer;
+  readonly fileName: string | null;
+};
+
+/**
+ * The edge both file routes share: cookie (401), work id (404), media type
+ * (415), the bounded body and its shape, standard Base64 and the file limit
+ * (413). Nothing when the answer was already sent.
+ */
+async function receiveFile(
+  request: Parameters<Route["handle"]>[0],
+  response: ServerResponse,
+  params: Parameters<Route["handle"]>[2],
+): Promise<ReceivedFile | void> {
+  const token = liveSessionTokenFromCookie(request.headers.cookie);
+  if (token === undefined) return refuse(response, 401, "unauthorized");
+  const documentId = workIdFromPath(params?.documentId ?? "");
+  if (documentId === null || !isWorkId(documentId)) return refuse(response, 404, "not_found");
+  if (!isJson(request.headersDistinct["content-type"])) {
+    return refuse(response, 415, "unsupported_media_type");
+  }
+  const raw = await readBodyWithLimit(
+    request,
+    POST_CONTRACT.request.maxBodyBytes!,
+    BODY_TIMEOUT_MS,
+  );
+  if (!raw.ok) return refuse(response, raw.status, raw.reason);
+  const json = parseJson(raw.bytes);
+  if (!json.ok) return sendProblem(response, 400, "invalid_json");
+  if (!Value.Check(POST_BODY, json.value)) return sendProblem(response, 422, "invalid_input");
+  const { fileBase64, fileName } = json.value as { fileBase64: string; fileName: string | null };
+  const bytes = Buffer.from(fileBase64, "base64");
+  // Standard Base64 only: the bytes must give back exactly the text sent.
+  if (bytes.toString("base64") !== fileBase64) return sendProblem(response, 422, "invalid_input");
+  if (bytes.length > MAX_IMPORT_RAW_BYTES) return sendProblem(response, 413, "body_too_large");
+  return { token, documentId, bytes, fileName };
+}
+
 export function createImportPostRoute(imports: Imports): Route {
   return {
     contract: POST_CONTRACT,
     async handle(request, response, params) {
-      const token = liveSessionTokenFromCookie(request.headers.cookie);
-      if (token === undefined) return refuse(response, 401, "unauthorized");
-      const documentId = workIdFromPath(params?.documentId ?? "");
-      if (documentId === null || !isWorkId(documentId)) return refuse(response, 404, "not_found");
-      if (!isJson(request.headersDistinct["content-type"])) {
-        return refuse(response, 415, "unsupported_media_type");
-      }
-      const raw = await readBodyWithLimit(
-        request,
-        POST_CONTRACT.request.maxBodyBytes!,
-        BODY_TIMEOUT_MS,
-      );
-      if (!raw.ok) return refuse(response, raw.status, raw.reason);
-      const json = parseJson(raw.bytes);
-      if (!json.ok) return sendProblem(response, 400, "invalid_json");
-      if (!Value.Check(POST_BODY, json.value)) return sendProblem(response, 422, "invalid_input");
-      const { fileBase64, fileName } = json.value as {
-        fileBase64: string;
-        fileName: string | null;
-      };
-      const bytes = Buffer.from(fileBase64, "base64");
-      // Standard Base64 only: the bytes must give back exactly the text sent.
-      if (bytes.toString("base64") !== fileBase64)
-        return sendProblem(response, 422, "invalid_input");
-      if (bytes.length > MAX_IMPORT_RAW_BYTES) return sendProblem(response, 413, "body_too_large");
+      const received = await receiveFile(request, response, params);
+      if (!received) return;
+      const { token, documentId, bytes, fileName } = received;
       try {
         const gate = await imports.gate(token, documentId);
         if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
@@ -152,6 +180,61 @@ export function createImportPostRoute(imports: Imports): Route {
         });
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), POST_CONTRACT.id);
+        return sendProblem(response, 503, "unavailable");
+      }
+    },
+  };
+}
+
+/**
+ * POST /api/v1/works/{documentId}/imports/preview (work.imports.preview.post,
+ * UVOZ-DOCX-FUSNOTE-SRV): the same edge and gate as work.imports.post, then
+ * the DOCX read as document v4 with manifest v2 and what was left out.
+ * Nothing is stored; only the gate is asked, so another's work is 404 and a
+ * work that takes no import 403 before any byte of the file is read.
+ */
+export function createImportPreviewRoute(imports: Imports): Route {
+  return {
+    contract: PREVIEW_CONTRACT,
+    async handle(request, response, params) {
+      const received = await receiveFile(request, response, params);
+      if (!received) return;
+      const { token, documentId, bytes, fileName } = received;
+      try {
+        const gate = await imports.gate(token, documentId);
+        if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
+        if (gate.status !== "allowed") return refusalOf(response, gate.status, "not_found");
+        const input = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        // Only a DOCX: a PDF or an ODT is a reader refusal of this route.
+        if (importFormatOf(input) !== "docx") return sendProblem(response, 422, "invalid_document");
+        const prepared = prepareDocxImportV4({
+          bytes: input,
+          documentId,
+          fileName,
+          limits: IMPORT_READ_LIMITS,
+        });
+        if (!prepared.ok) {
+          if (prepared.code === "FILE_TOO_LARGE")
+            return sendProblem(response, 413, "body_too_large");
+          if (prepared.code === "MANIFEST_INVALID")
+            return sendProblem(response, 422, "invalid_input");
+          return sendProblem(response, 422, "invalid_document");
+        }
+        const { preview } = prepared;
+        return sendJson(response, 200, {
+          importId: preview.importId,
+          manifestSha256: preview.manifestSha256,
+          source: "import",
+          evidenceKind: "imported",
+          fileFormat: "docx",
+          content: preview.content,
+          traces: preview.traces,
+          omitted: preview.omitted,
+          rawByteLength: preview.rawByteLength,
+          fileName: preview.fileName,
+        });
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), PREVIEW_CONTRACT.id);
         return sendProblem(response, 503, "unavailable");
       }
     },
@@ -231,12 +314,13 @@ export function createImportListRoute(imports: Imports): Route {
   };
 }
 
-/** The three routes over main's application withActor. */
+/** The four routes over main's application withActor. */
 export function createImportRoutesFor(main: { withActor: WithActor }): Route[] {
   const imports = createImports(main.withActor);
   return [
     createImportPostRoute(imports),
     createImportConfirmRoute(imports),
     createImportListRoute(imports),
+    createImportPreviewRoute(imports),
   ];
 }

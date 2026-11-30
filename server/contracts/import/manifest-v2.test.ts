@@ -158,7 +158,12 @@ describe("import manifest v2: B3", () => {
     traces: [{ traceKind: "comment", count: 2 }],
     omitted: [{ omittedKind: "image", count: 3 }],
   };
-  const { omitted: _omitted, ...withoutOmitted } = same;
+  const withoutOmitted: ImportRecomputedV2 = {
+    rawSha256: same.rawSha256,
+    rawByteLength: same.rawByteLength,
+    contentSha256: same.contentSha256,
+    traces: same.traces,
+  };
   it.each([
     ["same", same, "ok"],
     ["raw hash", { ...same, rawSha256: "3".repeat(64) }, "RAW_SHA256_MISMATCH"],

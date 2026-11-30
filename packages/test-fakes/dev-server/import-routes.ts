@@ -12,7 +12,11 @@ import {
   IMPORT_READ_LIMITS,
   MAX_IMPORT_RAW_BYTES,
 } from "../../../server/contracts/index.ts";
-import { prepareDocxImport } from "../../../server/import/index.ts";
+import {
+  importFormatOf,
+  prepareDocxImport,
+  prepareDocxImportV4,
+} from "../../../server/import/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
 
@@ -21,6 +25,7 @@ import { readerOf, type State, type Work } from "./state.ts";
 
 /** The reader builds only text blocks; the contract names that narrower shape. */
 type PreviewContent = Operations["work.imports.post"]["success"]["body"]["content"];
+type ReviewBody = Operations["work.imports.preview.post"]["success"]["body"];
 
 type Prepared = {
   readonly documentId: string;
@@ -179,6 +184,47 @@ export const IMPORT_HANDLERS: Handlers = {
         fileName: preview.fileName,
         baseRevision: work.revision,
         expiresAt: new Date(now.getTime() + IMPORT_PENDING_LIFETIME_MS).toISOString(),
+      },
+    };
+  },
+  // UVOZ-DOCX-FUSNOTE-SRV: the DOCX as document v4 for review, nothing kept.
+  "work.imports.preview.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner")
+      return { error: "not_found" };
+    if (!takesImport(state, work)) return { error: "import_not_allowed" };
+    const bytes = Buffer.from(body.fileBase64, "base64");
+    if (bytes.toString("base64") !== body.fileBase64) return { error: "invalid_input" };
+    if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
+    const input = new Uint8Array(bytes);
+    if (importFormatOf(input) !== "docx") return { error: "invalid_document" };
+    const ids = fakeImportIds(importsOf(state).size + 1);
+    const prepared = prepareDocxImportV4({
+      bytes: input,
+      documentId: work.documentId,
+      fileName: body.fileName,
+      limits: IMPORT_READ_LIMITS,
+      importId: ids.importId,
+      uuid: ids.uuid,
+    });
+    if (!prepared.ok) {
+      return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
+    }
+    const { preview } = prepared;
+    return {
+      status: 200,
+      body: {
+        importId: preview.importId,
+        manifestSha256: preview.manifestSha256,
+        source: "import",
+        evidenceKind: "imported",
+        fileFormat: "docx",
+        content: preview.content as ReviewBody["content"],
+        traces: [...preview.traces],
+        omitted: [...preview.omitted],
+        rawByteLength: preview.rawByteLength,
+        fileName: preview.fileName,
       },
     };
   },

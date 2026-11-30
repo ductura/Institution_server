@@ -16,6 +16,7 @@
 import {
   isAllowedTrimmedText,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
+  MAX_TABLE_CELLS,
   newNodeId,
   validateDocumentV4,
   type DocumentNodeV4,
@@ -195,7 +196,8 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
     column += spanOf(valOf(trPr === undefined ? undefined : childW(trPr, "gridAfter")), 0);
     width = Math.max(width, column);
   });
-  if (rows.length === 0 || width === 0) return null;
+  // Checked before the grid is built: a huge gridSpan or gridBefore must cost nothing.
+  if (rows.length === 0 || width === 0 || rows.length * width > MAX_TABLE_CELLS) return null;
   const grid = rows.map(() => Array.from({ length: width }, () => ""));
   const merges: TableMerge[] = [];
   /** Open vertical merges by their first column. */

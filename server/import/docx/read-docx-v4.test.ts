@@ -40,7 +40,12 @@ const footnotesXml = (notes: string) =>
   `${notes}</w:footnotes>`;
 const footnote = (id: string, inner: string) => `<w:footnote w:id="${id}">${inner}</w:footnote>`;
 
-type Options = { readonly documentRels?: string; readonly extra?: Zippable; readonly ns?: string };
+type Options = {
+  readonly documentRels?: string;
+  readonly extra?: Zippable;
+  readonly ns?: string;
+  readonly level?: 0 | 6;
+};
 
 function pack(body: string, options: Options = {}): Uint8Array {
   const types =
@@ -48,15 +53,18 @@ function pack(body: string, options: Options = {}): Uint8Array {
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
     '<Default Extension="xml" ContentType="application/xml"/>' +
     `<Override PartName="/word/document.xml" ContentType="${MAIN}"/></Types>`;
-  return zipSync({
-    "[Content_Types].xml": strToU8(types),
-    "_rels/.rels": strToU8(rels(rel("rId1", "officeDocument", "word/document.xml"))),
-    "word/document.xml": strToU8(
-      `${HEAD}<w:document ${W} ${options.ns ?? ""}><w:body>${body}<w:sectPr/></w:body></w:document>`,
-    ),
-    "word/_rels/document.xml.rels": strToU8(rels(options.documentRels ?? "")),
-    ...options.extra,
-  });
+  return zipSync(
+    {
+      "[Content_Types].xml": strToU8(types),
+      "_rels/.rels": strToU8(rels(rel("rId1", "officeDocument", "word/document.xml"))),
+      "word/document.xml": strToU8(
+        `${HEAD}<w:document ${W} ${options.ns ?? ""}><w:body>${body}<w:sectPr/></w:body></w:document>`,
+      ),
+      "word/_rels/document.xml.rels": strToU8(rels(options.documentRels ?? "")),
+      ...options.extra,
+    },
+    { level: options.level ?? 6 },
+  );
 }
 
 /** A package with a footnotes part. */
@@ -244,6 +252,17 @@ describe("readDocxV4: tables", () => {
       { omittedKind: "table", count: 1 },
     ]);
     expect(read.traces).toEqual([{ traceKind: "deletion", count: 1 }]);
+  });
+
+  it("reads a table wider than v4 allows as paragraphs, without building its grid", () => {
+    const wide = table(
+      row(cell(para(run("A")), '<w:gridSpan w:val="9999"/>').repeat(10)).repeat(1000),
+    );
+    const started = Date.now();
+    const read = readOk(pack(wide, { level: 0 }));
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(read.content.nodes.every((n) => n.type === "paragraph")).toBe(true);
+    expect(read.omitted).toEqual([{ omittedKind: "table", count: 1 }]);
   });
 
   it("flattens a nested table into its cell and counts it; a footnote in a cell is counted", () => {
