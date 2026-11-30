@@ -24,6 +24,22 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
     } as never)) as WithActor;
   return { port: createCommentDelay(withActor), calls };
 }
+/** A transaction that answers each query with the next list of rows. */
+function sequenced(...answers: Record<string, unknown>[][]) {
+  const calls: { text: string; values: readonly unknown[] }[] = [];
+  const withActor = (async (_token, fn) =>
+    fn({
+      query: async (text: string, values: readonly unknown[] = []) => {
+        calls.push({ text, values });
+        const rows = answers[calls.length - 1] ?? [];
+        return { rows, rowCount: rows.length };
+      },
+    } as never)) as WithActor;
+  return { port: createCommentDelay(withActor), calls };
+}
+const ASSIGNMENT = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0a";
+const STUDENT = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0b";
+const WORK_ROW = { assignmentId: ASSIGNMENT, studentId: STUDENT };
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 const DRAFT = {
   threadId: ID,
@@ -109,17 +125,88 @@ describe("createCommentDelay", () => {
       await scripted([{ reviewedRevision: "4", reviewedAt: AT }]).port.markReviewed("t", "doc-a"),
     ).toEqual({ status: "ok", reviewedRevision: 4, reviewedAt: "2026-11-21T09:00:00.000Z" });
     expect(
-      await scripted([{ reviewedRevision: null, currentRevision: "7" }]).port.reviewState(
+      await sequenced([{ reviewedRevision: null, currentRevision: "7" }], []).port.reviewState(
         "t",
         "doc-a",
       ),
-    ).toEqual({ status: "ok", reviewedRevision: null, currentRevision: 7 });
+    ).toEqual({ status: "ok", reviewedRevision: null, currentRevision: 7, submittedRevisions: [] });
+  });
+
+  it("reads the submitted revisions after the review state, in one transaction", async () => {
+    const run = sequenced(
+      [{ reviewedRevision: "2", currentRevision: "9" }],
+      [WORK_ROW],
+      [
+        { kind: "submission", revision: "5" },
+        { kind: "withdrawal", revision: "5" },
+        { kind: "submission", revision: "2" },
+        { kind: "submission", revision: "7" },
+      ],
+      [{ reviewedRevision: "2", currentRevision: "9" }],
+    );
+    expect(await run.port.reviewState("t", "doc-a")).toEqual({
+      status: "ok",
+      reviewedRevision: 2,
+      currentRevision: 9,
+      submittedRevisions: [2, 5, 7],
+    });
+    expect(run.calls.map((c) => c.text)).toEqual([
+      expect.stringContaining("collaboration.get_work_review($1)"),
+      expect.stringContaining("app.teacher_work_get($1)"),
+      expect.stringContaining("app.teacher_submission_history($1::uuid, $2::uuid)"),
+      expect.stringContaining("collaboration.get_work_review($1)"),
+    ]);
+    expect(run.calls.map((c) => c.values)).toEqual([
+      ["doc-a"],
+      ["doc-a"],
+      [ASSIGNMENT, STUDENT],
+      ["doc-a"],
+    ]);
+  });
+
+  it("takes the state read after the history, so a submission made between the reads is no error", async () => {
+    // READ COMMITTED: the first read saw revision 1, the student then wrote and
+    // submitted revision 2 before the history was read.
+    const run = sequenced(
+      [{ reviewedRevision: "1", currentRevision: "1" }],
+      [WORK_ROW],
+      [
+        { kind: "submission", revision: "1" },
+        { kind: "submission", revision: "2" },
+      ],
+      [{ reviewedRevision: "1", currentRevision: "2" }],
+    );
+    expect(await run.port.reviewState("t", "doc-a")).toEqual({
+      status: "ok",
+      reviewedRevision: 1,
+      currentRevision: 2,
+      submittedRevisions: [1, 2],
+    });
+  });
+
+  it("has no submitted revision for a work outside the teacher's list and asks no history", async () => {
+    const run = sequenced([{ reviewedRevision: "2", currentRevision: "4" }], []);
+    expect(await run.port.reviewState("t", "doc-a")).toMatchObject({ submittedRevisions: [] });
+    expect(run.calls).toHaveLength(2);
+  });
+
+  it.each([
+    ["two works", [WORK_ROW, WORK_ROW], []],
+    ["a work without a student", [{ ...WORK_ROW, studentId: null }], []],
+    ["an assignment that is no uuid", [{ ...WORK_ROW, assignmentId: "x" }], []],
+    ["an unknown event", [WORK_ROW], [{ kind: "return", revision: "2" }]],
+    ["a revision 0", [WORK_ROW], [{ kind: "submission", revision: "0" }]],
+    ["a revision above the current", [WORK_ROW], [{ kind: "submission", revision: "5" }]],
+    ["a revision that is no number", [WORK_ROW], [{ kind: "submission", revision: "2.5" }]],
+  ])("answers unavailable for %s", async (_name, work, history) => {
     expect(
-      await scripted([{ reviewedRevision: "2", currentRevision: "7" }]).port.reviewState(
-        "t",
-        "doc-a",
-      ),
-    ).toEqual({ status: "ok", reviewedRevision: 2, currentRevision: 7 });
+      await sequenced(
+        [{ reviewedRevision: "2", currentRevision: "4" }],
+        work as Record<string, unknown>[],
+        history as Record<string, unknown>[],
+        [{ reviewedRevision: "2", currentRevision: "4" }],
+      ).port.reviewState("t", "doc-a"),
+    ).toEqual({ status: "unavailable" });
   });
 
   it.each([

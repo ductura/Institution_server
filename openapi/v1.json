@@ -159311,7 +159311,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the changes since the last review",
+            "description": "the changes of the round since the last review, between two submitted revisions: fromRevision is the last submission at or before reviewedRevision and toRevision the last submission of the work; blocks is the difference from fromRevision to toRevision and never contains text written after the last submission (currentRevision only says how far the live text is). Either is null when there is no such submission (no review yet, or nothing submitted at or before it): then changed is false and blocks is empty, as when toRevision is fromRevision. The server always sends both fields.",
             "content": {
               "application/json": {
                 "schema": {
@@ -159340,6 +159340,30 @@
                       "minimum": 0,
                       "maximum": 9007199254740991,
                       "type": "integer"
+                    },
+                    "fromRevision": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toRevision": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "changed": {
                       "type": "boolean"
