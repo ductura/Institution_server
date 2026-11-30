@@ -17,6 +17,13 @@ IP klijenta (`client-ip.ts`, ugovor Ductus#1836 c.6900102277):
 - Unos dulji od 53 znaka (nakon skidanja razmaka) je neispravan i ne čita se.
 - Sloj nikad ne odbija ni ne baca. Bez adrese socketa IP je `null`. Nijedna vrijednost zaglavlja ne ide u zapis.
 
+Potpisana adresa web poslužitelja (`edge-ip.ts` i `signedClientIp` u `client-ip.ts`, SRV-IP-LANAC, Ductus#2063 c.7281319823, žica c.7281379758; isto u WEB-IP-LANAC):
+
+- Web poslužitelj (Next.js skok) šalje `x-ductura-client-ip` (adresa svog klijenta), `x-ductura-client-ip-ts` (unix sekunde) i `x-ductura-client-ip-sig` = base64url bez `=` od HMAC-SHA256(ključ, `v1|adresa|ts|METODA|putanja`), UTF-8. Putanja je request-target koji server prima, do prvog `?`, bez dekodiranja.
+- `DUCTURA_EDGE_IP_KEY`: jedan ili dva ključa odvojena zarezom; drugi je za rotaciju i potpis vrijedi pod bilo kojim. Ključ su UTF-8 bajtovi njegova teksta nakon skidanja razmaka (nikad se ne dekodira iz heksa ni base64), najmanje 32 bajta; tako ga čita i web poslužitelj (c.7281487473). Prazno ili neodređeno: zaglavlja se nikad ne čitaju i ništa se ne mijenja. Kraći ključ, prazan unos, isti ključ dvaput ili više od dva ključa zaustavljaju pokretanje.
+- Potpisana adresa ima prednost pred `X-Forwarded-For` samo kad je svako od tri zaglavlja jedan niz, `ts` unutar ±60 s od sata servera (znamenke bez vodeće nule), adresa kanonska (IPv4 točkasto bez vodećih nula, IPv6 po RFC 5952; mapped IPv4, zona, port i zagrade nisu kanonski) i potpis valjan za metodu i putanju zahtjeva. Potpis se uspoređuje u konstantnom vremenu sa svim ključevima, a nekanonski base64url (`=`, `+`, `/`, neiskorišteni bitovi) se odbija. Inače se zaglavlja zanemaruju i vrijede pravila gore, nepromijenjena.
+- Zaglavlja, potpis i ključ nikad ne idu u zapis.
+
 IP prava (`ip-rules.ts`, ugovor Ductus#1836, DAN-832-1):
 
 - Popis dopuštenih mreža vrijedi samo za operatorske staze: `/api/v1/ops` i sve ispod. Staza se čita šire od routera: bez sheme i hosta apsolutnog cilja, bez upita i `#`, bez obzira na velika slova i s nizom `/` kao jednim. Ostale staze pravilo ne gleda.
@@ -27,8 +34,8 @@ IP prava (`ip-rules.ts`, ugovor Ductus#1836, DAN-832-1):
 Ograničenje broja zahtjeva (`rate-limit.ts`, ugovor Ductus#1836 c.6908215789, plan napada ductura/Institution_server#117):
 
 - Token bucket po IP-u (iz `clientIpOf`; bez adrese jedan zajednički bucket) i po korisniku (SHA-256 tokena sesije; sesija se ne razrješava). Token čita funkcija `sessionTokenOf` koju daje `http` (`sessionTokenFromCookie` iz `session`), pa limiter i sesija uvijek čitaju isti kolačić. Bez tokena (ili kad funkcija baci) samo bucket po IP-u.
-- Razredi: `login` (`GET`/`HEAD` `/api/v1/auth/login` i `/api/v1/auth/callback`; samo po IP-u), `enroll` (`POST /api/v1/institution/enrollments`, staza iz ugovora rute `institution.enrollments.post`; DAN-853-1a), `save` (`POST /api/v1/evidence/commit`) i `default`. Razred je iz metode i točne staze bez upita; svaki drugi oblik staze je `default`.
-- Granica je broj zahtjeva u minuti: bucket ih drži toliko i dopunjuje ih kroz minutu. Zadano (`DEFAULT_RATE_LIMITS`, katalog postavki S-1J-f): login 30 po IP-u; upis 60 po IP-u i 10 po korisniku; spremanje 1200 i 120; ostalo 3000 i 300. Granica izvan 1 do 100 000 zaustavlja pokretanje.
+- Razredi: `login` (`GET`/`HEAD` `/api/v1/auth/login` i `/api/v1/auth/callback`; samo po IP-u), `enroll` (`POST /api/v1/institution/enrollments` i `POST /api/v1/student/enrollments`, staze iz ugovora ruta `institution.enrollments.post` i `student.enrollments.post`; DAN-853-1a, SRV-ENROLL-KLASA), `save` (`POST /api/v1/evidence/commit`) i `default`. Razred je iz metode i točne staze bez upita; svaki drugi oblik staze je `default`.
+- Granica je broj zahtjeva u minuti: bucket ih drži toliko i dopunjuje ih kroz minutu. Zadano (`DEFAULT_RATE_LIMITS`, katalog postavki S-1J-f): login 30 po IP-u; upis 300 po IP-u (zaštita od poplave, dovoljna za učionicu iza istog NAT-a) i 10 po korisniku (zaštita od pogađanja koda); spremanje 1200 i 120; ostalo 3000 i 300. Granica izvan 1 do 100 000 zaustavlja pokretanje.
 - Zahtjev prolazi samo kad svaki bucket koji dira ima token, i tek tada se tokeni uzimaju: odbijen zahtjev ne troši ništa. `retryAfter` su cijele sekunde (1 do 60) do trenutka kad svi kratki bucketi imaju token, pa ponovljeni zahtjev nakon njega prolazi.
 - Sat se ubrizgava; sat koji ide unatrag ne dodaje tokene. Najviše 50 000 bucketa ukupno; preko toga odlazi najdulje nekorišten (i odbijen zahtjev računa se kao korištenje).
 - Odluka nosi samo razred, vrstu bucketa i `retryAfter`, nikad IP, kolačić ni hash. 429 i zapis `traffic.rate_limited` piše `http` (DAN-814 b).
@@ -67,7 +74,8 @@ Brojači ograničenja, brojači metrike prometa i zbrojevi prometa po minuti u m
 - `TRAFFIC_SCHEMAS`: sheme, za sada prazne (`schemas.ts`);
 - `TrafficService`: tip servisa bez članova (`service.ts`);
 - `parseTrustedProxies`, `NO_TRUSTED_PROXIES`, `TrustedProxies`: popis povjerljivih proxyja (`client-ip.ts`);
-- `clientIpLayer`: korak 2 pipelinea; `clientIpOf(request)`: IP koji je korak zapisao, za korake 3 do 5 (`client-ip.ts`);
+- `parseEdgeIpKeys`, `NO_EDGE_IP_KEYS`, `EdgeIpKeys`: ključevi `DUCTURA_EDGE_IP_KEY` (`edge-ip.ts`);
+- `clientIpLayer`: korak 2 pipelinea (s ključevima iz `DUCTURA_EDGE_IP_KEY` prvo potpisana adresa); `clientIpOf(request)`: IP koji je korak zapisao, za korake 3 do 5 (`client-ip.ts`);
 - `createTrafficRecorder`, `TRAFFIC_METHODS`, `STATUS_CLOSED_EARLY`, `MAX_DURATION_MS` i tipovi: zapis prometa, korak 5 (`traffic-record.ts`);
 - `createTrafficTally` i tipovi `TrafficTally`, `TrafficSample`, `TrafficMetric`: izvor metrike iz zapisa prometa (`traffic-tally.ts`);
 - `createTrafficSummary`, `MAX_WINDOW_MINUTES`, `MAX_ENTRIES`, `TRAFFIC_SUMMARY_ERROR_CODES` i tipovi: zbrojevi prometa po ruti, statusu i prozoru (`traffic-summary.ts`);

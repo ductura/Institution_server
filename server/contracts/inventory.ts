@@ -993,6 +993,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7199153557",
   },
+  // SRV-PLAN-VERZIJA (DAN-622, Ductus#2063): the plan of a work with its version, written only at the version read; Ductus has no such route.
+  "app/api/works/[documentId]/plan-state/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7281102757",
+  },
   "app/api/works/[documentId]/seen/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116185492",

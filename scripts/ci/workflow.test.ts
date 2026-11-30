@@ -381,6 +381,7 @@ describe("ci.yml", () => {
     const legs: Record<string, string> = {
       "pnpm typecheck": onStatic,
       "node scripts/db/migrations-ledger.ts --base": onStatic,
+      "node scripts/db/squawk-migrations.ts --squawk": onStatic,
       "pnpm lint": onStatic,
       "pnpm format:check": `${onStatic} || matrix.leg == '${DOCS_LEG}'`,
       "pnpm test:unit server/docs-links.test.ts": `matrix.leg == '${DOCS_LEG}'`,

@@ -2478,6 +2478,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.plan.put": {
     request: { method: "PUT", path: PLAN, as: "student", headers: ORIGIN, body: PLAN_BODY },
   },
+  "work.plan.state.get": { request: { path: `${PLAN}-state`, as: "student" } },
+  "work.plan.state.put": {
+    request: {
+      method: "PUT",
+      path: `${PLAN}-state`,
+      as: "student",
+      headers: ORIGIN,
+      body: { ...PLAN_BODY, expectedStateVersion: "0" },
+    },
+  },
   "work.reading-place.put": {
     request: {
       method: "PUT",

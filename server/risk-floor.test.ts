@@ -38,6 +38,8 @@ const CRITICAL_SAMPLES = [
   "CLAUDE.md",
   "AGENTS.md",
   "scripts/engineering/risk-floor.ts",
+  "scripts/db/squawk-migrations.ts",
+  "scripts/db/squawk-fixtures/bad.sql",
   "server/index.ts",
   "server/app.ts",
   "server/access.ts",
