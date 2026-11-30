@@ -23,6 +23,7 @@ import { type KeyObject } from "node:crypto";
 import { canonicalizeJcs, decodeStrictUtf8, isPlainObject } from "../../domain/index.ts";
 import {
   CHECKPOINT_NOTE_MAX_BYTES,
+  CHECKPOINT_NOTE_MAX_SIGNATURES,
   verifyCheckpointNote,
   type CheckpointNoteBody,
 } from "./checkpoint-note.ts";
@@ -36,8 +37,13 @@ import {
 } from "./daily-root.ts";
 
 export const DAILY_CHECKPOINT_FORMAT = "ductura.evidence-daily-checkpoint.v2";
-/** Upper bound of the stored record, asked before it is decoded. */
-export const MAX_DAILY_CHECKPOINT_RECORD_BYTES = CHECKPOINT_NOTE_MAX_BYTES + 256;
+/**
+ * Upper bound of the stored record, asked before it is decoded: the longest
+ * note, each of its LFs written as two characters in JSON, and the day, the
+ * format and the JSON around them.
+ */
+export const MAX_DAILY_CHECKPOINT_RECORD_BYTES =
+  CHECKPOINT_NOTE_MAX_BYTES + (CHECKPOINT_NOTE_MAX_SIGNATURES + 4) + 256;
 
 /** The stored record of one day in format v2. */
 export type DailyCheckpointRecord = {

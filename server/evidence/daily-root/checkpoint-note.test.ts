@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  CHECKPOINT_NOTE_MAX_BYTES,
+  CHECKPOINT_NOTE_MAX_SIGNATURE_LINE_BYTES,
+  CHECKPOINT_NOTE_MAX_SIGNATURES,
   CHECKPOINT_NOTE_MAX_TEXT_BYTES,
   checkpointNoteKeyId,
   checkpointNoteSignatureLine,
@@ -175,6 +178,22 @@ describe("checkpoint note: refusals (ADR §12)", () => {
       refused(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(NOTE)])).problem,
     ).toBe("note_malformed");
     expect(refused(Buffer.from([0xff, 0xfe, 0x0a])).problem).toBe("note_malformed");
+  });
+
+  it("bounds each signature line and the whole note, and keeps a note at the bounds", () => {
+    const fits = `— ${"w".repeat(CHECKPOINT_NOTE_MAX_TEXT_BYTES)} ${Buffer.alloc(96, 7).toString("base64")}`;
+    expect(Buffer.byteLength(fits)).toBe(CHECKPOINT_NOTE_MAX_SIGNATURE_LINE_BYTES);
+    const many = Array.from({ length: CHECKPOINT_NOTE_MAX_SIGNATURES - 1 }, () => fits);
+    const longest = `${TEXT}\n${[...many, SIGNATURE_LINE].join("\n")}\n`;
+    expect(Buffer.byteLength(longest)).toBeLessThanOrEqual(CHECKPOINT_NOTE_MAX_BYTES);
+    expect(verifyCheckpointNote(longest, trusted).ok).toBe(true);
+    const longName = `— ${"w".repeat(CHECKPOINT_NOTE_MAX_TEXT_BYTES + 1)} ${Buffer.alloc(68, 7).toString("base64")}`;
+    const longBase64 = `— w ${Buffer.alloc(97, 7).toString("base64")}`;
+    for (const line of [longName, longBase64]) {
+      expect(refused(`${TEXT}\n${line}\n${SIGNATURE_LINE}\n`).problem).toBe("note_malformed");
+    }
+    const tooMany = `${TEXT}\n${[...many, fits, SIGNATURE_LINE].join("\n")}\n`;
+    expect(refused(tooMany).problem).toBe("note_malformed");
   });
 
   it("refuses a text longer than 4096 bytes before it is built, and origins that cannot be key names", () => {

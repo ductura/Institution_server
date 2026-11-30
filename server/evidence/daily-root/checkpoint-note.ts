@@ -29,10 +29,27 @@ import {
 export const CHECKPOINT_NOTE_MAX_TEXT_BYTES = 4096;
 /** The most signature lines a note may carry; two during a key rotation (ADR §11, O4). */
 export const CHECKPOINT_NOTE_MAX_SIGNATURES = 16;
-/** The longest signed note that is read, asked before it is decoded. */
-export const CHECKPOINT_NOTE_MAX_BYTES = 2 * CHECKPOINT_NOTE_MAX_TEXT_BYTES;
 /** The byte length of a C2SP key ID. */
 export const CHECKPOINT_NOTE_KEY_ID_BYTES = 4;
+/** The longest base64 of key ID ‖ signature read on one line (Ed25519 needs 92 characters). */
+export const CHECKPOINT_NOTE_MAX_SIGNATURE_BASE64 = 128;
+/**
+ * The longest signature line, LF excluded: the prefix (U+2014 is 3 bytes,
+ * then a space), a name no longer than the longest text (the name is the
+ * origin, a line of the text), a space and the base64.
+ */
+export const CHECKPOINT_NOTE_MAX_SIGNATURE_LINE_BYTES =
+  4 + CHECKPOINT_NOTE_MAX_TEXT_BYTES + 1 + CHECKPOINT_NOTE_MAX_SIGNATURE_BASE64;
+/**
+ * The longest signed note that is read, asked before it is decoded: the
+ * longest text, the empty line and the most signature lines of the longest
+ * length, each with its LF. A note the builder gives for any text it accepts
+ * is within it.
+ */
+export const CHECKPOINT_NOTE_MAX_BYTES =
+  CHECKPOINT_NOTE_MAX_TEXT_BYTES +
+  1 +
+  CHECKPOINT_NOTE_MAX_SIGNATURES * (CHECKPOINT_NOTE_MAX_SIGNATURE_LINE_BYTES + 1);
 
 // The signature type of a C2SP Ed25519 key (signed-note, "Signature types").
 const ED25519_TYPE = 0x01;
@@ -167,12 +184,20 @@ function decodeNote(note: Uint8Array | string): string | null {
 
 function parseSignatureLine(line: string): CheckpointNoteSignature | null {
   if (!line.startsWith(SIGNATURE_PREFIX)) return null;
+  if (encoder.encode(line).byteLength > CHECKPOINT_NOTE_MAX_SIGNATURE_LINE_BYTES) return null;
   const rest = line.slice(SIGNATURE_PREFIX.length);
   const space = rest.indexOf(" ");
   if (space <= 0) return null;
   const name = rest.slice(0, space);
   const encoded = rest.slice(space + 1);
-  if (!isCheckpointOrigin(name) || encoded.length === 0) return null;
+  if (
+    !isCheckpointOrigin(name) ||
+    encoder.encode(name).byteLength > CHECKPOINT_NOTE_MAX_TEXT_BYTES ||
+    encoded.length === 0 ||
+    encoded.length > CHECKPOINT_NOTE_MAX_SIGNATURE_BASE64
+  ) {
+    return null;
+  }
   const bytes = decodeStandardBase64(encoded);
   if (bytes === null || bytes.byteLength <= CHECKPOINT_NOTE_KEY_ID_BYTES) return null;
   return {

@@ -149,6 +149,25 @@ describe("evidence-verify --checkpoint", () => {
     });
   });
 
+  it("reads a record whose note text is the longest allowed (4096 B)", async () => {
+    const origin = "a".repeat(4048);
+    const { bytes } = await createDailyCheckpointService({
+      institutionId: INSTITUTION,
+      origin,
+      readEntries: async () => [],
+      signer,
+      store,
+    }).build(DAY, new AbortController().signal);
+    expect(bytes.byteLength).toBeGreaterThan(8192);
+    const path = write("longest.json", bytes);
+    expect(
+      await runCheckpointVerify(
+        args({ checkpoint: path, entries: join(dir, "empty.ndjson"), origin }),
+        readLocalFile,
+      ),
+    ).toEqual({ exitCode: 0, line: `ISPRAVNO: dan ${DAY}, velicina stabla 0`, problem: null });
+  });
+
   it("refuses a changed, removed and added entry, another origin and another key", async () => {
     const changed = write(
       "changed.ndjson",

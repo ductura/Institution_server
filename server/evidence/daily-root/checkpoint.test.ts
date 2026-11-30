@@ -118,6 +118,26 @@ describe("daily checkpoint (format v2)", () => {
     });
   });
 
+  it("builds, stores and verifies a note whose text is the longest allowed (4096 B)", async () => {
+    // 4048 + LF, "0" + LF, 44 base64 + LF: exactly 4096 bytes of text; the
+    // signature line repeats the origin, so the whole note is over 8 KiB.
+    const origin = "a".repeat(4048);
+    const { bytes, record } = await createDailyCheckpointService({
+      institutionId: INSTITUTION,
+      origin,
+      readEntries: async () => [],
+      signer,
+      store: createFakeStore(),
+    }).build(DAY, signal);
+    expect(Buffer.byteLength(record.note.slice(0, record.note.indexOf("\n\n") + 1))).toBe(4096);
+    expect(Buffer.byteLength(record.note)).toBeGreaterThan(8192);
+    expect(await check(bytes, [], signer.publicKey, origin)).toEqual({
+      ok: true,
+      day: DAY,
+      treeSize: 0,
+    });
+  });
+
   it("acceptance: an empty log is tree size 0 with the root of the empty tree", async () => {
     const { bytes, record } = await built([]);
     expect(record.note.split("\n").slice(0, 3)).toEqual([

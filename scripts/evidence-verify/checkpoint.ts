@@ -9,6 +9,7 @@
 // value. Records of format v1 keep the --root mode of verify.ts.
 import {
   dailyRootPublicKey,
+  MAX_DAILY_CHECKPOINT_RECORD_BYTES,
   verifyDailyCheckpoint,
   type DailyCheckpointProblem,
 } from "../../server/evidence/daily-root/index.ts";
@@ -22,8 +23,8 @@ import {
 export const CHECKPOINT_USAGE =
   "Upotreba: node scripts/evidence-verify/index.ts --checkpoint checkpoint.json --entries entries.ndjson --public-key key.pem --origin <ishodište>";
 
-/** Upper bound of the record file, asked before it is parsed. */
-export const MAX_CHECKPOINT_FILE_BYTES = 16 * 1024;
+/** Upper bound of the record file, asked before it is parsed: the longest stored record. */
+export const MAX_CHECKPOINT_FILE_BYTES = MAX_DAILY_CHECKPOINT_RECORD_BYTES;
 
 const OPTIONS = ["--checkpoint", "--entries", "--public-key", "--origin"] as const;
 type Option = (typeof OPTIONS)[number];
