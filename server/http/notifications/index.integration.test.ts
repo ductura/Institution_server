@@ -231,3 +231,67 @@ it("never lets a row outside its contract out (a kind of another list)", async (
   });
   expect((await get("/messages-and-slots")).status).toBe(503);
 });
+
+// SRV-DS-OBAVIJESTI: a questionnaire of the course that opened has a list of its own.
+const questionnaireRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: "questionnaire_opened",
+  targetId: ID,
+  courseId: ID,
+  createdAt: AT,
+  readAt: null,
+});
+
+it("leaves the questionnaire kind out of the inbox but counts it in the page", async () => {
+  const row = (i: number, kind: string) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    targetId: ID,
+    kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  });
+  const rows = [row(1, "questionnaire_opened"), row(2, "comment_posted")];
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const body = (await (await get()).json()) as { notifications: { id: string }[] };
+  expect(body.notifications.map((n) => n.id)).toEqual([rows[1]?.id]);
+});
+
+it("lists the questionnaire notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => ({
+    ...questionnaireRow(i),
+    createdAt: new Date(AT),
+  }));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/questionnaires?before=${MESSAGE_ID}`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => questionnaireRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(query.mock.calls[0]?.[1]).toEqual([MESSAGE_ID]);
+});
+
+it("answers the questionnaires list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/questionnaires"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/questionnaires${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/questionnaires?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/questionnaires")).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect(await (await get("/questionnaires")).json()).toEqual({
+    notifications: [],
+    nextBefore: null,
+  });
+});
+
+it("never lets a questionnaire row outside its contract out (a kind of another list)", async () => {
+  query.mockResolvedValueOnce({
+    rows: [{ ...questionnaireRow(1), kind: "comment_posted", createdAt: new Date(AT) }],
+    rowCount: 1,
+  });
+  expect((await get("/questionnaires")).status).toBe(503);
+});

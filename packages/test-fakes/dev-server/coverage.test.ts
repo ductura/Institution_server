@@ -2557,6 +2557,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.messages-and-slots.list.get": {
     request: { path: "/api/v1/notifications/messages-and-slots", as: "student" },
   },
+  "notifications.questionnaires.list.get": {
+    request: { path: "/api/v1/notifications/questionnaires", as: "student" },
+  },
   "notifications.read.post": {
     request: {
       method: "POST",
