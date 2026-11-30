@@ -1057,6 +1057,31 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7062877544",
   },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the providers of a cloud import and whether each is on; Ductus has no such route.
+  "app/api/cloud-imports/providers/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): start delegated read access to a cloud provider for a work; Ductus has no such route.
+  "app/api/works/[documentId]/cloud-imports/[provider]/connect/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the return from the provider's consent page; Ductus has no such route.
+  "app/api/cloud-imports/[provider]/callback/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): list and import the saved versions of one cloud file; Ductus has no such route.
+  "app/api/works/[documentId]/cloud-imports/[provider]/versions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): withdraw the delegated access to a cloud provider; Ductus has no such route.
+  "app/api/cloud-imports/[provider]/disconnect/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
   "app/api/student/assignments/[assignmentId]/attachments/route.ts": {
     methods: ["POST"],
     source: "ductura/Institution_server#471",
