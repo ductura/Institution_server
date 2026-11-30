@@ -426,6 +426,7 @@ export {
   createStaffAffiliationRoute,
   createStaffAffiliationRouteFor,
 } from "./staff-affiliation.ts";
+export { createIsvuSyncRoute, createIsvuSyncRouteFor } from "./isvu-sync.ts";
 export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
 export {

@@ -911,6 +911,13 @@ export type Operations = {
     success: { status: 200; body: { "locale": "hr" | "en" }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "unsupported_media_type" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unauthorized" | "invalid_input" | "unavailable";
   };
+  "profile.isvu-sync.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "syncedAt": string | null; "unrecognized": boolean }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
   "profile.me.get": {
     params: undefined;
     query: undefined;

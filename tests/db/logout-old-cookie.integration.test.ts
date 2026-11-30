@@ -111,6 +111,7 @@ import {
   createLayers,
   createMeRouteFor,
   createStaffAffiliationRouteFor,
+  createIsvuSyncRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createSettingsReadRoutes,
@@ -2330,6 +2331,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // SRV-DS-ISVU-SINK: the caller's own last ISVU sync; it only reads.
+  "profile.isvu-sync.get": {
+    method: "GET",
+    path: "/api/v1/me/isvu-sync",
+    body: () => undefined,
+    live: 200,
+  },
   // DAN-851-2d2a: the problem report. The body is its JCS form (keys in
   // order), which the service asks for; a live report is 201 and stored.
   "support.problem-report.post": {
@@ -3138,6 +3146,7 @@ const FACTORIES = [
   "createStudentWriteRoutesFor",
   "createMeRouteFor",
   "createStaffAffiliationRouteFor",
+  "createIsvuSyncRouteFor",
   "createTeacherReadRoutesFor",
   "createTeacherSubmissionDetailRouteFor",
   "createTeacherDeclarationRouteFor",
@@ -3318,6 +3327,7 @@ const MOUNTED = [
   ...createStudentWriteRoutesFor(databases.main),
   createMeRouteFor(databases.main),
   createStaffAffiliationRouteFor(databases.main),
+  createIsvuSyncRouteFor(databases.main),
   ...createTeacherReadRoutesFor(databases.main),
   createTeacherSubmissionDetailRouteFor(databases.main),
   createTeacherDeclarationRouteFor(databases.main),
