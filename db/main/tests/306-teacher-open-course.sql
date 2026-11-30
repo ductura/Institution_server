@@ -7,7 +7,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(69);
+SELECT plan(70);
 
 -- One row of teacher_open_course as "outcome course is_member has_code".
 CREATE FUNCTION pg_temp.open(p_actor text, p_args text) RETURNS text
@@ -39,6 +39,11 @@ SELECT is_empty(
   $$ SELECT a.grantee::regrole::text FROM pg_class c, aclexplode(c.relacl) a
       WHERE c.oid = 'audit.teacher_course_event'::regclass AND a.grantee <> c.relowner $$,
   'no role but the owner has any privilege on the trail');
+SELECT ok(NOT EXISTS (
+  SELECT 1 FROM unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) AS p
+  CROSS JOIN unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence', 'ductus_migrator']) AS r
+  WHERE has_table_privilege(r, 'audit.teacher_course_event', p)
+), 'no other role reads, writes or empties the trail directly');
 SELECT is(pg_temp.ask('marko', $$ INSERT INTO audit.teacher_course_event (institution_id, course_id, kind, actor_id, occurred_at)
   VALUES ({fak_a}, {k2}, 'opened', {marko}, now()) RETURNING 'written' $$),
   '42501: permission denied for schema audit', 'the web role cannot write the trail');

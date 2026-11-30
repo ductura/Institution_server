@@ -18,6 +18,7 @@ import {
   type State,
 } from "./index.ts";
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
+import { seedOpening } from "./course-openings-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
@@ -49,6 +50,7 @@ type Scenario = {
   readonly refused?: string;
 };
 
+const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
 const EVIDENCE = { ...ORIGIN, "ductus-protocol": "1" };
 const SEGMENT = evidenceSegment(createState());
@@ -3219,6 +3221,40 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/copy`,
       as: "nastavnik",
       body: { requestKey: "00000000-0000-4000-8000-000000190401", courseId: IDS.course },
+    },
+  },
+  "teacher.course-openings.post": {
+    request: {
+      path: "/api/v1/teacher/course-openings",
+      as: "nastavnik",
+      body: {
+        name: "Izmišljeni otvoreni kolegij",
+        academicYear: "2026/2027",
+        aiPolicy: "prohibited",
+      },
+    },
+  },
+  "institution.admin-course-openings.get": {
+    request: {
+      path: "/api/v1/institution/admin/course-openings",
+      as: "administrator",
+      method: "GET",
+    },
+  },
+  "institution.admin-course-opening-resolution.post": {
+    prepare: (state) => {
+      state.courses.push({
+        ...state.courses.find((c) => c.id === IDS.emptyCourse)!,
+        id: OPENED_COURSE,
+        name: "Izmišljeni kolegij nastavnika",
+        codes: [],
+      });
+      seedOpening(state, OPENED_COURSE, IDS.teacher, "2026-11-30T10:00:00.000Z");
+    },
+    request: {
+      path: `/api/v1/institution/admin/course-openings/${OPENED_COURSE}/resolution`,
+      as: "administrator",
+      body: { resolution: "kept", targetCourseId: null },
     },
   },
   "teacher.course-assignments-copy.post": {

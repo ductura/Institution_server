@@ -299,6 +299,15 @@ export {
 export { AssignmentCopyInput, assignmentCopyRoutes } from "./assignment-copy.ts";
 export { CourseAssignmentsCopyInput, courseCopyRoutes } from "./course-copy.ts";
 export {
+  adminCourseOpeningResolutionPost,
+  adminCourseOpeningsGet,
+  COURSE_OPENINGS_PAGE,
+  CourseOpeningInput,
+  CourseOpeningResolutionInput,
+  courseOpeningRoutes,
+  teacherCourseOpeningsPost,
+} from "./course-openings.ts";
+export {
   InstitutionConfigInput,
   InstitutionConfigVersion,
   InstitutionRules,

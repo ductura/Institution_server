@@ -145,6 +145,7 @@ describe("fake server over HTTP", () => {
     // work.imports.post and work.imports.confirm.post (SRV-1803) five each.
     // teacher.assignment-copy.post (SRV-1904) five.
     // teacher.course-assignments-copy.post (FUN-KOPIJA-SRV) five.
+    // NAS-KOLEGIJ-SRV: teacher.course-openings.post and the resolution five each.
     // institution.config-versions.post (SRV-1406) five.
     // SRV-1903: the student's withdrawal and the teacher's switch five each.
     // student-work.start.post (SRV-1412) five.
@@ -212,7 +213,7 @@ describe("fake server over HTTP", () => {
     // FUN-ASISTENT-POVRATNA-SRV: student.practice-feedback.post five.
     // SRV-PLAN-VERZIJA: work.plan.state.put five, as work.plan.put.
     // FUN-ASISTENT-POVRATNA-SRV2: teacher.practice-feedback.put five.
-    expect(VECTORS.length - overHttp.length).toBe(999);
+    expect(VECTORS.length - overHttp.length).toBe(1009);
   });
 
   it.each(overHttp.map((v) => [`${v.route} ${v.name}`, v] as const))(

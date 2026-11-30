@@ -1,0 +1,184 @@
+// A teacher opens a course on the dev fake server (NAS-KOLEGIJ-SRV: teacher.course-openings.post,
+// institution.admin-course-openings.get, institution.admin-course-opening-resolution.post). A
+// course of the same academic year and name (case and runs of white space ignored, one merged away
+// excepted) is offered instead of a second one; otherwise the caller becomes the holder of a new
+// course and the opening waits for the administrator, who keeps it or merges it into another course
+// of the year. The real rules are institution.teacher_open_course and
+// institution.admin_resolve_teacher_course (20261221280000).
+import { randomBytes, randomUUID } from "node:crypto";
+
+import type { Handlers } from "./server.ts";
+import { courseTeachers, type State } from "./state.ts";
+
+type Opening = {
+  readonly courseId: string;
+  readonly openedBy: string;
+  readonly openedAt: string;
+  resolution: "kept" | "merged" | null;
+  resolvedAt: string | null;
+  mergedInto: string | null;
+};
+
+/** The openings by courses array, which a reset of the state (POST /__lazni/ponovno) replaces. */
+const OPENINGS = new WeakMap<object, Opening[]>();
+
+const openingsOf = (state: State): Opening[] => {
+  let openings = OPENINGS.get(state.courses);
+  if (openings === undefined) OPENINGS.set(state.courses, (openings = []));
+  return openings;
+};
+
+/** A course opened by a teacher and waiting for the administrator (for tests that need one at once). */
+export function seedOpening(
+  state: State,
+  courseId: string,
+  openedBy: string,
+  openedAt: string,
+): void {
+  openingsOf(state).push({
+    courseId,
+    openedBy,
+    openedAt,
+    resolution: null,
+    resolvedAt: null,
+    mergedInto: null,
+  });
+}
+
+const readName = (name: string) => name.replace(/\s+/gu, " ").toLowerCase();
+
+function newCode(): string {
+  const hex = randomBytes(8).toString("hex").toUpperCase();
+  return hex.match(/.{4}/gu)?.join("-") ?? hex;
+}
+
+export const COURSE_OPENINGS_HANDLERS: Handlers = {
+  "teacher.course-openings.post": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("teacher")) return { error: "forbidden" };
+    const openings = openingsOf(state);
+    const wanted = readName(body.name);
+    const same = state.courses.find(
+      (c) =>
+        c.academicYear === body.academicYear &&
+        readName(c.name) === wanted &&
+        !openings.some((o) => o.courseId === c.id && o.resolution === "merged"),
+    );
+    if (same !== undefined) {
+      return {
+        status: 200,
+        body: {
+          outcome: "existing",
+          courseId: same.id,
+          name: same.name,
+          academicYear: same.academicYear,
+          isMember:
+            courseTeachers(same).includes(account.id) || same.studentIds.includes(account.id),
+        },
+      };
+    }
+    const id = randomUUID();
+    const enrollmentCode = newCode();
+    const validUntil = new Date(now.getTime() + 30 * 86_400_000).toISOString();
+    state.courses.push({
+      id,
+      name: body.name,
+      academicYear: body.academicYear,
+      aiPolicy: body.aiPolicy,
+      holderId: account.id,
+      createdBy: account.id,
+      studentIds: [],
+      groups: [],
+      codes: [{ code: enrollmentCode, validUntil, active: true }],
+      removed: [],
+    });
+    openings.push({
+      courseId: id,
+      openedBy: account.id,
+      openedAt: now.toISOString(),
+      resolution: null,
+      resolvedAt: null,
+      mergedInto: null,
+    });
+    return {
+      status: 201,
+      body: {
+        outcome: "created",
+        courseId: id,
+        name: body.name,
+        academicYear: body.academicYear,
+        enrollmentCode,
+        enrollmentCodeValidUntil: validUntil,
+      },
+    };
+  },
+  "institution.admin-course-openings.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const openings = openingsOf(state);
+    const courses = [...openings].reverse().flatMap((o) => {
+      const course = state.courses.find((c) => c.id === o.courseId);
+      if (course === undefined) return [];
+      const pending = o.resolution === null;
+      const similar = pending
+        ? state.courses.find(
+            (c) =>
+              c.id !== course.id &&
+              c.academicYear === course.academicYear &&
+              readName(c.name) === readName(course.name) &&
+              !openings.some((x) => x.courseId === c.id),
+          )
+        : undefined;
+      return [
+        {
+          courseId: course.id,
+          name: course.name,
+          academicYear: course.academicYear,
+          aiPolicy: course.aiPolicy,
+          openedBy: o.openedBy,
+          openedAt: o.openedAt,
+          state: o.resolution ?? ("pending" as const),
+          resolvedAt: o.resolvedAt,
+          mergedInto: o.mergedInto,
+          similarCourseId: similar?.id ?? null,
+        },
+      ];
+    });
+    return { status: 200, body: { courses, truncated: false } };
+  },
+  "institution.admin-course-opening-resolution.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if ((body.resolution === "kept") !== (body.targetCourseId === null))
+      return { error: "invalid_input" };
+    const openings = openingsOf(state);
+    const opening = openings.find((o) => o.courseId === params.courseId.toLowerCase());
+    if (opening === undefined) return { error: "not_found" };
+    const target = body.targetCourseId?.toLowerCase() ?? null;
+    if (opening.resolution !== null) {
+      return opening.resolution === body.resolution && opening.mergedInto === target
+        ? { status: 200, body: { courseId: opening.courseId, resolution: opening.resolution } }
+        : { error: "conflict" };
+    }
+    if (target !== null) {
+      const course = state.courses.find((c) => c.id === opening.courseId)!;
+      const into = state.courses.find((c) => c.id === target);
+      if (
+        into === undefined ||
+        into.id === course.id ||
+        into.academicYear !== course.academicYear ||
+        openings.some((o) => o.courseId === into.id && o.resolution === "merged")
+      )
+        return { error: "invalid_input" };
+      if (state.assignments.some((a) => a.courseId === course.id)) return { error: "conflict" };
+      for (const studentId of course.studentIds)
+        if (!into.studentIds.includes(studentId)) into.studentIds.push(studentId);
+      course.studentIds = [];
+      for (const code of course.codes) code.active = false;
+    }
+    opening.resolution = body.resolution;
+    opening.resolvedAt = now.toISOString();
+    opening.mergedInto = target;
+    return { status: 200, body: { courseId: opening.courseId, resolution: body.resolution } };
+  },
+};

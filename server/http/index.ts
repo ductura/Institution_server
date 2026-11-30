@@ -111,6 +111,13 @@ export {
   createAssignmentCopyRouteFor,
 } from "./assignment-copy/index.ts";
 export { createCourseCopyRoute, createCourseCopyRouteFor } from "./course-copy/index.ts";
+export {
+  createAdminCourseOpeningResolutionRoute,
+  createAdminCourseOpeningsRoute,
+  createCourseOpeningRoutes,
+  createCourseOpeningRoutesFor,
+  createTeacherCourseOpeningRoute,
+} from "./course-openings/index.ts";
 export { createTeacherSubmissionDetailRouteFor } from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationRouteFor,

@@ -434,6 +434,17 @@ export {
   type CourseCopyResult,
 } from "./course-copy/index.ts";
 export {
+  createCourseOpenings,
+  type CourseOpeningInput,
+  type CourseOpeningResolution,
+  type CourseOpeningResult,
+  type CourseOpenings,
+  type CourseOpeningState,
+  type OpenedCourse,
+  type OpenedCoursesResult,
+  type ResolutionResult,
+} from "./course-openings/index.ts";
+export {
   createSubmittedWorksReader,
   type SubmittedWorkSource,
   type SubmittedWorksOutcome,

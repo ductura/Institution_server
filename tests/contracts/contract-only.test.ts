@@ -51,6 +51,7 @@ import {
   createStudentDeadlineHistoryRouteFor,
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
+  createCourseOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
@@ -637,6 +638,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createCourseCopyRouteFor(databases.main)",
     ids: ["teacher.course-assignments-copy.post"],
     routes: () => [createCourseCopyRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // NAS-KOLEGIJ-SRV: a teacher opens a course; the administrator lists and resolves the openings.
+    call: "...createCourseOpeningRoutesFor(databases.main)",
+    ids: [
+      "teacher.course-openings.post",
+      "institution.admin-course-openings.get",
+      "institution.admin-course-opening-resolution.post",
+    ],
+    routes: () => createCourseOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1109: the Merlin roster of an assignment and its CSV over the main database.
@@ -1288,6 +1299,9 @@ describe("routes the entry point mounts itself", () => {
       "teacher.submission-withdrawal.post",
       "teacher.assignment-copy.post",
       "teacher.course-assignments-copy.post",
+      "teacher.course-openings.post",
+      "institution.admin-course-openings.get",
+      "institution.admin-course-opening-resolution.post",
       "teacher.merlin-roster.get",
       "teacher.merlin-roster-csv.get",
       "teacher.merlin-packages.post",
