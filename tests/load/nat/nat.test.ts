@@ -11,6 +11,7 @@ import {
   CLASS_OF_STEP,
   createNatLab,
   loginBurst,
+  loginPhased,
   loginUntilAllIn,
   NAT_ADDRESS,
   OTHER_ADDRESS,
@@ -56,6 +57,15 @@ describe("login (30 a minute per address, two tokens a login)", () => {
     expect(refusedAt.refused).toBe(15);
     expect(refusedAt.perAddress).toBe(15);
     expect(refusedAt.maxRetryAfter).toBe(2);
+  });
+
+  it("simultaneous entry (all logins before any callback): 30 logins pass, all 30 callbacks get 429", async () => {
+    const lab = createNatLab();
+    const { starts, callbacks } = await loginPhased(lab, students(30));
+    // Worst ordering: the 30 starts empty the address bucket, no callback fits.
+    expect(starts.allowed).toBe(30);
+    expect(callbacks.allowed).toBe(0);
+    expect(callbacks.perAddress).toBe(30);
   });
 
   it("300 students need about 19 minutes to log in", async () => {
@@ -132,6 +142,14 @@ describe("sync, saves (1200 a minute per address, 20 a second)", () => {
 });
 
 describe("opening and submitting (default class, 3000 a minute per address)", () => {
+  it("start of class, 300 students × 20 opening requests (6000): 3000 pass, 3000 get 429", async () => {
+    const lab = createNatLab();
+    const tally = await burst(lab, "open", students(300), 20);
+    expect(tally.allowed).toBe(3000);
+    expect(tally.perAddress).toBe(3000);
+    expect(tally.perAccount).toBe(0);
+  });
+
   it("300 students, 5 requests each at the deadline (1500): all pass", async () => {
     const lab = createNatLab();
     const tally = await burst(lab, "submit", students(300), 5);

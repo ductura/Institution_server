@@ -22,10 +22,13 @@ Ostalo što test pinira: druga adresa nije pogođena kad je adresa učionice pra
 
 ## Nalaz
 
-Jedina klasa koja ruši i **najmanji razred od 30** je `login`: dvije stavke po prijavi na 30 u minuti znače da 15 studenata ulazi odmah, a ostali čekaju. Sve brojke podudaraju se s izračunom u ogranicenje-ip.md; model nije našao nikakvo odstupanje. Spremanje i ostalo padaju tek od oko 1000 studenata iza jedne adrese.
+- Prijava ruši i razred od 30: u najboljem redoslijedu ulazi 15, a kad svi prvo pošalju `login`, nijedna prijava se ne dovrši dok se ne dopuni bucket.
+- Klasa `default` ovisi o obrascu zahtjeva: pri pokretanju nastave (20 zahtjeva po studentu) puca već kod **300** studenata; na roku (5 zahtjeva) tek oko 600+, a u testu s 1000 studenata 2000 zahtjeva dobiva 429.
+- Spremanje (`save`) pada tek od oko 1000 studenata iza jedne adrese.
+- Brojke se poklapaju s izračunom u ogranicenje-ip.md (§2.3 već navodi 300 studenata × 20 = 6000 naspram 3000).
 
 ## Granice mjerenja
 
-- Student koji čeka nastavlja od koraka koji je odbijen (najbolji slučaj); onaj koji krene ispočetka troši još žetona, pa je stvarno vrijeme prijave dulje.
+- Vrijeme prijave (19 min) pretpostavlja da student koji čeka nastavlja od koraka koji je odbijen (najbolji slučaj); onaj koji krene ispočetka troši još žetona, pa je stvarno vrijeme prijave dulje.
 - Ne mjeri se ponašanje klijenta (journal, „SYNCED”) na 429; to je u WEB repou.
 - Svaki proces drži bucket u memoriji; ovdje je jedna instanca.

@@ -150,6 +150,19 @@ export async function loginBurst(
 }
 
 /**
+ * Simultaneous entry: every student's login request arrives before any OIDC
+ * callback does (the worst ordering). Returns both phases separately.
+ */
+export async function loginPhased(
+  lab: NatLab,
+  group: readonly Student[],
+): Promise<{ starts: Tally; callbacks: Tally }> {
+  const starts = await burst(lab, "login", group);
+  const callbacks = await burst(lab, "callback", group);
+  return { starts, callbacks };
+}
+
+/**
  * Everyone logs in. A student who is refused waits the Retry-After and
  * continues from the step that was refused (the best case: a student who
  * starts over burns one more token). Returns virtual seconds until the last
