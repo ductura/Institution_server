@@ -96,7 +96,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // S-1C.3 (DAN-814, Ductus#1836 c.6908215789): requests per minute of the
   // rate limit (server/traffic/rate-limit.ts), per client IP and per account.
   rateLimit("login_per_ip", 30),
-  rateLimit("enroll_per_ip", 60),
+  rateLimit("enroll_per_ip", 300),
   rateLimit("enroll_per_account", 10),
   rateLimit("save_per_ip", 1200),
   rateLimit("save_per_account", 120),
