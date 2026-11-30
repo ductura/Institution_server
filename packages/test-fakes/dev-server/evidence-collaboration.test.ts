@@ -312,6 +312,71 @@ describe("dev fake server: live view and collaboration", () => {
     expect(contractProblems("collaboration.revision-requests.post", list)).toEqual([]);
   });
 
+  it("keeps the optional due minute of a revision request and refuses a bad one", async () => {
+    const state = createState();
+    const teacher = await signIn(state, "nastavnik");
+    const anchor = {
+      nodeId: "0a000000-0000-4000-8000-000000000001",
+      quote: "Izmišljeno",
+      prefix: "",
+      suffix: "",
+      startHint: 0,
+      endHint: 10,
+    };
+    const create = (extra: Record<string, unknown>) =>
+      send(state, "/api/v1/revision-requests/create", {
+        body: {
+          anchor,
+          documentId: IDS.document,
+          instruction: "Izmišljena uputa.",
+          requestedRevision: 0,
+          ...extra,
+        },
+        headers: teacher,
+      });
+    const listRows = async () => {
+      const list = await send(state, "/api/v1/revision-requests/list", {
+        body: { documentId: IDS.document },
+        headers: teacher,
+      });
+      expect(contractProblems("collaboration.revision-requests.post", list)).toEqual([]);
+      return (list.json as { requests: { request_id: string; due_at: unknown }[] }).requests;
+    };
+    const due = "2099-01-15T22:00:00.000Z";
+    const withDue = await create({ dueAt: due });
+    expect(withDue.status).toBe(200);
+    expect(contractProblems("collaboration.revision-requests.post", withDue)).toEqual([]);
+    expect(withDue.json).toMatchObject({ due_at: due });
+    const without = await create({});
+    expect(without.json).toMatchObject({ due_at: null });
+    const rows = await listRows();
+    const dueOf = (r: typeof withDue) =>
+      rows.find((row) => row.request_id === (r.json as { request_id: string }).request_id)?.due_at;
+    expect(dueOf(withDue)).toBe(due);
+    expect(dueOf(without)).toBeNull();
+
+    for (const bad of [
+      "2000-01-15T22:00:00.000Z",
+      "2099-01-15T22:00:30.000Z",
+      "2099-02-31T22:00:00.000Z",
+      "nije-vrijeme",
+    ])
+      expect((await create({ dueAt: bad })).json).toMatchObject({ error: "invalid_input" });
+
+    const requestId = (withDue.json as { request_id: string }).request_id;
+    const onReopen = await send(state, "/api/v1/revision-requests/reopen", {
+      body: { dueAt: due, expectedSeq: 1, requestId },
+      headers: teacher,
+    });
+    expect(onReopen.json).toMatchObject({ error: "invalid_input" });
+    const withdrawn = await send(state, "/api/v1/revision-requests/withdraw", {
+      body: { expectedSeq: 1, requestId },
+      headers: teacher,
+    });
+    expect(withdrawn.json).toMatchObject({ outcome: "applied", state: "withdrawn" });
+    expect((await listRows()).find((row) => row.request_id === requestId)?.due_at).toBe(due);
+  });
+
   it("sends a revision round only for an open request, never twice, and only as the owner", async () => {
     const state = createState();
     const teacher = await signIn(state, "nastavnik");

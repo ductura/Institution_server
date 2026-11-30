@@ -104,6 +104,7 @@ function revisionRow(r: RevisionRequest, me: string): RevisionRow {
     version: r.version,
     instruction: r.instruction,
     requested_revision: r.requestedRevision,
+    due_at: r.dueAt,
     opened_is_own: r.openerId === me,
     opened_window: windowOf(r.openedAt),
     ...response,
@@ -295,7 +296,13 @@ export const COLLABORATION_HANDLERS: Handlers = {
   },
   "collaboration.revision-requests.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
-    if (!hasKeys(body, REVISION_KEYS[params.action])) return { error: "invalid_input" };
+    // create also takes an optional dueAt (a whole UTC minute later than now).
+    const revisionKeys: readonly string[] = REVISION_KEYS[params.action];
+    if (
+      !hasKeys(body, revisionKeys) &&
+      !(params.action === "create" && hasKeys(body, [...revisionKeys, "dueAt"]))
+    )
+      return { error: "invalid_input" };
     const input = body as Partial<Record<string, unknown>> & RevisionBody;
     const found = state.revisionRequests.find((r) => r.id === input.requestId);
     const documentId = typeof input.documentId === "string" ? input.documentId : found?.documentId;
@@ -311,6 +318,19 @@ export const COLLABORATION_HANDLERS: Handlers = {
     }
     if (params.action === "create") {
       if (reader !== "teacher") return { error: "forbidden" };
+      let dueAt: string | null = null;
+      if (input.dueAt !== undefined) {
+        const due = input.dueAt;
+        if (
+          typeof due !== "string" ||
+          !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/.test(due) ||
+          Number.isNaN(Date.parse(due)) ||
+          new Date(Date.parse(due)).toISOString() !== due ||
+          Date.parse(due) <= now.getTime()
+        )
+          return { error: "invalid_input" };
+        dueAt = due;
+      }
       const request: RevisionRequest = {
         id: randomUUID(),
         documentId: work.documentId,
@@ -319,6 +339,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
         anchor: (input.anchor ?? {}) as Record<string, unknown>,
         instruction: String(input.instruction),
         requestedRevision: Number(input.requestedRevision),
+        dueAt,
         state: "open",
         seq: 1,
         version: 1,
@@ -328,7 +349,13 @@ export const COLLABORATION_HANDLERS: Handlers = {
       state.revisionRequests.push(request);
       return {
         status: 200,
-        body: { request_id: request.id, row_seq: 1, version: 1, state: "open" },
+        body: {
+          request_id: request.id,
+          row_seq: 1,
+          version: 1,
+          state: "open",
+          due_at: dueAt,
+        },
       };
     }
     if (found === undefined) return { error: "forbidden" };
