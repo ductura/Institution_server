@@ -1,0 +1,351 @@
+-- migrate:up
+-- FUN-KOPIJA-BAZA (kopija-kolegija-baza): a teacher copies the assignments of one course they
+-- teach into another, for example last year's course into this year's, which an administrator
+-- made (institution.admin_create_course, unchanged).
+--
+-- 1. institution.copy_assignment (20261202190400, 20261219260000, 20261221120000) now also carries
+--    the source's milestones (institution.work_milestone, 20261221140000): position, title,
+--    description and submits. With a new deadline (p_due_at) each milestone moves by as much as
+--    the deadline (new minus the source's); without one it keeps its date; no date stays none.
+--    Not carried, as nothing else about a student: the deadlines per work
+--    (work_milestone_deadline), the states (work_milestone_progress) and the events
+--    (work_milestone_event); the copy's milestones start 'open'. A milestone that the move would
+--    take outside the table's range, or outside the copy's [opens_at, due_at] (a new opens_at
+--    alone, or a narrower window), is ZD422 and nothing is written (orchestrator's decision on
+--    Ductus#2063); copy_course_assignments moves both dates alike. The replay check of the key is unchanged: the
+--    milestones, like the rubric, are carried once, when the copy is made.
+--
+-- 2. institution.copy_course_assignments(source, target, key, shift_days) copies every
+--    assignment of the source course that is not a mentorship's, ordered by deadline, title and
+--    id, each through copy_assignment with the key md5(key || source id) and both dates moved by
+--    shift_days whole days. It answers the pairs (source_id, copy_id) in that order.
+--      - Who may (C-23, from relations only): the caller teaches both courses, in the caller's
+--        institution. Every other refusal, a course that does not exist or of another
+--        institution included, is one ZD403.
+--      - ZD422: the same course twice, no key, shift_days null or outside 0..731, more than 100
+--        assignments, or any copy that copy_assignment refuses (an AI rule wider than the
+--        target's, for one): the whole call writes nothing.
+--      - The same key again answers the same pairs (the derived keys replay each copy). A
+--        replay after an assignment was added to the source is ZD409, not a new copy.
+--    Groups stay with the source's course: the copy of a group's assignment is an assignment
+--    of the whole target course (assignment_group is not carried).
+--
+-- EXECUTE only for ductus_app. Errors carry no input: ZD401 no session, ZD403 no relation,
+-- ZD409 a key replayed with other content, ZD422 invalid input.
+SET LOCAL ROLE ductus_migrator;
+-- Only while this migration runs; revoked at the end.
+GRANT CREATE ON SCHEMA institution TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+
+CREATE OR REPLACE FUNCTION institution.copy_assignment(
+  p_assignment_id uuid, p_course_id uuid, p_request_id uuid, p_opens_at timestamptz, p_due_at timestamptz
+) RETURNS uuid
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  src record;
+  existing record;
+  v_opens_at timestamptz;
+  v_due_at timestamptz;
+  v_assignment uuid;
+  v_shift interval;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  -- The source's current version, only of a course assignment of the
+  -- caller's institution that the caller teaches.
+  SELECT v.title, v.instructions, v.work_type, v.opens_at, v.due_at, v.ai_policy, v.ai_purposes,
+         v.evidence_profile, v.import_allowed, v.word_min, v.word_max, v.purpose_catalog_version,
+         v.work_language, a.is_practice, a.external_tools_allowed, a.ai_summary_only
+    INTO src
+    FROM institution.assignment a
+    JOIN institution.assignment_version v
+      ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
+   WHERE a.id = p_assignment_id AND a.institution_id = actor.institution_id AND a.course_id IS NOT NULL
+     AND institution.actor_course_role(a.course_id) = 'teacher';
+  IF NOT FOUND OR institution.actor_course_role(p_course_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+
+  v_opens_at := coalesce(p_opens_at, src.opens_at);
+  v_due_at := coalesce(p_due_at, src.due_at);
+  -- Checked here, before the table constraint, whose error quotes the row.
+  IF p_request_id IS NULL
+     OR NOT institution.is_assignment_content(src.title, src.instructions, src.work_type, v_opens_at, v_due_at,
+                                              src.ai_policy, src.ai_purposes, src.evidence_profile,
+                                              src.import_allowed, src.purpose_catalog_version)
+     OR NOT institution.is_word_range(src.word_min, src.word_max)
+     OR (src.ai_summary_only AND (src.ai_policy = 'prohibited' OR coalesce(cardinality(src.ai_purposes), 0) > 0))
+     OR institution.ai_policy_rank(src.ai_policy)
+        > (SELECT institution.ai_policy_rank(c.ai_policy) FROM institution.course c
+            WHERE c.id = p_course_id AND c.institution_id = actor.institution_id) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+
+  INSERT INTO institution.assignment (course_id, institution_id, created_by, request_id, is_practice,
+                                      external_tools_allowed, ai_summary_only)
+  VALUES (p_course_id, actor.institution_id, actor.user_id, p_request_id, src.is_practice,
+          src.external_tools_allowed, src.ai_summary_only)
+  ON CONFLICT (created_by, request_id) WHERE request_id IS NOT NULL DO NOTHING
+  RETURNING id INTO v_assignment;
+
+  IF v_assignment IS NOT NULL THEN
+    INSERT INTO institution.assignment_version (
+      assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+      evidence_profile, import_allowed, word_min, word_max, purpose_catalog_version, work_language, created_by
+    )
+    VALUES (v_assignment, 1, src.title, src.instructions, src.work_type, v_opens_at, v_due_at, src.ai_policy,
+            src.ai_purposes, src.evidence_profile, src.import_allowed, src.word_min, src.word_max,
+            src.purpose_catalog_version, src.work_language, actor.user_id);
+    -- The latest version of the source's rubric, as version 1 of the copy's own; none without one.
+    INSERT INTO institution.assignment_rubric_version (institution_id, assignment_id, version, criteria, created_by)
+    SELECT actor.institution_id, v_assignment, 1, r.criteria, actor.user_id
+      FROM institution.assignment_rubric_version r
+     WHERE r.assignment_id = p_assignment_id AND r.institution_id = actor.institution_id
+     ORDER BY r.version DESC
+     LIMIT 1;
+    -- The source's milestones as the teacher set them: no deadline per work, no state, no event.
+    -- A new deadline of the assignment moves them by as much; without one they keep theirs.
+    v_shift := CASE WHEN p_due_at IS NULL THEN interval '0' ELSE v_due_at - src.due_at END;
+    -- Every moved milestone must fall in the copy's [opens_at, due_at], the rule of
+    -- app.set_milestones (20261221140000), or the teacher could not save the copy's list
+    -- unchanged: a new opens_at alone or a narrower window is ZD422 and nothing is written.
+    -- Checked here, before the table constraint, whose error quotes the row.
+    IF EXISTS (SELECT 1 FROM institution.work_milestone m
+                WHERE m.assignment_id = p_assignment_id AND m.institution_id = actor.institution_id
+                  AND m.due_at IS NOT NULL
+                  AND (NOT (m.due_at + v_shift >= '0001-01-01T00:00:00Z' AND m.due_at + v_shift < '10000-01-01T00:00:00Z')
+                       OR m.due_at + v_shift < v_opens_at OR m.due_at + v_shift > v_due_at)) THEN
+      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+    END IF;
+    INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, description, due_at, submits)
+    SELECT actor.institution_id, v_assignment, m.position, m.title, m.description, m.due_at + v_shift, m.submits
+      FROM institution.work_milestone m
+     WHERE m.assignment_id = p_assignment_id AND m.institution_id = actor.institution_id;
+    RETURN v_assignment;
+  END IF;
+
+  -- A key belongs to one creator. A replay answers the earlier copy only when
+  -- its course and its first version are what this call would write. The
+  -- rubric and the milestones are not compared: they were carried once, when
+  -- the copy was made.
+  SELECT a.id, a.course_id, v.title, v.instructions, v.work_type, v.opens_at, v.due_at, v.ai_policy,
+         v.ai_purposes, v.evidence_profile, v.import_allowed, v.word_min, v.word_max,
+         v.purpose_catalog_version, v.work_language, a.is_practice, a.external_tools_allowed, a.ai_summary_only
+    INTO existing
+    FROM institution.assignment a
+    JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = 1
+   WHERE a.created_by = actor.user_id AND a.request_id = p_request_id;
+  IF existing.id IS NULL
+     OR existing.course_id IS DISTINCT FROM p_course_id
+     OR existing.title IS DISTINCT FROM src.title
+     OR existing.instructions IS DISTINCT FROM src.instructions
+     OR existing.work_type IS DISTINCT FROM src.work_type
+     OR existing.opens_at IS DISTINCT FROM v_opens_at
+     OR existing.due_at IS DISTINCT FROM v_due_at
+     OR existing.ai_policy IS DISTINCT FROM src.ai_policy
+     OR existing.ai_purposes IS DISTINCT FROM src.ai_purposes
+     OR existing.evidence_profile IS DISTINCT FROM src.evidence_profile
+     OR existing.import_allowed IS DISTINCT FROM src.import_allowed
+     OR existing.word_min IS DISTINCT FROM src.word_min
+     OR existing.word_max IS DISTINCT FROM src.word_max
+     OR existing.purpose_catalog_version IS DISTINCT FROM src.purpose_catalog_version
+     OR existing.work_language IS DISTINCT FROM src.work_language
+     OR existing.is_practice IS DISTINCT FROM src.is_practice
+     OR existing.external_tools_allowed IS DISTINCT FROM src.external_tools_allowed
+     OR existing.ai_summary_only IS DISTINCT FROM src.ai_summary_only THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN existing.id;
+END
+$$;
+
+
+CREATE FUNCTION institution.copy_course_assignments(
+  p_source_course uuid, p_target_course uuid, p_request_id uuid, p_shift_days integer
+) RETURNS TABLE (source_id uuid, copy_id uuid)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_shift interval;
+  v_replay boolean;
+  v_key uuid;
+  r record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  -- One answer for every refusal: no such course, another institution's, or not taught.
+  IF p_source_course IS NULL OR p_target_course IS NULL
+     OR NOT EXISTS (SELECT 1 FROM institution.course c
+                     WHERE c.id = p_source_course AND c.institution_id = actor.institution_id)
+     OR NOT EXISTS (SELECT 1 FROM institution.course c
+                     WHERE c.id = p_target_course AND c.institution_id = actor.institution_id)
+     OR institution.actor_course_role(p_source_course) IS DISTINCT FROM 'teacher'
+     OR institution.actor_course_role(p_target_course) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF p_source_course = p_target_course OR p_request_id IS NULL
+     OR p_shift_days IS NULL OR p_shift_days NOT BETWEEN 0 AND 731
+     OR (SELECT count(*) FROM institution.assignment a
+          WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id
+            AND a.mentorship_id IS NULL) > 100 THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+
+  v_shift := p_shift_days * interval '1 day';
+  -- A replay of the key: some assignment of the source already has its copy under it. Then
+  -- every assignment must have one, so an assignment added to the source since is ZD409, not a
+  -- new copy: the same key answers the same pairs or nothing.
+  v_replay := EXISTS (
+    SELECT 1 FROM institution.assignment a
+      JOIN institution.assignment c
+        ON c.created_by = actor.user_id AND c.request_id = md5(p_request_id::text || a.id::text)::uuid
+     WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL);
+  -- Any refusal of one copy ends the call, and the statement writes nothing.
+  FOR r IN
+    SELECT a.id, v.opens_at, v.due_at
+      FROM institution.assignment a
+      JOIN institution.assignment_version v
+        ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
+     WHERE a.course_id = p_source_course AND a.institution_id = actor.institution_id AND a.mentorship_id IS NULL
+     ORDER BY v.due_at, v.title, a.id
+  LOOP
+    source_id := r.id;
+    v_key := md5(p_request_id::text || r.id::text)::uuid;
+    IF v_replay AND NOT EXISTS (SELECT 1 FROM institution.assignment c
+                                 WHERE c.created_by = actor.user_id AND c.request_id = v_key) THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    copy_id := institution.copy_assignment(r.id, p_target_course, v_key, r.opens_at + v_shift, r.due_at + v_shift);
+    RETURN NEXT;
+  END LOOP;
+END
+$$;
+
+REVOKE ALL ON FUNCTION institution.copy_assignment(uuid, uuid, uuid, timestamptz, timestamptz) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION institution.copy_assignment(uuid, uuid, uuid, timestamptz, timestamptz) TO ductus_app;
+REVOKE ALL ON FUNCTION institution.copy_course_assignments(uuid, uuid, uuid, integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION institution.copy_course_assignments(uuid, uuid, uuid, integer) TO ductus_app;
+
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+
+-- migrate:down
+-- Local only; staging and production only go forward (docs/BACKEND.md §6).
+SET LOCAL ROLE ductus_migrator;
+GRANT CREATE ON SCHEMA institution TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+
+DROP FUNCTION institution.copy_course_assignments(uuid, uuid, uuid, integer);
+
+-- The body of 20261221120000_assignment_copy_rubric.sql.
+CREATE OR REPLACE FUNCTION institution.copy_assignment(
+  p_assignment_id uuid, p_course_id uuid, p_request_id uuid, p_opens_at timestamptz, p_due_at timestamptz
+) RETURNS uuid
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  src record;
+  existing record;
+  v_opens_at timestamptz;
+  v_due_at timestamptz;
+  v_assignment uuid;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  -- The source's current version, only of a course assignment of the
+  -- caller's institution that the caller teaches.
+  SELECT v.title, v.instructions, v.work_type, v.opens_at, v.due_at, v.ai_policy, v.ai_purposes,
+         v.evidence_profile, v.import_allowed, v.word_min, v.word_max, v.purpose_catalog_version,
+         v.work_language, a.is_practice, a.external_tools_allowed, a.ai_summary_only
+    INTO src
+    FROM institution.assignment a
+    JOIN institution.assignment_version v
+      ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
+   WHERE a.id = p_assignment_id AND a.institution_id = actor.institution_id AND a.course_id IS NOT NULL
+     AND institution.actor_course_role(a.course_id) = 'teacher';
+  IF NOT FOUND OR institution.actor_course_role(p_course_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+
+  v_opens_at := coalesce(p_opens_at, src.opens_at);
+  v_due_at := coalesce(p_due_at, src.due_at);
+  -- Checked here, before the table constraint, whose error quotes the row.
+  IF p_request_id IS NULL
+     OR NOT institution.is_assignment_content(src.title, src.instructions, src.work_type, v_opens_at, v_due_at,
+                                              src.ai_policy, src.ai_purposes, src.evidence_profile,
+                                              src.import_allowed, src.purpose_catalog_version)
+     OR NOT institution.is_word_range(src.word_min, src.word_max)
+     OR (src.ai_summary_only AND (src.ai_policy = 'prohibited' OR coalesce(cardinality(src.ai_purposes), 0) > 0))
+     OR institution.ai_policy_rank(src.ai_policy)
+        > (SELECT institution.ai_policy_rank(c.ai_policy) FROM institution.course c
+            WHERE c.id = p_course_id AND c.institution_id = actor.institution_id) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+
+  INSERT INTO institution.assignment (course_id, institution_id, created_by, request_id, is_practice,
+                                      external_tools_allowed, ai_summary_only)
+  VALUES (p_course_id, actor.institution_id, actor.user_id, p_request_id, src.is_practice,
+          src.external_tools_allowed, src.ai_summary_only)
+  ON CONFLICT (created_by, request_id) WHERE request_id IS NOT NULL DO NOTHING
+  RETURNING id INTO v_assignment;
+
+  IF v_assignment IS NOT NULL THEN
+    INSERT INTO institution.assignment_version (
+      assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+      evidence_profile, import_allowed, word_min, word_max, purpose_catalog_version, work_language, created_by
+    )
+    VALUES (v_assignment, 1, src.title, src.instructions, src.work_type, v_opens_at, v_due_at, src.ai_policy,
+            src.ai_purposes, src.evidence_profile, src.import_allowed, src.word_min, src.word_max,
+            src.purpose_catalog_version, src.work_language, actor.user_id);
+    -- The latest version of the source's rubric, as version 1 of the copy's own; none without one.
+    INSERT INTO institution.assignment_rubric_version (institution_id, assignment_id, version, criteria, created_by)
+    SELECT actor.institution_id, v_assignment, 1, r.criteria, actor.user_id
+      FROM institution.assignment_rubric_version r
+     WHERE r.assignment_id = p_assignment_id AND r.institution_id = actor.institution_id
+     ORDER BY r.version DESC
+     LIMIT 1;
+    RETURN v_assignment;
+  END IF;
+
+  -- A key belongs to one creator. A replay answers the earlier copy only when
+  -- its course and its first version are what this call would write. The
+  -- rubric is not compared: it was carried once, when the copy was made.
+  SELECT a.id, a.course_id, v.title, v.instructions, v.work_type, v.opens_at, v.due_at, v.ai_policy,
+         v.ai_purposes, v.evidence_profile, v.import_allowed, v.word_min, v.word_max,
+         v.purpose_catalog_version, v.work_language, a.is_practice, a.external_tools_allowed, a.ai_summary_only
+    INTO existing
+    FROM institution.assignment a
+    JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = 1
+   WHERE a.created_by = actor.user_id AND a.request_id = p_request_id;
+  IF existing.id IS NULL
+     OR existing.course_id IS DISTINCT FROM p_course_id
+     OR existing.title IS DISTINCT FROM src.title
+     OR existing.instructions IS DISTINCT FROM src.instructions
+     OR existing.work_type IS DISTINCT FROM src.work_type
+     OR existing.opens_at IS DISTINCT FROM v_opens_at
+     OR existing.due_at IS DISTINCT FROM v_due_at
+     OR existing.ai_policy IS DISTINCT FROM src.ai_policy
+     OR existing.ai_purposes IS DISTINCT FROM src.ai_purposes
+     OR existing.evidence_profile IS DISTINCT FROM src.evidence_profile
+     OR existing.import_allowed IS DISTINCT FROM src.import_allowed
+     OR existing.word_min IS DISTINCT FROM src.word_min
+     OR existing.word_max IS DISTINCT FROM src.word_max
+     OR existing.purpose_catalog_version IS DISTINCT FROM src.purpose_catalog_version
+     OR existing.work_language IS DISTINCT FROM src.work_language
+     OR existing.is_practice IS DISTINCT FROM src.is_practice
+     OR existing.external_tools_allowed IS DISTINCT FROM src.external_tools_allowed
+     OR existing.ai_summary_only IS DISTINCT FROM src.ai_summary_only THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN existing.id;
+END
+$$;
+
+REVOKE ALL ON FUNCTION institution.copy_assignment(uuid, uuid, uuid, timestamptz, timestamptz) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION institution.copy_assignment(uuid, uuid, uuid, timestamptz, timestamptz) TO ductus_app;
+
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA institution FROM ductus_identity;

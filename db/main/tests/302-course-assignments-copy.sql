@@ -1,0 +1,378 @@
+-- FUN-KOPIJA-BAZA (20261221220000): a copy of an assignment carries the source's milestones, and a
+-- teacher copies every assignment of one course they teach into another (copy_course_assignments).
+-- The milestones keep position, title, description and submits; their dates move with the
+-- deadline, or stay without a new one, and none stays none. No deadline per work, state or event
+-- comes along, nor any other row about a student. The course copy is all or nothing, skips the
+-- mentorship assignments, leaves the groups behind and replays with the same key. Who may (C-23):
+-- a teacher of both courses; anyone else gets one ZD403. Every person, course and date below is
+-- invented (fixtures/institution.inc: Z1 of K1, Vesna teaches K1, Marko K2, Ana and Dora study in
+-- K1, Iva is the administrator; Petra and Tomo are of another institution).
+BEGIN;
+\ir fixtures/institution.inc
+SET LOCAL lc_messages TO 'C';
+SET LOCAL TimeZone TO 'UTC';
+SELECT no_plan();
+
+-- 'ok' with the answer, or the SQLSTATE of the refusal.
+CREATE FUNCTION pg_temp.course_copy(p_actor text, p_source text, p_target text, p_key text, p_shift text)
+RETURNS text LANGUAGE sql AS $$
+  SELECT CASE WHEN r ~ '^[0-9A-Z]{5}: ' THEN substr(r, 1, 5) ELSE coalesce(r, 'none') END
+    FROM (SELECT pg_temp.ask(p_actor, format(
+      'SELECT string_agg(source_id::text || %L || copy_id::text, %L) FROM institution.copy_course_assignments(%s, %s, %s, %s)',
+      '>', ',', p_source, p_target, p_key, p_shift)) AS r) x
+$$;
+-- The milestones of an assignment, as stored, without their ids.
+CREATE FUNCTION pg_temp.milestones(p_assignment uuid, p_shift interval DEFAULT interval '0') RETURNS text LANGUAGE sql AS $$
+  SELECT coalesce(string_agg(format('%s|%s|%s|%s|%s|%s|%s', position, title, description, due_at + p_shift,
+                                    submits, state, institution_id), ';' ORDER BY position), 'none')
+    FROM institution.work_milestone WHERE assignment_id = p_assignment
+$$;
+CREATE FUNCTION pg_temp.utc(p_at timestamptz) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT to_char(p_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+$$;
+-- Every row about a student or a work, of the given assignments.
+CREATE FUNCTION pg_temp.student_rows(p_assignments uuid[]) RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM (
+     SELECT assignment_id FROM institution.notice_acknowledgment
+     UNION ALL SELECT assignment_id FROM institution.notice_read
+     UNION ALL SELECT assignment_id FROM institution.deadline_extension
+     UNION ALL SELECT assignment_id FROM institution.work_language_override
+     UNION ALL SELECT assignment_id FROM institution.work_accommodation
+     UNION ALL SELECT assignment_id FROM institution.work_grant
+     UNION ALL SELECT assignment_id FROM institution.work_source
+     UNION ALL SELECT assignment_id FROM institution.work_attachment
+     UNION ALL SELECT assignment_id FROM institution.source_proof
+     UNION ALL SELECT assignment_id FROM institution.assignment_group
+     UNION ALL SELECT m.assignment_id FROM institution.work_milestone_deadline d
+                JOIN institution.work_milestone m ON m.id = d.milestone_id
+     UNION ALL SELECT m.assignment_id FROM institution.work_milestone_progress p
+                JOIN institution.work_milestone m ON m.id = p.milestone_id
+     UNION ALL SELECT m.assignment_id FROM institution.work_milestone_event e
+                JOIN institution.work_milestone m ON m.id = e.milestone_id
+     UNION ALL SELECT assignment_id FROM collaboration.work_rubric_level
+     UNION ALL SELECT assignment_id FROM evidence.project
+     UNION ALL SELECT assignment_id FROM evidence.submission_request
+     UNION ALL SELECT assignment_id FROM evidence.submission
+     UNION ALL SELECT assignment_id FROM evidence.submission_note
+     UNION ALL SELECT assignment_id FROM evidence.event_dispute
+     UNION ALL SELECT assignment_id FROM collaboration.comment_thread
+     UNION ALL SELECT assignment_id FROM collaboration.live_state
+     UNION ALL SELECT assignment_id FROM collaboration.teacher_note
+     UNION ALL SELECT assignment_id FROM collaboration.work_message
+     UNION ALL SELECT assignment_id FROM collaboration.work_review
+   ) x WHERE assignment_id = ANY (p_assignments)
+$$;
+
+-- K4 (next year, partially allowed AI) is taught by Vesna and Marko; K5 (AI prohibited) by Vesna.
+INSERT INTO ref VALUES ('k4', '00000000-0000-4000-8000-0000000000c4'), ('k5', '00000000-0000-4000-8000-0000000000c5'),
+  ('z4', '00000000-0000-4000-8000-0000000000a4'), ('z5', '00000000-0000-4000-8000-0000000000a5'),
+  ('z6', '00000000-0000-4000-8000-0000000000a6'), ('ms1', '00000000-0000-4000-8000-0000000000e1'),
+  ('zm1', '00000000-0000-4000-8000-0000000000e2');
+INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by)
+VALUES (pg_temp.id('k4'), pg_temp.id('fak_a'), 'K4', '2027/2028', 'partially_allowed', pg_temp.id('iva')),
+       (pg_temp.id('k5'), pg_temp.id('fak_a'), 'K5', '2027/2028', 'prohibited', pg_temp.id('iva'));
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k4'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher'),
+       (pg_temp.id('k4'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher'),
+       (pg_temp.id('k5'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher');
+
+-- K1 also has Z4 (practice, AI prohibited, due in 10 days), Z5 and Z6 (both due in 20 days; Z6's
+-- title sorts first), and Vesna mentors Ana's thesis, whose assignment belongs to no course.
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by, is_practice)
+VALUES (pg_temp.id('z4'), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'), true),
+       (pg_temp.id('z5'), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'), false),
+       (pg_temp.id('z6'), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'), false);
+INSERT INTO institution.assignment_version (
+  assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+  evidence_profile, import_allowed, created_by
+)
+SELECT pg_temp.id(v.name), 1, v.title, 'Upute za izmišljeni zadatak.', 'essay', now(), now() + v.due, v.ai_policy,
+       v.ai_purposes::text[], 'basic', false, pg_temp.id('vesna')
+FROM (VALUES ('z4', 'Probni esej', interval '10 days', 'prohibited', '{}'),
+             ('z5', 'Z5 esej', interval '20 days', 'partially_allowed', '{proofreading}'),
+             ('z6', 'Y6 esej', interval '20 days', 'partially_allowed', '{}')
+) AS v (name, title, due, ai_policy, ai_purposes);
+INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type)
+VALUES (pg_temp.id('ms1'), pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('ana'), 'master_thesis');
+INSERT INTO institution.assignment (id, mentorship_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('zm1'), pg_temp.id('ms1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+
+-- Z1's milestones: two set by Vesna, a third without a date that sends the topic.
+SELECT is(pg_temp.ask('vesna', format(
+  'SELECT count(*)::text FROM app.replace_assignment_milestones({z1}, %L::jsonb)',
+  jsonb_build_array(
+    jsonb_build_object('title', 'Izmišljeni nacrt', 'description', 'Izmišljeni opis nacrta.',
+                       'dueAt', pg_temp.utc(now() + interval '5 days')),
+    jsonb_build_object('title', 'Izmišljena prva verzija', 'dueAt', pg_temp.utc(now() + interval '15 days'))))),
+  '2', 'Vesna sets two milestones of Z1');
+INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, description, due_at, submits)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 3, 'Izmišljena tema', 'Bez roka.', NULL, 'topic_text');
+-- Ana's work under Z1: her own deadline, a state and an event of the first milestone.
+INSERT INTO institution.work_milestone_deadline (institution_id, document_id, milestone_id, due_at)
+SELECT pg_temp.id('fak_a'), 'izmisljeni-rad-ane', id, now() + interval '7 days'
+  FROM institution.work_milestone WHERE assignment_id = pg_temp.id('z1') AND position = 1;
+INSERT INTO institution.work_milestone_progress (institution_id, document_id, milestone_id, state, submitted_revision, submitted_at)
+SELECT pg_temp.id('fak_a'), 'izmisljeni-rad-ane', id, 'submitted', 3, now()
+  FROM institution.work_milestone WHERE assignment_id = pg_temp.id('z1') AND position = 1;
+INSERT INTO institution.work_milestone_event (institution_id, document_id, milestone_id, kind, actor_id, revision)
+SELECT pg_temp.id('fak_a'), 'izmisljeni-rad-ane', id, 'submitted', pg_temp.id('ana'), 3
+  FROM institution.work_milestone WHERE assignment_id = pg_temp.id('z1') AND position = 1;
+-- Z1's rubric, and Z5 is the assignment of a seminar group of K1.
+SELECT is(pg_temp.ask('vesna', format('SELECT version::text FROM app.publish_assignment_rubric({z1}, 0, %L::jsonb)',
+  jsonb_build_array(jsonb_build_object('id', 'a', 'title', 'Izmišljena tema', 'levels', jsonb_build_array(
+    jsonb_build_object('label', 'Treba doraditi', 'descriptor', 'Izmišljeni opis niže razine.'),
+    jsonb_build_object('label', 'Dobro', 'descriptor', ''),
+    jsonb_build_object('label', 'Vrlo dobro', 'descriptor', 'Izmišljeni opis.')))))),
+  '1', 'Vesna sets a rubric for Z1');
+INSERT INTO ref SELECT 'g1', pg_temp.ask('vesna', $$ SELECT institution.create_seminar_group({k1}, 'Izmišljena grupa') $$);
+SELECT is(pg_temp.ask('vesna', $$ SELECT institution.add_assignment_groups({z5}, ARRAY[{g1}::uuid]) $$), '1',
+  'Z5 is the assignment of Vesna''s seminar group of K1');
+
+CREATE TEMP TABLE before_copy AS
+SELECT pg_temp.milestones(pg_temp.id('z1')) AS z1_milestones,
+       (SELECT count(*) FROM institution.work_milestone_deadline) AS deadlines,
+       (SELECT count(*) FROM institution.work_milestone_progress) AS progress,
+       (SELECT count(*) FROM institution.work_milestone_event) AS events,
+       (SELECT count(*) FROM institution.assignment) AS assignments,
+       (SELECT count(*) FROM institution.work_milestone) AS milestones;
+GRANT SELECT ON before_copy TO PUBLIC;
+
+-- 1. copy_assignment carries the milestones.
+INSERT INTO ref VALUES ('key1', '00000000-0000-4000-8000-00000000c2f1'), ('key2', '00000000-0000-4000-8000-00000000c2f2');
+INSERT INTO ref SELECT 'copy1', pg_temp.ask('vesna',
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key1}, NULL, NULL) $$);
+SELECT is(pg_temp.milestones(pg_temp.id('copy1')), (SELECT z1_milestones FROM before_copy),
+  'without new dates the copy has Z1''s milestones as they are: position, title, description, date, submits');
+SELECT ok(pg_temp.milestones(pg_temp.id('copy1')) LIKE '%|topic_text|open|%' AND pg_temp.milestones(pg_temp.id('copy1')) LIKE '%;3|Izmišljena tema|Bez roka.||topic_text|open|%',
+  'the milestone without a date has none in the copy and still sends the topic');
+SELECT is((SELECT count(*) FROM institution.work_milestone m JOIN institution.work_milestone s
+             ON s.assignment_id = pg_temp.id('z1') AND s.id = m.id
+          WHERE m.assignment_id = pg_temp.id('copy1')), 0::bigint, 'the copy''s milestones are new rows');
+
+INSERT INTO ref SELECT 'copy2', pg_temp.ask('vesna', format(
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key2}, NULL, %L::timestamptz) $$, now() + interval '37 days'));
+SELECT is(pg_temp.milestones(pg_temp.id('copy2')), pg_temp.milestones(pg_temp.id('z1'), interval '7 days'),
+  'a deadline 7 days later moves every dated milestone by 7 days; the undated one stays undated');
+SELECT is(pg_temp.ask('vesna', $$ SELECT institution.copy_assignment({z1}, {k4}, {key2}, NULL, now() + interval '37 days') $$),
+  pg_temp.id('copy2')::text, 'a replay of the key answers the same copy and adds no milestone');
+SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT milestones FROM before_copy) + 6,
+  'two copies, three milestones each');
+SELECT is((SELECT count(*) FROM institution.work_milestone_deadline), (SELECT deadlines FROM before_copy),
+  'no deadline per work came along');
+SELECT is((SELECT count(*) FROM institution.work_milestone_progress), (SELECT progress FROM before_copy),
+  'no state came along');
+SELECT is((SELECT count(*) FROM institution.work_milestone_event), (SELECT events FROM before_copy),
+  'no event came along');
+SELECT is(pg_temp.milestones(pg_temp.id('z1')), (SELECT z1_milestones FROM before_copy), 'Z1''s milestones are unchanged');
+
+-- 2. Who may copy a course: a teacher of both, nobody else, one answer.
+CREATE TEMP TABLE before_course AS SELECT count(*) AS n FROM institution.assignment;
+SELECT is(pg_temp.course_copy(c.actor, c.source, c.target, 'gen_random_uuid()', '0'), c.result,
+  format('%s copies %s into %s: %s', c.actor, c.source, c.target, c.result))
+FROM (VALUES
+  ('vesna', '{k1}', '{k2}', 'ZD403'),     -- teaches the source only
+  ('marko', '{k1}', '{k4}', 'ZD403'),     -- teaches the target only
+  ('marko', '{k2}', '{k1}', 'ZD403'),     -- teaches the source only
+  ('ana', '{k1}', '{k4}', 'ZD403'),       -- a student of the source
+  ('iva', '{k1}', '{k4}', 'ZD403'),       -- the administrator
+  ('nina', '{k1}', '{k4}', 'ZD403'),      -- an unconfirmed teacher
+  ('petra', '{k3}', '{k4}', 'ZD403'),     -- another institution's teacher
+  ('petra', '{k1}', '{k3}', 'ZD403'),
+  ('vesna', '{k1}', '{k3}', 'ZD403'),     -- a course of another institution
+  ('vesna', '{k1}', '{nobody}', 'ZD403'), -- a course that does not exist
+  ('vesna', '{nobody}', '{k4}', 'ZD403'),
+  ('vesna', 'NULL', '{k4}', 'ZD403'),
+  ('anon', '{k1}', '{k4}', 'ZD401')
+) AS c (actor, source, target, result);
+
+-- 3. Invalid input, after the relation.
+SELECT is(pg_temp.course_copy('vesna', c.source, c.target, c.key, c.shift), 'ZD422', c.what)
+FROM (VALUES
+  ('{k1}', '{k1}', 'gen_random_uuid()', '0', 'the same course twice is ZD422'),
+  ('{k1}', '{k4}', 'gen_random_uuid()', '-1', 'a negative shift is ZD422'),
+  ('{k1}', '{k4}', 'gen_random_uuid()', '732', 'a shift over two years is ZD422'),
+  ('{k1}', '{k4}', 'gen_random_uuid()', 'NULL', 'no shift is ZD422'),
+  ('{k1}', '{k4}', 'NULL', '0', 'no key is ZD422')
+) AS c (source, target, key, shift, what);
+-- All or nothing: Z4 (prohibited) would fit K5, Z5 (partially allowed) does not.
+SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k5}', 'gen_random_uuid()', '0'), 'ZD422',
+  'one assignment whose AI rule is wider than K5''s makes the whole copy ZD422');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_course),
+  'no refusal wrote an assignment, not even the copy of Z4 that came first');
+
+-- 4. The copy of K1 into K4, a year later.
+INSERT INTO ref VALUES ('key3', '00000000-0000-4000-8000-00000000c2f3'), ('key4', '00000000-0000-4000-8000-00000000c2f4');
+INSERT INTO ref SELECT 'pairs', pg_temp.course_copy('vesna', '{k1}', '{k4}', '{key3}', '365');
+CREATE TEMP TABLE pair AS
+SELECT ord, split_part(p, '>', 1)::uuid AS source_id, split_part(p, '>', 2)::uuid AS copy_id
+  FROM unnest(string_to_array((SELECT val FROM ref WHERE name = 'pairs'), ',')) WITH ORDINALITY AS x(p, ord);
+SELECT is((SELECT array_agg(source_id ORDER BY ord) FROM pair),
+  ARRAY[pg_temp.id('z4'), pg_temp.id('z6'), pg_temp.id('z5'), pg_temp.id('z1')],
+  'every course assignment of K1, by deadline, then title; the mentorship assignment is not among them');
+SELECT is((SELECT count(*) FROM institution.assignment WHERE mentorship_id IS NOT NULL), 1::bigint,
+  'the mentorship assignment was not copied');
+SELECT is((SELECT array_agg(copy_id ORDER BY ord) FROM pair),
+  (SELECT array_agg(a.id ORDER BY p.ord) FROM pair p JOIN institution.assignment a
+     ON a.request_id = md5(pg_temp.id('key3')::text || p.source_id::text)::uuid AND a.created_by = pg_temp.id('vesna')),
+  'each copy is made under the key derived from the request key and its source');
+SELECT is((SELECT count(*) FROM pair p JOIN institution.assignment a ON a.id = p.copy_id
+            WHERE a.course_id = pg_temp.id('k4') AND a.institution_id = pg_temp.id('fak_a')
+              AND a.created_by = pg_temp.id('vesna') AND a.current_version = 1 AND a.mentorship_id IS NULL), 4::bigint,
+  'four new assignments of K4 at version 1, made by Vesna');
+SELECT results_eq(
+  $$ SELECT c.title, c.opens_at, c.due_at, c.ai_policy, c.ai_purposes, ca.is_practice
+       FROM pair p
+       JOIN institution.assignment ca ON ca.id = p.copy_id
+       JOIN institution.assignment_version c ON c.assignment_id = p.copy_id AND c.version_no = 1
+      ORDER BY p.ord $$,
+  $$ SELECT s.title, s.opens_at + interval '365 days', s.due_at + interval '365 days', s.ai_policy, s.ai_purposes, sa.is_practice
+       FROM pair p
+       JOIN institution.assignment sa ON sa.id = p.source_id
+       JOIN institution.assignment_version s ON s.assignment_id = p.source_id AND s.version_no = sa.current_version
+      ORDER BY p.ord $$,
+  'each copy has its source''s current content with both dates 365 days later');
+SELECT is((SELECT ca.is_practice FROM pair p JOIN institution.assignment ca ON ca.id = p.copy_id
+            WHERE p.source_id = pg_temp.id('z4')), true, 'the copy of the practice assignment Z4 is practice');
+SELECT is(pg_temp.milestones((SELECT copy_id FROM pair WHERE source_id = pg_temp.id('z1'))),
+  pg_temp.milestones(pg_temp.id('z1'), interval '365 days'),
+  'the copy of Z1 has its milestones 365 days later, the undated one undated');
+SELECT results_eq(
+  $$ SELECT version, criteria FROM institution.assignment_rubric_version
+      WHERE assignment_id = (SELECT copy_id FROM pair WHERE source_id = pg_temp.id('z1')) $$,
+  $$ SELECT 1, criteria FROM institution.assignment_rubric_version WHERE assignment_id = pg_temp.id('z1') $$,
+  'the copy of Z1 has Z1''s rubric');
+SELECT is(pg_temp.ask('vesna', format('SELECT count(*)::text FROM institution.assignment_groups(%L)',
+  (SELECT copy_id FROM pair WHERE source_id = pg_temp.id('z5')))), '0',
+  'the copy of the group assignment Z5 has no group: it is an assignment of the whole of K4');
+SELECT is((SELECT count(*) FROM institution.assignment_group WHERE assignment_id = pg_temp.id('z5')), 1::bigint,
+  'Z5 keeps its group');
+SELECT is(pg_temp.student_rows((SELECT array_agg(copy_id) FROM pair)), 0::bigint,
+  'no copy has a row about a student: no acknowledgment, extension, deadline per work, state, event, mark or submission');
+SELECT is(pg_temp.student_rows(ARRAY[pg_temp.id('copy1'), pg_temp.id('copy2')]), 0::bigint,
+  'neither have the single copies');
+SELECT is(pg_temp.ask('ana', $$ SELECT count(*)::text FROM institution.student_assignments() WHERE course_id = {k4} $$),
+  '0', 'Ana, a student of K1, gets nothing in K4');
+
+-- 5. The same key again answers the same pairs and writes nothing.
+CREATE TEMP TABLE before_replay AS SELECT count(*) AS n, (SELECT count(*) FROM institution.work_milestone) AS m
+  FROM institution.assignment;
+SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', '{key3}', '365'), (SELECT val FROM ref WHERE name = 'pairs'),
+  'a replay of the request key answers the same pairs in the same order');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_replay), 'and writes no assignment');
+SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_replay), 'and no milestone');
+SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', '{key3}', '366'), 'ZD409',
+  'the same key with another shift is a conflict');
+INSERT INTO ref VALUES ('z7', '00000000-0000-4000-8000-0000000000a7');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('z7'), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('z7'), 1, 'Naknadni esej', 'Upute.', 'essay', now(), now() + interval '40 days', 'prohibited', '{}',
+        'basic', false, pg_temp.id('vesna'));
+SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', '{key3}', '365'), 'ZD409',
+  'a replay after an assignment was added to K1 is a conflict, not one more copy');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_replay) + 1,
+  'and writes nothing but the added source assignment');
+-- Z7 stays in K1 (a version is never deleted); section 6 counts it.
+INSERT INTO ref SELECT 'pairs4', pg_temp.course_copy('marko', '{k2}', '{k4}', '{key4}', '0');
+SELECT is((SELECT val FROM ref WHERE name = 'pairs4'), (
+  SELECT pg_temp.id('z2')::text || '>' || a.id::text FROM institution.assignment a
+   WHERE a.request_id = md5(pg_temp.id('key4')::text || pg_temp.id('z2')::text)::uuid AND a.created_by = pg_temp.id('marko')),
+  'Marko, who teaches K2 and K4, copies K2 into K4 without a shift');
+SELECT is((SELECT v.due_at FROM institution.assignment a JOIN institution.assignment_version v ON v.assignment_id = a.id
+            WHERE a.request_id = md5(pg_temp.id('key4')::text || pg_temp.id('z2')::text)::uuid),
+  (SELECT due_at FROM institution.assignment_version WHERE assignment_id = pg_temp.id('z2')),
+  'with shift 0 the copy keeps the deadline');
+SELECT is(pg_temp.course_copy('vesna', '{k5}', '{k4}', 'gen_random_uuid()', '0'), 'none',
+  'a course without assignments copies nothing');
+
+-- 6. More than 100 course assignments is ZD422.
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+SELECT ('00000000-0000-4000-8000-0000000b' || lpad(n::text, 4, '0'))::uuid, pg_temp.id('k1'), pg_temp.id('fak_a'), 1,
+       pg_temp.id('vesna')
+  FROM generate_series(1, 95) n;
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+SELECT ('00000000-0000-4000-8000-0000000b' || lpad(n::text, 4, '0'))::uuid, 1, 'Izmišljeni zadatak ' || n,
+       'Upute.', 'essay', now(), now() + interval '30 days', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna')
+  FROM generate_series(1, 95) n;
+SELECT is((SELECT count(*) FROM institution.assignment WHERE course_id = pg_temp.id('k1')), 100::bigint, 'K1 has 100 assignments');
+SELECT is((SELECT count(*)::text FROM unnest(string_to_array(
+  pg_temp.course_copy('vesna', '{k1}', '{k4}', 'gen_random_uuid()', '1'), ','))), '100', '100 are copied');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+VALUES ('00000000-0000-4000-8000-0000000b0101', pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+                                            ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES ('00000000-0000-4000-8000-0000000b0101', 1, 'Izmišljeni zadatak 101', 'Upute.', 'essay', now(),
+        now() + interval '30 days', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna'));
+CREATE TEMP TABLE before_limit AS SELECT count(*) AS n FROM institution.assignment;
+SELECT is(pg_temp.course_copy('vesna', '{k1}', '{k4}', 'gen_random_uuid()', '1'), 'ZD422', '101 assignments are ZD422');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_limit), 'and nothing is written');
+
+-- 6b. A milestone that the new deadline would move past the table's range is ZD422, not the
+-- table's error that quotes the row; without a new deadline the same copy goes through.
+INSERT INTO ref VALUES ('key5', '00000000-0000-4000-8000-00000000c2f5'), ('key6', '00000000-0000-4000-8000-00000000c2f6');
+INSERT INTO institution.work_milestone (institution_id, assignment_id, position, title, due_at)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z2'), 1, 'Izmišljeni kasni međurok', '9999-12-31T00:00:00Z');
+CREATE TEMP TABLE before_range AS SELECT count(*) AS n, (SELECT count(*) FROM institution.work_milestone) AS m
+  FROM institution.assignment;
+SELECT is(substr(pg_temp.ask('marko', format(
+  $$ SELECT institution.copy_assignment({z2}, {k4}, {key5}, NULL, %L::timestamptz) $$,
+  (SELECT due_at + interval '30 days' FROM institution.assignment_version WHERE assignment_id = pg_temp.id('z2')))), 1, 5),
+  'ZD422', 'a deadline that would move a milestone past the year 9999 is ZD422');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_range), 'and writes no assignment');
+SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_range), 'and no milestone');
+-- Without a new deadline the milestone keeps its date, which is past Z2's deadline: that is
+-- outside the copy's window as well (6c), so it is ZD422 too and writes nothing.
+SELECT is(substr(pg_temp.ask('marko', $$ SELECT institution.copy_assignment({z2}, {k4}, {key6}, NULL, NULL) $$), 1, 5),
+  'ZD422', 'without a new deadline a milestone past Z2''s deadline is ZD422 too');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_range), 'and writes no assignment either');
+
+-- 6c. Every milestone of a copy falls in the copy's [opens_at, due_at], the rule of
+-- app.replace_assignment_milestones; otherwise the whole call is ZD422 and nothing is written
+-- (orchestrator's decision on Ductus#2063). Z1 opens now and is due in 30 days; its dated
+-- milestones are in 5 and 15 days.
+INSERT INTO ref VALUES ('key7', '00000000-0000-4000-8000-00000000c2f7'), ('key8', '00000000-0000-4000-8000-00000000c2f8'),
+  ('key9', '00000000-0000-4000-8000-00000000c2f9');
+CREATE TEMP TABLE before_window AS SELECT count(*) AS n, (SELECT count(*) FROM institution.work_milestone) AS m,
+  (SELECT count(*) FROM institution.assignment_version) AS v, (SELECT count(*) FROM institution.assignment_rubric_version) AS r
+  FROM institution.assignment;
+GRANT SELECT ON before_window TO PUBLIC;
+SELECT is(substr(pg_temp.ask('vesna', format(
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key7}, %L::timestamptz, NULL) $$, now() + interval '6 days')), 1, 5),
+  'ZD422', 'a new opening alone, after Z1''s first milestone, is ZD422');
+SELECT is(substr(pg_temp.ask('vesna', format(
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key8}, %L::timestamptz, %L::timestamptz) $$,
+  now() + interval '3 days', now() + interval '20 days')), 1, 5),
+  'ZD422', 'a narrower window (deadline 10 days earlier takes the first milestone before the new opening) is ZD422');
+SELECT is((SELECT count(*) FROM institution.assignment), (SELECT n FROM before_window), 'neither writes an assignment');
+SELECT is((SELECT count(*) FROM institution.assignment_version), (SELECT v FROM before_window), 'nor a version');
+SELECT is((SELECT count(*) FROM institution.assignment_rubric_version), (SELECT r FROM before_window), 'nor a rubric');
+SELECT is((SELECT count(*) FROM institution.work_milestone), (SELECT m FROM before_window), 'nor a milestone');
+SELECT is((SELECT count(*) FROM institution.assignment WHERE request_id IN (pg_temp.id('key7'), pg_temp.id('key8'))),
+  0::bigint, 'no assignment is kept under either key');
+-- The window holds its ends: opening exactly at the first milestone, the copy is made.
+INSERT INTO ref SELECT 'copy9', pg_temp.ask('vesna', format(
+  $$ SELECT institution.copy_assignment({z1}, {k4}, {key9}, %L::timestamptz, NULL) $$,
+  (SELECT due_at FROM institution.work_milestone WHERE assignment_id = pg_temp.id('z1') AND position = 1)));
+SELECT is(pg_temp.milestones(pg_temp.id('copy9')), pg_temp.milestones(pg_temp.id('z1')),
+  'a new opening alone on the first milestone''s date is made, the milestones as they are');
+
+-- 7. Only the application may run it, through the function only.
+SELECT is_definer('institution', 'copy_course_assignments', ARRAY['uuid', 'uuid', 'uuid', 'integer'],
+  'copy_course_assignments is SECURITY DEFINER');
+SELECT is((SELECT proconfig FROM pg_proc WHERE oid = 'institution.copy_course_assignments(uuid,uuid,uuid,integer)'::regprocedure),
+  ARRAY['search_path=""'], 'with an empty search_path');
+SELECT is_empty(
+  $$ SELECT r.rolname FROM (SELECT rolname::text FROM pg_roles WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin
+                            UNION ALL SELECT 'public') r
+      WHERE r.rolname NOT IN ('ductus_app', 'ductus_identity')
+        AND CASE WHEN r.rolname = 'public'
+                 THEN EXISTS (SELECT 1 FROM pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
+                               WHERE p.oid = 'institution.copy_course_assignments(uuid,uuid,uuid,integer)'::regprocedure
+                                 AND x.grantee = 0 AND x.privilege_type = 'EXECUTE')
+                 ELSE has_function_privilege(r.rolname, 'institution.copy_course_assignments(uuid,uuid,uuid,integer)', 'EXECUTE') END $$,
+  'EXECUTE only for ductus_app (and the owner role)');
+
+SELECT * FROM finish();
+ROLLBACK;

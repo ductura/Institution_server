@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6645);
+SELECT plan(6656);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -674,6 +674,7 @@ SELECT bag_eq(
     'deadline_extensions(p_assignment_id uuid) definer app',
     'student_deadline_history(p_assignment_id uuid) definer app',
     'copy_assignment(p_assignment_id uuid, p_course_id uuid, p_request_id uuid, p_opens_at timestamp with time zone, p_due_at timestamp with time zone) definer app',
+    'copy_course_assignments(p_source_course uuid, p_target_course uuid, p_request_id uuid, p_shift_days integer) definer app',
       'list_notifications(p_before uuid, p_reminder_seconds integer) definer app',
       'list_revision_notifications(p_before uuid) definer app',
       'read_notification(p_id uuid) definer app',
@@ -2452,6 +2453,20 @@ FROM (VALUES
   ('anon', 'ZD401')
 ) AS c (actor, result);
 
+-- 1k2. FUN-KOPIJA-BAZA: copying every assignment of a course only through
+-- institution.copy_course_assignments, which needs the caller to teach both
+-- courses. One cell per actor copying K1 into K1; Vesna passes the relation
+-- check and stops at the input (the same course twice), so the matrix writes
+-- no assignment. The copy itself is in 302-course-assignments-copy.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM institution.copy_course_assignments({k1}, {k1}, gen_random_uuid(), 0) $$), 1, 5),
+  c.result, format('FUN-KOPIJA-BAZA: %s copies the assignments of K1 into K1: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD422'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
+  ('boris', 'ZD403'), ('nina', 'ZD403'), ('tomo', 'ZD403'), ('lea', 'ZD403'), ('petra', 'ZD403'),
+  ('anon', 'ZD401')
+) AS c (actor, result);
+
 -- SRV-1103: actor-level cases are in 161-work-milestone-access.sql.
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
@@ -3376,6 +3391,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.confirm_teacher_role(uuid)'), ('institution.consultation_slot_details(text)'),
   ('institution.consultation_slots(text)'),
   ('institution.copy_assignment(uuid,uuid,uuid,timestamp with time zone,timestamp with time zone)'),
+  ('institution.copy_course_assignments(uuid,uuid,uuid,integer)'),
   ('institution.course_groups(uuid)'),
   ('institution.create_assignment(uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer)'),
   ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer)'),
