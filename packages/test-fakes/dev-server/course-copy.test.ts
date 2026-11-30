@@ -149,6 +149,38 @@ describe("course assignments copy", () => {
     expect(made.status).toBe(201);
   });
 
+  it("moves the dates by Zagreb calendar days across the start of summer time", async () => {
+    const { state, teacher, copy } = await setUp();
+    // Invented dates around 28. 3. 2027, when Europe/Zagreb moves from +01:00 to +02:00.
+    const source = state.assignments.find((a) => a.id === IDS.assignment)!;
+    source.content = {
+      ...source.content,
+      opensAt: "2027-03-15T08:00:00.000Z",
+      dueAt: "2027-03-26T22:59:00.000Z",
+    };
+    const put = await send(state, milestonesOf(IDS.assignment), {
+      method: "PUT",
+      headers: teacher,
+      body: { milestones: [{ title: "Izmišljeni nacrt", dueAt: "2027-03-24T11:00:00.000Z" }] },
+    });
+    expect(put.status).toBe(200);
+    const made = await copy(teacher, IDS.course, {
+      requestKey: "00000000-0000-4000-8000-000000220031",
+      targetCourseId: IDS.emptyCourse,
+      shiftDays: 7,
+    });
+    expect(made.status).toBe(201);
+    const main = (made.json as Copies).copies.find((c) => c.sourceId === IDS.assignment)!;
+    const copied = state.assignments.find((a) => a.id === main.id)!;
+    // 09:00 the week before stays 09:00 (still +01:00); 23:59 and 12:00 stay 23:59 and 12:00
+    // local time, an hour less of elapsed time than seven days.
+    expect(copied.content.opensAt).toBe("2027-03-22T08:00:00.000Z");
+    expect(copied.content.dueAt).toBe("2027-04-02T21:59:00.000Z");
+    expect((await send(state, milestonesOf(main.id), { headers: teacher })).json).toMatchObject({
+      milestones: [{ title: "Izmišljeni nacrt", dueAt: "2027-03-31T10:00:00.000Z" }],
+    });
+  });
+
   it("a single assignment copy carries the milestones too, moved with its deadline", async () => {
     const { state, teacher } = await setUp();
     await send(state, milestonesOf(IDS.assignment), {

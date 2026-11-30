@@ -2,19 +2,18 @@
 // FUN-KOPIJA-SRV): a teacher of both courses copies every assignment of the source course that is
 // not a mentorship's into the target, ordered by deadline, title and id. Each copy is what
 // teacher.assignment-copy.post makes (assignment-copy-routes.ts: version 1, the rubric and the
-// milestones), under the key md5(requestKey || source id), with both dates moved by shiftDays days
-// (here elapsed days, not Zagreb calendar days). Every copy is checked before any is written, so a
+// milestones), under the key md5(requestKey || source id), with both dates moved by shiftDays
+// calendar days of Europe/Zagreb (the local time of day stays). Every copy is checked before any is written, so a
 // refusal writes nothing. The same key with the same arguments answers the same pairs; other
 // arguments, or an assignment added to the source since, are 409. The real rules are
 // institution.copy_course_assignments (20261221220000).
 import { createHash } from "node:crypto";
 
-import { planAssignmentCopy } from "./assignment-copy-routes.ts";
+import { planAssignmentCopy, shiftZagrebDays } from "./assignment-copy-routes.ts";
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type State } from "./state.ts";
 
 const MAX_COPIES = 100;
-const DAY_MS = 86_400_000;
 
 /** Each course copy request by teacher and key: its arguments and the sources in order. */
 const REQUESTS = new WeakMap<State, Map<string, { args: string; sourceIds: readonly string[] }>>();
@@ -28,7 +27,7 @@ function copyKey(requestKey: string, sourceId: string): string {
 }
 
 const shifted = (instant: string, days: number) =>
-  new Date(Date.parse(instant) + days * DAY_MS).toISOString();
+  new Date(shiftZagrebDays(Date.parse(instant), days)).toISOString();
 
 export const COURSE_COPY_HANDLERS: Handlers = {
   "teacher.course-assignments-copy.post": ({ state, account, params, body }) => {

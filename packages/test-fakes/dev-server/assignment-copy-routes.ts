@@ -4,9 +4,10 @@
 // new dates. Nothing about students is copied: no acknowledgment, read,
 // work language exception or work. The rubric of the source's latest version
 // is carried as version 1 of the copy's own, and the milestones are carried
-// moved by as much as the deadline (FUN-KOPIJA-BAZA; here by elapsed time, not
-// by Zagreb calendar days). The real rules are institution.copy_assignment
-// (20261202190400, 20261221220000).
+// moved by as much as the deadline (FUN-KOPIJA-BAZA): by the deadline's change in
+// Europe/Zagreb calendar days, keeping the local time of day, plus the rest as
+// elapsed time. The real rules are institution.copy_assignment (20261202190400,
+// 20261221220000).
 import { randomUUID } from "node:crypto";
 
 import {
@@ -18,6 +19,53 @@ import type { Handlers } from "./server.ts";
 import { parseInstant, teachesCourse, type Assignment, type Course, type State } from "./state.ts";
 
 const AI_POLICIES = ["prohibited", "partially_allowed", "encouraged"] as const;
+
+const DAY_MS = 86_400_000;
+const ZAGREB = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Zagreb",
+  hourCycle: "h23",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  second: "numeric",
+});
+
+/** The local time of Europe/Zagreb at `ms`, read as if it were UTC. */
+function zagrebWall(ms: number): number {
+  const p: Partial<Record<string, number>> = {};
+  for (const { type, value } of ZAGREB.formatToParts(ms)) p[type] = Number(value);
+  return (
+    Date.UTC(
+      p.year ?? 0,
+      (p.month ?? 1) - 1,
+      p.day ?? 1,
+      p.hour ?? 0,
+      p.minute ?? 0,
+      p.second ?? 0,
+    ) +
+    (((ms % 1000) + 1000) % 1000)
+  );
+}
+
+/**
+ * `ms` moved by `days` calendar days of Europe/Zagreb, keeping the local time of day, as
+ * `(t AT TIME ZONE 'Europe/Zagreb' + days) AT TIME ZONE 'Europe/Zagreb'` does in the database: a
+ * local time the new day does not have is read in the offset before the change (an hour later),
+ * one it has twice is the later of the two.
+ */
+export function shiftZagrebDays(ms: number, days: number): number {
+  if (days === 0) return ms;
+  const wall = zagrebWall(ms) + days * DAY_MS;
+  const first = wall - (zagrebWall(wall) - wall);
+  return wall - (zagrebWall(first) - first);
+}
+
+/** How many Europe/Zagreb calendar days lie between the dates of `from` and `to`. */
+function zagrebDaysBetween(from: number, to: number): number {
+  return Math.floor(zagrebWall(to) / DAY_MS) - Math.floor(zagrebWall(from) / DAY_MS);
+}
 
 /** The key of each copy and what it was made with, per fake state. */
 const COPIES = new WeakMap<State, Map<string, { id: string; content: string }>>();
@@ -62,10 +110,15 @@ export function planAssignmentCopy(
   }
   // As in the database, the milestones are checked and carried only when the copy is made: a
   // replay answers the earlier copy whatever they are now.
+  // The move is the deadline's, as in the database: its change in Zagreb calendar days, plus the
+  // rest as elapsed time (none when the deadline moved by whole days).
+  const from = Date.parse(source.content.dueAt);
+  const days = zagrebDaysBetween(from, Date.parse(dueAt));
+  const rest = Date.parse(dueAt) - shiftZagrebDays(from, days);
   const milestones = shiftedAssignmentMilestones(
     state,
     source.id,
-    Date.parse(dueAt) - Date.parse(source.content.dueAt),
+    (at) => shiftZagrebDays(at, days) + rest,
     opensAt,
     dueAt,
   );
