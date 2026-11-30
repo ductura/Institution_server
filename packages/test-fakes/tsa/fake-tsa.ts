@@ -17,7 +17,8 @@ import { createTestPki, type TestCertificate, type TestPki } from "./pki.ts";
 // - timeout: never answers; only an abort of the request ends it;
 // - untrusted-root: a valid token from a TSA under a root nobody trusts;
 // - wrong-ess-cert-id: ESSCertIDv2 names a different certificate;
-// - stale-gen-time: genTime one day before the request.
+// - stale-gen-time: genTime one day before the request;
+// - wrong-content-type: a correct token sent as application/octet-stream.
 // Whatever the mode, a body that is not a TimeStampReq with a 32-byte SHA-256
 // imprint is refused with PKIStatus rejection (badDataFormat) and recorded
 // with `valid: false`.
@@ -33,6 +34,7 @@ export const FAKE_TSA_MODES = [
   "untrusted-root",
   "wrong-ess-cert-id",
   "stale-gen-time",
+  "wrong-content-type",
 ] as const;
 
 export type FakeTsaMode = (typeof FAKE_TSA_MODES)[number];
@@ -45,6 +47,8 @@ export const OID_SIGNING_CERTIFICATE_V2 = "1.2.840.113549.1.9.16.2.47";
 /** The example arc of X.660 (2.999): a policy no real TSA uses. */
 export const FAKE_TSA_POLICY = "2.999.1";
 const TIME_STAMP_REPLY = "application/timestamp-reply";
+/** What a misconfigured proxy or TSA may send instead (wrong-content-type). */
+const WRONG_CONTENT_TYPE = "application/octet-stream";
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** PKIFailureInfo badDataFormat is bit 5. */
 const BAD_DATA_FORMAT_BITS = 0b0000_0100;
@@ -215,10 +219,10 @@ function abortReason(signal: AbortSignal): unknown {
   return signal.reason ?? new DOMException("This operation was aborted", "AbortError");
 }
 
-function reply(body: Uint8Array): Response {
+function reply(body: Uint8Array, contentType: string = TIME_STAMP_REPLY): Response {
   return new Response(new Uint8Array(body).buffer, {
     status: 200,
-    headers: { "content-type": TIME_STAMP_REPLY },
+    headers: { "content-type": contentType },
   });
 }
 
@@ -279,6 +283,7 @@ export async function createFakeTsa(options: FakeTsaOptions): Promise<FakeTsa> {
         });
       case "valid":
       case "timeout":
+      case "wrong-content-type":
         return grantedResponse(parsed, pki.tsa, chain, base);
     }
   };
@@ -306,7 +311,10 @@ export async function createFakeTsa(options: FakeTsaOptions): Promise<FakeTsa> {
         });
       if (parsed === null)
         return reply(statusOnly(pkijs.PKIStatus.rejection, BAD_DATA_FORMAT_BITS));
-      return reply(await answer(parsed));
+      return reply(
+        await answer(parsed),
+        mode === "wrong-content-type" ? WRONG_CONTENT_TYPE : TIME_STAMP_REPLY,
+      );
     },
   };
 }

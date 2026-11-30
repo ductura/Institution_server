@@ -172,6 +172,7 @@
     "timeout": "Pružatelj žiga vremena nije odgovorio na vrijeme.",
     "unavailable": "Pružatelj žiga vremena trenutačno nije dostupan.",
     "http_status": "Pružatelj žiga vremena vratio je neočekivan HTTP status.",
+    "content_type": "Odgovor pružatelja žiga vremena nema vrstu sadržaja application/timestamp-reply.",
     "malformed": "Odgovor pružatelja žiga vremena nije ispravan DER zapis žiga.",
     "rejected": "Pružatelj žiga vremena odbio je zahtjev.",
     "imprint_algorithm": "Žig vremena nije izdan nad otiskom SHA-256.",

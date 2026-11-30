@@ -18,5 +18,6 @@ Lažni TSA RFC 3161 za ISTR-2 korak 2. **Samo lokalno i u CI-ju (D-09).** Testov
 | `untrusted-root`      | ispravan žig TSA-a pod korijenom kojem se ne vjeruje | `TSA_CHAIN`               |
 | `wrong-ess-cert-id`   | ESSCertIDv2 imenuje drugi certifikat                 | `TSA_ESS_CERT_ID`         |
 | `stale-gen-time`      | `genTime` dan prije zahtjeva                         | `TSA_GEN_TIME`            |
+| `wrong-content-type`  | ispravan žig s vrstom `application/octet-stream`     | `TSA_CONTENT_TYPE`        |
 
 Tablicu provjerava `server/external/tsa/golden.integration.test.ts`; sam lažni TSA provjerava `fake-tsa.test.ts`.

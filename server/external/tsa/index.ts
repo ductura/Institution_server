@@ -3,6 +3,7 @@
 // first caller; until then only tests use it, with the fake TSA.
 export {
   anyVerified,
+  isTimeStampReply,
   MAX_RESPONSE_BYTES,
   requestTimeStamp,
   stampWithAll,

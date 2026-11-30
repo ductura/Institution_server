@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   anyVerified,
+  isTimeStampReply,
   MAX_RESPONSE_BYTES,
   parseCertificates,
   requestTimeStamp,
@@ -38,6 +39,8 @@ const CONFIG: TsaConfig = {
   initialBackoffMs: 1000,
   clockSkewMs: 60_000,
 };
+
+const REPLY = { "content-type": "application/timestamp-reply" };
 
 let pki: TestPki;
 let trust: TrustMaterial;
@@ -105,6 +108,69 @@ describe("requestTimeStamp transport", () => {
     expect(!result.ok && result.error.code).toBe("TSA_HTTP_STATUS");
   });
 
+  it.each([
+    "application/timestamp-reply",
+    "Application/TimeStamp-Reply",
+    "  application/timestamp-reply  ",
+    "application/timestamp-reply; charset=binary",
+    'application/timestamp-reply;name="a;b \\" c"',
+    "application/timestamp-reply ;a=b ; c=d;",
+  ])("accepts the content type %j", (value) => {
+    expect(isTimeStampReply(value)).toBe(true);
+  });
+
+  it.each([
+    null,
+    "",
+    "application/octet-stream",
+    "text/html; charset=utf-8",
+    "application/timestamp-response",
+    "application/timestamp-query",
+    "application/timestamp-reply-x",
+    "application/timestamp-replyx; a=b",
+    "application/timestamp-reply, text/html",
+    "application/timestamp-reply; charset",
+    "application/timestamp-reply; =b",
+    "application/timestamp-reply; a=b c",
+    'application/timestamp-reply; a="unterminated',
+    "application/timestamp-reply; a=\u0161",
+  ])("refuses the content type %j", (value) => {
+    expect(isTimeStampReply(value)).toBe(false);
+  });
+
+  it.each([
+    ["no header", undefined],
+    ["text/html", "text/html; charset=utf-8"],
+    ["octet-stream", "application/octet-stream"],
+  ])("a granted token with %s is TSA_CONTENT_TYPE, the body unread", async (_, contentType) => {
+    const tsa = await fake("valid");
+    let pulled = 0;
+    const result = await requestTimeStamp(
+      ENDPOINT,
+      DIGEST,
+      trust,
+      60_000,
+      depsFor(async (url, init) => {
+        const real = new Uint8Array(await (await tsa.fetch(url, init)).arrayBuffer());
+        const body = new ReadableStream<Uint8Array>(
+          {
+            pull(controller) {
+              pulled++;
+              controller.enqueue(real);
+              controller.close();
+            },
+          },
+          { highWaterMark: 0 },
+        );
+        const headers = new Headers();
+        if (contentType !== undefined) headers.set("content-type", contentType);
+        return new Response(body, { status: 200, headers });
+      }),
+    );
+    expect(!result.ok && result.error.code).toBe("TSA_CONTENT_TYPE");
+    expect(pulled).toBe(0);
+  });
+
   it("a body over the limit is TSA_MALFORMED and is not read to the end", async () => {
     const declared = await requestTimeStamp(
       ENDPOINT,
@@ -115,7 +181,10 @@ describe("requestTimeStamp transport", () => {
         async () =>
           new Response(new Uint8Array(16), {
             status: 200,
-            headers: { "content-length": String(MAX_RESPONSE_BYTES + 1) },
+            headers: {
+              "content-length": String(MAX_RESPONSE_BYTES + 1),
+              "content-type": "application/timestamp-reply",
+            },
           }),
       ),
     );
@@ -132,7 +201,7 @@ describe("requestTimeStamp transport", () => {
       DIGEST,
       trust,
       60_000,
-      depsFor(async () => new Response(endless, { status: 200 })),
+      depsFor(async () => new Response(endless, { status: 200, headers: REPLY })),
     );
     expect(!streamed.ok && streamed.error.code).toBe("TSA_MALFORMED");
     expect(pulled).toBeLessThan(10);
@@ -144,7 +213,7 @@ describe("requestTimeStamp transport", () => {
       DIGEST,
       trust,
       60_000,
-      depsFor(async () => new Response(null, { status: 200 })),
+      depsFor(async () => new Response(null, { status: 200, headers: REPLY })),
     );
     expect(!result.ok && result.error.code).toBe("TSA_MALFORMED");
   });

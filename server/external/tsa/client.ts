@@ -31,6 +31,34 @@ export type TsaStampOutcome = {
   readonly result: TsaResult<VerifiedTimeStamp>;
 };
 
+// RFC 9110 §8.3.1 and §5.6: media-type = type "/" subtype parameters, with
+// parameters = *( OWS ";" OWS [ token "=" ( token / quoted-string ) ] ).
+const TOKEN = "[!#$%&'*+.^_`|~0-9A-Za-z-]+";
+const QUOTED =
+  '"(?:[\\t \\x21\\x23-\\x5b\\x5d-\\x7e\\x80-\\xff]|\\\\[\\t \\x21-\\x7e\\x80-\\xff])*"';
+const PARAMETERS = new RegExp(
+  `^(?:[ \\t]*;[ \\t]*(?:${TOKEN}=(?:${TOKEN}|${QUOTED}))?)*[ \\t]*$`,
+  "u",
+);
+
+/**
+ * True only for application/timestamp-reply (RFC 3161 §3.4), in any letter
+ * case, with or without well-formed parameters. A missing header, another
+ * media type (text/html of a captive portal, application/octet-stream) or a
+ * malformed parameter list is refused before the body is read.
+ */
+export function isTimeStampReply(contentType: string | null): boolean {
+  if (contentType === null) return false;
+  const trimmed = contentType.replace(/^[ \t]+/u, "");
+  const semicolon = trimmed.indexOf(";");
+  const essence = (semicolon === -1 ? trimmed : trimmed.slice(0, semicolon)).replace(
+    /[ \t]+$/u,
+    "",
+  );
+  if (essence.toLowerCase() !== TIME_STAMP_REPLY) return false;
+  return PARAMETERS.test(semicolon === -1 ? "" : trimmed.slice(semicolon));
+}
+
 /** Failures that come from the caller, not the TSA: another attempt cannot help. */
 const NOT_RETRIED: ReadonlySet<TsaErrorCode> = new Set([
   "TSA_DIGEST_INVALID",
@@ -92,6 +120,10 @@ export async function requestTimeStamp(
     if (response.status !== 200) {
       await response.body?.cancel();
       return tsaFailure("TSA_HTTP_STATUS");
+    }
+    if (!isTimeStampReply(response.headers.get("content-type"))) {
+      await response.body?.cancel();
+      return tsaFailure("TSA_CONTENT_TYPE");
     }
     der = await readBody(response);
   } catch {

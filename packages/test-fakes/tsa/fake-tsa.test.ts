@@ -94,6 +94,13 @@ describe("createFakeTsa", () => {
     ]);
   });
 
+  it("wrong-content-type sends a granted token as application/octet-stream", async () => {
+    const tsa = await createFakeTsa({ mode: "wrong-content-type", pki });
+    const response = await tsa.fetch(TSA_URL, { method: "POST", body: request().slice() });
+    expect(response.headers.get("content-type")).toBe("application/octet-stream");
+    expect(status(await response.arrayBuffer())).toBe(pkijs.PKIStatus.granted);
+  });
+
   it("timeout never answers until the request is aborted", async () => {
     const tsa = await createFakeTsa({ mode: "timeout", pki });
     const controller = new AbortController();
