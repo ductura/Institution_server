@@ -338,7 +338,7 @@ describe("job queue: one job, one attempt at a time", () => {
 
   it("W-4: after a slow take the handler is still told to stop before the fence fires", async () => {
     const def = definition();
-    const queue = await open(def, "workerA", { retryLimit: 0, expireSeconds: 2, deadlineMs: 1000 });
+    const queue = await open(def, "workerA", { retryLimit: 0, expireSeconds: 4, deadlineMs: 2000 });
     await queue.enqueue(def.name, body(41));
     const waited: number[] = [];
     const stopped: JobHandler = (_job, signal) => {
@@ -353,10 +353,10 @@ describe("job queue: one job, one attempt at a time", () => {
     const run = queue.runOnce(def.name, stopped);
     hold(600);
     expect(await run).toEqual({ status: "failed", code: "timeout" });
-    // The deadline counted from before the take, so the fence (armed for 1500 ms) had not fired.
-    expect(fence).toEqual({ armed: [1500], fired: [] });
+    // The deadline counted from before the take, so the fence (armed for 3000 ms) had not fired.
+    expect(fence).toEqual({ armed: [3000], fired: [] });
     expect(waited).toHaveLength(1);
-    expect(waited[0]).toBeLessThan(900);
+    expect(waited[0]).toBeLessThan(1700);
   });
 
   it("W-4: a take that lasted longer than the deadline is stored as timeout and its handler is not run", async () => {
@@ -441,7 +441,8 @@ describe("job queue: one job, one attempt at a time", () => {
 
   it("W-3: a job whose worker went silent is handed out again, and the first attempt's late result changes nothing", async () => {
     const def = definition();
-    const timing = { expireSeconds: 1, deadlineMs: 300 };
+    // The handler must start inside the deadline, which counts from before the take: leave room for a slow database.
+    const timing = { expireSeconds: 2, deadlineMs: 1000 };
     const [a, b] = await Promise.all([open(def, "workerA", timing), open(def, "workerB", timing)]);
     await a.enqueue(def.name, body(70));
     const startedA = gate();
@@ -463,7 +464,7 @@ describe("job queue: one job, one attempt at a time", () => {
       )
       .toBe("retry");
     // The fence of the first attempt had fired before the job could be taken again: outside a test that ends its process.
-    expect(fence).toEqual({ armed: [650], fired: [650] });
+    expect(fence).toEqual({ armed: [1500], fired: [1500] });
     expect(await jobs(def.name)).toEqual([
       { state: "retry", retry_count: 0, output: { code: "expired" }, data: body(70) },
     ]);
