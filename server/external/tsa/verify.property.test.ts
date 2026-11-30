@@ -152,22 +152,23 @@ describe("arbitrary input", () => {
     throw new Error("intermediate signature not found");
   }
 
+  // One unused bit: DER (X.690 §11.2.1) wants it zero. The last byte of the
+  // signature is random, so each case sets its lowest bit: odd, the DER check
+  // refuses the response first; even, the response is DER and the path check
+  // refuses the unused bit.
   it.each([
-    ["unused bits in the signature BIT STRING", 2],
-    ["the length of the ECDSA signature SEQUENCE", 4],
-  ])("refuses a path certificate with changed %s", async (_, offset) => {
+    ["one unused bit in the signature BIT STRING, last byte even", 2, 0, "TSA_CHAIN"],
+    ["one unused bit in the signature BIT STRING, last byte odd", 2, 1, "TSA_MALFORMED"],
+    ["the length of the ECDSA signature SEQUENCE", 4, null, "TSA_CHAIN"],
+  ] as const)("refuses a path certificate with %s", async (_, offset, lowBit, code) => {
     const { at, bitString } = intermediateSignature();
     expect(at).toBeGreaterThan(0);
-    const result = await verifyTimeStampResponse(
-      flip(der, at + bitString + offset, 0x01),
-      expectation,
-      trust,
-    );
-    // One unused bit: DER (X.690 §11.2.1) wants it zero, so when the last byte
-    // of the signature is odd the DER check refuses it first; when it is even
-    // the response is DER and the path check refuses it.
-    const last = der[at + bitString + 1 + (der[at + bitString + 1] ?? 0)] ?? 0;
-    const code = offset === 2 && (last & 1) === 1 ? "TSA_MALFORMED" : "TSA_CHAIN";
+    const changed = flip(der, at + bitString + offset, 0x01);
+    if (lowBit !== null) {
+      const last = at + bitString + 1 + (der[at + bitString + 1] ?? 0);
+      changed[last] = ((changed[last] ?? 0) & 0xfe) | lowBit;
+    }
+    const result = await verifyTimeStampResponse(changed, expectation, trust);
     expect(!result.ok && result.error.code).toBe(code);
   });
 

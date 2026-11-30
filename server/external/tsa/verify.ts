@@ -90,7 +90,9 @@ const MAX_DER_DEPTH = 32;
  * One value at `at` in the distinguished encoding (X.690 §10), and the same for
  * everything nested in it: the offset after it, or null. Lengths are definite
  * and minimal, INTEGER and ENUMERATED minimal, BOOLEAN 0x00 or 0xFF, a BIT
- * STRING has at most 7 unused bits and they are zero (§11.2.1), and of the
+ * STRING has at most 7 unused bits and they are zero (§11.2.1), NULL is empty
+ * (§8.8.2), an OBJECT IDENTIFIER has minimal subidentifiers (§8.19.2), universal
+ * tag 0 is refused, and of the
  * universal types only SEQUENCE and SET are constructed (§10.2: a string, such
  * as the OCTET STRING of eContent, is primitive). BER allows other bytes for
  * the same content; asn1js reads them, so they would carry an accepted response.
@@ -137,6 +139,16 @@ function derValue(bytes: Uint8Array, at: number, end: number, depth: number): nu
   if (tag === 0x03) {
     if (length === 0 || lead > 7 || (length === 1 && lead !== 0)) return null;
     if (((bytes[stop - 1] ?? 0) & ((1 << lead) - 1)) !== 0) return null;
+  }
+  // Universal tag 0 is the end-of-contents of the indefinite length only (§8.1.5).
+  if (tag === 0x00) return null;
+  if (tag === 0x05 && length !== 0) return null;
+  // OBJECT IDENTIFIER and RELATIVE-OID: each subidentifier in the fewest bytes
+  // (§8.19.2: no leading 0x80), and the last byte ends one.
+  if (tag === 0x06 || tag === 0x0d) {
+    if (length === 0 || ((bytes[stop - 1] ?? 0) & 0x80) !== 0) return null;
+    for (let i = next; i < stop; i++)
+      if (bytes[i] === 0x80 && (i === next || ((bytes[i - 1] ?? 0) & 0x80) === 0)) return null;
   }
   return stop;
 }

@@ -46,6 +46,8 @@ beforeAll(async () => {
 const bytes = (...parts: (Uint8Array | readonly number[])[]): Uint8Array =>
   new Uint8Array(parts.flatMap((p) => [...p]));
 
+const zeros = (n: number): number[] => new Array<number>(n).fill(0);
+
 /** A minimal DER length. */
 const length = (n: number): number[] =>
   n < 0x80 ? [n] : n < 0x100 ? [0x81, n] : [0x82, n >> 8, n & 0xff];
@@ -179,8 +181,37 @@ describe("the response is read in DER only", () => {
     ["constructed UTF8String", [0x30, 0x05, 0x2c, 0x03, 0x0c, 0x01, 0x41], false],
     ["SET and an explicit tag", [0x30, 0x04, 0x31, 0x00, 0xa0, 0x00], true],
     ["a byte after the value", [0x30, 0x00, 0x00], false],
-  ])("%s: DER is %s", (_name, value, ok) => {
+    ["a length of more than 3 bytes", [0x04, 0x84, 0x00, 0x00, 0x00, 0x00], false],
+    ["a long length with a leading zero byte", [0x04, 0x82, 0x00, 0x90, ...zeros(0x90)], false],
+    ["a long length of one byte", [0x04, 0x81, 0x90, ...zeros(0x90)], true],
+    ["NULL", [0x30, 0x02, 0x05, 0x00], true],
+    ["NULL with content", [0x30, 0x03, 0x05, 0x01, 0x00], false],
+    ["universal tag 0 inside a definite length", [0x30, 0x02, 0x00, 0x00], false],
+    ["OBJECT IDENTIFIER 1.2.840", [0x06, 0x03, 0x2a, 0x86, 0x48], true],
+    ["empty OBJECT IDENTIFIER", [0x30, 0x02, 0x06, 0x00], false],
+    ["OBJECT IDENTIFIER with a leading 0x80", [0x06, 0x04, 0x2a, 0x80, 0x86, 0x48], false],
+    ["OBJECT IDENTIFIER starting with 0x80", [0x06, 0x02, 0x80, 0x01], false],
+    ["OBJECT IDENTIFIER ending inside a subidentifier", [0x06, 0x02, 0x2a, 0x86], false],
+    ["RELATIVE-OID with a leading 0x80", [0x0d, 0x02, 0x80, 0x01], false],
+  ])("%s: bytes %j", (_name, value, ok) => {
     expect(strictDer(new Uint8Array(value))).toBe(ok);
+  });
+
+  it("refuses a digest algorithm OID with a subidentifier in more bytes than it needs", async () => {
+    // SHA-256 2.16.840.1.101.3.4.2.1; the last subidentifier 1 written as 80 01.
+    const sha256 = [0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
+    const tree = read(der);
+    const first = (node: Node): Node | undefined =>
+      node.tag === 0x06 && [...(node.content ?? [])].join() === sha256.join()
+        ? node
+        : node.children?.map(first).find(Boolean);
+    const oid = first(tree);
+    expect(oid).toBeDefined();
+    oid!.content = new Uint8Array([...sha256.slice(0, -1), 0x80, 0x01]);
+    const changed = write(tree);
+    expect(strictDer(changed)).toBe(false);
+    const result = await verifyTimeStampResponse(changed, expectation, trust);
+    expect(!result.ok && result.error.code).toBe("TSA_MALFORMED");
   });
 
   it("stops the walk past MAX_DER_DEPTH (32) nested values", () => {
