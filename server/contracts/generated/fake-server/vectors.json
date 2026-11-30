@@ -42354,7 +42354,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.203.0",
+        "apiVersion": "1.205.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -42370,7 +42370,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.203.0",
+        "apiVersion": "1.205.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -45087,6 +45087,94 @@
       },
       "body": {
         "locale": "en"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503
+      }
+    }
+  },
+  {
+    "route": "profile.isvu-sync.get",
+    "name": "synced",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni_token-racuna_studenta_0000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "syncedAt": "2026-11-21T09:30:00.000Z",
+        "unrecognized": false
+      }
+    }
+  },
+  {
+    "route": "profile.isvu-sync.get",
+    "name": "unrecognized",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni_token-racuna_studenta_0000000002"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "syncedAt": null,
+        "unrecognized": true
+      }
+    }
+  },
+  {
+    "route": "profile.isvu-sync.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401
+      }
+    }
+  },
+  {
+    "route": "profile.isvu-sync.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni_token-racuna_studenta_0000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403
+      }
+    }
+  },
+  {
+    "route": "profile.isvu-sync.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni_token-racuna_studenta_0000000001"
       }
     },
     "response": {

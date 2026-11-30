@@ -34,6 +34,7 @@ import {
   createInternalInstitutionRoutes,
   createMeRouteFor,
   createStaffAffiliationRouteFor,
+  createIsvuSyncRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
@@ -631,6 +632,8 @@ async function main(): Promise<void> {
       createMeRouteFor(databases.main),
       // SRV-1403: the caller's own staff affiliation, or staff_affiliation_missing.
       createStaffAffiliationRouteFor(databases.main),
+      // SRV-DS-ISVU-SINK: the caller's own last ISVU sync and whether ISVU did not recognise them.
+      createIsvuSyncRouteFor(databases.main),
       // The teacher's courses and access for the teacher shell (SRV-13, Ductus#2028).
       ...createTeacherReadRoutesFor(databases.main),
       createTeacherSubmissionDetailRouteFor(databases.main),
