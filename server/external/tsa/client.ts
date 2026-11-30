@@ -33,30 +33,58 @@ export type TsaStampOutcome = {
 
 // RFC 9110 §8.3.1 and §5.6: media-type = type "/" subtype parameters, with
 // parameters = *( OWS ";" OWS [ token "=" ( token / quoted-string ) ] ).
-const TOKEN = "[!#$%&'*+.^_`|~0-9A-Za-z-]+";
-const QUOTED =
-  '"(?:[\\t \\x21\\x23-\\x5b\\x5d-\\x7e\\x80-\\xff]|\\\\[\\t \\x21-\\x7e\\x80-\\xff])*"';
-const PARAMETERS = new RegExp(
-  `^(?:[ \\t]*;[ \\t]*(?:${TOKEN}=(?:${TOKEN}|${QUOTED}))?)*[ \\t]*$`,
-  "u",
-);
+// The header is chosen by the TSA or by anyone on an http:// path, so it is
+// read once, left to right: no regular expression with nested or adjacent
+// quantifiers that could backtrack (a ReDoS would block the whole process, and
+// neither timeoutMs nor the abort signal can stop synchronous code).
+/** A real reply type with parameters is a few dozen characters; longer is refused unparsed. */
+export const MAX_CONTENT_TYPE_LENGTH = 256;
+const TOKEN = /[!#$%&'*+.^_`|~0-9A-Za-z-]+/uy;
+const QUOTED = /"(?:[\t \x21\x23-\x5b\x5d-\x7e\x80-\xff]|\\[\t \x21-\x7e\x80-\xff])*"/uy;
+
+function isOws(char: string | undefined): boolean {
+  return char === " " || char === "\t";
+}
+
+/** End of a sticky match of `pattern` at `at`, or -1. */
+function matchAt(pattern: RegExp, text: string, at: number): number {
+  pattern.lastIndex = at;
+  return pattern.test(text) ? pattern.lastIndex : -1;
+}
+
+/** True when `text` is a well-formed parameter list (possibly empty), in one pass. */
+function isParameterList(text: string): boolean {
+  let at = 0;
+  for (;;) {
+    while (isOws(text[at])) at++;
+    if (at === text.length) return true;
+    if (text[at] !== ";") return false;
+    at++;
+    while (isOws(text[at])) at++;
+    if (at === text.length || text[at] === ";") continue;
+    const name = matchAt(TOKEN, text, at);
+    if (name === -1 || text[name] !== "=") return false;
+    at = text[name + 1] === '"' ? matchAt(QUOTED, text, name + 1) : matchAt(TOKEN, text, name + 1);
+    if (at === -1) return false;
+  }
+}
 
 /**
  * True only for application/timestamp-reply (RFC 3161 §3.4), in any letter
- * case, with or without well-formed parameters. A missing header, another
- * media type (text/html of a captive portal, application/octet-stream) or a
- * malformed parameter list is refused before the body is read.
+ * case, with or without well-formed parameters. A missing header, a header
+ * longer than MAX_CONTENT_TYPE_LENGTH, another media type (text/html of a
+ * captive portal, application/octet-stream) or a malformed parameter list is
+ * refused before the body is read. Linear in the header length.
  */
 export function isTimeStampReply(contentType: string | null): boolean {
-  if (contentType === null) return false;
-  const trimmed = contentType.replace(/^[ \t]+/u, "");
-  const semicolon = trimmed.indexOf(";");
-  const essence = (semicolon === -1 ? trimmed : trimmed.slice(0, semicolon)).replace(
-    /[ \t]+$/u,
-    "",
-  );
-  if (essence.toLowerCase() !== TIME_STAMP_REPLY) return false;
-  return PARAMETERS.test(semicolon === -1 ? "" : trimmed.slice(semicolon));
+  if (contentType === null || contentType.length > MAX_CONTENT_TYPE_LENGTH) return false;
+  let start = 0;
+  while (isOws(contentType[start])) start++;
+  const semicolon = contentType.indexOf(";", start);
+  let end = semicolon === -1 ? contentType.length : semicolon;
+  while (end > start && isOws(contentType[end - 1])) end--;
+  if (contentType.slice(start, end).toLowerCase() !== TIME_STAMP_REPLY) return false;
+  return semicolon === -1 || isParameterList(contentType.slice(semicolon));
 }
 
 /** Failures that come from the caller, not the TSA: another attempt cannot help. */

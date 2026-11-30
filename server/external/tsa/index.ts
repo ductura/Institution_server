@@ -4,6 +4,7 @@
 export {
   anyVerified,
   isTimeStampReply,
+  MAX_CONTENT_TYPE_LENGTH,
   MAX_RESPONSE_BYTES,
   requestTimeStamp,
   stampWithAll,

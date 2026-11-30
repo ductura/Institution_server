@@ -32,6 +32,7 @@ const EXPECTED: Readonly<Record<FakeTsaMode, TsaErrorCode | "OK">> = {
   "wrong-ess-cert-id": "TSA_ESS_CERT_ID",
   "stale-gen-time": "TSA_GEN_TIME",
   "wrong-content-type": "TSA_CONTENT_TYPE",
+  "hostile-content-type": "TSA_CONTENT_TYPE",
 };
 
 const START = "2026-11-27T03:00:00.000Z";

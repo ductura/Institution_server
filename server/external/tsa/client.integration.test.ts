@@ -171,6 +171,21 @@ describe("requestTimeStamp transport", () => {
     expect(pulled).toBe(0);
   });
 
+  it("a hostile content type from the TSA is TSA_CONTENT_TYPE within timeoutMs, on every attempt", async () => {
+    const tsa = await fake("hostile-content-type");
+    const started = performance.now();
+    const outcome = await stampWithTsa(
+      { ...ENDPOINT, timeoutMs: 2000 },
+      DIGEST,
+      trust,
+      { ...CONFIG, maxAttempts: 4 },
+      depsFor(tsa.fetch),
+    );
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(outcome.attempts).toBe(4);
+    expect(!outcome.result.ok && outcome.result.error.code).toBe("TSA_CONTENT_TYPE");
+  });
+
   it("a body over the limit is TSA_MALFORMED and is not read to the end", async () => {
     const declared = await requestTimeStamp(
       ENDPOINT,

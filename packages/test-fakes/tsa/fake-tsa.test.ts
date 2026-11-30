@@ -3,7 +3,14 @@ import * as pkijs from "pkijs";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { createFakeClock } from "../clock/index.ts";
-import { createFakeTsa, createTestPki, FAKE_TSA_MODES, OID_SHA256, type TestPki } from "./index.ts";
+import {
+  createFakeTsa,
+  createTestPki,
+  FAKE_TSA_MODES,
+  HOSTILE_CONTENT_TYPE,
+  OID_SHA256,
+  type TestPki,
+} from "./index.ts";
 
 const TSA_URL = "https://tsa.ductura.invalid/";
 
@@ -98,6 +105,16 @@ describe("createFakeTsa", () => {
     const tsa = await createFakeTsa({ mode: "wrong-content-type", pki });
     const response = await tsa.fetch(TSA_URL, { method: "POST", body: request().slice() });
     expect(response.headers.get("content-type")).toBe("application/octet-stream");
+    expect(status(await response.arrayBuffer())).toBe(pkijs.PKIStatus.granted);
+  });
+
+  it("hostile-content-type sends a granted token under a malformed reply type", async () => {
+    const tsa = await createFakeTsa({ mode: "hostile-content-type", pki });
+    const response = await tsa.fetch(TSA_URL, { method: "POST", body: request().slice() });
+    const contentType = response.headers.get("content-type") ?? "";
+    expect(contentType).toBe(HOSTILE_CONTENT_TYPE);
+    expect(contentType.startsWith("application/timestamp-reply; ;")).toBe(true);
+    expect(contentType.endsWith("@")).toBe(true);
     expect(status(await response.arrayBuffer())).toBe(pkijs.PKIStatus.granted);
   });
 

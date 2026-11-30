@@ -18,7 +18,10 @@ import { createTestPki, type TestCertificate, type TestPki } from "./pki.ts";
 // - untrusted-root: a valid token from a TSA under a root nobody trusts;
 // - wrong-ess-cert-id: ESSCertIDv2 names a different certificate;
 // - stale-gen-time: genTime one day before the request;
-// - wrong-content-type: a correct token sent as application/octet-stream.
+// - wrong-content-type: a correct token sent as application/octet-stream;
+// - hostile-content-type: a correct token whose content type is
+//   application/timestamp-reply followed by many empty parameters and a stray
+//   byte, the shape that made a backtracking parser run for hours.
 // Whatever the mode, a body that is not a TimeStampReq with a 32-byte SHA-256
 // imprint is refused with PKIStatus rejection (badDataFormat) and recorded
 // with `valid: false`.
@@ -35,6 +38,7 @@ export const FAKE_TSA_MODES = [
   "wrong-ess-cert-id",
   "stale-gen-time",
   "wrong-content-type",
+  "hostile-content-type",
 ] as const;
 
 export type FakeTsaMode = (typeof FAKE_TSA_MODES)[number];
@@ -49,6 +53,8 @@ export const FAKE_TSA_POLICY = "2.999.1";
 const TIME_STAMP_REPLY = "application/timestamp-reply";
 /** What a misconfigured proxy or TSA may send instead (wrong-content-type). */
 const WRONG_CONTENT_TYPE = "application/octet-stream";
+/** Malformed in its last byte after 40 empty parameters, about 110 characters (hostile-content-type). */
+export const HOSTILE_CONTENT_TYPE = `${TIME_STAMP_REPLY};${" ;".repeat(40)}@`;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** PKIFailureInfo badDataFormat is bit 5. */
 const BAD_DATA_FORMAT_BITS = 0b0000_0100;
@@ -284,6 +290,7 @@ export async function createFakeTsa(options: FakeTsaOptions): Promise<FakeTsa> {
       case "valid":
       case "timeout":
       case "wrong-content-type":
+      case "hostile-content-type":
         return grantedResponse(parsed, pki.tsa, chain, base);
     }
   };
@@ -313,7 +320,11 @@ export async function createFakeTsa(options: FakeTsaOptions): Promise<FakeTsa> {
         return reply(statusOnly(pkijs.PKIStatus.rejection, BAD_DATA_FORMAT_BITS));
       return reply(
         await answer(parsed),
-        mode === "wrong-content-type" ? WRONG_CONTENT_TYPE : TIME_STAMP_REPLY,
+        mode === "wrong-content-type"
+          ? WRONG_CONTENT_TYPE
+          : mode === "hostile-content-type"
+            ? HOSTILE_CONTENT_TYPE
+            : TIME_STAMP_REPLY,
       );
     },
   };
