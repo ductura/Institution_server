@@ -96,7 +96,10 @@ export async function runCheckpointVerify(
   if (!verification.ok) return refuse(verification.problem);
   return {
     exitCode: 0,
-    line: `ISPRAVNO: dan ${verification.day}, velicina stabla ${verification.treeSize}`,
+    // Only the size and the root are signed; the day is the record's own word.
+    line:
+      `ISPRAVNO: velicina stabla ${verification.treeSize}, korijen ${verification.rootHash}; ` +
+      `dan ${verification.unsignedDay} iz zapisa nije pod potpisom`,
     problem: null,
   };
 }

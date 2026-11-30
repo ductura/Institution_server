@@ -6,9 +6,10 @@ import {
   readCheckpointEntries,
   verifyDailyCheckpoint,
 } from "./checkpoint.ts";
-import { DAY_MS, MAX_DAILY_ROOT_ENTRIES } from "./daily-root.ts";
+import { DAY_MS, dailyRootOf, MAX_DAILY_ROOT_ENTRIES, verifyDailyRoot } from "./daily-root.ts";
 import {
   createDailyCheckpointService,
+  createDailyRootService,
   DAILY_ROOT_EVERY_MS,
   DAILY_ROOT_JOB,
   DAILY_ROOT_OBJECT_GROUP,
@@ -19,6 +20,7 @@ import {
   DailyRootError,
   registerDailyRoot,
   type DailyCheckpointDeps,
+  type DailyRootDeps,
   type DailyRootJob,
 } from "./job.ts";
 import {
@@ -100,8 +102,9 @@ describe("daily root job", () => {
     expect(note.signatures.map((line) => line.name)).toEqual([ORIGIN]);
     expect(await verifyDailyCheckpoint(record, entries(3), signer.publicKey, ORIGIN)).toEqual({
       ok: true,
-      day: DAY,
       treeSize: 3,
+      rootHash: await dailyRootOf(entries(3)),
+      unsignedDay: DAY,
     });
   });
 
@@ -185,8 +188,9 @@ describe("daily root job", () => {
     ).toBe(true);
     expect(await verifyDailyCheckpoint(record, [], signer.publicKey, ORIGIN)).toEqual({
       ok: true,
-      day: DAY,
       treeSize: 0,
+      rootHash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      unsignedDay: DAY,
     });
   });
 
@@ -258,7 +262,7 @@ describe("daily root job", () => {
   });
 });
 
-// Codex P2 on #1157: MAX_DAILY_ROOT_ENTRIES bounds the entries of one day,
+// Review finding P2 on #1157: MAX_DAILY_ROOT_ENTRIES bounds the entries of one day,
 // never the cumulative log of D-93, so a log past it keeps its daily
 // checkpoint. A full build over a million leaves hashes for minutes, so the
 // read goes through the dry run, which reads and orders exactly as execute
@@ -324,5 +328,129 @@ describe("daily bound of the cumulative log", () => {
     expect(readCheckpointEntries("not a list", DAY)).toBe("entries_malformed");
     expect(readCheckpointEntries([entry(1), entry(1)], DAY)).toBe("entries_malformed");
     expect(dayWithinEntryBound(log, "not a day")).toBe(false);
+  });
+});
+
+// The v1 builder still writes the records and fixtures of format v1 (the
+// portable submission record carries them), so its failure paths keep the
+// cases they had before the job moved to v2.
+describe("v1 builder (createDailyRootService)", () => {
+  function v1(over: Partial<DailyRootDeps> = {}) {
+    const store = createFakeStore();
+    const signer = createFakeSigner();
+    const all: DailyRootDeps = {
+      institutionId: INSTITUTION,
+      readEntries: async () => entries(3),
+      signer,
+      store,
+      ...over,
+    };
+    return { deps: all, store, signer };
+  }
+
+  it("stores one v1 record under the v1 key of the day, verified by verifyDailyRoot", async () => {
+    const { deps: d, store, signer } = v1();
+    const built = await createDailyRootService(d).build(DAY, signal);
+    expect(built.stored).toBe("stored");
+    expect(built.record.count).toBe(3);
+    const key = `v2/${INSTITUTION}/${DAILY_ROOT_OBJECT_GROUP}/${dailyRootObjectHash(DAY)}.json`;
+    expect([...store.objects.keys()]).toEqual([key]);
+    expect(await verifyDailyRoot(built.bytes, entries(3), signer.publicKey)).toEqual({ ok: true });
+  });
+
+  it("a different record for a day already stored is a conflict and is never overwritten", async () => {
+    const store = createFakeStore();
+    const signer = createFakeSigner();
+    await createDailyRootService(
+      v1({ store, signer, readEntries: async () => entries(2) }).deps,
+    ).build(DAY, signal);
+    const before = [...store.objects.values()];
+    await expect(
+      createDailyRootService(v1({ store, signer }).deps).build(DAY, signal),
+    ).rejects.toMatchObject({ code: "daily_root_conflict" });
+    expect([...store.objects.values()]).toEqual(before);
+  });
+
+  it("refuses entries of another day, before or after, and malformed entries, storing nothing", async () => {
+    for (const other of ["2026-11-19", "2026-11-21"]) {
+      const outside = v1({ readEntries: async () => [entry(1), entry(2, 2, other)] });
+      await expect(createDailyRootService(outside.deps).build(DAY, signal)).rejects.toMatchObject({
+        code: "entry_outside_day",
+      });
+      expect(outside.signer.calls + outside.store.objects.size).toBe(0);
+    }
+    const bad = v1({ readEntries: async () => [{ receiptId: "x" }] });
+    await expect(createDailyRootService(bad.deps).build(DAY, signal)).rejects.toMatchObject({
+      code: "entries_malformed",
+    });
+    expect(bad.signer.calls + bad.store.objects.size).toBe(0);
+    await expect(
+      createDailyRootService(v1().deps).build("2026-02-30", signal),
+    ).rejects.toMatchObject({ code: "day_invalid" });
+  });
+
+  it("stores nothing when the signer fails or signs with another key", async () => {
+    const failing = v1();
+    failing.deps.signer.sign = async () =>
+      ({ ok: false, error: { code: "x", message: "x" } }) as never;
+    await expect(createDailyRootService(failing.deps).build(DAY, signal)).rejects.toMatchObject({
+      code: "signing_unavailable",
+    });
+
+    const unavailable = v1();
+    unavailable.deps.signer.publicVerificationKey = async () =>
+      ({ ok: false, error: { code: "x", message: "x" } }) as never;
+    await expect(createDailyRootService(unavailable.deps).build(DAY, signal)).rejects.toMatchObject(
+      { code: "signing_unavailable" },
+    );
+
+    const other = createFakeSigner();
+    const mixed = v1();
+    mixed.deps.signer = {
+      sign: (message) => other.sign(message),
+      publicVerificationKey: () => createFakeSigner("daily-root-test-key").publicVerificationKey(),
+    };
+    await expect(createDailyRootService(mixed.deps).build(DAY, signal)).rejects.toMatchObject({
+      code: "self_check_failed",
+    });
+
+    const renamed = v1();
+    const sign = renamed.deps.signer.sign.bind(renamed.deps.signer);
+    renamed.deps.signer.sign = async (message) => {
+      const signed = await sign(message);
+      return signed.ok ? { ok: true, value: { ...signed.value, keyId: "another-key" } } : signed;
+    };
+    await expect(createDailyRootService(renamed.deps).build(DAY, signal)).rejects.toMatchObject({
+      code: "self_check_failed",
+    });
+    expect(
+      failing.store.objects.size +
+        unavailable.store.objects.size +
+        mixed.store.objects.size +
+        renamed.store.objects.size,
+    ).toBe(0);
+  });
+
+  it("maps storage answers to closed codes", async () => {
+    for (const [answer, code] of [
+      [{ status: "invalid" }, "storage_invalid"],
+      [{ status: "unavailable", reason: "down" }, "storage_unavailable"],
+    ] as const) {
+      const { deps: d, store } = v1();
+      store.answer = answer as never;
+      await expect(createDailyRootService(d).build(DAY, signal)).rejects.toMatchObject({ code });
+    }
+  });
+
+  it("throws the error the composition root gives, or a DailyRootError", async () => {
+    class Given extends Error {}
+    const given = v1({ readEntries: async () => null, fail: (code) => new Given(code) });
+    await expect(createDailyRootService(given.deps).build(DAY, signal)).rejects.toBeInstanceOf(
+      Given,
+    );
+    const plain = v1({ readEntries: async () => null });
+    await expect(createDailyRootService(plain.deps).build(DAY, signal)).rejects.toBeInstanceOf(
+      DailyRootError,
+    );
   });
 });

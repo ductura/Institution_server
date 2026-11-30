@@ -5,7 +5,7 @@
 // §4.1 (RFC 8032 public test key), byte for byte.
 import { spawnSync } from "node:child_process";
 import { createHash, createPublicKey, generateKeyPairSync, sign } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,7 @@ import { canonicalizeJcs } from "../../server/domain/index.ts";
 import {
   createDailyCheckpointService,
   DAILY_CHECKPOINT_FORMAT,
+  dailyRootOf,
   type DailyRootEntry,
   type DailyRootSigner,
 } from "../../server/evidence/daily-root/index.ts";
@@ -71,6 +72,8 @@ const store = {
 const CLI = fileURLToPath(new URL("./index.ts", import.meta.url));
 const signer = createFakeSigner();
 const LOG = [entry(20, 7, "2026-11-18"), ...entries(5)];
+const EMPTY_ROOT_HEX = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const UNSIGNED_DAY = `dan ${DAY} iz zapisa nije pod potpisom`;
 let dir: string;
 
 const ndjson = (rows: readonly unknown[]) =>
@@ -125,9 +128,24 @@ describe("evidence-verify --checkpoint", () => {
   it("passes the untouched log, with entries in any order", async () => {
     expect(await runCheckpointVerify(args(), readLocalFile)).toEqual({
       exitCode: 0,
-      line: `ISPRAVNO: dan ${DAY}, velicina stabla 6`,
+      line: `ISPRAVNO: velicina stabla 6, korijen ${await dailyRootOf(LOG)}; ${UNSIGNED_DAY}`,
       problem: null,
     });
+  });
+
+  it("names the record's day as not signed: a later day passes the same, an earlier one does not", async () => {
+    const record = JSON.parse(readFileSync(args()[1]!, "utf8"));
+    const later = write("later.json", canonicalizeJcs({ ...record, day: "2026-12-31" }));
+    const outcome = await runCheckpointVerify(args({ checkpoint: later }), readLocalFile);
+    expect(outcome.exitCode).toBe(0);
+    expect(outcome.line).toBe(
+      `ISPRAVNO: velicina stabla 6, korijen ${await dailyRootOf(LOG)}; ` +
+        "dan 2026-12-31 iz zapisa nije pod potpisom",
+    );
+    const earlier = write("earlier.json", canonicalizeJcs({ ...record, day: "2026-11-19" }));
+    expect((await runCheckpointVerify(args({ checkpoint: earlier }), readLocalFile)).problem).toBe(
+      "entry_outside_day",
+    );
   });
 
   it("passes the known-answer note as an empty day, and refuses one entry against it", async () => {
@@ -139,7 +157,7 @@ describe("evidence-verify --checkpoint", () => {
       ),
     ).toEqual({
       exitCode: 0,
-      line: `ISPRAVNO: dan ${DAY}, velicina stabla 0`,
+      line: `ISPRAVNO: velicina stabla 0, korijen ${EMPTY_ROOT_HEX}; ${UNSIGNED_DAY}`,
       problem: null,
     });
     const one = write("one.ndjson", ndjson([entry(1)]));
@@ -165,7 +183,11 @@ describe("evidence-verify --checkpoint", () => {
         args({ checkpoint: path, entries: join(dir, "empty.ndjson"), origin }),
         readLocalFile,
       ),
-    ).toEqual({ exitCode: 0, line: `ISPRAVNO: dan ${DAY}, velicina stabla 0`, problem: null });
+    ).toEqual({
+      exitCode: 0,
+      line: `ISPRAVNO: velicina stabla 0, korijen ${EMPTY_ROOT_HEX}; ${UNSIGNED_DAY}`,
+      problem: null,
+    });
   });
 
   it("refuses a changed, removed and added entry, another origin and another key", async () => {
@@ -219,7 +241,9 @@ describe("evidence-verify --checkpoint", () => {
       spawnSync(process.execPath, [CLI, ...argv], { encoding: "utf8", timeout: 30_000 });
     const ok = run(args());
     expect(ok.status).toBe(0);
-    expect(ok.stdout).toContain("ISPRAVNO: dan 2026-11-20, velicina stabla 6");
+    expect(ok.stdout).toMatch(
+      /^ISPRAVNO: velicina stabla 6, korijen [0-9a-f]{64}; dan 2026-11-20 iz zapisa nije pod potpisom\n$/,
+    );
     const wrong = run(args({ key: join(dir, "other.pem") }));
     expect(wrong.status).toBe(1);
     expect(wrong.stderr).toContain("signature_missing");

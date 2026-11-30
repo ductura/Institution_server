@@ -10,7 +10,8 @@
 // (acceptedAt ascending, then the UTF-8 bytes of receiptId). So each day's
 // checkpoint is a prefix extension of the day before (D-93: "Umjesto dnevnih
 // stabala ... kumulativni append-only Merkle log"). The day itself is not in
-// the note; the stored object carries it beside the note.
+// the note; the stored object carries it beside the note, outside the
+// signature, so the verifier answers it only as `unsignedDay`.
 //
 // Stored form: the JCS text of { day, format, note }, where `note` is the
 // exact signed note (text, empty line, signature line). Its UTF-8 bytes are
@@ -56,8 +57,18 @@ export type DailyCheckpointRecord = {
 /** What `verifyDailyCheckpoint` can say, as v1 plus the two answers of a note. */
 export type DailyCheckpointProblem = DailyRootProblem | "origin_mismatch" | "signature_missing";
 
+/**
+ * The answer of `verifyDailyCheckpoint`. Only `treeSize` and `rootHash` (hex)
+ * come from the signed note. The note signs the origin, the tree size and the
+ * root, never the day: the day sits beside the note in the stored record, so
+ * a record whose day was changed verifies the same as long as no entry falls
+ * after it. `unsignedDay` is therefore only what the record says, named so
+ * that no caller shows it as checked; a time stamp over the note (ISTR-2 step
+ * 3, O-6(a)) is what will bind the note to a time.
+ */
 export type DailyCheckpointVerification =
-  { ok: true; day: string; treeSize: number } | { ok: false; problem: DailyCheckpointProblem };
+  | { ok: true; treeSize: number; rootHash: string; unsignedDay: string }
+  | { ok: false; problem: DailyCheckpointProblem };
 
 const RECORD_KEYS = ["day", "format", "note"];
 
@@ -169,6 +180,7 @@ function rawEd25519(key: KeyObject | null): Uint8Array | null {
  * `origin` signed by `publicKey` and whose size and root are exactly those of
  * `entries` (any order), all accepted before the end of the record's day. The
  * note's signature is checked first, so nothing it says is trusted before it.
+ * The record's day is not under that signature and is answered as `unsignedDay`.
  */
 export async function verifyDailyCheckpoint(
   record: unknown,
@@ -193,8 +205,9 @@ export async function verifyDailyCheckpoint(
     if (typeof read === "string") return refuse(read);
     if (read.length !== note.treeSize) return refuse("count_mismatch");
     const root = await dailyRootOf(read);
-    return root === Buffer.from(note.rootHash).toString("hex")
-      ? { ok: true, day: stored.day, treeSize: note.treeSize }
+    const signedRoot = Buffer.from(note.rootHash).toString("hex");
+    return root === signedRoot
+      ? { ok: true, treeSize: note.treeSize, rootHash: signedRoot, unsignedDay: stored.day }
       : refuse("root_mismatch");
   } catch {
     return refuse("verification_unavailable");

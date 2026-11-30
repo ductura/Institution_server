@@ -59,8 +59,9 @@ describe("daily checkpoint properties", () => {
         await verifyDailyCheckpoint(bytes, [...list].reverse(), signer.publicKey, ORIGIN),
       ).toEqual({
         ok: true,
-        day: DAY,
         treeSize: list.length,
+        rootHash: Buffer.from(parseSignedCheckpointNote(record.note)!.rootHash).toString("hex"),
+        unsignedDay: DAY,
       });
       const note = parseSignedCheckpointNote(record.note)!;
       expect(note.text.split("\n")).toEqual([ORIGIN, String(list.length), expect.any(String), ""]);

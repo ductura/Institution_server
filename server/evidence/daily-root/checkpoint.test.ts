@@ -14,7 +14,7 @@ import {
   decodeDailyCheckpoint,
   verifyDailyCheckpoint,
 } from "./checkpoint.ts";
-import { dailyRootPublicKey, verifyDailyRoot } from "./daily-root.ts";
+import { dailyRootOf, dailyRootPublicKey, verifyDailyRoot } from "./daily-root.ts";
 import { createDailyCheckpointService, createDailyRootService } from "./job.ts";
 import {
   createFakeSigner,
@@ -40,6 +40,8 @@ async function built(list = LOG) {
   }).build(DAY, signal);
 }
 
+const EMPTY_ROOT_HEX = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
 const check = (
   record: unknown,
   list: unknown = LOG,
@@ -53,7 +55,32 @@ describe("daily checkpoint (format v2)", () => {
     expect(Buffer.from(bytes).toString("utf8")).toBe(canonicalizeJcs(record));
     expect(decodeDailyCheckpoint(bytes)).toEqual(record);
     expect(decodeDailyCheckpoint(record)).toEqual(record);
-    expect(await check(bytes)).toEqual({ ok: true, day: DAY, treeSize: 4 });
+    expect(await check(bytes)).toEqual({
+      ok: true,
+      treeSize: 4,
+      rootHash: await dailyRootOf(LOG),
+      unsignedDay: DAY,
+    });
+  });
+
+  it("answers the record's day only as unsigned: the note's signature does not cover it", async () => {
+    const { record } = await built();
+    // A later day changes no signed byte, so the record still verifies; the
+    // answer names the day as the record's word, never as checked.
+    const later = { ...record, day: "2026-12-31" };
+    const answer = await check(later);
+    expect(answer).toEqual({
+      ok: true,
+      treeSize: 4,
+      rootHash: await dailyRootOf(LOG),
+      unsignedDay: "2026-12-31",
+    });
+    expect(Object.keys(answer)).not.toContain("day");
+    // A day before an entry of the log is still refused.
+    expect(await check({ ...record, day: "2026-11-19" })).toEqual({
+      ok: false,
+      problem: "entry_outside_day",
+    });
   });
 
   it("refuses a malformed record by code, never echoing it", async () => {
@@ -133,8 +160,9 @@ describe("daily checkpoint (format v2)", () => {
     expect(Buffer.byteLength(record.note)).toBeGreaterThan(8192);
     expect(await check(bytes, [], signer.publicKey, origin)).toEqual({
       ok: true,
-      day: DAY,
       treeSize: 0,
+      rootHash: EMPTY_ROOT_HEX,
+      unsignedDay: DAY,
     });
   });
 
@@ -145,7 +173,12 @@ describe("daily checkpoint (format v2)", () => {
       "0",
       "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
     ]);
-    expect(await check(bytes, [])).toEqual({ ok: true, day: DAY, treeSize: 0 });
+    expect(await check(bytes, [])).toEqual({
+      ok: true,
+      treeSize: 0,
+      rootHash: EMPTY_ROOT_HEX,
+      unsignedDay: DAY,
+    });
     expect(await check(bytes, [entry(1)])).toEqual({ ok: false, problem: "count_mismatch" });
   });
 
