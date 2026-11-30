@@ -55,23 +55,34 @@ export function createAccountRateLimiter(
   const log = createRateLimitLog();
   const retryAfter = (remainingMs: number) => Math.max(1, Math.ceil(remainingMs / 1000));
 
-  function take(key: string, limit: number): number | undefined {
-    const at = now();
+  /** The wait before a quota has a place, or undefined when it has one; takes nothing. */
+  function wait(key: string, limit: number, at: number): number | undefined {
     for (const [oldKey, oldWindow] of windows) {
       if (oldWindow.expiresAt > at) break;
       windows.delete(oldKey);
     }
     const active = windows.get(key);
-    if (active !== undefined) {
-      if (active.count >= limit) return retryAfter(active.expiresAt - at);
-      active.count += 1;
-      return;
-    }
+    if (active !== undefined)
+      return active.count >= limit ? retryAfter(active.expiresAt - at) : undefined;
     // At capacity, keep active quotas until expiry instead of resetting one early.
     const oldest = windows.values().next().value;
     if (windows.size >= MAX_WINDOWS && oldest !== undefined)
       return retryAfter(oldest.expiresAt - at);
-    windows.set(key, { expiresAt: at + WINDOW_MS, count: 1 });
+    return undefined;
+  }
+
+  /** Takes a place in every quota, or none and the longest wait (SRV-NAT-POLITIKA review). */
+  function takeAll(quotas: readonly (readonly [string, number])[]): number | undefined {
+    const at = now();
+    const waits = quotas.map(([key, limit]) => wait(key, limit, at) ?? 0);
+    const longest = Math.max(0, ...waits);
+    if (longest > 0) return longest;
+    for (const [key] of quotas) {
+      const active = windows.get(key);
+      if (active === undefined) windows.set(key, { expiresAt: at + WINDOW_MS, count: 1 });
+      else active.count += 1;
+    }
+    return undefined;
   }
 
   function tooMany(response: ServerResponse, path: string, refusal: PolicyRefusal) {
@@ -101,17 +112,22 @@ export function createAccountRateLimiter(
         const actor = await sessionPrincipal(token, actors);
         if (actor.kind === "unverified") return refuse(response, 503, "unavailable");
         if (actor.kind === "signed-in") {
-          // Synchronous after identity lookup, including under concurrent requests.
-          const capped =
-            deferred && submissionLimit !== null
-              ? take(`policy ${contract.id} ${actor.scope}`, submissionLimit)
-              : undefined;
-          const retry = capped ?? take(`${contract.id} ${actor.scope}`, limit);
-          if (retry !== undefined)
+          // Synchronous after identity lookup, including under concurrent requests:
+          // every account quota is checked, then the profile, and only then is
+          // anything taken, so a refusal costs the account nothing.
+          const quotas: (readonly [string, number])[] = [[`${contract.id} ${actor.scope}`, limit]];
+          // v1 and v2 of the submission share one policy quota per account.
+          if (deferred && submissionLimit !== null)
+            quotas.push([`policy ${submissionLimit.kind} ${actor.scope}`, submissionLimit.limit]);
+          const at = now();
+          const waits = quotas.map(([key, max]) => wait(key, max, at) ?? 0);
+          const retry = Math.max(0, ...waits);
+          if (retry > 0)
             return tooMany(response, contract.path, { retryAfter: retry, bucket: "per_account" });
           // Only a confirmed session takes from the profile of its egress.
           const refusal = deferred ? policy?.confirmed(request, contract) : undefined;
           if (refusal !== undefined) return tooMany(response, contract.path, refusal);
+          takeAll(quotas);
         } else if (deferred) {
           // A cookie alone proves nothing: without a session, the base limit of the address.
           const refusal = policy?.unconfirmed(request);

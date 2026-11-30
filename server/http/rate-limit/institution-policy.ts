@@ -374,9 +374,16 @@ export function createInstitutionPolicy(
   };
 }
 
-/** The per-account cap of a route under the policy, or null when it has none. */
-export function accountSubmissionLimit(contractId: string): number | null {
-  if (SUBMIT_ROUTE_IDS.has(contractId)) return ACCOUNT_SUBMISSION_LIMITS.submit;
-  if (STATUS_ROUTE_IDS.has(contractId)) return ACCOUNT_SUBMISSION_LIMITS.status;
+/**
+ * The per-account cap of a route under the policy, or null when it has none.
+ * The kind, not the route, names the quota: both submission versions share it.
+ */
+export function accountSubmissionLimit(
+  contractId: string,
+): { readonly kind: "submit" | "status"; readonly limit: number } | null {
+  if (SUBMIT_ROUTE_IDS.has(contractId))
+    return { kind: "submit", limit: ACCOUNT_SUBMISSION_LIMITS.submit };
+  if (STATUS_ROUTE_IDS.has(contractId))
+    return { kind: "status", limit: ACCOUNT_SUBMISSION_LIMITS.status };
   return null;
 }

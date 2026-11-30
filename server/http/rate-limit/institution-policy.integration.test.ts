@@ -25,6 +25,9 @@ const STUDENT = "a".repeat(43);
 const OTHER_STUDENT = "b".repeat(43);
 const NO_SESSION = "d".repeat(43);
 const STATUS = "/api/v1/student/assignments/demo-a/submission";
+const ORIGIN = "http://ductura.invalid";
+/** An invented session token per account number; its user id is `demo-<n>`. */
+const account = (n: number) => `n${String(n).padStart(42, "0")}`;
 const DEFAULT_PER_IP = "DUCTURA_RATE_LIMIT_DEFAULT_PER_IP";
 
 let close: (() => Promise<void>) | undefined;
@@ -47,7 +50,12 @@ async function start() {
     response.writeHead(200).end();
   });
   const routes = ROUTES.filter(({ id }) =>
-    ["student.submission.get", "platform.health.get"].includes(id),
+    [
+      "student.submission.get",
+      "platform.health.get",
+      "submission.submit.post",
+      "submission.submit-second.post",
+    ].includes(id),
   ).map((contract) => ({ contract, handle }));
   const trusted = parseTrustedProxies("127.0.0.1");
   if (trusted === null) throw new Error("loopback must parse");
@@ -56,7 +64,7 @@ async function start() {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({
-      expectedOrigin: null,
+      expectedOrigin: ORIGIN,
       trustedProxies: trusted,
       rateLimiter: egress.limiter,
     }),
@@ -67,7 +75,11 @@ async function start() {
           token === NO_SESSION
             ? { userId: null, institutionId: null }
             : {
-                userId: token === OTHER_STUDENT ? "demo-b" : "demo-a",
+                userId: token.startsWith("n")
+                  ? `demo-${token}`
+                  : token === OTHER_STUDENT
+                    ? "demo-b"
+                    : "demo-a",
                 institutionId: "demo-faculty",
               },
         currentActorWithInstitution: async () => ({
@@ -88,7 +100,19 @@ async function start() {
         ...(token === undefined ? {} : { cookie: `${SESSION_COOKIE_NAME}=${token}` }),
       },
     });
-  return { get, handle, advance: (ms: number) => (time += ms) };
+  const post = (path: string, token: string) =>
+    fetch(`http://127.0.0.1:${running.port}${path}`, {
+      method: "POST",
+      headers: {
+        "x-forwarded-for": INSIDE,
+        origin: ORIGIN,
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        cookie: `${SESSION_COOKIE_NAME}=${token}`,
+      },
+      body: "{}",
+    });
+  return { get, post, handle, advance: (ms: number) => (time += ms) };
 }
 
 it("caps own submission reads at 12 a minute per account from the range, with Retry-After", async () => {
@@ -133,4 +157,30 @@ it("leaves an address outside the range on the base limit", async () => {
   const refused = await get(STATUS, OUTSIDE, STUDENT);
   expect(refused.status).toBe(429);
   expect(refused.headers.get("Retry-After")).not.toBeNull();
+});
+
+it("shares the six submission attempts of an account across v1 and v2", async () => {
+  const { post } = await start();
+  for (const path of ["/api/v1/submission", "/api/v1/submission/v2"]) {
+    for (let i = 0; i < 3; i += 1) expect((await post(path, STUDENT)).status).toBe(200);
+  }
+  for (const path of ["/api/v1/submission", "/api/v1/submission/v2"]) {
+    const refused = await post(path, STUDENT);
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("Retry-After")).not.toBeNull();
+  }
+});
+
+it("a refusal by the shared profile bucket costs the account nothing", async () => {
+  const { get, advance } = await start();
+  // Profile 300 holds 300 status reads; 25 accounts take them, 12 each.
+  for (let n = 0; n < 25; n += 1) {
+    for (let i = 0; i < 12; i += 1)
+      expect((await get(STATUS, INSIDE, account(n))).status).toBe(200);
+  }
+  const late = account(99);
+  for (let i = 0; i < 6; i += 1) expect((await get(STATUS, INSIDE, late)).status).toBe(429);
+  // A second refills 15 reads (900 a minute); the late account still has all 12 of its own.
+  advance(1000);
+  for (let i = 0; i < 12; i += 1) expect((await get(STATUS, INSIDE, late)).status).toBe(200);
 });
