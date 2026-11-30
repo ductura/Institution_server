@@ -57,15 +57,15 @@ type Row = Record<string, unknown>;
 // Academic year descending, then name; assignments by due time, then title
 // (Croatian collation); the id breaks any tie, so the order never wavers. A
 // course without an assignment is one row with a null assignment.
-const COURSES_SQL = `SELECT course_id::text AS "courseId", course_name AS "courseName",
-       academic_year AS "academicYear", ai_policy AS "aiPolicy",
-       assignment_id::text AS "assignmentId", title, work_type AS "workType",
-       opens_at AS "opensAt", due_at AS "dueAt", current_version AS "currentVersion",
-       enrolled_students AS "enrolledStudents", k.request_id::text AS "requestKey"
+const COURSES_SQL = `SELECT l.course_id::text AS "courseId", l.course_name AS "courseName",
+       l.academic_year AS "academicYear", l.ai_policy AS "aiPolicy",
+       l.assignment_id::text AS "assignmentId", l.title, l.work_type AS "workType",
+       l.opens_at AS "opensAt", l.due_at AS "dueAt", l.current_version AS "currentVersion",
+       l.enrolled_students AS "enrolledStudents", k.request_id::text AS "requestKey"
   FROM institution.list_teacher_courses() l
   LEFT JOIN institution.assignment k ON k.id = l.assignment_id
- ORDER BY academic_year DESC, course_name COLLATE "hr-x-icu", course_id,
-          due_at, title COLLATE "hr-x-icu", assignment_id`;
+ ORDER BY l.academic_year DESC, l.course_name COLLATE "hr-x-icu", l.course_id,
+          l.due_at, l.title COLLATE "hr-x-icu", l.assignment_id`;
 
 const ACCESS_SQL = `SELECT a.user_id::text AS "userId", a.institution_id::text AS "institutionId",
        institution.actor_has_role('teacher') AS allowed

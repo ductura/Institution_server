@@ -134,8 +134,12 @@ describe("createTeacherCoursesReader", () => {
     expect(seen).toHaveLength(1);
     // The order is the database's: year descending, then Croatian collation, then the id.
     expect(seen[0]).toContain(
-      'ORDER BY academic_year DESC, course_name COLLATE "hr-x-icu", course_id,',
+      'ORDER BY l.academic_year DESC, l.course_name COLLATE "hr-x-icu", l.course_id,',
     );
+    // The join with institution.assignment shares course_id and current_version
+    // with the function: an unqualified one is ambiguous (42702) in PostgreSQL.
+    expect(seen[0]).toContain("LEFT JOIN institution.assignment k ON k.id = l.assignment_id");
+    expect(seen[0]).not.toMatch(/(^|[^.\w"])(course_id|current_version)\b(?!")/m);
     expect(seen[0]).toMatch(
       new RegExp(`^${TOKEN}\\|[\\s\\S]*institution\\.list_teacher_courses\\(\\)`),
     );
