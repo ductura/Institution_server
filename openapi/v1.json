@@ -6585,6 +6585,11 @@
                         "minimum": 0,
                         "maximum": 9007199254740991,
                         "type": "integer"
+                      },
+                      "dueAt": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                        "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                        "type": "string"
                       }
                     }
                   },
@@ -6857,6 +6862,19 @@
                               "type": "string"
                             }
                           ]
+                        },
+                        "due_at": {
+                          "description": "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+                          "anyOf": [
+                            {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                              "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     },
@@ -7069,6 +7087,19 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "due_at": {
+                                    "description": "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+                                    "anyOf": [
+                                      {
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                        "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 }
                               },
@@ -7218,6 +7249,19 @@
                                   },
                                   "accepted_range_hash": {
                                     "type": "null"
+                                  },
+                                  "due_at": {
+                                    "description": "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+                                    "anyOf": [
+                                      {
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                        "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 }
                               },
@@ -7357,6 +7401,19 @@
                                   },
                                   "accepted_range_hash": {
                                     "type": "null"
+                                  },
+                                  "due_at": {
+                                    "description": "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+                                    "anyOf": [
+                                      {
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                        "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 }
                               },
@@ -7496,6 +7553,19 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "due_at": {
+                                    "description": "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+                                    "anyOf": [
+                                      {
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                        "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 }
                               },
@@ -7633,6 +7703,19 @@
                                   },
                                   "accepted_range_hash": {
                                     "type": "null"
+                                  },
+                                  "due_at": {
+                                    "description": "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+                                    "anyOf": [
+                                      {
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                        "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 }
                               },
@@ -7760,6 +7843,19 @@
                                   },
                                   "accepted_range_hash": {
                                     "type": "null"
+                                  },
+                                  "due_at": {
+                                    "description": "SRV-8D: the due date of the revision request (a whole UTC minute), null without one. Every answer of this server carries it on create and on each list row.",
+                                    "anyOf": [
+                                      {
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                        "description": "SRV-8D: the due date of the revision request, a whole UTC minute (D-24), later than the present when it is created; it is set only by create and no other action changes it.",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 }
                               }

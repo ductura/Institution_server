@@ -291,6 +291,8 @@ export type RevisionRequest = {
   readonly anchor: Record<string, unknown>;
   instruction: string;
   requestedRevision: number;
+  /** The due minute (whole UTC minute) the teacher set at creation, or null. */
+  readonly dueAt: string | null;
   state: "open" | "responded" | "accepted" | "reopened" | "withdrawn";
   seq: number;
   version: number;

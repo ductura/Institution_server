@@ -1,6 +1,7 @@
 import { courseMilestonesOfWork, moveCourseMilestoneDue } from "./assignment-milestones-routes.ts";
 import type { Handlers } from "./server.ts";
 import {
+  courseOfWork,
   readerOf,
   type MilestoneProgress,
   type State,
@@ -20,6 +21,17 @@ function findMilestone(state: State, work: Work, milestoneId: string) {
   if (own !== undefined) return { milestone: own, course: false };
   const set = courseMilestonesOfWork(state, work).find((entry) => entry.id === id);
   return set === undefined ? undefined : { milestone: set, course: true };
+}
+
+/**
+ * Who may ask for a revision or approve (FUN-ETAPE-PREDAJA-SRV, 302-course-milestone-review.sql):
+ * on a milestone of a course assignment the teacher of the course, who reaches the work through
+ * the course; a teacher who reaches it only through a seminar group has a part in the work and
+ * reads 403. On the assignment of a mentorship the dev fake has no mentor, so the teacher reader
+ * of the work stands for the mentor (as before).
+ */
+function mayReview(state: State, work: Work, account: { id: string }, course: boolean): boolean {
+  return !course || courseOfWork(state, work)?.holderId === account.id;
 }
 
 // SRV-1520: the dev server has no mentorship of a work, so "the mentor" is the
@@ -104,8 +116,7 @@ export const MILESTONE_HANDLERS: Handlers = {
     const found = findMilestone(state, work, params.milestoneId);
     if (found === undefined) return { error: "not_found" };
     const { milestone } = found;
-    // A milestone of an assignment without a mentorship is a deadline only: nobody approves it.
-    if (found.course) return { error: "conflict" };
+    // A milestone of a course assignment is submitted like any other (FUN-ETAPE-PREDAJA-BAZA).
     const key = `${work.documentId}/${milestone.id}`;
     const current = state.milestoneProgress.get(key);
     if (current !== undefined && current.state !== "revision_requested")
@@ -131,6 +142,7 @@ export const MILESTONE_HANDLERS: Handlers = {
     const found = findMilestone(state, work, params.milestoneId);
     if (found === undefined) return { error: "not_found" };
     const { milestone } = found;
+    if (!mayReview(state, work, account, found.course)) return { error: "forbidden" };
     if (body.comment.trim() === "") return { error: "invalid_input" };
     const progress = state.milestoneProgress.get(`${work.documentId}/${milestone.id}`);
     if (progress?.state !== "submitted") return { error: "conflict" };
@@ -149,6 +161,7 @@ export const MILESTONE_HANDLERS: Handlers = {
     const found = findMilestone(state, work, params.milestoneId);
     if (found === undefined) return { error: "not_found" };
     const { milestone } = found;
+    if (!mayReview(state, work, account, found.course)) return { error: "forbidden" };
     const progress = state.milestoneProgress.get(`${work.documentId}/${milestone.id}`);
     if (progress?.state !== "submitted") return { error: "conflict" };
     progress.state = "approved";
