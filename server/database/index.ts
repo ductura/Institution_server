@@ -420,6 +420,13 @@ export {
   type AssignmentCopyResult,
 } from "./assignment-copy/index.ts";
 export {
+  createCourseCopy,
+  type CourseCopy,
+  type CourseCopyInput,
+  type CourseCopyPair,
+  type CourseCopyResult,
+} from "./course-copy/index.ts";
+export {
   createSubmittedWorksReader,
   type SubmittedWorkSource,
   type SubmittedWorksOutcome,
