@@ -21,9 +21,9 @@ import {
   type EvidenceDomainKey,
   isSignedSubmissionReceiptV2,
   type JcsJsonValue,
-  REVISION_ZERO_JCS,
+  REVISION_ZERO_V4_JCS,
   REVISION_ZERO_NODE_ID,
-  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V4_SHA256,
 } from "../../server/domain/index.ts";
 import {
   DEV_SIGNING_KEY_FILE,
@@ -31,7 +31,7 @@ import {
   type SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
 import {
-  createEditStepsV1Replayer,
+  createEditStepsV4Replayer,
   InMemoryEvidencePayloadStore,
 } from "../../server/external/storage/index.ts";
 import {
@@ -326,10 +326,11 @@ async function write(who: Student, segments: readonly (readonly Edit[])[]): Prom
     documentHash: string;
     evidenceProfileId: string;
   };
-  expect(documentHash).toBe(REVISION_ZERO_SHA256);
-  const replayer = createEditStepsV1Replayer();
-  let document = replayer.load(JSON.parse(REVISION_ZERO_JCS) as JcsJsonValue);
-  let documentText = REVISION_ZERO_JCS;
+  // KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
+  expect(documentHash).toBe(REVISION_ZERO_V4_SHA256);
+  const replayer = createEditStepsV4Replayer();
+  let document = replayer.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+  let documentText = REVISION_ZERO_V4_JCS;
   let predecessor: string | null = null;
   let sequence = 0;
   let revision = 0;
@@ -371,6 +372,10 @@ async function write(who: Student, segments: readonly (readonly Edit[])[]): Prom
       predecessorSegmentHash: predecessor,
       evidenceProfileId,
       events,
+      captureContext: {
+        ...(template.captureContext as Record<string, unknown>),
+        transactionFormat: "ductus-edit-steps-v4",
+      },
     } as unknown as JcsJsonValue);
     const committed = await post(
       "/api/v1/evidence/commit",

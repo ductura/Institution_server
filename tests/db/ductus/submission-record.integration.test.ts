@@ -7,14 +7,14 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createEditStepsV1Replayer } from "../../../server/external/storage/edit-steps-v1-replayer.ts";
+import { createEditStepsV4Replayer } from "../../../server/external/storage/edit-steps-v4-replayer.ts";
 import { InMemoryEvidencePayloadStore } from "../../../server/external/storage/in-memory-evidence-payload-store.ts";
 import { decideSubmission } from "../../../server/evidence/submission-decision.ts";
 import type { InstitutionEvidencePayloadReader } from "../../../server/external/storage/port.ts";
 import {
-  REVISION_ZERO_JCS,
   REVISION_ZERO_NODE_ID,
-  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V4_SHA256,
 } from "../../../server/domain/document/revision-zero.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../../server/domain/forensics/jcs.ts";
 import { createWithActor, type WithActor } from "../../../server/database/with-actor.ts";
@@ -32,7 +32,7 @@ import { digestSubmissionReceiptPayloadV2 } from "../../../server/domain/forensi
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 
 // B-12 step 4b1 / DAN-87: the reconstruction of a submission request over the
-// real database, with segments of real ductus-edit-steps-v1 steps committed
+// real database, with segments of real ductus-edit-steps-v4 steps committed
 // through the ingest path from revision 0, receipts signed by the persistent
 // development key and checked under the registry. Loopback only; random
 // synthetic rows ("Odlomak A", "Odlomak B") and a random seed, all removed.
@@ -58,7 +58,8 @@ const [institutionId, teacherId, studentId, classmateId, courseId, assignmentId]
   () => randomUUID(),
 );
 const admin = new pg.Pool({ connectionString: SAFE_ADMIN_URL, max: 1 });
-const replayer = createEditStepsV1Replayer();
+// KR-V4-SRV: a new text work is document v4 and records ductus-edit-steps-v4.
+const replayer = createEditStepsV4Replayer();
 const store = new InMemoryEvidencePayloadStore();
 let appPool: pg.Pool;
 let withActor: WithActor;
@@ -66,10 +67,10 @@ let dir: string;
 let documentId: string;
 let context: EvidenceCommitContext;
 let requestId: string;
-const contentHashes: string[] = [REVISION_ZERO_SHA256];
+const contentHashes: string[] = [REVISION_ZERO_V4_SHA256];
 const chain = {
-  document: replayer.load(JSON.parse(REVISION_ZERO_JCS) as JcsJsonValue),
-  hash: REVISION_ZERO_SHA256,
+  document: replayer.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue),
+  hash: REVISION_ZERO_V4_SHA256,
   head: null as string | null,
   sequence: 0,
 };
@@ -102,7 +103,7 @@ async function commit(steps: unknown[]) {
     finalDocumentHash: sha256(document),
     predecessorSegmentHash: chain.head,
     events: [{ ...event, beforeDocumentHash: chain.hash, afterDocumentHash: sha256(document) }],
-    captureContext: { editorModel: "prosemirror", transactionFormat: "ductus-edit-steps-v1" },
+    captureContext: { editorModel: "prosemirror", transactionFormat: "ductus-edit-steps-v4" },
     evidenceProfileId: context.evidenceProfileId,
   });
   const evidence = createEvidenceService({
@@ -232,7 +233,10 @@ beforeAll(async () => {
       [assignmentId],
     ),
   );
-  expect(opened.rows[0]).toMatchObject({ outcome: "opened", document_hash: REVISION_ZERO_SHA256 });
+  expect(opened.rows[0]).toMatchObject({
+    outcome: "opened",
+    document_hash: REVISION_ZERO_V4_SHA256,
+  });
   documentId = opened.rows[0]!.document_id;
   const resolved = await createEvidenceCommitter(withActor, signer()).readContext(
     token,
