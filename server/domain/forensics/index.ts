@@ -1,4 +1,3 @@
-export * from "./checkpoint-note.ts";
 export * from "./crypto.ts";
 export * from "./ed25519-encoding.ts";
 export * from "./evidence-chain-v2.ts";

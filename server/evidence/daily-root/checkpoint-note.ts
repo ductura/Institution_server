@@ -18,8 +18,12 @@
 // closed code and never puts an input value into its answer.
 import { createHash, createPublicKey, verify } from "node:crypto";
 
-import { isCanonicalEd25519Signature, isSoundEd25519Point } from "./ed25519-encoding.ts";
-import { decodeStrictUtf8, sameBytes } from "./evidence-chain-v2.ts";
+import {
+  decodeStrictUtf8,
+  isCanonicalEd25519Signature,
+  isSoundEd25519Point,
+  sameBytes,
+} from "../../domain/index.ts";
 
 /** The longest note text (origin, size and root lines) that is signed (ADR §5 t. 4). */
 export const CHECKPOINT_NOTE_MAX_TEXT_BYTES = 4096;

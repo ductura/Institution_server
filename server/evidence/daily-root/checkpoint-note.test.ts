@@ -1,5 +1,5 @@
 // M3.9-P05: the signed checkpoint note against the known-answer vector of
-// docs/backend/evidencija.md §4.1 (Ductus, line 40 in golden-vectors/ductus-docs.txt)
+// docs/backend/evidencija.md §4.1 (Ductus, line 40 in server/domain/forensics/golden-vectors/ductus-docs.txt)
 // and the refusals the ADR §12 asks for. The key is the public RFC 8032 test
 // key; its private seed is used here only to show the bytes are reproduced.
 import { createHash, createPrivateKey, sign } from "node:crypto";
@@ -45,7 +45,10 @@ const trusted = { origin: ORIGIN, publicKey: new Uint8Array(PUBLIC_KEY) };
 
 describe("checkpoint note: known answer (docs/backend/evidencija.md §4.1)", () => {
   it("is the vector written in the Ductus document, line for line", () => {
-    const doc = readFileSync(new URL("./golden-vectors/ductus-docs.txt", import.meta.url), "utf8");
+    const doc = readFileSync(
+      new URL("../../domain/forensics/golden-vectors/ductus-docs.txt", import.meta.url),
+      "utf8",
+    );
     expect(doc).toContain(
       "UTF-8 `ductus.example/log\\n0\\n47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=\\n`",
     );
