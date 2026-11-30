@@ -109,7 +109,7 @@ async function at(offset: string): Promise<string> {
 const url = (assignment: string) => `/api/v1/teacher/assignments/${assignment}/milestones`;
 type Listed = { milestones: { id: string; title: string; description: string; dueAt: string }[] };
 
-it("lets the course teacher set the milestones the student owner then reads, but not submits", async () => {
+it("lets the course teacher set the milestones the student owner then reads and submits", async () => {
   expect(await call("GET", url(Z1), VESNA)).toEqual({ status: 200, body: { milestones: [] } });
   const first = await at("5 days");
   const put = await call("PUT", url(Z1), VESNA, {
@@ -139,19 +139,22 @@ it("lets the course teacher set the milestones the student owner then reads, but
   expect(
     (states.body as { milestones: { state: string }[] }).milestones.map((m) => m.state),
   ).toEqual(["not_submitted", "not_submitted"]);
-  // A course milestone is a deadline only: submitting it is 409 and writes nothing.
+  // FUN-ETAPE-PREDAJA-BAZA: the student owner submits a course milestone too.
   const submit = await call("POST", `/api/v1/works/doc-a/milestones/${set[0]!.id}/submit`, ANA);
-  expect(submit).toMatchObject({ status: 409, body: { code: "conflict" } });
+  expect(submit).toMatchObject({
+    status: 200,
+    body: { id: set[0]!.id, state: "submitted", everSubmitted: true },
+  });
 
-  // Keeping one by its id, dropping the other.
+  // Keeping the submitted one by its id, dropping the other.
   const kept = await call("PUT", url(Z1), VESNA, {
-    milestones: [{ id: set[1]!.id, title: "Poglavlje v2", dueAt: await at("12 days") }],
+    milestones: [{ id: set[0]!.id, title: "Nacrt v2", dueAt: await at("12 days") }],
   });
   expect((kept.body as Listed).milestones.map((m) => [m.id, m.title])).toEqual([
-    [set[1]!.id, "Poglavlje v2"],
+    [set[0]!.id, "Nacrt v2"],
   ]);
   const after = await call("GET", "/api/v1/works/doc-a/milestones", ANA);
-  expect((after.body as Listed).milestones.map((m) => m.title)).toEqual(["Poglavlje v2"]);
+  expect((after.body as Listed).milestones.map((m) => m.title)).toEqual(["Nacrt v2"]);
 });
 
 it("is the same 404 for a student, a teacher of another course or institution, the mentor and an unknown assignment", async () => {
