@@ -1,6 +1,23 @@
-// Public interface of the RFC 3161 time-stamp port (ISTR-2 steps 1; D-72,
-// D-209). Other areas import from here only. The worker of step 3 is the
-// first caller; until then only tests use it, with the fake TSA.
+// Public interface of the RFC 3161 time-stamp port (ISTR-2 steps 1 and 3;
+// D-72, D-209). Other areas import from here only. The worker's composition
+// root passes createDailyTimeStamper to the daily checkpoint job (step 3);
+// tests use it with the fake TSA and the fake CRL server only.
+export { PINNED_TSA_ANCHORS, type PinnedTsaAnchor } from "./anchors.ts";
+export {
+  createDailyTimeStamper,
+  pinnedTrustMaterial,
+  type DailyTimeStampOutcome,
+  type DailyTimeStamper,
+} from "./daily.ts";
+export {
+  collectRevocation,
+  crlUrlsOf,
+  MAX_CRL_BYTES,
+  MAX_CRL_URLS,
+  type RevocationDeps,
+  type RevocationMaterial,
+  type RevocationOptions,
+} from "./revocation.ts";
 export {
   anyVerified,
   isTimeStampReply,

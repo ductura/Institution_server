@@ -21,4 +21,7 @@ Lažni TSA RFC 3161 za ISTR-2 korak 2. **Samo lokalno i u CI-ju (D-09).** Testov
 | `wrong-content-type`   | ispravan žig s vrstom `application/octet-stream`                                                                               | `TSA_CONTENT_TYPE`                      |
 | `hostile-content-type` | ispravan žig; vrsta `application/timestamp-reply` s 40 praznih parametara i zalutalim znakom na kraju (`HOSTILE_CONTENT_TYPE`) | `TSA_CONTENT_TYPE`, u linearnom vremenu |
 
-Tablicu provjerava `server/external/tsa/golden.integration.test.ts`; sam lažni TSA provjerava `fake-tsa.test.ts`.
+- `createTestPki` stavlja točku distribucije CRL-a na posrednika (`FAKE_CRL_ROOT_URL`) i na svaki TSA certifikat (`FAKE_CRL_INTERMEDIATE_URL`), pod `http://crl.ductura.invalid/`.
+- `createFakeCrlServer({ mode, pki, clock? })` (ISTR-2 korak 3, O-5 (b)): `fetch` koji poslužuje CRL-ove korijena i posrednika. Načini: `valid` (potpisani, ništa opozvano), `revoked` (CRL posrednika navodi ispravan TSA certifikat), `unavailable` (503), `malformed` (bajtovi koji nisu DER), `wrong-signer` (CRL posrednika potpisuje tuđi ključ), `stale` (`nextUpdate` dan prije sada), `delta` (CRL posrednika je delta CRL s kritičnim `deltaCRLIndicator`). Svaki traženi URL bilježi se u `requests`. `fakeTsaNetwork(tsa, crl)` spaja oba u jedan `fetch` za radnika; `issueTestCrl` izdaje pojedinačni CRL.
+
+Tablicu provjerava `server/external/tsa/golden.integration.test.ts`; sam lažni TSA provjerava `fake-tsa.test.ts`, a lažni poslužitelj CRL-ova `crl.test.ts`; stamper s njima `server/external/tsa/daily.integration.test.ts`.

@@ -79,7 +79,7 @@ describe("scanLocales on locales/", () => {
     expect(scan.read).toEqual({
       "hr.ts": 1479,
       "en.ts": 1479,
-      "hr.json": 143,
+      "hr.json": 146,
       "receipt-pdf.ts": 13,
       "interview-pdf.ts": 21,
       "merlin.ts": 23,
@@ -109,7 +109,7 @@ describe("invariant 1: every leaf is read", () => {
     expect(report(copy()).read).toEqual({
       "hr.ts": 1479,
       "en.ts": 1479,
-      "hr.json": 143,
+      "hr.json": 146,
       "receipt-pdf.ts": 13,
       "interview-pdf.ts": 21,
       "merlin.ts": 23,

@@ -50,6 +50,7 @@ function deps(over: Partial<DailyCheckpointDeps> = {}) {
     },
     signer,
     store,
+    timeStamps: null,
     ...over,
   };
   return { deps: all, reads, store, signer };
