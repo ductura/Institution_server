@@ -201,6 +201,7 @@ import {
   logStartupRefused,
   facultyRulesProblems,
   installUncaughtCapture,
+  parseEdgeIpKeys,
   parseTrustedProxies,
   readRateLimitConfig,
   readinessCheckFor,
@@ -254,7 +255,11 @@ installUncaughtCapture(
 //    DUCTURA_MODE=test never starts in production (S-1H.7, DAN-938-1), and
 //    NODE_ENV development or test never on a public https address. Any
 //    DUCTUS_KMS_* variable asks for all three, usable (DAN-963).
+//    DUCTURA_EDGE_IP_KEY (one or two keys of at least 32 UTF-8 bytes) is
+//    optional; unset, the web server's signed client address is never read
+//    (SRV-IP-LANAC).
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
+const EDGE_IP_KEYS = parseEdgeIpKeys(process.env.DUCTURA_EDGE_IP_KEY);
 const rateLimitConfig = readRateLimitConfig(process.env);
 const problems = [
   ...environmentProblems(process.env),
@@ -277,6 +282,9 @@ const problems = [
   ...openAiBaseUrlProblems(process.env),
   ...(TRUSTED_PROXIES === null
     ? ["TRUSTED_PROXIES is not a list of addresses and CIDR ranges"]
+    : []),
+  ...(EDGE_IP_KEYS === null
+    ? ["DUCTURA_EDGE_IP_KEY is not one or two keys of at least 32 bytes"]
     : []),
 ];
 
@@ -303,6 +311,7 @@ const layersFor = (databases: ReturnType<typeof createDatabases>) =>
   createLayers({
     expectedOrigin: APP_ORIGIN,
     trustedProxies: TRUSTED_PROXIES ?? [],
+    edgeIpKeys: EDGE_IP_KEYS ?? [],
     rateLimiter: createAddressRateLimiter(rateLimitConfig.limits),
     ...(logsConfigured(process.env) ? { trafficLog: trafficLogFor(databases.metricSamples) } : {}),
   });
