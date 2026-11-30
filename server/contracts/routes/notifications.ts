@@ -83,6 +83,25 @@ export const MessageSlotNotificationsPage = closed({
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
 
+// SRV-DS-OBAVIJESTI: a questionnaire of the student's course opened. Like the lists above, NOT a
+// kind of notifications.list.get (a wider enum breaks clients): its own list; notifications.list.get
+// leaves it out and notifications.read.post marks it. Identifiers only, no title: the title is
+// read with the student questionnaire routes.
+const QuestionnaireNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("questionnaire_opened"),
+  /** The questionnaire that opened; it carries no access to it. */
+  targetId: NotificationId,
+  /** The course of the questionnaire. */
+  courseId: NotificationId,
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+});
+export const QuestionnaireNotificationsPage = closed({
+  notifications: Type.Array(QuestionnaireNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
+
 const unauthorized = error(401, "unauthorized");
 const notFound = error(404, "not_found");
 const unavailable = error(503, "unavailable");
@@ -160,9 +179,30 @@ export const notificationsMessagesAndSlotsGet = defineRoute({
   errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
 });
 
+export const notificationsQuestionnairesGet = defineRoute({
+  id: "notifications.questionnaires.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/questionnaires",
+  inventory: "app/api/notifications/questionnaires/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in student's notifications that a questionnaire of their course opened, newest first, each with the questionnaire and the course (identifiers only, no title). A questionnaire that has since closed stays listed, but student.questionnaires.get gives a title only for an open one, so a closed one shows no title. Only an active student of the course is told, never the author, and only while they stay a student of the course; a questionnaire that opens again after closing does not notify twice. Start without a cursor; pass nextBefore as before to continue. Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: QuestionnaireNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
 export const notificationsRoutes = [
   notificationsGet,
   notificationReadPost,
   notificationsRevisionsGet,
   notificationsMessagesAndSlotsGet,
+  notificationsQuestionnairesGet,
 ] as const;
