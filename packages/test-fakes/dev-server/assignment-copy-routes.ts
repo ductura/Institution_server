@@ -46,14 +46,6 @@ export function planAssignmentCopy(
     AI_POLICIES.indexOf(source.content.aiPolicy) > AI_POLICIES.indexOf(to.aiPolicy)
   )
     return { error: "invalid_input" };
-  const milestones = shiftedAssignmentMilestones(
-    state,
-    source.id,
-    Date.parse(dueAt) - Date.parse(source.content.dueAt),
-    opensAt,
-    dueAt,
-  );
-  if (milestones === null) return { error: "invalid_input" };
   // The groups are the source course's and stay there.
   const content = { ...source.content, opensAt, dueAt };
   delete content.groupIds;
@@ -68,6 +60,16 @@ export function planAssignmentCopy(
   if (earlier !== undefined) {
     return earlier.content === text ? { id: earlier.id, commit: () => {} } : { error: "conflict" };
   }
+  // As in the database, the milestones are checked and carried only when the copy is made: a
+  // replay answers the earlier copy whatever they are now.
+  const milestones = shiftedAssignmentMilestones(
+    state,
+    source.id,
+    Date.parse(dueAt) - Date.parse(source.content.dueAt),
+    opensAt,
+    dueAt,
+  );
+  if (milestones === null) return { error: "invalid_input" };
   const id = randomUUID();
   return {
     id,

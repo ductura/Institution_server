@@ -179,5 +179,29 @@ describe("course assignments copy", () => {
     });
     expect(refused.status).toBe(422);
     expect(state.assignments).toHaveLength(before);
+
+    // A replay answers the earlier copy even if a milestone added to the source since would
+    // fall outside it (Codex on #1141): the milestones are checked only when a copy is made.
+    const later = {
+      requestKey: "00000000-0000-4000-8000-000000220023",
+      opensAt: "2026-12-10T08:00:00.000Z",
+    };
+    await send(state, milestonesOf(IDS.assignment), {
+      method: "PUT",
+      headers: teacher,
+      body: { milestones: [{ title: "Izmišljeni nacrt", dueAt: "2026-12-20T12:00:00.000Z" }] },
+    });
+    const first = await single(later);
+    expect(first.status).toBe(201);
+    await send(state, milestonesOf(IDS.assignment), {
+      method: "PUT",
+      headers: teacher,
+      body: {
+        milestones: [{ title: "Izmišljeni raniji nacrt", dueAt: "2026-12-05T12:00:00.000Z" }],
+      },
+    });
+    const replay = await single(later);
+    expect(replay.status).toBe(201);
+    expect(replay.json).toEqual(first.json);
   });
 });
