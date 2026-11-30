@@ -19,6 +19,7 @@ const MAP = readFileSync(join(ROOT, "docs", "server-map.md"), "utf8");
 // The areas S-0.12 asks for. The map may not drop or add one silently.
 const REQUIRED_AREAS = [
   "http",
+  "review-flags",
   "traffic",
   "session",
   "external/srce-auth",

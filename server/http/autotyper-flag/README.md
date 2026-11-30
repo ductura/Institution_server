@@ -1,0 +1,3 @@
+# HTTP za zastavicu autotipkača
+
+`GET /api/v1/works/{documentId}/autotyper-flag` (A1-AUTOTIPKAC-ZASTAVICA, odluka vlasnika C14 od 30. 11. 2026.): vlasnik rada i nastavnik koji ga čita dobivaju isti odgovor `{enabled, rule, forReview, burstsChecked, machineLikeBursts}`. Pristup i nalete daje postojeće čitanje ritma (`app.input_rhythm_read`), pa tuđi, nepoznat i neispravan rad daju isti 404 (C-23), a isključen ritam znači da nema naleta. Postavka ustanove (`config/faculties/<fakultet>/autotyper-flag.json`, zadano isključeno) odlučuje radi li pravilo; dok je isključena, odgovor je `enabled: false` i ništa se ne ocjenjuje. Pravilo je u `server/review-flags`. Oznaka je signal za pregled, ne presuda: ništa ne blokira i ne ulazi u ocjenu.

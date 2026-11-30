@@ -144,6 +144,7 @@ import {
   createSubmissionWithdrawalRoutesFor,
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
+  createAutotyperFlagRouteFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
@@ -2639,6 +2640,13 @@ const SESSION_ROUTES = {
     body: () => ({ requestKey: randomUUID(), targetCourseId: randomUUID(), shiftDays: 0 }),
     live: 404,
   },
+  // A1-AUTOTIPKAC-ZASTAVICA: a live session that owns or reads no such work gets 404.
+  "work.autotyper-flag.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/autotyper-flag",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-1109: a live session that teaches no such assignment gets 404.
   "teacher.merlin-roster.get": {
     method: "GET",
@@ -3157,6 +3165,7 @@ const FACTORIES = [
   "createSubmissionWithdrawalRoutesFor",
   "createAssignmentCopyRouteFor",
   "createCourseCopyRouteFor",
+  "createAutotyperFlagRouteFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
   "createTeacherSubmissionsBulkRoutesFor",
@@ -3338,6 +3347,7 @@ const MOUNTED = [
   createStudentDeadlineHistoryRouteFor(databases.main),
   createAssignmentCopyRouteFor(databases.main),
   createCourseCopyRouteFor(databases.main),
+  createAutotyperFlagRouteFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),

@@ -2136,6 +2136,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.input-rhythm-setting.get": {
     request: { path: `/api/v1/works/${IDS.document}/input-rhythm/setting`, as: "student" },
   },
+  "work.autotyper-flag.get": {
+    request: { path: `/api/v1/works/${IDS.document}/autotyper-flag`, as: "student" },
+  },
   "teacher.input-rhythm.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/input-rhythm`,
