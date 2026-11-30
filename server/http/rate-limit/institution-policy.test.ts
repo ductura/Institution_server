@@ -14,7 +14,12 @@ import {
   parseEgressPolicy,
   readRateLimitConfig,
 } from "./index.ts";
-import { type EgressProfile, PROFILE_LIMITS, readEgressPolicy } from "./institution-policy.ts";
+import {
+  type EgressProfile,
+  PROFILE_LIMITS,
+  PROFILE_TOTALS,
+  readEgressPolicy,
+} from "./institution-policy.ts";
 
 const INSIDE = "198.51.100.23";
 const OTHER_RANGE = "203.0.113.9";
@@ -292,8 +297,70 @@ describe("the return pass", () => {
       const { state, cookie } = await startLogin(egress, OUTSIDE);
       return callback(state, cookie, OUTSIDE);
     });
-    // The login starts and the callbacks share the base login bucket.
-    expect(allowed).toBeLessThan(BASE);
+    // The login starts and the callbacks share the base login bucket, half each.
+    expect(allowed).toBe(BASE / 2);
+  });
+});
+
+describe("the totals of a profile over its ranges", () => {
+  // Two ranges of profile 300: the totals are shared, the buckets per range are not.
+  const TWO_RANGES = "198.51.100.0/24=300, 203.0.113.0/28=300";
+  const totals = PROFILE_TOTALS["300"];
+  const cookie = `${SESSION_COOKIE_NAME}=${SESSION}`;
+
+  it("share the AAI exchange; a refusal by it costs nothing and carries Retry-After", async () => {
+    const { egress, advance } = setup("300", TWO_RANGES);
+    const fromA = await Promise.all(Array.from({ length: 60 }, () => startLogin(egress)));
+    const fromB = await Promise.all(
+      Array.from({ length: 60 }, () => startLogin(egress, OTHER_RANGE)),
+    );
+    for (const { state, cookie: attempt } of fromA) {
+      expect(egress.limiter.check(await callback(state, attempt)).allowed).toBe(true);
+    }
+    const restOfB = totals.aaiExchange.capacity - fromA.length;
+    for (const { state, cookie: attempt } of fromB.slice(0, restOfB)) {
+      expect(egress.limiter.check(await callback(state, attempt, OTHER_RANGE)).allowed).toBe(true);
+    }
+    // B's own return bucket (90) still has room; the shared total (90) has none.
+    const next = fromB[restOfB];
+    if (next === undefined) throw new Error("too few attempts");
+    const refused = egress.limiter.check(await callback(next.state, next.cookie, OTHER_RANGE));
+    expect(refused).toMatchObject({ allowed: false, bucket: "per_address" });
+    expect(refused.allowed === false && refused.retryAfter).toBeGreaterThanOrEqual(1);
+    // One token of the total later the same pass goes through: the refusal took nothing.
+    advance(Math.ceil(60_000 / totals.aaiExchange.perMinute));
+    expect(egress.limiter.check(await callback(next.state, next.cookie, OTHER_RANGE)).allowed).toBe(
+      true,
+    );
+    const after = fromB[restOfB + 1];
+    if (after === undefined) throw new Error("too few attempts");
+    expect(
+      egress.limiter.check(await callback(after.state, after.cookie, OTHER_RANGE)).allowed,
+    ).toBe(false);
+  });
+
+  it("caps saves and other requests of both ranges together at the database entry", async () => {
+    const { egress, advance } = setup("300", TWO_RANGES);
+    const half = totals.databaseEntry.capacity / 2;
+    for (const ip of [INSIDE, OTHER_RANGE]) {
+      for (let i = 0; i < half; i += 1) {
+        const other = await request(ip, "GET", "/api/v1/student/assignments", cookie);
+        expect(egress.limiter.check(other).allowed).toBe(true);
+      }
+    }
+    // A's save bucket (600) and other bucket (3000) both have room; the total does not.
+    const save = await request(INSIDE, "POST", SAVE.path, cookie);
+    const refused = egress.limiter.check(save);
+    expect(refused).toMatchObject({ allowed: false, bucket: "per_address" });
+    expect(refused.allowed === false && refused.retryAfter).toBeGreaterThanOrEqual(1);
+    expect(egress.deferred(save)).toBe(false);
+    // One token of the total later exactly one more passes.
+    advance(Math.ceil(60_000 / totals.databaseEntry.perMinute));
+    const again = await request(INSIDE, "POST", SAVE.path, cookie);
+    expect(egress.limiter.check(again).allowed).toBe(true);
+    expect(egress.confirmed(again, SAVE)).toBeUndefined();
+    const third = await request(OTHER_RANGE, "POST", SAVE.path, cookie);
+    expect(egress.limiter.check(third).allowed).toBe(false);
   });
 });
 

@@ -179,7 +179,11 @@ it("a refusal by the shared profile bucket costs the account nothing", async () 
       expect((await get(STATUS, INSIDE, account(n))).status).toBe(200);
   }
   const late = account(99);
-  for (let i = 0; i < 6; i += 1) expect((await get(STATUS, INSIDE, late)).status).toBe(429);
+  for (let i = 0; i < 6; i += 1) {
+    const refused = await get(STATUS, INSIDE, late);
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get("Retry-After"))).toBeGreaterThanOrEqual(1);
+  }
   // A second refills 15 reads (900 a minute); the late account still has all 12 of its own.
   advance(1000);
   for (let i = 0; i < 12; i += 1) expect((await get(STATUS, INSIDE, late)).status).toBe(200);
