@@ -141,6 +141,11 @@ function flipLastByte(bytes: Uint8Array): Uint8Array {
   return copy;
 }
 
+/** Other bytes than `note`: an empty note gets one byte, as flipping nothing changes nothing. */
+function changedNote(note: Uint8Array): Uint8Array {
+  return note.byteLength === 0 ? new Uint8Array([0x00]) : flipLastByte(note);
+}
+
 function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
   return a.byteLength === b.byteLength && a.every((byte, i) => byte === b[i]);
 }
@@ -181,7 +186,7 @@ export async function checkVector(vector: TsaVector): Promise<VectorReport> {
 
   const runs: Record<RegressionName, () => ReturnType<typeof verify>> = {
     "changed-note": () =>
-      verify(vector.response, flipLastByte(vector.note), vector.nonce, window, trust),
+      verify(vector.response, changedNote(vector.note), vector.nonce, window, trust),
     "wrong-nonce": () =>
       verify(vector.response, vector.note, flipLastByte(vector.nonce), window, trust),
     "gen-time-outside-window": () =>

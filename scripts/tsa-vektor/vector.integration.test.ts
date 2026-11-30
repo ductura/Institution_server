@@ -42,10 +42,13 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const b64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64");
 
-async function makeVector(mode: FakeTsaMode = "valid"): Promise<RawVector> {
+async function makeVector(
+  mode: FakeTsaMode = "valid",
+  note: Uint8Array = NOTE,
+): Promise<RawVector> {
   const clock = createFakeClock(START);
   const tsa = await createFakeTsa({ mode, pki, clock });
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", NOTE));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", note));
   const nonce = newNonce();
   const request = buildTimeStampRequest(digest, nonce);
   if (!request.ok) throw new Error(request.error.code);
@@ -57,7 +60,7 @@ async function makeVector(mode: FakeTsaMode = "valid"): Promise<RawVector> {
   const at = clock.now().getTime();
   return {
     format: TSA_VECTOR_FORMAT,
-    note: b64(NOTE),
+    note: b64(note),
     nonce: Buffer.from(nonce).toString("hex"),
     request: b64(request.value),
     response: b64(new Uint8Array(await reply.arrayBuffer())),
@@ -90,6 +93,16 @@ describe("tsa-vektor: a vector made by the fake TSA", () => {
     for (const [name, expected] of Object.entries(REGRESSIONS))
       expect(output).toContain(`Regresija ${name}: odbijeno (${expected}, očekivano ${expected})`);
     expect(output.trimEnd().endsWith("ISPRAVNO: vektor i sve regresije.")).toBe(true);
+  });
+
+  it("an empty note still has the changed-note regression refused (exit 0)", async () => {
+    const vector = await makeVector("valid", new Uint8Array());
+    expect(vector["note"]).toBe("");
+    const { code, output } = await run(vector);
+    expect(code).toBe(0);
+    expect(output).toContain(
+      "Regresija changed-note: odbijeno (TSA_IMPRINT_MISMATCH, očekivano TSA_IMPRINT_MISMATCH)",
+    );
   });
 
   it("names the codes the plan asks for", () => {
