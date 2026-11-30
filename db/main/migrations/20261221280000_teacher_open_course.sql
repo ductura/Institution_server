@@ -1,0 +1,317 @@
+-- migrate:up
+-- NAS-KOLEGIJ-SRV (Ductus#2063; owner decision of 30 Nov 2026): a teacher MAY
+-- open a course in their own institution, as a fallback only. The main path
+-- stays as it is: the course comes from ISVU or the institution's
+-- administrator opens it (institution.admin_create_course, 20261119150000).
+-- The fallback is for a course ISVU did not assign or the administrator forgot.
+--
+-- audit.teacher_course_event: one append-only row per step, written only from
+-- inside the three functions below, in the same transaction as the change.
+--   opened  the teacher opened the course (actor = the teacher);
+--   kept    an administrator took the course over as the institution's own;
+--   merged  an administrator merged it into another course of the institution
+--           and the same academic year (target_course_id).
+-- A course is opened at most once and resolved at most once. A course without
+-- an 'opened' row is not a teacher's course, and these functions refuse it.
+--
+-- institution.teacher_open_course(name, academic year, AI policy): only a
+-- confirmed, unrevoked teacher of the session's institution (the role row FOR
+-- SHARE until the end, as admin_create_course); the course is always in that
+-- institution, no parameter names one. Before anything is written, a course of
+-- the same institution and academic year whose name reads the same (case and
+-- runs of white space ignored, institution.course_label_key) is looked for,
+-- one that was merged away excepted. If there is one, nothing is written and
+-- the answer is 'existing' with that course's id, name and year and whether
+-- the teacher is already its member, so the client can offer it instead of a
+-- second course. Otherwise the course is created, the teacher becomes its
+-- first teacher and its open holder (assigned by themselves), the 'opened' row
+-- is written and an enrolment code valid for 30 days is issued through
+-- institution.create_enrollment_code (so the code is stored only hashed, as
+-- every code). The answer is 'created' with the code, returned only here.
+-- Concurrent openings of the same name and year take turns on an advisory
+-- lock, so two teachers cannot both open it; an administrator's course
+-- created in the same instant is not serialised with it and is what 'merged'
+-- is for.
+--
+-- institution.admin_teacher_courses(): for a confirmed administrator of the
+-- session's institution, every course a teacher opened there with its state
+-- (pending, kept, merged) and, while it is pending, the oldest course of the
+-- same institution, year and name key that no teacher opened, as the course
+-- to merge it into. Teachers are named by id only.
+--
+-- institution.admin_resolve_teacher_course(course, resolution, target):
+-- for a confirmed administrator (role row FOR SHARE). 'kept' takes no target.
+-- 'merged' needs a target: another course of the institution and the same
+-- academic year that was not merged away itself; the opened course must have
+-- no assignment yet (ZD409), since assignments and works are not moved. Every
+-- open member of the opened course becomes an open member of the target in
+-- the same role unless already one there, the opened course's memberships and
+-- holder are closed, and its active enrolment code is revoked (written to
+-- audit.enrollment_code_event as 'revoked' by the administrator). The same
+-- resolution again answers the same; another one is ZD409. A course of
+-- another institution, or one no teacher opened, is ZD404 as nonexistent.
+SET LOCAL ROLE ductus_migrator;
+-- Only while this migration runs; revoked at the end.
+GRANT CREATE ON SCHEMA audit TO ductus_identity;
+GRANT CREATE ON SCHEMA institution TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+
+CREATE TABLE audit.teacher_course_event (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  institution_id uuid NOT NULL,
+  course_id uuid NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('opened', 'kept', 'merged')),
+  target_course_id uuid,
+  actor_id uuid NOT NULL,
+  occurred_at timestamptz NOT NULL,
+  CHECK ((kind = 'merged') = (target_course_id IS NOT NULL)),
+  CHECK (target_course_id <> course_id),
+  FOREIGN KEY (course_id, institution_id) REFERENCES institution.course (id, institution_id),
+  FOREIGN KEY (target_course_id, institution_id) REFERENCES institution.course (id, institution_id),
+  FOREIGN KEY (actor_id, institution_id) REFERENCES identity.user_account (id, institution_id)
+);
+CREATE UNIQUE INDEX teacher_course_event_opened_idx
+  ON audit.teacher_course_event (course_id) WHERE kind = 'opened';
+CREATE UNIQUE INDEX teacher_course_event_resolved_idx
+  ON audit.teacher_course_event (course_id) WHERE kind <> 'opened';
+CREATE INDEX teacher_course_event_institution_idx
+  ON audit.teacher_course_event (institution_id, occurred_at);
+CREATE INDEX teacher_course_event_target_idx
+  ON audit.teacher_course_event (target_course_id) WHERE target_course_id IS NOT NULL;
+
+CREATE TRIGGER teacher_course_event_append_only BEFORE UPDATE OR DELETE ON audit.teacher_course_event
+  FOR EACH ROW EXECUTE FUNCTION audit.reject_change();
+CREATE TRIGGER teacher_course_event_no_truncate BEFORE TRUNCATE ON audit.teacher_course_event
+  FOR EACH STATEMENT EXECUTE FUNCTION audit.reject_change();
+
+-- As enrollment_code_event: forced RLS with only the owner's policy and no
+-- privilege for any other role (the client never writes the audit trail).
+ALTER TABLE audit.teacher_course_event ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit.teacher_course_event FORCE ROW LEVEL SECURITY;
+CREATE POLICY teacher_course_event_owner ON audit.teacher_course_event
+  TO ductus_identity USING (true) WITH CHECK (true);
+
+-- How two course names compare for a duplicate: case and runs of white space
+-- ignored. Private helper of the functions below.
+CREATE FUNCTION institution.course_label_key(p_name text) RETURNS text
+LANGUAGE sql IMMUTABLE SET search_path = ''
+AS $$ SELECT pg_catalog.lower(pg_catalog.regexp_replace(pg_catalog.btrim(p_name), '\s+', ' ', 'g')) $$;
+
+-- A confirmed, unrevoked administrator of the session's institution, the row
+-- FOR SHARE until the end (as admin_create_course); ZD403 otherwise.
+CREATE FUNCTION institution.lock_admin_role() RETURNS void
+LANGUAGE plpgsql VOLATILE SET search_path = ''
+AS $$
+BEGIN
+  PERFORM 1 FROM app.current_actor() a
+    JOIN institution.institution_role r ON r.institution_id = a.institution_id AND r.user_id = a.user_id
+   WHERE r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL
+   FOR SHARE OF r;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+END
+$$;
+
+CREATE FUNCTION institution.teacher_open_course(p_name text, p_academic_year text, p_ai_policy text)
+RETURNS TABLE (
+  outcome text, course_id uuid, course_name text, academic_year text, is_member boolean,
+  enrollment_code text, code_valid_until timestamptz
+)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_key text;
+  v_course uuid;
+  v_until timestamptz;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  IF institution.lock_teacher_role(actor.user_id) IS NULL THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  -- Checked here, before the table constraints, whose errors quote the row.
+  IF NOT coalesce(
+       institution.is_plain_label(p_name)
+       AND p_ai_policy IN ('prohibited', 'partially_allowed', 'encouraged')
+       AND CASE WHEN p_academic_year ~ '^[0-9]{4}/[0-9]{4}$'
+                THEN right(p_academic_year, 4)::integer = left(p_academic_year, 4)::integer + 1
+                ELSE false END,
+       false) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  v_key := institution.course_label_key(p_name);
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'institution.teacher_open_course:' || actor.institution_id || ':' || p_academic_year || ':' || v_key, 0));
+
+  -- An existing course of the same name key and year: an institution's course
+  -- (no 'opened' row, or one an administrator kept) before a pending one.
+  RETURN QUERY
+  SELECT 'existing'::text, c.id, c.name, c.academic_year,
+         EXISTS (SELECT 1 FROM institution.course_member m
+                  WHERE m.course_id = c.id AND m.user_id = actor.user_id AND m.member_to IS NULL),
+         NULL::text, NULL::timestamptz
+    FROM institution.course c
+   WHERE c.institution_id = actor.institution_id AND c.academic_year = p_academic_year
+     AND institution.course_label_key(c.name) = v_key
+     AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event e WHERE e.course_id = c.id AND e.kind = 'merged')
+   ORDER BY EXISTS (SELECT 1 FROM audit.teacher_course_event e
+                     WHERE e.course_id = c.id AND e.kind = 'opened'
+                       AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event k
+                                        WHERE k.course_id = c.id AND k.kind = 'kept')),
+            c.created_at, c.id
+   LIMIT 1;
+  IF FOUND THEN
+    RETURN;
+  END IF;
+
+  INSERT INTO institution.course (institution_id, name, academic_year, ai_policy, created_by)
+  VALUES (actor.institution_id, p_name, p_academic_year, p_ai_policy, actor.user_id)
+  RETURNING id INTO v_course;
+  INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+  VALUES (v_course, actor.institution_id, actor.user_id, 'teacher');
+  INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by)
+  VALUES (v_course, actor.institution_id, actor.user_id, actor.user_id);
+  INSERT INTO audit.teacher_course_event (institution_id, course_id, kind, actor_id, occurred_at)
+  VALUES (actor.institution_id, v_course, 'opened', actor.user_id, now());
+  v_until := now() + interval '30 days';
+  RETURN QUERY SELECT 'created'::text, v_course, p_name, p_academic_year, true,
+                      institution.create_enrollment_code(v_course, v_until), v_until;
+END
+$$;
+
+CREATE FUNCTION institution.admin_teacher_courses()
+RETURNS TABLE (
+  course_id uuid, course_name text, academic_year text, ai_policy text, opened_by uuid,
+  opened_at timestamptz, state text, resolved_at timestamptz, merged_into uuid, similar_course_id uuid
+)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  IF NOT EXISTS (SELECT 1 FROM institution.institution_role r
+                  WHERE r.institution_id = actor.institution_id AND r.user_id = actor.user_id
+                    AND r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  RETURN QUERY
+  SELECT c.id, c.name, c.academic_year, c.ai_policy, o.actor_id, o.occurred_at,
+         coalesce(r.kind, 'pending'), r.occurred_at, r.target_course_id,
+         CASE WHEN r.kind IS NULL THEN (
+           SELECT s.id FROM institution.course s
+            WHERE s.institution_id = c.institution_id AND s.academic_year = c.academic_year
+              AND s.id <> c.id AND institution.course_label_key(s.name) = institution.course_label_key(c.name)
+              AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event e WHERE e.course_id = s.id)
+            ORDER BY s.created_at, s.id LIMIT 1)
+         END
+    FROM audit.teacher_course_event o
+    JOIN institution.course c ON c.id = o.course_id AND c.institution_id = o.institution_id
+    LEFT JOIN audit.teacher_course_event r ON r.course_id = o.course_id AND r.kind <> 'opened'
+   WHERE o.institution_id = actor.institution_id AND o.kind = 'opened'
+   ORDER BY o.occurred_at DESC, c.id;
+END
+$$;
+
+CREATE FUNCTION institution.admin_resolve_teacher_course(
+  p_course_id uuid, p_resolution text, p_target_course_id uuid
+) RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_year text;
+  v_done record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  PERFORM institution.lock_admin_role();
+  IF p_resolution IS NULL OR p_resolution NOT IN ('kept', 'merged')
+     OR (p_resolution = 'kept') <> (p_target_course_id IS NULL)
+     OR p_target_course_id IS NOT DISTINCT FROM p_course_id THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  -- Both courses locked in one order, so two merges cannot wait on each other.
+  PERFORM 1 FROM institution.course c
+   WHERE c.id IN (p_course_id, p_target_course_id) AND c.institution_id = actor.institution_id
+   ORDER BY c.id FOR UPDATE;
+  SELECT c.academic_year INTO v_year FROM institution.course c
+   WHERE c.id = p_course_id AND c.institution_id = actor.institution_id
+     AND EXISTS (SELECT 1 FROM audit.teacher_course_event e WHERE e.course_id = c.id AND e.kind = 'opened');
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+
+  SELECT e.kind, e.target_course_id INTO v_done FROM audit.teacher_course_event e
+   WHERE e.course_id = p_course_id AND e.kind <> 'opened';
+  IF FOUND THEN
+    IF v_done.kind = p_resolution AND v_done.target_course_id IS NOT DISTINCT FROM p_target_course_id THEN
+      RETURN p_resolution;
+    END IF;
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+
+  IF p_resolution = 'merged' THEN
+    -- The target: the same institution and year, never merged away itself.
+    IF NOT EXISTS (SELECT 1 FROM institution.course t
+                    WHERE t.id = p_target_course_id AND t.institution_id = actor.institution_id
+                      AND t.academic_year = v_year
+                      AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event e
+                                       WHERE e.course_id = t.id AND e.kind = 'merged')) THEN
+      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+    END IF;
+    IF EXISTS (SELECT 1 FROM institution.assignment a WHERE a.course_id = p_course_id) THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+    SELECT p_target_course_id, actor.institution_id, m.user_id, m.role
+      FROM institution.course_member m
+     WHERE m.course_id = p_course_id AND m.member_to IS NULL
+       AND NOT EXISTS (SELECT 1 FROM institution.course_member t
+                        WHERE t.course_id = p_target_course_id AND t.user_id = m.user_id AND t.member_to IS NULL);
+    UPDATE institution.course_member m SET member_to = now()
+     WHERE m.course_id = p_course_id AND m.member_to IS NULL;
+    UPDATE institution.course_holder h SET valid_to = now()
+     WHERE h.course_id = p_course_id AND h.valid_to IS NULL;
+    WITH ended AS (
+      UPDATE institution.course_enrollment_code e SET active = false
+       WHERE e.course_id = p_course_id AND e.active
+      RETURNING e.id
+    )
+    INSERT INTO audit.enrollment_code_event (institution_id, course_id, code_id, kind, actor_id, occurred_at)
+    SELECT actor.institution_id, p_course_id, ended.id, 'revoked', actor.user_id, now() FROM ended;
+  END IF;
+
+  INSERT INTO audit.teacher_course_event (institution_id, course_id, kind, target_course_id, actor_id, occurred_at)
+  VALUES (actor.institution_id, p_course_id, p_resolution, p_target_course_id, actor.user_id, now());
+  RETURN p_resolution;
+END
+$$;
+
+REVOKE ALL ON FUNCTION institution.course_label_key(text), institution.lock_admin_role(),
+  institution.teacher_open_course(text, text, text), institution.admin_teacher_courses(),
+  institution.admin_resolve_teacher_course(uuid, text, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION institution.teacher_open_course(text, text, text), institution.admin_teacher_courses(),
+  institution.admin_resolve_teacher_course(uuid, text, uuid) TO ductus_app;
+
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA audit FROM ductus_identity;
+REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+
+-- migrate:down
+-- Local only; staging and production only go forward (docs/BACKEND.md §6).
+SET LOCAL ROLE ductus_migrator;
+GRANT CREATE ON SCHEMA audit TO ductus_identity;
+GRANT CREATE ON SCHEMA institution TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+DROP FUNCTION institution.admin_resolve_teacher_course(uuid, text, uuid);
+DROP FUNCTION institution.admin_teacher_courses();
+DROP FUNCTION institution.teacher_open_course(text, text, text);
+DROP FUNCTION institution.lock_admin_role();
+DROP FUNCTION institution.course_label_key(text);
+DROP TABLE audit.teacher_course_event;
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA audit FROM ductus_identity;
+REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
