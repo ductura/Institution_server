@@ -50,7 +50,11 @@ LOCK TABLE collaboration.work_plan IN SHARE ROW EXCLUSIVE MODE;
 INSERT INTO collaboration.work_plan_version
   (institution_id, document_id, owner_id, state_version, last_cleared_version)
 SELECT p.institution_id, p.document_id, p.owner_id, 1, 0 FROM collaboration.work_plan p;
+-- The key is added and checked at once, not NOT VALID: the plan table is already locked above
+-- for the fill, every plan has its version row by now, and dbmate runs this file in one
+-- transaction, so a later VALIDATE would hold the same lock.
 ALTER TABLE collaboration.work_plan
+  -- squawk-ignore adding-foreign-key-constraint, constraint-missing-not-valid
   ADD CONSTRAINT work_plan_version_fkey FOREIGN KEY (document_id, institution_id)
   REFERENCES collaboration.work_plan_version (document_id, institution_id);
 
@@ -117,7 +121,9 @@ $$;
 
 -- The owner's plan of a work and both its versions, in one query: no row when the work was never
 -- written (read as version 0, nothing cleared); a row with no question, empty lists and a null
--- updated_at when the plan was emptied.
+-- updated_at when the plan was emptied. Dropped and created again right below: the result gains
+-- two columns, which CREATE OR REPLACE cannot change.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION collaboration.get_work_plan(text);
 CREATE FUNCTION collaboration.get_work_plan(p_document_id text)
 RETURNS TABLE (question text, purposes jsonb, terms jsonb, updated_at timestamptz,
