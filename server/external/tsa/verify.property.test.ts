@@ -163,7 +163,12 @@ describe("arbitrary input", () => {
       expectation,
       trust,
     );
-    expect(!result.ok && result.error.code).toBe("TSA_CHAIN");
+    // One unused bit: DER (X.690 §11.2.1) wants it zero, so when the last byte
+    // of the signature is odd the DER check refuses it first; when it is even
+    // the response is DER and the path check refuses it.
+    const last = der[at + bitString + 1 + (der[at + bitString + 1] ?? 0)] ?? 0;
+    const code = offset === 2 && (last & 1) === 1 ? "TSA_MALFORMED" : "TSA_CHAIN";
+    expect(!result.ok && result.error.code).toBe(code);
   });
 
   // Offsets inside the ECDSA signature: 3 SEQUENCE tag, 4 its length, 5 the
