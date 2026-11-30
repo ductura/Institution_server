@@ -155,9 +155,10 @@ RESET ROLE;
 SELECT is(pg_temp.put('vesna', pg_temp.id('z1'), '[]'::jsonb), 'ZD409: conflict', 'a milestone with an event is not removed');
 SELECT is(pg_temp.read('vesna', pg_temp.id('z1')), 'Nacrt v2@1', 'the refused replacement changed nothing');
 
--- Submitting: a course milestone is a deadline only; the mentorship flow is unchanged.
+-- Submitting: since FUN-ETAPE-PREDAJA-BAZA (302) the student submits a course milestone too;
+-- the mentorship flow is unchanged.
 SELECT is(pg_temp.ask('ana', format('SELECT state FROM app.submit_work_milestone(%L, %L::uuid)', 'doc-a', pg_temp.mid('Nacrt v2'))),
-  'ZD409: conflict', 'a course milestone is not submitted');
+  'submitted', 'a course milestone is submitted');
 SELECT is(pg_temp.ask('ana', format('SELECT state FROM app.submit_work_milestone(%L, %L::uuid)', 'doc-a', '00000000-0000-4000-8000-000000000301')),
   'ZD404: not found', 'a milestone of another assignment is still not found');
 SELECT is(substr(pg_temp.ask('ana', format('SELECT outcome FROM app.open_student_work(%L::uuid)', pg_temp.id('zm1'))), 1, 8),
