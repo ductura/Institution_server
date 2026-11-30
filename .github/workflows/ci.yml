@@ -107,6 +107,32 @@ jobs:
           else
             node scripts/db/migrations-ledger.ts
           fi
+      # SRV-SQUAWK-CI (Ductus#2063, from Ductus DAN-319): Squawk lints the up part
+      # of every migration of every database that the base lacks or changed. The
+      # release has no signature; the pin equals the GitHub API digest (SQUAWK in
+      # scripts/db/squawk-migrations.ts, which checks it again before each run).
+      - name: Squawk lint novih migracija
+        if: matrix.leg == 'provjere'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/squawk-2.70.0/squawk"
+          mkdir -p "$(dirname "$bin")"
+          curl -fsSL --proto '=https' --retry 3 -o "$bin" https://github.com/sbdchd/squawk/releases/download/v2.70.0/squawk-linux-x64
+          echo "836ba2ab0c0ec30ae02c9f2cec065b341ff853765ceaa3965c22109c2f53eb1c  $bin" | sha256sum -c -
+          chmod +x "$bin"
+          base=""
+          if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"; elif [ "$EVENT_NAME" = push ]; then base="$PUSH_BEFORE"; fi
+          if [ -n "$base" ]; then
+            [[ "$base" =~ ^[a-f0-9]{40}$ ]]
+            git fetch --no-tags --depth=1 origin "$base"
+            node scripts/db/squawk-migrations.ts --squawk "$bin" --base "$base"
+          else
+            node scripts/db/squawk-migrations.ts --squawk "$bin" --no-base
+          fi
       - name: Lint
         if: matrix.leg == 'provjere'
         run: pnpm lint
