@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { canonicalizeJcs } from "../../domain/index.ts";
 import { evidenceObjectKey, evidenceStorageRef } from "../../domain/index.ts";
+import { MAX_EVIDENCE_SEGMENT_BYTES } from "../../domain/index.ts";
 import type {
   EvidencePayloadReadResult,
   EvidencePayloadReader,
@@ -14,6 +15,8 @@ import type {
   EvidenceStorageRefResult,
 } from "./port.ts";
 import type { EvidencePayloadPresence, EvidencePayloadPresenceResult } from "./port.ts";
+import type { DayAddressedGroup, DayAddressedObjectStore } from "./port.ts";
+import { dayAddressedObjectKey } from "./day-addressed-key.ts";
 
 type StoredPayload = {
   storageRef: string;
@@ -26,12 +29,16 @@ export class InMemoryEvidencePayloadStore
     EvidencePayloadLocator,
     EvidencePayloadPresence,
     EvidencePayloadReader,
-    InstitutionEvidencePayloadReader
+    InstitutionEvidencePayloadReader,
+    DayAddressedObjectStore
 {
   private readonly payloads = new Map<string, StoredPayload>();
   // A package row belongs to one institution, as the composite key in the
   // database enforces; the reader finds the institution through it.
   private readonly packageInstitutions = new Map<string, string>();
+  // Day-addressed records, apart from payloads: their group is shared by
+  // every institution, and their key is not the hash of their bytes.
+  private readonly dayRecords = new Map<string, StoredPayload>();
   unavailableReason: string | null = null;
 
   async putImmutable(input: {
@@ -130,6 +137,54 @@ export class InMemoryEvidencePayloadStore
       createHash("sha256").update(bytes).digest("hex") === input.segmentHash
       ? { status: "present" }
       : { status: "mismatch" };
+  }
+
+  /** As the S3 store: the key is checked for its form, never against the bytes. */
+  async putDayAddressed(input: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+    canonicalPayload: string;
+  }): Promise<EvidencePayloadPutResult> {
+    if (this.unavailableReason) {
+      return { status: "unavailable", reason: this.unavailableReason };
+    }
+    const path = dayAddressedObjectKey(input);
+    if (
+      !path ||
+      typeof input.canonicalPayload !== "string" ||
+      input.canonicalPayload.length === 0 ||
+      new TextEncoder().encode(input.canonicalPayload).byteLength > MAX_EVIDENCE_SEGMENT_BYTES
+    ) {
+      return { status: "invalid" };
+    }
+    const key = path.join("/");
+    const existing = this.dayRecords.get(key);
+    if (existing) {
+      return existing.canonicalPayload === input.canonicalPayload
+        ? { status: "existing", storageRef: existing.storageRef }
+        : { status: "conflict" };
+    }
+    const storageRef = evidenceStorageRef("memory", path);
+    this.dayRecords.set(key, { storageRef, canonicalPayload: input.canonicalPayload });
+    return { status: "stored", storageRef };
+  }
+
+  /** The record of another institution sits under another prefix: `not_found`. */
+  async readDayAddressed(input: {
+    institutionId: string;
+    group: DayAddressedGroup;
+    dayKey: string;
+  }): Promise<EvidencePayloadReadResult> {
+    if (this.unavailableReason) {
+      return { status: "unavailable", reason: this.unavailableReason };
+    }
+    const path = dayAddressedObjectKey(input);
+    if (!path) return { status: "unavailable", reason: "storage_request_invalid" };
+    const stored = this.dayRecords.get(path.join("/"));
+    return stored
+      ? { status: "found", bytes: new TextEncoder().encode(stored.canonicalPayload) }
+      : { status: "not_found" };
   }
 
   get(evidencePackageId: string, segmentHash: string): StoredPayload | null {
