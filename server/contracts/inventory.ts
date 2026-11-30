@@ -637,6 +637,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7086920979",
   },
+  // A1-AUTOTIPKAC-ZASTAVICA (owner's decision C14, 30. 11. 2026.): the autotyper flag of a work; Ductus has no such route.
+  "app/api/works/[documentId]/autotyper-flag/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7287000652",
+  },
   // SRV-ASIST-PREKIDAC (Ductus#2055 c.7162920212): the assistant switch per course and
   // the availability of the assistant for a student of an assignment.
   "app/api/teacher/courses/[courseId]/assistant/route.ts": {

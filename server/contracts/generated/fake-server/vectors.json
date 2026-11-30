@@ -107835,6 +107835,141 @@
     }
   },
   {
+    "route": "work.autotyper-flag.get",
+    "name": "for-review",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "enabled": true,
+        "rule": "rhythm-uniformity-v1",
+        "forReview": true,
+        "burstsChecked": 12,
+        "machineLikeBursts": 3
+      }
+    }
+  },
+  {
+    "route": "work.autotyper-flag.get",
+    "name": "not-for-review",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "enabled": true,
+        "rule": "rhythm-uniformity-v1",
+        "forReview": false,
+        "burstsChecked": 12,
+        "machineLikeBursts": 1
+      }
+    }
+  },
+  {
+    "route": "work.autotyper-flag.get",
+    "name": "setting-off",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "enabled": false,
+        "rule": "rhythm-uniformity-v1",
+        "forReview": false,
+        "burstsChecked": 0,
+        "machineLikeBursts": 0
+      }
+    }
+  },
+  {
+    "route": "work.autotyper-flag.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000a1a10001"
+      }
+    }
+  },
+  {
+    "route": "work.autotyper-flag.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "nepoznati-rad"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000a1a10002"
+      }
+    }
+  },
+  {
+    "route": "work.autotyper-flag.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000a1a10003"
+      }
+    }
+  },
+  {
     "route": "work.changes-since-review.get",
     "name": "no-baseline",
     "request": {
