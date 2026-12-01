@@ -7,7 +7,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(78);
+SELECT plan(80);
 
 -- One row of teacher_open_course as "outcome course is_member has_code".
 CREATE FUNCTION pg_temp.open(p_actor text, p_args text) RETURNS text
@@ -175,8 +175,27 @@ SELECT is(pg_temp.resolve('iva', format('%L, ''merged'', %L', pg_temp.course('Iz
 SELECT is((SELECT count(*) FROM audit.teacher_course_event WHERE kind <> 'opened'), 0::bigint, 'the refused calls resolved nothing');
 
 -- 9. Merging moves the members, closes the course and revokes its code.
+-- Model source rows committed after the merge transaction began without a timing-dependent test.
+UPDATE institution.course_member
+   SET member_from = now() + interval '1 second'
+ WHERE course_id = pg_temp.course('Izmišljeni kolegij', '2026/2027')
+   AND user_id = pg_temp.id('boris') AND member_to IS NULL;
+UPDATE institution.course_holder
+   SET valid_from = now() + interval '1 second'
+ WHERE course_id = pg_temp.course('Izmišljeni kolegij', '2026/2027')
+   AND user_id = pg_temp.id('marko') AND valid_to IS NULL;
 SELECT is(pg_temp.resolve('iva', format('%L, ''merged'', %L', pg_temp.course('Izmišljeni kolegij', '2026/2027'), (SELECT id FROM official))),
           'merged', 'Iva merges Marko''s course into hers');
+SELECT is(
+  (SELECT m.member_to FROM institution.course_member m
+    WHERE m.course_id = pg_temp.course('Izmišljeni kolegij', '2026/2027')
+      AND m.user_id = pg_temp.id('boris') AND m.member_from = now() + interval '1 second'),
+  now() + interval '1 second', 'the late membership ends at its own start');
+SELECT is(
+  (SELECT h.valid_to FROM institution.course_holder h
+    WHERE h.course_id = pg_temp.course('Izmišljeni kolegij', '2026/2027')
+      AND h.user_id = pg_temp.id('marko') AND h.valid_from = now() + interval '1 second'),
+  now() + interval '1 second', 'the late holder ends at its own start');
 SELECT is(
   (SELECT string_agg(p.name || ':' || m.role, ' ' ORDER BY p.name) FROM institution.course_member m JOIN person p ON p.id = m.user_id
     WHERE m.course_id = (SELECT id FROM official) AND m.member_to IS NULL),

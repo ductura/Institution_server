@@ -284,9 +284,9 @@ BEGIN
      WHERE m.course_id = p_course_id AND m.member_to IS NULL
        AND NOT EXISTS (SELECT 1 FROM institution.course_member t
                         WHERE t.course_id = p_target_course_id AND t.user_id = m.user_id AND t.member_to IS NULL);
-    UPDATE institution.course_member m SET member_to = now()
+    UPDATE institution.course_member m SET member_to = greatest(now(), m.member_from)
      WHERE m.course_id = p_course_id AND m.member_to IS NULL;
-    UPDATE institution.course_holder h SET valid_to = now()
+    UPDATE institution.course_holder h SET valid_to = greatest(now(), h.valid_from)
      WHERE h.course_id = p_course_id AND h.valid_to IS NULL;
     WITH ended AS (
       UPDATE institution.course_enrollment_code e SET active = false
