@@ -334,6 +334,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus@9c45857:src/components/student/my-assignments-read.ts",
   },
+  "app/api/student/my-assignments/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7288216741",
+  },
   // INT-31 (Ductus#2055): Ductus has no mentored-work list; the set is that
   // of app.lock_student_assignment's mentorship branch.
   "app/api/student/mentored-assignments/route.ts": {

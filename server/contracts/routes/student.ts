@@ -212,6 +212,38 @@ export const studentAssignmentWorkGet = defineRoute({
   errors: [error(401, "unauthorized"), error(503, "unavailable")],
 });
 
+export const studentMyAssignmentsGet = defineRoute({
+  id: "student.my-assignments.get",
+  method: "GET",
+  path: "/api/v1/student/my-assignments",
+  inventory: "app/api/student/my-assignments/route.ts",
+  access: "signed_in",
+  summary:
+    "The assignments of the caller's active student course memberships, ordered by course name (hr collation), course id, effective due time and assignment id. The dates come from the current version and the due time includes the caller's extension. A recorded live submission is submitted; otherwise a teacher return of the latest recorded attempt without withdrawal is returned. A request alone does not change the state. With no live submission or return, work is in_progress if it exists and not_started otherwise. The session alone sets the caller and institution.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "the caller's assignments, possibly empty",
+      headers: ["cache-control"],
+      body: closed({
+        assignments: Type.Array(
+          closed({
+            assignmentId: LowerUuid,
+            title: Type.String({ minLength: 1 }),
+            courseId: LowerUuid,
+            courseName: Type.String({ minLength: 1 }),
+            opensAt: Instant,
+            dueAt: Instant,
+            workState: oneOf(["not_started", "in_progress", "submitted", "returned"]),
+          }),
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
+});
+
 // INT-31 (Ductus#2055): the assignments of the caller's open mentorships (a
 // thesis has no course, so student.assignments.get never lists it). A route of
 // its own, because a new member of student.assignments.get is a major release
@@ -572,6 +604,7 @@ export const studentRoutes = [
   studentAssignmentsGet,
   studentAccessLogGet,
   studentAssignmentWorkGet,
+  studentMyAssignmentsGet,
   studentMentoredAssignmentsGet,
   studentNoticeReadPost,
   studentNoticeGet,

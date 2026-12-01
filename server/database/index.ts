@@ -293,6 +293,11 @@ export {
 } from "./my-assignment-work.ts";
 export type { AssignmentWork, MyAssignmentWorkReader, WorkState } from "./my-assignment-work.ts";
 export {
+  createMyAssignmentsReader,
+  type MyAssignmentsReader,
+  type MyAssignmentsRead,
+} from "./my-assignments.ts";
+export {
   createMySubmissionStateReader,
   MY_SUBMISSION_STATE_DATABASE_ERROR,
   MY_SUBMISSION_STATE_ERRORS,
