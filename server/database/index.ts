@@ -520,7 +520,9 @@ export {
   type StoredCodeTest,
 } from "./assignment-code-tests/index.ts";
 export {
+  createExerciseRubricPublication,
   createWorkRubric,
+  type ExerciseRubricPublicationInput,
   type WorkRubricLevel,
   type WorkRubricMark,
   type WorkRubricMarks,

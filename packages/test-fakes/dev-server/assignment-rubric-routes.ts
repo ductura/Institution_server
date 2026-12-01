@@ -42,10 +42,14 @@ export function latestRubricIds(
   state: State,
   assignmentId: string,
 ): { version: number; ids: string[] } {
-  const latest = rubrics.get(state.assignments)?.get(assignmentId);
+  const latest = latestRubricDefinition(state, assignmentId);
   return latest === undefined
     ? { version: 0, ids: [...IDS] }
     : { version: latest.version, ids: latest.criteria.map((criterion) => criterion.id) };
+}
+
+export function latestRubricDefinition(state: State, assignmentId: string): Rubric | undefined {
+  return rubrics.get(state.assignments)?.get(assignmentId);
 }
 
 /** A copy of an assignment: the latest rubric of the source becomes version 1 of the copy's own, none without one (FUN-RUBRIKA-KOPIJA-BAZA). */

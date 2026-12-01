@@ -7,7 +7,13 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createWorkRubric, type WithActor, type WorkRubricLevel } from "../../database/index.ts";
+import {
+  createExerciseRubricPublication,
+  createWorkRubric,
+  type ExerciseRubricPublicationInput,
+  type WithActor,
+  type WorkRubricLevel,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -23,13 +29,35 @@ import {
 
 const LIST = ROUTES.find((route) => route.id === "teacher.work-rubric.get")!;
 const SAVE = ROUTES.find((route) => route.id === "teacher.work-rubric-mark.put")!;
+const PUBLISH_EXERCISE = ROUTES.find(
+  (route) => route.id === "teacher.exercise-rubric-publication.put",
+)!;
+const READ_EXERCISE = ROUTES.find(
+  (route) => route.id === "student.exercise-rubric-publication.get",
+)!;
 const LIST_BODY = LIST.responses.find((response) => response.status === 200)!.body!;
 const SAVE_BODY = SAVE.responses.find((response) => response.status === 200)!.body!;
+const PUBLISH_EXERCISE_BODY = PUBLISH_EXERCISE.responses.find(
+  (response) => response.status === 200,
+)!.body!;
+const READ_EXERCISE_BODY = READ_EXERCISE.responses.find(
+  (response) => response.status === 200,
+)!.body!;
 
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const BODY_TIMEOUT_MS = 5_000;
 const BIDI = /[‪-‮⁦-⁩]/u;
 const CRITERION_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/u;
+
+function validNoteText(text: string | null): boolean {
+  return (
+    text === null ||
+    (text.trim() !== "" &&
+      text === text.normalize("NFC") &&
+      !/\p{Cc}/u.test(text.replace(/[\n\t]/gu, "")) &&
+      !BIDI.test(text))
+  );
+}
 
 function unavailable(response: Parameters<typeof sendProblem>[0], id: string, error: unknown) {
   reportServerError("route", error, requestIdOf(response), id);
@@ -38,6 +66,7 @@ function unavailable(response: Parameters<typeof sendProblem>[0], id: string, er
 
 export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
   const rubric = createWorkRubric(withActor);
+  const publication = createExerciseRubricPublication(withActor);
   return [
     {
       contract: LIST,
@@ -95,13 +124,7 @@ export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor 
           level: WorkRubricLevel | null;
           note: string | null;
         };
-        if (
-          note !== null &&
-          (note.trim() === "" ||
-            note !== note.normalize("NFC") ||
-            /\p{Cc}/u.test(note.replace(/[\n\t]/gu, "")) ||
-            BIDI.test(note))
-        ) {
+        if (!validNoteText(note)) {
           return sendProblem(response, 422, "invalid_input");
         }
         const result = await rubric.save(token, documentId, criterionId, level, note);
@@ -120,6 +143,66 @@ export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor 
         }
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
+      },
+    },
+    {
+      contract: PUBLISH_EXERCISE,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const types = request.headersDistinct["content-type"];
+        if (types?.length !== 1 || !JSON_MEDIA_TYPE.test(types[0] ?? "")) {
+          return refuse(response, 415, "unsupported_media_type");
+        }
+        const raw = await readBodyWithLimit(
+          request,
+          PUBLISH_EXERCISE.request.maxBodyBytes ?? 0,
+          BODY_TIMEOUT_MS,
+        );
+        if (!raw.ok) return refuse(response, raw.status, raw.reason);
+        const json = parseJson(raw.bytes);
+        if (!json.ok) return sendProblem(response, 400, "invalid_json");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        if (!Value.Check(PUBLISH_EXERCISE.request.body!, json.value)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        const input = json.value as ExerciseRubricPublicationInput;
+        if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
+        const result = await publication.publish(token, documentId, input);
+        if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
+        if (result.kind === "invalid") return sendProblem(response, 422, "invalid_input");
+        if (result.kind === "conflict") return sendProblem(response, 409, "conflict");
+        if (result.kind !== "ok" || !Value.Check(PUBLISH_EXERCISE_BODY, result.value)) {
+          return unavailable(
+            response,
+            PUBLISH_EXERCISE.id,
+            new Error("exercise rubric publication unavailable"),
+          );
+        }
+        sendJson(response, 200, result.value);
+        void recordActivity(token, withActor).catch(() => undefined);
+      },
+    },
+    {
+      contract: READ_EXERCISE,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await publication.read(token, documentId);
+        if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
+        if (result.kind !== "ok" || !Value.Check(READ_EXERCISE_BODY, result.value)) {
+          return unavailable(
+            response,
+            READ_EXERCISE.id,
+            new Error("exercise rubric publication unavailable"),
+          );
+        }
+        sendJson(response, 200, result.value);
       },
     },
   ];
