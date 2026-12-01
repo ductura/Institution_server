@@ -281,6 +281,42 @@ describe("what reaches the readers", () => {
     expect(JSON.parse(got.body)).toEqual({ submissions: [row] });
   });
 
+  it("an assignment's request key is answered as stored, null for an older one", async () => {
+    const key = "7b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e";
+    const one = (id: string, requestKey: string | null) => ({
+      id,
+      title: "Izmišljeni zadatak",
+      workType: "essay" as const,
+      opensAt: "2026-10-01T08:00:00.000Z",
+      dueAt: "2026-12-15T22:59:00.000Z",
+      currentVersion: 1,
+      enrolledStudents: 3,
+      requestKey,
+    });
+    const rows = [
+      one("3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01", key),
+      one("3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02", null),
+    ];
+    courses = {
+      ok: true,
+      courses: [
+        {
+          id: "2c1d0e9f-8a7b-4c6d-9e5f-4a3b2c1d0e01",
+          name: "Izmišljeni kolegij",
+          academicYear: "2026/2027",
+          aiPolicy: "prohibited",
+          assignments: rows,
+        },
+      ],
+    };
+    await start();
+    const got = await get("/api/v1/teacher/courses");
+    expect(got.status).toBe(200);
+    expect(
+      JSON.parse(got.body).courses[0].assignments.map((a: { requestKey: unknown }) => a.requestKey),
+    ).toEqual([key, null]);
+  });
+
   it("two Sec-Fetch-Site values or a missing cookie never reach a reader", async () => {
     courses = { ok: true, courses: [] };
     await start();

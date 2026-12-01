@@ -218,6 +218,7 @@ export const TEACHER_HANDLERS: Handlers = {
             dueAt: a.content.dueAt,
             currentVersion: a.version,
             enrolledStudents: c.studentIds.length,
+            requestKey: null,
           })),
       }));
     return { status: 200, body: { courses } };

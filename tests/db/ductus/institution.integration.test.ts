@@ -15,6 +15,8 @@ import { SESSION_COOKIE_NAME } from "../../../server/session/session-token.ts";
 import { createAcknowledgmentPostHandler } from "../../../server/institution/acknowledgment-route.ts";
 import { POST as acknowledgmentPost } from "../../app/api/institution/assignments/[assignmentId]/acknowledgment/route";
 import { handleTeacherCoursesRequest } from "../../../server/institution/teacher-courses.ts";
+import { createInstitutionAssignments } from "../../../server/database/institution-assignments.ts";
+import { createTeacherCoursesReader } from "../../../server/database/teacher-reads.ts";
 
 // The institution functions (B-7) over withActor and a real ductus_app login,
 // against the compose stack (pnpm stack:up, pnpm db:migrate). What pgTAP
@@ -1186,5 +1188,57 @@ describe("GET /api/teacher/courses over the real function (DAN-230)", () => {
     ]);
     const unknown = await courses(newToken());
     expect([unknown.status, await unknown.json()]).toStrictEqual([401, { error: "unauthorized" }]);
+  });
+});
+
+describe("teacher.courses.get requestKey over the real function (NAS-OBJAVA-KLJUC-SRV)", () => {
+  it("returns the key the assignment was published under, null for one without, and nothing to a non-teacher", async () => {
+    const key = randomUUID();
+    const content = {
+      title: "Zadatak s ključem",
+      instructions: "Upute za izmišljeni zadatak.",
+      workType: "essay",
+      opensAt: new Date().toISOString(),
+      dueAt: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+      aiPolicy: "partially_allowed",
+      aiPurposes: ["proofreading"],
+      evidenceProfile: "basic",
+      importAllowed: false,
+      wordMin: null,
+      wordMax: null,
+    };
+    const made = await createInstitutionAssignments(withActor).createAssignment(
+      people.teacher.token,
+      course,
+      key,
+      content,
+    );
+    expect(made.status).toBe("created");
+    const id = (made as { id: string }).id;
+    // An assignment made before the key was kept has no request_id.
+    const old = await admin.query<{ id: string }>(
+      "SELECT id FROM institution.assignment WHERE course_id = $1 AND request_id IS NULL LIMIT 1",
+      [course],
+    );
+
+    const read = createTeacherCoursesReader(withActor);
+    const own = await read(people.teacher.token);
+    if (!own.ok) throw new Error("the teacher reads their courses");
+    const assignments = own.courses.find((c) => c.id === course)!.assignments;
+    expect(assignments.find((a) => a.id === id)?.requestKey).toBe(key);
+    const stored = await admin.query<{ id: string; request_id: string | null }>(
+      "SELECT id, request_id FROM institution.assignment WHERE course_id = $1",
+      [course],
+    );
+    expect(assignments.map((a) => [a.id, a.requestKey]).sort()).toEqual(
+      stored.rows.map((r) => [r.id, r.request_id]).sort(),
+    );
+    if (old.rows[0] !== undefined) {
+      expect(assignments.find((a) => a.id === old.rows[0]!.id)?.requestKey).toBeNull();
+    }
+    // Whoever does not teach the course sees neither the course nor any key.
+    for (const person of [people.stranger, people.student, people.outsider]) {
+      expect(await read(person.token)).toEqual({ ok: false, reason: "not_found" });
+    }
   });
 });
