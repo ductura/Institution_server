@@ -49,6 +49,16 @@ const BODY_TIMEOUT_MS = 5_000;
 const BIDI = /[‪-‮⁦-⁩]/u;
 const CRITERION_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/u;
 
+function validNoteText(text: string | null): boolean {
+  return (
+    text === null ||
+    (text.trim() !== "" &&
+      text === text.normalize("NFC") &&
+      !/\p{Cc}/u.test(text.replace(/[\n\t]/gu, "")) &&
+      !BIDI.test(text))
+  );
+}
+
 function unavailable(response: Parameters<typeof sendProblem>[0], id: string, error: unknown) {
   reportServerError("route", error, requestIdOf(response), id);
   sendProblem(response, 503, "unavailable");
@@ -114,13 +124,7 @@ export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor 
           level: WorkRubricLevel | null;
           note: string | null;
         };
-        if (
-          note !== null &&
-          (note.trim() === "" ||
-            note !== note.normalize("NFC") ||
-            /\p{Cc}/u.test(note.replace(/[\n\t]/gu, "")) ||
-            BIDI.test(note))
-        ) {
+        if (!validNoteText(note)) {
           return sendProblem(response, 422, "invalid_input");
         }
         const result = await rubric.save(token, documentId, criterionId, level, note);
@@ -163,11 +167,9 @@ export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor 
         if (!Value.Check(PUBLISH_EXERCISE.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const result = await publication.publish(
-          token,
-          documentId,
-          json.value as ExerciseRubricPublicationInput,
-        );
+        const input = json.value as ExerciseRubricPublicationInput;
+        if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
+        const result = await publication.publish(token, documentId, input);
         if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
         if (result.kind === "invalid") return sendProblem(response, 422, "invalid_input");

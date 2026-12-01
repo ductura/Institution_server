@@ -13,6 +13,8 @@ const ORIGIN = "https://ductura.example.invalid";
 const WORK = "doc-exercise";
 const TEACHER = "A".repeat(43);
 const OTHER_TEACHER = "B".repeat(43);
+const OTHER_GROUP_TEACHER = "G".repeat(43);
+const FOREIGN_TEACHER = "I".repeat(43);
 const OWNER = "D".repeat(43);
 const OTHER_STUDENT = "E".repeat(43);
 const OTHER_INSTITUTION = "J".repeat(43);
@@ -65,6 +67,7 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
       RESET ROLE;
     `);
 
+    let publicationQueries = 0;
     const withActor: WithActor = (token, run) =>
       exclusive(db, async () => {
         await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
@@ -72,6 +75,7 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
         try {
           return await run({
             async query<Row>(text: string, values?: readonly unknown[]) {
+              if (text.includes("collaboration.publish_exercise_rubric(")) publicationQueries++;
               const { rows } = await db.query<Row>(text, [...(values ?? [])]);
               return { rows, rowCount: rows.length };
             },
@@ -144,13 +148,47 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
     const projection = { ...INPUT, publishedAt: expect.any(String) };
     expect(body).toEqual(projection);
     expect(await (await put(publishPath, TEACHER, INPUT)).json()).toEqual(body);
+    const beforeInvalid = publicationQueries;
+    const invalidFeedback = await put(publishPath, TEACHER, { ...INPUT, feedback: "\u0000" });
+    expect(invalidFeedback.status).toBe(422);
+    expect(await invalidFeedback.json()).toMatchObject({ code: "invalid_input" });
+    expect(publicationQueries).toBe(beforeInvalid);
+    expect(await (await read(OWNER)).json()).toEqual({
+      publication: { ...projection, criteria: [CRITERION] },
+    });
+
+    await db.exec(`
+      INSERT INTO ref VALUES ('exercise-g1', '00000000-0000-4000-8000-000000307b01'),
+                             ('exercise-g2', '00000000-0000-4000-8000-000000307b02');
+      UPDATE institution.institution_role SET confirmed_by = pg_temp.id('iva'), confirmed_at = now()
+       WHERE user_id = pg_temp.id('nina') AND role = 'teacher';
+      INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+      VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Prva grupa', pg_temp.id('vesna')),
+             (pg_temp.id('exercise-g2'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Druga grupa', pg_temp.id('vesna'));
+      INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+      VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('vesna')),
+             (pg_temp.id('exercise-g2'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('nina'), pg_temp.id('vesna'));
+      INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by)
+      VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('vesna')),
+             (pg_temp.id('exercise-g2'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('dora'), pg_temp.id('vesna'));
+    `);
+    const groupInput = { ...INPUT, feedback: "Objava grupe.\n\tDrugi redak." };
+    const groupPublication = await put(publishPath, OTHER_TEACHER, groupInput);
+    expect(groupPublication.status).toBe(200);
+    const groupProjection = { ...groupInput, publishedAt: expect.any(String) };
+    expect(await groupPublication.json()).toEqual(groupProjection);
+    expect((await put(publishPath, OTHER_GROUP_TEACHER, INPUT)).status).toBe(404);
+    expect((await put(publishPath, FOREIGN_TEACHER, INPUT)).status).toBe(404);
+    expect(
+      (await put("/teacher/works/doc-a/rubric-publication", OTHER_TEACHER, INPUT)).status,
+    ).toBe(404);
     expect((await publishDefinition(1, "other")).rows).toEqual([{ version: 2 }]);
 
     const ownerRead = await read(OWNER);
     expect(ownerRead.status).toBe(200);
     expect(ownerRead.headers.get("cache-control")).toBe("no-store");
     expect(await ownerRead.json()).toEqual({
-      publication: { ...projection, criteria: [CRITERION] },
+      publication: { ...groupProjection, criteria: [CRITERION] },
     });
     for (const token of [OTHER_STUDENT, OTHER_INSTITUTION, TEACHER]) {
       expect((await read(token)).status).toBe(404);

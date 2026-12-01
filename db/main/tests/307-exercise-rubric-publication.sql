@@ -139,6 +139,42 @@ SELECT is(pg_temp.publish('vesna', 'doc-exercise', 2, '[]', 'Samo povratna infor
 SELECT is(pg_temp.read_publication('ana', 'doc-exercise'),
   '2/[]/Samo povratna informacija.', 'student reads the latest explicitly published version');
 
+-- A seminar teacher gets the same work-specific access as for private marks.
+INSERT INTO ref VALUES ('exercise-g1', '00000000-0000-4000-8000-000000307b01'),
+                       ('exercise-g2', '00000000-0000-4000-8000-000000307b02');
+UPDATE institution.institution_role SET confirmed_by = pg_temp.id('iva'), confirmed_at = now()
+ WHERE user_id = pg_temp.id('nina') AND role = 'teacher';
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Prva grupa', pg_temp.id('vesna')),
+       (pg_temp.id('exercise-g2'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Druga grupa', pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('vesna')),
+       (pg_temp.id('exercise-g2'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('nina'), pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by)
+VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('vesna')),
+       (pg_temp.id('exercise-g2'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('dora'), pg_temp.id('vesna'));
+SELECT is(pg_temp.publish('marko', 'doc-exercise', 2, '[{"criterionId":"ton","level":1}]', 'Objava grupe.'),
+  '2/[{"level": 1, "criterionId": "ton"}]/Objava grupe.',
+  'a teacher of the work through its seminar group can publish without course teacher membership');
+SELECT is(pg_temp.read_publication('ana', 'doc-exercise'),
+  '2/[{"level": 1, "criterionId": "ton"}]/Objava grupe.', 'the owner sees the seminar group publication');
+SELECT is(pg_temp.publish(actor, 'doc-exercise', 2, '[]', 'Nedopuštena objava.'),
+  'ZD403: forbidden', actor || ' cannot publish through another group or institution')
+  FROM (VALUES ('nina'), ('petra')) AS actors(actor);
+SELECT is(pg_temp.publish('marko', 'doc-a', 0, '[]', 'Nedopuštena objava.'),
+  'ZD403: forbidden', 'a seminar teacher cannot publish feedback on an ordinary work');
+UPDATE institution.seminar_group_teacher SET valid_to = now()
+ WHERE group_id = pg_temp.id('exercise-g1') AND user_id = pg_temp.id('marko') AND valid_to IS NULL;
+SELECT is(pg_temp.publish('marko', 'doc-exercise', 2, '[]', 'Nedopuštena objava.'),
+  'ZD403: forbidden', 'ending the teacher group place removes publication access');
+INSERT INTO institution.seminar_group_teacher (
+  group_id, course_id, institution_id, user_id, assigned_by, valid_from
+)
+VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'),
+        pg_temp.id('vesna'), now() + interval '1 second');
+SELECT is(pg_temp.publish('marko', 'doc-exercise', 2, '[]', 'Nedopuštena objava.'),
+  'ZD403: forbidden', 'a later group place cannot reach older work');
+
 -- A hold on a work, an owner, or the assignment of a publication protects
 -- that work's other collaboration records as well.
 INSERT INTO collaboration.exercise_rubric_publication (

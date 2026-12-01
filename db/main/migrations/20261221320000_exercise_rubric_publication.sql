@@ -39,6 +39,7 @@ AS $$
 DECLARE
   v_actor record;
   v_scope record;
+  v_course_id uuid;
   v_version integer;
   v_levels jsonb;
 BEGIN
@@ -49,13 +50,38 @@ BEGIN
   END IF;
 
   -- Match the assignment lock order used when publishing a new rubric version.
-  PERFORM 1 FROM institution.assignment a
+  SELECT a.course_id INTO v_course_id FROM institution.assignment a
    WHERE a.id = v_scope.assignment_id AND a.institution_id = v_scope.institution_id
      AND a.is_practice
    FOR UPDATE;
-  IF NOT FOUND OR NOT institution.lock_assignment_teacher(v_scope.assignment_id)
-     OR collaboration.actor_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id)
-        IS DISTINCT FROM 'teacher' THEN
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+
+  IF NOT institution.lock_assignment_teacher(v_scope.assignment_id)
+     OR NOT institution.actor_course_work(v_scope.assignment_id, v_scope.principal_id) THEN
+    -- For a seminar teacher, freeze the same relationship as actor_group_work:
+    -- the confirmed teacher role, the two open places, and the student's enrollment.
+    -- Recheck the historical boundary only after the locks.
+    IF v_course_id IS NULL OR institution.lock_teacher_role(v_actor.user_id) IS NULL THEN
+      RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+    END IF;
+    PERFORM 1
+      FROM institution.seminar_group_teacher t
+      JOIN institution.seminar_group_member m
+        ON m.group_id = t.group_id AND m.course_id = t.course_id
+       AND m.institution_id = t.institution_id
+     WHERE t.institution_id = v_scope.institution_id AND t.course_id = v_course_id
+       AND t.user_id = v_actor.user_id AND t.valid_to IS NULL
+       AND m.user_id = v_scope.principal_id AND m.valid_to IS NULL
+     FOR SHARE OF t, m;
+    IF NOT FOUND OR NOT institution.lock_assignment_student(v_scope.assignment_id, v_scope.principal_id)
+       OR NOT institution.actor_group_work(v_scope.assignment_id, v_scope.principal_id) THEN
+      RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+    END IF;
+  END IF;
+  IF collaboration.actor_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id)
+       IS DISTINCT FROM 'teacher' THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
 
