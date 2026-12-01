@@ -651,6 +651,12 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  // UVOZ-DOCX-FUSNOTE-SRV: the review of a DOCX as v4 asks the same gate.
+  "work.imports.preview.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),

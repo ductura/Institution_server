@@ -4,10 +4,15 @@
 // database's (server/database/import).
 export {
   prepareDocxImport,
+  prepareDocxImportV4,
   readDocx,
+  readDocxV4,
   type DocxImportPrepared,
+  type DocxImportPreparedV4,
   type DocxImportPreview,
+  type DocxImportPreviewV4,
   type DocxRead,
+  type DocxReadV4,
 } from "./docx/index.ts";
 export { importFormatOf, type ImportReaderFormat } from "./format.ts";
 export { hasOdtSignature, readOdt, type OdtRead } from "./odt/index.ts";

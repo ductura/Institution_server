@@ -1,0 +1,58 @@
+# Pregled uvoza DOCX-a kao dokument v4 (izvadak za WEB)
+
+Zadatak UVOZ-DOCX-FUSNOTE-SRV, odluka vlasnika 30. 11. 2026. (Ductus#2063). Mjerodavni su ugovor rute u [`server/contracts/routes/import.ts`](../../server/contracts/routes/import.ts) (`work.imports.preview.post`), ADR [manifest uvoza v2](../adr/import-manifest-v2.md) §5 i [shema dokumenta v4](document-schema-v4.md). Ovaj dokument je samo sažetak za WEB; u nesuglasju vrijedi ugovor.
+
+## Ruta
+
+`POST /api/v1/works/{documentId}/imports/preview`, samo student vlasnik rada, kao `application/json`:
+
+```json
+{ "fileBase64": "<standardni Base64, najviše 2 MiB>", "fileName": "Seminar.docx" }
+```
+
+Tijelo zahtjeva je isto kao za `work.imports.post`. Prima samo DOCX.
+
+## Odgovor 200
+
+| Polje                        | Što                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `importId`, `manifestSha256` | id i SHA-256 kanonskog manifesta `ductus-import-manifest-v2`; ništa se ne sprema, pa svaki poziv daje novi id                                                                                              |
+| `source`, `evidenceKind`     | uvijek `import` i `imported`                                                                                                                                                                               |
+| `fileFormat`                 | uvijek `docx`                                                                                                                                                                                              |
+| `content`                    | dokument v4: `paragraph`, `heading` (razina 1 do 3), `bulletItem`, `quote` i `table`; tekst s oznakama `bold`, `italic` i uvijek `imported`; fusnota kao inline atom `{ "type": "footnote", "text": "…" }` |
+| `traces`                     | tragovi kao u `work.imports.post` (`comment`, `deletion`, `insertion`, s brojem)                                                                                                                           |
+| `omitted`                    | što nije preneseno, `{ "omittedKind": "...", "count": n }`, kanonskim redom; prazan popis znači da čitač nije ništa izostavio                                                                              |
+| `rawByteLength`, `fileName`  | veličina datoteke i normalizirani naziv ili `null`                                                                                                                                                         |
+
+Vrste u `omitted` (WEB ih prikazuje svojim tekstom iz kataloga poruka):
+
+| `omittedKind`  | Značenje za prikaz                                                                |
+| -------------- | --------------------------------------------------------------------------------- |
+| `comment`      | komentari                                                                         |
+| `endnote`      | endnote                                                                           |
+| `equation`     | jednadžbe                                                                         |
+| `field`        | polja (ostaje samo njihov prikazani tekst)                                        |
+| `footnote`     | fusnote koje nisu mogle ostati (u naslovu ili ćeliji tablice, prazne ili preduge) |
+| `headerFooter` | zaglavlja i podnožja                                                              |
+| `image`        | slike i crteži                                                                    |
+| `table`        | tablice prenesene kao odlomci ili ugniježđene tablice spojene u ćeliju            |
+| `textBox`      | okviri teksta                                                                     |
+
+Tablica v4: `rows` je niz redaka jednake širine s čistim tekstom ćelija (prazna ćelija je `""`), `header` je `true` kad je prvi redak u Wordu označen kao zaglavlje, a `merges` (ako postoji) navodi spojene ćelije `{row, column, rowSpan, columnSpan}`.
+
+## Greške
+
+| Status    | `error`                          | Kada                                                |
+| --------- | -------------------------------- | --------------------------------------------------- |
+| 401       | `unauthorized`                   | nema sesije                                         |
+| 403       | `import_not_allowed`             | zadatak ne dopušta uvoz ili je rad predan           |
+| 404       | `not_found`                      | tuđi, nepostojeći ili neispravan rad, ili nastavnik |
+| 413       | `body_too_large`                 | datoteka veća od 2 MiB                              |
+| 415       | `unsupported_media_type`         | nije `application/json`                             |
+| 400 / 422 | `invalid_json` / `invalid_input` | neispravno tijelo ili Base64                        |
+| 422       | `invalid_document`               | PDF, ODT ili DOCX koji čitač odbija                 |
+| 503       | `unavailable`                    | privremena greška                                   |
+
+## Granica
+
+Pregled se još ne može potvrditi: baza prima samo manifest v1. Uvoz u rad i dalje ide kroz `work.imports.post` i `work.imports.confirm.post` (dokument v2). Pohrana i potvrda manifesta v2 su zaseban korak.

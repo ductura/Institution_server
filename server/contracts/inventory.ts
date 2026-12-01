@@ -1082,6 +1082,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7062877544",
   },
+  // UVOZ-DOCX-FUSNOTE-SRV (Daniel's decision, Ductus#2063 c.7294209616): a DOCX read as document v4 for review, nothing stored; Ductus has no such route.
+  "app/api/works/[documentId]/imports/preview/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7294209616",
+  },
   // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the providers of a cloud import and whether each is on; Ductus has no such route.
   "app/api/cloud-imports/providers/route.ts": {
     methods: ["GET"],
