@@ -191,6 +191,69 @@ function buildRich(): EditStepsV4Document {
 }
 
 describe("ductus-edit-steps-v4 replay (KR-V4-SRV)", () => {
+  it("replays a browser paragraph split with explicit null variant groups", () => {
+    const split = {
+      stepType: "replace",
+      from: 1,
+      to: 1,
+      structure: true,
+      slice: {
+        openStart: 1,
+        openEnd: 1,
+        content: [
+          { type: "paragraph", attrs: { nodeId: P0, variantGroup: null } },
+          { type: "paragraph", attrs: { nodeId: null, variantGroup: null } },
+        ],
+      },
+    };
+    const assignId = { stepType: "attr", pos: 2, attr: "nodeId", value: P1 };
+    const steps = [split, assignId];
+    const original = canonicalizeJcs(steps);
+    const splitState = replayer.apply(zero(), event(steps));
+    expect(canonicalizeJcs(steps)).toBe(original);
+    const omitted = {
+      ...split,
+      slice: {
+        ...split.slice,
+        content: [
+          { type: "paragraph", attrs: { nodeId: P0 } },
+          { type: "paragraph", attrs: { nodeId: null } },
+        ],
+      },
+    };
+    expect(replayer.toCanonical(splitState)).toEqual(
+      replayer.toCanonical(replayer.apply(zero(), event([omitted, assignId]))),
+    );
+
+    const next = replayer.apply(
+      splitState,
+      event([
+        {
+          stepType: "replace",
+          from: 3,
+          to: 3,
+          slice: { content: [{ type: "text", text: "Drugi odlomak" }] },
+        },
+      ]),
+    );
+    const canonical = replayer.toCanonical(next);
+    expect(canonical).toEqual({
+      schemaVersion: 4,
+      sources: [],
+      nodes: [
+        { type: "paragraph", id: P0, children: [] },
+        {
+          type: "paragraph",
+          id: P1,
+          children: [{ type: "text", text: "Drugi odlomak", marks: [] }],
+        },
+      ],
+    });
+    expect(sha256(canonicalizeJcs(canonical))).toBe(
+      "36b0dd75d0995a7a677ea6f6684f3cdd9a6683ca5c3065510b1d188c71f1b066",
+    );
+  });
+
   it("replays every v4 block, atom and mark from the v4 revision 0 to a valid document", () => {
     const state = buildRich();
     const canonical = replayer.toCanonical(state);

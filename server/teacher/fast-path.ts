@@ -2,8 +2,14 @@ import { isInstitutionId } from "../domain/evidence/object-key.ts";
 import type { InstitutionEvidencePayloadReader } from "../application/ports/evidence-reconstruction.ts";
 import { readProcessSummary } from "../projection/process-summary-reader.ts";
 import { isDocumentId } from "../domain/collaboration/index.ts";
-import { verifyDocumentSnapshot } from "../domain/document/snapshot.ts";
-import { textBlocksOf, type TextBlock } from "../domain/document/text-blocks.ts";
+import { parseCitationStyle } from "../domain/citation/index.ts";
+import fpzgCitation from "../domain/citation/fpzg/citation.json" with { type: "json" };
+import {
+  textBlocksOf,
+  verifyVersionedDocumentSnapshot,
+  type TextBlock,
+  type VersionedDocument,
+} from "../domain/document/index.ts";
 import type {
   ProcessSummaryThresholds,
   ProcessSummaryV1,
@@ -12,6 +18,7 @@ import { processSummaryLines } from "../domain/projection/process-summary-lines.
 import { compareHr } from "../domain/text/compare-hr.ts";
 import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
 import { checkMutationRequest, readBodyWithLimit } from "../http/fetch-mutation-request.ts";
+import { workExportHr } from "../../locales/index.ts";
 
 /**
  * B-11c (#757, DAN-308): the teacher's fast path through the works of one
@@ -36,6 +43,11 @@ const REVISION = /^[0-9]{1,19}$/;
 const NAME_MAX = 255;
 const MAX_BODY_BYTES = 1024;
 const NO_STORE = { "cache-control": "no-store" };
+const CITATION_RENDERING = {
+  style: parseCitationStyle(fpzgCitation),
+  orphanMark: "[?]",
+  viaJoiner: workExportHr.citationViaJoiner,
+};
 
 const SQL =
   "SELECT student_id::text, given_name, family_name, document_id, submitted, revision::text, " +
@@ -102,6 +114,19 @@ export function compareStudents(a: FastPathStudent, b: FastPathStudent): number 
   return compareHr(a.surname, b.surname) || compareHr(a.givenName!, b.givenName!) || byId;
 }
 
+function fastPathTextBlocks(document: VersionedDocument): TextBlock[] {
+  switch (document.schemaVersion) {
+    case 1:
+      return textBlocksOf(document);
+    case 2:
+      return textBlocksOf(document, CITATION_RENDERING);
+    case 3:
+      return textBlocksOf(document, CITATION_RENDERING);
+    case 4:
+      return textBlocksOf(document, CITATION_RENDERING);
+  }
+}
+
 async function studentOf(
   row: Row,
   deps: FastPathDeps,
@@ -162,7 +187,7 @@ async function studentOf(
   // be of two revisions, so the read is tried once more (#757 invariant 2).
   if ((segmentHashes.at(-1) ?? null) !== head) return { status: "retry" };
 
-  const text = await verifyDocumentSnapshot(new TextEncoder().encode(row.body));
+  const text = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(row.body));
   if (!text.ok) return { status: "failed", code: "text_malformed" };
 
   const read = await readProcessSummary(
@@ -199,7 +224,7 @@ async function studentOf(
     lastChangeAt: lines.lastChangeAt,
     record: {
       pastesWithoutSource: lines.pastesWithoutSource,
-      blocks: textBlocksOf(text.document),
+      blocks: fastPathTextBlocks(text.document),
       summary,
     },
   };

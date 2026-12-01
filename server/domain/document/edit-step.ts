@@ -1410,6 +1410,8 @@ function documentInline(node: InlineV4): unknown {
 function documentBlock(node: BlockV4, nextId: () => string): unknown {
   const { nodeId: id, ...rest } = node.attrs;
   const block: Record<string, unknown> = { ...rest, id: id ?? nextId(), type: node.type };
+  // ProseMirror materializes the optional paragraph variantGroup as null. Omit it only in the document projection.
+  if (node.type === "paragraph" && block.variantGroup === null) delete block.variantGroup;
   const rule = BLOCKS_V4.get(node.type)!;
   if (rule.content === "paragraphs") {
     // A box without content is the wrapper of a `replaceAround`: one empty
