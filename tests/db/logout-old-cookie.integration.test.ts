@@ -2170,6 +2170,12 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "teacher.exercise-rubric-definition.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric-publication/definition",
+    body: () => undefined,
+    live: 404,
+  },
   "student.exercise-rubric-publication.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/rubric-publication",

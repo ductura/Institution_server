@@ -136,6 +136,7 @@ SELECT bag_eq(
             ('collaboration.save_work_rubric_mark(text,text,smallint,text)'),
             ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
             ('collaboration.read_exercise_rubric(text)'),
+            ('collaboration.read_exercise_rubric_definition(text)'),
             ('collaboration.create_comment_draft(text,text,jsonb)'),
             ('collaboration.create_comment_draft_v2(text,text,jsonb,text)'),
             ('collaboration.reply_comment_draft(text,uuid,text)'),

@@ -35,6 +35,12 @@ const PUBLISH_EXERCISE = ROUTES.find(
 const READ_EXERCISE = ROUTES.find(
   (route) => route.id === "student.exercise-rubric-publication.get",
 )!;
+const EXERCISE_DEFINITION = ROUTES.find(
+  (route) => route.id === "teacher.exercise-rubric-definition.get",
+)!;
+const EXERCISE_DEFINITION_BODY = EXERCISE_DEFINITION.responses.find(
+  (response) => response.status === 200,
+)!.body!;
 const LIST_BODY = LIST.responses.find((response) => response.status === 200)!.body!;
 const SAVE_BODY = SAVE.responses.find((response) => response.status === 200)!.body!;
 const PUBLISH_EXERCISE_BODY = PUBLISH_EXERCISE.responses.find(
@@ -200,6 +206,26 @@ export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor 
             response,
             READ_EXERCISE.id,
             new Error("exercise rubric publication unavailable"),
+          );
+        }
+        sendJson(response, 200, result.value);
+      },
+    },
+    {
+      contract: EXERCISE_DEFINITION,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await publication.definition(token, documentId);
+        if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
+        if (result.kind !== "ok" || !Value.Check(EXERCISE_DEFINITION_BODY, result.value)) {
+          return unavailable(
+            response,
+            EXERCISE_DEFINITION.id,
+            new Error("exercise rubric definition unavailable"),
           );
         }
         sendJson(response, 200, result.value);

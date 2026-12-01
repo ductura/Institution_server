@@ -109,6 +109,24 @@ export function createExerciseRubricPublication(withActor: WithActor) {
         return publicationOf(rows[0]);
       });
     },
+    definition(token: string, documentId: string) {
+      return run(token, async (tx) => {
+        const { rows } = await tx.query<{ readonly version: number; readonly criteria: unknown }>(
+          "SELECT version, criteria FROM collaboration.read_exercise_rubric_definition($1)",
+          [documentId],
+        );
+        const row = rows[0];
+        if (
+          rows.length !== 1 ||
+          row === undefined ||
+          !Array.isArray(row.criteria) ||
+          (row.version === 0 ? row.criteria.length !== 0 : row.criteria.length === 0)
+        ) {
+          throw new Error("invalid stored exercise rubric definition");
+        }
+        return { version: row.version, criteria: row.criteria };
+      });
+    },
     read(token: string, documentId: string) {
       return run(token, async (tx) => {
         const { rows } = await tx.query<Row>(
