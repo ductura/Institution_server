@@ -378,6 +378,7 @@ describe("route inventory", () => {
       "work.imports.post: app/api/works/[documentId]/imports/route.ts is not in the inventory",
       "work.imports.confirm.post: app/api/works/[documentId]/imports/[importId]/confirm/route.ts is not in the inventory",
       "work.imports.get: app/api/works/[documentId]/imports/route.ts is not in the inventory",
+      "work.imports.preview.post: app/api/works/[documentId]/imports/preview/route.ts is not in the inventory",
       "cloud-imports.providers.get: app/api/cloud-imports/providers/route.ts is not in the inventory",
       "work.cloud-imports.connect.post: app/api/works/[documentId]/cloud-imports/[provider]/connect/route.ts is not in the inventory",
       "cloud-imports.callback.get: app/api/cloud-imports/[provider]/callback/route.ts is not in the inventory",

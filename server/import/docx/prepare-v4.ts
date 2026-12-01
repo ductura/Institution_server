@@ -1,0 +1,91 @@
+// The preview of a DOCX import as document v4 (UVOZ-DOCX-FUSNOTE-SRV; ADR
+// docs/adr/import-manifest-v2.md §5): the server reads the received bytes,
+// builds the manifest `ductus-import-manifest-v2` with its three hashes, the
+// traces and what the content left out, and normalises the file name, which
+// stays outside every hash (D-292). The manifest is checked with the
+// contract's own reader and is exactly its JCS text. Nothing here writes.
+import { createHash, randomUUID } from "node:crypto";
+
+import {
+  canonicalImportManifestV2,
+  checkImportManifestV2,
+  IMPORT_MANIFEST_SCHEMA_V2,
+  normalizeImportFileName,
+  parseImportManifestV2Text,
+  type ImportManifestV2,
+  type ImportOmittedV2,
+  type ImportReadLimitsV1,
+  type ImportReadRejectCode,
+  type ImportTraceV1,
+} from "../../contracts/index.ts";
+import type { CanonicalDocumentV4 } from "../../domain/index.ts";
+
+import { readDocxV4 } from "./read-docx-v4.ts";
+
+export type DocxImportPreviewV4 = {
+  readonly importId: string;
+  readonly manifest: ImportManifestV2;
+  /** The canonical JCS text of the manifest. */
+  readonly manifestText: string;
+  readonly manifestSha256: string;
+  readonly content: CanonicalDocumentV4;
+  readonly traces: readonly ImportTraceV1[];
+  readonly omitted: readonly ImportOmittedV2[];
+  readonly rawByteLength: number;
+  readonly fileName: string | null;
+};
+
+export type DocxImportPreparedV4 =
+  | { readonly ok: true; readonly preview: DocxImportPreviewV4 }
+  | { readonly ok: false; readonly code: ImportReadRejectCode | "MANIFEST_INVALID" };
+
+const sha256Hex = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
+
+export function prepareDocxImportV4(input: {
+  readonly bytes: Uint8Array;
+  readonly documentId: string;
+  readonly fileName: string | null;
+  readonly limits: ImportReadLimitsV1;
+  readonly importId?: string;
+  readonly uuid?: () => string;
+}): DocxImportPreparedV4 {
+  const read = readDocxV4(input.bytes, input.limits, input.uuid);
+  if (!read.ok) return read;
+  const importId = input.importId ?? randomUUID();
+  const recomputed = {
+    rawSha256: sha256Hex(input.bytes),
+    rawByteLength: input.bytes.length,
+    contentSha256: sha256Hex(read.contentCanonical),
+    traces: read.traces,
+    omitted: read.omitted,
+  };
+  const draft = {
+    manifestSchema: IMPORT_MANIFEST_SCHEMA_V2,
+    importId,
+    documentId: input.documentId,
+    importKind: "file-upload",
+    fileFormat: "docx",
+    contentSchemaVersion: 4,
+    ...recomputed,
+  };
+  // The contract's reader is the gate: a document id it refuses never gets a manifest.
+  const manifestText = canonicalImportManifestV2(draft as ImportManifestV2);
+  const parsed = parseImportManifestV2Text(manifestText);
+  if (!parsed.ok) return { ok: false, code: "MANIFEST_INVALID" };
+  const checked = checkImportManifestV2(parsed.manifest, recomputed);
+  if (!checked.ok) return { ok: false, code: "MANIFEST_INVALID" };
+  return {
+    ok: true,
+    preview: {
+      importId,
+      manifest: parsed.manifest,
+      manifestText,
+      manifestSha256: sha256Hex(manifestText),
+      content: read.content,
+      traces: read.traces,
+      omitted: read.omitted,
+      rawByteLength: input.bytes.length,
+      fileName: input.fileName === null ? null : normalizeImportFileName(input.fileName),
+    },
+  };
+}

@@ -5,7 +5,9 @@
 // external resource refuses the whole import, and nothing a relationship
 // names is ever opened, run or fetched. A part name that only a macro or an
 // embedding uses is refused as well, even when no relationship names it (K1,
-// Z4). Only the main document, its comments and its styles are read.
+// Z4). Only the main document, its comments and its styles are read; the
+// footnotes part only when the v4 reader asks for it (`footnotes: true`), so
+// the v2 reader refuses and accepts exactly what it did before.
 import {
   checkDocxContentType,
   checkDocxMainContentType,
@@ -24,6 +26,10 @@ export type DocxParts = {
   readonly document: XmlElement;
   readonly styles: XmlElement | null;
   readonly comments: XmlElement | null;
+  /** The footnotes part, read only on request; else null. */
+  readonly footnotes: XmlElement | null;
+  /** How many header and footer parts the main document names; none is read. */
+  readonly headersFooters: number;
 };
 export type PackageRead =
   | { readonly ok: true; readonly parts: DocxParts }
@@ -70,16 +76,20 @@ function resolveTarget(sourceFolder: string, target: string): string {
   return parts.join("/");
 }
 
-export function readPackage(archive: ZipArchive, limits: ImportReadLimitsV1): PackageRead {
+export function readPackage(
+  archive: ZipArchive,
+  limits: ImportReadLimitsV1,
+  options: { readonly footnotes?: boolean } = {},
+): PackageRead {
   try {
-    return { ok: true, parts: read(archive, limits) };
+    return { ok: true, parts: read(archive, limits, options.footnotes === true) };
   } catch (thrown) {
     if (thrown instanceof Refusal) return { ok: false, code: thrown.code };
     throw thrown;
   }
 }
 
-function read(archive: ZipArchive, limits: ImportReadLimitsV1): DocxParts {
+function read(archive: ZipArchive, limits: ImportReadLimitsV1, footnotes: boolean): DocxParts {
   const xmlLimits = { maxDepth: limits.maxXmlDepth, maxAttributes: limits.maxXmlAttributes };
   const xmlOf = (name: string): XmlElement => {
     const part = archive.read(name);
@@ -176,5 +186,12 @@ function read(archive: ZipArchive, limits: ImportReadLimitsV1): DocxParts {
     if (!has(target)) throw new Refusal("PACKAGE_INVALID");
     return xmlOf(target);
   };
-  return { document: xmlOf(mainPart), styles: single("styles"), comments: single("comments") };
+  const source = mainPart.toLowerCase();
+  return {
+    document: xmlOf(mainPart),
+    styles: single("styles"),
+    comments: single("comments"),
+    footnotes: footnotes ? single("footnotes") : null,
+    headersFooters: internal(source, "header").length + internal(source, "footer").length,
+  };
 }

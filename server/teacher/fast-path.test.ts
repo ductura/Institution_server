@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { InMemoryEvidencePayloadStore } from "../external/storage/in-memory-evidence-payload-store.ts";
 import { readProcessSummary } from "../projection/process-summary-reader.ts";
-import { EDIT_STEP_FORMAT_V1 } from "../domain/document/edit-step.ts";
+import { EDIT_STEP_FORMAT_V1, EDIT_STEP_FORMAT_V4 } from "../domain/document/edit-step.ts";
+import documentV4Vectors from "../domain/document/golden-vectors-v4.json" with { type: "json" };
 import { headingNode, paragraphNode, textNode, type NodeId } from "../domain/document/schema.ts";
 import { sha256WebCrypto } from "../domain/forensics/crypto.ts";
 import {
@@ -38,7 +39,11 @@ const BODY = canonicalizeJcs({
   ],
 });
 
-async function record(documentId: string, store = new InMemoryEvidencePayloadStore()) {
+async function record(
+  documentId: string,
+  store = new InMemoryEvidencePayloadStore(),
+  transactionFormat: typeof EDIT_STEP_FORMAT_V1 | typeof EDIT_STEP_FORMAT_V4 = EDIT_STEP_FORMAT_V1,
+) {
   const hash = (n: number) => n.toString(16).padStart(64, "0");
   const hashes: string[] = [];
   for (const [i, minute] of ["10:00", "10:20"].entries()) {
@@ -73,7 +78,7 @@ async function record(documentId: string, store = new InMemoryEvidencePayloadSto
           afterDocumentHash: hash(i + 2),
         },
       ],
-      captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
+      captureContext: { editorModel: "prosemirror", transactionFormat },
       evidenceProfileId: "standard-v1",
     });
     const segmentHash = await sha256WebCrypto(payload);
@@ -183,6 +188,40 @@ afterEach(() => {
 });
 
 describe("readFastPath (B-11c, #757 D1 and D5)", () => {
+  it("opens a canonical submitted V4 work and projects its citations and text blocks", async () => {
+    const body = Buffer.from(documentV4Vectors.documentsV4[0]!.utf8Hex, "hex").toString("utf8");
+    const { store, hashes } = await record("doc-1", undefined, EDIT_STEP_FORMAT_V4);
+    const db = database([work(1, hashes, { submitted: true, body })]);
+    const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+      payloads: store,
+      thresholds: THRESHOLDS,
+      log: logger().log,
+    });
+    expect(read).toMatchObject({
+      kind: "ok",
+      students: [
+        {
+          documentId: "doc-1",
+          work: "submitted",
+          record: {
+            blocks: [
+              { kind: "heading", text: "Kompostiranje u gradu" },
+              {
+                kind: "paragraph",
+                text: "Prema podacima (Izmišljeni, 1973, cit. prema Izmišljena, 2019: str. 12) udio je x2 in situ vidi zalijepljeno uvezeno",
+              },
+              { kind: "paragraph", text: "Druga inačica." },
+              { kind: "paragraph", text: "def prosjek(xs):\n    return sum(xs) / len(xs)" },
+              { kind: "paragraph", text: "Svaki konačan skup je ograničen." },
+            ],
+          },
+        },
+      ],
+    });
+    expect(db.tokens).toStrictEqual([VESNA]);
+    expect(db.queries).toStrictEqual([[ASSIGNMENT]]);
+  });
+
   it("gives each student, the text as blocks and the four-line record, in Croatian surname order", async () => {
     const { store, hashes } = await record("doc-1");
     const db = database([

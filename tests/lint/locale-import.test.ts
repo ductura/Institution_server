@@ -25,6 +25,7 @@ const SUBMISSION_PACKAGE = "server/http/export/submission-package.ts";
 const SUBMISSIONS_BULK = "server/http/teacher-submissions-bulk/index.ts";
 const INTERVIEW_PDF = "server/http/work-interview/pdf/index.ts";
 const WORK_EXPORT_SLIDES = "server/http/work-export-slides/index.ts";
+const FAST_PATH = "server/teacher/fast-path.ts";
 const RULES = ["local/area-boundary", "local/no-dynamic-load"];
 
 async function ruleIds(file: string, code: string): Promise<string[]> {
@@ -49,6 +50,7 @@ describe("the locales imports of the login page and receipt PDF", () => {
       [PORTABLE_RECORD]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
       [SUBMISSION_PACKAGE]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
       [SUBMISSIONS_BULK]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
+      [FAST_PATH]: { specifier: "../../locales/index.ts", name: "workExportHr" },
     });
     expect(Object.isFrozen(LOCALE_IMPORT_ALLOWED)).toBe(true);
   });
@@ -82,6 +84,13 @@ describe("the locales imports of the login page and receipt PDF", () => {
   it("allows the Croatian roster labels in the Merlin roster adapter", async () => {
     const code = 'import { merlinHr as m } from "../../../locales/index.ts";' + use;
     expect(await ruleIds(MERLIN, code)).toEqual([]);
+  });
+
+  it("allows only the named work labels in the teacher's fast path", async () => {
+    const code = 'import { workExportHr as m } from "../../locales/index.ts";' + use;
+    expect(await ruleIds(FAST_PATH, code)).toEqual([]);
+    const other = 'import { messagesHr as m } from "../../locales/index.ts";' + use;
+    expect(await ruleIds(FAST_PATH, other)).toEqual(["local/no-dynamic-load"]);
   });
 
   it.each([

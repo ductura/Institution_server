@@ -1,0 +1,217 @@
+{
+  "vectorSchema": "ductus-golden-vectors-v1",
+  "about": [
+    "Golden vectors for the import manifest ductus-import-manifest-v2 (ADR docs/adr/import-manifest-v2.md, UVOZ-DOCX-FUSNOTE-SRV). All data is invented.",
+    "manifestSha256 is SHA-256 of the JCS bytes of the manifest, lowercase hex. It is stored beside the manifest, never in it.",
+    "Derived outside the repository code: Python json.dumps with sorted keys and compact separators (JCS for this ASCII data) and hashlib.sha256. Never regenerate them from the code under test."
+  ],
+  "accepted": [
+    {
+      "name": "docx-upload-with-omitted",
+      "note": "A docx upload read as document v4, with traces and every kind of omission it counted, in canonical order.",
+      "manifest": {
+        "manifestSchema": "ductus-import-manifest-v2",
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+        "documentId": "dokument-izmisljeni-uvoz",
+        "rawSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rawByteLength": 48213,
+        "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "importKind": "file-upload",
+        "fileFormat": "docx",
+        "contentSchemaVersion": 4,
+        "traces": [
+          {
+            "traceKind": "comment",
+            "count": 2
+          },
+          {
+            "traceKind": "insertion",
+            "count": 5
+          }
+        ],
+        "omitted": [
+          {
+            "omittedKind": "comment",
+            "count": 2
+          },
+          {
+            "omittedKind": "field",
+            "count": 3
+          },
+          {
+            "omittedKind": "footnote",
+            "count": 1
+          },
+          {
+            "omittedKind": "image",
+            "count": 4
+          },
+          {
+            "omittedKind": "textBox",
+            "count": 1
+          }
+        ]
+      },
+      "canonical": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[{\"count\":2,\"omittedKind\":\"comment\"},{\"count\":3,\"omittedKind\":\"field\"},{\"count\":1,\"omittedKind\":\"footnote\"},{\"count\":4,\"omittedKind\":\"image\"},{\"count\":1,\"omittedKind\":\"textBox\"}],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "byteLength": 662,
+      "manifestSha256": "99d87b28afdc9c8abbaf99bf41160c6cca5cc6b653e35077eace5fc43844a07a"
+    },
+    {
+      "name": "docx-upload-nothing-omitted",
+      "note": "A docx upload: empty traces and an empty omitted list are both present.",
+      "manifest": {
+        "manifestSchema": "ductus-import-manifest-v2",
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+        "documentId": "dokument-izmisljeni-uvoz",
+        "rawSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rawByteLength": 48213,
+        "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "importKind": "file-upload",
+        "fileFormat": "docx",
+        "contentSchemaVersion": 4,
+        "traces": [],
+        "omitted": []
+      },
+      "canonical": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[]}",
+      "byteLength": 417,
+      "manifestSha256": "c94cc7b0f842f3ee39a1c7b838843250e054d217c6a4bb5cff75286bdb022cc0"
+    },
+    {
+      "name": "docx-cloud-version",
+      "note": "A docx cloud version with savedAt at a whole UTC minute.",
+      "manifest": {
+        "manifestSchema": "ductus-import-manifest-v2",
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+        "documentId": "dokument-izmisljeni-uvoz",
+        "rawSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rawByteLength": 48213,
+        "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "importKind": "cloud-version",
+        "fileFormat": "docx",
+        "contentSchemaVersion": 4,
+        "traces": [],
+        "omitted": [
+          {
+            "omittedKind": "headerFooter",
+            "count": 2
+          }
+        ],
+        "savedAt": "2026-11-30T08:15:00.000Z"
+      },
+      "canonical": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"cloud-version\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[{\"count\":2,\"omittedKind\":\"headerFooter\"}],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"savedAt\":\"2026-11-30T08:15:00.000Z\",\"traces\":[]}",
+      "byteLength": 496,
+      "manifestSha256": "25affdec7af2b27306204e3d16444fb9ad5534591b50e2f0f8719246933ee5c0"
+    },
+    {
+      "name": "pdf-upload-with-comment",
+      "note": "A pdf upload: traces required (here one comment), no omitted key, content as document v2.",
+      "manifest": {
+        "manifestSchema": "ductus-import-manifest-v2",
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+        "documentId": "dokument-izmisljeni-uvoz",
+        "rawSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rawByteLength": 48213,
+        "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "importKind": "file-upload",
+        "fileFormat": "pdf",
+        "contentSchemaVersion": 2,
+        "traces": [
+          {
+            "traceKind": "comment",
+            "count": 1
+          }
+        ]
+      },
+      "canonical": "{\"contentSchemaVersion\":2,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"pdf\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":1,\"traceKind\":\"comment\"}]}",
+      "byteLength": 436,
+      "manifestSha256": "3909dd60e1850d301586e8038f57c47a2379f2ec6b28b83d7aa417be51cc2cc6"
+    },
+    {
+      "name": "odt-upload",
+      "note": "An odt upload with empty traces and no omitted key.",
+      "manifest": {
+        "manifestSchema": "ductus-import-manifest-v2",
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+        "documentId": "dokument-izmisljeni-uvoz",
+        "rawSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rawByteLength": 48213,
+        "contentSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "importKind": "file-upload",
+        "fileFormat": "odt",
+        "contentSchemaVersion": 2,
+        "traces": []
+      },
+      "canonical": "{\"contentSchemaVersion\":2,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"odt\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[]}",
+      "byteLength": 403,
+      "manifestSha256": "95f828b215649a2031c3918878250fc4af84496338069a26a7200a7567c62c85"
+    }
+  ],
+  "rejectedBytes": [
+    {
+      "name": "whitespace",
+      "note": "Valid manifest, pretty-printed: not the JCS bytes.",
+      "text": "{\n \"contentSchemaVersion\": 4,\n \"contentSha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n \"documentId\": \"dokument-izmisljeni-uvoz\",\n \"fileFormat\": \"docx\",\n \"importId\": \"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\n \"importKind\": \"file-upload\",\n \"manifestSchema\": \"ductus-import-manifest-v2\",\n \"omitted\": [\n  {\n   \"count\": 2,\n   \"omittedKind\": \"comment\"\n  },\n  {\n   \"count\": 3,\n   \"omittedKind\": \"field\"\n  },\n  {\n   \"count\": 1,\n   \"omittedKind\": \"footnote\"\n  },\n  {\n   \"count\": 4,\n   \"omittedKind\": \"image\"\n  },\n  {\n   \"count\": 1,\n   \"omittedKind\": \"textBox\"\n  }\n ],\n \"rawByteLength\": 48213,\n \"rawSha256\": \"1111111111111111111111111111111111111111111111111111111111111111\",\n \"traces\": [\n  {\n   \"count\": 2,\n   \"traceKind\": \"comment\"\n  },\n  {\n   \"count\": 5,\n   \"traceKind\": \"insertion\"\n  }\n ]\n}",
+      "code": "MANIFEST_NOT_CANONICAL"
+    },
+    {
+      "name": "omitted-out-of-order",
+      "note": "omitted kinds not in canonical order.",
+      "text": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[{\"count\":1,\"omittedKind\":\"image\"},{\"count\":1,\"omittedKind\":\"field\"}],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "omitted-unknown-kind",
+      "note": "An omitted kind outside the closed list.",
+      "text": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[{\"count\":1,\"omittedKind\":\"video\"}],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "omitted-zero-count",
+      "note": "An omitted count of zero.",
+      "text": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[{\"count\":0,\"omittedKind\":\"image\"}],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "omitted-with-text",
+      "note": "An omitted element carrying text: never in a manifest.",
+      "text": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[{\"count\":1,\"omittedKind\":\"comment\",\"text\":\"Lorem\"}],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "docx-without-omitted",
+      "note": "A docx manifest without the omitted key.",
+      "text": "{\"contentSchemaVersion\":4,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "pdf-with-omitted",
+      "note": "A pdf manifest with an omitted key, even empty.",
+      "text": "{\"contentSchemaVersion\":2,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"pdf\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "pdf-without-traces",
+      "note": "A pdf manifest without traces (v1 shape under the v2 schema).",
+      "text": "{\"contentSchemaVersion\":2,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"pdf\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\"}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "docx-content-v2",
+      "note": "A docx manifest naming content version 2.",
+      "text": "{\"contentSchemaVersion\":2,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"omitted\":[{\"count\":2,\"omittedKind\":\"comment\"},{\"count\":3,\"omittedKind\":\"field\"},{\"count\":1,\"omittedKind\":\"footnote\"},{\"count\":4,\"omittedKind\":\"image\"},{\"count\":1,\"omittedKind\":\"textBox\"}],\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "odt-cloud-version",
+      "note": "cloud-version is docx only.",
+      "text": "{\"contentSchemaVersion\":2,\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"odt\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"cloud-version\",\"manifestSchema\":\"ductus-import-manifest-v2\",\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[]}",
+      "code": "MANIFEST_INVALID"
+    },
+    {
+      "name": "v1-schema-name",
+      "note": "A v1 manifest is never read as v2.",
+      "text": "{\"contentSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"documentId\":\"dokument-izmisljeni-uvoz\",\"fileFormat\":\"docx\",\"importId\":\"0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c\",\"importKind\":\"file-upload\",\"manifestSchema\":\"ductus-import-manifest-v1\",\"rawByteLength\":48213,\"rawSha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"traces\":[{\"count\":2,\"traceKind\":\"comment\"},{\"count\":5,\"traceKind\":\"insertion\"}]}",
+      "code": "MANIFEST_INVALID"
+    }
+  ]
+}

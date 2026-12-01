@@ -228,6 +228,26 @@ describe("ductus-edit-steps-v4 reader (§9)", () => {
     expect(refused(v4(single))).toBe("not_canonical");
   });
 
+  it("keeps ProseMirror's paragraph variant group when reading an Enter split", () => {
+    const split = (variantGroup: string | null) => ({
+      ...insert(
+        [
+          { type: "paragraph", attrs: { nodeId: T1, variantGroup } },
+          { type: "paragraph", attrs: { nodeId: null, variantGroup } },
+        ],
+        { openStart: 1, openEnd: 1 },
+      ),
+      structure: true,
+    });
+    const assignId = { stepType: "attr", pos: 2, attr: "nodeId", value: P1 };
+
+    for (const variantGroup of [null, PASTE]) {
+      const replace = split(variantGroup);
+      expect(v4(replace, assignId)).toEqual({ ok: true, steps: [replace, assignId] });
+    }
+    expect(refused(v4(split("not-a-uuid"), assignId))).toBe("invalid_value");
+  });
+
   it("keeps the byte limit of every format", () => {
     const big = "a".repeat(2_097_152);
     expect(refused(v4(insert([{ type: "text", text: big }])))).toBe("too_large");

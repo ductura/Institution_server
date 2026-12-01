@@ -213,7 +213,8 @@ describe("fake server over HTTP", () => {
     // FUN-ASISTENT-POVRATNA-SRV: student.practice-feedback.post five.
     // SRV-PLAN-VERZIJA: work.plan.state.put five, as work.plan.put.
     // FUN-ASISTENT-POVRATNA-SRV2: teacher.practice-feedback.put five.
-    expect(VECTORS.length - overHttp.length).toBe(1009);
+    // UVOZ-DOCX-FUSNOTE-SRV: work.imports.preview.post five, as work.imports.post.
+    expect(VECTORS.length - overHttp.length).toBe(1014);
   });
 
   it.each(overHttp.map((v) => [`${v.route} ${v.name}`, v] as const))(
