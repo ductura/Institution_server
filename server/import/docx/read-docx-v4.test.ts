@@ -9,9 +9,16 @@ import { strToU8, zipSync, type Zippable } from "fflate";
 import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS, parseImportManifestV2Text } from "../../contracts/index.ts";
-import { canonicalizeJcs, MAX_TABLE_CELL_CODE_POINTS } from "../../domain/index.ts";
+import {
+  canonicalizeJcs,
+  MAX_TABLE_CELLS,
+  MAX_TABLE_CELL_CODE_POINTS,
+} from "../../domain/index.ts";
 
+import { convertDocumentV4 } from "./convert-v4.ts";
 import { prepareDocxImportV4, readDocx, readDocxV4 } from "./index.ts";
+import { readPackage } from "./package.ts";
+import { openZip } from "./zip.ts";
 
 const W_URI = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const W = `xmlns:w="${W_URI}"`;
@@ -92,6 +99,40 @@ const imported = (text: string, marks: string[] = []) => ({
   type: "text",
   text,
   marks: [...marks, "imported"],
+});
+
+describe("convertDocumentV4: output size", () => {
+  it("counts emitted content, including notes, escaped text and a table, at the exact limit", () => {
+    const bytes = withNotes(
+      para(run("Članak &quot;A&quot;") + note("1")) +
+        table(row(cell(para(run("List")))) + row(cell(para(run("Trava"))))) +
+        para(run("Kraj")),
+      footnote("1", para(run("Bilješka."))),
+    );
+    const expectedSize = Buffer.byteLength(readOk(bytes).contentCanonical, "utf8");
+    const archive = openZip(bytes, limits);
+    if (!archive.ok) throw new Error(`fixture rejected: ${archive.code}`);
+    const pkg = readPackage(archive.archive, limits, { footnotes: true });
+    if (!pkg.ok) throw new Error(`fixture rejected: ${pkg.code}`);
+
+    expect(convertDocumentV4(pkg.parts, uuid, expectedSize)).toMatchObject({
+      nodes: [{ type: "paragraph" }, { type: "table" }, { type: "paragraph" }],
+    });
+    expect(convertDocumentV4(pkg.parts, uuid, expectedSize - 1)).toBe("CONTENT_TOO_LARGE");
+  });
+
+  it("stops walking the document when a small test budget is exceeded", () => {
+    const first = para(run("Prvi odlomak"));
+    const bytes = pack(first + para(run("Drugi odlomak")) + para(run("Treći odlomak")));
+    const expectedSize = Buffer.byteLength(readOk(pack(first)).contentCanonical, "utf8");
+    const archive = openZip(bytes, limits);
+    if (!archive.ok) throw new Error(`fixture rejected: ${archive.code}`);
+    const pkg = readPackage(archive.archive, limits, { footnotes: true });
+    if (!pkg.ok) throw new Error(`fixture rejected: ${pkg.code}`);
+    counter = 0;
+    expect(convertDocumentV4(pkg.parts, uuid, expectedSize)).toBe("CONTENT_TOO_LARGE");
+    expect(counter).toBe(1);
+  });
 });
 
 describe("readDocxV4: footnotes", () => {
@@ -210,7 +251,7 @@ describe("readDocxV4: tables", () => {
     const read = readOk(
       pack(
         table(
-          row(cell(para(run("Spojeno")), '<w:gridSpan w:val="2"/>') + cell(para(run("C")))) +
+          row(cell(para(run("Spojeno")), '<w:gridSpan w:val="00002"/>') + cell(para(run("C")))) +
             row(cell(para(run("Gore")), '<w:vMerge w:val="restart"/>') + cell(para(run("B2")))) +
             row(cell(para(run("dolje")), "<w:vMerge/>") + cell(para(run("B3")))) +
             row(cell(para(run("D")))),
@@ -252,6 +293,30 @@ describe("readDocxV4: tables", () => {
       { omittedKind: "table", count: 1 },
     ]);
     expect(read.traces).toEqual([{ traceKind: "deletion", count: 1 }]);
+  });
+
+  it("falls back on a one-cell table with an unsupported grid span or row offset", () => {
+    const beyondGrid = MAX_TABLE_CELLS * 10;
+    const text = para(run("Ćelija"));
+    const examples = [
+      row(cell(text, `<w:gridSpan w:val="${beyondGrid}"/>`)),
+      row(cell(text), `<w:gridBefore w:val="${beyondGrid}"/>`),
+      row(cell(text), `<w:gridAfter w:val="${beyondGrid}"/>`),
+    ];
+    for (const example of examples) {
+      const read = readOk(pack(table(example)));
+      expect(read.content.nodes[0]).toMatchObject({
+        type: "paragraph",
+        children: [imported("Ćelija")],
+      });
+      expect(read.omitted).toEqual([{ omittedKind: "table", count: 1 }]);
+    }
+  });
+
+  it("normalizes the joined text of a cell", () => {
+    const read = readOk(pack(table(row(cell(para(run("c") + run("\u030caj")))))));
+    expect(read.content.nodes[0]).toMatchObject({ type: "table", rows: [["čaj"]] });
+    expect(read.omitted).toEqual([]);
   });
 
   it("reads a table wider than v4 allows as paragraphs, without building its grid", () => {
@@ -306,6 +371,16 @@ describe("readDocxV4: what the content leaves out", () => {
     '<w:comment w:id="0"><w:p><w:r><w:t>Prvi.</w:t></w:r></w:p></w:comment>' +
     '<w:comment w:id="1"><w:p><w:r><w:t>Drugi.</w:t></w:r></w:p></w:comment>' +
     "</w:comments>";
+
+  it("counts equations in alternate content once and keeps counting direct equations", () => {
+    const equation = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>";
+    const alternate =
+      "<mc:AlternateContent>" +
+      `<mc:Choice Requires="m"><m:oMathPara>${equation}</m:oMathPara></mc:Choice>` +
+      `<mc:Fallback>${equation}</mc:Fallback></mc:AlternateContent>`;
+    const read = readOk(pack(para(alternate + equation), { ns: `${MC} ${M}` }));
+    expect(read.omitted).toEqual([{ omittedKind: "equation", count: 2 }]);
+  });
 
   it("counts images, text boxes, fields, equations, endnotes, comments, headers and footers by kind", () => {
     const bytes = pack(

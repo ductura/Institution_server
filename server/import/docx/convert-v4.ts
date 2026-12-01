@@ -14,9 +14,12 @@
 //   equations, field codes, footnotes, headers and footers, images, tables,
 //   text boxes). Only kinds and numbers, never text, author or date.
 import {
+  isAllowedText,
   isAllowedTrimmedText,
+  MAX_EVIDENCE_SEGMENT_BYTES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   MAX_TABLE_CELLS,
+  MAX_TABLE_CELL_CODE_POINTS,
   newNodeId,
   validateDocumentV4,
   type DocumentNodeV4,
@@ -69,6 +72,11 @@ export type ConvertedV4 = {
 };
 
 type Omit = (kind: ImportOmittedKindV2) => void;
+type Charge = (bytes: number) => void;
+
+class OutputTooLarge extends Error {}
+
+const jsonBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value), "utf8");
 
 function contains(element: XmlElement, test: (e: XmlElement) => boolean): boolean {
   return elementsOf(element).some((child) => test(child) || contains(child, test));
@@ -80,15 +88,42 @@ const isTextBox = (e: XmlElement) =>
   (e.ns === VML_NS && e.local === "textbox");
 const isGraphic = (e: XmlElement) =>
   e.ns === W_NS && (e.local === "drawing" || e.local === "pict" || e.local === "object");
+const isEquation = (e: XmlElement) =>
+  e.ns === MATH_NS && (e.local === "oMath" || e.local === "oMathPara");
+const isAlternate = (e: XmlElement) => e.ns === MC_NS && e.local === "AlternateContent";
 
-/** Counts a drawing, a picture, an object or alternate content once, as a text box or an image. */
+function alternateBranch(element: XmlElement): XmlElement | undefined {
+  return elementsOf(element).find(
+    (child) =>
+      child.ns === MC_NS &&
+      (child.local === "Choice" || child.local === "Fallback") &&
+      contains(child, (descendant) => isEquation(descendant) || isGraphic(descendant)),
+  );
+}
+
+/** Counts one representation of alternate content and one graphic per wrapper. */
 function countOther(element: XmlElement, omit: Omit): void {
-  if (element.ns === MATH_NS && (element.local === "oMath" || element.local === "oMathPara")) {
+  if (isEquation(element)) {
     omit("equation");
     return;
   }
-  const alternate = element.ns === MC_NS && element.local === "AlternateContent";
-  if (!isGraphic(element) && !(alternate && contains(element, isGraphic))) return;
+  if (isAlternate(element)) {
+    let graphic: "image" | "textBox" | undefined;
+    const visit = (part: XmlElement): void => {
+      if (isAlternate(part)) {
+        const branch = alternateBranch(part);
+        if (branch !== undefined) visit(branch);
+      } else if (isEquation(part)) omit("equation");
+      else if (isGraphic(part)) {
+        if (contains(part, isTextBox)) graphic = "textBox";
+        else graphic ??= "image";
+      } else elementsOf(part).forEach(visit);
+    };
+    visit(element);
+    if (graphic !== undefined) omit(graphic);
+    return;
+  }
+  if (!isGraphic(element)) return;
   omit(isTextBox(element) || contains(element, isTextBox) ? "textBox" : "image");
 }
 
@@ -106,40 +141,54 @@ type Reader = {
   readonly omit: Omit;
   readonly uuid: (() => string) | undefined;
   readonly footnote: (id: string) => string | null;
+  readonly charge: Charge;
 };
 
 function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): InlineNodeV4[] {
   const nodes: InlineNodeV4[] = [];
+  let group: { marks: MarkV4[]; parts: string[] } | undefined;
+  const emit = (node: InlineNodeV4) => {
+    reader.charge(jsonBytes(node) + (nodes.length === 0 ? 0 : 1));
+    nodes.push(node);
+  };
+  const flush = () => {
+    if (group === undefined) return;
+    emit({ type: "text", text: group.parts.join("").normalize("NFC"), marks: group.marks });
+    group = undefined;
+  };
   for (const run of runs) {
     if (!("text" in run)) {
       const text = atoms ? reader.footnote(run.footnote) : null;
       if (text === null) reader.omit("footnote");
-      else nodes.push({ type: "footnote", text });
+      else {
+        flush();
+        emit({ type: "footnote", text });
+      }
       continue;
     }
     const text = cleanText(run.text);
     if (text === "") continue;
     const marks: MarkV4[] = [...run.marks, "imported"];
-    const last = nodes.at(-1);
-    if (last?.type === "text" && last.marks.join() === marks.join()) {
-      nodes[nodes.length - 1] = { ...last, text: (last.text + text).normalize("NFC") };
-    } else {
-      nodes.push({ type: "text", text, marks });
+    if (group === undefined || group.marks.join() !== marks.join()) {
+      flush();
+      group = { marks, parts: [] };
     }
+    group.parts.push(text);
   }
+  flush();
   return nodes;
 }
 
-function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): DocumentNodeV4 {
+function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader) {
   const heading = kind.kind === "heading";
   const children = inlineNodes(runs, reader, !heading);
   const id = newNodeId(reader.uuid);
   // As in v2: an empty heading or list item says nothing; an empty paragraph keeps the spacing.
   if (children.length === 0 || kind.kind === "paragraph") {
-    return { type: "paragraph", id, children };
+    return { type: "paragraph" as const, id, children };
   }
   if (kind.kind === "heading") {
-    return { type: "heading", id, level: kind.level, children: children as TextNodeV4[] };
+    return { type: "heading" as const, id, level: kind.level, children: children as TextNodeV4[] };
   }
   return { type: kind.kind, id, children };
 }
@@ -159,7 +208,9 @@ function textSink(parts: string[], omit: Omit): V4Sink {
 }
 
 const spanOf = (value: string | undefined, min: number) =>
-  value !== undefined && /^[0-9]{1,4}$/u.test(value) ? Math.max(Number(value), min) : min;
+  value !== undefined && /^[0-9]+$/u.test(value)
+    ? Math.max(Math.min(Number(value), MAX_TABLE_CELLS + 1), min)
+    : min;
 
 /**
  * A table of only rows and cells as a v4 table, or null when it holds more
@@ -171,7 +222,9 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
   let width = 0;
   let header = false;
   const rows = elementsOf(table).filter((child) => isW(child, "tr"));
-  rows.forEach((tr, r) => {
+  if (rows.length === 0 || rows.length > MAX_TABLE_CELLS) return null;
+  const maxWidth = Math.floor(MAX_TABLE_CELLS / rows.length);
+  for (const [r, tr] of rows.entries()) {
     const trPr = childW(tr, "trPr");
     const repeat = trPr === undefined ? undefined : childW(trPr, "tblHeader");
     if (r === 0 && repeat !== undefined)
@@ -180,10 +233,12 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
     for (const tc of elementsOf(tr).filter((child) => isW(child, "tc"))) {
       const tcPr = childW(tc, "tcPr");
       const span = spanOf(valOf(tcPr === undefined ? undefined : childW(tcPr, "gridSpan")), 1);
+      if (column + span > maxWidth) return null;
       const vMergeElement = tcPr === undefined ? undefined : childW(tcPr, "vMerge");
       const texts: string[] = [];
       readBlocks(tc, { ...context, v4: textSink(texts, omit) });
-      const text = texts.join(" ").trim();
+      const text = texts.join(" ").trim().normalize("NFC");
+      if (text !== "" && !isAllowedText(text, MAX_TABLE_CELL_CODE_POINTS)) return null;
       placed.push({
         row: r,
         column,
@@ -194,10 +249,10 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       column += span;
     }
     column += spanOf(valOf(trPr === undefined ? undefined : childW(trPr, "gridAfter")), 0);
+    if (column > maxWidth) return null;
     width = Math.max(width, column);
-  });
-  // Checked before the grid is built: a huge gridSpan or gridBefore must cost nothing.
-  if (rows.length === 0 || width === 0 || rows.length * width > MAX_TABLE_CELLS) return null;
+  }
+  if (width === 0) return null;
   const grid = rows.map(() => Array.from({ length: width }, () => ""));
   const merges: TableMerge[] = [];
   /** Open vertical merges by their first column. */
@@ -213,7 +268,9 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       above.rowSpan += 1;
       if (cell.text !== "") {
         const anchor = grid[above.row]!;
-        anchor[above.column] = `${anchor[above.column]} ${cell.text}`.trim();
+        const joined = `${anchor[above.column]} ${cell.text}`.trim().normalize("NFC");
+        if (!isAllowedText(joined, MAX_TABLE_CELL_CODE_POINTS)) return null;
+        anchor[above.column] = joined;
       }
       continue;
     }
@@ -293,17 +350,39 @@ function footnoteReader(
 }
 
 /** null when the main part is not a WordprocessingML document (Strict OOXML included). */
-export function convertDocumentV4(parts: DocxParts, uuid?: () => string): ConvertedV4 | null {
+export function convertDocumentV4(
+  parts: DocxParts,
+  uuid?: () => string,
+  maxBytes = MAX_EVIDENCE_SEGMENT_BYTES,
+): ConvertedV4 | "CONTENT_TOO_LARGE" | null {
   const counts = new Map<ImportOmittedKindV2, number>();
   const omit: Omit = (kind) => counts.set(kind, (counts.get(kind) ?? 0) + 1);
   const blocks: DocumentNodeV4[] = [];
+  let size = jsonBytes({ schemaVersion: 4, nodes: [], sources: [] });
+  const charge: Charge = (bytes) => {
+    size += bytes;
+    if (size > maxBytes) throw new OutputTooLarge();
+  };
+  const emit = (node: DocumentNodeV4, envelopeBytes: number) => {
+    charge(envelopeBytes + (blocks.length === 0 ? 0 : 1));
+    blocks.push(node);
+  };
   // Styles only name block kinds; a footnote gives text alone, so it needs none.
-  const reader: Reader = { omit, uuid, footnote: footnoteReader(parts.footnotes, new Map(), omit) };
+  const reader: Reader = {
+    omit,
+    uuid,
+    charge,
+    footnote: footnoteReader(parts.footnotes, new Map(), omit),
+  };
 
   const sink: V4Sink = {
     omit,
     other: (element) => countOther(element, omit),
-    paragraph: (kind, runs) => blocks.push(paragraphNode(kind, runs, reader)),
+    paragraph: (kind, runs) => {
+      const node = paragraphNode(kind, runs, reader);
+      // The inline nodes and their separators were counted as they were emitted.
+      emit(node, jsonBytes({ ...node, children: [] }));
+    },
     table: (table, context) => {
       if (isSimpleTable(table)) {
         // A table that fails v4 is read again as paragraphs: every count is put back first.
@@ -321,7 +400,14 @@ export function convertDocumentV4(parts: DocxParts, uuid?: () => string): Conver
         const node = tableNode(table, context, omit);
         const document = { schemaVersion: 4, nodes: node === null ? [] : [node], sources: [] };
         if (node !== null && validateDocumentV4(document).ok) {
-          blocks.push({ ...node, id: newNodeId(uuid) });
+          // Measure scalar values without serializing an entire grid or counting a discarded table.
+          for (const row of node.rows) {
+            charge(2 + row.length - 1);
+            for (const text of row) charge(jsonBytes(text));
+          }
+          charge(node.rows.length - 1);
+          const output = { ...node, id: newNodeId(uuid) };
+          emit(output, jsonBytes({ ...output, rows: [] }));
           return;
         }
         context.traces.insertion = saved.insertion;
@@ -334,18 +420,26 @@ export function convertDocumentV4(parts: DocxParts, uuid?: () => string): Conver
       readBlocks(table, context);
     },
   };
-  const walked = walkDocument(parts, uuid, sink);
-  if (walked === null) return null;
-  if (blocks.length === 0) blocks.push({ type: "paragraph", id: newNodeId(uuid), children: [] });
-  const comments = commentCount(parts.comments);
-  if (comments > 0) counts.set("comment", comments);
-  if (parts.headersFooters > 0) counts.set("headerFooter", parts.headersFooters);
-  return {
-    nodes: blocks,
-    traces: walked.traces,
-    omitted: IMPORT_OMITTED_KINDS_V2.filter((kind) => counts.has(kind)).map((omittedKind) => ({
-      omittedKind,
-      count: counts.get(omittedKind)!,
-    })),
-  };
+  try {
+    const walked = walkDocument(parts, uuid, sink);
+    if (walked === null) return null;
+    if (blocks.length === 0) {
+      const node = { type: "paragraph" as const, id: newNodeId(uuid), children: [] };
+      emit(node, jsonBytes(node));
+    }
+    const comments = commentCount(parts.comments);
+    if (comments > 0) counts.set("comment", comments);
+    if (parts.headersFooters > 0) counts.set("headerFooter", parts.headersFooters);
+    return {
+      nodes: blocks,
+      traces: walked.traces,
+      omitted: IMPORT_OMITTED_KINDS_V2.filter((kind) => counts.has(kind)).map((omittedKind) => ({
+        omittedKind,
+        count: counts.get(omittedKind)!,
+      })),
+    };
+  } catch (error) {
+    if (!(error instanceof OutputTooLarge)) throw error;
+    return "CONTENT_TOO_LARGE";
+  }
 }

@@ -50,6 +50,7 @@ export function readDocxV4(
   if (!pkg.ok) return pkg;
   const converted = convertDocumentV4(pkg.parts, uuid);
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
+  if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
   const checked = validateDocumentV4({ schemaVersion: 4, nodes: converted.nodes, sources: [] });
   // The converter only builds what document v4 takes; a refusal here is a bug, read as a broken package.
   if (!checked.ok) return { ok: false, code: "PACKAGE_INVALID" };
