@@ -20,12 +20,14 @@ const ANCHOR = { nodeId: ID, quote: "odlomak", prefix: "", suffix: "", startHint
 
 const query = vi.fn<ActorTransaction["query"]>();
 const compare = vi.fn();
+const compareStructured = vi.fn();
 const withActor: WithActor = (_token, run) => run({ query: query as ActorTransaction["query"] });
 let server: Running;
 
 beforeEach(async () => {
   query.mockReset();
   compare.mockReset();
+  compareStructured.mockReset();
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -34,7 +36,10 @@ beforeEach(async () => {
     routes: [
       ...createCommentDraftRoutes(createCommentDelay(withActor)),
       ...createCommentBankRoutes(createTeacherNotes(withActor)),
-      ...createWorkReviewRoutes(createCommentDelay(withActor), () => ({ compare })),
+      ...createWorkReviewRoutes(createCommentDelay(withActor), () => ({
+        compare,
+        compareStructured,
+      })),
     ],
   });
 });
@@ -530,6 +535,39 @@ it("reports a move when two submitted blocks with identical text swap ids", asyn
     ],
   });
   expect(compare).toHaveBeenCalledExactlyOnceWith("izmisljeni-rad", 2, 5);
+});
+
+const structuredChanges = (headers: Record<string, string> = cookie) =>
+  fetch(base() + "/works/izmisljeni-rad/changes-since-review/structured", { headers });
+
+it("returns no structured diff without a pair of submitted revisions", async () => {
+  reviewRows(5, 9, [5]);
+  const response = await structuredChanges();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toStrictEqual({
+    reviewedRevision: 5,
+    currentRevision: 9,
+    fromRevision: 5,
+    toRevision: 5,
+    changed: false,
+    blocks: [],
+    moves: [],
+  });
+  expect(compareStructured).not.toHaveBeenCalled();
+  expect(compare).not.toHaveBeenCalled();
+});
+
+it("applies the same session and work authorization to the structured route before replay", async () => {
+  expect((await structuredChanges({})).status).toBe(401);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(
+    Object.assign(new Error("not a teacher of this work"), { code: "ZD403" }),
+  );
+  const response = await structuredChanges();
+  expect(response.status).toBe(404);
+  expect(await response.json()).toMatchObject({ code: "not_found" });
+  expect(compareStructured).not.toHaveBeenCalled();
+  expect(compare).not.toHaveBeenCalled();
 });
 
 it.each([

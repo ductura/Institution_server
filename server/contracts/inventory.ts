@@ -1058,6 +1058,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",
   },
+  "app/api/works/[documentId]/changes-since-review/structured/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7318020170",
+  },
   "app/api/works/[documentId]/changes-since-review/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",

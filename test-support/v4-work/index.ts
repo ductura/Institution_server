@@ -4,6 +4,10 @@
 // and records its steps in ductus-edit-steps-v4 (v4 §9 and §11). The steps
 // are applied by the server's own v4 replayer, so every hash is the real one.
 // Every id and text below is made up.
+import { createHash } from "node:crypto";
+
+import { Transform } from "@tiptap/pm/transform";
+
 import {
   canonicalEvidenceSegmentV2,
   canonicalizeJcs,
@@ -11,11 +15,12 @@ import {
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
+  type EvidenceStepV2,
   type JcsJsonValue,
   REVISION_ZERO_V4_JCS,
   sha256WebCrypto,
 } from "../../server/domain/index.ts";
-import { createEditStepsV4Replayer } from "../../server/external/storage/index.ts";
+import { createEditStepsV4Replayer, editStepJsonV4 } from "../../server/external/storage/index.ts";
 
 export const V4_WORK_DOCUMENT = "dokument-izmisljeni-v4";
 
@@ -97,4 +102,109 @@ export async function buildV4Work(
     documents,
     head: { segmentHash: hashes.at(-1)!, segmentCount: hashes.length },
   };
+}
+
+const TABLE = "aaaaaaaa-0000-4000-8000-000000000001";
+const CODE = "aaaaaaaa-0000-4000-8000-000000000002";
+const ORIGINAL_CODE = "def rezultat():\n    return 12";
+const CODE_EDIT = "\n    # Izmjena";
+const ROWS = [
+  ["Grad", "Broj"],
+  ["Izmišljeni grad", "12"],
+];
+const EDITED_ROWS = [
+  ["Grad", "Broj"],
+  ["Izmišljeni grad", "13"],
+];
+
+export const V4_REVIEW = {
+  tableId: TABLE,
+  codeId: CODE,
+  originalCode: ORIGINAL_CODE,
+  codeEdit: CODE_EDIT,
+  rows: ROWS,
+  editedRows: EDITED_ROWS,
+};
+
+export function buildV4ReviewWork(documentId: string) {
+  const replayer = createEditStepsV4Replayer();
+  const start = replayer.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+  const schema = start.doc.type.schema;
+  const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+  const segments: string[] = [];
+  const hashes: string[] = [];
+  let doc = start.doc;
+  let before = sha(REVISION_ZERO_V4_JCS);
+  for (let sequence = 1; sequence <= 9; sequence += 1) {
+    const tr = new Transform(doc);
+    if (sequence === 2) {
+      const tableAt = tr.doc.content.size;
+      tr.insert(
+        tableAt,
+        schema.nodes.table!.create({
+          nodeId: null,
+          rows: ROWS,
+          header: true,
+          stripes: false,
+          landscape: false,
+        }),
+      );
+      tr.setNodeAttribute(tableAt, "nodeId", TABLE);
+      const codeAt = tr.doc.content.size;
+      tr.insert(
+        codeAt,
+        schema.nodes.codeBlock!.create(
+          { nodeId: null, language: "python", caption: "Izračun" },
+          schema.text(ORIGINAL_CODE),
+        ),
+      );
+      tr.setNodeAttribute(codeAt, "nodeId", CODE);
+    } else if (sequence === 5) {
+      const tableAt = tr.doc.firstChild!.nodeSize;
+      const table = tr.doc.child(1);
+      tr.setNodeMarkup(tableAt, null, { ...table.attrs, rows: EDITED_ROWS });
+      tr.insert(tr.doc.content.size - 1, schema.text(CODE_EDIT));
+    } else {
+      tr.insert(
+        tr.doc.firstChild!.nodeSize - 1,
+        schema.text(sequence > 5 ? " SAMO_NACRT" : " Predano."),
+      );
+    }
+    const steps = tr.steps.map((step, index) => {
+      const json = editStepJsonV4(step.toJSON()) as Record<string, unknown>;
+      const from = json.from as number;
+      const to = json.to as number;
+      if (json.stepType === "replace" && to > from && json.structure !== true) {
+        json.removedSha256 = sha(canonicalizeJcs(tr.docs[index]!.slice(from, to).toJSON()));
+      }
+      return json as EvidenceStepV2;
+    });
+    doc = tr.doc;
+    const after = sha(canonicalizeJcs(replayer.toCanonical({ ...start, doc })));
+    const date = "2026-11-30T10:00:00.000Z";
+    const payload = canonicalEvidenceSegmentV2({
+      evidenceSchema: EVIDENCE_SEGMENT_SCHEMA_V2,
+      canonicalization: EVIDENCE_CANONICALIZATION_V2,
+      hashAlgorithm: EVIDENCE_HASH_ALGORITHM_V2,
+      documentId,
+      sessionId: "izmisljena-sesija",
+      segmentId: "izmisljeni-segment-" + String(sequence),
+      sequenceFrom: sequence,
+      sequenceTo: sequence,
+      observedStartedAt: date,
+      observedEndedAt: date,
+      initialDocumentHash: before,
+      finalDocumentHash: after,
+      predecessorSegmentHash: hashes.at(-1) ?? null,
+      events: [
+        { sequence, source: "editor", steps, beforeDocumentHash: before, afterDocumentHash: after },
+      ],
+      captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V4 },
+      evidenceProfileId: "standard-v1",
+    });
+    segments.push(payload);
+    hashes.push(sha(payload));
+    before = after;
+  }
+  return { segments, hashes };
 }

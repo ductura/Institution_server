@@ -24,7 +24,7 @@ import {
   type TeacherNotes,
   type WithActor,
 } from "../../database/index.ts";
-import { compareWorkVersions } from "../../evidence/index.ts";
+import { compareStructuredWorkVersions, compareWorkVersions } from "../../evidence/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
@@ -62,6 +62,7 @@ const BANK_PUT = find("teacher.comment-bank-entry.put");
 const BANK_DELETE = find("teacher.comment-bank.delete");
 const REVIEW = find("work.review.post");
 const CHANGES = find("work.changes-since-review.get");
+const STRUCTURED_CHANGES = find("work.changes-since-review-structured.get");
 
 const BODY_TIMEOUT_MS = 5_000;
 const BIDI = /[‪-‮⁦-⁩]/u;
@@ -432,11 +433,64 @@ function roundOf(state: {
 /** What the comparison needs besides the session: the storage of every institution. */
 export type ChangesDeps = { readonly payloads: InstitutionEvidencePayloadReader };
 
+type CompareSubmitted = (
+  documentId: string,
+  from: number,
+  to: number,
+) => ReturnType<typeof compareStructuredWorkVersions>;
+
+function submittedChangesRoute(
+  contract: Route["contract"],
+  delay: CommentDelay,
+  compareFor: (token: string) => CompareSubmitted,
+): Route {
+  return {
+    contract,
+    async handle(request, response, params) {
+      const scope = sessionAndWork(request, response, params, false);
+      if (scope === null) return;
+      try {
+        const state = await delay.reviewState(scope.token, scope.documentId);
+        if (state.status !== "ok") return refusalOf(response, state.status);
+        const { reviewedRevision, currentRevision } = state;
+        const { fromRevision, toRevision } = roundOf(state);
+        const head = { reviewedRevision, currentRevision, fromRevision, toRevision };
+        // No submitted range means no comparison and no access log row.
+        if (fromRevision === null || toRevision === null || toRevision <= fromRevision) {
+          return sendJson(response, 200, { ...head, changed: false, blocks: [], moves: [] });
+        }
+        const result = await compareFor(scope.token)(scope.documentId, fromRevision, toRevision);
+        if (result.status === "ok") {
+          return sendJson(response, 200, {
+            ...head,
+            changed:
+              result.moves.length > 0 ||
+              result.blocks.some((block) => block.change !== "unchanged"),
+            blocks: result.blocks,
+            moves: result.moves,
+          });
+        }
+        if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+        if (result.status === "unavailable") {
+          reportServerError(
+            "route",
+            new Error(`changes unavailable: ${result.reason}`),
+            requestIdOf(response),
+            contract.id,
+          );
+        }
+        return sendProblem(response, 503, "unavailable");
+      } catch (error) {
+        return unavailable(response, contract.id, error);
+      }
+    },
+  };
+}
+
 export function createWorkReviewRoutes(
   delay: CommentDelay,
-  compareFor: (token: string) => {
-    compare(documentId: string, from: number, to: number): ReturnType<typeof compareWorkVersions>;
-  },
+  compareFor: (token: string) => { compare: CompareSubmitted; compareStructured: CompareSubmitted },
 ): Route[] {
   return [
     {
@@ -458,53 +512,12 @@ export function createWorkReviewRoutes(
         }
       },
     },
-    {
-      contract: CHANGES,
-      async handle(request, response, params) {
-        const scope = sessionAndWork(request, response, params, false);
-        if (scope === null) return;
-        try {
-          const state = await delay.reviewState(scope.token, scope.documentId);
-          if (state.status !== "ok") return refusalOf(response, state.status);
-          const { reviewedRevision, currentRevision } = state;
-          const { fromRevision, toRevision } = roundOf(state);
-          const head = { reviewedRevision, currentRevision, fromRevision, toRevision };
-          // No submitted range means no comparison and no access log row.
-          if (fromRevision === null || toRevision === null || toRevision <= fromRevision) {
-            return sendJson(response, 200, { ...head, changed: false, blocks: [], moves: [] });
-          }
-          const result = await compareFor(scope.token).compare(
-            scope.documentId,
-            fromRevision,
-            toRevision,
-          );
-          if (result.status === "ok") {
-            return sendJson(response, 200, {
-              ...head,
-              changed:
-                result.moves.length > 0 ||
-                result.blocks.some((block) => block.change !== "unchanged"),
-              blocks: result.blocks,
-              moves: result.moves,
-            });
-          }
-          if (result.status === "unauthenticated")
-            return sendProblem(response, 401, "unauthorized");
-          if (result.status === "not_found") return sendProblem(response, 404, "not_found");
-          if (result.status === "unavailable") {
-            reportServerError(
-              "route",
-              new Error(`changes unavailable: ${result.reason}`),
-              requestIdOf(response),
-              CHANGES.id,
-            );
-          }
-          return sendProblem(response, 503, "unavailable");
-        } catch (error) {
-          return unavailable(response, CHANGES.id, error);
-        }
-      },
-    },
+    submittedChangesRoute(CHANGES, delay, (token) => compareFor(token).compare),
+    submittedChangesRoute(
+      STRUCTURED_CHANGES,
+      delay,
+      (token) => compareFor(token).compareStructured,
+    ),
   ];
 }
 
@@ -514,23 +527,22 @@ export function createCommentRoutesFor(main: { withActor: WithActor }, deps: Cha
   return [
     ...createCommentDraftRoutes(delay),
     ...createCommentBankRoutes(createTeacherNotes(main.withActor)),
-    ...createWorkReviewRoutes(delay, (token) => ({
-      compare: (documentId, from, to) =>
-        compareWorkVersions(
-          {
-            source: createReplaySource(main.withActor, token),
-            payloads: deps.payloads,
-            replayers: {
-              v1: createEditStepsV1Replayer(),
-              v2: createEditStepsV1OnV2Replayer(),
-              v3: createEditStepsV3Replayer(),
-              v4: createEditStepsV4Replayer(),
-            },
-          },
-          documentId,
-          from,
-          to,
-        ),
-    })),
+    ...createWorkReviewRoutes(delay, (token) => {
+      const replay = {
+        source: createReplaySource(main.withActor, token),
+        payloads: deps.payloads,
+        replayers: {
+          v1: createEditStepsV1Replayer(),
+          v2: createEditStepsV1OnV2Replayer(),
+          v3: createEditStepsV3Replayer(),
+          v4: createEditStepsV4Replayer(),
+        },
+      };
+      return {
+        compare: (documentId, from, to) => compareWorkVersions(replay, documentId, from, to),
+        compareStructured: (documentId, from, to) =>
+          compareStructuredWorkVersions(replay, documentId, from, to),
+      };
+    }),
   ];
 }

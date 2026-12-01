@@ -1,4 +1,6 @@
 export {
+  compareStructuredSnapshots,
+  compareStructuredWorkVersions,
   compareWorkVersions,
   type CompareDeps,
   type CompareResult,

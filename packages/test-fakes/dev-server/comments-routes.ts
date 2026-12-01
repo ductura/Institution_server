@@ -4,9 +4,10 @@
 // rules, the 500 and 200 bounds and the refusals are collaboration.*_draft,
 // publish_comments, the comment templates and mark_work_reviewed in PostgreSQL.
 // This fake keeps the same separation (a draft and a bank entry are their
-// author's alone, a student has no route to either) but not the comparison:
-// publishing only clears the drafts and the changes answer carries no blocks,
-// because the fake holds no record to reconstruct two versions from.
+// author's alone, a student has no route to either). The structured route
+// uses the two submitted snapshots the fake stores instead of replaying evidence.
+import { compareStructuredSnapshots } from "../../../server/evidence/index.ts";
+
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
 
@@ -66,6 +67,15 @@ const reviewsOf = (state: State) => {
 /** The five-minute window of an instant, as the access log and the comments give it. */
 const windowOf = (now: Date) =>
   new Date(Math.floor(now.getTime() / 300_000) * 300_000).toISOString();
+
+function submittedBounds(reviewed: number | null, submitted: readonly number[]) {
+  const last = (revisions: readonly number[]) =>
+    revisions.length === 0 ? null : Math.max(...revisions);
+  return {
+    fromRevision: reviewed === null ? null : last(submitted.filter((r) => r <= reviewed)),
+    toRevision: last(submitted),
+  };
+}
 
 export const COMMENTS_HANDLERS: Handlers = {
   "work.comment-drafts.get": ({ state, account, params }) => {
@@ -253,11 +263,7 @@ export const COMMENTS_HANDLERS: Handlers = {
       return { error: "not_found" };
     }
     const reviewed = reviewsOf(state).get(`${account.id}:${work.documentId}`) ?? null;
-    // As the server: two submitted revisions, never the current one (V11-RUNDA-PREDANE).
-    const submitted = work.submittedRevisions ?? [];
-    const last = (all: number[]) => (all.length === 0 ? null : Math.max(...all));
-    const fromRevision = reviewed === null ? null : last(submitted.filter((r) => r <= reviewed));
-    const toRevision = last(submitted);
+    const { fromRevision, toRevision } = submittedBounds(reviewed, work.submittedRevisions ?? []);
     return {
       status: 200,
       body: {
@@ -267,6 +273,42 @@ export const COMMENTS_HANDLERS: Handlers = {
         toRevision,
         changed: fromRevision !== null && toRevision !== null && toRevision > fromRevision,
         blocks: [],
+      },
+    };
+  },
+  "work.changes-since-review-structured.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "teacher") {
+      return { error: "not_found" };
+    }
+    const reviewedRevision = reviewsOf(state).get(`${account.id}:${work.documentId}`) ?? null;
+    const { fromRevision, toRevision } = submittedBounds(
+      reviewedRevision,
+      work.submittedRevisions ?? [],
+    );
+    const head = { reviewedRevision, currentRevision: work.revision, fromRevision, toRevision };
+    if (fromRevision === null || toRevision === null || toRevision <= fromRevision) {
+      return { status: 200, body: { ...head, changed: false, blocks: [], moves: [] } };
+    }
+    const earlier = work.versionSnapshots.get(fromRevision);
+    const later = work.versionSnapshots.get(toRevision);
+    if (earlier === undefined || later === undefined) return { error: "unavailable" };
+    const result = compareStructuredSnapshots(
+      Buffer.from(earlier, "base64").toString("utf8"),
+      Buffer.from(later, "base64").toString("utf8"),
+      fromRevision,
+      toRevision,
+    );
+    if (result.status !== "ok") return { error: "unavailable" };
+    const { blocks, moves } = result;
+    return {
+      status: 200,
+      body: {
+        ...head,
+        changed: moves.length > 0 || blocks.some((block) => block.change !== "unchanged"),
+        blocks,
+        moves,
       },
     };
   },

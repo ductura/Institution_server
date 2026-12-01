@@ -11,22 +11,30 @@ import {
   canonicalEvidenceSegmentV2,
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V1,
+  EDIT_STEP_FORMAT_V4,
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
   type EvidenceStepV2,
   type JcsJsonValue,
   REVISION_ZERO_JCS,
+  REVISION_ZERO_V4_JCS,
 } from "../../domain/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
+  createEditStepsV4Replayer,
+  editStepJsonV4,
   InMemoryEvidencePayloadStore,
 } from "../../external/storage/index.ts";
 import { buildV2Work } from "../../../test-support/v2-work/index.ts";
 
-import { compareWorkVersions, MAX_COMPARE_SEGMENTS } from "./compare.ts";
+import {
+  compareStructuredWorkVersions,
+  compareWorkVersions,
+  MAX_COMPARE_SEGMENTS,
+} from "./compare.ts";
 
 const INSTITUTION = "11111111-1111-4111-8111-111111111111";
 const PACKAGE = "pkg-test-z1";
@@ -52,23 +60,33 @@ const elsewhere = replayer.load({
 
 type Edit = (tr: Transform) => void;
 type Plan = { edit: Edit; from?: PmNode };
+type Capture = {
+  format: typeof EDIT_STEP_FORMAT_V1 | typeof EDIT_STEP_FORMAT_V4;
+  hash: (document: PmNode) => string;
+  stepJson?: (value: unknown) => unknown;
+};
 
 /**
  * One segment of one event per plan, as capture writes it: the steps in
  * ProseMirror's JSON, a removing replace with its removedSha256 (the JCS of
- * the removed slice, ductus-edit-steps-v1), chained by hash and sequence.
+ * the removed slice), chained by hash and sequence.
  */
-function buildRecord(start: PmNode, plans: Plan[]) {
+function buildRecord(
+  start: PmNode,
+  plans: Plan[],
+  capture: Capture = { format: EDIT_STEP_FORMAT_V1, hash: hashOf },
+) {
   const segments: string[] = [];
   const hashes: string[] = [];
   let document = start;
   for (const [index, plan] of plans.entries()) {
     document = plan.from ?? document;
-    const before = hashOf(document);
+    const before = capture.hash(document);
     const tr = new Transform(document);
     plan.edit(tr);
     const steps = tr.steps.map((step, i) => {
-      const value = step.toJSON() as Record<string, unknown>;
+      const json: unknown = step.toJSON();
+      const value = (capture.stepJson ? capture.stepJson(json) : json) as Record<string, unknown>;
       const [from, to] = [value.from as number, value.to as number];
       if (value.stepType === "replace" && to > from && !value.structure) {
         value.removedSha256 = sha(canonicalizeJcs(tr.docs[i]!.slice(from, to).toJSON()));
@@ -76,6 +94,7 @@ function buildRecord(start: PmNode, plans: Plan[]) {
       return value as EvidenceStepV2;
     });
     document = tr.doc;
+    const after = capture.hash(document);
     const sequence = index + 1;
     const payload = canonicalEvidenceSegmentV2({
       evidenceSchema: EVIDENCE_SEGMENT_SCHEMA_V2,
@@ -89,7 +108,7 @@ function buildRecord(start: PmNode, plans: Plan[]) {
       observedStartedAt: "2026-10-20T10:00:00.000Z",
       observedEndedAt: "2026-10-20T10:00:00.000Z",
       initialDocumentHash: before,
-      finalDocumentHash: hashOf(document),
+      finalDocumentHash: after,
       predecessorSegmentHash: hashes.at(-1) ?? null,
       events: [
         {
@@ -97,10 +116,10 @@ function buildRecord(start: PmNode, plans: Plan[]) {
           source: "editor",
           steps,
           beforeDocumentHash: before,
-          afterDocumentHash: hashOf(document),
+          afterDocumentHash: after,
         },
       ],
-      captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
+      captureContext: { editorModel: "prosemirror", transactionFormat: capture.format },
       evidenceProfileId: "standard-v1",
     });
     segments.push(payload);
@@ -433,4 +452,157 @@ describe("compareWorkVersions of a work of document v2", () => {
       reason: "unsupported_format",
     });
   });
+});
+
+describe("compareStructuredWorkVersions", () => {
+  const blockId = "aaaaaaaa-0000-4000-8000-000000000003";
+  const headingId = "aaaaaaaa-0000-4000-8000-000000000004";
+  const tailId = "aaaaaaaa-0000-4000-8000-000000000005";
+  const v4 = createEditStepsV4Replayer();
+  const start = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+  const v4Schema = start.doc.type.schema;
+  const rows = [
+    ["A", "B"],
+    ["C", "D"],
+  ];
+  const editedRows = [
+    ["A", "B"],
+    ["C", "Izmjena"],
+  ];
+  const code = "return 1\n";
+  const codeEdit = "return 2";
+
+  function append(tr: Transform, block: PmNode, id: string) {
+    const pos = tr.doc.content.size;
+    tr.insert(pos, block);
+    tr.setNodeAttribute(pos, "nodeId", id);
+  }
+
+  function recordOf(kind: "table" | "codeBlock", action: "edit" | "move") {
+    const write = (value: string): Plan => ({
+      edit: (tr) => tr.insert(tr.doc.firstChild!.nodeSize - 1, v4Schema.text(value)),
+    });
+    return buildRecord(
+      start.doc,
+      [
+        write("Prva predaja."),
+        {
+          edit: (tr) => {
+            const block =
+              kind === "table"
+                ? v4Schema.nodes.table!.create({
+                    nodeId: null,
+                    rows,
+                    header: true,
+                    landscape: false,
+                    stripes: false,
+                  })
+                : v4Schema.nodes.codeBlock!.create(
+                    { nodeId: null, language: "python" },
+                    v4Schema.text(code),
+                  );
+            append(tr, block, blockId);
+            append(
+              tr,
+              v4Schema.nodes.heading!.create({ nodeId: null, level: 1 }, v4Schema.text("Metoda")),
+              headingId,
+            );
+            append(
+              tr,
+              v4Schema.nodes.paragraph!.create({ nodeId: null }, v4Schema.text("Opis.")),
+              tailId,
+            );
+          },
+        },
+        write(" Predano."),
+        write(" Dodatak."),
+        {
+          edit: (tr) => {
+            const offset = tr.doc.firstChild!.nodeSize;
+            const block = tr.doc.child(1);
+            if (action === "move") {
+              tr.delete(offset, offset + block.nodeSize);
+              append(
+                tr,
+                block.type.create({ ...block.attrs, nodeId: null }, block.content),
+                blockId,
+              );
+            } else if (kind === "table") {
+              tr.setNodeMarkup(offset, null, { ...block.attrs, rows: editedRows });
+            } else {
+              tr.insert(offset + block.nodeSize - 1, v4Schema.text(codeEdit));
+            }
+          },
+        },
+        ...Array.from({ length: 4 }, () => write(" SAMO_NACRT")),
+      ],
+      {
+        format: EDIT_STEP_FORMAT_V4,
+        hash: (doc) => sha(canonicalizeJcs(v4.toCanonical({ ...start, doc }))),
+        stepJson: editStepJsonV4,
+      },
+    );
+  }
+
+  it.each([
+    ["table", "edit"],
+    ["table", "move"],
+    ["codeBlock", "edit"],
+    ["codeBlock", "move"],
+  ] as const)(
+    "replays submitted %s %s by ID without reading the live draft",
+    async (kind, action) => {
+      const record = recordOf(kind, action);
+      const legacy = await depsOf(record);
+      const deps = { ...legacy, replayers: { ...legacy.replayers, v4 } };
+      const result = await compareStructuredWorkVersions(deps, DOCUMENT, 2, 5);
+      expect(result).toMatchObject({
+        status: "ok",
+        from: 2,
+        to: 5,
+        moves: expect.arrayContaining([
+          {
+            nodeId: blockId,
+            state: action === "edit" ? "changed" : "moved",
+            from: { position: 1, heading: null },
+            to:
+              action === "edit"
+                ? { position: 1, heading: null }
+                : { position: 3, heading: "Metoda" },
+          },
+        ]),
+      });
+      expect(JSON.stringify(result)).not.toContain("SAMO_NACRT");
+      expect(deps.payloads.readImmutable.mock.calls.map(([key]) => key.segmentHash)).toEqual(
+        record.hashes.slice(0, 5),
+      );
+
+      if (result.status !== "ok") throw new Error("expected reconstructed blocks");
+      const shape = kind === "table" ? { rows, header: true } : { text: code, language: "python" };
+      const after =
+        action === "move"
+          ? shape
+          : kind === "table"
+            ? { rows: editedRows, header: true }
+            : { text: code + codeEdit, language: "python" };
+      expect(result.blocks).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            kind,
+            ...shape,
+            change: "removed",
+          }),
+          expect.objectContaining({
+            kind,
+            ...after,
+            change: "added",
+          }),
+        ]),
+      );
+      expect(await compareWorkVersions(deps, DOCUMENT, 2, 5)).toEqual({
+        status: "unavailable",
+        reason: "document_unreadable",
+      });
+    },
+  );
 });

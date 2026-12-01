@@ -633,6 +633,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.changes-since-review-structured.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/changes-since-review/structured`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-1702: a work it may not read is 404 for the setting and for setting it.
   "work.direct-edit.get": {
     method: "GET",
