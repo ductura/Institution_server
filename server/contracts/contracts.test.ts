@@ -373,6 +373,7 @@ describe("route inventory", () => {
       "work.review.post: app/api/works/[documentId]/review/route.ts is not in the inventory",
       "work.changes-since-review.get: app/api/works/[documentId]/changes-since-review/route.ts is not in the inventory",
       "work.changes-since-review-structured.get: app/api/works/[documentId]/changes-since-review/structured/route.ts is not in the inventory",
+      "work.submitted-round.get: app/api/works/[documentId]/submitted-round/route.ts is not in the inventory",
       "work.compare.get: app/api/works/[documentId]/compare/route.ts is not in the inventory",
       "work.direct-edit.get: app/api/works/[documentId]/direct-edit/route.ts is not in the inventory",
       "work.direct-edit.put: app/api/works/[documentId]/direct-edit/route.ts is not in the inventory",

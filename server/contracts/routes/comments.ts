@@ -516,6 +516,30 @@ export const workChangesSinceReviewStructuredGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+export const workSubmittedRoundGet = defineRoute({
+  id: "work.submitted-round.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/submitted-round",
+  inventory: "app/api/works/[documentId]/submitted-round/route.ts",
+  access: "student_owner",
+  summary: "The student owner compares the two latest distinct revisions submitted for this work.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description:
+        "The verified text difference between two submitted revisions. With one submission, fromRevision is null. With no submission, both revisions are null. In either case changed is false and blocks is empty. The response includes only submitted text and does not include any teacher review state.",
+      body: closed({
+        fromRevision: Type.Union([Revision, Type.Null()]),
+        toRevision: Type.Union([Revision, Type.Null()]),
+        changed: Type.Boolean(),
+        blocks: Type.Array(ChangeBlock, { maxItems: 10_000 }),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const commentsRoutes = [
   workCommentDraftsGet,
   workCommentDraftsPost,
@@ -530,4 +554,5 @@ export const commentsRoutes = [
   workReviewPost,
   workChangesSinceReviewGet,
   workChangesSinceReviewStructuredGet,
+  workSubmittedRoundGet,
 ] as const;

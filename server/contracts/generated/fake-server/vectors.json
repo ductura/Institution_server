@@ -43355,7 +43355,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.214.0",
+        "apiVersion": "1.215.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -43371,7 +43371,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.214.0",
+        "apiVersion": "1.215.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -142853,6 +142853,165 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-000000002010"
+      }
+    }
+  },
+  {
+    "route": "work.submitted-round.get",
+    "name": "no-submission",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "fromRevision": null,
+        "toRevision": null,
+        "changed": false,
+        "blocks": []
+      }
+    }
+  },
+  {
+    "route": "work.submitted-round.get",
+    "name": "first-submission",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "fromRevision": null,
+        "toRevision": 2,
+        "changed": false,
+        "blocks": []
+      }
+    }
+  },
+  {
+    "route": "work.submitted-round.get",
+    "name": "submitted-round",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "fromRevision": 2,
+        "toRevision": 5,
+        "changed": true,
+        "blocks": [
+          {
+            "kind": "heading",
+            "level": 1,
+            "text": "Izmišljeni naslov",
+            "change": "unchanged"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Izmišljeni stari odlomak.",
+            "change": "removed"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Izmišljeni novi odlomak.",
+            "change": "added"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.submitted-round.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {},
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000c152"
+      }
+    }
+  },
+  {
+    "route": "work.submitted-round.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000c153"
+      }
+    }
+  },
+  {
+    "route": "work.submitted-round.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000c154"
       }
     }
   },

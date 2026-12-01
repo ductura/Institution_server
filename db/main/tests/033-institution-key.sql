@@ -100,13 +100,23 @@ SELECT is_empty(
      WHERE f.contype = 'f' AND (f.confdeltype <> 'a' OR f.confupdtype <> 'a') $$,
   'no foreign key of the application cascades, nulls or defaults on delete or update'
 );
--- U1: no function takes the institution from its caller.
+-- U1: no application function takes the institution from its caller.
+-- The private evidence bridge only accepts the scope resolved by app.my_submitted_round.
 SELECT is_empty(
   $$ SELECT p.proname || '(' || a.name || ')'
      FROM pg_proc p CROSS JOIN LATERAL unnest(p.proargnames) WITH ORDINALITY AS a (name, n)
      WHERE p.pronamespace IN ('institution'::regnamespace, 'identity'::regnamespace, 'app'::regnamespace)
-       AND a.name ILIKE '%institution%' AND coalesce(p.proargmodes[a.n], 'i') IN ('i', 'b', 'v') $$,
-  'no function of the application has an institution among its input parameters'
+       AND a.name ILIKE '%institution%' AND coalesce(p.proargmodes[a.n], 'i') IN ('i', 'b', 'v')
+       AND NOT (
+         p.oid = 'app.submitted_round_bounds(text,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_evidence'::regrole AND p.prosecdef
+         AND has_function_privilege('ductus_identity', p.oid, 'EXECUTE')
+         AND NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       ) $$,
+  'only the private submitted-round bridge has an institution among its input parameters'
 );
 
 -- 3. The functions write the key from the session. Each call runs in a

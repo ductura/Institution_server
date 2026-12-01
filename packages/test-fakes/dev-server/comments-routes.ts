@@ -6,7 +6,12 @@
 // This fake keeps the same separation (a draft and a bank entry are their
 // author's alone, a student has no route to either). The structured route
 // uses the two submitted snapshots the fake stores instead of replaying evidence.
-import { compareStructuredSnapshots } from "../../../server/evidence/index.ts";
+import {
+  blocksOf,
+  compareStructuredSnapshots,
+  diffBlocks,
+  MAX_COMPARE_BLOCKS,
+} from "../../../server/evidence/index.ts";
 
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
@@ -254,6 +259,42 @@ export const COMMENTS_HANDLERS: Handlers = {
     return {
       status: 200,
       body: { reviewedRevision: work.revision, reviewedAt: now.toISOString() },
+    };
+  },
+  "work.submitted-round.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner") {
+      return { error: "not_found" };
+    }
+    const [toRevision = null, fromRevision = null] = [
+      ...new Set(work.submittedRevisions ?? []),
+    ].sort((a, b) => b - a);
+    if (fromRevision === null || toRevision === null) {
+      return { status: 200, body: { fromRevision, toRevision, changed: false, blocks: [] } };
+    }
+    const earlier = work.versionSnapshots.get(fromRevision);
+    const later = work.versionSnapshots.get(toRevision);
+    if (earlier === undefined || later === undefined) return { error: "unavailable" };
+    const before = blocksOf(Buffer.from(earlier, "base64").toString("utf8"));
+    const after = blocksOf(Buffer.from(later, "base64").toString("utf8"));
+    if (
+      before === null ||
+      after === null ||
+      before.length > MAX_COMPARE_BLOCKS ||
+      after.length > MAX_COMPARE_BLOCKS
+    ) {
+      return { error: "unavailable" };
+    }
+    const blocks = diffBlocks(before, after);
+    return {
+      status: 200,
+      body: {
+        fromRevision,
+        toRevision,
+        changed: blocks.some((block) => block.change !== "unchanged"),
+        blocks,
+      },
     };
   },
   "work.changes-since-review.get": ({ state, account, params }) => {

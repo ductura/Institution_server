@@ -63,6 +63,7 @@ const BANK_DELETE = find("teacher.comment-bank.delete");
 const REVIEW = find("work.review.post");
 const CHANGES = find("work.changes-since-review.get");
 const STRUCTURED_CHANGES = find("work.changes-since-review-structured.get");
+const SUBMITTED_ROUND = find("work.submitted-round.get");
 
 const BODY_TIMEOUT_MS = 5_000;
 const BIDI = /[‪-‮⁦-⁩]/u;
@@ -518,6 +519,52 @@ export function createWorkReviewRoutes(
       delay,
       (token) => compareFor(token).compareStructured,
     ),
+    {
+      contract: SUBMITTED_ROUND,
+      async handle(request, response, params) {
+        const scope = sessionAndWork(request, response, params, false);
+        if (scope === null) return;
+        try {
+          const range = await delay.submittedRound(scope.token, scope.documentId);
+          if (range.status !== "ok") return refusalOf(response, range.status);
+          const { fromRevision, toRevision } = range;
+          if (fromRevision === null || toRevision === null) {
+            return sendJson(response, 200, {
+              fromRevision,
+              toRevision,
+              changed: false,
+              blocks: [],
+            });
+          }
+          const result = await compareFor(scope.token).compare(
+            scope.documentId,
+            fromRevision,
+            toRevision,
+          );
+          if (result.status === "ok") {
+            return sendJson(response, 200, {
+              fromRevision,
+              toRevision,
+              changed: result.blocks.some((block) => block.change !== "unchanged"),
+              blocks: result.blocks,
+            });
+          }
+          if (result.status === "unauthenticated" || result.status === "not_found") {
+            return refusalOf(response, result.status);
+          }
+          if (result.status === "unavailable") {
+            return unavailable(
+              response,
+              SUBMITTED_ROUND.id,
+              new Error(`submitted round unavailable: ${result.reason}`),
+            );
+          }
+          return sendProblem(response, 503, "unavailable");
+        } catch (error) {
+          return unavailable(response, SUBMITTED_ROUND.id, error);
+        }
+      },
+    },
   ];
 }
 

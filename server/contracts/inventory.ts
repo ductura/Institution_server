@@ -1066,6 +1066,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",
   },
+  "app/api/works/[documentId]/submitted-round/route.ts": {
+    methods: ["GET"],
+    source: "V11-RUNDA-PREDANE-SRV-STUDENT",
+  },
   // SRV-2004 (Faza 3; Ductus#2052 c.7074315040): the comparison of two revisions of a work; Ductus has no such route.
   "app/api/works/[documentId]/compare/route.ts": {
     methods: ["GET"],
