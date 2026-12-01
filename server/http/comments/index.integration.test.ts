@@ -453,6 +453,42 @@ it("compares the last reviewed submission with the last submission, never the cu
   expect(((await (await changes()).json()) as { changed: boolean }).changed).toBe(false);
 });
 
+it("reports the preceding section on both sides of a moved heading", async () => {
+  const intro = { kind: "heading", level: 1, text: "Uvod" } as const;
+  const method = { kind: "heading", level: 1, text: "Metoda" } as const;
+  const heading = { kind: "heading", level: 2, text: "Mjerenja" } as const;
+  const introText = { kind: "paragraph", text: "Pitanje." } as const;
+  const methodText = { kind: "paragraph", text: "Postupak." } as const;
+  const before = [intro, heading, introText, method, methodText];
+  const after = [intro, introText, method, heading, methodText];
+  const blocks = diffBlocks(before, after);
+  const moves = moveSummary(
+    before,
+    after,
+    ["intro", ID, "intro-text", "method", "method-text"],
+    ["intro", "intro-text", "method", ID, "method-text"],
+  );
+  reviewRows(3, 9, [2, 5]);
+  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
+
+  const response = await changes();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    fromRevision: 2,
+    toRevision: 5,
+    changed: true,
+    moves: [
+      {
+        nodeId: ID,
+        state: "moved",
+        from: { position: 1, heading: "Uvod" },
+        to: { position: 3, heading: "Metoda" },
+      },
+    ],
+  });
+  expect(compare).toHaveBeenCalledExactlyOnceWith("izmisljeni-rad", 2, 5);
+});
+
 it("reports a move when two submitted blocks with identical text swap ids", async () => {
   const submitted = [
     { kind: "paragraph", text: "Isti." },

@@ -134,6 +134,32 @@ describe("moveSummary", () => {
     expect(moves.map((m) => [m.nodeId, m.state])).toStrictEqual([["a", "changed"]]);
   });
 
+  it("uses the preceding heading for a changed heading and the latest heading for its paragraph", () => {
+    const reviewed = [h("Rezultati"), p("Mjerenje."), h("Metoda")];
+    const current = [h("Metoda"), h("Nalazi"), p("Novo mjerenje.")];
+    expect(
+      moveSummary(
+        reviewed,
+        current,
+        ids("result", "row", "method"),
+        ids("method", "result", "row"),
+      ),
+    ).toStrictEqual([
+      {
+        nodeId: "result",
+        state: "changed",
+        from: { position: 0, heading: null },
+        to: { position: 1, heading: "Metoda" },
+      },
+      {
+        nodeId: "row",
+        state: "changed",
+        from: { position: 1, heading: "Rezultati" },
+        to: { position: 2, heading: "Nalazi" },
+      },
+    ]);
+  });
+
   it("reports nothing without a change, without ids or with repeated ids", () => {
     expect(moveSummary(before, before, beforeIds, beforeIds)).toStrictEqual([]);
     const after = [h("Uvod"), p("Prvi."), h("Metoda"), p("Drugi."), p("Treci.")];

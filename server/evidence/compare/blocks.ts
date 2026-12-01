@@ -177,8 +177,9 @@ export function blockIdsOf(canonical: string): (string | null)[] | null {
 function placesOf(blocks: readonly CompareBlock[]): BlockPlace[] {
   let heading: string | null = null;
   return blocks.map((block, position) => {
+    const place = { position, heading };
     if (block.kind === "heading") heading = block.text;
-    return { position, heading };
+    return place;
   });
 }
 
