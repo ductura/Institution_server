@@ -163,6 +163,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../../locales/index.ts",
     name: "receiptPdfHr",
   }),
+  // The teacher's fast path also renders citations in excerpts of the saved work.
+  "server/teacher/fast-path.ts": Object.freeze({
+    specifier: "../../locales/index.ts",
+    name: "workExportHr",
+  }),
 });
 
 type ImportShape = {
