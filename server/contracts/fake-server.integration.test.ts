@@ -214,7 +214,23 @@ describe("fake server over HTTP", () => {
     // SRV-PLAN-VERZIJA: work.plan.state.put five, as work.plan.put.
     // FUN-ASISTENT-POVRATNA-SRV2: teacher.practice-feedback.put five.
     // UVOZ-DOCX-FUSNOTE-SRV: work.imports.preview.post five, as work.imports.post.
-    expect(VECTORS.length - overHttp.length).toBe(1014);
+    // FUN-VJEZBA-RUBRIKA-OBJAVA-SRV: the teacher PUT adds five framing vectors.
+    expect(VECTORS.length - overHttp.length).toBe(1019);
+    expect(
+      VECTORS.filter(
+        (v) =>
+          v.route === "teacher.exercise-rubric-publication.put" &&
+          v.request.headers?.["content-length"] !== undefined,
+      )
+        .map((v) => v.name)
+        .sort(),
+    ).toEqual([
+      "body-stream-error",
+      "body-timeout",
+      "body-too-large",
+      "content-length-invalid",
+      "content-length-mismatch",
+    ]);
   });
 
   it.each(overHttp.map((v) => [`${v.route} ${v.name}`, v] as const))(

@@ -219,12 +219,13 @@ it("answers the student read: none yet, 401, the same 404, 503 for a malformed a
 });
 
 // SRV-V17-RUBRIC-DEF: the rubric of an assignment is a separate, student-visible thing (the words of
-// the criteria and levels the teacher chose, before submitting). It is the only student route that
-// may speak of criteria, and it must hold no assessment, working note or mark of any work.
+// the criteria and levels the teacher chose, before submitting). It must hold no assessment,
+// working note or mark of any work.
 const RUBRIC_ROUTE = "student.assignment-rubric.get";
 // SRV-ED35 (Daniel 26. 11. 2026, replacing B-9): the owner student's read of the
-// working criteria is the one other student route that carries them.
+// working criteria remains a separately scoped read.
 const STUDENT_ROUTE = "student.working-criteria.get";
+const EXERCISE_PUBLICATION_ROUTE = "student.exercise-rubric-publication.get";
 
 it("keeps criteria out of every other student-facing and export contract", () => {
   const found = ROUTES.filter(
@@ -235,7 +236,15 @@ it("keeps criteria out of every other student-facing and export contract", () =>
       /criteri|assessment|working/iu.test(JSON.stringify([route.responses, route.request])),
     )
     .map((route) => route.id);
-  expect(found).toEqual([]);
+  expect(found).toEqual([EXERCISE_PUBLICATION_ROUTE]);
+  const publication = ROUTES.find((route) => route.id === EXERCISE_PUBLICATION_ROUTE);
+  expect(publication?.access).toBe("student_owner");
+  const body = JSON.stringify(publication?.responses.find(({ status }) => status === 200)?.body);
+  expect(body).toMatch(/"selectedLevels"/u);
+  expect(body).toMatch(/"feedback"/u);
+  expect(body).not.toMatch(
+    /"(?:assessment|marks|note|private[^"]*|working[^"]*|grade|score|points|rank|weight|total)":/iu,
+  );
 });
 
 it("lets the student rubric carry no assessment, working note or mark", () => {
