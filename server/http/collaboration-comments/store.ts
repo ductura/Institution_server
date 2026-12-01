@@ -1,5 +1,5 @@
 import type { ActorTransaction } from "../../database/index.ts";
-import { verifyDocumentSnapshot } from "../../evidence/index.ts";
+import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 
 const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
@@ -28,6 +28,27 @@ type Anchor = {
 };
 type Answer = { status: 200; body: unknown } | { status: 204 | 409 | 422 | 503 };
 
+type VerifiedSnapshot = Extract<
+  Awaited<ReturnType<typeof verifyVersionedDocumentSnapshot>>,
+  { ok: true }
+>;
+
+/** The UTF-16 text the client anchors to. Labels and other atoms have no offsets. */
+function anchorText(document: VerifiedSnapshot["document"], nodeId: string): string | undefined {
+  for (const node of document.nodes) {
+    const block =
+      node.type === "box"
+        ? node.children.find((child) => child.id === nodeId)
+        : node.id === nodeId && "children" in node
+          ? node
+          : undefined;
+    if (block !== undefined) {
+      return block.children.map((child) => (child.type === "text" ? child.text : "")).join("");
+    }
+  }
+  return undefined;
+}
+
 async function checkAnchor(
   tx: ActorTransaction,
   documentId: unknown,
@@ -46,11 +67,10 @@ async function checkAnchor(
   if ((row?.outcome !== "state" && row?.outcome !== "submitted") || typeof row.body !== "string") {
     return 503;
   }
-  const snapshot = await verifyDocumentSnapshot(Buffer.from(row.body, "utf8"));
+  const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(row.body, "utf8"));
   if (!snapshot.ok || snapshot.sha256 !== row.hash) return 503;
-  const node = snapshot.document.nodes.find(({ id }) => id === anchor.nodeId);
-  if (node === undefined) return 409;
-  const text = node.children.map((child) => child.text).join("");
+  const text = anchorText(snapshot.document, anchor.nodeId);
+  if (text === undefined) return 409;
   // Hints are UTF-16 offsets. For a new comment the selection must still be
   // exact. After storage, clients can relocate the anchor as the text evolves.
   return text.slice(start, end) === quote &&
