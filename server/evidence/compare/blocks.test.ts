@@ -134,6 +134,31 @@ describe("moveSummary", () => {
     expect(moves.map((m) => [m.nodeId, m.state])).toStrictEqual([["a", "changed"]]);
   });
 
+  it("locates a moved subheading under its preceding headings", () => {
+    const intro = h("Uvod");
+    const method = h("Metoda");
+    const heading: CompareBlock = { kind: "heading", level: 2, text: "Mjerenja" };
+    const introText = p("Pitanje.");
+    const methodText = p("Postupak.");
+    const reviewed = [intro, heading, introText, method, methodText];
+    const current = [intro, introText, method, heading, methodText];
+    expect(
+      moveSummary(
+        reviewed,
+        current,
+        ids("intro", "heading", "intro-text", "method", "method-text"),
+        ids("intro", "intro-text", "method", "heading", "method-text"),
+      ),
+    ).toStrictEqual([
+      {
+        nodeId: "heading",
+        state: "moved",
+        from: { position: 1, heading: "Uvod" },
+        to: { position: 3, heading: "Metoda" },
+      },
+    ]);
+  });
+
   it("uses the preceding heading for a changed heading and the latest heading for its paragraph", () => {
     const reviewed = [h("Rezultati"), p("Mjerenje."), h("Metoda")];
     const current = [h("Metoda"), h("Nalazi"), p("Novo mjerenje.")];

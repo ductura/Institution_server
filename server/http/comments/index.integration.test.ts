@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCommentDelay, createTeacherNotes } from "../../database/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
-import { diffBlocks, moveSummary } from "../../evidence/compare/index.ts";
+import { diffBlocks } from "../../evidence/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import {
@@ -462,12 +462,14 @@ it("reports the preceding section on both sides of a moved heading", async () =>
   const before = [intro, heading, introText, method, methodText];
   const after = [intro, introText, method, heading, methodText];
   const blocks = diffBlocks(before, after);
-  const moves = moveSummary(
-    before,
-    after,
-    ["intro", ID, "intro-text", "method", "method-text"],
-    ["intro", "intro-text", "method", ID, "method-text"],
-  );
+  const moves = [
+    {
+      nodeId: ID,
+      state: "moved",
+      from: { position: 1, heading: "Uvod" },
+      to: { position: 3, heading: "Metoda" },
+    },
+  ];
   reviewRows(3, 9, [2, 5]);
   compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
 
@@ -495,7 +497,14 @@ it("reports a move when two submitted blocks with identical text swap ids", asyn
     { kind: "paragraph", text: "Isti." },
   ] as const;
   const blocks = diffBlocks(submitted, submitted);
-  const moves = moveSummary(submitted, submitted, [ID, ID2], [ID2, ID]);
+  const moves = [
+    {
+      nodeId: ID,
+      state: "moved",
+      from: { position: 0, heading: null },
+      to: { position: 1, heading: null },
+    },
+  ];
   reviewRows(3, 9, [2, 5]);
   compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
 
