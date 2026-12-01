@@ -2160,6 +2160,22 @@ const SESSION_ROUTES = {
     body: () => ({ level: 1, note: null }),
     live: 404,
   },
+  "teacher.exercise-rubric-publication.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric-publication",
+    body: () => ({
+      rubricVersion: 0,
+      selectedLevels: [],
+      feedback: "Izmišljena povratna informacija.",
+    }),
+    live: 404,
+  },
+  "student.exercise-rubric-publication.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/rubric-publication",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-7C: a live session that is no student of the work gets 404 on each source route.
   "student.work-sources.get": {
     method: "GET",

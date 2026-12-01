@@ -2880,6 +2880,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { level: 1, note: "Izmišljena napomena." },
     },
   },
+  "teacher.exercise-rubric-publication.put": {
+    prepare(state) {
+      state.assignments.find((assignment) => assignment.id === IDS.assignment)!.content.isPractice =
+        true;
+    },
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric-publication`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { rubricVersion: 0, selectedLevels: [], feedback: "Izmišljena povratna informacija." },
+    },
+  },
+  "student.exercise-rubric-publication.get": {
+    prepare(state) {
+      state.assignments.find((assignment) => assignment.id === IDS.assignment)!.content.isPractice =
+        true;
+    },
+    request: { path: `/api/v1/works/${IDS.document}/rubric-publication`, as: "student" },
+  },
   "teacher.mentorship.get": {
     request: { path: `/api/v1/teacher/mentorships/${IDS.mentorship}`, as: "nastavnik" },
   },

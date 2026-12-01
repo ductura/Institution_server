@@ -170,7 +170,7 @@ it("maps database refusals and malformed answers", async () => {
   expect((await put(one("topic"), { level: 1, note: null })).status).toBe(503);
 });
 
-it("keeps marks out of every student-facing and export contract", () => {
+it("keeps private marks out of every student-facing and export contract", () => {
   const ids = ["teacher.work-rubric.get", "teacher.work-rubric-mark.put"];
   const found = ROUTES.filter((route) => !ids.includes(route.id))
     .filter((route) => route.access !== "course_teacher" && route.access !== "teacher")
@@ -180,7 +180,19 @@ it("keeps marks out of every student-facing and export contract", () => {
       ),
     )
     .map((route) => route.id);
-  expect(found).toEqual([]);
+  expect(found).toEqual(["student.exercise-rubric-publication.get"]);
+  const publication = ROUTES.find(
+    (route) => route.id === "student.exercise-rubric-publication.get",
+  );
+  expect(publication?.access).toBe("student_owner");
+  const publicSchema = JSON.stringify(
+    publication?.responses.find(({ status }) => status === 200)?.body,
+  );
+  expect(publicSchema).toMatch(/"selectedLevels"/u);
+  expect(publicSchema).toMatch(/"feedback"/u);
+  expect(publicSchema).not.toMatch(
+    /"(?:marks|note|private[^"]*|grade|score|points|rank|weight|total)":/iu,
+  );
   for (const id of ids)
     expect(ROUTES.find((route) => route.id === id)?.access).toBe("course_teacher");
 });

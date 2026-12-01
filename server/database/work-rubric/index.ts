@@ -8,6 +8,11 @@
 // here reads or writes the work, and no number is computed from a level.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
+export {
+  createExerciseRubricPublication,
+  type ExerciseRubricPublicationInput,
+} from "./publication.ts";
+
 export type WorkRubricLevel = 0 | 1 | 2;
 
 export type WorkRubricMark = {

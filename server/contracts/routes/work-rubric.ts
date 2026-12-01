@@ -2,6 +2,7 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RUBRIC_MAX_CRITERIA, RubricCriterion } from "./assignment-rubric.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-V17-RUBRIC-LEVEL (Ductus#2055, val 17): the teacher's mark of a level per criterion of the
@@ -93,4 +94,98 @@ export const teacherWorkRubricMarkPut = defineRoute({
   ],
 });
 
-export const workRubricRoutes = [teacherWorkRubricGet, teacherWorkRubricMarkPut] as const;
+const ExerciseRubricVersion = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+const ExerciseRubricSelection = closed({
+  criterionId: CriterionId,
+  level: Type.Union([Type.Literal(0), Type.Literal(1), Type.Literal(2)]),
+});
+const ExerciseRubricFields = {
+  rubricVersion: ExerciseRubricVersion,
+  selectedLevels: Type.Array(ExerciseRubricSelection, { maxItems: RUBRIC_MAX_CRITERIA }),
+  feedback: Note,
+};
+export const ExerciseRubricPublicationInput = closed(ExerciseRubricFields);
+export type ExerciseRubricPublicationInput = Static<typeof ExerciseRubricPublicationInput>;
+
+const ExercisePublishedAt = Type.String({
+  pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+});
+export const ExerciseRubricPublication = closed({
+  ...ExerciseRubricFields,
+  publishedAt: ExercisePublishedAt,
+});
+export type ExerciseRubricPublication = Static<typeof ExerciseRubricPublication>;
+
+const PublishedExerciseRubric = closed({
+  ...ExerciseRubricPublication.properties,
+  // Null for version 0, whose six default criteria are part of the assignment-rubric contract.
+  criteria: Type.Union([
+    Type.Array(RubricCriterion, { minItems: 1, maxItems: RUBRIC_MAX_CRITERIA }),
+    Type.Null(),
+  ]),
+});
+export const StudentExerciseRubricPublication = closed({
+  publication: Type.Union([PublishedExerciseRubric, Type.Null()]),
+});
+export type StudentExerciseRubricPublication = Static<typeof StudentExerciseRubricPublication>;
+
+export const teacherExerciseRubricPublicationPut = defineRoute({
+  id: "teacher.exercise-rubric-publication.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric-publication",
+  inventory: "app/api/teacher/works/[documentId]/rubric-publication/route.ts",
+  access: "course_teacher",
+  summary:
+    "Explicitly publishes selected rubric levels and separate feedback on a practice work. The supplied version must still be the current assignment rubric. The work relationship and institution come from the session. Private working marks and notes are never read. At least one selected level or feedback is required. Levels are positions, with no grades, totals or points.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: ExerciseRubricPublicationInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the explicit publication on the named rubric version",
+      body: ExerciseRubricPublication,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const studentExerciseRubricPublicationGet = defineRoute({
+  id: "student.exercise-rubric-publication.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/rubric-publication",
+  inventory: "app/api/works/[documentId]/rubric-publication/route.ts",
+  access: "student_owner",
+  summary:
+    "Returns the latest explicitly published exercise rubric of the student's own work, or publication: null before any publication. A non-default rubric includes the immutable criteria of the version the teacher used, even after the assignment rubric changes. The default rubric is identified by version 0 and criteria: null. No private marks or notes are returned.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the latest public rubric feedback, if any",
+      body: StudentExerciseRubricPublication,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const workRubricRoutes = [
+  teacherWorkRubricGet,
+  teacherWorkRubricMarkPut,
+  teacherExerciseRubricPublicationPut,
+  studentExerciseRubricPublicationGet,
+] as const;
