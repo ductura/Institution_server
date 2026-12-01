@@ -7,7 +7,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(80);
+SELECT plan(88);
 
 -- One row of teacher_open_course as "outcome course is_member has_code".
 CREATE FUNCTION pg_temp.open(p_actor text, p_args text) RETURNS text
@@ -277,6 +277,63 @@ SELECT is(pg_temp.ask_as('ductus_identity', 'anon', $$ UPDATE audit.teacher_cour
           'ZD403: append-only row', 'the owner cannot change a row');
 SELECT is(pg_temp.ask_as('ductus_identity', 'anon', $$ DELETE FROM audit.teacher_course_event RETURNING 'deleted' $$),
           'ZD403: append-only row', 'nor delete one');
+
+-- 12. A legitimate chain can be longer than sixteen hops.
+CREATE TEMP TABLE long_course_chain (step integer PRIMARY KEY, course_id uuid NOT NULL);
+DO $long_chain$
+BEGIN
+  FOR hop IN 0..17 LOOP
+    INSERT INTO long_course_chain VALUES (hop, pg_temp.ask('marko',
+      format($$ SELECT course_id::text FROM institution.teacher_open_course(%L, '2032/2033', 'prohibited') $$,
+             'Dugi lanac ' || hop))::uuid);
+  END LOOP;
+  FOR hop IN 0..16 LOOP
+    PERFORM pg_temp.resolve('iva', format('%L, ''merged'', %L',
+      (SELECT c.course_id FROM long_course_chain c WHERE c.step = hop),
+      (SELECT c.course_id FROM long_course_chain c WHERE c.step = hop + 1)));
+  END LOOP;
+END
+$long_chain$;
+SELECT is((SELECT count(*) FROM audit.teacher_course_event e JOIN long_course_chain c ON e.course_id = c.course_id
+            WHERE e.kind = 'merged'), 17::bigint, 'all seventeen merges are recorded');
+SELECT is(pg_temp.open('marko', $$ 'Dugi lanac 0', '2032/2033', 'prohibited' $$),
+          'existing Dugi lanac 17 2032/2033 t f', 'a retry follows all seventeen hops to the terminal course');
+SELECT is((SELECT count(*) FROM institution.course WHERE name = 'Dugi lanac 0'), 1::bigint,
+          'the retry does not try to create the original course again');
+
+-- A damaged cycle has no terminal course. Only the test writes this audit state directly.
+CREATE TEMP TABLE cyclic_courses AS
+SELECT n, pg_temp.ask('marko', format(
+  $$ SELECT course_id::text FROM institution.teacher_open_course(%L, '2032/2033', 'prohibited') $$,
+  'Osteceni lanac ' || n))::uuid AS id
+FROM generate_series(0, 1) n;
+INSERT INTO audit.teacher_course_event (institution_id, course_id, kind, target_course_id, actor_id, occurred_at)
+SELECT pg_temp.id('fak_a'), source.id, 'merged', target.id, pg_temp.id('iva'), now()
+  FROM cyclic_courses source JOIN cyclic_courses target ON target.n <> source.n;
+SELECT is(pg_temp.open('marko', $$ 'Osteceni lanac 0', '2032/2033', 'prohibited' $$),
+          'ZD503: course unavailable', 'a cycle terminates and does not create another course');
+
+-- 13. Reissuing at the terminal course is still allowed and replaces its code.
+SELECT ok(pg_temp.ask('marko', format($$
+  SELECT institution.create_enrollment_code(%L, now() + interval '1 day') $$,
+  (SELECT c.course_id FROM long_course_chain c WHERE c.step = 17))) ~ '^[0-9A-F]{4}(-[0-9A-F]{4}){3}$',
+  'a teacher at the terminal course still receives a replacement code');
+SELECT is((SELECT count(*) FROM institution.course_enrollment_code e JOIN long_course_chain c ON e.course_id = c.course_id
+            WHERE c.step = 17 AND e.active), 1::bigint, 'a successful reissue leaves exactly one active code');
+
+-- The stale membership models the pre-lock authorization. The audit trail models the merge now visible.
+CREATE TEMP TABLE stale_issuer_course AS
+SELECT pg_temp.ask('marko', $$
+  SELECT course_id::text FROM institution.teacher_open_course('Stari izdavatelj', '2032/2033', 'prohibited')
+$$)::uuid AS id;
+INSERT INTO audit.teacher_course_event (institution_id, course_id, kind, target_course_id, actor_id, occurred_at)
+SELECT pg_temp.id('fak_a'), s.id, 'merged', c.course_id, pg_temp.id('iva'), now()
+  FROM stale_issuer_course s CROSS JOIN long_course_chain c WHERE c.step = 17;
+SELECT is(pg_temp.ask('marko', format($$
+  SELECT institution.create_enrollment_code(%L, now() + interval '1 day') $$, (SELECT id FROM stale_issuer_course))),
+  'ZD403: forbidden', 'a merge visible after locking forbids reissue even with a stale teacher membership');
+SELECT is((SELECT count(*) FROM audit.enrollment_code_event e JOIN stale_issuer_course s ON e.course_id = s.id
+            WHERE e.kind = 'replaced'), 0::bigint, 'the refused issuer does not replace the old code');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -129,6 +129,7 @@ DECLARE
   v_key text;
   v_course uuid;
   v_until timestamptz;
+  v_existing record;
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
   IF institution.lock_teacher_role(actor.user_id) IS NULL THEN
@@ -153,30 +154,41 @@ BEGIN
   -- course merged away stands for the course it was merged into (followed to
   -- the end of the chain), so the teacher who opened it is offered that course
   -- and never collides with course's UNIQUE (institution, creator, year, name).
-  RETURN QUERY
-  WITH RECURSIVE chain (at, depth) AS (
-    SELECT c.id, 0 FROM institution.course c
+  -- UNION visits each course ID once, even if a damaged trail contains a cycle.
+  WITH RECURSIVE chain (at) AS (
+    SELECT c.id FROM institution.course c
      WHERE c.institution_id = actor.institution_id AND c.academic_year = p_academic_year
        AND institution.course_label_key(c.name) = v_key
-    UNION ALL
-    SELECT e.target_course_id, ch.depth + 1 FROM chain ch
-      JOIN audit.teacher_course_event e ON e.course_id = ch.at AND e.kind = 'merged'
-     WHERE ch.depth < 16
+    UNION
+    SELECT e.target_course_id FROM chain ch
+      JOIN audit.teacher_course_event e
+        ON e.course_id = ch.at AND e.institution_id = actor.institution_id AND e.kind = 'merged'
   )
-  SELECT 'existing'::text, c.id, c.name, c.academic_year,
-         EXISTS (SELECT 1 FROM institution.course_member m
-                  WHERE m.course_id = c.id AND m.user_id = actor.user_id AND m.member_to IS NULL),
-         NULL::text, NULL::timestamptz
-    FROM institution.course c
-   WHERE c.id IN (SELECT ch.at FROM chain ch)
-     AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event e WHERE e.course_id = c.id AND e.kind = 'merged')
-   ORDER BY EXISTS (SELECT 1 FROM audit.teacher_course_event e
-                     WHERE e.course_id = c.id AND e.kind = 'opened'
-                       AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event k
-                                        WHERE k.course_id = c.id AND k.kind = 'kept')),
-            c.created_at, c.id
-   LIMIT 1;
+  SELECT terminal.* INTO v_existing
+    FROM (SELECT 1 FROM chain LIMIT 1) matched
+    LEFT JOIN LATERAL (
+      SELECT c.id, c.name, c.academic_year,
+             EXISTS (SELECT 1 FROM institution.course_member m
+                      WHERE m.course_id = c.id AND m.institution_id = actor.institution_id
+                        AND m.user_id = actor.user_id AND m.member_to IS NULL) AS is_member
+        FROM institution.course c
+       WHERE c.id IN (SELECT ch.at FROM chain ch)
+         AND c.institution_id = actor.institution_id AND c.academic_year = p_academic_year
+         AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event e
+                          WHERE e.course_id = c.id AND e.institution_id = actor.institution_id AND e.kind = 'merged')
+       ORDER BY EXISTS (SELECT 1 FROM audit.teacher_course_event e
+                         WHERE e.course_id = c.id AND e.kind = 'opened'
+                           AND NOT EXISTS (SELECT 1 FROM audit.teacher_course_event k
+                                            WHERE k.course_id = c.id AND k.kind = 'kept')),
+                c.created_at, c.id
+       LIMIT 1
+    ) terminal ON true;
   IF FOUND THEN
+    IF v_existing.id IS NULL THEN
+      RAISE EXCEPTION 'course unavailable' USING ERRCODE = 'ZD503';
+    END IF;
+    RETURN QUERY SELECT 'existing'::text, v_existing.id, v_existing.name, v_existing.academic_year,
+                        v_existing.is_member, NULL::text, NULL::timestamptz;
     RETURN;
   END IF;
 
@@ -303,6 +315,46 @@ BEGIN
 END
 $$;
 
+-- Joining a closed course is refused; so is issuing a new code for it.
+CREATE OR REPLACE FUNCTION institution.create_enrollment_code(p_course_id uuid, p_valid_until timestamptz) RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_code text;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  IF institution.actor_course_role(p_course_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF NOT coalesce(p_valid_until > now() AND p_valid_until <= now() + interval '1 year', false) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  -- Two teachers at once: the second waits here, then replaces the first code.
+  PERFORM 1 FROM institution.course c
+   WHERE c.id = p_course_id AND c.institution_id = actor.institution_id FOR UPDATE;
+  -- Authorize again in a new statement after a concurrent merge released the course lock.
+  IF NOT FOUND OR institution.actor_course_role(p_course_id) IS DISTINCT FROM 'teacher'
+     OR EXISTS (SELECT 1 FROM audit.teacher_course_event e
+                 WHERE e.course_id = p_course_id AND e.institution_id = actor.institution_id AND e.kind = 'merged') THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  WITH ended AS (
+    UPDATE institution.course_enrollment_code e SET active = false
+     WHERE e.course_id = p_course_id AND e.active
+    RETURNING e.id
+  )
+  INSERT INTO audit.enrollment_code_event (institution_id, course_id, code_id, kind, actor_id, occurred_at)
+  SELECT actor.institution_id, p_course_id, ended.id, 'replaced', actor.user_id, now() FROM ended;
+  v_code := upper(encode(
+    substring(sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())) FROM 1 FOR 8), 'hex'
+  ));
+  INSERT INTO institution.course_enrollment_code (course_id, code_hash, valid_until, created_by)
+  VALUES (p_course_id, sha256(convert_to(v_code, 'UTF8')), p_valid_until, actor.user_id);
+  RETURN concat_ws('-', substr(v_code, 1, 4), substr(v_code, 5, 4), substr(v_code, 9, 4), substr(v_code, 13, 4));
+END
+$$;
+
 -- No assignment on a course merged away. Every insert first takes the course
 -- row FOR KEY SHARE, which waits for a merge holding it FOR UPDATE; the check
 -- after it reads the merge once that committed (a new statement, a new
@@ -372,6 +424,37 @@ DROP FUNCTION institution.admin_teacher_courses();
 DROP FUNCTION institution.teacher_open_course(text, text, text);
 DROP FUNCTION institution.lock_admin_role();
 DROP FUNCTION institution.course_label_key(text);
+CREATE OR REPLACE FUNCTION institution.create_enrollment_code(p_course_id uuid, p_valid_until timestamptz) RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_code text;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  IF institution.actor_course_role(p_course_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF NOT coalesce(p_valid_until > now() AND p_valid_until <= now() + interval '1 year', false) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  -- Two teachers at once: the second waits here, then replaces the first code.
+  PERFORM 1 FROM institution.course c WHERE c.id = p_course_id FOR UPDATE;
+  WITH ended AS (
+    UPDATE institution.course_enrollment_code e SET active = false
+     WHERE e.course_id = p_course_id AND e.active
+    RETURNING e.id
+  )
+  INSERT INTO audit.enrollment_code_event (institution_id, course_id, code_id, kind, actor_id, occurred_at)
+  SELECT actor.institution_id, p_course_id, ended.id, 'replaced', actor.user_id, now() FROM ended;
+  v_code := upper(encode(
+    substring(sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())) FROM 1 FOR 8), 'hex'
+  ));
+  INSERT INTO institution.course_enrollment_code (course_id, code_hash, valid_until, created_by)
+  VALUES (p_course_id, sha256(convert_to(v_code, 'UTF8')), p_valid_until, actor.user_id);
+  RETURN concat_ws('-', substr(v_code, 1, 4), substr(v_code, 5, 4), substr(v_code, 9, 4), substr(v_code, 13, 4));
+END
+$$;
 DROP TABLE audit.teacher_course_event;
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
