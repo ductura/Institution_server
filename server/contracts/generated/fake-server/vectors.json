@@ -43355,7 +43355,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.213.0",
+        "apiVersion": "1.214.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -43371,7 +43371,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.213.0",
+        "apiVersion": "1.214.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -110056,6 +110056,231 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000a1a10003"
+      }
+    }
+  },
+  {
+    "route": "work.changes-since-review-structured.get",
+    "name": "no-baseline",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "reviewedRevision": null,
+        "currentRevision": 4,
+        "fromRevision": null,
+        "toRevision": 4,
+        "changed": false,
+        "blocks": [],
+        "moves": []
+      }
+    }
+  },
+  {
+    "route": "work.changes-since-review-structured.get",
+    "name": "nothing-changed",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "reviewedRevision": 4,
+        "currentRevision": 6,
+        "fromRevision": 4,
+        "toRevision": 4,
+        "changed": false,
+        "blocks": [],
+        "moves": []
+      }
+    }
+  },
+  {
+    "route": "work.changes-since-review-structured.get",
+    "name": "changed-table-and-code",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "reviewedRevision": 3,
+        "currentRevision": 9,
+        "fromRevision": 2,
+        "toRevision": 5,
+        "changed": true,
+        "blocks": [
+          {
+            "kind": "table",
+            "rows": [
+              [
+                "Grad",
+                "Broj"
+              ],
+              [
+                "Izmišljeni grad",
+                "12"
+              ]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "change": "removed"
+          },
+          {
+            "kind": "table",
+            "rows": [
+              [
+                "Grad",
+                "Broj"
+              ],
+              [
+                "Izmišljeni grad",
+                "13"
+              ]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "change": "added"
+          },
+          {
+            "kind": "codeBlock",
+            "text": "def rezultat():\n    return 12",
+            "language": "python",
+            "caption": "Izračun",
+            "change": "removed"
+          },
+          {
+            "kind": "codeBlock",
+            "text": "def rezultat():\n    return 13",
+            "language": "python",
+            "caption": "Izračun",
+            "change": "added"
+          }
+        ],
+        "moves": [
+          {
+            "nodeId": "00000000-0000-4000-8000-000000000001",
+            "state": "changed",
+            "from": {
+              "position": 0,
+              "heading": null
+            },
+            "to": {
+              "position": 0,
+              "heading": null
+            }
+          },
+          {
+            "nodeId": "00000000-0000-4000-8000-000000000002",
+            "state": "changed",
+            "from": {
+              "position": 1,
+              "heading": null
+            },
+            "to": {
+              "position": 1,
+              "heading": null
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.changes-since-review-structured.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {},
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000c152"
+      }
+    }
+  },
+  {
+    "route": "work.changes-since-review-structured.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000c153"
+      }
+    }
+  },
+  {
+    "route": "work.changes-since-review-structured.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000c154"
       }
     }
   },

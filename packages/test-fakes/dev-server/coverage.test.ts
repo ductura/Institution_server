@@ -2703,6 +2703,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/changes-since-review`, as: "nastavnik" },
   },
+  "work.changes-since-review-structured.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/changes-since-review/structured`,
+      as: "nastavnik",
+    },
+  },
   "teacher.assignment-submissions.post": {
     request: {
       path: "/api/v1/teacher/assignment-submissions",

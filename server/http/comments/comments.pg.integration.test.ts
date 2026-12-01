@@ -5,7 +5,18 @@ import { expect, it } from "vitest";
 import { createTestDatabase } from "../../../test-support/database/index.ts";
 import { createCommentDelay, createTeacherNotes, type WithActor } from "../../database/index.ts";
 
+import { createDatabases, createLayers, startServer } from "../index.ts";
+
+import { createWorkReviewRoutes } from "./index.ts";
+
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
+// These Vitest assertions share the seed data with pgTAP, without using that extension.
+const institutionFixture = () =>
+  readFileSync(new URL("institution.inc", FIXTURES), "utf8").replace(
+    /^CREATE EXTENSION IF NOT EXISTS pgtap;\r?\n/mu,
+    "",
+  );
+
 const WORK = "doc-a";
 // One letter per person of the shared fixture, in the order of their ids.
 const TEACHER = "A".repeat(43); // Vesna, teacher of K1
@@ -25,7 +36,7 @@ const ANCHOR = {
 it("keeps a draft from the student until it is published, keeps the bank private and records a review", async () => {
   const db = await createTestDatabase("main", { authority: true });
   try {
-    await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+    await db.exec(institutionFixture());
     await db.exec(
       readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
         /^\\ir institution\.inc\r?\n/mu,
@@ -179,6 +190,45 @@ it("keeps a draft from the student until it is published, keeps the bank private
     expect(await delay.reviewState(STUDENT, WORK)).toEqual({ status: "not_found" });
     expect(await delay.markReviewed(STUDENT, WORK)).toEqual({ status: "not_found" });
     expect(await delay.markReviewed("Z".repeat(43), WORK)).toEqual({ status: "unauthenticated" });
+
+    const compare = () =>
+      Promise.reject(new Error("an empty or forbidden range must not reach replay"));
+    const server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      databases: createDatabases(),
+      layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+      routes: createWorkReviewRoutes(delay, () => ({ compare, compareStructured: compare })),
+    });
+    try {
+      const url =
+        "http://127.0.0.1:" +
+        String(server.port) +
+        "/api/v1/works/" +
+        WORK +
+        "/changes-since-review/structured";
+      const read = (token: string) =>
+        fetch(url, { headers: { cookie: "__Host-ductus_session=" + token } });
+      const authorized = await read(TEACHER);
+      expect(authorized.status).toBe(200);
+      expect(await authorized.json()).toStrictEqual({
+        reviewedRevision: 1,
+        currentRevision: 1,
+        fromRevision: null,
+        toRevision: null,
+        changed: false,
+        blocks: [],
+        moves: [],
+      });
+      const colleague = await read(OTHER_TEACHER);
+      expect(colleague.status).toBe(200);
+      expect(await colleague.json()).toMatchObject({ reviewedRevision: null });
+      for (const token of [STUDENT, OTHER_STUDENT, OTHER_TENANT]) {
+        expect((await read(token)).status).toBe(404);
+      }
+    } finally {
+      await server.close();
+    }
   } finally {
     await db.close();
   }
@@ -187,7 +237,7 @@ it("keeps a draft from the student until it is published, keeps the bank private
 it("drafts a general comment with a kind, keeps it from the student until published and then shows both (EDI-R20)", async () => {
   const db = await createTestDatabase("main", { authority: true });
   try {
-    await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+    await db.exec(institutionFixture());
     await db.exec(
       readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
         /^\\ir institution\.inc\r?\n/mu,

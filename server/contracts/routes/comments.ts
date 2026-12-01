@@ -442,6 +442,80 @@ export const workChangesSinceReviewGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+const StructuredChange = literals(["unchanged", "removed", "added"]);
+const TableCellIndex = Type.Integer({ minimum: 0, maximum: 2999 });
+const TableCellSpan = Type.Integer({ minimum: 1, maximum: 3000 });
+const StructuredChangeBlock = Type.Union([
+  ChangeBlock,
+  closed({
+    kind: Type.Literal("table"),
+    rows: Type.Array(Type.Array(Type.String({ maxLength: 2000 }), { minItems: 1 }), {
+      minItems: 1,
+    }),
+    header: Type.Boolean(),
+    stripes: Type.Boolean(),
+    landscape: Type.Boolean(),
+    title: Type.Optional(Type.String()),
+    source: Type.Optional(Type.String()),
+    headerFill: Type.Optional(Type.String()),
+    cellFills: Type.Optional(
+      Type.Array(
+        closed({
+          color: Type.String(),
+          column: TableCellIndex,
+          row: TableCellIndex,
+        }),
+      ),
+    ),
+    merges: Type.Optional(
+      Type.Array(
+        closed({
+          column: TableCellIndex,
+          columnSpan: TableCellSpan,
+          row: TableCellIndex,
+          rowSpan: TableCellSpan,
+        }),
+      ),
+    ),
+    change: StructuredChange,
+  }),
+  closed({
+    kind: Type.Literal("codeBlock"),
+    text: Type.String(),
+    language: Type.Optional(Type.String()),
+    caption: Type.Optional(Type.String()),
+    change: StructuredChange,
+  }),
+]);
+
+export const workChangesSinceReviewStructuredGet = defineRoute({
+  id: "work.changes-since-review-structured.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/changes-since-review/structured",
+  inventory: "app/api/works/[documentId]/changes-since-review/structured/route.ts",
+  access: "course_teacher",
+  summary:
+    "The structured difference between the last submission at or before the teacher's review and the latest submission. The teacher must have access to the work. The current revision reports the live revision without including live text.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description:
+        "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable.",
+      body: closed({
+        reviewedRevision: Type.Union([Revision, Type.Null()]),
+        currentRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+        fromRevision: Type.Union([Revision, Type.Null()]),
+        toRevision: Type.Union([Revision, Type.Null()]),
+        changed: Type.Boolean(),
+        blocks: Type.Array(StructuredChangeBlock, { maxItems: 10_000 }),
+        moves: Type.Array(BlockMove, { maxItems: 10_000 }),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const commentsRoutes = [
   workCommentDraftsGet,
   workCommentDraftsPost,
@@ -455,4 +529,5 @@ export const commentsRoutes = [
   teacherCommentBankDelete,
   workReviewPost,
   workChangesSinceReviewGet,
+  workChangesSinceReviewStructuredGet,
 ] as const;

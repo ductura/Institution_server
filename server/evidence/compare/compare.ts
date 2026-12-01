@@ -282,7 +282,7 @@ export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown
   return { status: "ok", from, to, blocks: diffBlocks(before, after), moves };
 }
 
-/** Internal structured result. The existing HTTP routes still use compareWorkVersions. */
+/** The structured result from verified replay, used by the separate review route. */
 export async function compareStructuredWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown>(
   deps: CompareDeps<TV1, TV3, TV2, TV4>,
   documentId: string,
@@ -291,8 +291,18 @@ export async function compareStructuredWorkVersions<TV1, TV3, TV2 = unknown, TV4
 ): Promise<ComparisonResult<StructuredCompareEntry>> {
   const texts = await readComparison(deps, documentId, from, to);
   if (texts.status !== "ok") return texts;
-  const before = structuredBlocksOf(texts.from);
-  const after = structuredBlocksOf(texts.to);
+  return compareStructuredSnapshots(texts.from, texts.to, from, to);
+}
+
+/** Pure projection for already-read snapshots. The dev fake shares this with verified replay. */
+export function compareStructuredSnapshots(
+  earlier: string,
+  later: string,
+  from: number,
+  to: number,
+): ComparisonResult<StructuredCompareEntry> {
+  const before = structuredBlocksOf(earlier);
+  const after = structuredBlocksOf(later);
   if (before === null || after === null) return unavailable("document_unreadable");
   if (before.blocks.length > MAX_COMPARE_BLOCKS || after.blocks.length > MAX_COMPARE_BLOCKS) {
     return { status: "too_large" };

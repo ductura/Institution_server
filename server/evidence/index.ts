@@ -75,6 +75,8 @@ export {
 // The comparison of two versions of a work (SRV-9E): both texts reconstructed
 // from the record by the replayers the caller gives, the difference by blocks.
 export {
+  compareStructuredSnapshots,
+  compareStructuredWorkVersions,
   compareWorkVersions,
   type CompareDeps,
   type CompareEntry,

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.213.0",
+    "version": "1.214.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -160895,6 +160895,565 @@
                       "minimum": 0,
                       "maximum": 100000,
                       "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
+    "/api/v1/works/{documentId}/changes-since-review/structured": {
+      "get": {
+        "operationId": "work.changes-since-review-structured.get",
+        "summary": "The structured difference between the last submission at or before the teacher's review and the latest submission. The teacher must have access to the work. The current revision reports the live revision without including live text.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/works/[documentId]/changes-since-review/structured/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "reviewedRevision",
+                    "currentRevision",
+                    "fromRevision",
+                    "toRevision",
+                    "changed",
+                    "blocks",
+                    "moves"
+                  ],
+                  "properties": {
+                    "reviewedRevision": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "currentRevision": {
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    },
+                    "fromRevision": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toRevision": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    },
+                    "blocks": {
+                      "maxItems": 10000,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "kind",
+                                  "text",
+                                  "change"
+                                ],
+                                "properties": {
+                                  "kind": {
+                                    "anyOf": [
+                                      {
+                                        "const": "paragraph",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "bulletItem",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "quote",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "change": {
+                                    "anyOf": [
+                                      {
+                                        "const": "unchanged",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "removed",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "added",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "kind",
+                                  "level",
+                                  "text",
+                                  "change"
+                                ],
+                                "properties": {
+                                  "kind": {
+                                    "const": "heading",
+                                    "type": "string"
+                                  },
+                                  "level": {
+                                    "minimum": 1,
+                                    "maximum": 6,
+                                    "type": "integer"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "change": {
+                                    "anyOf": [
+                                      {
+                                        "const": "unchanged",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "removed",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "added",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "kind",
+                              "rows",
+                              "header",
+                              "stripes",
+                              "landscape",
+                              "change"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "table",
+                                "type": "string"
+                              },
+                              "rows": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "maxLength": 2000,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "header": {
+                                "type": "boolean"
+                              },
+                              "stripes": {
+                                "type": "boolean"
+                              },
+                              "landscape": {
+                                "type": "boolean"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "source": {
+                                "type": "string"
+                              },
+                              "headerFill": {
+                                "type": "string"
+                              },
+                              "cellFills": {
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "color",
+                                    "column",
+                                    "row"
+                                  ],
+                                  "properties": {
+                                    "color": {
+                                      "type": "string"
+                                    },
+                                    "column": {
+                                      "minimum": 0,
+                                      "maximum": 2999,
+                                      "type": "integer"
+                                    },
+                                    "row": {
+                                      "minimum": 0,
+                                      "maximum": 2999,
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              },
+                              "merges": {
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "column",
+                                    "columnSpan",
+                                    "row",
+                                    "rowSpan"
+                                  ],
+                                  "properties": {
+                                    "column": {
+                                      "minimum": 0,
+                                      "maximum": 2999,
+                                      "type": "integer"
+                                    },
+                                    "columnSpan": {
+                                      "minimum": 1,
+                                      "maximum": 3000,
+                                      "type": "integer"
+                                    },
+                                    "row": {
+                                      "minimum": 0,
+                                      "maximum": 2999,
+                                      "type": "integer"
+                                    },
+                                    "rowSpan": {
+                                      "minimum": 1,
+                                      "maximum": 3000,
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              },
+                              "change": {
+                                "anyOf": [
+                                  {
+                                    "const": "unchanged",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "removed",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "added",
+                                    "type": "string"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "kind",
+                              "text",
+                              "change"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "codeBlock",
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "language": {
+                                "type": "string"
+                              },
+                              "caption": {
+                                "type": "string"
+                              },
+                              "change": {
+                                "anyOf": [
+                                  {
+                                    "const": "unchanged",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "removed",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "added",
+                                    "type": "string"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "moves": {
+                      "maxItems": 10000,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "nodeId",
+                          "state",
+                          "from",
+                          "to"
+                        ],
+                        "properties": {
+                          "nodeId": {
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "type": "string"
+                          },
+                          "state": {
+                            "anyOf": [
+                              {
+                                "const": "moved",
+                                "type": "string"
+                              },
+                              {
+                                "const": "changed",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "from": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "position",
+                              "heading"
+                            ],
+                            "properties": {
+                              "position": {
+                                "minimum": 0,
+                                "maximum": 10000,
+                                "type": "integer"
+                              },
+                              "heading": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "to": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "position",
+                              "heading"
+                            ],
+                            "properties": {
+                              "position": {
+                                "minimum": 0,
+                                "maximum": 10000,
+                                "type": "integer"
+                              },
+                              "heading": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
