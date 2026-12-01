@@ -472,8 +472,31 @@ function unmarkAtoms(node: PmNode): PmNode {
   return changed ? node.copy(Fragment.from(children)) : node;
 }
 
-function stepWithoutHash(step: ContentStep): unknown {
-  return Object.fromEntries(Object.entries(step).filter(([key]) => key !== "removedSha256"));
+function normalizeSliceParagraphVariant(
+  node: EditStepBlockV4 | EditStepInlineV4,
+): EditStepBlockV4 | EditStepInlineV4 {
+  if (!("attrs" in node)) return node;
+  const { variantGroup, ...attrs } = node.attrs;
+  return {
+    ...node,
+    attrs: node.type === "paragraph" && variantGroup === null ? attrs : node.attrs,
+    ...(node.content && { content: node.content.map(normalizeSliceParagraphVariant) }),
+  };
+}
+
+function stepForRoundtrip(step: ContentStep): unknown {
+  const comparison = Object.fromEntries(
+    Object.entries(step).filter(([key]) => key !== "removedSha256"),
+  );
+  if ("slice" in step && step.slice) {
+    // Browser splits can include ProseMirror's null default for this optional field.
+    // Compare the canonical step shape without changing the recorded evidence.
+    comparison.slice = {
+      ...step.slice,
+      content: step.slice.content.map(normalizeSliceParagraphVariant),
+    };
+  }
+  return comparison;
 }
 
 function* applyContentStep(
@@ -482,7 +505,7 @@ function* applyContentStep(
 ): Generator<RemovedRangeClaim, PmNode, void> {
   yield* checkStep(document, step);
   const pmStep = Step.fromJSON(editStepsV4Schema(), stepToPm(step));
-  if (jcs(editStepJsonV4(pmStep.toJSON())) !== jcs(stepWithoutHash(step))) {
+  if (jcs(editStepJsonV4(pmStep.toJSON())) !== jcs(stepForRoundtrip(step))) {
     refuse("step_reads_back_differently");
   }
   const result = pmStep.apply(document);
