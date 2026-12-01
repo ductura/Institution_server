@@ -2710,6 +2710,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  "work.submitted-round.get": {
+    request: { path: `/api/v1/works/${IDS.document}/submitted-round`, as: "student" },
+  },
   "teacher.assignment-submissions.post": {
     request: {
       path: "/api/v1/teacher/assignment-submissions",

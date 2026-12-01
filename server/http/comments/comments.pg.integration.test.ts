@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
-import { createTestDatabase } from "../../../test-support/database/index.ts";
+import { createTestDatabase, exclusive } from "../../../test-support/database/index.ts";
 import { createCommentDelay, createTeacherNotes, type WithActor } from "../../database/index.ts";
 
+import type { CompareResult } from "../../evidence/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 
 import { createWorkReviewRoutes } from "./index.ts";
@@ -226,6 +227,127 @@ it("keeps a draft from the student until it is published, keeps the bank private
       for (const token of [STUDENT, OTHER_STUDENT, OTHER_TENANT]) {
         expect((await read(token)).status).toBe(404);
       }
+    } finally {
+      await server.close();
+    }
+  } finally {
+    await db.close();
+  }
+});
+
+it("reads only the owner's submitted range on PostgreSQL", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    await db.exec(institutionFixture());
+    await db.exec(
+      readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
+        /^\\ir institution\.inc\r?\n/mu,
+        "",
+      ),
+    );
+    const withActor: WithActor = (token, run) =>
+      exclusive(db, async () => {
+        await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
+        await db.exec("SET LOCAL ROLE ductus_app");
+        try {
+          return await run({
+            async query<Row>(sql: string, args?: readonly unknown[]) {
+              const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
+              return { rows, rowCount: rows.length };
+            },
+          });
+        } finally {
+          await db.exec("RESET ROLE");
+        }
+      });
+    await db.exec(`
+      SET LOCAL ROLE ductus_evidence;
+      INSERT INTO evidence.document_revision
+        (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+      SELECT d.id, d.institution_id, n, n - 1, d.principal_id, lpad(n::text, 64, 'a')
+        FROM evidence.document d CROSS JOIN generate_series(1, 9) n WHERE d.id = 'doc-a';
+      UPDATE evidence.document SET current_revision = 9, current_content_hash = lpad('9', 64, 'a')
+       WHERE id = 'doc-a';
+      INSERT INTO evidence.submission_request
+        (institution_id, assignment_id, assignment_version, project_id, document_id,
+         principal_id, revision, content_hash, requested_at, attempt)
+      SELECT d.institution_id, pg_temp.id('z1'), 2, d.project_id, d.id, d.principal_id,
+             records.revision, lpad(records.revision::text, 64, 'a'), now(), records.attempt
+        FROM evidence.document d CROSS JOIN (VALUES (2,1), (5,2), (9,3), (5,4)) records(revision,attempt)
+       WHERE d.id = 'doc-a';
+      RESET ROLE;
+    `);
+    const record = (at: number) =>
+      db.query(
+        `
+      INSERT INTO evidence.submission
+        (submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
+         revision, artifact_hash, requested_at, due_at, recorded_at)
+      SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version,
+             q.revision, q.content_hash, q.requested_at, v.due_at, now()
+        FROM evidence.submission_request q
+        JOIN institution.assignment_version v ON v.assignment_id = q.assignment_id AND v.version_no = q.assignment_version
+       WHERE q.document_id = 'doc-a' AND q.revision = $1
+    `,
+        [at],
+      );
+
+    const blocks = [
+      { kind: "paragraph", text: "Prva izmišljena predaja.", change: "removed" },
+      { kind: "paragraph", text: "Druga izmišljena predaja.", change: "added" },
+    ] as const;
+    const compare = vi.fn(
+      async (_documentId: string, from: number, to: number): Promise<CompareResult> => {
+        if (from !== 2 || to !== 5) throw Error("comparison of the wrong revisions");
+        return { status: "ok", from, to, blocks: [...blocks], moves: [] };
+      },
+    );
+    const compareStructured = vi.fn(async () => {
+      throw new Error("structured comparison is unavailable on the student route");
+    });
+    const port = createCommentDelay(withActor);
+    const server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      databases: createDatabases(),
+      layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+      routes: createWorkReviewRoutes(port, () => ({ compare, compareStructured })),
+    });
+    try {
+      const read = (token: string, route = "submitted-round") =>
+        fetch(`http://127.0.0.1:${server.port}/api/v1/works/${WORK}/${route}`, {
+          headers: { cookie: `__Host-ductus_session=${token}` },
+        });
+      expect(await (await read(STUDENT)).json()).toEqual({
+        fromRevision: null,
+        toRevision: null,
+        changed: false,
+        blocks: [],
+      });
+      await record(2);
+      expect(await (await read(STUDENT)).json()).toEqual({
+        fromRevision: null,
+        toRevision: 2,
+        changed: false,
+        blocks: [],
+      });
+      expect(compare).not.toHaveBeenCalled();
+
+      await record(5);
+      const response = await read(STUDENT);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toStrictEqual({
+        fromRevision: 2,
+        toRevision: 5,
+        changed: true,
+        blocks,
+      });
+      for (const token of [OTHER_STUDENT, OTHER_TENANT, TEACHER]) {
+        expect((await read(token)).status).toBe(404);
+      }
+      expect((await read(STUDENT, "changes-since-review")).status).toBe(404);
+      expect(compare).toHaveBeenCalledExactlyOnceWith(WORK, 2, 5);
+      expect(compareStructured).not.toHaveBeenCalled();
     } finally {
       await server.close();
     }

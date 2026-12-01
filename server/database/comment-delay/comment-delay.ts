@@ -97,6 +97,15 @@ export type CommentDelay = {
     documentId: string,
   ): Promise<CommentDelayResult<{ reviewedRevision: number; reviewedAt: string }>>;
   reviewState(token: string, documentId: string): Promise<CommentDelayResult<WorkReviewState>>;
+  submittedRound(
+    token: string,
+    documentId: string,
+  ): Promise<
+    CommentDelayResult<{
+      readonly fromRevision: number | null;
+      readonly toRevision: number | null;
+    }>
+  >;
 };
 
 const SQL = {
@@ -116,6 +125,8 @@ const SQL = {
   reviewState:
     'SELECT reviewed_revision::text AS "reviewedRevision", current_revision::text AS "currentRevision" FROM collaboration.get_work_review($1)',
   work: 'SELECT assignment_id::text AS "assignmentId", student_id::text AS "studentId" FROM app.teacher_work_get($1)',
+  submittedRound:
+    'SELECT from_revision::text AS "fromRevision", to_revision::text AS "toRevision" FROM app.my_submitted_round($1)',
   submissions:
     "SELECT kind, revision::text AS revision FROM app.teacher_submission_history($1::uuid, $2::uuid)",
 } as const;
@@ -314,6 +325,20 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
         const reviewedRevision = revision(row.reviewedRevision);
         if (reviewedRevision < 1) throw new Malformed();
         return { status: "ok" as const, reviewedRevision, reviewedAt: instant(row.reviewedAt) };
+      }),
+    submittedRound: (token, documentId) =>
+      run(token, async (tx) => {
+        const row = await one(tx, SQL.submittedRound, [documentId]);
+        const fromRevision = row.fromRevision === null ? null : revision(row.fromRevision);
+        const toRevision = row.toRevision === null ? null : revision(row.toRevision);
+        if (
+          (toRevision !== null && toRevision < 1) ||
+          (fromRevision !== null &&
+            (fromRevision < 1 || toRevision === null || fromRevision >= toRevision))
+        ) {
+          throw new Malformed();
+        }
+        return { status: "ok" as const, fromRevision, toRevision };
       }),
     reviewState: (token, documentId) =>
       run(token, async (tx) => {

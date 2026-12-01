@@ -639,6 +639,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.submitted-round.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/submitted-round`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-1702: a work it may not read is 404 for the setting and for setting it.
   "work.direct-edit.get": {
     method: "GET",
@@ -3701,6 +3707,15 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
     expect(await savedLocale(token)).toEqual(["en"]);
     // Only the two reports submitted with the live session were written.
     expect(await storedReports(token)).toBe(2);
+  });
+
+  it("the owner submitted-round route rejects a logged-out session", async () => {
+    const [token = ""] = await signIn(1);
+    expect((await call("work.submitted-round.get", token)).status).toBe(404);
+    await expectSignedOut(await post("/api/v1/auth/logout", token));
+    const answer = await call("work.submitted-round.get", token);
+    expect(answer.status).toBe(401);
+    expect(await answer.json()).toMatchObject({ code: "unauthorized" });
   });
 
   it("the interface language: POST en, then GET en for the same session; another gets null", async () => {

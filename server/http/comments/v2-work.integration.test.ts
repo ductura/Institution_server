@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 /** Submitted and reviewed at revision 1, submitted again at 3; the storage holds the record. */
-async function serve(work: V2Work) {
+async function serve(work: V2Work, route = "changes-since-review") {
   const store = new InMemoryEvidencePayloadStore();
   for (const [index, canonicalPayload] of work.segments.entries()) {
     await store.putImmutable({
@@ -43,6 +43,9 @@ async function serve(work: V2Work) {
         ["segment_hashes", work.hashes],
       ]);
       return { rows: [row], rowCount: 1 };
+    }
+    if (text.includes("app.my_submitted_round")) {
+      return { rows: [{ fromRevision: "2", toRevision: "5" }], rowCount: 1 };
     }
     if (text.includes("collaboration.get_work_review")) {
       return { rows: [{ reviewedRevision: "1", currentRevision: "3" }], rowCount: 1 };
@@ -70,7 +73,7 @@ async function serve(work: V2Work) {
     routes: createCommentRoutesFor({ withActor }, { payloads: store }),
   });
   return () =>
-    fetch(`http://127.0.0.1:${running!.port}/api/v1/works/${DOC}/changes-since-review`, {
+    fetch(`http://127.0.0.1:${running!.port}/api/v1/works/${DOC}/${route}`, {
       headers: { cookie: COOKIE },
     });
 }
@@ -95,6 +98,24 @@ it("answers the changes of a document v2 work replayed from v2 revision 0", asyn
         from: { position: 0, heading: null },
         to: { position: 0, heading: null },
       },
+    ],
+  });
+});
+
+it("replays the owner's two submitted revisions and stops before the live draft segment", async () => {
+  const work = await buildV2Work({
+    documentId: DOC,
+    texts: ["Prva ", "predaja. ", "Ovo ", "je druga ", "predaja.", " N", "AC", "R", "T."],
+  });
+  const response = await (await serve(work, "submitted-round"))();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toStrictEqual({
+    fromRevision: 2,
+    toRevision: 5,
+    changed: true,
+    blocks: [
+      { kind: "paragraph", text: "Prva predaja. ", change: "removed" },
+      { kind: "paragraph", text: "Prva predaja. Ovo je druga predaja.", change: "added" },
     ],
   });
 });
