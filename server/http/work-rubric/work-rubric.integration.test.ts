@@ -170,6 +170,45 @@ it("maps database refusals and malformed answers", async () => {
   expect((await put(one("topic"), { level: 1, note: null })).status).toBe(503);
 });
 
+it("reads only the current definition on the exercise publication route", async () => {
+  const criterion = {
+    id: "tema",
+    title: "Izmišljena tema",
+    levels: ["Niže", "Srednje", "Više"].map((label) => ({ label, descriptor: "" })),
+  };
+  let mode = "ready";
+  const { list, spy } = await fixture(async () => {
+    if (mode === "ZD401" || mode === "ZD403") throw refusal(mode);
+    if (mode === "unsafe") {
+      return [{ version: 1, criteria: [{ ...criterion, note: "Izmišljena privatna bilješka." }] }];
+    }
+    return [
+      { version: 1, criteria: [criterion], marks: [], note: "Izmišljena privatna bilješka." },
+    ];
+  });
+  const url = list + "-publication/definition";
+  expect((await fetch(url)).status).toBe(401);
+  expect(spy).not.toHaveBeenCalled();
+  const read = () => fetch(url, { headers: { cookie: COOKIE } });
+  const success = await read();
+  expect(success.status).toBe(200);
+  expect(success.headers.get("cache-control")).toBe("no-store");
+  expect(await success.json()).toEqual({ version: 1, criteria: [criterion] });
+  expect(spy).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining("read_exercise_rubric_definition("),
+    [DOCUMENT],
+  );
+
+  mode = "ZD401";
+  expect((await read()).status).toBe(401);
+  mode = "ZD403";
+  expect((await read()).status).toBe(404);
+  mode = "unsafe";
+  const unsafe = await read();
+  expect(unsafe.status).toBe(503);
+  expect(await unsafe.text()).not.toContain("Izmišljena privatna bilješka.");
+});
+
 it("keeps private marks out of every student-facing and export contract", () => {
   const ids = ["teacher.work-rubric.get", "teacher.work-rubric-mark.put"];
   const found = ROUTES.filter((route) => !ids.includes(route.id))

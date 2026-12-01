@@ -2893,6 +2893,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { rubricVersion: 0, selectedLevels: [], feedback: "Izmišljena povratna informacija." },
     },
   },
+  "teacher.exercise-rubric-definition.get": {
+    prepare(state) {
+      state.assignments.find((assignment) => assignment.id === IDS.assignment)!.content.isPractice =
+        true;
+    },
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric-publication/definition`,
+      as: "nastavnik",
+    },
+  },
   "student.exercise-rubric-publication.get": {
     prepare(state) {
       state.assignments.find((assignment) => assignment.id === IDS.assignment)!.content.isPractice =

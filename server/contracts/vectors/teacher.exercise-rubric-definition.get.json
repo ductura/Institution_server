@@ -1,0 +1,158 @@
+{
+  "route": "teacher.exercise-rubric-definition.get",
+  "vectors": [
+    {
+      "name": "default-definition",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "version": 0,
+          "criteria": []
+        }
+      }
+    },
+    {
+      "name": "current-definition",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "version": 1,
+          "criteria": [
+            {
+              "id": "tema",
+              "title": "Izmišljena tema i cilj rada",
+              "levels": [
+                {
+                  "label": "Treba doraditi",
+                  "descriptor": "Izmišljeni opis niže razine."
+                },
+                {
+                  "label": "Dobro",
+                  "descriptor": "Izmišljeni opis srednje razine."
+                },
+                {
+                  "label": "Vrlo dobro",
+                  "descriptor": "Izmišljeni opis više razine."
+                }
+              ]
+            },
+            {
+              "id": "izvori",
+              "title": "Izmišljeni izvori i navođenje",
+              "levels": [
+                {
+                  "label": "Treba doraditi",
+                  "descriptor": "Izmišljeni opis niže razine."
+                },
+                {
+                  "label": "Dobro",
+                  "descriptor": "Izmišljeni opis srednje razine."
+                },
+                {
+                  "label": "Vrlo dobro",
+                  "descriptor": "Izmišljeni opis više razine."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {},
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000001710082"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000001710083"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000001710084"
+        }
+      }
+    }
+  ]
+}

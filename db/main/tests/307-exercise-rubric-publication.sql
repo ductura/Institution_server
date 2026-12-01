@@ -40,6 +40,12 @@ CREATE FUNCTION pg_temp.read_publication(p_actor text, p_doc text) RETURNS text 
           FROM collaboration.read_exercise_rubric(%L) $q$, p_doc));
 $$;
 
+CREATE FUNCTION pg_temp.read_definition(p_actor text, p_doc text) RETURNS text LANGUAGE sql AS $definition$
+  SELECT pg_temp.ask(p_actor, format(
+    $q$ SELECT version || '/' || criteria::text
+          FROM collaboration.read_exercise_rubric_definition(%L) $q$, p_doc));
+$definition$;
+
 CREATE FUNCTION pg_temp.criterion(p_id text) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
   SELECT jsonb_build_object('id', p_id, 'title', 'Izmišljeni kriterij', 'levels', jsonb_build_array(
     jsonb_build_object('label', 'Niže', 'descriptor', ''),
@@ -60,14 +66,25 @@ SELECT bag_eq(
   $$ SELECT r || ':' || f FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention',
        'ductus_auth', 'ductus_evidence', 'ductus_test_stranger']) r
        CROSS JOIN unnest(ARRAY['collaboration.publish_exercise_rubric(text,integer,jsonb,text)',
-         'collaboration.read_exercise_rubric(text)']) f WHERE has_function_privilege(r, f, 'EXECUTE') $$,
+         'collaboration.read_exercise_rubric(text)',
+         'collaboration.read_exercise_rubric_definition(text)']) f WHERE has_function_privilege(r, f, 'EXECUTE') $$,
   $$ VALUES ('ductus_app:collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
-            ('ductus_app:collaboration.read_exercise_rubric(text)') $$,
+            ('ductus_app:collaboration.read_exercise_rubric(text)'),
+            ('ductus_app:collaboration.read_exercise_rubric_definition(text)') $$,
   'only the application role can call through to the relationship checks');
 
 SELECT is(pg_temp.ask('vesna', $$ SELECT note
     FROM collaboration.save_work_rubric_mark('doc-exercise', 'topic', 2::smallint, 'Privatno.') $$),
   'Privatno.', 'teacher may still save her private rubric mark');
+SELECT is(pg_temp.read_definition('vesna', 'doc-exercise'), '0/[]',
+  'teacher reads the default practice definition without the private mark');
+SELECT is(pg_temp.read_definition(actor, 'doc-exercise'), 'ZD403: forbidden',
+  actor || ' may not read the definition of this practice work')
+  FROM (VALUES ('ana'), ('dora'), ('marko'), ('nina'), ('petra'), ('tomo')) AS actors(actor);
+SELECT is(pg_temp.read_definition('vesna', doc), 'ZD403: forbidden', 'no definition for ' || doc)
+  FROM (VALUES ('doc-a'), ('doc-missing')) AS docs(doc);
+SELECT matches(pg_temp.read_definition('expired', 'doc-exercise'), '^ZD401',
+  'reading a definition needs an active session');
 SELECT is(pg_temp.read_publication('ana', 'doc-exercise'), NULL,
   'private teacher mark is absent from the student publication before explicit publication');
 SELECT is(pg_temp.publish('vesna', 'doc-a', 0, '[{"criterionId":"topic","level":0}]', NULL),
@@ -131,6 +148,9 @@ SELECT is(pg_temp.publish('vesna', 'doc-exercise', 1, '[{"criterionId":"tema","l
 SELECT is(pg_temp.ask('vesna', format(
     $$ SELECT version FROM app.publish_assignment_rubric({exercise}, 1, %L::jsonb) $$,
     jsonb_build_array(pg_temp.criterion('ton')))), '2', 'teacher replaces the rubric with a different criterion');
+SELECT is(pg_temp.read_definition('vesna', 'doc-exercise'),
+  '2/' || jsonb_build_array(pg_temp.criterion('ton'))::text,
+  'the exercise definition reads only the current criterion version');
 SELECT is(pg_temp.ask('ana', $$ SELECT rubric_version || '/' || (criteria -> 0 ->> 'id')
     FROM collaboration.read_exercise_rubric('doc-exercise') $$),
   '1/tema', 'latest publication returns the immutable historical definition it used');
@@ -156,6 +176,12 @@ VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_tem
 SELECT is(pg_temp.publish('marko', 'doc-exercise', 2, '[{"criterionId":"ton","level":1}]', 'Objava grupe.'),
   '2/[{"level": 1, "criterionId": "ton"}]/Objava grupe.',
   'a teacher of the work through its seminar group can publish without course teacher membership');
+SELECT is(pg_temp.read_definition('marko', 'doc-exercise'),
+  '2/' || jsonb_build_array(pg_temp.criterion('ton'))::text,
+  'seminar teacher reads the current rubric through the exact work');
+SELECT is(pg_temp.read_definition(actor, 'doc-exercise'), 'ZD403: forbidden',
+  actor || ' may not read the definition through another group or institution')
+  FROM (VALUES ('nina'), ('petra')) AS actors(actor);
 SELECT is(pg_temp.read_publication('ana', 'doc-exercise'),
   '2/[{"level": 1, "criterionId": "ton"}]/Objava grupe.', 'the owner sees the seminar group publication');
 SELECT is(pg_temp.publish(actor, 'doc-exercise', 2, '[]', 'Nedopuštena objava.'),
@@ -167,6 +193,8 @@ UPDATE institution.seminar_group_teacher SET valid_to = now()
  WHERE group_id = pg_temp.id('exercise-g1') AND user_id = pg_temp.id('marko') AND valid_to IS NULL;
 SELECT is(pg_temp.publish('marko', 'doc-exercise', 2, '[]', 'Nedopuštena objava.'),
   'ZD403: forbidden', 'ending the teacher group place removes publication access');
+SELECT is(pg_temp.read_definition('marko', 'doc-exercise'), 'ZD403: forbidden',
+  'ending the teacher group place removes definition access');
 INSERT INTO institution.seminar_group_teacher (
   group_id, course_id, institution_id, user_id, assigned_by, valid_from
 )
@@ -174,6 +202,49 @@ VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_tem
         pg_temp.id('vesna'), now() + interval '1 second');
 SELECT is(pg_temp.publish('marko', 'doc-exercise', 2, '[]', 'Nedopuštena objava.'),
   'ZD403: forbidden', 'a later group place cannot reach older work');
+SELECT is(pg_temp.read_definition('marko', 'doc-exercise'), 'ZD403: forbidden',
+  'a later group place cannot read the definition of older work');
+
+-- An active mentor has the same definition projection for an actual practice work.
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO ref VALUES ('exercise-mentorship', '00000000-0000-4000-8000-000000307c01'),
+                       ('exercise-mentor-assignment', '00000000-0000-4000-8000-000000307c02');
+INSERT INTO institution.faculty_work_rule (
+  institution_id, work_type, ai_policy, ai_purposes, evidence_profile, import_allowed
+)
+VALUES (pg_temp.id('fak_a'), 'master_thesis', 'prohibited', '{}', 'basic', false);
+INSERT INTO institution.faculty_rule_version (
+  institution_id, work_type, version_no, ai_policy, ai_purposes, evidence_profile, import_allowed, origin
+)
+VALUES (pg_temp.id('fak_a'), 'master_thesis', 1, 'prohibited', '{}', 'basic', false, 'operator');
+INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type)
+VALUES (pg_temp.id('exercise-mentorship'), pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('ana'), 'master_thesis');
+INSERT INTO institution.assignment (id, mentorship_id, institution_id, current_version, created_by, is_practice)
+VALUES (pg_temp.id('exercise-mentor-assignment'), pg_temp.id('exercise-mentorship'),
+        pg_temp.id('fak_a'), 1, pg_temp.id('vesna'), true);
+INSERT INTO institution.assignment_version (
+  assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+  evidence_profile, import_allowed, created_by
+)
+VALUES (pg_temp.id('exercise-mentor-assignment'), 1, 'Vježba s mentorom', 'Izmišljena uputa.', 'master_thesis',
+        now(), now() + interval '30 days', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna'));
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+VALUES ('project-exercise-mentor', pg_temp.id('fak_a'), pg_temp.id('exercise-mentor-assignment'), pg_temp.id('ana'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-exercise-mentor', pg_temp.id('fak_a'), 'project-exercise-mentor', pg_temp.id('ana'), pg_temp.h('d'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+VALUES ('doc-exercise-mentor', pg_temp.id('fak_a'), 0, pg_temp.id('ana'), pg_temp.h('d'));
+SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+SELECT is(pg_temp.read_definition('vesna', 'doc-exercise-mentor'), '0/[]',
+  'an active mentor reads the definition of the named practice work');
+SELECT is(pg_temp.read_definition('ana', 'doc-exercise-mentor'), 'ZD403: forbidden',
+  'the owner has no teacher definition access for a mentorship work');
+UPDATE institution.mentorship SET ended_at = now() + interval '1 second'
+ WHERE id = pg_temp.id('exercise-mentorship');
+SELECT is(pg_temp.read_definition('vesna', 'doc-exercise-mentor'), 'ZD403: forbidden',
+  'an ended mentorship no longer grants definition access');
 
 -- A hold on a work, an owner, or the assignment of a publication protects
 -- that work's other collaboration records as well.

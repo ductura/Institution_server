@@ -1207,6 +1207,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
   },
+  "app/api/teacher/works/[documentId]/rubric-publication/definition/route.ts": {
+    methods: ["GET"],
+    source: "FUN-VJEZBA-RUBRIKA-DEF-SRV",
+  },
   "app/api/works/[documentId]/rubric-publication/route.ts": {
     methods: ["GET"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",

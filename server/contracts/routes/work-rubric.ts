@@ -2,7 +2,11 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { RUBRIC_MAX_CRITERIA, RubricCriterion } from "./assignment-rubric.ts";
+import {
+  AssignmentRubricTeacher,
+  RUBRIC_MAX_CRITERIA,
+  RubricCriterion,
+} from "./assignment-rubric.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-V17-RUBRIC-LEVEL (Ductus#2055, val 17): the teacher's mark of a level per criterion of the
@@ -183,9 +187,30 @@ export const studentExerciseRubricPublicationGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+export const teacherExerciseRubricDefinitionGet = defineRoute({
+  id: "teacher.exercise-rubric-definition.get",
+  method: "GET",
+  path: "/api/v1/teacher/works/{documentId}/rubric-publication/definition",
+  inventory: "app/api/teacher/works/[documentId]/rubric-publication/definition/route.ts",
+  access: "course_teacher",
+  summary:
+    "Returns only the current rubric definition of the named practice work to its authorized course teacher, mentor, or seminar-group teacher. Version 0 with empty criteria identifies the default rubric. The institution and work relationship come from the session. No working marks, private notes, published feedback or grades are read.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the current exercise rubric definition",
+      body: AssignmentRubricTeacher,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
   teacherExerciseRubricPublicationPut,
   studentExerciseRubricPublicationGet,
+  teacherExerciseRubricDefinitionGet,
 ] as const;

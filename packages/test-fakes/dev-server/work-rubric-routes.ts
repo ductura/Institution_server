@@ -65,6 +65,16 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       body: { criterionId: params.criterionId, level: body.level, note: body.note },
     };
   },
+  "teacher.exercise-rubric-definition.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignmentId = assignmentOfWork(state, params.documentId);
+    const assignment = state.assignments.find(({ id }) => id === assignmentId);
+    if (assignment?.content.isPractice !== true || !taughtWork(state, account, params.documentId)) {
+      return { error: "not_found" };
+    }
+    const definition = latestRubricDefinition(state, assignment.id);
+    return { status: 200, body: definition ?? { version: 0, criteria: [] } };
+  },
   "teacher.exercise-rubric-publication.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find(({ documentId }) => documentId === params.documentId);

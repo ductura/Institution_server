@@ -99,7 +99,6 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
       );
     }
 
-    expect((await publishDefinition(0, CRITERION.id)).rows).toEqual([{ version: 1 }]);
     running = await startServer({
       host: "127.0.0.1",
       port: 0,
@@ -123,6 +122,18 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
         headers: { cookie: `__Host-ductus_session=${token}` },
       });
     const publishPath = `/teacher/works/${WORK}/rubric-publication`;
+    const getDefinition = (token?: string, documentId = WORK) =>
+      fetch(`${base}/teacher/works/${documentId}/rubric-publication/definition`, {
+        headers: token === undefined ? {} : { cookie: `__Host-ductus_session=${token}` },
+      });
+
+    expect((await getDefinition()).status).toBe(401);
+    expect((await getDefinition("X".repeat(43))).status).toBe(401);
+    const defaultDefinition = await getDefinition(TEACHER);
+    expect(defaultDefinition.status).toBe(200);
+    expect(defaultDefinition.headers.get("cache-control")).toBe("no-store");
+    expect(await defaultDefinition.json()).toEqual({ version: 0, criteria: [] });
+    expect((await publishDefinition(0, CRITERION.id)).rows).toEqual([{ version: 1 }]);
 
     const privateMark = await put(`/teacher/works/${WORK}/rubric/publication`, TEACHER, {
       level: 2,
@@ -134,6 +145,15 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
       level: 2,
       note: "Izmišljena privatna bilješka.",
     });
+    const definition = await getDefinition(TEACHER);
+    expect(definition.status).toBe(200);
+    expect(await definition.json()).toEqual({ version: 1, criteria: [CRITERION] });
+    for (const token of [OWNER, OTHER_STUDENT, OTHER_TEACHER, FOREIGN_TEACHER]) {
+      expect((await getDefinition(token)).status).toBe(404);
+    }
+    for (const documentId of ["doc-a", "doc-missing"]) {
+      expect((await getDefinition(TEACHER, documentId)).status).toBe(404);
+    }
     expect(await (await read(OWNER)).json()).toEqual({ publication: null });
     expect((await put(publishPath, OWNER, INPUT)).status).toBe(404);
     expect((await put(publishPath, OTHER_TEACHER, INPUT)).status).toBe(404);
@@ -172,6 +192,12 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
       VALUES (pg_temp.id('exercise-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('vesna')),
              (pg_temp.id('exercise-g2'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('dora'), pg_temp.id('vesna'));
     `);
+    const groupDefinition = await getDefinition(OTHER_TEACHER);
+    expect(groupDefinition.status).toBe(200);
+    expect(await groupDefinition.json()).toEqual({ version: 1, criteria: [CRITERION] });
+    expect((await getDefinition(OTHER_GROUP_TEACHER)).status).toBe(404);
+    expect((await getDefinition(OTHER_TEACHER, "doc-a")).status).toBe(404);
+
     const groupInput = { ...INPUT, feedback: "Objava grupe.\n\tDrugi redak." };
     const groupPublication = await put(publishPath, OTHER_TEACHER, groupInput);
     expect(groupPublication.status).toBe(200);
@@ -183,6 +209,25 @@ it("publishes only explicit feedback and lets only the exercise owner read it th
       (await put("/teacher/works/doc-a/rubric-publication", OTHER_TEACHER, INPUT)).status,
     ).toBe(404);
     expect((await publishDefinition(1, "other")).rows).toEqual([{ version: 2 }]);
+
+    const latestDefinition = await getDefinition(OTHER_TEACHER);
+    expect(latestDefinition.status).toBe(200);
+    expect(await latestDefinition.json()).toEqual({
+      version: 2,
+      criteria: [{ ...CRITERION, id: "other" }],
+    });
+    await db.exec(`
+      UPDATE institution.seminar_group_teacher SET valid_from = now() + interval '1 day'
+       WHERE group_id = pg_temp.id('exercise-g1') AND user_id = pg_temp.id('marko');
+    `);
+    expect((await getDefinition(OTHER_TEACHER)).status).toBe(404);
+    await db.exec(`
+      UPDATE institution.seminar_group_teacher SET valid_from = now()
+       WHERE group_id = pg_temp.id('exercise-g1') AND user_id = pg_temp.id('marko');
+      INSERT INTO institution.course_assistant (course_id, institution_id, user_id, revoked_at)
+      VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), now());
+    `);
+    expect((await getDefinition(OTHER_TEACHER)).status).toBe(404);
 
     const ownerRead = await read(OWNER);
     expect(ownerRead.status).toBe(200);
