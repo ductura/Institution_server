@@ -354,13 +354,20 @@ describe("readDocxV4: what the content leaves out", () => {
   const MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"';
   const WPS = 'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"';
   const M = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
-  const image = '<w:r><w:drawing><wp:inline xmlns:wp="urn:invented"/></w:drawing></w:r>';
-  const textBox =
-    '<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wps:wsp><wps:txbx>' +
-    "<w:txbxContent>" +
+  const imageDrawing = '<w:drawing><wp:inline xmlns:wp="urn:invented"/></w:drawing>';
+  const image = "<w:r>" + imageDrawing + "</w:r>";
+  const boxDrawing =
+    "<w:drawing><wps:wsp><wps:txbx><w:txbxContent>" +
     para(run("Okvir")) +
-    "</w:txbxContent></wps:txbx></wps:wsp></w:drawing></mc:Choice>" +
-    "<mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent></w:r>";
+    "</w:txbxContent></wps:txbx></wps:wsp></w:drawing>";
+  const alternateGraphic = (choice: string, fallback: string) =>
+    '<w:r><mc:AlternateContent><mc:Choice Requires="wps">' +
+    choice +
+    "</mc:Choice>" +
+    "<mc:Fallback>" +
+    fallback +
+    "</mc:Fallback></mc:AlternateContent></w:r>";
+  const textBox = alternateGraphic(boxDrawing, "<w:pict/>");
   const complexField =
     '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>DATE</w:instrText></w:r>' +
     '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
@@ -380,6 +387,30 @@ describe("readDocxV4: what the content leaves out", () => {
       `<mc:Fallback>${equation}</mc:Fallback></mc:AlternateContent>`;
     const read = readOk(pack(para(alternate + equation), { ns: `${MC} ${M}` }));
     expect(read.omitted).toEqual([{ omittedKind: "equation", count: 2 }]);
+  });
+
+  it("counts each separate image in the selected alternate representation only", () => {
+    const picture = "<w:pict/>";
+    const read = readOk(
+      pack(para(alternateGraphic(imageDrawing + picture, picture + picture)), { ns: MC }),
+    );
+    expect(read.omitted).toEqual([{ omittedKind: "image", count: 2 }]);
+  });
+
+  it("counts an image and a text box separately without counting their fallback or nested wrapper twice", () => {
+    const object = "<w:object><w:pict/></w:object>";
+    const read = readOk(
+      pack(para(alternateGraphic(object + boxDrawing, imageDrawing + boxDrawing)), {
+        ns: MC + " " + WPS,
+      }),
+    );
+    expect(read.omitted).toEqual([
+      { omittedKind: "image", count: 1 },
+      { omittedKind: "textBox", count: 1 },
+    ]);
+    expect(readOk(pack(para("<w:r>" + object + "</w:r>"))).omitted).toEqual([
+      { omittedKind: "image", count: 1 },
+    ]);
   });
 
   it("counts images, text boxes, fields, equations, endnotes, comments, headers and footers by kind", () => {

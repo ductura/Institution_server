@@ -108,19 +108,15 @@ function countOther(element: XmlElement, omit: Omit): void {
     return;
   }
   if (isAlternate(element)) {
-    let graphic: "image" | "textBox" | undefined;
     const visit = (part: XmlElement): void => {
       if (isAlternate(part)) {
         const branch = alternateBranch(part);
         if (branch !== undefined) visit(branch);
       } else if (isEquation(part)) omit("equation");
-      else if (isGraphic(part)) {
-        if (contains(part, isTextBox)) graphic = "textBox";
-        else graphic ??= "image";
-      } else elementsOf(part).forEach(visit);
+      else if (isGraphic(part)) omit(contains(part, isTextBox) ? "textBox" : "image");
+      else elementsOf(part).forEach(visit);
     };
     visit(element);
-    if (graphic !== undefined) omit(graphic);
     return;
   }
   if (!isGraphic(element)) return;
