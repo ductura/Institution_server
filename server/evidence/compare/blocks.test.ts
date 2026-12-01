@@ -2,7 +2,14 @@
 // Synthetic only: invented ids and filler text.
 import { describe, expect, it } from "vitest";
 
-import { blockIdsOf, blocksOf, type CompareBlock, diffBlocks, moveSummary } from "./blocks.ts";
+import {
+  blockIdsOf,
+  blocksOf,
+  type CompareBlock,
+  diffBlocks,
+  moveSummary,
+  structuredBlocksOf,
+} from "./blocks.ts";
 
 const ID = "aaaaaaaa-0000-4000-8000-000000000001";
 const text = (value: string) => ({ type: "text", text: value, marks: [] });
@@ -224,5 +231,39 @@ describe("moveSummary", () => {
         ]),
       ),
     ).toStrictEqual([ID, null]);
+  });
+});
+
+describe("structuredBlocksOf", () => {
+  const otherId = "aaaaaaaa-0000-4000-8000-000000000006";
+  const asV4 = (nodes: unknown[]) => JSON.stringify({ schemaVersion: 4, nodes, sources: [] });
+  const table = {
+    id: ID,
+    type: "table",
+    rows: [["A", "B"]],
+    header: true,
+    stripes: false,
+    landscape: false,
+  };
+
+  it("preserves table shape, code language, and positions", () => {
+    const result = structuredBlocksOf(
+      asV4([
+        table,
+        { id: otherId, type: "codeBlock", children: [text("a\nb")], language: "python" },
+      ]),
+    );
+    expect(result).toStrictEqual({
+      ids: [ID, otherId],
+      blocks: [
+        { kind: "table", rows: [["A", "B"]], header: true, stripes: false, landscape: false },
+        { kind: "codeBlock", text: "a\nb", language: "python" },
+      ],
+    });
+  });
+
+  it("refuses a malformed cell and refuses an unsupported block without issuing a partial projection", () => {
+    expect(structuredBlocksOf(asV4([{ ...table, rows: [[123]] }]))).toBeNull();
+    expect(structuredBlocksOf(asV4([table, { id: otherId, type: "pageBreak" }]))).toBeNull();
   });
 });

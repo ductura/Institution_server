@@ -5,6 +5,8 @@
 // text), so a change that adds no character (a mark, a citation of v2 and v3,
 // a footnote) is not a difference here. Pure: no I/O and no identity.
 
+import { canonicalizeJcs, type TableNode, validateVersionedDocument } from "../../domain/index.ts";
+
 /** The most blocks one version may have; a longer document is too large to compare. */
 export const MAX_COMPARE_BLOCKS = 5_000;
 /** The most cells of the table between the changed middles; beyond it the middle is replaced whole. */
@@ -16,6 +18,17 @@ export type CompareBlock =
 
 export type CompareChange = "unchanged" | "removed" | "added";
 export type CompareEntry = CompareBlock & { readonly change: CompareChange };
+
+export type StructuredCompareBlock =
+  | CompareBlock
+  | ({ readonly kind: "table" } & Readonly<Omit<TableNode, "type" | "id">>)
+  | {
+      readonly kind: "codeBlock";
+      readonly text: string;
+      readonly language?: string;
+      readonly caption?: string;
+    };
+export type StructuredCompareEntry = StructuredCompareBlock & { readonly change: CompareChange };
 
 const PLAIN = new Set(["paragraph", "bulletItem", "quote"]);
 
@@ -53,25 +66,72 @@ export function blocksOf(canonical: string): CompareBlock[] | null {
   if (!isRecord(document) || !Array.isArray(document.nodes)) return null;
   const blocks: CompareBlock[] = [];
   for (const node of document.nodes) {
-    if (!isRecord(node) || typeof node.type !== "string") return null;
-    const text = textOf(node.children);
-    if (text === null) return null;
-    if (node.type === "heading") {
-      if (!Number.isSafeInteger(node.level)) return null;
-      blocks.push({ kind: "heading", level: node.level as number, text });
-    } else if (PLAIN.has(node.type)) {
-      blocks.push({ kind: node.type as "paragraph" | "bulletItem" | "quote", text });
-    } else {
-      return null;
-    }
+    const block = textBlockOf(node);
+    if (block === null) return null;
+    blocks.push(block);
   }
   return blocks;
 }
 
-const keyOf = (block: CompareBlock) =>
-  JSON.stringify([block.kind, block.kind === "heading" ? block.level : 0, block.text]);
+function textBlockOf(value: unknown): CompareBlock | null {
+  if (!isRecord(value) || typeof value.type !== "string") return null;
+  const text = textOf(value.children);
+  if (text === null) return null;
+  if (value.type === "heading" && Number.isSafeInteger(value.level)) {
+    return { kind: "heading", level: value.level as number, text };
+  }
+  return PLAIN.has(value.type)
+    ? { kind: value.type as "paragraph" | "bulletItem" | "quote", text }
+    : null;
+}
 
-const entry = (block: CompareBlock, change: CompareChange): CompareEntry => ({ ...block, change });
+/** One block and one slot per top-level node. An unsupported node ends the whole projection. */
+export function structuredBlocksOf(canonical: string): {
+  blocks: StructuredCompareBlock[];
+  ids: (string | null)[];
+} | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(canonical);
+  } catch {
+    return null;
+  }
+  const checked = validateVersionedDocument(parsed);
+  if (!checked.ok) return null;
+
+  const blocks: StructuredCompareBlock[] = [];
+  const ids: (string | null)[] = [];
+  for (const node of checked.doc.nodes) {
+    ids.push(node.id);
+    if (node.type === "table") {
+      const { id, type, ...table } = node;
+      blocks.push({ kind: "table", ...table });
+    } else if (node.type === "codeBlock") {
+      const { language, caption, children } = node;
+      blocks.push({
+        kind: "codeBlock",
+        text: children.map((child) => child.text).join(""),
+        ...(language === undefined ? {} : { language }),
+        ...(caption === undefined ? {} : { caption }),
+      });
+    } else {
+      const block = textBlockOf(node);
+      if (block === null) return null;
+      blocks.push(block);
+    }
+  }
+  return { blocks, ids };
+}
+
+const keyOf = (block: StructuredCompareBlock) =>
+  block.kind === "table" || block.kind === "codeBlock"
+    ? canonicalizeJcs(block)
+    : JSON.stringify([block.kind, block.kind === "heading" ? block.level : 0, block.text]);
+
+const entry = <T extends StructuredCompareBlock>(block: T, change: CompareChange) => ({
+  ...block,
+  change,
+});
 
 /**
  * The difference from `before` to `after` in block order: every block of
@@ -86,6 +146,21 @@ export function diffBlocks(
   after: readonly CompareBlock[],
   maxCells: number = MAX_COMPARE_DIFF_CELLS,
 ): CompareEntry[] {
+  return diffProjectedBlocks(before, after, maxCells);
+}
+
+export function diffStructuredBlocks(
+  before: readonly StructuredCompareBlock[],
+  after: readonly StructuredCompareBlock[],
+): StructuredCompareEntry[] {
+  return diffProjectedBlocks(before, after, MAX_COMPARE_DIFF_CELLS);
+}
+
+function diffProjectedBlocks<T extends StructuredCompareBlock>(
+  before: readonly T[],
+  after: readonly T[],
+  maxCells: number,
+): (T & { readonly change: CompareChange })[] {
   const a = before.map(keyOf);
   const b = after.map(keyOf);
   let start = 0;
@@ -174,7 +249,7 @@ export function blockIdsOf(canonical: string): (string | null)[] | null {
   return ids;
 }
 
-function placesOf(blocks: readonly CompareBlock[]): BlockPlace[] {
+function placesOf(blocks: readonly StructuredCompareBlock[]): BlockPlace[] {
   let heading: string | null = null;
   return blocks.map((block, position) => {
     const place = { position, heading };
@@ -190,8 +265,8 @@ function placesOf(blocks: readonly CompareBlock[]): BlockPlace[] {
  * is off the longest run of blocks that kept their order.
  */
 export function moveSummary(
-  before: readonly CompareBlock[],
-  after: readonly CompareBlock[],
+  before: readonly StructuredCompareBlock[],
+  after: readonly StructuredCompareBlock[],
   beforeIds: readonly (string | null)[],
   afterIds: readonly (string | null)[],
 ): CompareMove[] {

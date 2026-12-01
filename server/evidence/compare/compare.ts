@@ -37,8 +37,11 @@ import {
   type CompareEntry,
   type CompareMove,
   diffBlocks,
+  diffStructuredBlocks,
   MAX_COMPARE_BLOCKS,
   moveSummary,
+  type StructuredCompareEntry,
+  structuredBlocksOf,
 } from "./blocks.ts";
 
 /** The most segments one comparison replays: the later revision may be at most this. */
@@ -78,14 +81,19 @@ export type CompareUnavailableReason =
   | "replay_failed"
   | "document_unreadable";
 
-export type CompareResult =
-  | { status: "ok"; from: number; to: number; blocks: CompareEntry[]; moves: CompareMove[] }
+type ComparisonFailure =
   /** Another's, an unknown or a malformed work, or a revision the record does not hold. */
   | { status: "not_found" | "unauthenticated" | "invalid_input" | "too_large" }
   /** The reason is a closed code for the server's own record, never for the answer. */
   | { status: "unavailable"; reason: CompareUnavailableReason };
 
-const unavailable = (reason: CompareUnavailableReason): CompareResult => ({
+type ComparisonResult<Entry> =
+  | { status: "ok"; from: number; to: number; blocks: Entry[]; moves: CompareMove[] }
+  | ComparisonFailure;
+
+export type CompareResult = ComparisonResult<CompareEntry>;
+
+const unavailable = (reason: CompareUnavailableReason): ComparisonFailure => ({
   status: "unavailable",
   reason,
 });
@@ -190,12 +198,12 @@ function replayFor<TV1, TV3, TV2, TV4>(
  * revision beyond the record (after the submission cut too) are `not_found`
  * after access, as for a work that does not exist. Every failure is whole.
  */
-export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown>(
+async function readComparison<TV1, TV3, TV2, TV4>(
   deps: CompareDeps<TV1, TV3, TV2, TV4>,
   documentId: string,
   from: number,
   to: number,
-): Promise<CompareResult> {
+): Promise<{ status: "ok"; from: string; to: string } | ComparisonFailure> {
   if (!isRevision(from) || !isRevision(to) || from >= to) return { status: "invalid_input" };
   if (!isReplayDocumentId(documentId)) return { status: "not_found" };
 
@@ -249,6 +257,18 @@ export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown
     typeof first === "string" ? first : await replayFor(deps.replayers, first, next, from, to);
   if (texts === "too_large") return { status: "too_large" };
   if (typeof texts === "string") return unavailable(texts);
+  return { status: "ok", ...texts };
+}
+
+/** The legacy text-block result used by the existing HTTP contracts. */
+export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown>(
+  deps: CompareDeps<TV1, TV3, TV2, TV4>,
+  documentId: string,
+  from: number,
+  to: number,
+): Promise<CompareResult> {
+  const texts = await readComparison(deps, documentId, from, to);
+  if (texts.status !== "ok") return texts;
   const before = blocksOf(texts.from);
   const after = blocksOf(texts.to);
   if (before === null || after === null) return unavailable("document_unreadable");
@@ -260,4 +280,28 @@ export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown
   const moves =
     beforeIds === null || afterIds === null ? [] : moveSummary(before, after, beforeIds, afterIds);
   return { status: "ok", from, to, blocks: diffBlocks(before, after), moves };
+}
+
+/** Internal structured result. The existing HTTP routes still use compareWorkVersions. */
+export async function compareStructuredWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown>(
+  deps: CompareDeps<TV1, TV3, TV2, TV4>,
+  documentId: string,
+  from: number,
+  to: number,
+): Promise<ComparisonResult<StructuredCompareEntry>> {
+  const texts = await readComparison(deps, documentId, from, to);
+  if (texts.status !== "ok") return texts;
+  const before = structuredBlocksOf(texts.from);
+  const after = structuredBlocksOf(texts.to);
+  if (before === null || after === null) return unavailable("document_unreadable");
+  if (before.blocks.length > MAX_COMPARE_BLOCKS || after.blocks.length > MAX_COMPARE_BLOCKS) {
+    return { status: "too_large" };
+  }
+  return {
+    status: "ok",
+    from,
+    to,
+    blocks: diffStructuredBlocks(before.blocks, after.blocks),
+    moves: moveSummary(before.blocks, after.blocks, before.ids, after.ids),
+  };
 }
