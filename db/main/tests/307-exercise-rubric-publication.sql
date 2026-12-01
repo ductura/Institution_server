@@ -139,5 +139,45 @@ SELECT is(pg_temp.publish('vesna', 'doc-exercise', 2, '[]', 'Samo povratna infor
 SELECT is(pg_temp.read_publication('ana', 'doc-exercise'),
   '2/[]/Samo povratna informacija.', 'student reads the latest explicitly published version');
 
+-- A hold on a work, an owner, or the assignment of a publication protects
+-- that work's other collaboration records as well.
+INSERT INTO collaboration.exercise_rubric_publication (
+  institution_id, document_id, assignment_id, owner_id, author_id, rubric_version, selected_levels, feedback
+)
+SELECT pg_temp.id('fak_a'), document_id, pg_temp.id(assignment_name), pg_temp.id(owner_name),
+       pg_temp.id(author_name), 0, '[]'::jsonb, 'Izmišljena objava.'
+  FROM (VALUES
+    ('doc-publication-free', 'exercise', 'ana', 'vesna'),
+    ('doc-publication-held-work', 'exercise', 'ana', 'vesna'),
+    ('doc-publication-held-owner', 'exercise', 'dora', 'vesna'),
+    ('doc-publication-held-assignment', 'z2', 'nina', 'marko')
+  ) AS orphan(document_id, assignment_name, owner_name, author_name);
+INSERT INTO collaboration.work_item_seen (institution_id, document_id, item_kind, item_id, viewer_id)
+VALUES (pg_temp.id('fak_a'), 'doc-publication-held-assignment', 'message',
+        '00000000-0000-4000-8000-000000307a02', pg_temp.id('boris'));
+
+INSERT INTO evidence.legal_hold (institution_id, subject_type, subject_id, case_reference, placed_by)
+VALUES (pg_temp.id('fak_a'), 'work', 'doc-publication-held-work', 'Predmet 307/1', pg_temp.id('iva')),
+       (pg_temp.id('fak_a'), 'student', pg_temp.id('dora')::text, 'Predmet 307/2', pg_temp.id('iva')),
+       (pg_temp.id('fak_a'), 'assignment', pg_temp.id('z2')::text, 'Predmet 307/3', pg_temp.id('iva'));
+SELECT is(pg_temp.ask_as('ductus_retention', 'anon', $$ SELECT collaboration.purge_orphan_work_data()::text $$),
+  '1', 'purge counts and removes the unheld orphan publication');
+SELECT bag_eq(
+  $$ SELECT document_id FROM collaboration.exercise_rubric_publication WHERE document_id LIKE 'doc-publication-%' $$,
+  $$ VALUES ('doc-publication-held-work'), ('doc-publication-held-owner'), ('doc-publication-held-assignment') $$,
+  'work, student, and assignment holds protect each orphan publication');
+SELECT is((SELECT count(*) FROM collaboration.work_item_seen WHERE document_id = 'doc-publication-held-assignment'),
+  1::bigint, 'a hold matched through the publication also protects the other work records');
+
+UPDATE evidence.legal_hold SET released_at = now(), release_request_ref = 'Zahtjev 307',
+  release_reason = 'Predmet zatvoren.' WHERE case_reference LIKE 'Predmet 307/%';
+SELECT is(pg_temp.ask_as('ductus_retention', 'anon', $$ SELECT collaboration.purge_orphan_work_data()::text $$),
+  '4', 'after release, purge counts three publications and the other work record');
+SELECT is_empty(
+  $$ SELECT document_id FROM collaboration.exercise_rubric_publication WHERE document_id LIKE 'doc-publication-%' $$,
+  'no orphan publications remain');
+SELECT matches(pg_temp.read_publication('ana', 'doc-exercise'), '^2/',
+  'the publication of an existing work stays readable');
+
 SELECT * FROM finish();
 ROLLBACK;
