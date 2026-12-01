@@ -2,12 +2,12 @@
 
 [`aaieduhr-hr.csv`](aaieduhr-hr.csv) je radni popis za unos ustanova u Ducturu, pregledan 1. prosinca 2026. Obuhvaća 125 zapisa iz javnog ISVU imenika i 10 dodatnih zapisa iz izvora AZVO-a i MZOM-a. Uz naziv i sjedište navodi izvor za svaki zapis. AAI oznake preuzete su iz Srčeva popisa matičnih ustanova i povezane s učilištem po nazivu, sastavnici i sjedištu. Brojevi u ISVU poveznicama identifikatori su ISVU-a.
 
-| Status | Zapisa | Primjena |
-|---|---:|---|
-| `vlastita_oznaka` | 104 | Učilište ima uparenu oznaku u registru AAI@EduHr. Prije aktivacije potvrditi važeći identitet, pristup resursu i isporuku atributa. |
-| `sastavnica_provjera` | 27 | Katalog daje oznaku nadređene ustanove kao trag. Za prostor sastavnice potreban je potvrđeni zaseban identitet ili potvrđeno članstvo u sastavnici. |
-| `provjera_statusa` | 3 | Stariji zapis MZOM-a s podudarnom oznakom AAI. Prije unosa potvrditi aktualni status učilišta. |
-| `oznaka_nepotvrdena` | 1 | Učilište je u izvoru, a njegova važeća AAI oznaka nije potvrđena. |
+| Status                | Zapisa | Primjena                                                                                                                                            |
+| --------------------- | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vlastita_oznaka`     |    104 | Učilište ima uparenu oznaku u registru AAI@EduHr. Prije aktivacije potvrditi važeći identitet, pristup resursu i isporuku atributa.                 |
+| `sastavnica_provjera` |     27 | Katalog daje oznaku nadređene ustanove kao trag. Za prostor sastavnice potreban je potvrđeni zaseban identitet ili potvrđeno članstvo u sastavnici. |
+| `provjera_statusa`    |      3 | Stariji zapis MZOM-a s podudarnom oznakom AAI. Prije unosa potvrditi aktualni status učilišta.                                                      |
+| `oznaka_nepotvrdena`  |      1 | Učilište je u izvoru, a njegova važeća AAI oznaka nije potvrđena.                                                                                   |
 
 Izvori — [ISVU popis visokih učilišta](https://www.isvu.hr/visokaucilista/hr/pretrazivanje), [otvoreni podaci MZOM-a](https://data.gov.hr/ckan/hr/dataset/ustanove-iz-sustava-visokog-obrazovanja), [AZVO podaci o visokim učilištima](https://www.azvo.hr/broj-studenata-po-akademskoj-godini-i-nazivu-ustanove-nositelja-2022-23/), [Srce popis matičnih ustanova](https://www.aaiedu.hr/ustanove).
 
