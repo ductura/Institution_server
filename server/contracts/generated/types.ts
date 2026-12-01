@@ -2350,7 +2350,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "reviewedRevision": number | null; "currentRevision": number; "fromRevision"?: number | null; "toRevision"?: number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added" } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added" })[] }; headers: {  } };
+    success: { status: 200; body: { "reviewedRevision": number | null; "currentRevision": number; "fromRevision"?: number | null; "toRevision"?: number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added" } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added" })[]; "moves"?: ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "work.cloud-imports.connect.post": {

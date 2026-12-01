@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.212.0",
+    "version": "1.213.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -161048,7 +161048,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the changes of the round since the last review, between two submitted revisions: fromRevision is the last submission at or before reviewedRevision and toRevision the last submission of the work; blocks is the difference from fromRevision to toRevision and never contains text written after the last submission (currentRevision only says how far the live text is). Either is null when there is no such submission (no review yet, or nothing submitted at or before it): then changed is false and blocks is empty, as when toRevision is fromRevision. The server always sends both fields.",
+            "description": "the changes of the round since the last review, between two submitted revisions. fromRevision is the last submission at or before reviewedRevision and toRevision is the last submission of the work. currentRevision reports how far the live text is. blocks and moves describe only the submitted range. If a submission is missing or the range is empty, changed is false and both lists are empty. The server always sends fromRevision and toRevision. moves names blocks that kept their id. moved means the same text at another position. changed means the same id with different text. changed is true if there is a move entry or a block is added or removed, including when moved blocks have identical text. from and to give the block index and nearest preceding heading (null before the first heading) in the two submitted revisions.",
             "content": {
               "application/json": {
                 "schema": {
@@ -161197,6 +161197,89 @@
                             }
                           }
                         ]
+                      }
+                    },
+                    "moves": {
+                      "maxItems": 10000,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "nodeId",
+                          "state",
+                          "from",
+                          "to"
+                        ],
+                        "properties": {
+                          "nodeId": {
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "type": "string"
+                          },
+                          "state": {
+                            "anyOf": [
+                              {
+                                "const": "moved",
+                                "type": "string"
+                              },
+                              {
+                                "const": "changed",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "from": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "position",
+                              "heading"
+                            ],
+                            "properties": {
+                              "position": {
+                                "minimum": 0,
+                                "maximum": 10000,
+                                "type": "integer"
+                              },
+                              "heading": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "to": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "position",
+                              "heading"
+                            ],
+                            "properties": {
+                              "position": {
+                                "minimum": 0,
+                                "maximum": 10000,
+                                "type": "integer"
+                              },
+                              "heading": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
                       }
                     }
                   }

@@ -88,6 +88,14 @@ it("answers the changes of a document v2 work replayed from v2 revision 0", asyn
       { kind: "paragraph", text: "Prvi izmisljeni ", change: "removed" },
       { kind: "paragraph", text: "Prvi izmisljeni odlomak lorem.", change: "added" },
     ],
+    moves: [
+      {
+        nodeId: expect.any(String),
+        state: "changed",
+        from: { position: 0, heading: null },
+        to: { position: 0, heading: null },
+      },
+    ],
   });
 });
 

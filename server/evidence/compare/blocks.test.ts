@@ -2,7 +2,7 @@
 // Synthetic only: invented ids and filler text.
 import { describe, expect, it } from "vitest";
 
-import { blocksOf, type CompareBlock, diffBlocks } from "./blocks.ts";
+import { blockIdsOf, blocksOf, type CompareBlock, diffBlocks, moveSummary } from "./blocks.ts";
 
 const ID = "aaaaaaaa-0000-4000-8000-000000000001";
 const text = (value: string) => ({ type: "text", text: value, marks: [] });
@@ -105,5 +105,124 @@ describe("diffBlocks", () => {
       { ...p("B"), change: "added" },
       { ...p("Z"), change: "unchanged" },
     ]);
+  });
+});
+
+describe("moveSummary", () => {
+  const h = (t: string): CompareBlock => ({ kind: "heading", level: 1, text: t });
+  const ids = (...v: (string | null)[]) => v;
+  const before = [h("Uvod"), p("Prvi."), p("Drugi."), h("Metoda"), p("Treci.")];
+  const beforeIds = ids("h1", "a", "b", "h2", "c");
+
+  it("names a paragraph moved from the introduction to the method as moved, with both places", () => {
+    const after = [h("Uvod"), p("Prvi."), h("Metoda"), p("Drugi."), p("Treci.")];
+    const afterIds = ids("h1", "a", "h2", "b", "c");
+    expect(moveSummary(before, after, beforeIds, afterIds)).toStrictEqual([
+      {
+        nodeId: "b",
+        state: "moved",
+        from: { position: 2, heading: "Uvod" },
+        to: { position: 3, heading: "Metoda" },
+      },
+    ]);
+  });
+
+  it("names the same id with other text as changed", () => {
+    const after = [...before];
+    after[1] = p("Prvi, izmijenjen.");
+    const moves = moveSummary(before, after, beforeIds, beforeIds);
+    expect(moves.map((m) => [m.nodeId, m.state])).toStrictEqual([["a", "changed"]]);
+  });
+
+  it("locates a moved subheading under its preceding headings", () => {
+    const intro = h("Uvod");
+    const method = h("Metoda");
+    const heading: CompareBlock = { kind: "heading", level: 2, text: "Mjerenja" };
+    const introText = p("Pitanje.");
+    const methodText = p("Postupak.");
+    const reviewed = [intro, heading, introText, method, methodText];
+    const current = [intro, introText, method, heading, methodText];
+    expect(
+      moveSummary(
+        reviewed,
+        current,
+        ids("intro", "heading", "intro-text", "method", "method-text"),
+        ids("intro", "intro-text", "method", "heading", "method-text"),
+      ),
+    ).toStrictEqual([
+      {
+        nodeId: "heading",
+        state: "moved",
+        from: { position: 1, heading: "Uvod" },
+        to: { position: 3, heading: "Metoda" },
+      },
+    ]);
+  });
+
+  it("uses the preceding heading for a changed heading and the latest heading for its paragraph", () => {
+    const reviewed = [h("Rezultati"), p("Mjerenje."), h("Metoda")];
+    const current = [h("Metoda"), h("Nalazi"), p("Novo mjerenje.")];
+    expect(
+      moveSummary(
+        reviewed,
+        current,
+        ids("result", "row", "method"),
+        ids("method", "result", "row"),
+      ),
+    ).toStrictEqual([
+      {
+        nodeId: "result",
+        state: "changed",
+        from: { position: 0, heading: null },
+        to: { position: 1, heading: "Metoda" },
+      },
+      {
+        nodeId: "row",
+        state: "changed",
+        from: { position: 1, heading: "Rezultati" },
+        to: { position: 2, heading: "Nalazi" },
+      },
+    ]);
+  });
+
+  it("reports nothing without a change, without ids or with repeated ids", () => {
+    expect(moveSummary(before, before, beforeIds, beforeIds)).toStrictEqual([]);
+    const after = [h("Uvod"), p("Prvi."), h("Metoda"), p("Drugi."), p("Treci.")];
+    expect(moveSummary(before, after, ids(null, null, null, null, null), beforeIds)).toStrictEqual(
+      [],
+    );
+    expect(
+      moveSummary(before, after, ids("x", "x", "x", "x", "x"), ids("x", "x", "x", "x", "x")),
+    ).toStrictEqual([]);
+  });
+
+  it("finds a swap of equal texts under different ids", () => {
+    const b = [h("Uvod"), p("Isti tekst."), h("Metoda"), p("Isti tekst.")];
+    const moves = moveSummary(b, b, ids("h1", "a", "h2", "b"), ids("h1", "b", "h2", "a"));
+    expect(moves.length).toBeGreaterThan(0);
+    expect(moves.every((m) => m.state === "moved")).toBe(true);
+  });
+
+  it("does not report unchanged blocks when the diff falls back for size", () => {
+    const many = (first: string, last: string) => [
+      p(first),
+      ...Array.from({ length: 1999 }, (_, k) => p(`Blok ${k}.`)),
+      p(last),
+    ];
+    const idsOf = Array.from({ length: 2001 }, (_, k) => `id-${k}`);
+    const moves = moveSummary(many("A", "Z"), many("A2", "Z2"), idsOf, idsOf);
+    expect(moves.map((m) => m.state)).toStrictEqual(["changed", "changed"]);
+  });
+
+  it("reads ids in the order of blocksOf", () => {
+    const text = (value: string) => ({ type: "text", text: value, marks: [] });
+    expect(
+      blockIdsOf(
+        doc([
+          { type: "paragraph", id: ID, children: [text("A")] },
+          { type: "paragraph", children: [text("B")] },
+        ]),
+      ),
+    ).toStrictEqual([ID, null]);
   });
 });

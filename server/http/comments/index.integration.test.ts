@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCommentDelay, createTeacherNotes } from "../../database/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { diffBlocks } from "../../evidence/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import {
@@ -379,6 +380,7 @@ it("answers the changes without asking for a comparison before a review or when 
     toRevision: null,
     changed: false,
     blocks: [],
+    moves: [],
   });
   reviewRows(null, 4, [4]);
   expect(await (await changes()).json()).toMatchObject({ fromRevision: null, toRevision: 4 });
@@ -390,6 +392,7 @@ it("answers the changes without asking for a comparison before a review or when 
     toRevision: 4,
     changed: false,
     blocks: [],
+    moves: [],
   });
   // Reviewed before anything was submitted: no submission is the baseline.
   reviewRows(1, 4, [3]);
@@ -407,6 +410,7 @@ it("shows nothing the student wrote after the submission when no new submission 
     toRevision: 5,
     changed: false,
     blocks: [],
+    moves: [],
   });
   expect(compare).not.toHaveBeenCalled();
 });
@@ -418,7 +422,15 @@ it("compares the last reviewed submission with the last submission, never the cu
   ];
   // Rounds at 2 and 5; reviewed at 3 (after the first submission); the live text is at 9.
   reviewRows(3, 9, [2, 5]);
-  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks });
+  const moves = [
+    {
+      nodeId: "izmisljeni-blok",
+      state: "moved",
+      from: { position: 2, heading: "Uvod" },
+      to: { position: 3, heading: "Metoda" },
+    },
+  ];
+  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: 3,
     currentRevision: 9,
@@ -426,6 +438,7 @@ it("compares the last reviewed submission with the last submission, never the cu
     toRevision: 5,
     changed: true,
     blocks,
+    moves,
   });
   expect(compare).toHaveBeenCalledWith("izmisljeni-rad", 2, 5);
   expect(compare).not.toHaveBeenCalledWith("izmisljeni-rad", expect.anything(), 9);
@@ -435,8 +448,88 @@ it("compares the last reviewed submission with the last submission, never the cu
     from: 2,
     to: 4,
     blocks: [{ kind: "paragraph", text: "Isti.", change: "unchanged" }],
+    moves: [],
   });
   expect(((await (await changes()).json()) as { changed: boolean }).changed).toBe(false);
+});
+
+it("reports the preceding section on both sides of a moved heading", async () => {
+  const intro = { kind: "heading", level: 1, text: "Uvod" } as const;
+  const method = { kind: "heading", level: 1, text: "Metoda" } as const;
+  const heading = { kind: "heading", level: 2, text: "Mjerenja" } as const;
+  const introText = { kind: "paragraph", text: "Pitanje." } as const;
+  const methodText = { kind: "paragraph", text: "Postupak." } as const;
+  const before = [intro, heading, introText, method, methodText];
+  const after = [intro, introText, method, heading, methodText];
+  const blocks = diffBlocks(before, after);
+  const moves = [
+    {
+      nodeId: ID,
+      state: "moved",
+      from: { position: 1, heading: "Uvod" },
+      to: { position: 3, heading: "Metoda" },
+    },
+  ];
+  reviewRows(3, 9, [2, 5]);
+  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
+
+  const response = await changes();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    fromRevision: 2,
+    toRevision: 5,
+    changed: true,
+    moves: [
+      {
+        nodeId: ID,
+        state: "moved",
+        from: { position: 1, heading: "Uvod" },
+        to: { position: 3, heading: "Metoda" },
+      },
+    ],
+  });
+  expect(compare).toHaveBeenCalledExactlyOnceWith("izmisljeni-rad", 2, 5);
+});
+
+it("reports a move when two submitted blocks with identical text swap ids", async () => {
+  const submitted = [
+    { kind: "paragraph", text: "Isti." },
+    { kind: "paragraph", text: "Isti." },
+  ] as const;
+  const blocks = diffBlocks(submitted, submitted);
+  const moves = [
+    {
+      nodeId: ID,
+      state: "moved",
+      from: { position: 0, heading: null },
+      to: { position: 1, heading: null },
+    },
+  ];
+  reviewRows(3, 9, [2, 5]);
+  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
+
+  const response = await changes();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toStrictEqual({
+    reviewedRevision: 3,
+    currentRevision: 9,
+    fromRevision: 2,
+    toRevision: 5,
+    changed: true,
+    blocks: [
+      { kind: "paragraph", text: "Isti.", change: "unchanged" },
+      { kind: "paragraph", text: "Isti.", change: "unchanged" },
+    ],
+    moves: [
+      {
+        nodeId: ID,
+        state: "moved",
+        from: { position: 0, heading: null },
+        to: { position: 1, heading: null },
+      },
+    ],
+  });
+  expect(compare).toHaveBeenCalledExactlyOnceWith("izmisljeni-rad", 2, 5);
 });
 
 it.each([

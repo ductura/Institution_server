@@ -166,6 +166,14 @@ describe("compareWorkVersions", () => {
         { change: "added", kind: "paragraph", text: "odlomak lorem." },
         { change: "added", kind: "paragraph", text: "Drugi odlomak ipsum." },
       ],
+      moves: [
+        {
+          nodeId: "00000000-0000-4000-8000-000000000000",
+          state: "changed",
+          from: { position: 0, heading: null },
+          to: { position: 0, heading: null },
+        },
+      ],
     });
     expect(await compareWorkVersions(deps, DOCUMENT, 2, 3)).toStrictEqual({
       status: "ok",
@@ -175,6 +183,14 @@ describe("compareWorkVersions", () => {
         { change: "removed", kind: "paragraph", text: "Prvi odlomak lorem." },
         { change: "added", kind: "paragraph", text: "odlomak lorem." },
         { change: "unchanged", kind: "paragraph", text: "Drugi odlomak ipsum." },
+      ],
+      moves: [
+        {
+          nodeId: "00000000-0000-4000-8000-000000000000",
+          state: "changed",
+          from: { position: 0, heading: null },
+          to: { position: 0, heading: null },
+        },
       ],
     });
   });
@@ -367,6 +383,14 @@ describe("compareWorkVersions of a work of document v2", () => {
       blocks: [
         { change: "removed", kind: "paragraph", text: "Prvi izmisljeni " },
         { change: "added", kind: "paragraph", text: "Prvi izmisljeni odlomak lorem." },
+      ],
+      moves: [
+        {
+          nodeId: "00000000-0000-4000-8000-000000000000",
+          state: "changed",
+          from: { position: 0, heading: null },
+          to: { position: 0, heading: null },
+        },
       ],
     });
   });

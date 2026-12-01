@@ -31,7 +31,15 @@ import {
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
 import { isReplayDocumentId } from "../index.ts";
 
-import { blocksOf, type CompareEntry, diffBlocks, MAX_COMPARE_BLOCKS } from "./blocks.ts";
+import {
+  blockIdsOf,
+  blocksOf,
+  type CompareEntry,
+  type CompareMove,
+  diffBlocks,
+  MAX_COMPARE_BLOCKS,
+  moveSummary,
+} from "./blocks.ts";
 
 /** The most segments one comparison replays: the later revision may be at most this. */
 export const MAX_COMPARE_SEGMENTS = 10_000;
@@ -71,7 +79,7 @@ export type CompareUnavailableReason =
   | "document_unreadable";
 
 export type CompareResult =
-  | { status: "ok"; from: number; to: number; blocks: CompareEntry[] }
+  | { status: "ok"; from: number; to: number; blocks: CompareEntry[]; moves: CompareMove[] }
   /** Another's, an unknown or a malformed work, or a revision the record does not hold. */
   | { status: "not_found" | "unauthenticated" | "invalid_input" | "too_large" }
   /** The reason is a closed code for the server's own record, never for the answer. */
@@ -247,5 +255,9 @@ export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown
   if (before.length > MAX_COMPARE_BLOCKS || after.length > MAX_COMPARE_BLOCKS) {
     return { status: "too_large" };
   }
-  return { status: "ok", from, to, blocks: diffBlocks(before, after) };
+  const beforeIds = blockIdsOf(texts.from);
+  const afterIds = blockIdsOf(texts.to);
+  const moves =
+    beforeIds === null || afterIds === null ? [] : moveSummary(before, after, beforeIds, afterIds);
+  return { status: "ok", from, to, blocks: diffBlocks(before, after), moves };
 }

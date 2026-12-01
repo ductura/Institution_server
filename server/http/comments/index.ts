@@ -469,9 +469,9 @@ export function createWorkReviewRoutes(
           const { reviewedRevision, currentRevision } = state;
           const { fromRevision, toRevision } = roundOf(state);
           const head = { reviewedRevision, currentRevision, fromRevision, toRevision };
-          // No baseline, or no submission since: the comparison is not asked (and no access log row).
+          // No submitted range means no comparison and no access log row.
           if (fromRevision === null || toRevision === null || toRevision <= fromRevision) {
-            return sendJson(response, 200, { ...head, changed: false, blocks: [] });
+            return sendJson(response, 200, { ...head, changed: false, blocks: [], moves: [] });
           }
           const result = await compareFor(scope.token).compare(
             scope.documentId,
@@ -481,8 +481,11 @@ export function createWorkReviewRoutes(
           if (result.status === "ok") {
             return sendJson(response, 200, {
               ...head,
-              changed: result.blocks.some((block) => block.change !== "unchanged"),
+              changed:
+                result.moves.length > 0 ||
+                result.blocks.some((block) => block.change !== "unchanged"),
               blocks: result.blocks,
+              moves: result.moves,
             });
           }
           if (result.status === "unauthenticated")

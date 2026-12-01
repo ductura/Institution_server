@@ -402,6 +402,18 @@ const ChangeBlock = Type.Union([
   }),
 ]);
 
+const MovePlace = closed({
+  position: Type.Integer({ minimum: 0, maximum: 10_000 }),
+  heading: Type.Union([Type.String(), Type.Null()]),
+});
+
+const BlockMove = closed({
+  nodeId: Type.String({ minLength: 1, maxLength: 64 }),
+  state: literals(["moved", "changed"]),
+  from: MovePlace,
+  to: MovePlace,
+});
+
 export const workChangesSinceReviewGet = defineRoute({
   id: "work.changes-since-review.get",
   method: "GET",
@@ -415,7 +427,7 @@ export const workChangesSinceReviewGet = defineRoute({
     {
       status: 200,
       description:
-        "the changes of the round since the last review, between two submitted revisions: fromRevision is the last submission at or before reviewedRevision and toRevision the last submission of the work; blocks is the difference from fromRevision to toRevision and never contains text written after the last submission (currentRevision only says how far the live text is). Either is null when there is no such submission (no review yet, or nothing submitted at or before it): then changed is false and blocks is empty, as when toRevision is fromRevision. The server always sends both fields.",
+        "the changes of the round since the last review, between two submitted revisions. fromRevision is the last submission at or before reviewedRevision and toRevision is the last submission of the work. currentRevision reports how far the live text is. blocks and moves describe only the submitted range. If a submission is missing or the range is empty, changed is false and both lists are empty. The server always sends fromRevision and toRevision. moves names blocks that kept their id. moved means the same text at another position. changed means the same id with different text. changed is true if there is a move entry or a block is added or removed, including when moved blocks have identical text. from and to give the block index and nearest preceding heading (null before the first heading) in the two submitted revisions.",
       body: closed({
         reviewedRevision: Type.Union([Revision, Type.Null()]),
         currentRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
@@ -423,6 +435,7 @@ export const workChangesSinceReviewGet = defineRoute({
         toRevision: Type.Optional(Type.Union([Revision, Type.Null()])),
         changed: Type.Boolean(),
         blocks: Type.Array(ChangeBlock, { maxItems: 10_000 }),
+        moves: Type.Optional(Type.Array(BlockMove, { maxItems: 10_000 })),
       }),
     },
   ],
