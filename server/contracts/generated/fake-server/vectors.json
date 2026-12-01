@@ -11141,6 +11141,863 @@
     }
   },
   {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "merged",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courseId": "00000000-0000-4000-8000-000000281001",
+        "resolution": "merged"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "kept",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "kept",
+        "targetCourseId": null
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courseId": "00000000-0000-4000-8000-000000281001",
+        "resolution": "kept"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000281218"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000281219"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000028121a"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1025"
+      },
+      "rawBody": "{\"resolution\":\"merged\",\"targetCourseId\":\"00000000-0000-4000-8000-000000281002\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000028121b"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"resolution\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000028121c"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000028121d"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000028121e"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"res"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000028121f"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"resolution\":\"merged\",\"targetCourseId\":\"00000000-0000-4000-8000-000000281002\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000281220"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"resolution\":\"merged\",\"targetCourseId\":\"00000000-0000-4000-8000-000000281002\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000281221"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000281222"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000281223"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "not-an-administrator",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000281224"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "kept-with-target",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "kept",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281225"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "merged-without-target",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": null
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281226"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "resolution-outside",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "dropped",
+        "targetCourseId": null
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281227"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "target-of-another-year",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281228"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000281229"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "conflict",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "kept",
+        "targetCourseId": null
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-00000028122a"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "course-has-assignment",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000281001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-00000028122b"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-opening-resolution.post",
+    "name": "malformed-course",
+    "request": {
+      "params": {
+        "courseId": "nije-id"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "resolution": "merged",
+        "targetCourseId": "00000000-0000-4000-8000-000000281002"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000028122c"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-openings.get",
+    "name": "list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courses": [
+          {
+            "courseId": "00000000-0000-4000-8000-000000281001",
+            "name": "Izmišljeni kolegij",
+            "academicYear": "2026/2027",
+            "aiPolicy": "partially_allowed",
+            "openedBy": "00000000-0000-4000-8000-000000281011",
+            "openedAt": "2026-11-30T09:00:00.000Z",
+            "state": "pending",
+            "resolvedAt": null,
+            "mergedInto": null,
+            "similarCourseId": "00000000-0000-4000-8000-000000281002"
+          },
+          {
+            "courseId": "00000000-0000-4000-8000-000000281003",
+            "name": "Izmišljeni kolegij",
+            "academicYear": "2025/2026",
+            "aiPolicy": "partially_allowed",
+            "openedBy": "00000000-0000-4000-8000-000000281011",
+            "openedAt": "2026-11-30T09:00:00.000Z",
+            "state": "merged",
+            "resolvedAt": "2026-11-30T11:00:00.000Z",
+            "mergedInto": "00000000-0000-4000-8000-000000281002",
+            "similarCourseId": null
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-openings.get",
+    "name": "kept",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courses": [
+          {
+            "courseId": "00000000-0000-4000-8000-000000281001",
+            "name": "Izmišljeni kolegij",
+            "academicYear": "2026/2027",
+            "aiPolicy": "partially_allowed",
+            "openedBy": "00000000-0000-4000-8000-000000281011",
+            "openedAt": "2026-11-30T09:00:00.000Z",
+            "state": "kept",
+            "resolvedAt": "2026-11-30T11:00:00.000Z",
+            "mergedInto": null,
+            "similarCourseId": null
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-openings.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courses": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-openings.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000281214"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-openings.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000281215"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-openings.get",
+    "name": "query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "stanje": "pending"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281216"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-openings.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000281217"
+      }
+    }
+  },
+  {
     "route": "institution.admin-courses.get",
     "name": "courses",
     "request": {
@@ -42498,7 +43355,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.209.0",
+        "apiVersion": "1.213.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -42514,7 +43371,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.209.0",
+        "apiVersion": "1.213.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -86943,6 +87800,615 @@
     }
   },
   {
+    "route": "teacher.course-openings.post",
+    "name": "created",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "outcome": "created",
+        "courseId": "00000000-0000-4000-8000-000000281001",
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "enrollmentCode": "A1B2-C3D4-E5F6-0718",
+        "enrollmentCodeValidUntil": "2026-12-30T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "existing-not-member",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "outcome": "existing",
+        "courseId": "00000000-0000-4000-8000-000000281002",
+        "name": "Izmišljeni Kolegij",
+        "academicYear": "2026/2027",
+        "isMember": false
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "existing-member",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "izmišljeni   kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "outcome": "existing",
+        "courseId": "00000000-0000-4000-8000-000000281001",
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "isMember": true
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000281201"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000281202"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000281203"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2049"
+      },
+      "rawBody": "{\"name\":\"Izmi\\u0161ljeni kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000281204"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"name\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000281205"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000281206"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000281207"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"na"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000281208"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"name\":\"Izmi\\u0161ljeni kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000281209"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"name\":\"Izmi\\u0161ljeni kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000028120a"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000028120b"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000028120c"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "not-a-teacher",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000028120d"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "empty-name",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000028120e"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "name-with-space-at-end",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij ",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000028120f"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "academic-year-form",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026-2027",
+        "aiPolicy": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281210"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "ai-policy-outside",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "allowed"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281211"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "unknown-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "institutionId": "00000000-0000-4000-8000-000000281003"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281212"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "missing-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Izmišljeni kolegij",
+        "academicYear": "2026/2027"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281213"
+      }
+    }
+  },
+  {
     "route": "teacher.course-students.get",
     "name": "course-students",
     "request": {
@@ -87121,7 +88587,8 @@
                 "opensAt": "2026-10-01T08:00:00.000Z",
                 "dueAt": "2026-12-15T22:59:00.000Z",
                 "currentVersion": 2,
-                "enrolledStudents": 14
+                "enrolledStudents": 14,
+                "requestKey": "7b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"
               }
             ]
           },
@@ -108612,6 +110079,8 @@
       "body": {
         "reviewedRevision": null,
         "currentRevision": 4,
+        "fromRevision": null,
+        "toRevision": 4,
         "changed": false,
         "blocks": []
       }
@@ -108636,7 +110105,9 @@
       },
       "body": {
         "reviewedRevision": 4,
-        "currentRevision": 4,
+        "currentRevision": 6,
+        "fromRevision": 4,
+        "toRevision": 4,
         "changed": false,
         "blocks": []
       }
@@ -108661,7 +110132,9 @@
       },
       "body": {
         "reviewedRevision": 2,
-        "currentRevision": 4,
+        "currentRevision": 6,
+        "fromRevision": 2,
+        "toRevision": 4,
         "changed": true,
         "blocks": [
           {
@@ -120997,6 +122470,579 @@
         "messageKey": "errors.pdfNoTextLayer",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-0000000000d0"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "review",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAAAAfl3MVIwQ4AAAAJwBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH2Qy07DMBBFf8XyFsUOLBBCSbrgsQQW5QNG9iSx8Eset5S/Z9KWLlDbpX0fZ3S71S54scVCLsVe3qpWCowmWRenXn6uX5sHuRq69U9GEmyN1Mu51vyoNZkZA5BKGSMrYyoBKj/LpDOYL5hQ37XtvTYpVoy1qUuHHLpnHGHjq3jZ8fcBW9CTFE8H48LqJeTsnYHKut5G+4/SHAmKk3sPzS7TDRukPktYlMuAY+6ddyjOoviAUt8gsEt/p2K1TWYTOKmu15y5M42jM3jKL225JINEPHDw6qQEcPHvfr2fe/gFUEsDBBQAAAAIAAAAfl02V97cogAAABgBAAALAAAAX3JlbHMvLnJlbHONzzsOwjAMBuCrRN6pCwNCqGkXhNQVlQNEiZtGNA8l4XV7MjBQxMBo+/dnuekedmY3isl4x2Fd1cDISa+M0xzOw3G1g65tTjSLXBJpMiGxsuIShynnsEdMciIrUuUDuTIZfbQilzJqDEJehCbc1PUW46cBS5P1ikPs1RrY8Az0j+3H0Ug6eHm15PKPE1+JIouoKXO4+6hQvdtVYQHbBhcvti9QSwMEFAAAAAgAAAB+XWTH6/KhAAAADwEAABwAAAB3b3JkL19yZWxzL2RvY3VtZW50LnhtbC5yZWxzjc+9CsIwEAfwVwm321QHEWnaRYSuUh8gpNc02ORCcoq+vZnEgoPjff2Of9M9/SIemLKjoGBb1SAwGBpdsAquw3lzgK5tLrhoLht5djGLchKygpk5HqXMZkavc0URQ5lMlLzmUiYrozY3bVHu6nov07cBa1P0o4LUjzsQwyviPzZNkzN4InP3GPjHCzkRcSDGXFCdLLKCT6sqGsi2katk7RtQSwMEFAAAAAgAAAB+XUjUzyxGAQAAPAMAABEAAAB3b3JkL2RvY3VtZW50LnhtbK2TQU7DMBBFr2J5T5N2gVDUpDsEUpEqRA/gxtPU1PZEYzeBXoBzcBe4F45TAkiFdsFmJpl43vx829PZk9GsAXIKbc7Ho5QzsCVKZaucLx+uL674rJi2mcRyZ8B6FtZbl7U533hfZ0niyg0Y4UZYgw3f1khG+PBKVdIiyZqwBOcCzuhkkqaXiRHK8g65Qvnc5TqGBXUJd14rC/NGszZrhM55ypNimgwLYogqMleLEnJeEzigBnhxuzfq/VU/glXMgVFWUNfpY39o7CjDwL9AC2oUQ6nRiO0PwiGsEb1FD/ewBgp2QRCrZLDvoPWkUqYGqVgxElKMjir1Kx1Tz6LeglC8ASGB+mFDuTzr35Za7I/M6ioRcCbmTjjxOybK+qb8POY8WPL2Av+gbjxh2+qkvC71Bn8BJYk2HNZhH4e+/rSGh8+bUHwAUEsDBBQAAAAIAAAAfl3svqNwtAAAAPoAAAASAAAAd29yZC9mb290bm90ZXMueG1sVY1BCsIwEEWvErLWpoqIhLbuBPd6gNKObaTJhJnQSm/jYbyXU0HQzYM/w/+vOD78oEYgdhhKvclyrSA02LrQlfp6Oa0P+lgVk70hpoAJWEkhsJ1K3acUrTHc9OBrzjBCkN8NyddJInVmQmojYQPMsucHs83zvfG1C/p3U03WtSL/HOMCWpAWleVYN1DqSMBAI+jqPHv3eg53CE65eURaKU6UqV1WGClVC6UvlCnh1/IXuHoDUEsBAhQAFAAAAAgAAAB+XcxUjBDgAAAAnAEAABMAAAAAAAAAAAAAAAAAAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAAUAAAACAAAAH5dNlfe3KIAAAAYAQAACwAAAAAAAAAAAAAAAAARAQAAX3JlbHMvLnJlbHNQSwECFAAUAAAACAAAAH5dZMfr8qEAAAAPAQAAHAAAAAAAAAAAAAAAAADcAQAAd29yZC9fcmVscy9kb2N1bWVudC54bWwucmVsc1BLAQIUABQAAAAIAAAAfl1I1M8sRgEAADwDAAARAAAAAAAAAAAAAAAAALcCAAB3b3JkL2RvY3VtZW50LnhtbFBLAQIUABQAAAAIAAAAfl3svqNwtAAAAPoAAAASAAAAAAAAAAAAAAAAACwEAAB3b3JkL2Zvb3Rub3Rlcy54bWxQSwUGAAAAAAUABQBDAQAAEAUAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+        "manifestSha256": "6c6a0902d77546e5ba5e9219c675e3e549545fef5a4bdf52f0928a4587044c5c",
+        "source": "import",
+        "evidenceKind": "imported",
+        "fileFormat": "docx",
+        "content": {
+          "schemaVersion": 4,
+          "nodes": [
+            {
+              "type": "heading",
+              "id": "00000000-0000-4000-8000-000000000001",
+              "level": 1,
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Izmišljeni seminar",
+                  "marks": [
+                    "imported"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "id": "00000000-0000-4000-8000-000000000002",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Prvi odlomak",
+                  "marks": [
+                    "imported"
+                  ]
+                },
+                {
+                  "type": "footnote",
+                  "text": "Izmišljeni izvor, str. 4."
+                },
+                {
+                  "type": "text",
+                  "text": " izmišljenog rada.",
+                  "marks": [
+                    "imported"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "id": "00000000-0000-4000-8000-000000000003",
+              "rows": [
+                [
+                  "Ulaz",
+                  "Masa"
+                ],
+                [
+                  "Lišće",
+                  "12 kg"
+                ]
+              ],
+              "header": true,
+              "stripes": false,
+              "landscape": false
+            },
+            {
+              "type": "paragraph",
+              "id": "00000000-0000-4000-8000-000000000004",
+              "children": []
+            }
+          ],
+          "sources": []
+        },
+        "traces": [],
+        "omitted": [
+          {
+            "omittedKind": "image",
+            "count": 1
+          }
+        ],
+        "rawByteLength": 1641,
+        "fileName": "Seminar.docx"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000c0"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000c1"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000c2"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2802413"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==\",\"fileName\":\"Seminar.docx\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0000000000c3"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1335"
+      },
+      "rawBody": "{\"fileBase"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0000000000c4"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c5"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1419"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c6"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1335"
+      },
+      "rawBody": "{\"fi"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c7"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==\",\"fileName\":\"Seminar.docx\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c8"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==\",\"fileName\":\"Seminar.docx\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-0000000000c9"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000000ca"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "invalid-input-base64",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "nije base64!",
+        "fileName": null
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000cb"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "invalid-document",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "aXptaXNsamVuaSB0ZWtzdCwgbmlqZSBkb2N4",
+        "fileName": null
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_document",
+        "code": "invalid_document",
+        "messageKey": "errors.invalidDocument",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000cc"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "import-not-allowed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_not_allowed",
+        "code": "import_not_allowed",
+        "messageKey": "errors.importNotAllowed",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000cd"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000000000ce"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QS07DMBC9iuUtShxYIITidMFnCSzKAUb2JLHwTx63tLdn0pYuUOly5n31+tUueLHFQi5FLW/bTgqMJlkXJy0/16/NgxRUIVrwKaKWeyS5Gvr1PiMJ1kbScq41PypFZsYA1KaMkZExlQCVzzKpDOYLJlR3XXevTIoVY23q4iGH/hlH2PgqXnb8PvYo6EmKpyNxydIScvbOQGVcbaP9k9KcElpWHjg0u0w3TJDqYsKC/B9w0r3zMMVZFB9Q6hsEZqnvVKyyyWwCK9vrNhd6pnF0Bs/6xS2XZJCIFw++PSMBXPztrw5zDz9QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc4XPSwrCMBAG4KuE2du0LkSkaTcidCv1ACGZtsHmQSY+enuzcGFFcDmv72fq9mlndsdIxjsBVVECQ6e8Nm4UcOlPmz0wStJpOXuHAhYkaJv6jLNM+YQmE4hlw5GAKaVw4JzUhFZS4QO6PBl8tDLlMo48SHWVI/JtWe54/DRgbbJOC4idroD1S8i5/20/DEbh0aubRZd+RHxtZFnGEZOAh4+a63e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV0SXnfF2gAAAEcBAAARAAAAd29yZC9kb2N1bWVudC54bWxtkEFOxDAMRa8SeU/TYYFQ1XZ2CHYjAQcwjekEErtKQku5DYfhXiQFumLzbcv/P1luj+/eqZlCtMIdHKoaFPEgxvLYwePDzcU1qJiQDTph6mClCMe+XRojw5snTioDODZLB+eUpkbrOJzJY6xkIs67ZwkeUx7DqBcJZgoyUIyZ752+rOsr7dEyFOSTmLXUaZNT2Mp9Wh2ppZnRdXBLWC47gO5bvXs2Sf3dh7dfn+6F2KpI3jKGYkqbNXtKYMf/Zk5htkqME4+vyu4AGVVAg9U/+aw/d+bm7wf9N1BLAQIUABQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAAAAAAAAAAAAAAAAGQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAEh1XRJed8XaAAAARwEAABEAAAAAAAAAAAAAAAAA7wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAPgCAAAAAA==",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000000cf"
       }
     }
   },

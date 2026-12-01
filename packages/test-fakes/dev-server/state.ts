@@ -54,6 +54,11 @@ export type Course = {
   groups: Group[];
   /** Explicit assistant roster; false marks a revoked assistant. */
   teachingAssistants?: Map<string, boolean>;
+  /**
+   * Teachers of the whole course besides the holder (open course_member rows with the role
+   * teacher, e.g. those an administrator's merge brought in, NAS-KOLEGIJ-SRV).
+   */
+  teacherIds?: string[];
   codes: EnrollmentCode[];
   /** Removed students, refused by a code until a teacher lets them back. */
   removed: string[];
@@ -111,6 +116,8 @@ export type Work = {
   lastChangeAt: string | null;
   /** When the submission was asked for, or null. */
   submittedAt: string | null;
+  /** The revision of every submission so far, withdrawn or returned too (V11-RUNDA-PREDANE). */
+  submittedRevisions?: number[];
   submissionReceipt: Operations["submission.submit.post"]["success"]["body"]["receipt"] | null;
   submittedDocument: string | null;
   /** The document of `revision`: standard base64 of its JSON bytes. */
@@ -846,6 +853,7 @@ export function courseTeachers(course: Course): string[] {
   const groupTeachers = course.groups.flatMap((g) => g.teacherIds);
   return [
     course.holderId,
+    ...(course.teacherIds ?? []),
     ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
   ];
 }
@@ -876,7 +884,9 @@ export function readerOf(state: State, work: Work | undefined, account: Account 
  */
 export function visibleStudents(course: Course, account: Account): string[] {
   if (!teachesCourse(course, account)) return [];
-  if (course.holderId === account.id) return [...course.studentIds];
+  if (course.holderId === account.id || course.teacherIds?.includes(account.id)) {
+    return [...course.studentIds];
+  }
   const own = course.groups.filter((g) => g.teacherIds.includes(account.id));
   return course.studentIds.filter((id) => own.some((g) => g.studentIds.includes(id)));
 }

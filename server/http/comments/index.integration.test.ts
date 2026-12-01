@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCommentDelay, createTeacherNotes } from "../../database/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { diffBlocks, moveSummary } from "../../evidence/compare/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import {
@@ -349,21 +350,64 @@ it("marks a work reviewed with the revision the database gives, never one from t
   expect((await send("POST", "/works/izmisljeni-rad/review")).status).toBe(409);
 });
 
+const WORK = rows({
+  assignmentId: "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0a",
+  studentId: "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0b",
+});
+/** The reads of the review state: the mark, the work, the submissions, the mark again. */
+const reviewRows = (reviewed: number | null, current: number, submitted: readonly number[]) => {
+  const mark = rows({
+    reviewedRevision: reviewed === null ? null : String(reviewed),
+    currentRevision: String(current),
+  });
+  query.mockResolvedValueOnce(mark);
+  query.mockResolvedValueOnce(WORK);
+  query.mockResolvedValueOnce(
+    rows(...submitted.map((revision) => ({ kind: "submission", revision: String(revision) }))),
+  );
+  query.mockResolvedValueOnce(mark);
+};
+const changes = () =>
+  fetch(`${base()}/works/izmisljeni-rad/changes-since-review`, { headers: cookie });
+
 it("answers the changes without asking for a comparison before a review or when nothing changed", async () => {
-  const changes = () =>
-    fetch(`${base()}/works/izmisljeni-rad/changes-since-review`, { headers: cookie });
   query.mockResolvedValueOnce(rows({ reviewedRevision: null, currentRevision: "4" }));
+  query.mockResolvedValueOnce(rows());
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: null,
     currentRevision: 4,
+    fromRevision: null,
+    toRevision: null,
     changed: false,
     blocks: [],
     moves: [],
   });
-  query.mockResolvedValueOnce(rows({ reviewedRevision: "4", currentRevision: "4" }));
+  reviewRows(null, 4, [4]);
+  expect(await (await changes()).json()).toMatchObject({ fromRevision: null, toRevision: 4 });
+  reviewRows(4, 4, [4]);
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: 4,
     currentRevision: 4,
+    fromRevision: 4,
+    toRevision: 4,
+    changed: false,
+    blocks: [],
+    moves: [],
+  });
+  // Reviewed before anything was submitted: no submission is the baseline.
+  reviewRows(1, 4, [3]);
+  expect(await (await changes()).json()).toMatchObject({ fromRevision: null, changed: false });
+  expect(compare).not.toHaveBeenCalled();
+});
+
+it("shows nothing the student wrote after the submission when no new submission came", async () => {
+  // Submitted at 5, the teacher reviewed it, the student wrote on to revision 9.
+  reviewRows(5, 9, [5]);
+  expect(await (await changes()).json()).toEqual({
+    reviewedRevision: 5,
+    currentRevision: 9,
+    fromRevision: 5,
+    toRevision: 5,
     changed: false,
     blocks: [],
     moves: [],
@@ -371,14 +415,13 @@ it("answers the changes without asking for a comparison before a review or when 
   expect(compare).not.toHaveBeenCalled();
 });
 
-it("compares the reviewed revision with the current one and says whether anything changed", async () => {
-  const changes = () =>
-    fetch(`${base()}/works/izmisljeni-rad/changes-since-review`, { headers: cookie });
+it("compares the last reviewed submission with the last submission, never the current revision", async () => {
   const blocks = [
     { kind: "paragraph", text: "Stari.", change: "removed" },
     { kind: "paragraph", text: "Novi.", change: "added" },
   ];
-  query.mockResolvedValueOnce(rows({ reviewedRevision: "2", currentRevision: "4" }));
+  // Rounds at 2 and 5; reviewed at 3 (after the first submission); the live text is at 9.
+  reviewRows(3, 9, [2, 5]);
   const moves = [
     {
       nodeId: "izmisljeni-blok",
@@ -387,16 +430,19 @@ it("compares the reviewed revision with the current one and says whether anythin
       to: { position: 3, heading: "Metoda" },
     },
   ];
-  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 4, blocks, moves });
+  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
   expect(await (await changes()).json()).toEqual({
-    reviewedRevision: 2,
-    currentRevision: 4,
+    reviewedRevision: 3,
+    currentRevision: 9,
+    fromRevision: 2,
+    toRevision: 5,
     changed: true,
     blocks,
     moves,
   });
-  expect(compare).toHaveBeenCalledWith("izmisljeni-rad", 2, 4);
-  query.mockResolvedValueOnce(rows({ reviewedRevision: "2", currentRevision: "4" }));
+  expect(compare).toHaveBeenCalledWith("izmisljeni-rad", 2, 5);
+  expect(compare).not.toHaveBeenCalledWith("izmisljeni-rad", expect.anything(), 9);
+  reviewRows(2, 4, [2, 4]);
   compare.mockResolvedValueOnce({
     status: "ok",
     from: 2,
@@ -407,18 +453,59 @@ it("compares the reviewed revision with the current one and says whether anythin
   expect(((await (await changes()).json()) as { changed: boolean }).changed).toBe(false);
 });
 
+it("reports a move when two submitted blocks with identical text swap ids", async () => {
+  const submitted = [
+    { kind: "paragraph", text: "Isti." },
+    { kind: "paragraph", text: "Isti." },
+  ] as const;
+  const blocks = diffBlocks(submitted, submitted);
+  const moves = moveSummary(submitted, submitted, [ID, ID2], [ID2, ID]);
+  reviewRows(3, 9, [2, 5]);
+  compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
+
+  const response = await changes();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toStrictEqual({
+    reviewedRevision: 3,
+    currentRevision: 9,
+    fromRevision: 2,
+    toRevision: 5,
+    changed: true,
+    blocks: [
+      { kind: "paragraph", text: "Isti.", change: "unchanged" },
+      { kind: "paragraph", text: "Isti.", change: "unchanged" },
+    ],
+    moves: [
+      {
+        nodeId: ID,
+        state: "moved",
+        from: { position: 0, heading: null },
+        to: { position: 1, heading: null },
+      },
+    ],
+  });
+  expect(compare).toHaveBeenCalledExactlyOnceWith("izmisljeni-rad", 2, 5);
+});
+
 it.each([
   [{ status: "not_found" }, 404],
   [{ status: "unauthenticated" }, 401],
   [{ status: "too_large" }, 503],
   [{ status: "unavailable", reason: "record_break" }, 503],
 ])("maps the comparison %j to %i", async (result, status) => {
-  query.mockResolvedValueOnce(rows({ reviewedRevision: "2", currentRevision: "4" }));
+  reviewRows(2, 4, [2, 4]);
   compare.mockResolvedValueOnce(result);
-  const response = await fetch(`${base()}/works/izmisljeni-rad/changes-since-review`, {
-    headers: cookie,
-  });
-  expect(response.status).toBe(status);
+  expect((await changes()).status).toBe(status);
+});
+
+it("answers 404 when the history refuses and 503 for a malformed submission", async () => {
+  query.mockResolvedValueOnce(rows({ reviewedRevision: "2", currentRevision: "4" }));
+  query.mockResolvedValueOnce(WORK);
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD403" }));
+  expect((await changes()).status).toBe(404);
+  reviewRows(2, 4, [7]);
+  expect((await changes()).status).toBe(503);
+  expect(compare).not.toHaveBeenCalled();
 });
 
 it("refuses a missing session and a wrong media type, and maps the database's refusals", async () => {

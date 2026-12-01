@@ -453,6 +453,9 @@ SELECT bag_eq(
         'assignment_template_pin: assignment_template_pin_frozen 19 O',
         'milestone_template_version: milestone_template_version_immutable 27 O', 'milestone_template_version: milestone_template_version_no_truncate 34 O',
         'assignment: assignment_apply_milestone_template 5 O',
+        -- NAS-KOLEGIJ-SRV: no assignment on a course merged away (306-teacher-open-course.sql).
+        'assignment: assignment_not_on_merged_course 7 O',
+        'course_member: course_member_not_on_merged_course 7 O',
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
         'institution_role: institution_role_admin_appointed 5 O', 'institution_role: institution_role_admin_reappointed 17 O',
@@ -644,6 +647,14 @@ SELECT bag_eq(
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
     'student_assignment_differs_from_faculty_rule(p_assignment_id uuid) definer app',
     'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
+    -- NAS-KOLEGIJ-SRV (Ductus#2063): a teacher opens a course as a fallback; the administrator keeps or merges it.
+    'course_label_key(p_name text)',
+    'lock_admin_role()',
+    'refuse_merged_course_assignment() definer',
+    'refuse_merged_course_member() definer',
+    'teacher_open_course(p_name text, p_academic_year text, p_ai_policy text) definer app',
+    'admin_teacher_courses() definer app',
+    'admin_resolve_teacher_course(p_course_id uuid, p_resolution text, p_target_course_id uuid) definer app',
     'work_source_record_valid(p_id uuid, p_record jsonb)',
     'source_notes(p_document_id text, p_source_id uuid, p_method text, p_note_id uuid, p_fields jsonb) definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
@@ -3400,6 +3411,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.add_work_interview_note(text,text,text,bytea)'),
   ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
   ('institution.admin_create_course(text,text,text,uuid)'), ('institution.allow_student_return(uuid,uuid)'),
+  -- 306-teacher-open-course.sql
+  ('institution.admin_resolve_teacher_course(uuid,text,uuid)'), ('institution.admin_teacher_courses()'),
+  ('institution.teacher_open_course(text,text,text)'),
   ('institution.approve_mentorship_request(uuid)'), ('institution.assign_group_student(uuid,uuid)'),
   ('institution.assign_group_teacher(uuid,uuid)'), ('institution.assignment_grade_state(uuid)'),
   ('institution.assignment_groups(uuid)'), ('institution.close_consultation_slot(text,uuid,text,text)'),

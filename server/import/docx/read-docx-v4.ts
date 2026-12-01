@@ -1,0 +1,70 @@
+// Reads a received DOCX into a Ductura document v4, its traces and what it
+// left out (UVOZ-DOCX-FUSNOTE-SRV; ADR docs/adr/import-manifest-v2.md §5).
+// The same pure function and fixed order as readDocx (read-docx.ts): size,
+// format, ZIP container, package rules, XML, the document, then the content
+// bound of a segment (L2). The first failure is the answer, a code from the
+// contract's closed list. Only the footnotes part is read beyond v2.
+import {
+  canonicalizeJcs,
+  MAX_EVIDENCE_SEGMENT_BYTES,
+  validateDocumentV4,
+  type CanonicalDocumentV4,
+} from "../../domain/index.ts";
+import type {
+  ImportOmittedV2,
+  ImportReadLimitsV1,
+  ImportReadRejectCode,
+  ImportTraceV1,
+} from "../../contracts/index.ts";
+
+import { convertDocumentV4 } from "./convert-v4.ts";
+import { readPackage } from "./package.ts";
+import { openZip } from "./zip.ts";
+
+export type DocxReadV4 =
+  | {
+      readonly ok: true;
+      readonly content: CanonicalDocumentV4;
+      /** JCS of the content: the text whose SHA-256 is `contentSha256`. */
+      readonly contentCanonical: string;
+      readonly traces: ImportTraceV1[];
+      readonly omitted: ImportOmittedV2[];
+    }
+  | { readonly ok: false; readonly code: ImportReadRejectCode };
+
+const ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04];
+
+export function readDocxV4(
+  bytes: Uint8Array,
+  limits: ImportReadLimitsV1,
+  uuid?: () => string,
+): DocxReadV4 {
+  if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
+  if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
+  if (!ZIP_MAGIC.every((byte, i) => bytes[i] === byte)) {
+    return { ok: false, code: "FORMAT_NOT_ALLOWED" };
+  }
+  const zip = openZip(bytes, limits);
+  if (!zip.ok) return zip;
+  const pkg = readPackage(zip.archive, limits, { footnotes: true });
+  if (!pkg.ok) return pkg;
+  const converted = convertDocumentV4(pkg.parts, uuid);
+  if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
+  if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
+  const checked = validateDocumentV4({ schemaVersion: 4, nodes: converted.nodes, sources: [] });
+  // The converter only builds what document v4 takes; a refusal here is a bug, read as a broken package.
+  if (!checked.ok) return { ok: false, code: "PACKAGE_INVALID" };
+  const content = checked.doc;
+  const contentCanonical = canonicalizeJcs(content);
+  // L2: too much text for one segment is refused, never cut.
+  if (Buffer.byteLength(contentCanonical, "utf8") > MAX_EVIDENCE_SEGMENT_BYTES) {
+    return { ok: false, code: "CONTENT_TOO_LARGE" };
+  }
+  return {
+    ok: true,
+    content,
+    contentCanonical,
+    traces: converted.traces,
+    omitted: converted.omitted,
+  };
+}

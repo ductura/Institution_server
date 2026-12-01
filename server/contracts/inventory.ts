@@ -1082,6 +1082,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7062877544",
   },
+  // UVOZ-DOCX-FUSNOTE-SRV (Daniel's decision, Ductus#2063 c.7294209616): a DOCX read as document v4 for review, nothing stored; Ductus has no such route.
+  "app/api/works/[documentId]/imports/preview/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7294209616",
+  },
   // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the providers of a cloud import and whether each is on; Ductus has no such route.
   "app/api/cloud-imports/providers/route.ts": {
     methods: ["GET"],
@@ -1388,6 +1393,19 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/courses/[courseId]/assignments-copy/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7277908663",
+  },
+  // NAS-KOLEGIJ-SRV: a teacher opens a course as a fallback; the administrator keeps or merges it.
+  "app/api/teacher/course-openings/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7293943910",
+  },
+  "app/api/institution/admin/course-openings/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7293943910",
+  },
+  "app/api/institution/admin/course-openings/[courseId]/resolution/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7293943910",
   },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {

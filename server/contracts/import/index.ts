@@ -5,4 +5,5 @@ export * from "./file-name.ts";
 export * from "./import-event.ts";
 export * from "./limits.ts";
 export * from "./manifest.ts";
+export * from "./manifest-v2.ts";
 export * from "./package-rules.ts";

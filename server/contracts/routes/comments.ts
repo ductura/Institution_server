@@ -15,8 +15,13 @@ import { MUTATION_GUARD } from "./shared.ts";
 //   the bank        the teacher's saved comment templates (SRV-8B), private to
 //                   their author; the student has no route to them
 //   the review mark the revision of a work the teacher last reviewed, the
-//                   teacher's own record; changes-since-review compares it
-//                   with the current revision through the comparison of SRV-9E
+//                   teacher's own record
+//   the round       changes-since-review compares two submitted revisions
+//                   through the comparison of SRV-9E (V11-RUNDA-PREDANE): from
+//                   the last submission at or before the review mark to the
+//                   last submission of the work. What the student wrote after
+//                   a submission is never in it; the current text is only in
+//                   the live view of the work.
 
 const CODE_POINT = "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]";
 const END = "(?![\\s\\S])";
@@ -422,10 +427,12 @@ export const workChangesSinceReviewGet = defineRoute({
     {
       status: 200,
       description:
-        "the changes since the last review. moves (added to the response, so an older client still reads the same blocks) names the blocks that kept their id: moved is the same block with the same text at another place, which blocks shows as one removed and one added block; changed is the same block with other text. from is the place in the reviewed revision and to in the current one: position is the index of the block and heading the text of the nearest heading before it (null before the first).",
+        "the changes of the round since the last review, between two submitted revisions. fromRevision is the last submission at or before reviewedRevision and toRevision is the last submission of the work. currentRevision reports how far the live text is. blocks and moves describe only the submitted range. If a submission is missing or the range is empty, changed is false and both lists are empty. The server always sends fromRevision and toRevision. moves names blocks that kept their id. moved means the same text at another position. changed means the same id with different text. changed is true if there is a move entry or a block is added or removed, including when moved blocks have identical text. from and to give the block index and nearest preceding heading (null before the first heading) in the two submitted revisions.",
       body: closed({
         reviewedRevision: Type.Union([Revision, Type.Null()]),
         currentRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+        fromRevision: Type.Optional(Type.Union([Revision, Type.Null()])),
+        toRevision: Type.Optional(Type.Union([Revision, Type.Null()])),
         changed: Type.Boolean(),
         blocks: Type.Array(ChangeBlock, { maxItems: 10_000 }),
         moves: Type.Optional(Type.Array(BlockMove, { maxItems: 10_000 })),

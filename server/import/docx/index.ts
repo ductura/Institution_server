@@ -4,3 +4,10 @@ export { readDocx, type DocxRead } from "./read-docx.ts";
 export { cleanText } from "./convert.ts";
 export { attributeOf, elementsOf, readXml, type XmlElement } from "./xml.ts";
 export { openZip, type ZipArchive } from "./zip.ts";
+// The v4 reader (UVOZ-DOCX-FUSNOTE-SRV): footnotes, tables and what was left out.
+export {
+  prepareDocxImportV4,
+  type DocxImportPreparedV4,
+  type DocxImportPreviewV4,
+} from "./prepare-v4.ts";
+export { readDocxV4, type DocxReadV4 } from "./read-docx-v4.ts";

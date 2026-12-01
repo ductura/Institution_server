@@ -8,5 +8,6 @@
 - `convert.ts`: glavni dio u dokument v2 (odlomak, naslov 1 do 3, stavka popisa, citat, podebljano, kurziv); obrisani tekst, kodovi polja, crteži i okviri ne ulaze; autor, datum i rsid se ne čitaju.
 - `read-docx.ts`: cijelo čitanje stalnim redom, s granicom sadržaja odsječka (`CONTENT_TOO_LARGE`).
 - `prepare.ts`: manifest s tri hasha (provjeren čitačem ugovora) i normalizirani naziv datoteke izvan svakog hasha (D-292).
+- `convert-v4.ts`, `read-docx-v4.ts`, `prepare-v4.ts` (UVOZ-DOCX-FUSNOTE-SRV, ADR [manifest uvoza v2](../../../docs/adr/import-manifest-v2.md) §5): isti prolaz kao v2, ali u dokument v4: fusnota kao atom `footnote`, tablica kao tablica v4, tekst s oznakom `imported`, te popis izostavljenog po vrsti i broju u manifestu `ductus-import-manifest-v2`. Dio fusnota (`package.ts`, `footnotes: true`) čita se samo za v4.
 
 Testovi grade izmišljene pakete u memoriji (`fixtures.test-support.ts`); u repou nema binarnih datoteka.

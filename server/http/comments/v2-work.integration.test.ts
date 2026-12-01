@@ -22,7 +22,7 @@ afterEach(async () => {
   running = undefined;
 });
 
-/** Reviewed at revision 1, now at 3; the source lists the record, the storage holds it. */
+/** Submitted and reviewed at revision 1, submitted again at 3; the storage holds the record. */
 async function serve(work: V2Work) {
   const store = new InMemoryEvidencePayloadStore();
   for (const [index, canonicalPayload] of work.segments.entries()) {
@@ -47,6 +47,18 @@ async function serve(work: V2Work) {
     if (text.includes("collaboration.get_work_review")) {
       return { rows: [{ reviewedRevision: "1", currentRevision: "3" }], rowCount: 1 };
     }
+    if (text.includes("app.teacher_work_get")) {
+      const row = {
+        assignmentId: "00000000-0000-4000-8000-0000000000e4",
+        studentId: "00000000-0000-4000-8000-0000000000e5",
+      };
+      return { rows: [row], rowCount: 1 };
+    }
+    if (text.includes("app.teacher_submission_history")) {
+      // Submitted at 1 (reviewed) and again at 3: the round compares the two.
+      const rows = ["1", "3"].map((revision) => ({ kind: "submission", revision }));
+      return { rows, rowCount: rows.length };
+    }
     throw new Error("unexpected statement");
   }) as unknown as ActorTransaction["query"];
   const withActor: WithActor = (_token, run) => run({ query });
@@ -69,6 +81,8 @@ it("answers the changes of a document v2 work replayed from v2 revision 0", asyn
   expect(await response.json()).toStrictEqual({
     reviewedRevision: 1,
     currentRevision: 3,
+    fromRevision: 1,
+    toRevision: 3,
     changed: true,
     blocks: [
       { kind: "paragraph", text: "Prvi izmisljeni ", change: "removed" },

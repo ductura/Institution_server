@@ -2,7 +2,7 @@
 
 F4-PM2-R18 (M8.10), `Risk: critical`.
 
-**Status: PRIHVAĆENO** (vlasnik, 27. 11. 2026.). Ductusova strana ugovora odsječka v4 (golden vektori bajt po bajt isti u oba repoa) zaseban je zadatak u Ductus repou, a ovaj repo je ne dira. `ductus-import-manifest-v1` i [`import-contract.md`](import-contract.md) vrijede bez promjene.
+**Status: PRIHVAĆENO** (vlasnik, 27. 11. 2026.; dopuna §5 o izostavljenom i uvozu DOCX-a u dokument v4 prihvaćena 30. 11. 2026., Ductus#2063, odgovor na BLOK c.7294028633: „Da, odobravam”). Ductusova strana ugovora odsječka v4 (golden vektori bajt po bajt isti u oba repoa) zaseban je zadatak u Ductus repou, a ovaj repo je ne dira. `ductus-import-manifest-v1` i [`import-contract.md`](import-contract.md) vrijede bez promjene.
 
 ## Kontekst
 
@@ -21,15 +21,17 @@ Pisac ostaje isti: manifest i dalje stvara samo poslužitelj. Čitač prihvaća 
 
 Razlike prema v1:
 
-| Polje                 | v1                            | v2                          |
-| --------------------- | ----------------------------- | --------------------------- |
-| `manifestSchema`      | `ductus-import-manifest-v1`   | `ductus-import-manifest-v2` |
-| `fileFormat`          | `docx`, `pdf`                 | `docx`, `pdf`, `odt`        |
-| `traces` uz `docx`    | obvezan, može biti `[]`       | isto                        |
-| `traces` uz `pdf`     | zabranjen                     | obvezan, može biti `[]`     |
-| `traces` uz `odt`     | —                             | obvezan, može biti `[]`     |
-| `importKind` uz `odt` | —                             | samo `file-upload`          |
-| `savedAt`             | samo `cloud-version` + `docx` | isto                        |
+| Polje                  | v1                            | v2                                                                 |
+| ---------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `manifestSchema`       | `ductus-import-manifest-v1`   | `ductus-import-manifest-v2`                                        |
+| `fileFormat`           | `docx`, `pdf`                 | `docx`, `pdf`, `odt`                                               |
+| `traces` uz `docx`     | obvezan, može biti `[]`       | isto                                                               |
+| `traces` uz `pdf`      | zabranjen                     | obvezan, može biti `[]`                                            |
+| `traces` uz `odt`      | —                             | obvezan, može biti `[]`                                            |
+| `importKind` uz `odt`  | —                             | samo `file-upload`                                                 |
+| `savedAt`              | samo `cloud-version` + `docx` | isto                                                               |
+| `contentSchemaVersion` | —                             | `4` uz `docx`, `2` uz `pdf` i `odt` (§5)                           |
+| `omitted`              | —                             | uz `docx` obvezan, može biti `[]`; uz `pdf` i `odt` zabranjen (§5) |
 
 Element traga je isti kao u v1: `{traceKind, count}`, `count ≥ 1`, najviše tri elementa, svaka vrsta jednom, kanonskim redom. Kanonski oblik, red ključeva i tri hasha računaju se kao u v1.
 
@@ -67,6 +69,39 @@ Poslužitelj tragove računa sam iz primljenih bajtova. Razlika prema klijentovo
 4. **Tragovi u PDF čitaču** (`server/import/pdf/`): broji `/Annot` podtipa `Text` i `FreeText`, uz granicu broja anotacija po stranici i ukupno.
 
 Koraci 2–4 ne počinju prije koraka 1.
+
+## 5. Izostavljeno i DOCX kao dokument v4 (dopuna 30. 11. 2026.)
+
+Zadatak UVOZ-DOCX-FUSNOTE-SRV. Vlasnik je odobrio: (a) novu aditivnu rutu uvoza koja vraća dokument v4 s fusnotama i tablicama, a `work.imports.post` (v2), njezin odgovor, ADR [`import-contract.md`](import-contract.md), odsječak v4 i golden vektori v1 ostaju nepromijenjeni (bez `contracts:breaking`); (b) manifest v2 s tragom izostavljenog (vrsta i broj). `ImportTraceV1` i manifest v1 ostaju kakvi jesu.
+
+### 5.1 Manifest
+
+- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` za DOCX, `2` za PDF i ODT. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
+- `omitted` je popis `{omittedKind, count}`, `count ≥ 1`, svaka vrsta najviše jednom, kanonskim redom (redoslijed kodnih jedinica, kao JCS): `comment`, `endnote`, `equation`, `field`, `footnote`, `headerFooter`, `image`, `table`, `textBox`. Samo vrsta i broj: nikad tekst, autor, datum ni naziv datoteke (M1, M15, K8, D-292).
+- Uz `pdf` i `odt` ključa `omitted` nema, jer njihovi čitači ništa ne broje. Prazan popis značio bi „ništa nije izostavljeno”, a to nitko nije provjerio.
+- B3: poslužitelj popis računa sam; razlika daje novi kod `OMITTED_MISMATCH` (popis `IMPORT_MANIFEST_V2_REJECT_CODES`). Kodovi v1 se ne mijenjaju.
+- Golden vektori SRV strane su u `server/contracts/import/golden-vectors/import-manifest-v2.json` (računati Pythonom, izvan koda pod testom). Ductusova strana je zaseban zadatak.
+
+### 5.2 Što se broji kao izostavljeno (DOCX)
+
+| Vrsta          | Što                                                                                                                                       |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `comment`      | komentar iz dijela komentara (isti broj kao trag `comment`)                                                                               |
+| `endnote`      | referenca na endnotu; endnote se ne prenose                                                                                               |
+| `equation`     | jednadžba (`m:oMath`, `m:oMathPara`)                                                                                                      |
+| `field`        | polje (`w:fldSimple`, složeno polje); kod polja se izostavlja, spremljeni rezultat ostaje kao tekst                                       |
+| `footnote`     | fusnota koja ne stane u dokument v4: u naslovu ili ćeliji tablice, prazna, dulja od 2000 točaka ili bez teksta u dijelu fusnota           |
+| `headerFooter` | dio zaglavlja ili podnožja koji glavni dokument imenuje; ne čita se                                                                       |
+| `image`        | crtež, slika, objekt ili zamjenski sadržaj bez okvira teksta                                                                              |
+| `table`        | tablica pročitana kao odlomci jer je v4 ne može prikazati (npr. ćelija dulja od 1000 točaka), ili ugniježđena tablica spljoštena u ćeliju |
+| `textBox`      | okvir teksta (`w:txbxContent`, `wps:txbx`, `v:textbox`)                                                                                   |
+
+### 5.3 Čitač i ruta
+
+- Čitač (`server/import/docx/convert-v4.ts`) prolazi dokument istim pravilima kao v2: isti tekst, isti tragovi (tragovi u fusnotama se ne broje, kao u v1), ništa se ne pokreće ni ne dohvaća. Fusnota postaje atom `footnote` s čistim tekstom (odlomci spojeni razmakom). Tablica postaje tablica v4 (ćelije kao čisti tekst, `gridSpan` i `vMerge` kao spajanja, ponovljeni prvi redak kao zaglavlje). Svaki tekst nosi oznaku `imported` (dokument v4 §3.1). Popisi ostaju `bulletItem` kao u v2.
+- Dio fusnota čita se samo za v4. Neispravan dio fusnota odbija v4 uvoz, a v2 ga i dalje ne otvara.
+- Ruta je `POST /api/v1/works/{documentId}/imports/preview` (`work.imports.preview.post`): isti ulaz i ista vrata (`collaboration.import_gate`) kao `work.imports.post`, samo DOCX, odgovor 200. Ništa se ne sprema: baza (`collaboration.is_import_manifest`) prima samo manifest v1, pa se pregled v4 još ne može potvrditi.
+- Pohrana i potvrda manifesta v2 su zaseban korak (migracija, traka S-B): `is_import_manifest` i `prepare_import` primaju v2, a ruta za potvrdu dobiva v2 pregled.
 
 ## Posljedice
 

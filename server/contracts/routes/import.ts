@@ -4,7 +4,9 @@ import {
   ImportConfirmBodyV1,
   ImportConfirmResponseV1,
   ImportFileNameV1,
+  ImportOmittedV2,
   ImportTraceV1,
+  IMPORT_OMITTED_KINDS_V2,
   IMPORT_TRACE_KINDS_V1,
   MAX_IMPORT_RAW_BYTES,
   SHA256_HEX_PATTERN,
@@ -171,6 +173,108 @@ export const workImportsConfirmPost = defineRoute({
   ],
 });
 
+// Document v4 as the DOCX import builds it (UVOZ-DOCX-FUSNOTE-SRV): the v2
+// blocks with footnote atoms beside the text, and tables of plain text cells.
+// Every text carries the mark "imported" (document v4 §3.1).
+const TextV4 = closed({
+  type: Type.Literal("text"),
+  text: Type.String({ minLength: 1 }),
+  /** Canonical order: bold, italic, imported; imported always last and always there. */
+  marks: Type.Array(
+    Type.Union([Type.Literal("bold"), Type.Literal("italic"), Type.Literal("imported")]),
+    { minItems: 1, maxItems: 3, uniqueItems: true },
+  ),
+});
+/** Plain text of the footnote, 1 to 2000 code points, no white space at either end. */
+const FootnoteV4 = closed({
+  type: Type.Literal("footnote"),
+  text: Type.String({ minLength: 1, maxLength: 4000 }),
+});
+const inlineV4 = Type.Array(Type.Union([TextV4, FootnoteV4]));
+const CellIndex = Type.Integer({ minimum: 0, maximum: 2999 });
+const CellSpan = Type.Integer({ minimum: 1, maximum: 3000 });
+const BlockV4 = Type.Union([
+  closed({ type: Type.Literal("paragraph"), id: NodeId, children: inlineV4 }),
+  closed({
+    type: Type.Literal("heading"),
+    id: NodeId,
+    level: Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
+    children: Type.Array(TextV4),
+  }),
+  closed({ type: Type.Literal("bulletItem"), id: NodeId, children: inlineV4 }),
+  closed({ type: Type.Literal("quote"), id: NodeId, children: inlineV4 }),
+  closed({
+    type: Type.Literal("table"),
+    id: NodeId,
+    /** At most 3000 cells, every row as wide as the first; a cell is "" or 1 to 1000 code points. */
+    rows: Type.Array(Type.Array(Type.String({ maxLength: 2000 }), { minItems: 1 }), {
+      minItems: 1,
+    }),
+    header: Type.Boolean(),
+    stripes: Type.Boolean(),
+    landscape: Type.Boolean(),
+    merges: Type.Optional(
+      Type.Array(
+        closed({ column: CellIndex, columnSpan: CellSpan, row: CellIndex, rowSpan: CellSpan }),
+        { minItems: 1 },
+      ),
+    ),
+  }),
+]);
+const ContentV4 = closed({
+  schemaVersion: Type.Literal(4),
+  nodes: Type.Array(BlockV4, { minItems: 1 }),
+  sources: Type.Array(closed({}), { maxItems: 0 }),
+});
+
+// UVOZ-DOCX-FUSNOTE-SRV (Daniel's decision of 30. 11. 2026, Ductus#2063; ADR
+// docs/adr/import-manifest-v2.md §5): an additive route beside
+// work.imports.post, which stays as it is. The student owner sends a DOCX;
+// the server reads it into document v4 with footnotes and tables, builds the
+// manifest ductus-import-manifest-v2 and answers what the content left out,
+// by kind and number, for review before an import. Nothing is stored: the
+// database takes only manifest v1 until its own step (ADR §5), so this
+// preview cannot be confirmed yet. The same gate as work.imports.post.
+export const workImportsPreviewPost = defineRoute({
+  id: "work.imports.preview.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/preview",
+  inventory: "app/api/works/[documentId]/imports/preview/route.ts",
+  access: "student_owner",
+  summary:
+    "The student owner sends a DOCX as standard Base64, at most 2 MiB (2 097 152 bytes), with the file name or null, as application/json, the same body as work.imports.post. The server reads it within the import limits into document v4: footnotes as footnote atoms, tables as tables, every text marked imported. 200 is a review that stores nothing: importId and SHA-256 of the canonical manifest ductus-import-manifest-v2, source import, evidenceKind imported, fileFormat docx, content as document v4, the traces, what the content left out as {omittedKind, count} in canonical order (comment, endnote, equation, field, footnote, headerFooter, image, table, textBox), rawByteLength and the normalised file name or null. It cannot be confirmed yet; an import still goes through work.imports.post. A file above the limit is 413 body_too_large, a PDF, an ODT and every other reader refusal 422 invalid_document, an assignment without import allowed or a submitted work 403 import_not_allowed. A teacher, another's, an unknown or a malformed work is 404.",
+  request: workImportsPost.request,
+  responses: [
+    {
+      status: 200,
+      description: "the review of a DOCX read as document v4, nothing stored",
+      body: closed({
+        importId: ImportId,
+        manifestSha256: Sha256,
+        source: Type.Literal("import"),
+        evidenceKind: Type.Literal("imported"),
+        fileFormat: Type.Literal("docx"),
+        content: ContentV4,
+        traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
+        omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
+        rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
+        fileName: ImportFileNameV1,
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(422, "invalid_document"),
+    error(403, "import_not_allowed"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 /** The most imports of one work the list returns (the newest). */
 export const MAX_LISTED_IMPORTS = 200;
 
@@ -218,4 +322,9 @@ export const workImportsGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
-export const importRoutes = [workImportsPost, workImportsConfirmPost, workImportsGet] as const;
+export const importRoutes = [
+  workImportsPost,
+  workImportsConfirmPost,
+  workImportsGet,
+  workImportsPreviewPost,
+] as const;
