@@ -38,6 +38,7 @@ import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
+import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
 import { ORIGIN_HANDLERS } from "./origin-routes.ts";
@@ -179,6 +180,7 @@ export const DEV_HANDLERS: Handlers = {
   ...CLOUD_IMPORT_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
+  ...COURSE_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,
   ...ORIGIN_HANDLERS,

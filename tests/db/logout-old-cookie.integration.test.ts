@@ -145,6 +145,7 @@ import {
   createSubmissionWithdrawalRoutesFor,
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
+  createCourseOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
@@ -2660,6 +2661,23 @@ const SESSION_ROUTES = {
     body: () => ({ requestKey: randomUUID(), targetCourseId: randomUUID(), shiftDays: 0 }),
     live: 404,
   },
+  // NAS-KOLEGIJ-SRV: a live session without a confirmed teacher or administrator role gets 403.
+  "teacher.course-openings.post": {
+    path: "/api/v1/teacher/course-openings",
+    body: () => ({ name: "Izmišljeni kolegij", academicYear: "2026/2027", aiPolicy: "encouraged" }),
+    live: 403,
+  },
+  "institution.admin-course-openings.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/course-openings",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-course-opening-resolution.post": {
+    path: `/api/v1/institution/admin/course-openings/${randomUUID()}/resolution`,
+    body: () => ({ resolution: "kept", targetCourseId: null }),
+    live: 403,
+  },
   // A1-AUTOTIPKAC-ZASTAVICA: a live session that owns or reads no such work gets 404.
   "work.autotyper-flag.get": {
     method: "GET",
@@ -3200,6 +3218,7 @@ const FACTORIES = [
   "createSubmissionWithdrawalRoutesFor",
   "createAssignmentCopyRouteFor",
   "createCourseCopyRouteFor",
+  "createCourseOpeningRoutesFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
   "createTeacherSubmissionsBulkRoutesFor",
@@ -3383,6 +3402,7 @@ const MOUNTED = [
   createStudentDeadlineHistoryRouteFor(databases.main),
   createAssignmentCopyRouteFor(databases.main),
   createCourseCopyRouteFor(databases.main),
+  ...createCourseOpeningRoutesFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),
