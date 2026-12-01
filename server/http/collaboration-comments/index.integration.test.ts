@@ -18,6 +18,31 @@ const SNAPSHOT = JSON.stringify({
   schemaVersion: 1,
 });
 const HASH = createHash("sha256").update(SNAPSHOT).digest("hex");
+const BOX = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02";
+// Keys are in canonical JSON order, as in the v1 fixture above.
+const V4_SNAPSHOT = JSON.stringify({
+  nodes: [
+    {
+      children: [
+        {
+          children: [
+            { marks: [], text: "📚 Izmišljeni ", type: "text" },
+            { text: "Sadržaj bilješke", type: "footnote" },
+            { marks: [], text: "odlomak rada", type: "text" },
+          ],
+          id: NODE,
+          type: "paragraph",
+        },
+      ],
+      id: BOX,
+      kind: "lemma",
+      type: "box",
+    },
+  ],
+  schemaVersion: 4,
+  sources: [],
+});
+const V4_HASH = createHash("sha256").update(V4_SNAPSHOT).digest("hex");
 const INPUT = {
   documentId: "izmisljeni-rad",
   body: "Dopuni izvor.",
@@ -83,6 +108,62 @@ it.each(["state", "submitted"])(
     ]);
   },
 );
+
+it("checks a V4 submitted anchor on text after an inline atom inside a box", async () => {
+  query
+    .mockResolvedValueOnce({
+      rows: [{ outcome: "submitted", hash: V4_HASH, body: V4_SNAPSHOT }],
+      rowCount: 1,
+    })
+    .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  const result = await post("create", { ...INPUT, revision: 3 });
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ id: ID });
+  expect(actor.mock.calls).toEqual([[TEACHER]]);
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+    [
+      expect.stringContaining("collaboration.create_revision_comment("),
+      [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3],
+    ],
+  ]);
+});
+
+it.each([{ nodeId: BOX }, { prefix: "Sadržaj bilješke" }, { endHint: INPUT.anchor.endHint + 1 }])(
+  "rejects an incorrect V4 text anchor (%j)",
+  async (change) => {
+    query.mockResolvedValueOnce({
+      rows: [{ outcome: "submitted", hash: V4_HASH, body: V4_SNAPSHOT }],
+      rowCount: 1,
+    });
+    const result = await post("create", {
+      ...INPUT,
+      anchor: { ...INPUT.anchor, ...change },
+      revision: 3,
+    });
+    expect(result.status).toBe("endHint" in change ? 422 : 409);
+    expect(query).toHaveBeenCalledTimes("endHint" in change ? 0 : 1);
+  },
+);
+
+it.each([
+  { hash: "0".repeat(64), body: V4_SNAPSHOT },
+  {
+    hash: createHash("sha256")
+      .update(V4_SNAPSHOT + " ")
+      .digest("hex"),
+    body: V4_SNAPSHOT + " ",
+  },
+])("rejects an unverified V4 submitted snapshot before writing", async ({ hash, body }) => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  try {
+    query.mockResolvedValueOnce({ rows: [{ outcome: "submitted", hash, body }], rowCount: 1 });
+    expect((await post("create", { ...INPUT, revision: 3 })).status).toBe(503);
+    expect(query).toHaveBeenCalledTimes(1);
+  } finally {
+    log.mockRestore();
+  }
+});
 
 it.each([{ quote: "odsjeci" }, { nodeId: ID }, { prefix: "drukčiji " }])(
   "refuses an anchor that no longer matches the revision (%j)",
