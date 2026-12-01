@@ -80,6 +80,55 @@ export const STUDENT_HANDLERS: Handlers = {
       }));
     return { status: 200, body: { courses } };
   },
+  "student.my-assignments.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignments = studentAssignments(state, account)
+      .flatMap((a) => {
+        const course = state.courses.find(({ id }) => id === a.courseId);
+        if (course === undefined) return [];
+        const work = state.works.find((w) => w.assignmentId === a.id && w.studentId === account.id);
+        const returned =
+          work === undefined
+            ? undefined
+            : state.workReturns.findLast((entry) => entry.documentId === work.documentId);
+        const dueAt = state.deadlineExtensions
+          .filter(
+            (entry) =>
+              entry.assignmentId === a.id &&
+              (entry.studentId === null || entry.studentId === account.id),
+          )
+          .reduce(
+            (latest, entry) => (entry.dueAt > latest ? entry.dueAt : latest),
+            a.content.dueAt,
+          );
+        return [
+          {
+            assignmentId: a.id,
+            courseId: course.id,
+            courseName: course.name,
+            title: a.content.title,
+            opensAt: a.content.opensAt,
+            dueAt,
+            workState:
+              work === undefined
+                ? "not_started"
+                : work.state === "submitted"
+                  ? "submitted"
+                  : returned !== undefined && returned.closed !== true
+                    ? "returned"
+                    : "in_progress",
+          } as const,
+        ];
+      })
+      .sort(
+        (a, b) =>
+          a.courseName.localeCompare(b.courseName, "hr") ||
+          a.courseId.localeCompare(b.courseId) ||
+          a.dueAt.localeCompare(b.dueAt) ||
+          a.assignmentId.localeCompare(b.assignmentId),
+      );
+    return { status: 200, body: { assignments } };
+  },
   "student.assignment-work.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
     const assignments = studentAssignments(state, account)

@@ -106,6 +106,7 @@ import {
   createSettingsReadRoutes,
   createSettingsValuesPutRoute,
   createStudentAssignmentWorkRouteFor,
+  createStudentMyAssignmentsRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
   createStudentNoticeRouteFor,
@@ -403,6 +404,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createStudentAssignmentWorkRouteFor(databases.main)",
     ids: ["student.assignment-work.get"],
     routes: () => [createStudentAssignmentWorkRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    call: "createStudentMyAssignmentsRouteFor(databases.main)",
+    ids: ["student.my-assignments.get"],
+    routes: () => [createStudentMyAssignmentsRouteFor(NO_ACTOR).contract.id],
   },
   {
     call: "createStudentNotesRoutesFor(databases.main)",
@@ -1242,6 +1248,7 @@ describe("routes the entry point mounts itself", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
       "student.assignment-work.get",
+      "student.my-assignments.get",
       "student.submission-notes.get",
       "student.submission-notes.post",
       "settings.values.put",
