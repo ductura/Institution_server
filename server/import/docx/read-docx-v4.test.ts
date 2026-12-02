@@ -476,7 +476,9 @@ describe("readDocxV4: what the content leaves out", () => {
 describe("prepareDocxImportV4: manifest v2", () => {
   it("builds a canonical manifest v2 whose hashes and lists are the read ones", () => {
     const bytes = withNotes(
-      para(run("Tekst") + note("1")) + para("<w:r><w:drawing/></w:r>"),
+      para(run("Tekst") + note("1")) +
+        table(row(cell(para(run("Stavka"))) + cell(para(run("Masa"))))) +
+        para("<w:r><w:drawing/></w:r>"),
       footnote("1", para(run("Bilješka."))),
     );
     const prepared = prepareDocxImportV4({
@@ -490,13 +492,21 @@ describe("prepareDocxImportV4: manifest v2", () => {
     if (!prepared.ok) return;
     const { preview } = prepared;
     const sha = (text: Uint8Array | string) => createHash("sha256").update(text).digest("hex");
+    const storedBytes = Buffer.from(preview.contentCanonical, "utf8");
+    expect(storedBytes).toEqual(Buffer.from(canonicalizeJcs(preview.content), "utf8"));
+    const [paragraph, importedTable] = JSON.parse(storedBytes.toString("utf8")).nodes;
+    expect(paragraph).toMatchObject({
+      type: "paragraph",
+      children: [imported("Tekst"), { type: "footnote", text: "Bilješka." }],
+    });
+    expect(importedTable).toMatchObject({ type: "table", rows: [["Stavka", "Masa"]] });
     expect(parseImportManifestV2Text(preview.manifestText).ok).toBe(true);
     expect(preview.manifest).toMatchObject({
       manifestSchema: "ductus-import-manifest-v2",
       fileFormat: "docx",
       contentSchemaVersion: 4,
       rawSha256: sha(bytes),
-      contentSha256: sha(canonicalizeJcs(preview.content)),
+      contentSha256: sha(storedBytes),
       traces: [],
       omitted: [{ omittedKind: "image", count: 1 }],
     });

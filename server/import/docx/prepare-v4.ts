@@ -29,6 +29,8 @@ export type DocxImportPreviewV4 = {
   readonly manifestText: string;
   readonly manifestSha256: string;
   readonly content: CanonicalDocumentV4;
+  /** Exact JCS text whose UTF-8 bytes are covered by the manifest's contentSha256. */
+  readonly contentCanonical: string;
   readonly traces: readonly ImportTraceV1[];
   readonly omitted: readonly ImportOmittedV2[];
   readonly rawByteLength: number;
@@ -82,6 +84,7 @@ export function prepareDocxImportV4(input: {
       manifestText,
       manifestSha256: sha256Hex(manifestText),
       content: read.content,
+      contentCanonical: read.contentCanonical,
       traces: read.traces,
       omitted: read.omitted,
       rawByteLength: input.bytes.length,
