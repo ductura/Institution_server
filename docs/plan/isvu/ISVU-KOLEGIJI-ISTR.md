@@ -4,7 +4,7 @@
 
 **Provjera javnih izvora:** 2. 12. 2026.
 
-**Status:** istraživanje spremno za pregled; stvarna integracija ostaje blokirana i predviđena je nakon F4. Ovaj dokument nije ugovor sa Srcem ili FPZG-om, tehnička specifikacija, odobrenje pristupa ni implementacija.
+**Status:** istraživanje spremno za pregled; stvarna integracija ostaje blokirana i predviđena je nakon F4 i općeg pilota (val 22). Ovaj dokument nije ugovor sa Srcem ili FPZG-om, tehnička specifikacija, odobrenje pristupa ni implementacija.
 
 ## 1. Što nudi ISVU
 
@@ -30,15 +30,17 @@ Ovi izvori potvrđuju javno opisane mogućnosti, ne stvarni pristup, ovlasti, ug
 
 [SRV #1186](https://github.com/ductura/Institution_server/pull/1186) već pokriva ručno otvaranje kolegija i postupak zadržavanja/spajanja pod nadzorom administratora. Ručni unos ostaje samostalan, dostupan i siguran rezervni put. Ne pretpostavlja se da se registrirani identiteti Ducture mogu pouzdano povezati s ISVU zapisima; imena nisu dovoljan ključ za uparivanje.
 
-## 3. Predloženi redoslijed nakon F4
+Kanonski [PLAN-MIGRACIJE, val 22](https://github.com/ductura/.github/blob/dd21831150c77f86c46e555342948d09143fd284/docs/plan/PLAN-MIGRACIJE.md) predviđa stvarno povezivanje nakon pilota; [NOVE-FUNKCIJE, val 22](https://github.com/ductura/.github/blob/dd21831150c77f86c46e555342948d09143fd284/docs/plan/NOVE-FUNKCIJE.md) do tada ograničava rad na sučelje i izmišljeni probni izvor, uz preduvjete za stvarno povezivanje. Nije potvrđena novija odluka koja te uvjete ukida.
 
-| Korak                           | Rezultat prije sljedećeg koraka                                                                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 — dogovor s ustanovom         | Pisana ovlast FPZG-a i potvrđeni cilj, odgovornost za podatke, minimalni opseg, dopušteno testno okruženje i način prihvata.                          |
-| 1 — sintetički pregled          | Izmišljeni primjer akademske godine i kolegija; prikaz kandidata za uvoz, bez stvarnih podataka i bez pisanja u ISVU.                                 |
-| 2 — provjera probne integracije | Tek nakon koraka 0 i odobrenja probe; potvrditi koji podaci o kolegijima postoje i kako se razlikuju ponovljene izvedbe, semestri i akademske godine. |
-| 3 — kontrolirana usporedba      | Administrator pregledava prijelaz prije prihvaćanja: nov, postojeći, promijenjen, neusklađen ili izostao kolegij. Ručni unos i radovi ostaju očuvani. |
-| 4 — razmatranje upisa           | Posebna odluka i potvrda nužnosti; upariti samo odobreni minimalni skup podataka, bez podataka izvan odobrenog opsega.                                |
+## 3. Predloženi redoslijed nakon F4 i općeg pilota
+
+| Korak                           | Rezultat prije sljedećeg koraka                                                                                                                                                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 — dogovor s ustanovom         | Pisana ovlast FPZG-a, ugovor sa Srcem i ustanovom, potvrđena procjena učinka na zaštitu podataka (DPIA) i dokumentirana pravna osnova obrade; potvrđeni cilj, odgovornost za podatke, minimalni opseg, dopušteno testno okruženje i način prihvata. |
+| 1 — sintetički pregled          | Izmišljeni primjer akademske godine i kolegija; prikaz kandidata za uvoz, bez stvarnih podataka i bez pisanja u ISVU.                                                                                                                               |
+| 2 — provjera probne integracije | Tek nakon F4 i općeg pilota te ispunjenja svih preduvjeta koraka 0 i odobrenja stvarne probe; potvrditi koji podaci o kolegijima postoje i kako se razlikuju ponovljene izvedbe, semestri i akademske godine.                                       |
+| 3 — kontrolirana usporedba      | Administrator pregledava prijelaz prije prihvaćanja: nov, postojeći, promijenjen, neusklađen ili izostao kolegij. Ručni unos i radovi ostaju očuvani.                                                                                               |
+| 4 — razmatranje upisa           | Posebna odluka i potvrda nužnosti; upariti samo odobreni minimalni skup podataka, bez podataka izvan odobrenog opsega.                                                                                                                              |
 
 Prve analize kolegija ne trebaju pojedinačne studentske podatke. Usklađivanje upisa zasebna je faza; ne prikupljaju se ocjene, osobni kontakti, OIB ni nepotrebni podaci. Ne predviđa se upis u ISVU, izmjena korisničkih prava ili automatsko povezivanje po imenu.
 
@@ -53,6 +55,6 @@ Prve analize kolegija ne trebaju pojedinačne studentske podatke. Usklađivanje 
 
 ## 5. Blokade i sljedeća odluka
 
-Javna dokumentacija je pregledana. Nisu potvrđeni pisana ovlast FPZG-a, pristup probnom okruženju, dopušteni i minimalni opseg podataka, uvjeti obrade i ugovor s ustanovom, ni pouzdan način povezivanja/upisa. Kontaktnu i organizacijsku odluku donosi vlasnik s ustanovom; poruka nije poslana.
+Javna dokumentacija je pregledana. Nisu potvrđeni pisana ovlast FPZG-a, odobren probni pristup, dopušteni i minimalni opseg podataka, ugovor sa Srcem i ustanovom, DPIA, dokumentirana pravna osnova obrade ni pouzdan način povezivanja/upisa. Svi ti preduvjeti ostaju obvezni prije stvarne probe. Kontaktnu i organizacijsku odluku donosi vlasnik s ustanovom; poruka nije poslana.
 
-Stavka **ISVU-KOLEGIJI-ISTR** ostaje otvorena zbog tih vanjskih preduvjeta. Spajanje ove dokumentacije samo po sebi ne odobrava implementaciju, dohvat stvarnih osobnih podataka, promjenu postavki, nova prava ili deploy. Sljedeći korak je pregled dokumenta i pisana potvrda preduvjeta, tek potom zaseban nalog nakon F4.
+Stavka **ISVU-KOLEGIJI-ISTR** ostaje otvorena zbog tih vanjskih preduvjeta. Spajanje ove dokumentacije samo po sebi ne odobrava implementaciju, dohvat stvarnih osobnih podataka, promjenu postavki, nova prava ili deploy. Sljedeći korak je pregled dokumenta i pisana potvrda preduvjeta, tek potom zaseban nalog nakon F4 i općeg pilota (val 22).
