@@ -281,6 +281,7 @@ ALTER TABLE institution.assignment_version DISABLE TRIGGER assignment_version_no
 ALTER TABLE evidence.document_revision DISABLE TRIGGER evidence_revision_no_truncate;
 ALTER TABLE evidence.segment DISABLE TRIGGER evidence_segment_no_truncate;
 ALTER TABLE evidence.receipt DISABLE TRIGGER evidence_receipt_no_truncate;
+ALTER TABLE evidence.docx_v4_import_revision_link DISABLE TRIGGER docx_v4_import_link_no_truncate;
 ALTER TABLE evidence.submission_request DISABLE TRIGGER evidence_submission_request_no_truncate;
 ALTER TABLE evidence.submission DISABLE TRIGGER evidence_submission_no_truncate;
 ALTER TABLE evidence.submission_receipt_issuance DISABLE TRIGGER submission_receipt_issuance_no_truncate;
@@ -427,6 +428,7 @@ ALTER TABLE evidence.reconstruction_checkpoint ENABLE TRIGGER reconstruction_che
 ALTER TABLE evidence.document_checkpoint ENABLE TRIGGER evidence_checkpoint_no_truncate;
 ALTER TABLE evidence.submission ENABLE TRIGGER evidence_submission_no_truncate;
 ALTER TABLE evidence.submission_request ENABLE TRIGGER evidence_submission_request_no_truncate;
+ALTER TABLE evidence.docx_v4_import_revision_link ENABLE TRIGGER docx_v4_import_link_no_truncate;
 ALTER TABLE evidence.receipt ENABLE TRIGGER evidence_receipt_no_truncate;
 ALTER TABLE evidence.segment ENABLE TRIGGER evidence_segment_no_truncate;
 ALTER TABLE evidence.document_revision ENABLE TRIGGER evidence_revision_no_truncate;
