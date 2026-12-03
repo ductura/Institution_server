@@ -59,6 +59,8 @@ describe("server/institution public interface", () => {
       "readStudentAccessLog",
       // SRV-NF1-PREDANO: when each own submission was confirmed.
       "readStudentAssignmentSubmissions",
+      // SRV-STUDENT-KOLEGIJI: the caller's own enrolments (student-enrollments).
+      "readStudentEnrollments",
       "readStudentRequirements",
       "readStudentSubmission",
       "readTeacherRoles",

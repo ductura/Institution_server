@@ -1541,6 +1541,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student-work.works.get": { request: { path: "/api/v1/student/works", as: "student" } },
+  "student.enrollments.get": {
+    request: { path: "/api/v1/student/enrollments", as: "student" },
+  },
   "student.enrollments.post": {
     request: {
       path: "/api/v1/student/enrollments",
