@@ -506,6 +506,7 @@ export {
   recordsOf,
   type AddAnswer,
   type Addition,
+  type ConfirmationState,
   type ConsultationRecord,
   type ConsultationRecords,
   type CreateAnswer,

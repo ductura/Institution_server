@@ -114,6 +114,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'comment_template', '158-teacher-notes-access.sql'),
     ('collaboration', 'comment_thread', '050-collaboration-comment.sql'),
     ('collaboration', 'consultation_addition', '163-consultation-record-access.sql'),
+    ('collaboration', 'consultation_confirmation', '163-consultation-record-access.sql'),
     ('collaboration', 'consultation_record', '163-consultation-record-access.sql'),
     ('collaboration', 'consultation_task', '236-mentorship-opening-consultations.sql'),
     ('collaboration', 'consultation_task_mark', '236-mentorship-opening-consultations.sql'),
