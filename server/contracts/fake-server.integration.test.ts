@@ -46,6 +46,8 @@ function send(
           // A JPEG or DOCX answer (SRV-1102, SRV-1310) is compared in Base64, as the vector writes it.
           body: Buffer.concat(chunks).toString(
             res.headers["content-type"] === "image/jpeg" ||
+              res.headers["content-type"] === "image/png" ||
+              res.headers["content-type"] === "image/webp" ||
               res.headers["content-type"] === "text/csv" ||
               res.headers["content-type"] === "application/pdf" ||
               String(res.headers["content-type"]).startsWith(
@@ -220,8 +222,10 @@ describe("fake server over HTTP", () => {
     // FUN-VJEZBA-RUBRIKA-OBJAVA-SRV: the teacher PUT adds five framing vectors.
     // SRV-ED-ZAPISNIK-POTVRDA: work.consultation-confirmation.post five.
     // SRV-ED-IZVOR-POTVRDA-UKLONI: student.source-proof.delete adds five framing vectors.
+    // SRV-USTANOVA-ZNAK: institution.branding.put five.
     // SRV-ED-VERZIJA-TOCKA: work.checkpoints.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1049);
+    // Merge of main (comment confirmation five, comment places five) with SRV-USTANOVA-ZNAK five.
+    expect(VECTORS.length - overHttp.length).toBe(1054);
     expect(
       VECTORS.filter(
         (v) =>
