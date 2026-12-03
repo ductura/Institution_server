@@ -52,7 +52,8 @@
             {
               "kind": "checkpoint",
               "revision": 42,
-              "savedMinute": "2026-11-27T22:40:00.000Z"
+              "savedMinute": "2026-11-27T22:40:00.000Z",
+              "name": "Prije preslagivanja Analize"
             },
             {
               "kind": "checkpoint",
