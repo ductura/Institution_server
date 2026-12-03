@@ -203,7 +203,7 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT coalesce(held_at::text, 'null') FROM co
   'a record without a time reads a null time');
 SELECT is(pg_temp.ask('ana', $$ SELECT coalesce(held_at::text, 'null') FROM collaboration.list_consultation_records('doc-a') WHERE record_id = {r1} LIMIT 1 $$), 'null',
   'a record of the first version reads a null time');
--- SRV-ED-ZAPISNIK-POTVRDA (20261221430000, D17): the student who owns the
+-- SRV-ED-ZAPISNIK-POTVRDA (20261221450000, D17): the student who owns the
 -- work answers a record once: confirmed, or objected with a text. The teacher
 -- and everybody else get the answer for a missing record; both sides read the
 -- same answers.

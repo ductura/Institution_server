@@ -1,6 +1,6 @@
 # Potvrda i primjedba na zapisnik konzultacija v1
 
-**Status: PRIMIJENJEN** u SRV-ED-ZAPISNIK-POTVRDA `srv-ed-zapisnik-potvrda` (`Risk: critical`), API 1.223.0.
+**Status: PRIMIJENJEN** u SRV-ED-ZAPISNIK-POTVRDA `srv-ed-zapisnik-potvrda` (`Risk: critical`), API 1.224.0.
 
 Izvori:
 
@@ -8,7 +8,7 @@ Izvori:
 - Nalaz `docs/nalazi/paritet-editor-3.md` (red D17) i klijent `packages/app/src/host/editor/work/consult/ConsultRecords.tsx` na grani `ed/cijeli-editor` u `ductura/Institution_front_web_chrome`. Tamo su gumbi „Potvrđujem” i „Imam primjedbu” zasad onemogućeni s tekstom „čeka Poslužitelja”.
 - Prototip (`docs/prototip/INVENTAR-editor.md`, mentor2 „Zapisnik”): druga strana zapis potvrđuje („Potvrđujem”) ili upisuje primjedbu („Imam primjedbu”, polje „Što se ne slaže”).
 - Ustav C-23: pristup nastaje samo iz odnosa (student vlasnik rada, nastavnik rada), nikad iz same uloge.
-- Baza: migracija `db/main/migrations/20261221430000_consultation_record_confirmation.sql`, pgTAP `db/main/tests/163-consultation-record-access.sql` i retci u `002-matrix-coverage.sql` i `030-institution-access-matrix.sql`.
+- Baza: migracija `db/main/migrations/20261221450000_consultation_record_confirmation.sql`, pgTAP `db/main/tests/163-consultation-record-access.sql` i retci u `002-matrix-coverage.sql` i `030-institution-access-matrix.sql`.
 - Ugovor: `server/contracts/routes/consultation-records.ts`; vektori `server/contracts/vectors/work.consultation-confirmation.post.json` i `work.consultation-records.get.json`.
 
 ## Načelo: samo dodavanje

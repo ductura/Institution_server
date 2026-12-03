@@ -708,6 +708,13 @@ export {
   type RevisionRestore,
 } from "./revision-restore/index.ts";
 export {
+  createRevisionPoint,
+  isPointName,
+  POINT_NAME_LIMIT,
+  type RevisionPoint,
+  type RevisionPointRecord,
+} from "./revision-point/index.ts";
+export {
   createAssistantMatch,
   type AssistantMatch,
   type AssistantMatchCheckOutcome,

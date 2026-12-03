@@ -78,6 +78,7 @@ import {
   createCloudImportRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
+  createRevisionPointRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -755,6 +756,13 @@ const SESSION_ROUTES = {
     method: "POST",
     path: `/api/v1/works/${randomUUID()}/restores`,
     body: () => ({ fromRevision: 1 }),
+    live: 404,
+  },
+  // SRV-ED-VERZIJA-TOCKA: a saved point on a work it does not own is 404, as a missing work.
+  "work.checkpoints.post": {
+    method: "POST",
+    path: `/api/v1/works/${randomUUID()}/checkpoints`,
+    body: () => ({ name: "Izmišljena točka" }),
     live: 404,
   },
   // SRV-1310: the export of a work it may not read is 404, as a missing work.
@@ -3151,6 +3159,7 @@ const FACTORIES = [
   "createInputRhythmRoutesFor",
   "createAutotyperFlagRouteFor",
   "createRevisionRestoreRouteFor",
+  "createRevisionPointRouteFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
@@ -3391,6 +3400,7 @@ const MOUNTED = [
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
+  createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
