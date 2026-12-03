@@ -258,6 +258,7 @@ describe("institution.branding.put", () => {
   it.each([
     "svg-refused",
     "signature-mismatch",
+    "corrupt-image-data",
     "label-too-long",
     "type-without-bytes",
     "unknown-key",

@@ -1,8 +1,11 @@
 // SRV-USTANOVA-ZNAK: the logo of an institution is PNG or WebP only, never
 // SVG or any other type, at most 256 KiB and 4096 pixels a side. The bytes are
 // read here, not trusted from the declared type: the file must start with the
-// signature of that type and its header must give the size. The table checks
+// signature of that type and its header must give the size. A PNG's image data
+// is inflated and must give exactly the scanlines of its header. The table checks
 // the signature, the size and the hash again (migration 20261221400000).
+
+import { Inflate } from "fflate/browser";
 
 export const LOGO_MAX_BYTES = 262_144;
 export const LOGO_MAX_PIXELS = 4096;
@@ -19,22 +22,159 @@ export type Logo = {
 const PNG_SIGNATURE = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
 const PNG_END = Buffer.from("0000000049454e44ae426082", "hex");
 
-/** Width and height from IHDR, when the chunks run from IHDR to IEND with image data. */
+/** Channels per colour type, and the bit depths PNG allows for it. */
+const PNG_COLOUR: Record<number, { channels: number; depths: readonly number[] }> = {
+  0: { channels: 1, depths: [1, 2, 4, 8, 16] },
+  2: { channels: 3, depths: [8, 16] },
+  3: { channels: 1, depths: [1, 2, 4, 8] },
+  4: { channels: 2, depths: [8, 16] },
+  6: { channels: 4, depths: [8, 16] },
+};
+
+/** Adam7 passes as [x start, y start, x step, y step]. */
+const ADAM7 = [
+  [0, 0, 8, 8],
+  [4, 0, 8, 8],
+  [0, 4, 4, 8],
+  [2, 0, 4, 4],
+  [0, 2, 2, 4],
+  [1, 0, 2, 2],
+  [0, 1, 1, 2],
+] as const;
+
+/** Rows of each (sub)image as [row count, bytes per row with its filter byte]. */
+function pngRows(width: number, height: number, interlaced: boolean, bits: number) {
+  const row = (pixels: number) => 1 + Math.ceil((pixels * bits) / 8);
+  if (!interlaced) return [[height, row(width)] as const];
+  return ADAM7.flatMap(([x, y, dx, dy]) => {
+    const w = width > x ? Math.ceil((width - x) / dx) : 0;
+    const h = height > y ? Math.ceil((height - y) / dy) : 0;
+    return w > 0 && h > 0 ? [[h, row(w)] as const] : [];
+  });
+}
+
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+
+/** CRC-32 of a PNG chunk's type and data. */
+function crc32(bytes: Uint8Array): number {
+  let c = 0xffffffff;
+  for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xff]! ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** Input bytes per inflate step, so one step never yields more than about 1 MB. */
+const INFLATE_STEP = 1024;
+
+class Refused extends Error {}
+
+/**
+ * Whether `zlib` is one zlib stream (deflate, no preset dictionary) that
+ * inflates to exactly the scanlines of `rows`, each starting with a filter
+ * type 0 to 4, ends where the data ends and matches its Adler-32. The output
+ * is checked as it streams and never kept, and inflating stops at the first
+ * byte past the expected length.
+ */
+function scanlinesWhole(zlib: Buffer, rows: readonly (readonly [number, number])[]): boolean {
+  if (zlib.length < 8) return false;
+  const [cmf, flg] = [zlib[0]!, zlib[1]!];
+  if ((cmf & 0x0f) !== 8 || cmf >> 4 > 7 || (cmf * 256 + flg) % 31 !== 0 || flg & 0x20)
+    return false;
+  const expected = rows.reduce((sum, [count, size]) => sum + count * size, 0);
+  let total = 0;
+  let pass = 0;
+  let rowsLeft = rows[0]![0];
+  let inRow = 0;
+  let a = 1;
+  let b = 0;
+  const inflater = new Inflate((chunk) => {
+    if (total + chunk.length > expected) throw new Refused();
+    total += chunk.length;
+    for (let at = 0; at < chunk.length;) {
+      if (inRow === 0 && chunk[at]! > 4) throw new Refused();
+      const step = Math.min(rows[pass]![1] - inRow, chunk.length - at);
+      inRow += step;
+      at += step;
+      if (inRow === rows[pass]![1]) {
+        inRow = 0;
+        if (--rowsLeft === 0 && pass + 1 < rows.length) rowsLeft = rows[++pass]![0];
+      }
+    }
+    // Adler-32 in runs short enough that the sums stay exact before the modulo.
+    for (let at = 0; at < chunk.length;) {
+      const end = Math.min(at + 3800, chunk.length);
+      for (; at < end; at++) b += a += chunk[at]!;
+      a %= 65521;
+      b %= 65521;
+    }
+  });
+  const deflate = zlib.subarray(2, -4);
+  try {
+    for (let at = 0; at < deflate.length; at += INFLATE_STEP) {
+      inflater.push(deflate.subarray(at, at + INFLATE_STEP), at + INFLATE_STEP >= deflate.length);
+    }
+  } catch {
+    return false;
+  }
+  // The deflate stream must end where the data does: fflate keeps what it did
+  // not consume, which after a clean end is nothing or the one byte that holds
+  // the last bits (as server/import/docx/zip.ts, fflate pinned to one version).
+  const left = inflater as unknown as { p: Uint8Array; s: { p: number } };
+  if (left.p.length !== (left.s.p === 0 ? 0 : 1)) return false;
+  return total === expected && ((b << 16) | a) >>> 0 === zlib.readUInt32BE(zlib.length - 4);
+}
+
+/**
+ * Width and height from IHDR when the file is a whole PNG: valid IHDR fields,
+ * every chunk with its CRC, a palette for a palette image, one run of IDAT
+ * chunks whose zlib stream inflates to exactly the scanlines IHDR describes
+ * (each with a filter type 0 to 4), then IEND. Codex on #1217: a frame with
+ * any IDAT bytes was taken before.
+ */
 function pngSize(bytes: Buffer): [number, number] | undefined {
   if (bytes.length < 57 || !bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) return;
   if (!bytes.subarray(-PNG_END.length).equals(PNG_END)) return;
-  let hasData = false;
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  const [depth, colour, compression, filter, interlace] = bytes.subarray(24, 29);
+  const kind = PNG_COLOUR[colour!];
+  if (kind === undefined || !kind.depths.includes(depth!)) return;
+  if (compression !== 0 || filter !== 0 || (interlace !== 0 && interlace !== 1)) return;
+  // The size is judged before inflating, so a bomb never asks for more than 4096 a side.
+  if (width < 1 || height < 1 || width > LOGO_MAX_PIXELS || height > LOGO_MAX_PIXELS) return;
+  const data: Buffer[] = [];
+  let palette = false;
+  let dataEnded = false;
   const end = bytes.length - PNG_END.length;
   for (let offset = 8; offset < end;) {
     if (end - offset < 12) return;
-    const next = offset + 12 + bytes.readUInt32BE(offset);
+    const length = bytes.readUInt32BE(offset);
+    const next = offset + 12 + length;
     if (next > end) return;
     const type = bytes.toString("latin1", offset + 4, offset + 8);
-    if (type === "IEND") return;
-    if (type === "IDAT" && next > offset + 12) hasData = true;
+    if (crc32(bytes.subarray(offset + 4, next - 4)) !== bytes.readUInt32BE(next - 4)) return;
+    if (type === "IEND" || (type === "IHDR" && offset !== 8)) return;
+    if (type === "PLTE") {
+      if (colour === 0 || colour === 4 || data.length > 0 || palette) return;
+      if (length === 0 || length % 3 !== 0) return;
+      if (length / 3 > 256 || (colour === 3 && length / 3 > 2 ** depth!)) return;
+      palette = true;
+    }
+    if (type === "IDAT") {
+      // IDAT chunks follow one another; another chunk between them ends the image data.
+      if (dataEnded) return;
+      data.push(bytes.subarray(offset + 8, next - 4));
+    } else if (data.length > 0) {
+      dataEnded = true;
+    }
     offset = next;
   }
-  return hasData ? [bytes.readUInt32BE(16), bytes.readUInt32BE(20)] : undefined;
+  if (data.length === 0 || (colour === 3 && !palette)) return;
+  const rows = pngRows(width, height, interlace === 1, depth! * kind.channels);
+  return scanlinesWhole(Buffer.concat(data), rows) ? [width, height] : undefined;
 }
 
 /** Width and height of a VP8 or VP8L chunk at `at` with `size` bytes, when it carries image data. */

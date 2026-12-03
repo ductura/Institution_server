@@ -23,17 +23,49 @@ const chunk = (type: string, data: Buffer) => {
   tail.writeUInt32BE(crc(Buffer.concat([Buffer.from(type, "latin1"), data])));
   return Buffer.concat([head, Buffer.from(type, "latin1"), data, tail]);
 };
-function png(width: number, height: number, filler = 0): Buffer {
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr.set([8, 6, 0, 0, 0], 8);
+type PngShape = { depth?: number; colour?: number; interlace?: number };
+/** Bytes of the scanlines a PNG of this shape holds, each with its filter byte (independent of image.ts). */
+function scanlineBytes(width: number, height: number, shape: PngShape = {}): number {
+  const { depth = 8, colour = 6, interlace = 0 } = shape;
+  const bits = depth * (({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 } as Record<number, number>)[colour] ?? 1);
+  const row = (w: number) => 1 + Math.ceil((w * bits) / 8);
+  if (interlace === 0) return height * row(width);
+  let total = 0;
+  for (const [x, y, dx, dy] of [
+    [0, 0, 8, 8],
+    [4, 0, 8, 8],
+    [0, 4, 4, 8],
+    [2, 0, 4, 4],
+    [0, 2, 2, 4],
+    [1, 0, 2, 2],
+    [0, 1, 1, 2],
+  ] as const) {
+    const w = Math.max(0, Math.ceil((width - x) / dx));
+    const h = Math.max(0, Math.ceil((height - y) / dy));
+    if (w > 0 && h > 0) total += h * row(w);
+  }
+  return total;
+}
+function ihdr(width: number, height: number, shape: PngShape = {}): Buffer {
+  const data = Buffer.alloc(13);
+  data.writeUInt32BE(width, 0);
+  data.writeUInt32BE(height, 4);
+  data.set([shape.depth ?? 8, shape.colour ?? 6, 0, 0, shape.interlace ?? 0], 8);
+  return chunk("IHDR", data);
+}
+/** A PNG from its chunks after IHDR, ended by IEND. */
+function pngOf(head: Buffer, ...chunks: Buffer[]): Buffer {
   return Buffer.concat([
     Buffer.from("89504e470d0a1a0a", "hex"),
-    chunk("IHDR", ihdr),
-    chunk("IDAT", deflateSync(Buffer.alloc(5 + filler))),
+    head,
+    ...chunks,
     chunk("IEND", Buffer.alloc(0)),
   ]);
+}
+/** A whole PNG of blank scanlines (filter 0, zero samples). */
+function png(width: number, height: number, shape: PngShape = {}): Buffer {
+  const raw = Buffer.alloc(width > 0 && height > 0 ? scanlineBytes(width, height, shape) : 1);
+  return pngOf(ihdr(width, height, shape), chunk("IDAT", deflateSync(raw)));
 }
 function riffChunk(type: string, data: Buffer): Buffer {
   const size = Buffer.alloc(4);
@@ -107,6 +139,95 @@ describe("readLogo", () => {
     expect(readLogo("image/webp", b64(lying))).toBeUndefined();
   });
 
+  it("refuses a PNG whose image data is corrupt, though its chunks and CRCs are whole", () => {
+    // Codex on #1217: IDAT was taken without reading it.
+    const raw = Buffer.alloc(scanlineBytes(2, 2));
+    const head = ihdr(2, 2);
+    const corrupt = deflateSync(raw);
+    corrupt[3] = corrupt[3]! ^ 0xff;
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", corrupt))))).toBeUndefined();
+    const noise = Buffer.from("not a zlib stream at all", "latin1");
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", noise))))).toBeUndefined();
+    // Bad Adler-32 at the end of the zlib stream.
+    const adler = deflateSync(raw);
+    adler[adler.length - 1] = adler[adler.length - 1]! ^ 0x01;
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", adler))))).toBeUndefined();
+    // Bytes between the end of the deflate stream and the Adler-32.
+    const whole = deflateSync(raw);
+    const trailing = Buffer.concat([
+      whole.subarray(0, -4),
+      Buffer.from([0, 0]),
+      whole.subarray(-4),
+    ]);
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", trailing))))).toBeUndefined();
+    // A zlib header that asks for a preset dictionary.
+    const dict = Buffer.from(whole);
+    dict[1] = 0xbb; // 0x78bb: FDICT set, header check still a multiple of 31.
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", dict))))).toBeUndefined();
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", whole))))).toMatchObject({
+      width: 2,
+    });
+  });
+
+  it("refuses PNG image data shorter or longer than its header says, or with a bad filter", () => {
+    const head = ihdr(2, 2);
+    const short = deflateSync(Buffer.alloc(scanlineBytes(2, 2) - 1));
+    const long = deflateSync(Buffer.alloc(scanlineBytes(2, 2) + 1));
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", short))))).toBeUndefined();
+    expect(readLogo("image/png", b64(pngOf(head, chunk("IDAT", long))))).toBeUndefined();
+    const filtered = Buffer.alloc(scanlineBytes(2, 2));
+    filtered[scanlineBytes(2, 1)] = 5;
+    expect(
+      readLogo("image/png", b64(pngOf(head, chunk("IDAT", deflateSync(filtered))))),
+    ).toBeUndefined();
+    filtered[scanlineBytes(2, 1)] = 4;
+    expect(
+      readLogo("image/png", b64(pngOf(head, chunk("IDAT", deflateSync(filtered))))),
+    ).toMatchObject({ width: 2, height: 2 });
+  });
+
+  it("refuses a PNG chunk whose CRC does not match", () => {
+    const whole = png(2, 2);
+    whole[whole.length - 13] = whole[whole.length - 13]! ^ 0x01;
+    expect(readLogo("image/png", b64(whole))).toBeUndefined();
+  });
+
+  it("refuses an IHDR PNG does not allow", () => {
+    for (const shape of [{ depth: 3 }, { colour: 5 }, { colour: 2, depth: 4 }, { interlace: 2 }]) {
+      expect(readLogo("image/png", b64(png(2, 2, shape)))).toBeUndefined();
+    }
+  });
+
+  it("reads image data split over IDAT chunks in one run, and an interlaced PNG", () => {
+    const data = deflateSync(Buffer.alloc(scanlineBytes(3, 3)));
+    const head = ihdr(3, 3);
+    const split = [chunk("IDAT", data.subarray(0, 4)), chunk("IDAT", data.subarray(4))];
+    expect(readLogo("image/png", b64(pngOf(head, ...split)))).toMatchObject({ width: 3 });
+    const apart = [split[0]!, chunk("tEXt", Buffer.from("a\0b")), split[1]!];
+    expect(readLogo("image/png", b64(pngOf(head, ...apart)))).toBeUndefined();
+    expect(readLogo("image/png", b64(png(9, 5, { interlace: 1 })))).toMatchObject({
+      width: 9,
+      height: 5,
+    });
+    // Adam7 data read as if it were not interlaced is the wrong length.
+    const adam7 = deflateSync(Buffer.alloc(scanlineBytes(9, 5, { interlace: 1 })));
+    expect(readLogo("image/png", b64(pngOf(ihdr(9, 5), chunk("IDAT", adam7))))).toBeUndefined();
+  });
+
+  it("reads a palette PNG only with its palette", () => {
+    const shape = { colour: 3, depth: 2 };
+    const data = chunk("IDAT", deflateSync(Buffer.alloc(scanlineBytes(4, 4, shape))));
+    const head = ihdr(4, 4, shape);
+    expect(readLogo("image/png", b64(pngOf(head, data)))).toBeUndefined();
+    expect(
+      readLogo("image/png", b64(pngOf(head, chunk("PLTE", Buffer.alloc(12)), data))),
+    ).toMatchObject({ width: 4 });
+    // More entries than two bits can index.
+    expect(
+      readLogo("image/png", b64(pngOf(head, chunk("PLTE", Buffer.alloc(15)), data))),
+    ).toBeUndefined();
+  });
+
   it("refuses a WebP without image data: a VP8X header alone, a bare bitstream header, an animation", () => {
     // Codex on #1214: a 30-byte VP8X-only file was taken as a 1x1 logo.
     const headerOnly = riff(vp8x(1, 1));
@@ -130,7 +251,10 @@ describe("readLogo", () => {
     expect(readLogo("image/png", b64(png(0, 1)))).toBeUndefined();
     expect(readLogo("image/png", b64(png(4097, 1)))).toBeUndefined();
     expect(readLogo("image/webp", b64(webp("VP8X", 1, 4097)))).toBeUndefined();
-    expect(readLogo("image/png", b64(png(4096, 4096)))).toMatchObject({ width: 4096 });
+    expect(readLogo("image/png", b64(png(4096, 4096, { depth: 1, colour: 0 })))).toMatchObject({
+      width: 4096,
+      height: 4096,
+    });
   });
 
   it("refuses more than 256 KiB", () => {

@@ -16029,6 +16029,38 @@
   },
   {
     "route": "institution.branding.put",
+    "name": "corrupt-image-data",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/png",
+        "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nJxQckn7DwADJAHMeFzbPgAAAABJRU5ErkJggg=="
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000380120"
+      }
+    }
+  },
+  {
+    "route": "institution.branding.put",
     "name": "label-too-long",
     "request": {
       "headers": {

@@ -20,7 +20,7 @@ RLS: čita svatko s potvrđenom (živom) sesijom te ustanove; nitko od aplikacij
 
 Logotip: bajtovi s ispravnim `Content-Type`, `X-Content-Type-Options: nosniff`, `ETag: "<sha256>"` i `Cache-Control: private, max-age=31536000, immutable`. Bilo koji drugi hash, hash druge ustanove i ustanova bez logotipa daju 404.
 
-`institution.branding.put` zamjenjuje cijeli znak: `{shortLabel, universityNameHr, universityNameEn, sourceUrl, permissionNote, logoMediaType, logoBase64}`, JSON do 360 000 bajtova. `logoMediaType` i `logoBase64` su oba `null` (bez logotipa) ili oba zadana; Base64 mora biti kanonski, a bajtovi cijeli PNG ili WebP tog tipa. Odgovor je spremljeni znak kao u GET-u. Prihvaćen PUT bilježi događaj kataloga `institution.branding_updated` (`hasLogo`).
+`institution.branding.put` zamjenjuje cijeli znak: `{shortLabel, universityNameHr, universityNameEn, sourceUrl, permissionNote, logoMediaType, logoBase64}`, JSON do 360 000 bajtova. `logoMediaType` i `logoBase64` su oba `null` (bez logotipa) ili oba zadana; Base64 mora biti kanonski, a bajtovi cijeli PNG ili WebP tog tipa. Za PNG se provjeravaju polja IHDR, CRC svakog dijela i paleta gdje je obvezna, a slikovni podaci (IDAT) se raspakiraju i moraju dati točno retke koje IHDR opisuje (vrsta filtra 0 do 4, ispravan Adler-32, ništa iza toka); oštećena datoteka s ispravnim okvirom daje 422. Odgovor je spremljeni znak kao u GET-u. Prihvaćen PUT bilježi događaj kataloga `institution.branding_updated` (`hasLogo`).
 
 `/me` i sesija se ne mijenjaju.
 
