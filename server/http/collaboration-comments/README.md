@@ -12,3 +12,14 @@ Nit komentara veže se uz reviziju rada (INT-15-SRV): `create` prima `revision` 
 - `round` (D53): 1 + broj predaja rada s revizijom manjom od revizije niti; `null` kad nit nema reviziju ili kad čitač ne poznaje predaje rada. Predaje dolaze iz postojećih funkcija: nastavnik `app.teacher_work_get` pa `app.teacher_submission_history`, student vlasnik `app.student_workspace`, a za mentorirani rad (kad ga ondje nema) `app.student_mentored_workspace`, pa `app.my_submission_history`. Predaja se broji jednom po reviziji i kad je kasnije povučena (redak `withdrawal` ima istu reviziju; predana je bila), kao u `comment-delay`. Redak koji nije predaja ni povlačenje, ili revizija ispod 1, daje 503. Čitanje ne ulazi u dnevnik pristupa. Ako nijedna nit nema reviziju, predaje se ne čitaju.
 
 Pristup je isti kao prije: popis niti odlučuje `collaboration.list_comments`; tuđi rad čitaču nije poznat, pa je `round` tada `null`, a ne greška.
+
+## Potvrda obaveznog komentara (SRV-ED-KOM-POTVRDA, D47)
+
+`confirmation.ts` postavlja rutu `POST /api/v1/comment-confirmation/{action}` (`collaboration.comment-confirmation.post`), zasebnu uz rutu komentara jer bi nova radnja promijenila postojeće sheme (`contracts:breaking`). Zatvaranje obaveznog komentara ide u dva koraka:
+
+- `confirm` `{threadId}`: nastavnik rada potvrđuje rješenje razriješene niti koju je otvorio objavljeni nastavnički komentar vrste `must`. Odgovor 204.
+- `send-back` `{note, threadId}`: nastavnik vraća takvu nit studentu. Nit se ponovno otvara (red je na studentu), a napomena (tekst komentara ili `null`) postaje nastavnikov odgovor u niti, odmah objavljen. Odgovor 204.
+
+Funkcije baze su `collaboration.confirm_comment_thread` i `collaboration.send_back_comment_thread` (migracija `20261221500000_komentar_potvrda.sql`). Pristup je kao za razrješenje i ponovno otvaranje: odlučuje odnos prema radu (`collaboration.actor_role`) pri svakom pozivu. Student vlasnik rada dobiva 403, svi ostali, nit iz druge ustanove i nepostojeća nit 404. Nit koja nije razriješena, nije nastavnička `must` nit ili je već potvrđena daje 409. Svaka promjena stanja niti (razrješenje, ponovno otvaranje, vraćanje) briše raniju potvrdu.
+
+`list` uz svaku stavku vraća i `confirmed`: `true` kad je nastavnik potvrdio rješenje niti, inače `false`. Polje je isto za studenta i nastavnika i ne otkriva tko je ni kada potvrdio.

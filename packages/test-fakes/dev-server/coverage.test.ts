@@ -1157,6 +1157,29 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/comments/list", as: "student", body: { documentId: IDS.document } },
   },
+  // SRV-ED-KOM-POTVRDA: the teacher's thread, resolved, then confirmed by the teacher.
+  "collaboration.comment-confirmation.post": {
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.comments.push({
+        id: "00000000-0000-4000-8000-0000000d4701",
+        threadId: "00000000-0000-4000-8000-0000000d4702",
+        documentId: work.documentId,
+        authorId: IDS.teacher,
+        body: "Izmišljeni obavezni komentar.",
+        anchor: null,
+        revision: 1,
+        at: "2026-12-03T10:00:00.000Z",
+        deletedAt: null,
+      });
+      state.threads.set("00000000-0000-4000-8000-0000000d4702", "resolved");
+    },
+    request: {
+      path: "/api/v1/comment-confirmation/confirm",
+      as: "nastavnik",
+      body: { threadId: "00000000-0000-4000-8000-0000000d4702" },
+    },
+  },
   "collaboration.revision-requests.post": {
     before: [createRequest],
     request: {

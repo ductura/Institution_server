@@ -232,6 +232,7 @@ describe("route inventory", () => {
       "institution.admin-actions.get: app/api/institution/admin-actions/route.ts is not in the inventory",
       "projection.process-summary-details.post: app/api/process-summary/details/route.ts is not in the inventory",
       "collaboration.revision-send.post: app/api/revision-send/route.ts is not in the inventory",
+      "collaboration.comment-confirmation.post: app/api/comment-confirmation/[action]/route.ts is not in the inventory",
       "work.consultation-slots.get: app/api/works/[documentId]/consultation-slots/route.ts is not in the inventory",
       "work.consultation-slots.post: app/api/works/[documentId]/consultation-slots/route.ts is not in the inventory",
       "work.consultation-slots.patch: app/api/works/[documentId]/consultation-slots/[slotId]/route.ts is not in the inventory",

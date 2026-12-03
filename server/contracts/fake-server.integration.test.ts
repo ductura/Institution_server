@@ -173,6 +173,7 @@ describe("fake server over HTTP", () => {
     // SRV-V16-TEMA-PRIJEDLOG: work.thesis-topic.put and work.thesis-topic-decision.post five each.
     // SRV-V16-POVJERENSTVO-ZAPIS: work.thesis-committee.put five.
     // SRV-ED43-DORADA-POSALJI: collaboration.revision-send.post five.
+    // SRV-ED-KOM-POTVRDA: collaboration.comment-confirmation.post five.
     // SRV-IZJAVA-PITANJE: teacher.declaration-question.put five.
     // SRV-ADMIN-1: support.problem-report-status.post five.
     // SRV-ADMIN-2: institution.roster-imports.post and institution.roster-import-confirm.post five each.
@@ -217,7 +218,7 @@ describe("fake server over HTTP", () => {
     // UVOZ-DOCX-FUSNOTE-SRV: work.imports.preview.post five, as work.imports.post.
     // FUN-VJEZBA-RUBRIKA-OBJAVA-SRV: the teacher PUT adds five framing vectors.
     // SRV-ED-IZVOR-POTVRDA-UKLONI: student.source-proof.delete adds five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1029);
+    expect(VECTORS.length - overHttp.length).toBe(1034);
     expect(
       VECTORS.filter(
         (v) =>

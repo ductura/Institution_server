@@ -150,6 +150,7 @@ import {
   createProblemReportsRouteFor,
   createLiveRoutesFor,
   createCollaborationCommentsRouteFor,
+  createCommentConfirmationRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentRoutesFor,
@@ -486,6 +487,8 @@ async function main(): Promise<void> {
       // with PUT, every reader gets the same bytes and ETag with GET.
       ...createLiveRoutesFor(databases.main),
       createCollaborationCommentsRouteFor(databases.main),
+      // SRV-ED-KOM-POTVRDA (D47): the teacher confirms or sends back a must comment.
+      createCommentConfirmationRouteFor(databases.main),
       // SRV-2006: revision requests (DAN-314), the teacher asks for a rework of a passage.
       createRevisionRequestsRouteFor(databases.main),
       createRevisionSendRouteFor(databases.main),

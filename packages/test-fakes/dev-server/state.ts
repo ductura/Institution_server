@@ -486,6 +486,8 @@ export type State = {
   comments: Comment[];
   /** Thread id -> its state. */
   threads: Map<string, "open" | "answered" | "resolved">;
+  /** SRV-ED-KOM-POTVRDA (D47): the threads whose resolution the teacher confirmed. */
+  confirmedThreads: Set<string>;
   revisionRequests: RevisionRequest[];
   revisionSends: RevisionSend[];
   suggestions: DevSuggestion[];
@@ -735,6 +737,7 @@ export function createState(
     adminActions: seedAdminActions(),
     comments: [],
     threads: new Map(),
+    confirmedThreads: new Set(),
     revisionRequests: [],
     revisionSends: [],
     suggestions: [],
