@@ -2,7 +2,7 @@
 // SVG or any other type, at most 256 KiB and 4096 pixels a side. The bytes are
 // read here, not trusted from the declared type: the file must start with the
 // signature of that type and its header must give the size. The table checks
-// the signature, the size and the hash again (migration 20261221380000).
+// the signature, the size and the hash again (migration 20261221400000).
 
 export const LOGO_MAX_BYTES = 262_144;
 export const LOGO_MAX_PIXELS = 4096;
