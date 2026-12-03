@@ -3,8 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createLiveStates, type LiveStates } from "../../server/database/live-state.ts";
-import { createWithActor } from "../../server/database/with-actor.ts";
+import { createLiveStates, createWithActor, type LiveStates } from "../../server/database/index.ts";
 import {
   canonicalizeJcs,
   REVISION_ZERO_JCS,
