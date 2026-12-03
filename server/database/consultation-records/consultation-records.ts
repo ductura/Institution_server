@@ -258,9 +258,13 @@ export function createConsultationRecords(withActor: WithActor): ConsultationRec
   return {
     async list(token, documentId) {
       try {
-        const [list, answers] = await withActor(token, async (tx) => [
-          (await tx.query<Row>(LIST, [documentId])).rows,
+        // The answers first: under READ COMMITTED each statement has its own
+        // snapshot, and a record is never deleted, so every record an answer
+        // names is still in the list read after it. A record made between the
+        // two reads only shows without its answer, never as an unknown one.
+        const [answers, list] = await withActor(token, async (tx) => [
           (await tx.query<Row>(CONFIRMATIONS, [documentId])).rows,
+          (await tx.query<Row>(LIST, [documentId])).rows,
         ]);
         const plain = recordsOf(list);
         const records = plain === null ? null : withConfirmations(plain, answers);

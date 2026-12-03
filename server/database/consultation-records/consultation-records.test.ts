@@ -53,8 +53,8 @@ describe("list", () => {
       row(R2),
     ]);
     const answer = await port.list(TOKEN, DOCUMENT);
-    expect(seen[0]?.sql).toContain("FROM collaboration.list_consultation_records($1)");
-    expect(seen[0]?.values).toEqual([DOCUMENT]);
+    expect(seen[1]?.sql).toContain("FROM collaboration.list_consultation_records($1)");
+    expect(seen[1]?.values).toEqual([DOCUMENT]);
     expect(answer.status).toBe("ok");
     if (answer.status !== "ok") return;
     expect(answer.records.map((r) => [r.id, r.additions.length])).toEqual([
@@ -81,8 +81,9 @@ describe("list", () => {
     );
     const answer = await port.list(TOKEN, DOCUMENT);
     expect(seen.map((s) => s.token)).toEqual([TOKEN, TOKEN]);
-    expect(seen[1]?.sql).toContain("FROM collaboration.list_consultation_confirmations($1)");
-    expect(seen[1]?.values).toEqual([DOCUMENT]);
+    // The answers before the records: a record answered between the two reads is still listed.
+    expect(seen[0]?.sql).toContain("FROM collaboration.list_consultation_confirmations($1)");
+    expect(seen[0]?.values).toEqual([DOCUMENT]);
     expect(answer.status === "ok" && answer.records.map((r) => r.confirmation)).toEqual([
       { state: "confirmed", objection: null, answeredAt: "2026-11-19T09:30:00.000Z" },
       { state: "objected", objection: "Ne slažem se.", answeredAt: "2026-11-19T09:30:00.000Z" },
