@@ -54,7 +54,9 @@ SELECT is(pg_temp.ask('iva', $$SELECT count(*) FROM institution.faculty_rule_ver
 
 -- 6. The mentorship branch (actor_assignment_ids('{student}')): Boris is in no
 -- course, so only a mentorship can make him a reader. Vesna mentors his
--- invented master thesis; the ids are invented.
+-- invented master thesis; the ids are invented. A version of a mentorship's
+-- assignment needs a faculty rule for its kind of work, so Iva publishes one.
+SELECT is(pg_temp.ask('iva', $$SELECT institution.publish_faculty_rule_version('master_thesis', 0, 'prohibited', '{}', 'basic', false)$$), '1', 'Iva publishes master_thesis v1');
 INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type, started_at)
 VALUES ('00000000-0000-4000-8000-000000311a01', pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('boris'),
         'master_thesis', now() - interval '10 days');
@@ -73,7 +75,7 @@ VALUES ('00000000-0000-4000-8000-000000311b01', 1, 'IZMISLJENI DIPLOMSKI', 'Uput
 SELECT is(pg_temp.ask('boris', 'SELECT institution.actor_reads_faculty_rules_as_student()'), 'true',
   'Boris, in no course, reads as the student of an open mentorship with an assignment');
 SELECT is(pg_temp.ask('boris', $$SELECT string_agg(work_type || ':' || version_no, ',' ORDER BY work_type, version_no) FROM institution.student_faculty_rule_versions()$$),
-  'essay:1,essay:2', 'Boris reads the versions of fak-a and nothing of fak-b');
+  'essay:1,essay:2,master_thesis:1', 'Boris reads the versions of fak-a and nothing of fak-b');
 
 UPDATE institution.mentorship SET ended_at = now() WHERE id = '00000000-0000-4000-8000-000000311a01';
 SELECT is(pg_temp.ask('boris', 'SELECT institution.actor_reads_faculty_rules_as_student()'), 'false',
