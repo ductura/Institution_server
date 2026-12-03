@@ -14,7 +14,7 @@ const CACHE_MAX = 256;
 const MIN_INTERVAL_MS = 1000;
 const LOOKUP_TIMEOUT_MS = 7000;
 
-async function json(response: Response): Promise<unknown> {
+export async function json(response: Response): Promise<unknown> {
   const reader = response.body?.getReader();
   if (reader === undefined) throw new Error("missing catalogue body");
   const chunks: Uint8Array[] = [];

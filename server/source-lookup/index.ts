@@ -5,3 +5,13 @@ export {
   type SourceIdentifier,
 } from "./identifier.ts";
 export type { SourceMetadata } from "./metadata.ts";
+export {
+  createSourceSearch,
+  parseSourceQuery,
+  SOURCE_SEARCH_MAX_LENGTH,
+  SOURCE_SEARCH_MAX_RESULTS,
+  SOURCE_SEARCH_MIN_LENGTH,
+  type SourceSearch,
+  type SourceSearchHit,
+  type SourceSearchResult,
+} from "./search.ts";

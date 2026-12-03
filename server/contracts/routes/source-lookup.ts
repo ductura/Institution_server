@@ -60,3 +60,43 @@ export const sourceLookupPost = defineRoute({
     error(503, "timeout"),
   ],
 });
+
+export const sourceSearchPost = defineRoute({
+  id: "sources.search.post",
+  method: "POST",
+  path: "/api/v1/sources/search",
+  inventory: "app/api/sources/search/route.ts",
+  access: "signed_in",
+  summary:
+    "Search a public catalogue for sources by free text (title, author, year), for synthetic students in local development.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: closed({ query: Type.String({ minLength: 3, maxLength: 300 }) }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "Up to ten matching sources, best match first; empty when nothing matches.",
+      body: closed({
+        results: Type.Array(
+          closed({
+            source: Source,
+            doi: Type.Optional(Type.String({ minLength: 1, maxLength: 512 })),
+          }),
+          { maxItems: 10 },
+        ),
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(400, "invalid_json"),
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(415, "unsupported_media_type"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+    error(503, "timeout"),
+  ],
+});
