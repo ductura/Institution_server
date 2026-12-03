@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, expect, it, vi } from "vitest";
 
-import type { StudentEnrollmentsRead } from "../../institution/index.ts";
+import type { StudentEnrollmentsRead } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 import { createStudentEnrollmentsRoute } from "./index.ts";
 

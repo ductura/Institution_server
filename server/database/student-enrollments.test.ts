@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { WithActor } from "../../database/index.ts";
-import { readStudentEnrollments } from "./index.ts";
+import { readStudentEnrollments } from "./student-enrollments.ts";
+import type { WithActor } from "./with-actor.ts";
 
 const TOKEN = "izmisljeni-token";
 const COURSE = "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e01";

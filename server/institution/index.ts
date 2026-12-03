@@ -26,11 +26,6 @@ export {
   readEnrollmentCodeState,
 } from "./enrollment-code-state/index.ts";
 export {
-  readStudentEnrollments,
-  type StudentEnrollment,
-  type StudentEnrollmentsRead,
-} from "./student-enrollments/index.ts";
-export {
   readAssignmentFollowUp,
   readAssignmentOverview,
   readTeacherRoster,

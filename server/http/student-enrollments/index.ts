@@ -3,12 +3,15 @@
 // assignment yet, so a course enrolled with a code is found again. The HTTP
 // edge of student-my-assignments.ts: Sec-Fetch-Site, when sent, exactly one
 // same-origin (403), then a live session cookie (401); a read the port cannot
-// vouch for, and a throw, are 503. The read is server/institution.
+// vouch for, and a throw, are 503. The read is server/database/student-enrollments.ts.
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
-import type { WithActor } from "../../database/index.ts";
-import { readStudentEnrollments, type StudentEnrollmentsRead } from "../../institution/index.ts";
+import {
+  readStudentEnrollments,
+  type StudentEnrollmentsRead,
+  type WithActor,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
 

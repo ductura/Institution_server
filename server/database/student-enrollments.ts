@@ -1,4 +1,4 @@
-import type { WithActor } from "../../database/index.ts";
+import type { WithActor } from "./with-actor.ts";
 
 // SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships,
 // with or without an assignment, over institution.student_enrollments()
