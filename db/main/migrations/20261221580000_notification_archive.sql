@@ -22,7 +22,8 @@
 --
 -- Who may comes from the relation, never the role (C-23): only the recipient of a notification
 -- archives, snoozes, restores or reads its state; an account only reads and sets its own muted
--- kinds. A notification of somebody else, an unknown one and a null id all get the same ZD403,
+-- kinds. A notification of somebody else, an unknown one, a null id and a 'mentorship_opened'
+-- notice (its list gives no archive or snooze) all get the same ZD403,
 -- which the API answers with the same 404. The store stays identifiers only (D1): no text, no
 -- label. Snoozing is a view of the account's own inbox: it hides nothing from anybody else, sends
 -- nothing and never blocks writing or submitting.
@@ -110,6 +111,9 @@ CREATE POLICY notification_state_event_owner ON audit.notification_state_event T
 
 -- The caller's own notification, locked for the change; ZD403 for anything else. No access check
 -- of its own beyond the recipient: only the three functions below call it, with the session's user.
+-- A 'mentorship_opened' notice is left out (ZD403 like an unknown one): its own list
+-- (notifications.mentorship-opened.list.get) gives no archive and no snooze, so a state saved for
+-- it could never be read back on another device.
 -- The recipient fixes the institution (its foreign key to identity.user_account), so no institution
 -- is passed in (U1: an institution is never an input).
 CREATE FUNCTION institution.own_notification_for_update(p_user uuid, p_id uuid)
@@ -119,7 +123,7 @@ AS $$
 BEGIN
   RETURN QUERY
   SELECT n.archived_at, n.snoozed_until FROM institution.notification n
-   WHERE n.id = p_id AND n.recipient_id = p_user
+   WHERE n.id = p_id AND n.recipient_id = p_user AND n.kind <> 'mentorship_opened'
      FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';

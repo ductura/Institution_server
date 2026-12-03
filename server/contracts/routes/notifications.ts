@@ -246,7 +246,7 @@ export const MutedNotificationKinds = closed({
   kinds: Type.Array(NotificationKind, { maxItems: NOTIFICATION_KINDS.length }),
 });
 const ownOnly =
-  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404.";
+  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. A notice of an opened mentorship is 404 too: its list (notifications.mentorship-opened.list.get) gives no archive or snooze, so it stays in the inbox.";
 
 export const notificationArchivePost = defineRoute({
   id: "notifications.archive.post",

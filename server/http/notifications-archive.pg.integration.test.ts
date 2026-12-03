@@ -107,6 +107,31 @@ it("keeps the archive, the snooze and the muted kinds per account, for the accou
       }
       expect(await trail()).toEqual([]);
 
+      // A notice of an opened mentorship is refused even for its recipient: its own list gives no
+      // archive or snooze, so a saved state could never be read back (codex review of #1255).
+      const mentorship = await db.query<{ id: string }>(
+        `INSERT INTO institution.notification (institution_id, recipient_id, kind, event_key, target_id)
+         SELECT u.institution_id, u.id, 'mentorship_opened', 'mentorship_opened:' || t.id, t.id
+           FROM person u, (SELECT gen_random_uuid() AS id) t
+          WHERE u.name = 'ana'
+         RETURNING id`,
+      );
+      const opened = mentorship.rows[0]?.id as string;
+      expect(await post("D", `/${opened}/archive`)).toBe(404);
+      expect(
+        await post("D", `/${opened}/snooze`, {
+          until: new Date(Date.now() + 3_600_000).toISOString(),
+        }),
+      ).toBe(404);
+      expect(await post("D", `/${opened}/restore`)).toBe(404);
+      const untouched = await db.query<{ archived: boolean; snoozed: boolean }>(
+        `SELECT archived_at IS NOT NULL AS archived, snoozed_until IS NOT NULL AS snoozed
+           FROM institution.notification WHERE id = $1`,
+        [opened],
+      );
+      expect(untouched.rows).toEqual([{ archived: false, snoozed: false }]);
+      expect(await trail()).toEqual([]);
+
       // The recipient archives one and snoozes the other; a repeat writes nothing.
       expect(await post("D", `/${first}/archive`)).toBe(204);
       expect(await post("D", `/${first}/archive`)).toBe(204);

@@ -60383,7 +60383,7 @@
     "/api/v1/notifications/{id}/archive": {
       "post": {
         "operationId": "notifications.archive.post",
-        "summary": "Puts the caller's own notification in the archive, on every device of the account; the lists then give its archivedAt. A retry keeps the first time. Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404.",
+        "summary": "Puts the caller's own notification in the archive, on every device of the account; the lists then give its archivedAt. A retry keeps the first time. Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. A notice of an opened mentorship is 404 too: its list (notifications.mentorship-opened.list.get) gives no archive or snooze, so it stays in the inbox.",
         "x-access": "signed_in",
         "x-inventory": "app/api/notifications/[id]/archive/route.ts",
         "parameters": [
@@ -63405,7 +63405,7 @@
     "/api/v1/notifications/{id}/restore": {
       "post": {
         "operationId": "notifications.restore.post",
-        "summary": "Takes the caller's own notification back into the inbox: out of the archive and no longer snoozed. One that is neither stays as it is. Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404.",
+        "summary": "Takes the caller's own notification back into the inbox: out of the archive and no longer snoozed. One that is neither stays as it is. Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. A notice of an opened mentorship is 404 too: its list (notifications.mentorship-opened.list.get) gives no archive or snooze, so it stays in the inbox.",
         "x-access": "signed_in",
         "x-inventory": "app/api/notifications/[id]/restore/route.ts",
         "parameters": [
@@ -64168,7 +64168,7 @@
     "/api/v1/notifications/{id}/snooze": {
       "post": {
         "operationId": "notifications.snooze.post",
-        "summary": "Puts the caller's own notification away until a time: exactly {until}, an instant with its offset, later than now and at most 30 days ahead (422 otherwise), sent as application/json. Another time replaces the one in force; the lists give snoozedUntil until it passes. Snoozing hides nothing from anybody else, sends nothing and never blocks writing or submitting. Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404.",
+        "summary": "Puts the caller's own notification away until a time: exactly {until}, an instant with its offset, later than now and at most 30 days ahead (422 otherwise), sent as application/json. Another time replaces the one in force; the lists give snoozedUntil until it passes. Snoozing hides nothing from anybody else, sends nothing and never blocks writing or submitting. Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. A notice of an opened mentorship is 404 too: its list (notifications.mentorship-opened.list.get) gives no archive or snooze, so it stays in the inbox.",
         "x-access": "signed_in",
         "x-inventory": "app/api/notifications/[id]/snooze/route.ts",
         "parameters": [
