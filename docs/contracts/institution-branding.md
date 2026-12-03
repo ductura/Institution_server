@@ -8,7 +8,7 @@ Tablica `institution.branding`, jedan redak po ustanovi (migracija `202612214400
 
 RLS: čita svatko s potvrđenom (živom) sesijom te ustanove; nitko od aplikacijskih uloga ne piše izravno. Piše samo `app.put_institution_branding` (potvrđeni administrator vlastite ustanove) i `institution.operator_put_institution_branding(slug, nalog, …)` (operater platforme u vlastitoj sesiji vlasnika, bez granta aplikaciji, kao `institution.appoint_institution_admin`; ustanovu imenuje slugom, kao rute provisioninga, jer nijedna funkcija ne prima id ustanove — pgTAP 033, U1). Ćelije po ulogama su u `db/main/tests/312-institution-branding.sql`, katalog u `030-institution-access-matrix.sql`.
 
-## Rute (API 1.222.0)
+## Rute (API 1.223.0)
 
 | Operacija                       | Metoda i putanja                               | Tko                                  |
 | ------------------------------- | ---------------------------------------------- | ------------------------------------ |
