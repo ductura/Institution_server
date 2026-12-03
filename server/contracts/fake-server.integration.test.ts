@@ -223,7 +223,8 @@ describe("fake server over HTTP", () => {
     // SRV-ED-IZVOR-POTVRDA-UKLONI: student.source-proof.delete adds five framing vectors.
     // SRV-USTANOVA-ZNAK: institution.branding.put five.
     // SRV-ED-VERZIJA-TOCKA: work.checkpoints.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1044);
+    // Merge of main (comment confirmation five) with SRV-USTANOVA-ZNAK five.
+    expect(VECTORS.length - overHttp.length).toBe(1049);
     expect(
       VECTORS.filter(
         (v) =>

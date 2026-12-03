@@ -2,7 +2,7 @@ import type { WithActor } from "../index.ts";
 
 /**
  * SRV-USTANOVA-ZNAK: the database port of the display mark of an institution
- * (migration 20261221470000_institution_branding.sql). The institution and
+ * (migration 20261221510000_institution_branding.sql). The institution and
  * the author come only from the session behind the token.
  *
  * - `read`: everyone with a live session of the institution; the row without
