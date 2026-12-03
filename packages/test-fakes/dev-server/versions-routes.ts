@@ -1,6 +1,8 @@
 // SRV-9A keeps its existing list. SRV-1511 adds the detail and diff. INT-21 C
 // records a restore the way app.record_revision_restore does: against the
 // lowest later revision with the same text that has no record yet.
+// SRV-ED-VERZIJA-TOCKA names the revision the work is at, as
+// app.record_revision_point: one name per revision, the first one stays.
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../../server/evidence/index.ts";
 
 import type { Handlers } from "./server.ts";
@@ -35,6 +37,16 @@ function restoresOf(state: State, documentId: string): Map<number, number> {
   return restores;
 }
 
+/** The names of saved points per work: revision -> the student's name for it. */
+const POINTS = new WeakMap<object, Map<string, Map<number, string>>>();
+function pointsOf(state: State, documentId: string): Map<number, string> {
+  const works = POINTS.get(state) ?? new Map<string, Map<number, string>>();
+  POINTS.set(state, works);
+  const points = works.get(documentId) ?? new Map<number, string>();
+  works.set(documentId, points);
+  return points;
+}
+
 /** INT-27: when each revision of a work was saved, so the list names every saved point. */
 const SAVED_AT = new WeakMap<object, Map<string, Map<number, string>>>();
 function savedAtOf(state: State, documentId: string): Map<number, string> {
@@ -60,6 +72,7 @@ type Checkpoint = {
   revision: number;
   savedMinute: string;
   restoredFromRevision?: number;
+  name?: string;
 };
 type Submission = {
   kind: "submission";
@@ -128,6 +141,8 @@ export const VERSIONS_HANDLERS: Handlers = {
       };
       const restored = restores.get(revision);
       if (restored !== undefined) checkpoint.restoredFromRevision = restored;
+      const named = pointsOf(state, work.documentId).get(revision);
+      if (named !== undefined) checkpoint.name = named;
       versions.push(checkpoint);
     }
     // A submission at revision 0 or without lastChangeAt still lists itself, as before.
@@ -199,6 +214,20 @@ export const VERSIONS_HANDLERS: Handlers = {
     return already.length === 0
       ? { status: 200, body: { outcome: "no_matching_revision" } }
       : { status: 200, body: { outcome: "already_recorded", revision: Math.max(...already) } };
+  },
+  "work.checkpoints.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner") {
+      return { error: "not_found" };
+    }
+    if (work.revision < 1) return { status: 200, body: { outcome: "no_saved_revision" } };
+    const points = pointsOf(state, work.documentId);
+    if (points.has(work.revision)) {
+      return { status: 200, body: { outcome: "already_saved", revision: work.revision } };
+    }
+    points.set(work.revision, body.name);
+    return { status: 200, body: { outcome: "saved", revision: work.revision } };
   },
   // SRV-2004: the owner and the teacher get the same difference; only the teacher is held to sent revisions.
   "work.compare.get": ({ state, account, params, query }) => {

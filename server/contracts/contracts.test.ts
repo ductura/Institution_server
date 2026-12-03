@@ -332,6 +332,7 @@ describe("route inventory", () => {
       "public.verification-code.post: app/api/public/verification/code/route.ts is not in the inventory",
       "work.versions.get: app/api/works/[documentId]/versions/route.ts is not in the inventory",
       "work.restore.post: app/api/works/[documentId]/restores/route.ts is not in the inventory",
+      "work.checkpoints.post: app/api/works/[documentId]/checkpoints/route.ts is not in the inventory",
       "work.export.get: app/api/works/[documentId]/export/route.ts is not in the inventory",
       "work.export-sheet-csv.get: app/api/works/[documentId]/export/csv/route.ts is not in the inventory",
       "work.export-sheet-xlsx.get: app/api/works/[documentId]/export/xlsx/route.ts is not in the inventory",

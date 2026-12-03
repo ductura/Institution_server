@@ -56,6 +56,7 @@ import {
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createAutotyperFlagRouteFor,
+  createRevisionPointRouteFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSourceRoutesFor,
@@ -443,6 +444,7 @@ async function main(): Promise<void> {
       // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
       createAutotyperFlagRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
+      createRevisionPointRouteFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       // The guidance of a teacher on sources (SRV-1605, WEB-2133).

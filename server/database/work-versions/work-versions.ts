@@ -13,8 +13,12 @@
 // this folder; one it cannot vouch for answers for the whole page. A
 // checkpoint that restored an earlier revision names it (INT-21 C,
 // 20261214100000): the database recorded it against a later revision of the
-// same student with the same committed text.
+// same student with the same committed text. A checkpoint the student named
+// ("Spremi točku", SRV-ED-VERZIJA-TOCKA, 20261221430000) carries that name:
+// app.read_work_version_points, in the same statement, with the access of
+// the versions read and its cut at the submission.
 import type { WithActor } from "../index.ts";
+import { isPointName } from "../revision-point/index.ts";
 
 /** The most versions in one page; the function returns one more to tell that more follow. */
 export const WORK_VERSIONS_PAGE_SIZE = 200;
@@ -26,6 +30,8 @@ export type WorkVersionsItem =
       readonly savedMinute: string;
       /** The earlier revision whose text this checkpoint restored; absent when none. */
       readonly restoredFromRevision?: number;
+      /** The name the student gave this saved point; absent when none. */
+      readonly name?: string;
     }
   | {
       readonly kind: "submission";
@@ -56,9 +62,21 @@ export type WorkVersionsReader = (
 
 type Row = Record<string, unknown>;
 
-const SQL = `SELECT outcome, kind, revision::text AS revision, saved_minute AS "savedMinute",
-    after_deadline AS "afterDeadline", restored_from_revision::text AS "restoredFromRevision"
-  FROM app.read_work_versions($1, $2::bigint)`;
+// One statement: the versions read (access, cut, the teacher's access log row)
+// runs once, then the names of its checkpoints, joined in the page order.
+const SQL = `WITH v AS MATERIALIZED (
+    SELECT * FROM app.read_work_versions($1, $2::bigint) WITH ORDINALITY
+      AS r (outcome, kind, revision, saved_minute, after_deadline, restored_from_revision, n)
+  ), p AS MATERIALIZED (
+    SELECT q.revision, q.name FROM app.read_work_version_points($1,
+      (SELECT coalesce(array_agg(v.revision), '{}') FROM v WHERE v.outcome = 'found' AND v.kind = 'checkpoint')) q
+     WHERE q.outcome = 'found'
+  )
+  SELECT v.outcome, v.kind, v.revision::text AS revision, v.saved_minute AS "savedMinute",
+    v.after_deadline AS "afterDeadline", v.restored_from_revision::text AS "restoredFromRevision",
+    p.name AS "pointName"
+  FROM v LEFT JOIN p ON v.kind = 'checkpoint' AND p.revision = v.revision
+  ORDER BY v.n`;
 // int8 travels as text; revision 0 is the empty document and never a version.
 const REVISION = /^[1-9][0-9]{0,15}$/;
 const MALFORMED = { status: "unavailable", reason: "rows_malformed" } as const;
@@ -105,10 +123,17 @@ export function versionOf(row: Row): WorkVersionsItem | null {
   const savedMinute = minute.toISOString();
   const restoredFrom = restoredFromOf(row.restoredFromRevision, revision);
   if (restoredFrom === null) return null;
+  const named = row.pointName ?? undefined;
+  if (named !== undefined && (kind !== "checkpoint" || !isPointName(named))) return null;
+  const name = named as string | undefined;
   if (kind === "checkpoint" && afterDeadline === null) {
-    return restoredFrom === undefined
-      ? { kind, revision, savedMinute }
-      : { kind, revision, savedMinute, restoredFromRevision: restoredFrom };
+    return {
+      kind,
+      revision,
+      savedMinute,
+      ...(restoredFrom === undefined ? {} : { restoredFromRevision: restoredFrom }),
+      ...(name === undefined ? {} : { name }),
+    };
   }
   if (kind === "submission" && typeof afterDeadline === "boolean" && restoredFrom === undefined) {
     return { kind, revision, savedMinute, afterDeadline };

@@ -69,6 +69,30 @@ describe("createWorkVersionsReader", () => {
     });
   });
 
+  it("names a saved point from the same statement, with the access of the versions read", async () => {
+    const { read, seen } = fake([
+      { ...checkpoint(5), pointName: "Prije preslagivanja Analize" },
+      { ...checkpoint(4), pointName: null },
+    ]);
+    const page = await read(TOKEN, DOCUMENT, null);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.sql).toContain("app.read_work_version_points($1,");
+    expect(seen[0]?.sql).toContain('p.name AS "pointName"');
+    expect(page).toEqual({
+      status: "found",
+      versions: [
+        {
+          kind: "checkpoint",
+          revision: 5,
+          savedMinute: "2026-11-20T10:15:00.000Z",
+          name: "Prije preslagivanja Analize",
+        },
+        { kind: "checkpoint", revision: 4, savedMinute: "2026-11-20T10:15:00.000Z" },
+      ],
+      nextBeforeRevision: null,
+    });
+  });
+
   it("sends a null cursor for the first page", async () => {
     const { read, seen } = fake([{ outcome: "empty" }]);
     expect(await read(TOKEN, DOCUMENT, null)).toEqual({
@@ -114,6 +138,15 @@ describe("versionOf", () => {
     ["an unknown kind", { ...checkpoint(2), kind: "draft" }],
     ["another outcome", { ...checkpoint(2), outcome: "empty" }],
     ["a restore from the same revision", { ...checkpoint(3), restoredFromRevision: "3" }],
+    ["a submission with a name", { ...submission(3), pointName: "Uvod" }],
+    ["an empty name", { ...checkpoint(3), pointName: "" }],
+    ["a name with a space at the end", { ...checkpoint(3), pointName: "Uvod " }],
+    ["a name with a control character", { ...checkpoint(3), pointName: "Uvod\u0007" }],
+    ["a name with a bidi override", { ...checkpoint(3), pointName: "Uvod \u202eanaliza" }],
+    ["a name with a no-break space at the start", { ...checkpoint(3), pointName: "\u00a0Uvod" }],
+    ["a name not in NFC", { ...checkpoint(3), pointName: "Pocetak e\u0301" }],
+    ["a name past 80 code points", { ...checkpoint(3), pointName: "a".repeat(81) }],
+    ["a name that is a number", { ...checkpoint(3), pointName: 7 }],
     ["a restore from a later revision", { ...checkpoint(3), restoredFromRevision: "4" }],
     ["a restore from revision 0", { ...checkpoint(3), restoredFromRevision: "0" }],
     ["a restore that is a number", { ...checkpoint(3), restoredFromRevision: 1 }],
