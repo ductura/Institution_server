@@ -130,6 +130,14 @@ const commentView = (standing: boolean) =>
           "SRV-ED-KOM-POTVRDA (D47): true when the teacher of the work confirmed the resolution of the thread (collaboration.comment-confirmation.post); the same on every comment of the thread. False while it is not resolved, waits for a confirmation or needs none; any later change of the thread's state clears it.",
       }),
     ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    also: Type.Optional(
+      Type.Array(Type.Object({}), {
+        maxItems: 20,
+        description:
+          "SRV-ED-KOM-VISE-MJESTA (D56): the further places of the thread (text anchors, as anchor), in the order the teacher added them (collaboration.comment-place.post). On the opening comment (position 1), like anchor; an empty array on every other comment and on a thread with one place.",
+      }),
+    ),
   });
 
 export const commentsPost = defineRoute({
@@ -441,9 +449,43 @@ export const commentConfirmationPost = defineRoute({
   ],
 });
 
+// SRV-ED-KOM-VISE-MJESTA (Ductus#2063, ED-CIJELI D56): one comment in several
+// places. The teacher of the work adds a further place (a text anchor) to a
+// thread a teacher opened ("Dodaj ovo mjesto"); the list of comments gives the
+// places as also. A route of its own, beside the actions of comments, because
+// a new action would change that route's existing schemas (contracts:breaking).
+// Database: collaboration.add_comment_thread_place (20261221520000).
+export const commentPlacePost = defineRoute({
+  id: "collaboration.comment-place.post",
+  method: "POST",
+  path: "/api/v1/comment-places",
+  inventory: "app/api/comment-places/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of the work adds a further place to a comment thread a teacher opened (D56). Body {anchor, documentId, threadId}, exactly those keys, at most 16 KiB; the anchor is a text anchor as for a new thread and must select its quote exactly in the current text of the work (422 when the hints do not span the quote, 409 when the text is not there). Answers 204; the list of comments then shows the place in also. The student who owns the work is 403; anybody else, a thread of another work and a thread that does not exist are 404; a resolved thread, a general comment, a thread a student opened, a draft, a place the thread holds already and a twenty-first place are 409.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: closed({ anchor: TextAnchor, documentId: WorkId, threadId: Id }),
+  },
+  responses: [{ status: 204, description: "the place is added to the thread" }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const collaborationRoutes = [
   commentsPost,
   revisionRequestsPost,
   revisionSendPost,
   commentConfirmationPost,
+  commentPlacePost,
 ] as const;

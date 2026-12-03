@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6872);
+SELECT plan(6885);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3445,6 +3445,34 @@ SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.confirm_c
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
     WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
   format('F4S-PRISTUP: collaboration.confirm_comment_thread, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- 8d. 313-comment-places.sql (SRV-ED-KOM-VISE-MJESTA, 20261221520000): the
+-- further places of a thread. Forced RLS with the owner's policy alone and no
+-- runtime grant on the table; only the teacher of the work adds a place
+-- through the definer RPC, the student owner is refused, anybody else reads
+-- the thread as missing. The details are in 313.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'collaboration' AND p.tablename = 'comment_thread_place') = ARRAY['comment_thread_place_owner']
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND r.rolname <> 'ductus_identity'
+      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'collaboration.comment_thread_place: forced RLS, comment_thread_place_owner ALL to ductus_identity, no runtime grant')
+  FROM pg_class c WHERE c.oid = 'collaboration.comment_thread_place'::regclass;
+INSERT INTO ref SELECT 'mjesta', pg_temp.ask('vesna',
+  $$ SELECT collaboration.create_comment_draft_v2('doc-ana-z1', 'Izmišljeni komentar na više mjesta.',
+       '{"nodeId":"aaaaaaaa-0000-4000-8000-000000000002","quote":"primjer","prefix":"","suffix":"","startHint":0,"endHint":7}'::jsonb, 'sugg') $$);
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.publish_comments('doc-ana-z1') $$), '1',
+  'F4S-PRISTUP: Vesna publishes a comment with a place on Ana''s work');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, format($q$ SELECT collaboration.add_comment_thread_place('doc-ana-z1', {mjesta}::uuid,
+    '{"nodeId":"aaaaaaaa-0000-4000-8000-0000000000%s","quote":"drugo","prefix":"","suffix":"","startHint":0,"endHint":5}'::jsonb)::text $q$,
+    lpad(a.k::text, 2, '0'))), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.add_comment_thread_place, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
