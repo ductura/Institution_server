@@ -1516,6 +1516,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { kind: "doi", identifier: "10.99999/izmisljeni" },
     },
   },
+  "sources.search.post": {
+    request: { path: "/api/v1/sources/search", as: "student", body: { query: "izmisljeni rad" } },
+  },
   "student.access-log.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/access-log`, as: "student" },
   },

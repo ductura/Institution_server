@@ -173,7 +173,7 @@ export {
   adminActionLogRoutes,
   adminActionsGet,
 } from "./admin-action-log.ts";
-export { sourceLookupPost } from "./source-lookup.ts";
+export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
 export {
   publicVerificationCodePost,
   publicVerificationPost,

@@ -4,6 +4,7 @@ import { sourceLookupPost } from "../contracts/index.ts";
 import { createMyAccountReader } from "../database/index.ts";
 import { liveSessionTokenFromCookie } from "../session/index.ts";
 import { createSourceLookup, parseSourceIdentifier } from "../source-lookup/index.ts";
+import { CROSSREF_GATE } from "./crossref-gate.ts";
 
 import type { Databases } from "./databases.ts";
 import { readBodyWithLimit } from "./mutation-request.ts";
@@ -28,7 +29,9 @@ export function createSourceLookupRouteFor(
     contact !== undefined &&
     contact.length <= 254 &&
     CONTACT.test(contact);
-  const lookup = enabled ? createSourceLookup(contact, { fetcher }) : undefined;
+  const lookup = enabled
+    ? createSourceLookup(contact, { fetcher, crossrefGate: CROSSREF_GATE })
+    : undefined;
   const readAccount = createMyAccountReader(main.withActor);
   return {
     contract: sourceLookupPost,

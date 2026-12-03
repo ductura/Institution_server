@@ -48,6 +48,7 @@ import {
   SHARED_ERRORS,
   settingsRoutes,
   sourceLookupPost,
+  sourceSearchPost,
   studentRoutes,
   studentSourcesRoutes,
   sourceNotebookRoutes,
@@ -362,7 +363,7 @@ export {
   problemReportsGet,
   RoutedProblemReport,
 } from "./routes/index.ts";
-export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost };
+export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
 export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
 export {
   CLIENT_APP_VERSION_PATTERN,
@@ -482,6 +483,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...receiptPdfRoutes,
   ...workExportRoutes,
   sourceLookupPost,
+  sourceSearchPost,
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
