@@ -1666,6 +1666,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.source-proof.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/sources/${WORK_SOURCE.id}/proofs/${WORK_SOURCE.id}`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.text-check-config.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/text-check-config`,

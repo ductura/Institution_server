@@ -23,9 +23,12 @@ import { boundaryOf, parseMultipart } from "./multipart.ts";
 // attaches to a source of the own work. The table and RPCs are
 // institution.source_proof (migration 20261121130000); the port is
 // server/database/source-proofs. Another student's work answers 404 (C-23).
+// SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): the student removes one proof, softly
+// and with a row in the audit trail (migration 20261221380000).
 const LIST = ROUTES.find((route) => route.id === "student.source-proofs.get")!;
 const ADD = ROUTES.find((route) => route.id === "student.source-proofs.post")!;
 const IMAGE = ROUTES.find((route) => route.id === "student.source-proof-image.get")!;
+const REMOVE = ROUTES.find((route) => route.id === "student.source-proof.delete")!;
 const FIELDS = ADD.request.body!;
 
 const BODY_TIMEOUT_MS = 10_000;
@@ -158,6 +161,27 @@ export function createSourceProofRoutesFor({ withActor }: { withActor: WithActor
         } catch (error) {
           unavailable(response, IMAGE.id, error);
         }
+      },
+    },
+    {
+      contract: REMOVE,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const assignmentId = pathId(params?.assignmentId);
+        const sourceId = pathId(params?.sourceId);
+        const proofId = pathId(params?.proofId);
+        if (assignmentId === undefined || sourceId === undefined || proofId === undefined)
+          return sendRefusal(response, "not_found");
+        try {
+          const result = await proofs.remove(token, assignmentId, sourceId, proofId);
+          if (result.status !== "removed") return sendRefusal(response, result.status);
+          response.writeHead(204, { "cache-control": "no-store" });
+          response.end();
+        } catch (error) {
+          return unavailable(response, REMOVE.id, error);
+        }
+        void recordActivity(token, withActor).catch(() => undefined);
       },
     },
   ];
