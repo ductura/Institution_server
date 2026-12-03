@@ -20,6 +20,7 @@ import {
   mentorNotesPost,
   courseAggregateGet,
   institutionConfigRoutes,
+  institutionBrandingRoutes,
   pilotMetricsGet,
   sessionsLiveRoutes,
   retentionGet,
@@ -181,6 +182,16 @@ export {
 } from "./routes/index.ts";
 export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./routes/index.ts";
 export {
+  INSTITUTION_BRANDING_MAX_BODY_BYTES,
+  INSTITUTION_LOGO_MAX_BYTES,
+  INSTITUTION_LOGO_MAX_PIXELS,
+  INSTITUTION_SHORT_LABEL_MAX,
+  InstitutionBranding,
+  InstitutionBrandingInput,
+  InstitutionLogo,
+  institutionBrandingGet,
+  institutionBrandingLogoGet,
+  institutionBrandingPut,
   institutionSessionsLiveGet,
   LiveSession,
   opsSessionsLiveGet,
@@ -441,6 +452,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...sessionsLiveRoutes,
   retentionGet,
   ...institutionConfigRoutes,
+  ...institutionBrandingRoutes,
   ...accessLogRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,

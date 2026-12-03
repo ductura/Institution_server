@@ -863,6 +863,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7066464126",
   },
+  // SRV-USTANOVA-ZNAK: the display mark of the institution; no Ductus route.
+  "app/api/institution/branding/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380586175",
+  },
+  "app/api/institution/branding/logo/[hash]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380586175",
+  },
   // SRV-1706 (plan M10.4): the student's access log in days; no Ductus route.
   "app/api/works/[documentId]/access/route.ts": {
     methods: ["GET"],

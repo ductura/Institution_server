@@ -140,6 +140,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createAssistantSettingRouteFor,
+  createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
   createWorkAccessRouteFor,
   createTeacherRosterRoutesFor,
@@ -3083,6 +3084,34 @@ const SESSION_ROUTES = {
     }),
     live: 403,
   },
+  // SRV-USTANOVA-ZNAK: the display mark; a live session reads it (200 with every field
+  // null), an unknown hash is 404 and a non-administrator's PUT is 403.
+  "institution.branding.get": {
+    method: "GET",
+    path: "/api/v1/institution/branding",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.branding-logo.get": {
+    method: "GET",
+    path: `/api/v1/institution/branding/logo/${"0".repeat(64)}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "institution.branding.put": {
+    method: "PUT",
+    path: "/api/v1/institution/branding",
+    body: () => ({
+      shortLabel: "DEMO",
+      universityNameHr: null,
+      universityNameEn: null,
+      sourceUrl: null,
+      permissionNote: null,
+      logoMediaType: null,
+      logoBase64: null,
+    }),
+    live: 403,
+  },
   // SRV-1406: the rules of the institution; not an administrator, so 403.
   "institution.config.get": {
     method: "GET",
@@ -3312,6 +3341,7 @@ const FACTORIES = [
   "createFacultyRuleRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
+  "createInstitutionBrandingRoutesFor",
   "createWorkAccessRouteFor",
   "createTeacherRosterRoutesFor",
   "createInstitutionReadRoutesFor",
@@ -3502,6 +3532,7 @@ const MOUNTED = [
   ...createFacultyRuleRoutesFor(databases.main),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
+  ...createInstitutionBrandingRoutesFor(databases.main),
   createWorkAccessRouteFor(databases.main),
   ...createTeacherRosterRoutesFor(databases.main),
   ...createInstitutionReadRoutesFor(databases.main),
