@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import { DATABASES } from "../db/index.ts";
 import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
 import { jobsFor, POSTGRES_MAJOR } from "./index.ts";
@@ -118,6 +119,60 @@ describe("verapdf.yml", () => {
       .split("\n  push:\n")[0]!
       .matchAll(/^ {6}- "([^"]+)"$/gm),
   ].map((match) => match[1]!);
+
+  it("uses a real isolated PostgreSQL 17 for the PDF authorization test without Docker", () => {
+    expect(text).toContain("PGBIN: /usr/lib/postgresql/17/bin");
+    expect(text).toContain("PGDG_KEY_FINGERPRINT: B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8");
+    expect(text).toContain("signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc");
+    expect(text).toContain("--auth-host=scram-sha-256");
+    expect(text).toContain("listen_addresses=127.0.0.1");
+    expect(text).toContain("db/main/local/migrator.sql");
+    expect(text).toContain("role=ductus_migrator");
+    expect(text).toContain(
+      "pnpm test:integration:pg server/http/export/work-pdf.pg.integration.test.ts",
+    );
+    expect(text).not.toContain("docker compose up");
+    expect(text).not.toContain("continue-on-error");
+  });
+
+  // ZEL-SRV-CI-PDF-PG: the PGDG install is the step of ci.yml job database, byte for byte, so
+  // the pinned key fingerprint, signed-by and the one retry tested in pgdg-retry.test.ts hold
+  // here too; the cluster starts before the test, and stops whatever the test did.
+  it("installs PostgreSQL exactly as ci.yml and runs the test on that cluster", () => {
+    type Step = { name?: string; run?: string; env?: Record<string, string>; if?: string };
+    const stepsOf = (source: string, job: string) =>
+      (parse(source) as { jobs: Record<string, { steps: Step[]; env?: Record<string, string> }> })
+        .jobs[job]!;
+    const install = "Instalacija PostgreSQL-a (PGDG)";
+    const job = stepsOf(text, "verapdf");
+    const names = job.steps.map((step) => step.name);
+    const pick = (name: string) => job.steps.find((step) => step.name === name)!;
+    expect(pick(install)).toEqual(stepsOf(CI, "database").steps.find((s) => s.name === install));
+    expect(job.env?.PGBIN).toBe(stepsOf(CI, "database").env?.PGBIN);
+    const order = [
+      install,
+      "Baza za migracije",
+      "Provjera vlasnika i mentora u PostgreSQL-u",
+      "Zaustavljanje izolirane baze",
+    ].map((name) => names.indexOf(name));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    const test = pick("Provjera vlasnika i mentora u PostgreSQL-u");
+    expect(test.env?.DATABASE_URL).toBe(
+      "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
+    );
+    expect(test.run).not.toMatch(/docker|db:provision|\|\| *true|exit 0/);
+    expect(test.run!.indexOf("migrate-locked.ts")).toBeLessThan(
+      test.run!.indexOf("pnpm test:integration:pg"),
+    );
+    expect(test.run).toContain('[ "$major" -eq 17 ]');
+    expect(test.run).toContain('[ "$applied" -eq "$files" ]');
+    expect(pick("Baza za migracije").run).toContain("-p 54329 -k $RUNNER_TEMP");
+    expect(pick("Zaustavljanje izolirane baze").if).toBe("always()");
+    expect(job.steps.some((step) => /docker compose|postgres-main/.test(step.run ?? ""))).toBe(
+      false,
+    );
+  });
 
   it("runs on a pull request for every file its jobs import", () => {
     const closure = importClosure(VERAPDF_ENTRIES);
