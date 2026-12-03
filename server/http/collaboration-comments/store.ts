@@ -85,11 +85,11 @@ const WORK_OF_TEACHER =
   'SELECT assignment_id::text AS "assignmentId", student_id::text AS "studentId" FROM app.teacher_work_get($1)';
 const HISTORY_OF_TEACHER =
   "SELECT kind, revision::text AS revision FROM app.teacher_submission_history($1::uuid, $2::uuid)";
-// Courses and mentorships alike, as my-assignment-work.ts lists them.
-const WORK_OF_STUDENT = `SELECT assignment_id::text AS "assignmentId" FROM (
-  SELECT assignment_id, document_id FROM app.student_workspace()
-  UNION ALL
-  SELECT assignment_id, document_id FROM app.student_mentored_workspace()) w WHERE document_id = $1`;
+// Courses first, then mentorships, the two readers my-assignment-work.ts joins.
+const WORK_OF_STUDENT = [
+  'SELECT assignment_id::text AS "assignmentId" FROM app.student_workspace() WHERE document_id = $1',
+  'SELECT assignment_id::text AS "assignmentId" FROM app.student_mentored_workspace() WHERE document_id = $1',
+] as const;
 const HISTORY_OF_STUDENT =
   "SELECT kind, revision::text AS revision FROM app.my_submission_history($1::uuid)";
 
@@ -98,7 +98,8 @@ const HISTORY_OF_STUDENT =
  * existing RPCs only (no migration, no access-log write): for a teacher
  * app.teacher_work_get names the assignment and student and
  * app.teacher_submission_history lists them; for the owning student
- * app.student_workspace (or app.student_mentored_workspace, as my-assignment-work.ts) names the assignment and app.my_submission_history
+ * app.student_workspace, or for a mentored work app.student_mentored_workspace
+ * (as my-assignment-work.ts), names the assignment and app.my_submission_history
  * lists them. A submission counts once handed in, also when it was later
  * withdrawn (kind withdrawal rows name the same revision), as the review round
  * of comment-delay does. null when neither reader knows the work (the round is
@@ -116,7 +117,11 @@ async function submittedRevisions(
     if (typeof studentId !== "string" || !UUID.test(studentId)) return undefined;
     history = (await tx.query(HISTORY_OF_TEACHER, [assignmentId, studentId])).rows;
   } else if (teacher.length === 0) {
-    const student = (await tx.query(WORK_OF_STUDENT, [documentId])).rows;
+    let student: Record<string, unknown>[] = [];
+    for (const sql of WORK_OF_STUDENT) {
+      student = (await tx.query(sql, [documentId])).rows;
+      if (student.length > 0) break;
+    }
     if (student.length === 0) return null;
     const assignmentId = student[0]!.assignmentId;
     if (student.length !== 1 || typeof assignmentId !== "string" || !UUID.test(assignmentId)) {

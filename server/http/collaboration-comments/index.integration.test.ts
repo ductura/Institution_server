@@ -317,9 +317,10 @@ it.each([
   [
     "student of a mentored work",
     STUDENT,
-    [some([]), some([{ assignmentId: ASSIGNMENT }]), some(HISTORY)],
+    [some([]), some([]), some([{ assignmentId: ASSIGNMENT }]), some(HISTORY)],
     [
       ["app.teacher_work_get(", [INPUT.documentId]],
+      ["app.student_workspace()", [INPUT.documentId]],
       ["app.student_mentored_workspace()", [INPUT.documentId]],
       ["app.my_submission_history(", [ASSIGNMENT]],
     ],
@@ -355,9 +356,11 @@ it("leaves the round null when no reader knows the work's submissions", async ()
   query
     .mockResolvedValueOnce(listRows([{ kind: null, revision: 2 }]))
     .mockResolvedValueOnce(some([]))
+    .mockResolvedValueOnce(some([]))
     .mockResolvedValueOnce(some([]));
   const result = await post("list", { documentId: INPUT.documentId });
   expect(result.status).toBe(200);
+  expect(query).toHaveBeenCalledTimes(4);
   expect(((await result.json()) as { comments: unknown[] }).comments).toMatchObject([
     { round: null, mandatory: false },
   ]);
