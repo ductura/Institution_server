@@ -78,7 +78,43 @@ function riff(...chunks: Buffer[]): Buffer {
   size.writeUInt32LE(body.length);
   return Buffer.concat([Buffer.from("RIFF", "latin1"), size, body]);
 }
-/** A bitstream chunk with its header and a few filler bytes of "image data". */
+/** Bits as (value, count) fields, written least significant first as VP8L packs them. */
+type Field = readonly [number, number];
+function packBits(fields: readonly Field[]): Buffer {
+  const out: number[] = [];
+  let at = 0;
+  for (const [value, count] of fields)
+    for (let i = 0; i < count; i++, at++) {
+      if (at % 8 === 0) out.push(0);
+      out[out.length - 1]! |= ((value >>> i) & 1) << (at % 8);
+    }
+  return Buffer.from(out);
+}
+/** A simple prefix code with one symbol: read with no bits. */
+const one = (symbol: number): Field[] =>
+  symbol < 2
+    ? [
+        [1, 1],
+        [0, 1],
+        [0, 1],
+        [symbol, 1],
+      ]
+    : [
+        [1, 1],
+        [0, 1],
+        [1, 1],
+        [symbol, 8],
+      ];
+/** Green, red, blue, alpha and distance codes of one symbol each: opaque black. */
+const BLACK: Field[] = [...one(0), ...one(0), ...one(0), ...one(255), ...one(0)];
+/** A VP8L header and image stream: by default no transform, no colour cache, one group, all black. */
+function lossless(width: number, height: number, fields: Field[] = [[0, 3], ...BLACK]): Buffer {
+  const head = Buffer.alloc(5);
+  head[0] = 0x2f;
+  head.writeUInt32LE(((width - 1) & 0x3fff) | (((height - 1) & 0x3fff) << 14), 1);
+  return Buffer.concat([head, packBits(fields)]);
+}
+/** A bitstream chunk: a whole VP8L image, or a VP8 header with a few filler bytes. */
 function stream(kind: "VP8 " | "VP8L", width: number, height: number): Buffer {
   if (kind === "VP8 ") {
     // Key frame, version 0, shown, first partition of 1 byte.
@@ -88,10 +124,7 @@ function stream(kind: "VP8 " | "VP8L", width: number, height: number): Buffer {
     data.writeUInt16LE(height, 8);
     return riffChunk(kind, data);
   }
-  const data = Buffer.alloc(9);
-  data[0] = 0x2f;
-  data.writeUInt32LE(((width - 1) & 0x3fff) | (((height - 1) & 0x3fff) << 14), 1);
-  return riffChunk(kind, data);
+  return riffChunk(kind, lossless(width, height));
 }
 function vp8x(width: number, height: number): Buffer {
   const data = Buffer.alloc(10);
@@ -250,16 +283,19 @@ describe("readLogo", () => {
 
   it("refuses a WebP whose bitstream header no decoder takes", () => {
     // Codex on #1226: a 30-byte VP8L with version bits 7 and zero-filled data was taken as 1x1.
-    const lossless = Buffer.alloc(10);
-    lossless[0] = 0x2f;
-    lossless.writeUInt32LE((7 << 29) >>> 0, 1);
-    const damaged = riff(riffChunk("VP8L", lossless));
+    const versioned = Buffer.alloc(10);
+    versioned[0] = 0x2f;
+    versioned.writeUInt32LE((7 << 29) >>> 0, 1);
+    const damaged = riff(riffChunk("VP8L", versioned));
     expect(damaged.length).toBe(30);
     expect(readLogo("image/webp", b64(damaged))).toBeUndefined();
-    lossless.writeUInt32LE(1 << 29, 1);
-    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", lossless))))).toBeUndefined();
-    lossless.writeUInt32LE(1 << 28, 1); // the alpha bit alone is fine
-    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", lossless))))).toMatchObject({
+    // Version bits on an otherwise whole image.
+    const whole = lossless(1, 1);
+    whole.writeUInt32LE(1 << 29, 1);
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", whole))))).toBeUndefined();
+    const hint = lossless(1, 1);
+    hint.writeUInt32LE(1 << 28, 1); // the alpha bit alone is fine
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", hint))))).toMatchObject({
       width: 1,
       height: 1,
     });
@@ -282,6 +318,172 @@ describe("readLogo", () => {
     const animated = vp8x(1, 1);
     animated[8] = 0x02;
     expect(readLogo("image/webp", b64(riff(animated, stream("VP8L", 1, 1))))).toBeUndefined();
+  });
+
+  // Encoded by libwebp (Pillow) from an invented 6 by 5 gradient with some alpha.
+  const LIBWEBP_LOSSLESS =
+    "UklGRkYAAABXRUJQVlA4TDkAAAAvBQABELmM6H/sIqL/AUVt20D5mD/oHRjEginuj2OTICBJeh4+V5u2ATPZKZcUGAFG/flBDwbdFwAA";
+  const LIBWEBP_LOSSY_ALPHA =
+    "UklGRnAAAABXRUJQVlA4WAoAAAAQAAAABQAABAAAQUxQSBIAAAABD/DA/4iIICRIQ5nqBiP6H85WUDggOAAAALABAJ0BKgYABQACgEIlsAJ0APSH+lwA/vqgb/F01o+9eh3gFqIxsa/+XJviS//VtW/8evWb27AA";
+  /** The RIFF chunks of a WebP, each with its header and padding. */
+  function chunksOf(file: Buffer): Buffer[] {
+    const chunks: Buffer[] = [];
+    for (let at = 12; at < file.length;) {
+      const size = file.readUInt32LE(at + 4);
+      chunks.push(file.subarray(at, at + 8 + size + (size % 2)));
+      at += 8 + size + (size % 2);
+    }
+    return chunks;
+  }
+  /** Green code {0, 1} of one bit each, then one-symbol red, blue, alpha and distance. */
+  const TWO_GREENS: Field[] = [[1, 1], [1, 1], [0, 1], [0, 1], [1, 8], ...BLACK.slice(4)];
+
+  it("takes WebP files libwebp wrote, lossless and lossy with an alpha plane", () => {
+    expect(readLogo("image/webp", LIBWEBP_LOSSLESS)).toMatchObject({ width: 6, height: 5 });
+    expect(readLogo("image/webp", LIBWEBP_LOSSY_ALPHA)).toMatchObject({ width: 6, height: 5 });
+    // One bit a pixel, every pixel there.
+    const pixels: Field[] = Array.from({ length: 64 }, (_, i) => [i % 2, 1] as const);
+    const bits = lossless(8, 8, [[0, 3], ...TWO_GREENS, ...pixels]);
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", bits))))).toMatchObject({ width: 8 });
+    // A colour cache of 11 bits widens the green alphabet; one transform of each kind may come once.
+    const cached = lossless(2, 2, [[0, 1], [1, 1], [11, 4], [0, 1], ...BLACK]);
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", cached))))).toMatchObject({
+      width: 2,
+    });
+    const green = lossless(2, 2, [[1, 1], [2, 2], [0, 3], ...BLACK]);
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", green))))).toMatchObject({ width: 2 });
+  });
+
+  it("refuses a VP8L whose image data no decoder takes (codex on #1227)", () => {
+    // A valid header and zero bytes: every prefix code has no symbol.
+    expect(readLogo("image/webp", "UklGRhYAAABXRUJQVlA4TAkAAAAvAAAAAAAAAAAA")).toBeUndefined();
+    const refused = (width: number, height: number, fields: Field[]) =>
+      expect(
+        readLogo("image/webp", b64(riff(riffChunk("VP8L", lossless(width, height, fields))))),
+      ).toBeUndefined();
+    // The image data runs out two bytes early (libwebp would also read the RIFF
+    // padding byte after a chunk of odd size; this one is even).
+    const pixels: Field[] = Array.from({ length: 48 }, (_, i) => [i % 2, 1] as const);
+    refused(8, 8, [[0, 3], ...TWO_GREENS, ...pixels]);
+    // A distance code whose one symbol is past its 40-symbol alphabet.
+    refused(1, 1, [[0, 3], ...BLACK.slice(0, -4), ...one(40)]);
+    // Coded lengths 1 and 2 leave a quarter of the codes unused.
+    refused(1, 1, [
+      [0, 3],
+      [0, 1],
+      [0, 4],
+      [0, 3],
+      [0, 3],
+      [1, 3],
+      [2, 3],
+    ]);
+    // Green 256 alone: a back reference before the first pixel. Its lengths are
+    // coded with {1, 18}: 138 and 118 zeros, a one, 23 zeros.
+    const backFirst: Field[] = [
+      [0, 1],
+      [0, 4],
+      [0, 3],
+      [1, 3],
+      [0, 3],
+      [1, 3],
+      [0, 1],
+      [1, 1],
+      [127, 7],
+      [1, 1],
+      [107, 7],
+      [0, 1],
+      [1, 1],
+      [12, 7],
+    ];
+    refused(2, 2, [[0, 3], ...backFirst, ...BLACK.slice(4)]);
+    // The same transform twice, and a colour cache of 12 bits.
+    refused(2, 2, [[1, 1], [2, 2], [1, 1], [2, 2], [0, 3], ...BLACK]);
+    refused(2, 2, [[0, 1], [1, 1], [12, 4], [0, 1], ...BLACK]);
+    // The libwebp file with its lossless data cut by a byte, sizes kept true.
+    const file = Buffer.from(LIBWEBP_LOSSLESS, "base64");
+    const data = chunksOf(file)[0]!.subarray(8, 8 + file.readUInt32LE(16) - 1);
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", data))))).toBeUndefined();
+  });
+
+  it("refuses an alpha plane no decoder takes, or one out of place", () => {
+    const [head, alpha, frame] = chunksOf(Buffer.from(LIBWEBP_LOSSY_ALPHA, "base64"));
+    expect(readLogo("image/webp", b64(riff(head!, alpha!, frame!)))).toMatchObject({ width: 6 });
+    const zeroed = Buffer.from(alpha!);
+    zeroed.fill(0, 9);
+    expect(readLogo("image/webp", b64(riff(head!, zeroed, frame!)))).toBeUndefined();
+    expect(readLogo("image/webp", b64(riff(head!, frame!, alpha!)))).toBeUndefined();
+    expect(readLogo("image/webp", b64(riff(head!, alpha!, alpha!, frame!)))).toBeUndefined();
+    // Raw alpha needs a byte a pixel; method 2 and reserved bits are refused.
+    const raw = (bytes: number, header = 0) =>
+      riff(
+        head!,
+        riffChunk("ALPH", Buffer.concat([Buffer.from([header]), Buffer.alloc(bytes)])),
+        frame!,
+      );
+    expect(readLogo("image/webp", b64(raw(30)))).toMatchObject({ width: 6, height: 5 });
+    for (const file of [raw(29), raw(30, 2), raw(30, 0x40)])
+      expect(readLogo("image/webp", b64(file))).toBeUndefined();
+    // Alpha belongs to a lossy frame only.
+    const vp8x6x5 = vp8x(6, 5);
+    expect(
+      readLogo("image/webp", b64(riff(vp8x6x5, alpha!, stream("VP8L", 6, 5)))),
+    ).toBeUndefined();
+  });
+
+  it("refuses a VP8 frame whose partitions do not fit its chunk", () => {
+    // First partition 00 03 00: a frame header with every flag 0 and eight
+    // partitions, so seven 3-byte sizes and a last partition must follow.
+    const frame = (after: number) => {
+      const data = Buffer.alloc(13 + after);
+      data.set([0x70, 0, 0, 0x9d, 0x01, 0x2a, 1, 0, 1, 0, 0x00, 0x03, 0x00]);
+      return riff(riffChunk("VP8 ", data));
+    };
+    for (const after of [1, 21]) expect(readLogo("image/webp", b64(frame(after)))).toBeUndefined();
+    // Layout only: libwebp would still read the empty token partitions.
+    expect(readLogo("image/webp", b64(frame(22)))).toMatchObject({ width: 1, height: 1 });
+  });
+
+  it("reads the largest VP8L quickly: pixels that cost no bits are skipped by tile", () => {
+    // 4096 by 4096 in 4 by 4 tiles: tile 0 is black, every other tile copies
+    // the pixel to its left, one pixel at a time, with no bits.
+    const tiles: Field[] = Array.from(
+      { length: 1024 * 1024 },
+      (_, i) => [i === 0 ? 0 : 1, 1] as const,
+    );
+    const copyLeft: Field[] = [...one(0), ...one(0), ...one(0), ...one(0), ...one(1)];
+    const green256: Field[] = [
+      [0, 1],
+      [0, 4],
+      [0, 3],
+      [1, 3],
+      [0, 3],
+      [1, 3],
+      [0, 1],
+      [1, 1],
+      [127, 7],
+      [1, 1],
+      [107, 7],
+      [0, 1],
+      [1, 1],
+      [12, 7],
+    ];
+    const fields: Field[] = [
+      [0, 1],
+      [0, 1],
+      [1, 1],
+      [0, 3],
+      [0, 1],
+      ...TWO_GREENS,
+      ...tiles,
+      ...BLACK,
+      ...green256,
+      ...copyLeft.slice(4),
+    ];
+    const file = riff(riffChunk("VP8L", lossless(4096, 4096, fields)));
+    expect(file.length).toBeLessThan(LOGO_MAX_BYTES);
+    const started = performance.now();
+    expect(readLogo("image/webp", b64(file))).toMatchObject({ width: 4096, height: 4096 });
+    expect(performance.now() - started).toBeLessThan(2000);
   });
 
   it("refuses a side of 0 or over 4096 pixels and takes 4096", () => {

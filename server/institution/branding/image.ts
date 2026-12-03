@@ -2,10 +2,13 @@
 // SVG or any other type, at most 256 KiB and 4096 pixels a side. The bytes are
 // read here, not trusted from the declared type: the file must start with the
 // signature of that type and its header must give the size. A PNG's image data
-// is inflated and must give exactly the scanlines of its header. The table checks
+// is inflated and must give exactly the scanlines of its header; a WebP's
+// bitstream is read as libwebp reads it (webp-bitstream.ts). The table checks
 // the signature, the size and the hash again (migration 20261221440000).
 
 import { Inflate } from "fflate/browser";
+
+import { alphaWhole, losslessWhole, lossyPartitionsFit } from "./webp-bitstream.ts";
 
 export const LOGO_MAX_BYTES = 262_144;
 export const LOGO_MAX_PIXELS = 4096;
@@ -188,8 +191,9 @@ function pngSize(bytes: Buffer): [number, number] | undefined {
 
 /**
  * Width and height of a VP8 or VP8L chunk at `at` with `size` bytes, when its
- * header is one a decoder takes and image data follows it. Codex on #1226: a
- * VP8L header with version bits 7 and zero-filled data was taken as a logo.
+ * header is one a decoder takes and its image data reads as libwebp reads it
+ * (webp-bitstream.ts). Codex on #1226: a VP8L header with version bits 7 and
+ * zero-filled data was taken as a logo; on #1227: a valid header with zeros.
  */
 function bitstreamSize(
   bytes: Buffer,
@@ -210,6 +214,7 @@ function bitstreamSize(
     if (!keyFrame || version > 3 || shown !== 1 || partition === 0 || 10 + partition >= size)
       return;
     if (bytes[at + 3] !== 0x9d || bytes[at + 4] !== 0x01 || bytes[at + 5] !== 0x2a) return;
+    if (!lossyPartitionsFit(bytes, at + 10, partition, at + size)) return;
     return [bytes.readUInt16LE(at + 6) & 0x3fff, bytes.readUInt16LE(at + 8) & 0x3fff];
   }
   if (type === "VP8L") {
@@ -218,7 +223,10 @@ function bitstreamSize(
     if (size <= 5 || bytes[at] !== 0x2f) return;
     const bits = bytes.readUInt32LE(at + 1);
     if (bits >>> 29 !== 0) return;
-    return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
+    const [width, height] = [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
+    // The size is judged before the image stream is read (codex on #1227).
+    if (width > LOGO_MAX_PIXELS || height > LOGO_MAX_PIXELS) return;
+    return losslessWhole(bytes, at + 5, at + size, width, height) ? [width, height] : undefined;
   }
   return undefined;
 }
@@ -226,8 +234,9 @@ function bitstreamSize(
 /**
  * Width and height of a still WebP: the RIFF chunks fill the file exactly,
  * and it holds one VP8 or VP8L bitstream with image data, either as its only
- * chunk or after a VP8X header whose canvas has the same size. A file with no
- * bitstream (a VP8X header alone) or an animation (ANIM, ANMF) is refused.
+ * chunk or after a VP8X header whose canvas has the same size, with at most
+ * one whole alpha plane before a lossy frame. A file with no bitstream (a VP8X
+ * header alone) or an animation (ANIM, ANMF) is refused.
  */
 function webpSize(bytes: Buffer): [number, number] | undefined {
   if (bytes.length < 30) return;
@@ -260,7 +269,13 @@ function webpSize(bytes: Buffer): [number, number] | undefined {
     bytes.readUIntLE(first.at + 7, 3) + 1,
   ];
   if (stream === undefined || stream[0] !== canvas[0] || stream[1] !== canvas[1]) return;
-  return canvas;
+  // An alpha plane belongs to a lossy frame only: one ALPH before it, read whole.
+  const alpha = rest.filter((c) => c.type === "ALPH");
+  if (alpha.length === 0) return canvas;
+  if (alpha.length > 1 || streams[0]!.type !== "VP8 " || alpha[0]!.at > streams[0]!.at) return;
+  return alphaWhole(bytes, alpha[0]!.at, alpha[0]!.at + alpha[0]!.size, ...canvas)
+    ? canvas
+    : undefined;
 }
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/u;
