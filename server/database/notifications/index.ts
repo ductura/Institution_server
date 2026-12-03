@@ -1,5 +1,102 @@
 import type { WithActor } from "../index.ts";
 
+// SRV-OBAV-ARHIVA (Ductus#2063; migration 20261221570000): the archive, the snooze and the muted
+// kinds of the caller's own notifications, kept per account so they follow it on every device.
+// Each list adds the state of its rows from institution.notification_states in the same
+// transaction (an id that is not the caller's own is left out there, so it reads as none). The
+// changes are institution.archive_notification, snooze_notification, restore_notification and
+// set_muted_notification_kinds; each checks the recipient itself (C-23) and writes the audit trail
+// in the same call. ZD401 unauthorized, ZD403 not_found, ZD422 invalid_input are outcomes, never
+// thrown; anything else is.
+type Queryable = Parameters<Parameters<WithActor>[1]>[0];
+type StateRow = { id: string; archivedAt: Date | null; snoozedUntil: Date | null };
+export type NotificationState = { archivedAt: string | null; snoozedUntil: string | null };
+export type NotificationStateChange = "changed" | "unauthorized" | "not_found" | "invalid_input";
+export type MutedKindsAnswer =
+  | { readonly status: "read"; readonly kinds: string[] }
+  | { readonly status: "unauthorized" | "invalid_input" };
+
+const iso = (value: Date | null): string | null => {
+  if (value === null) return null;
+  if (!(value instanceof Date) || !Number.isFinite(value.getTime()))
+    throw new Error("unexpected notification state");
+  return value.toISOString();
+};
+
+/** The rows with the archive and snooze of each; up to 51 rows, one query. */
+async function withStates<T extends { id: string }>(
+  tx: Queryable,
+  rows: T[],
+): Promise<(T & NotificationState)[]> {
+  if (rows.length === 0) return [];
+  const result = await tx.query<StateRow>(
+    `SELECT id, archived_at AS "archivedAt", snoozed_until AS "snoozedUntil"
+       FROM institution.notification_states($1::uuid[])`,
+    [rows.map((row) => row.id)],
+  );
+  const states = new Map(result.rows.map((row) => [row.id, row]));
+  return rows.map((row) => {
+    const state = states.get(row.id);
+    return {
+      ...row,
+      archivedAt: iso(state?.archivedAt ?? null),
+      snoozedUntil: iso(state?.snoozedUntil ?? null),
+    };
+  });
+}
+
+function refusalOf(error: unknown): Exclude<NotificationStateChange, "changed"> | undefined {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === "ZD401") return "unauthorized";
+  if (code === "ZD403") return "not_found";
+  if (code === "ZD422") return "invalid_input";
+  return undefined;
+}
+
+async function outcome(run: () => Promise<unknown>): Promise<NotificationStateChange> {
+  try {
+    await run();
+    return "changed";
+  } catch (error) {
+    const refusal = refusalOf(error);
+    if (refusal !== undefined) return refusal;
+    throw error;
+  }
+}
+
+const KIND_ORDER = [
+  "comment_posted",
+  "assignment_version",
+  "submission_recorded",
+  "course_handover",
+  "deadline_reminder",
+  "returned_for_revision",
+  "mentorship_opened",
+  "message_posted",
+  "slot_requested",
+  "slot_proposed",
+  "questionnaire_opened",
+];
+
+/** Known kinds, each once, in the fixed order; anything else is not an answer. */
+function kindsOf(value: unknown): string[] {
+  if (!Array.isArray(value)) throw new Error("unexpected muted kinds");
+  const kinds = KIND_ORDER.filter((kind) => value.includes(kind));
+  if (kinds.length !== value.length || kinds.some((kind, i) => value[i] !== kind))
+    throw new Error("unexpected muted kinds");
+  return kinds;
+}
+
+async function mutedKinds(run: () => Promise<unknown>): Promise<MutedKindsAnswer> {
+  try {
+    return { status: "read", kinds: kindsOf(await run()) };
+  } catch (error) {
+    const refusal = refusalOf(error);
+    if (refusal === "unauthorized" || refusal === "invalid_input") return { status: refusal };
+    throw error;
+  }
+}
+
 type NotificationRow = {
   id: string;
   kind: string;
@@ -46,11 +143,14 @@ export function createNotifications(withActor: WithActor) {
            FROM institution.list_notifications($1, $2) ORDER BY created_at DESC, id DESC`,
           [before, reminderSeconds],
         );
-        return result.rows.map(({ createdAt, readAt, ...row }) => ({
-          ...row,
-          createdAt: createdAt.toISOString(),
-          readAt: readAt === null ? null : readAt.toISOString(),
-        }));
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
       }),
     // SRV-1607: the notifications of work returned for revision. The inbox rows come from
     // institution.list_revision_notifications (the caller's own); the work, the comment
@@ -66,12 +166,15 @@ export function createNotifications(withActor: WithActor) {
             ORDER BY n.created_at DESC, n.id DESC`,
           [before],
         );
-        return result.rows.map(({ createdAt, readAt, revisionDueAt, ...row }) => ({
-          ...row,
-          revisionDueAt: revisionDueAt === null ? null : revisionDueAt.toISOString(),
-          createdAt: createdAt.toISOString(),
-          readAt: readAt === null ? null : readAt.toISOString(),
-        }));
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, revisionDueAt, ...row }) => ({
+            ...row,
+            revisionDueAt: revisionDueAt === null ? null : revisionDueAt.toISOString(),
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
       }),
     // F4-MEN-R10-SRV: the notifications of a new message and of a slot that waits for an
     // answer. Identifiers only; institution.list_message_slot_notifications leaves a row out
@@ -84,11 +187,14 @@ export function createNotifications(withActor: WithActor) {
              FROM institution.list_message_slot_notifications($1) ORDER BY created_at DESC, id DESC`,
           [before],
         );
-        return result.rows.map(({ createdAt, readAt, ...row }) => ({
-          ...row,
-          createdAt: createdAt.toISOString(),
-          readAt: readAt === null ? null : readAt.toISOString(),
-        }));
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
       }),
     // SRV-DS-OBAVIJESTI: the notifications that a questionnaire of the caller's course opened.
     // Identifiers only; institution.list_questionnaire_notifications leaves a row out when the
@@ -101,11 +207,14 @@ export function createNotifications(withActor: WithActor) {
              FROM institution.list_questionnaire_notifications($1) ORDER BY created_at DESC, id DESC`,
           [before],
         );
-        return result.rows.map(({ createdAt, readAt, ...row }) => ({
-          ...row,
-          createdAt: createdAt.toISOString(),
-          readAt: readAt === null ? null : readAt.toISOString(),
-        }));
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
       }),
     markRead: (token: string, id: string) =>
       withActor(token, async (tx) => {
@@ -118,5 +227,53 @@ export function createNotifications(withActor: WithActor) {
           throw new Error("unexpected notification read result");
         return updated;
       }),
+    archive: (token: string, id: string) =>
+      outcome(() =>
+        withActor(token, (tx) =>
+          tx.query("SELECT institution.archive_notification($1::uuid)", [id]),
+        ),
+      ),
+    restore: (token: string, id: string) =>
+      outcome(() =>
+        withActor(token, (tx) =>
+          tx.query("SELECT institution.restore_notification($1::uuid)", [id]),
+        ),
+      ),
+    /** until: an instant the caller already checked; the database checks now < until <= now + 30 days. */
+    snooze: (token: string, id: string, until: Date) =>
+      outcome(() =>
+        withActor(token, (tx) =>
+          tx.query("SELECT institution.snooze_notification($1::uuid, $2::timestamptz)", [
+            id,
+            until.toISOString(),
+          ]),
+        ),
+      ),
+    mutedKinds: (token: string) =>
+      mutedKinds(() =>
+        withActor(token, async (tx) => {
+          const result = await tx.query<{ kinds: unknown }>(
+            "SELECT institution.muted_notification_kinds() AS kinds",
+          );
+          if (result.rows.length !== 1) throw new Error("unexpected muted kinds");
+          return result.rows[0]?.kinds;
+        }),
+      ),
+    /** The database keeps the fixed order and refuses an unknown kind or one named twice. */
+    setMutedKinds: (token: string, kinds: readonly string[]) =>
+      mutedKinds(() =>
+        withActor(token, async (tx) => {
+          const result = await tx.query<{ kinds: unknown }>(
+            "SELECT institution.set_muted_notification_kinds($1::text[]) AS kinds",
+            [[...kinds]],
+          );
+          if (result.rows.length !== 1) throw new Error("unexpected muted kinds");
+          const saved = kindsOf(result.rows[0]?.kinds);
+          // Confirmed inside the transaction, so another answer rolls the write back.
+          if (saved.length !== kinds.length || kinds.some((kind) => !saved.includes(kind)))
+            throw new Error("unconfirmed muted kinds");
+          return saved;
+        }),
+      ),
   };
 }

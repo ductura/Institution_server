@@ -10,6 +10,17 @@ export const NotificationId = Type.String({
     "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\\s\\S])",
 });
 const Instant = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" });
+// SRV-OBAV-ARHIVA (Ductus#2063, Daniel 3. 12.): the archive and the snooze of the caller's own
+// notification, kept per account on the server so they follow the account on every device. Optional
+// only because a new required field in a response is a breaking change (contracts:breaking); the
+// server always sends both. A snooze that has passed reads as null. A list never leaves an archived
+// or snoozed notification out: the page and its cursor stay as they were, the client decides.
+const NotificationState = {
+  /** When the recipient put it in the archive; null: in the inbox. */
+  archivedAt: Type.Optional(Type.Union([Instant, Type.Null()])),
+  /** Until when the recipient put it away; null: not snoozed (or the time has passed). */
+  snoozedUntil: Type.Optional(Type.Union([Instant, Type.Null()])),
+};
 const Notification = closed({
   id: NotificationId,
   kind: Type.Union([
@@ -22,6 +33,7 @@ const Notification = closed({
   targetId: NotificationId,
   createdAt: Instant,
   readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
 });
 export const NotificationsPage = closed({
   notifications: Type.Array(Notification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
@@ -47,6 +59,7 @@ const RevisionNotification = closed({
   revisionDueAt: Type.Union([Instant, Type.Null()]),
   createdAt: Instant,
   readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
 });
 export const RevisionNotificationsPage = closed({
   notifications: Type.Array(RevisionNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
@@ -77,6 +90,7 @@ const MessageSlotNotification = closed({
   slotId: Type.Union([NotificationId, Type.Null()]),
   createdAt: Instant,
   readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
 });
 export const MessageSlotNotificationsPage = closed({
   notifications: Type.Array(MessageSlotNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
@@ -96,6 +110,7 @@ const QuestionnaireNotification = closed({
   courseId: NotificationId,
   createdAt: Instant,
   readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
 });
 export const QuestionnaireNotificationsPage = closed({
   notifications: Type.Array(QuestionnaireNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
@@ -199,10 +214,149 @@ export const notificationsQuestionnairesGet = defineRoute({
   errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
 });
 
+// SRV-OBAV-ARHIVA (Ductus#2063, Daniel 3. 12.): archive, snooze and muted kinds per account,
+// replacing the browser's localStorage of the bell (WEB#1453). Only the recipient changes the state
+// of a notification; an account reads and sets only its own muted kinds (C-23). Every change is
+// written to the audit trail in the same transaction; a repeat that changes nothing writes nothing.
+
+/** Every kind of notification, in the order the server keeps muted kinds. */
+export const NOTIFICATION_KINDS = [
+  "comment_posted",
+  "assignment_version",
+  "submission_recorded",
+  "course_handover",
+  "deadline_reminder",
+  "returned_for_revision",
+  "mentorship_opened",
+  "message_posted",
+  "slot_requested",
+  "slot_proposed",
+  "questionnaire_opened",
+] as const;
+/** How far ahead a notification can be snoozed. */
+export const NOTIFICATION_SNOOZE_MAX_DAYS = 30;
+const NotificationKind = Type.Union(NOTIFICATION_KINDS.map((kind) => Type.Literal(kind)));
+/** What the client sends: an instant with its offset, never a local time or a word. */
+const InstantIn = Type.String({
+  pattern: `^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d{1,3})?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)${END}`,
+});
+export const NotificationSnoozeInput = closed({ until: InstantIn });
+/** The muted kinds of the account, each once, in the order of NOTIFICATION_KINDS. */
+export const MutedNotificationKinds = closed({
+  kinds: Type.Array(NotificationKind, { maxItems: NOTIFICATION_KINDS.length }),
+});
+const ownOnly =
+  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404.";
+
+export const notificationArchivePost = defineRoute({
+  id: "notifications.archive.post",
+  method: "POST",
+  path: "/api/v1/notifications/{id}/archive",
+  inventory: "app/api/notifications/[id]/archive/route.ts",
+  access: "signed_in",
+  summary: `Puts the caller's own notification in the archive, on every device of the account; the lists then give its archivedAt. A retry keeps the first time. ${ownOnly}`,
+  request: { params: closed({ id: NotificationId }), maxBodyBytes: 0 },
+  responses: [{ status: 204, description: "notification archived" }],
+  errors: [unauthorized, notFound, unavailable, ...MUTATION_GUARD],
+});
+
+export const notificationRestorePost = defineRoute({
+  id: "notifications.restore.post",
+  method: "POST",
+  path: "/api/v1/notifications/{id}/restore",
+  inventory: "app/api/notifications/[id]/restore/route.ts",
+  access: "signed_in",
+  summary: `Takes the caller's own notification back into the inbox: out of the archive and no longer snoozed. One that is neither stays as it is. ${ownOnly}`,
+  request: { params: closed({ id: NotificationId }), maxBodyBytes: 0 },
+  responses: [{ status: 204, description: "notification back in the inbox" }],
+  errors: [unauthorized, notFound, unavailable, ...MUTATION_GUARD],
+});
+
+export const notificationSnoozePost = defineRoute({
+  id: "notifications.snooze.post",
+  method: "POST",
+  path: "/api/v1/notifications/{id}/snooze",
+  inventory: "app/api/notifications/[id]/snooze/route.ts",
+  access: "signed_in",
+  summary: `Puts the caller's own notification away until a time: exactly {until}, an instant with its offset, later than now and at most ${NOTIFICATION_SNOOZE_MAX_DAYS} days ahead (422 otherwise), sent as application/json. Another time replaces the one in force; the lists give snoozedUntil until it passes. Snoozing hides nothing from anybody else, sends nothing and never blocks writing or submitting. ${ownOnly}`,
+  request: {
+    params: closed({ id: NotificationId }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: NotificationSnoozeInput,
+  },
+  responses: [{ status: 204, description: "notification snoozed" }],
+  errors: [
+    ...MUTATION_GUARD,
+    unauthorized,
+    notFound,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    unavailable,
+  ],
+});
+
+export const notificationsMutedKindsGet = defineRoute({
+  id: "notifications.muted-kinds.get",
+  method: "GET",
+  path: "/api/v1/notifications/muted-kinds",
+  inventory: "app/api/notifications/muted-kinds/route.ts",
+  access: "signed_in",
+  summary:
+    "The kinds of notifications the signed-in account does not want shown, on every device: {kinds}, each once, in a fixed order; an empty list when none is muted. Muting only hides them in the bell: the lists still give them.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "the muted kinds",
+      body: MutedNotificationKinds,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, unavailable],
+});
+
+export const notificationsMutedKindsPut = defineRoute({
+  id: "notifications.muted-kinds.put",
+  method: "PUT",
+  path: "/api/v1/notifications/muted-kinds",
+  inventory: "app/api/notifications/muted-kinds/route.ts",
+  access: "signed_in",
+  summary:
+    "Replaces the signed-in account's muted kinds: exactly {kinds}, known kinds in any order, each once (an unknown kind or one named twice is 422), sent as application/json. The answer is the new set in the fixed order. The set in force again changes nothing.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: MutedNotificationKinds,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the new muted kinds",
+      body: MutedNotificationKinds,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    unauthorized,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    unavailable,
+  ],
+});
+
 export const notificationsRoutes = [
   notificationsGet,
   notificationReadPost,
   notificationsRevisionsGet,
   notificationsMessagesAndSlotsGet,
   notificationsQuestionnairesGet,
+  notificationArchivePost,
+  notificationRestorePost,
+  notificationSnoozePost,
+  notificationsMutedKindsGet,
+  notificationsMutedKindsPut,
 ] as const;

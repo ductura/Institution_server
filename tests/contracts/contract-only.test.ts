@@ -88,6 +88,7 @@ import {
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
   createNotificationsRoutesFor,
+  createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
@@ -892,6 +893,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createNotificationsArchiveRoutesFor(databases.main)",
+    ids: [
+      "notifications.archive.post",
+      "notifications.restore.post",
+      "notifications.snooze.post",
+      "notifications.muted-kinds.get",
+      "notifications.muted-kinds.put",
+    ],
+    routes: () => createNotificationsArchiveRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createAttachmentRoutesFor(databases.main, process.env, process.cwd())",
     ids: ["work.attachments.post", "work.attachments.get"],
     routes: () =>
@@ -1401,6 +1413,11 @@ describe("routes the entry point mounts itself", () => {
       "notifications.messages-and-slots.list.get",
       "notifications.questionnaires.list.get",
       "notifications.read.post",
+      "notifications.archive.post",
+      "notifications.restore.post",
+      "notifications.snooze.post",
+      "notifications.muted-kinds.get",
+      "notifications.muted-kinds.put",
       "work.attachments.post",
       "work.attachments.get",
       "work.milestones.get",
