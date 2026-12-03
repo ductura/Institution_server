@@ -669,7 +669,11 @@ const PINNED_NODE = [
     "infra/web/Dockerfile",
     /^FROM \S+\/(?:ci-base-)?node:([\w.-]+)@(sha256:[0-9a-f]{64})\b/gm,
   ),
-  ...pinned("infra/fake-oidc/Dockerfile", /^FROM \S+\/node:([\w.-]+)@(sha256:[0-9a-f]{64})\b/gm),
+  // ZEL-SRV-CI-FAKEOIDC-GHCR: the provider's image names the GHCR copy itself.
+  ...pinned(
+    "infra/fake-oidc/Dockerfile",
+    /^FROM \S+\/(?:ci-base-)?node:([\w.-]+)@(sha256:[0-9a-f]{64})\b/gm,
+  ),
 ];
 const PINNED_POSTGRES = pinned(
   "compose.yaml",
