@@ -1586,6 +1586,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-requirements.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/requirements`, as: "student" },
   },
+  "student.assignment-profile-tools.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/profile-tools`, as: "student" },
+  },
   "student.assignment-format-rules.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/format-rules`, as: "student" },
   },
@@ -3319,6 +3322,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       body: { required: true },
+    },
+  },
+  "teacher.assignment-profile-tools.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/profile-tools`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.assignment-profile-tools.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/profile-tools`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { tools: ["chem", "formula"] },
     },
   },
   "student.accommodation.get": {

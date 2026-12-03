@@ -58,6 +58,7 @@ import {
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createDeclarationRequiredRoutesFor,
+  createProfileToolsRoutesFor,
   createDirectEditRoutesFor,
   createSuggestionRoutesFor,
   createDownloadsManifestRoute,
@@ -696,6 +697,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 2)]],
   ["createDeclarationRequiredRoutesFor", () => createDeclarationRequiredRoutesFor(STAND_IN)],
+  ["createProfileToolsRoutesFor", () => createProfileToolsRoutesFor(STAND_IN)],
   ["createDeclarationQuestionRoutesFor", () => createDeclarationQuestionRoutesFor(STAND_IN)],
   ["createLateSubmissionRoutesFor", () => createLateSubmissionRoutesFor(STAND_IN)],
   [

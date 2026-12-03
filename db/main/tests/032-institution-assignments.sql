@@ -354,6 +354,8 @@ ALTER TABLE audit.source_proof_removal_event DISABLE TRIGGER source_proof_remova
 ALTER TABLE audit.input_rhythm_switch_event DISABLE TRIGGER input_rhythm_switch_event_no_truncate;
 -- The trail of the teacher's declaration switch (PIL-K-IZJAVA-SRV) references the assignment; it is append only.
 ALTER TABLE audit.declaration_required_event DISABLE TRIGGER declaration_required_event_no_truncate;
+-- The trail of the teacher's profile tools (SRV-ED-PROFIL-ALATI) references the assignment; it is append only.
+ALTER TABLE audit.profile_tools_event DISABLE TRIGGER profile_tools_event_no_truncate;
 -- The trail of the teacher's declaration question (SRV-IZJAVA-PITANJE) references the assignment; it is append only.
 ALTER TABLE audit.declaration_question_event DISABLE TRIGGER declaration_question_event_no_truncate;
 -- The trail of the teacher's practice feedback switch (FUN-ASISTENT-POVRATNA-BAZA) references the assignment; it is append only.
@@ -420,6 +422,7 @@ ALTER TABLE audit.work_interview_event ENABLE TRIGGER work_interview_event_no_tr
 ALTER TABLE audit.source_proof_removal_event ENABLE TRIGGER source_proof_removal_event_no_truncate;
 ALTER TABLE audit.input_rhythm_switch_event ENABLE TRIGGER input_rhythm_switch_event_no_truncate;
 ALTER TABLE audit.declaration_required_event ENABLE TRIGGER declaration_required_event_no_truncate;
+ALTER TABLE audit.profile_tools_event ENABLE TRIGGER profile_tools_event_no_truncate;
 ALTER TABLE audit.declaration_question_event ENABLE TRIGGER declaration_question_event_no_truncate;
 ALTER TABLE audit.assistant_practice_feedback_event ENABLE TRIGGER assistant_practice_feedback_event_no_truncate;
 ALTER TABLE declaration.question_answer ENABLE TRIGGER question_answer_no_truncate;

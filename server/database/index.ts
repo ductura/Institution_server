@@ -687,6 +687,12 @@ export {
   type SubmissionDeclarationGateAnswer,
 } from "./declaration/index.ts";
 export {
+  createProfileToolsPort,
+  type ProfileToolsPort,
+  type ProfileToolsSetting,
+  type StudentProfileTools,
+} from "./profile-tools/index.ts";
+export {
   createLateSubmissionPort,
   type LateSubmissionPort,
   type LateSubmissionSetting,
