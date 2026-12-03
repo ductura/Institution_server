@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 
-// S-1A-b (DAN-769): the five rules of docs/PLAN.md §3 "Pravilo granica" and
+// S-1A-b (DAN-769): the five rules of docs/PLAN.md (removed; rev. fd0002ef) §3 "Pravilo granica" and
 // the import table of docs/server-map.md §2. Every rule has fixtures that must
 // fail; they are linted under virtual paths with the repository's own config,
 // as in tests/lint/rules.test.ts. The table itself (equal to the map, acyclic)
