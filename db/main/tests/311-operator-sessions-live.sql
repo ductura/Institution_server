@@ -76,6 +76,21 @@ SELECT is(pg_temp.ask('iva', 'SELECT count(*)::text FROM identity.session'),
   '42501: permission denied for table session', 'the web role still cannot read the session table itself');
 SELECT is((SELECT count(*)::integer FROM identity.session WHERE user_id = pg_temp.id('ana')), 4,
   'Ana has four sessions in the table');
+-- The live condition is the state active of identity.session_state, not a copy
+-- that may drift: over every session of fak-a, live and not, the list holds
+-- exactly those the state function calls active (review on #1213).
+CREATE TEMP TABLE fak_a_session AS
+  SELECT id FROM identity.session WHERE institution_id = pg_temp.id('fak_a');
+GRANT SELECT ON fak_a_session TO ductus_app;
+SELECT is(pg_temp.ask('iva', $$ SELECT string_agg(s.session_id::text, ',' ORDER BY s.session_id)
+                                 FROM app.institution_live_sessions(NULL, NULL) s $$),
+  pg_temp.ask('iva', $$ SELECT string_agg(f.id::text, ',' ORDER BY f.id)
+                          FROM fak_a_session f CROSS JOIN LATERAL identity.session_state(f.id) st
+                         WHERE st.state = 'active' $$),
+  'the live sessions are exactly those identity.session_state calls active');
+SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM fak_a_session f
+                                 CROSS JOIN LATERAL identity.session_state(f.id) st WHERE st.state <> 'active' $$),
+  '3', 'Ana''s expired, closed and idle sessions are not active by session_state either');
 
 -- 5. Pages: 100 in the order of (issue time, id), then after the pair.
 -- 150 more invented accounts of fak-a without any role (sim-0 to sim-149),

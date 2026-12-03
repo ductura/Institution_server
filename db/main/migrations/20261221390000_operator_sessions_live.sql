@@ -71,6 +71,9 @@ AS $$
          END
     FROM identity.session s
    WHERE (p_all OR s.institution_id = (SELECT a.institution_id FROM app.current_actor() a))
+     -- The state active of identity.session_state (20261116180000): not
+     -- closed, not expired, seen within 2 hours. Kept equal to it by
+     -- db/main/tests/311-operator-sessions-live.sql.
      AND s.closed_at IS NULL
      AND s.expires_at > pg_catalog.now()
      AND s.last_seen_at > pg_catalog.now() - interval '2 hours'
