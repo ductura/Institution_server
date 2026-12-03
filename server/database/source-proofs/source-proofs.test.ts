@@ -179,3 +179,48 @@ describe("image", () => {
     ).rejects.toThrow("invalid source proof image");
   });
 });
+
+describe("remove", () => {
+  it("removes one proof named by work, source and id through the RPC", async () => {
+    const { port, seen } = fake([{ removed: null }]);
+    expect(await port.remove(TOKEN, ASSIGNMENT, SOURCE, PROOF)).toEqual({ status: "removed" });
+    expect(seen).toEqual([
+      {
+        sql: "SELECT institution.remove_source_proof($1::uuid, $2::uuid, $3::uuid)",
+        values: [ASSIGNMENT, SOURCE, PROOF],
+      },
+    ]);
+  });
+
+  it("answers not_found for a malformed id before the database", async () => {
+    const { port, seen } = fake();
+    const cases: [string, string, string][] = [
+      ["nije-id", SOURCE, PROOF],
+      [ASSIGNMENT, SOURCE.toUpperCase(), PROOF],
+      [ASSIGNMENT, SOURCE, ""],
+    ];
+    for (const [assignment, source, proof] of cases)
+      expect(await port.remove(TOKEN, assignment, source, proof)).toEqual({ status: "not_found" });
+    expect(seen).toEqual([]);
+  });
+
+  it.each([
+    ["ZD401", "unauthorized"],
+    ["ZD403", "not_found"],
+  ])(
+    "answers %s as %s (another's work, another source, a proof already removed)",
+    async (code, status) => {
+      const { port } = fake(coded(code));
+      expect(await port.remove(TOKEN, ASSIGNMENT, SOURCE, PROOF)).toEqual({ status });
+    },
+  );
+
+  it("rolls back an answer that is not the one row of the RPC and throws anything else", async () => {
+    const none = fake([]);
+    await expect(none.port.remove(TOKEN, ASSIGNMENT, SOURCE, PROOF)).rejects.toThrow("unconfirmed");
+    expect(none.rolledBack()).toBe(1);
+    await expect(
+      fake(coded("ZD422")).port.remove(TOKEN, ASSIGNMENT, SOURCE, PROOF),
+    ).rejects.toThrow();
+  });
+});
