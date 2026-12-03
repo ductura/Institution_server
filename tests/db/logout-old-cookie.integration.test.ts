@@ -2462,6 +2462,19 @@ const SESSION_ROUTES = {
     body: () => ({ locale: "en" }),
     live: 200,
   },
+  // SRV-ME-PINS: the signed-in person's pinned places, the account's own.
+  "me.pins.get": {
+    method: "GET",
+    path: "/api/v1/me/pins",
+    body: () => undefined,
+    live: 200,
+  },
+  "me.pins.put": {
+    method: "PUT",
+    path: "/api/v1/me/pins",
+    body: () => ({ pins: [{ href: "/kolegiji", label: "Kolegiji" }] }),
+    live: 200,
+  },
   // Ductus#2028 c.6993786629 §3.3: the signed-in account; it only reads.
   "profile.me.get": {
     method: "GET",

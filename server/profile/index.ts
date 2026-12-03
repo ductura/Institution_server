@@ -6,3 +6,18 @@ export {
   PROFILE_ERRORS,
   type ProfileService,
 } from "./service.ts";
+// SRV-ME-PINS: the signed-in person's pinned places.
+export {
+  isPinHref,
+  isPinLabel,
+  PIN_HREF_MAX,
+  PIN_HREF_SOURCE,
+  PIN_LABEL_MAX,
+  PINS_MAX,
+  pinsRefusal,
+  readPins,
+  writePins,
+  type Pin,
+  type PinsOutcome,
+  type PinsRefusal,
+} from "./pins.ts";

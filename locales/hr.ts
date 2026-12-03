@@ -2023,6 +2023,9 @@ export const hr = {
     invalidEvidenceProfile: "Profil dokaza nije ispravan.",
     invalidCodeTests:
       "Testovi uz zadatak nisu ispravni: najviše 10 testova s različitim oznakama, ukupno do 16 KiB.",
+    tooManyPins: "Možete prikvačiti najviše pet mjesta.",
+    invalidPinHref: "Prikvačeno mjesto mora biti stranica unutar aplikacije.",
+    invalidPinLabel: "Naziv prikvačenog mjesta mora imati od 1 do 60 znakova običnog teksta.",
     invalidLogoutToken: "Zahtjev za odjavu nije ispravan.",
     loginFailed: "Prijava nije uspjela. Pokušajte ponovno.",
     loginRefused: "Prijava je odbijena.",

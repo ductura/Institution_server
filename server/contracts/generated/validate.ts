@@ -1443,6 +1443,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value))
     )
   }),
+  "me.pins.put:body": (() => {
+  const local0 = /^\/([A-Za-z0-9._~!$&'()*+,;=:@/?#-]|%[0-9A-Fa-f]{2})*$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['pins']) &&
+      value['pins'].length <= 5 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['href'] === 'string') && value['href'].length <= 256 && value['href'].length >= 1 && local0.test(value['href']) && (typeof value['label'] === 'string') && value['label'].length <= 60 && value['label'].length >= 1 && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['pins']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "mentorship.key-dates.get:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

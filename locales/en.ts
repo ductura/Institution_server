@@ -2041,6 +2041,9 @@ const en = {
     invalidEvidenceProfile: "The evidence profile is not valid.",
     invalidCodeTests:
       "The code tests are not valid: at most 10 tests with different ids, 16 KiB in all.",
+    tooManyPins: "You can pin at most five places.",
+    invalidPinHref: "A pinned place must be a page inside the application.",
+    invalidPinLabel: "The name of a pinned place must be 1 to 60 characters of plain text.",
     invalidLogoutToken: "The sign-out request is not valid.",
     loginFailed: "Signing in did not succeed. Please try again.",
     loginRefused: "Signing in was refused.",

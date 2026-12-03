@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6932);
+SELECT plan(6954);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3474,6 +3474,23 @@ FROM (VALUES
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY q.n, a.k;
+
+-- 8b. 315-me-pins.sql (SRV-ME-PINS): the pinned places are each person's own.
+-- Every signed-in person reads and writes only their own list, so each reads
+-- an empty one first and then keeps one place; without a session ZD401. The
+-- read runs as its own statement before the write.
+SELECT is(pg_temp.ask(a.actor, 'SELECT identity.my_pins()::text'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '[]' END,
+  format('F4S-PRISTUP: identity.my_pins, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, $$ SELECT identity.set_my_pins('[{"href": "/kolegiji", "label": "Kolegiji"}]')::text $$),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '[{"href": "/kolegiji", "label": "Kolegiji"}]' END,
+  format('F4S-PRISTUP: identity.set_my_pins, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
 
 -- 8c. 312-comment-confirmation.sql: Vesna's resolved must thread on Ana's
 -- work. Only the teacher of the work passes the relation; the student owner

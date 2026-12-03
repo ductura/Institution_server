@@ -382,6 +382,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-6993786629",
   },
+  // SRV-ME-PINS: the signed-in person's pinned places, the account's own; Ductus has no such route.
+  "app/api/me/pins/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063",
+  },
   // SRV-1403 (M1.3, DAN-304): the caller's own staff affiliation; Ductus has no such route.
   "app/api/me/staff-affiliation/route.ts": {
     methods: ["GET"],

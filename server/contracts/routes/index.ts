@@ -22,6 +22,17 @@ export {
   TOO_MANY_REQUESTS,
 } from "./platform.ts";
 export { profileRoutes } from "./profile.ts";
+// SRV-ME-PINS: the signed-in person's pinned places.
+export {
+  MePins,
+  mePinsGet,
+  mePinsPut,
+  mePinsRoutes,
+  PIN_HREF_MAX_LENGTH,
+  PIN_HREF_PATTERN,
+  PIN_LABEL_MAX_LENGTH,
+  PINS_MAX_ITEMS,
+} from "./me-pins.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";

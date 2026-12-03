@@ -37,6 +37,7 @@ import {
   opsRoutes,
   platformRoutes,
   profileRoutes,
+  mePinsRoutes,
   staffAffiliationRoutes,
   isvuSyncRoutes,
   projectionRoutes,
@@ -148,6 +149,16 @@ import {
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
 export { breakingChanges } from "./breaking.ts";
+// SRV-ME-PINS: the rule of a pinned place, for server/me/pins.
+export {
+  MePins,
+  mePinsGet,
+  mePinsPut,
+  PIN_HREF_MAX_LENGTH,
+  PIN_HREF_PATTERN,
+  PIN_LABEL_MAX_LENGTH,
+  PINS_MAX_ITEMS,
+} from "./routes/index.ts";
 export { courseAggregateGet, CourseAggregateParams, type CourseAggregate } from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
@@ -420,6 +431,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...authRoutes,
   ...webauthnRoutes,
   ...profileRoutes,
+  ...mePinsRoutes,
   ...staffAffiliationRoutes,
   ...isvuSyncRoutes,
   ...evidenceRoutes,

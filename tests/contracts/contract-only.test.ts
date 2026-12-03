@@ -41,6 +41,7 @@ import {
   createAnalysisRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
+  createMePinsRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionConfigRoutesFor,
   createWorkAccessRouteFor,
@@ -537,6 +538,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.faculty-rules.student.get",
     ],
     routes: () => createFacultyRuleRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    // SRV-ME-PINS: the signed-in person's pinned places.
+    call: "...createMePinsRoutesFor(databases.main)",
+    ids: ["me.pins.get", "me.pins.put"],
+    routes: () => createMePinsRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "createAssistantSettingRouteFor(databases.main)",
@@ -1298,6 +1305,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.faculty-rules.get",
       "institution.faculty-rules.post",
       "institution.faculty-rules.student.get",
+      "me.pins.get",
+      "me.pins.put",
       "institution.assistant-setting.get",
       "institution.config.get",
       "institution.config-versions.post",

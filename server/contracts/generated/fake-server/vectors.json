@@ -38343,6 +38343,1190 @@
     }
   },
   {
+    "route": "me.pins.get",
+    "name": "nothing-pinned",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "pins": []
+      }
+    }
+  },
+  {
+    "route": "me.pins.get",
+    "name": "pins-kept",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "me.pins.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000000a0"
+      }
+    }
+  },
+  {
+    "route": "me.pins.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000000a2"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "written",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "five-places",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/mjesto-1",
+            "label": "Mjesto 1"
+          },
+          {
+            "href": "/mjesto-2",
+            "label": "Mjesto 2"
+          },
+          {
+            "href": "/mjesto-3",
+            "label": "Mjesto 3"
+          },
+          {
+            "href": "/mjesto-4",
+            "label": "Mjesto 4"
+          },
+          {
+            "href": "/mjesto-5",
+            "label": "Mjesto 5"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "pins": [
+          {
+            "href": "/mjesto-1",
+            "label": "Mjesto 1"
+          },
+          {
+            "href": "/mjesto-2",
+            "label": "Mjesto 2"
+          },
+          {
+            "href": "/mjesto-3",
+            "label": "Mjesto 3"
+          },
+          {
+            "href": "/mjesto-4",
+            "label": "Mjesto 4"
+          },
+          {
+            "href": "/mjesto-5",
+            "label": "Mjesto 5"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "cleared",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": []
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "pins": []
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000b0"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000b1"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000b2"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1048577"
+      },
+      "rawBody": "{\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0000000000b3"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "51"
+      },
+      "rawBody": "{\"threadId\":\"6a5b4c3d-2e1"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0000000000b4"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000b5"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "7"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000b6"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "51"
+      },
+      "rawBody": "{\"thr"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000b7"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000b8"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-0000000000b9"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000000ba"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "too-many-pins",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/mjesto-1",
+            "label": "Mjesto 1"
+          },
+          {
+            "href": "/mjesto-2",
+            "label": "Mjesto 2"
+          },
+          {
+            "href": "/mjesto-3",
+            "label": "Mjesto 3"
+          },
+          {
+            "href": "/mjesto-4",
+            "label": "Mjesto 4"
+          },
+          {
+            "href": "/mjesto-5",
+            "label": "Mjesto 5"
+          },
+          {
+            "href": "/mjesto-6",
+            "label": "Mjesto 6"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "too_many_pins",
+        "code": "too_many_pins",
+        "messageKey": "errors.tooManyPins",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d0"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-protocol-relative",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "//izmisljeno.example.invalid/x",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d1"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-absolute-url",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "https://izmisljeno.example.invalid/x",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d2"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-javascript",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "javascript:x",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d3"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-backslash",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/\\izmisljeno.example.invalid",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d4"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-not-a-path",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "kolegiji",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d5"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-double-slash-inside",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/a//b",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d6"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-tab",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/\t/izmisljeno.example.invalid",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d7"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-too-long",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d8"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "href-empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "",
+            "label": "Mjesto"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_href",
+        "code": "invalid_pin_href",
+        "messageKey": "errors.invalidPinHref",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000d9"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "label-empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": ""
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_label",
+        "code": "invalid_pin_label",
+        "messageKey": "errors.invalidPinLabel",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000da"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "label-only-white-space",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "   "
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_label",
+        "code": "invalid_pin_label",
+        "messageKey": "errors.invalidPinLabel",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000db"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "label-control",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji\u0007"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_label",
+        "code": "invalid_pin_label",
+        "messageKey": "errors.invalidPinLabel",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000dc"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "label-bidi",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "‮Kolegiji"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_label",
+        "code": "invalid_pin_label",
+        "messageKey": "errors.invalidPinLabel",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000dd"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "label-new-line",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kole\ngiji"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_label",
+        "code": "invalid_pin_label",
+        "messageKey": "errors.invalidPinLabel",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000de"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "label-too-long",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "žžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžžž"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_pin_label",
+        "code": "invalid_pin_label",
+        "messageKey": "errors.invalidPinLabel",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000df"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "invalid-input-extra-key",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji",
+            "icon": "x"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000e0"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "invalid-input-not-a-list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": "/kolegiji"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000e1"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "invalid-input-number",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": 1,
+            "label": "Kolegiji"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000e2"
+      }
+    }
+  },
+  {
+    "route": "me.pins.put",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "pins": [
+          {
+            "href": "/kolegiji",
+            "label": "Kolegiji"
+          },
+          {
+            "href": "/radovi/izmisljeni-rad-nacrt-0001?tab=plan#poglavlje-2",
+            "label": "Moj završni rad"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000000bd"
+      }
+    }
+  },
+  {
     "route": "mentorship.key-dates.get",
     "name": "combined",
     "request": {
@@ -46154,7 +47338,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.231.0",
+        "apiVersion": "1.232.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -46170,7 +47354,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.231.0",
+        "apiVersion": "1.232.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

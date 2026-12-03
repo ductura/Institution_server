@@ -98,6 +98,10 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["invalid_ai_purposes", "errors.invalidAiPurposes"],
   ["invalid_evidence_profile", "errors.invalidEvidenceProfile"],
   ["invalid_code_tests", "errors.invalidCodeTests"],
+  // SRV-ME-PINS: the pinned places of a person.
+  ["too_many_pins", "errors.tooManyPins"],
+  ["invalid_pin_href", "errors.invalidPinHref"],
+  ["invalid_pin_label", "errors.invalidPinLabel"],
   // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
   ["ai_disabled", "errors.aiDisabled"],
   ["practice_feedback_off", "errors.practiceFeedbackOff"],
