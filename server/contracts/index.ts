@@ -21,6 +21,7 @@ import {
   courseAggregateGet,
   institutionConfigRoutes,
   pilotMetricsGet,
+  sessionsLiveRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -179,6 +180,16 @@ export {
   selfNoteSealedRoutes,
 } from "./routes/index.ts";
 export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./routes/index.ts";
+export {
+  institutionSessionsLiveGet,
+  LiveSession,
+  opsSessionsLiveGet,
+  SESSION_ROLES,
+  SessionRole,
+  SESSIONS_LIVE_PAGE,
+  SessionsLive,
+  SessionsLiveCursor,
+} from "./routes/index.ts";
 export { opsEventsGet } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
@@ -427,6 +438,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workRubricRoutes,
   courseAggregateGet,
   pilotMetricsGet,
+  ...sessionsLiveRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...accessLogRoutes,

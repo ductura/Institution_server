@@ -195,6 +195,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'ops_alarm', '128-ops-alarm.sql'),
     ('identity', 'ops_alarm_fault', '128-ops-alarm.sql'),
     ('identity', 'person_name', '084-person-name.sql'),
+    ('identity', 'platform_operator', '311-operator-sessions-live.sql'),
     ('identity', 'problem_report', '122-problem-report.sql'),
     ('identity', 'problem_report_status_event', '232-problem-report-routing.sql'),
     ('identity', 'session', '020-identity-session.sql'),
