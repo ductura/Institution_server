@@ -136,7 +136,7 @@ it("writes the plan only at the version read, and a late write behind an emptyin
 
     expect(await plans.readVersioned(STUDENT, WORK)).toEqual({
       status: "ok",
-      plan: { ...EMPTY, updatedAt: null, stateVersion: "0", lastClearedVersion: "0" },
+      plan: { ...EMPTY, dues: [], updatedAt: null, stateVersion: "0", lastClearedVersion: "0" },
     });
     // Two devices read version 0; the first write wins, the second is a conflict.
     const first = await plans.writeVersioned(STUDENT, WORK, PLAN, "0");
@@ -163,7 +163,7 @@ it("writes the plan only at the version read, and a late write behind an emptyin
     // The emptying; a late write from before it is refused, and still behind a new plan.
     expect(await plans.writeVersioned(STUDENT, WORK, EMPTY, "2")).toEqual({
       status: "ok",
-      plan: { ...EMPTY, updatedAt: null, stateVersion: "3", lastClearedVersion: "3" },
+      plan: { ...EMPTY, dues: [], updatedAt: null, stateVersion: "3", lastClearedVersion: "3" },
     });
     expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "2")).toEqual({ status: "conflict" });
     expect(await plans.read(STUDENT, WORK)).toEqual({
@@ -245,6 +245,60 @@ it("an error between the version and the plan leaves neither changed", async () 
     expect(await plans.writeVersioned(STUDENT, WORK, EMPTY, "1")).toMatchObject({
       status: "ok",
       plan: { stateVersion: "2", lastClearedVersion: "2" },
+    });
+  } finally {
+    await db.close();
+  }
+});
+
+// SRV-ED-ROKOVI (20261221550000): the student's own deadlines of the chapters, kept with the plan.
+it("keeps the chapter deadlines with the plan, for the owner alone, and a write without them keeps them", async () => {
+  const { db, withActor } = await open();
+  try {
+    const plans = createWorkPlanStore(withActor);
+    const DUES = [{ nodeId: NODE, dueOn: "2027-01-15" }];
+
+    // A deadline alone is a plan.
+    const first = await plans.writeVersioned(STUDENT, WORK, { ...EMPTY, dues: DUES }, "0");
+    expect(first).toMatchObject({
+      status: "ok",
+      plan: { ...EMPTY, dues: DUES, stateVersion: "1", lastClearedVersion: "0" },
+    });
+    expect(await plans.readVersioned(STUDENT, WORK)).toEqual(first);
+    // Without dues (an older device) and through the old write, they stay.
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "1")).toMatchObject({
+      status: "ok",
+      plan: { ...PLAN, dues: DUES, stateVersion: "2" },
+    });
+    expect(await plans.write(STUDENT, WORK, EMPTY)).toMatchObject({ status: "ok", plan: EMPTY });
+    expect(await plans.readVersioned(STUDENT, WORK)).toMatchObject({
+      status: "ok",
+      plan: { ...EMPTY, dues: DUES, stateVersion: "3", lastClearedVersion: "0" },
+    });
+    // The old read does not carry them.
+    const old = await plans.read(STUDENT, WORK);
+    expect(old.status === "ok" && "dues" in old.plan).toBe(false);
+
+    // A day that does not exist, and a chapter twice, are invalid and change nothing.
+    for (const dues of [
+      [{ nodeId: NODE, dueOn: "2027-02-30" }],
+      [...DUES, { nodeId: NODE.toUpperCase(), dueOn: "2027-01-16" }],
+    ]) {
+      expect(await plans.writeVersioned(STUDENT, WORK, { ...EMPTY, dues }, "3")).toEqual({
+        status: "invalid",
+      });
+    }
+    // The teacher of the work and another student neither read nor remove them.
+    for (const other of [TEACHER, OTHER_STUDENT]) {
+      expect(await plans.readVersioned(other, WORK)).toEqual({ status: "not_found" });
+      expect(await plans.writeVersioned(other, WORK, { ...EMPTY, dues: [] }, "3")).toEqual({
+        status: "not_found",
+      });
+    }
+    // An empty list removes them, and with nothing else the plan is emptied.
+    expect(await plans.writeVersioned(STUDENT, WORK, { ...EMPTY, dues: [] }, "3")).toEqual({
+      status: "ok",
+      plan: { ...EMPTY, dues: [], updatedAt: null, stateVersion: "4", lastClearedVersion: "4" },
     });
   } finally {
     await db.close();

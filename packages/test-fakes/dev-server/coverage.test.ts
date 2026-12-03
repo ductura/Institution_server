@@ -2620,7 +2620,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `${PLAN}-state`,
       as: "student",
       headers: ORIGIN,
-      body: { ...PLAN_BODY, expectedStateVersion: "0" },
+      // SRV-ED-ROKOVI: with the student's own deadline of a chapter.
+      body: {
+        ...PLAN_BODY,
+        dues: [{ nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", dueOn: "2027-01-15" }],
+        expectedStateVersion: "0",
+      },
     },
   },
   "work.reading-place.put": {

@@ -24,7 +24,8 @@
           "terms": [],
           "updatedAt": null,
           "stateVersion": "0",
-          "lastClearedVersion": "0"
+          "lastClearedVersion": "0",
+          "dues": []
         }
       }
     },
@@ -71,7 +72,98 @@
           ],
           "updatedAt": "2026-11-26T09:05:00.000Z",
           "stateVersion": "4",
-          "lastClearedVersion": "2"
+          "lastClearedVersion": "2",
+          "dues": []
+        }
+      }
+    },
+    {
+      "name": "deadlines-kept",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-nacrt-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "question": "Kako se izmišljeni primjer mijenja kroz godine?",
+          "purposes": [
+            {
+              "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+              "purpose": "Uvesti izmišljeno pitanje rada."
+            },
+            {
+              "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+              "purpose": "Opisati izmišljenu metodu."
+            }
+          ],
+          "terms": [
+            {
+              "term": "Izmišljeni pojam",
+              "definition": "Pojam izmišljen za primjer.",
+              "kind": "term"
+            },
+            {
+              "term": "IKP",
+              "definition": "Izmišljena kratica za primjer.",
+              "kind": "abbreviation"
+            }
+          ],
+          "updatedAt": "2026-11-26T09:05:00.000Z",
+          "stateVersion": "4",
+          "lastClearedVersion": "2",
+          "dues": [
+            {
+              "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+              "dueOn": "2027-01-15"
+            },
+            {
+              "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+              "dueOn": "2027-02-01"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "deadlines-only",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-nacrt-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "question": null,
+          "purposes": [],
+          "terms": [],
+          "updatedAt": "2026-11-26T09:05:00.000Z",
+          "stateVersion": "4",
+          "lastClearedVersion": "2",
+          "dues": [
+            {
+              "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+              "dueOn": "2027-01-15"
+            }
+          ]
         }
       }
     },
@@ -118,7 +210,8 @@
           ],
           "updatedAt": "2026-11-26T09:05:00.000Z",
           "stateVersion": "9007199254740993",
-          "lastClearedVersion": "9007199254740992"
+          "lastClearedVersion": "9007199254740992",
+          "dues": []
         }
       }
     },
@@ -145,7 +238,8 @@
           "terms": [],
           "updatedAt": null,
           "stateVersion": "5",
-          "lastClearedVersion": "5"
+          "lastClearedVersion": "5",
+          "dues": []
         }
       }
     },

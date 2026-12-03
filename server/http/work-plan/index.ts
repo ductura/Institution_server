@@ -139,14 +139,15 @@ function routeFor(plans: WorkPlanStore, contract: Contract): Route {
       if (!Value.Check(WorkPlanVersionedInput, body.value)) {
         return sendProblem(response, 422, "invalid_input");
       }
-      const { question, purposes, terms, expectedStateVersion } = body.value as PlanInput & {
+      const { question, purposes, terms, dues, expectedStateVersion } = body.value as PlanInput & {
         expectedStateVersion: string;
       };
+      // SRV-ED-ROKOVI: without dues the deadlines kept stay; the database checks each day.
       return answer(response, contract, () =>
         plans.writeVersioned(
           token,
           documentId,
-          { question, purposes, terms },
+          { question, purposes, terms, dues },
           expectedStateVersion,
         ),
       );
