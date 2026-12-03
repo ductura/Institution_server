@@ -80,6 +80,72 @@ async function checkAnchor(
     : 409;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+const WORK_OF_TEACHER =
+  'SELECT assignment_id::text AS "assignmentId", student_id::text AS "studentId" FROM app.teacher_work_get($1)';
+const HISTORY_OF_TEACHER =
+  "SELECT kind, revision::text AS revision FROM app.teacher_submission_history($1::uuid, $2::uuid)";
+// Courses first, then mentorships, the two readers my-assignment-work.ts joins.
+const WORK_OF_STUDENT = [
+  'SELECT assignment_id::text AS "assignmentId" FROM app.student_workspace() WHERE document_id = $1',
+  'SELECT assignment_id::text AS "assignmentId" FROM app.student_mentored_workspace() WHERE document_id = $1',
+] as const;
+const HISTORY_OF_STUDENT =
+  "SELECT kind, revision::text AS revision FROM app.my_submission_history($1::uuid)";
+
+/**
+ * ED-KOM-OBAVEZNO-KRUG (D43, D53): the revisions handed in for the work, from
+ * existing RPCs only (no migration, no access-log write): for a teacher
+ * app.teacher_work_get names the assignment and student and
+ * app.teacher_submission_history lists them; for the owning student
+ * app.student_workspace, or for a mentored work app.student_mentored_workspace
+ * (as my-assignment-work.ts), names the assignment and app.my_submission_history
+ * lists them. A submission counts once handed in, also when it was later
+ * withdrawn (kind withdrawal rows name the same revision), as the review round
+ * of comment-delay does. null when neither reader knows the work (the round is
+ * then unknown); undefined when a row cannot be vouched for.
+ */
+async function submittedRevisions(
+  tx: ActorTransaction,
+  documentId: unknown,
+): Promise<number[] | null | undefined> {
+  const teacher = (await tx.query(WORK_OF_TEACHER, [documentId])).rows;
+  let history;
+  if (teacher.length === 1) {
+    const { assignmentId, studentId } = teacher[0]!;
+    if (typeof assignmentId !== "string" || !UUID.test(assignmentId)) return undefined;
+    if (typeof studentId !== "string" || !UUID.test(studentId)) return undefined;
+    history = (await tx.query(HISTORY_OF_TEACHER, [assignmentId, studentId])).rows;
+  } else if (teacher.length === 0) {
+    let student: Record<string, unknown>[] = [];
+    for (const sql of WORK_OF_STUDENT) {
+      student = (await tx.query(sql, [documentId])).rows;
+      if (student.length > 0) break;
+    }
+    if (student.length === 0) return null;
+    const assignmentId = student[0]!.assignmentId;
+    if (student.length !== 1 || typeof assignmentId !== "string" || !UUID.test(assignmentId)) {
+      return undefined;
+    }
+    history = (await tx.query(HISTORY_OF_STUDENT, [assignmentId])).rows;
+  } else {
+    return undefined;
+  }
+  const found = new Set<number>();
+  for (const event of history) {
+    const revision = typeof event.revision === "string" ? Number(event.revision) : NaN;
+    if (
+      (event.kind !== "submission" && event.kind !== "withdrawal") ||
+      !Number.isSafeInteger(revision) ||
+      revision < 1
+    ) {
+      return undefined;
+    }
+    if (event.kind === "submission") found.add(revision);
+  }
+  return [...found];
+}
+
 const iso = (value: unknown) =>
   value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString() : value;
 
@@ -109,13 +175,27 @@ export async function execute(
     keys.map((key) => input[key]),
   );
   if (action === "list") {
-    const comments = rows.map((row) => ({
-      ...row,
-      createdWindow: iso(row.createdWindow),
-      deletedWindow: iso(row.deletedWindow),
+    const submitted = rows.some((row) => row.revision !== null)
+      ? await submittedRevisions(tx, input.documentId)
+      : null;
+    if (submitted === undefined) return { status: 503 };
+    const comments = rows.map((row) => {
       // bigint arrives as a string; the contract bounds it to a safe integer.
-      revision: row.revision === null ? null : Number(row.revision),
-    }));
+      const revision = row.revision === null ? null : Number(row.revision);
+      return {
+        ...row,
+        createdWindow: iso(row.createdWindow),
+        deletedWindow: iso(row.deletedWindow),
+        revision,
+        // D53: 1 + the submissions below the thread's revision; null when unknown.
+        round:
+          revision === null || submitted === null
+            ? null
+            : 1 + submitted.filter((s) => s < revision).length,
+        // D43, D62: derived from the kind, never stored.
+        mandatory: row.kind === "must",
+      };
+    });
     return { status: 200, body: { comments } };
   }
   return action === "reply" ? { status: 200, body: rows[0] } : { status: 204 };
