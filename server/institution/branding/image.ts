@@ -37,28 +37,64 @@ function pngSize(bytes: Buffer): [number, number] | undefined {
   return hasData ? [bytes.readUInt32BE(16), bytes.readUInt32BE(20)] : undefined;
 }
 
-/** Width and height from the first chunk of a WebP (VP8, VP8L or VP8X). */
+/** Width and height of a VP8 or VP8L chunk at `at` with `size` bytes, when it carries image data. */
+function bitstreamSize(
+  bytes: Buffer,
+  type: string,
+  at: number,
+  size: number,
+): [number, number] | undefined {
+  if (type === "VP8 ") {
+    // Frame tag (3), start code 9D 01 2A, 14-bit width and height, then the frame itself.
+    if (size <= 10 || bytes[at + 3] !== 0x9d || bytes[at + 4] !== 0x01 || bytes[at + 5] !== 0x2a)
+      return;
+    return [bytes.readUInt16LE(at + 6) & 0x3fff, bytes.readUInt16LE(at + 8) & 0x3fff];
+  }
+  if (type === "VP8L") {
+    // Signature 2F, 14-bit width-1 and height-1, then the image stream.
+    if (size <= 5 || bytes[at] !== 0x2f) return;
+    const bits = bytes.readUInt32LE(at + 1);
+    return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
+  }
+  return undefined;
+}
+
+/**
+ * Width and height of a still WebP: the RIFF chunks fill the file exactly,
+ * and it holds one VP8 or VP8L bitstream with image data, either as its only
+ * chunk or after a VP8X header whose canvas has the same size. A file with no
+ * bitstream (a VP8X header alone) or an animation (ANIM, ANMF) is refused.
+ */
 function webpSize(bytes: Buffer): [number, number] | undefined {
   if (bytes.length < 30) return;
   if (bytes.toString("latin1", 0, 4) !== "RIFF" || bytes.toString("latin1", 8, 12) !== "WEBP")
     return;
   // The RIFF size counts everything after its own eight bytes, and the file ends there.
   if (bytes.readUInt32LE(4) + 8 !== bytes.length) return;
-  const chunk = bytes.toString("latin1", 12, 16);
-  if (bytes.readUInt32LE(16) + 20 > bytes.length) return;
-  if (chunk === "VP8 ") {
-    if (bytes[23] !== 0x9d || bytes[24] !== 0x01 || bytes[25] !== 0x2a) return;
-    return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
+  const chunks: { type: string; at: number; size: number }[] = [];
+  for (let offset = 12; offset < bytes.length;) {
+    if (bytes.length - offset < 8) return;
+    const size = bytes.readUInt32LE(offset + 4);
+    const next = offset + 8 + size + (size % 2);
+    if (next > bytes.length) return;
+    chunks.push({ type: bytes.toString("latin1", offset, offset + 4), at: offset + 8, size });
+    offset = next;
   }
-  if (chunk === "VP8L") {
-    if (bytes[20] !== 0x2f) return;
-    const bits = bytes.readUInt32LE(21);
-    return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
+  const [first, ...rest] = chunks;
+  if (first === undefined) return;
+  if (first.type !== "VP8X") {
+    return chunks.length === 1 ? bitstreamSize(bytes, first.type, first.at, first.size) : undefined;
   }
-  if (chunk === "VP8X") {
-    return [bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1];
-  }
-  return undefined;
+  if (first.size < 10 || rest.some((c) => c.type === "ANIM" || c.type === "ANMF")) return;
+  const streams = rest.filter((c) => c.type === "VP8 " || c.type === "VP8L");
+  if (streams.length !== 1) return;
+  const stream = bitstreamSize(bytes, streams[0]!.type, streams[0]!.at, streams[0]!.size);
+  const canvas: [number, number] = [
+    bytes.readUIntLE(first.at + 4, 3) + 1,
+    bytes.readUIntLE(first.at + 7, 3) + 1,
+  ];
+  if (stream === undefined || stream[0] !== canvas[0] || stream[1] !== canvas[1]) return;
+  return canvas;
 }
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/u;
