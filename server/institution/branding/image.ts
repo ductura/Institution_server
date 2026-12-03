@@ -214,8 +214,15 @@ function bitstreamSize(
     if (!keyFrame || version > 3 || shown !== 1 || partition === 0 || 10 + partition >= size)
       return;
     if (bytes[at + 3] !== 0x9d || bytes[at + 4] !== 0x01 || bytes[at + 5] !== 0x2a) return;
+    const [width, height] = [
+      bytes.readUInt16LE(at + 6) & 0x3fff,
+      bytes.readUInt16LE(at + 8) & 0x3fff,
+    ];
+    // The size is judged before the partitions or an alpha plane of this frame
+    // size are read, as for VP8L: the canvas must match it.
+    if (width < 1 || height < 1 || width > LOGO_MAX_PIXELS || height > LOGO_MAX_PIXELS) return;
     if (!lossyPartitionsFit(bytes, at + 10, partition, at + size)) return;
-    return [bytes.readUInt16LE(at + 6) & 0x3fff, bytes.readUInt16LE(at + 8) & 0x3fff];
+    return [width, height];
   }
   if (type === "VP8L") {
     // Signature 2F, 14-bit width-1 and height-1, alpha bit, 3 version bits that

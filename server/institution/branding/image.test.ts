@@ -486,6 +486,41 @@ describe("readLogo", () => {
     expect(performance.now() - started).toBeLessThan(2000);
   });
 
+  it("refuses a lossy frame over 4096 pixels before reading its alpha plane", () => {
+    // VP8X and VP8 of 16383 by 16383 with a lossless alpha plane of a tile map
+    // (tile bits 2) and one-symbol codes: no bits, but a pixel walk of the whole
+    // frame were it read. The frame size is refused first.
+    const side = 16383;
+    const alphaPlane = Buffer.concat([
+      Buffer.from([1]),
+      packBits([[0, 1], [0, 1], [1, 1], [0, 3], [0, 1], ...BLACK, ...BLACK]),
+    ]);
+    const frame = (width: number, height: number) => {
+      const data = Buffer.alloc(13 + 22);
+      data.set([0x70, 0, 0, 0x9d, 0x01, 0x2a]);
+      data.writeUInt16LE(width, 6);
+      data.writeUInt16LE(height, 8);
+      data.set([0x00, 0x03, 0x00], 10);
+      return riffChunk("VP8 ", data);
+    };
+    const file = riff(vp8x(side, side), riffChunk("ALPH", alphaPlane), frame(side, side));
+    expect(file.length).toBeLessThan(100);
+    const started = performance.now();
+    expect(readLogo("image/webp", b64(file))).toBeUndefined();
+    expect(performance.now() - started).toBeLessThan(250);
+    // The same layout at a size a logo may have is read and taken.
+    const small = riff(vp8x(4, 4), riffChunk("ALPH", alphaPlane), frame(4, 4));
+    expect(readLogo("image/webp", b64(small))).toMatchObject({ width: 4, height: 4 });
+    // A bare VP8 frame of side 0 or over 4096 is refused as well.
+    for (const [w, h] of [
+      [0, 1],
+      [1, 0],
+      [4097, 1],
+      [1, 4097],
+    ] as const)
+      expect(readLogo("image/webp", b64(riff(frame(w, h))))).toBeUndefined();
+  });
+
   it("refuses a side of 0 or over 4096 pixels and takes 4096", () => {
     expect(readLogo("image/png", b64(png(0, 1)))).toBeUndefined();
     expect(readLogo("image/png", b64(png(4097, 1)))).toBeUndefined();
