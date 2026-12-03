@@ -186,7 +186,11 @@ function pngSize(bytes: Buffer): [number, number] | undefined {
   return scanlinesWhole(Buffer.concat(data), rows) ? [width, height] : undefined;
 }
 
-/** Width and height of a VP8 or VP8L chunk at `at` with `size` bytes, when it carries image data. */
+/**
+ * Width and height of a VP8 or VP8L chunk at `at` with `size` bytes, when its
+ * header is one a decoder takes and image data follows it. Codex on #1226: a
+ * VP8L header with version bits 7 and zero-filled data was taken as a logo.
+ */
 function bitstreamSize(
   bytes: Buffer,
   type: string,
@@ -194,15 +198,26 @@ function bitstreamSize(
   size: number,
 ): [number, number] | undefined {
   if (type === "VP8 ") {
-    // Frame tag (3), start code 9D 01 2A, 14-bit width and height, then the frame itself.
-    if (size <= 10 || bytes[at + 3] !== 0x9d || bytes[at + 4] !== 0x01 || bytes[at + 5] !== 0x2a)
+    // Frame tag (3): key frame bit 0, version 0 to 3, shown, 19-bit size of the
+    // first partition; start code 9D 01 2A; 14-bit width and height. The first
+    // partition must lie inside the chunk with token data after it.
+    if (size <= 10) return;
+    const tag = bytes.readUIntLE(at, 3);
+    const keyFrame = (tag & 1) === 0;
+    const version = (tag >>> 1) & 7;
+    const shown = (tag >>> 4) & 1;
+    const partition = tag >>> 5;
+    if (!keyFrame || version > 3 || shown !== 1 || partition === 0 || 10 + partition >= size)
       return;
+    if (bytes[at + 3] !== 0x9d || bytes[at + 4] !== 0x01 || bytes[at + 5] !== 0x2a) return;
     return [bytes.readUInt16LE(at + 6) & 0x3fff, bytes.readUInt16LE(at + 8) & 0x3fff];
   }
   if (type === "VP8L") {
-    // Signature 2F, 14-bit width-1 and height-1, then the image stream.
+    // Signature 2F, 14-bit width-1 and height-1, alpha bit, 3 version bits that
+    // must be 0, then the image stream.
     if (size <= 5 || bytes[at] !== 0x2f) return;
     const bits = bytes.readUInt32LE(at + 1);
+    if (bits >>> 29 !== 0) return;
     return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
   }
   return undefined;
@@ -235,6 +250,8 @@ function webpSize(bytes: Buffer): [number, number] | undefined {
     return chunks.length === 1 ? bitstreamSize(bytes, first.type, first.at, first.size) : undefined;
   }
   if (first.size < 10 || rest.some((c) => c.type === "ANIM" || c.type === "ANMF")) return;
+  // Flags: the animation bit (0x02) is set only for an animation.
+  if (bytes[first.at]! & 0x02) return;
   const streams = rest.filter((c) => c.type === "VP8 " || c.type === "VP8L");
   if (streams.length !== 1) return;
   const stream = bitstreamSize(bytes, streams[0]!.type, streams[0]!.at, streams[0]!.size);

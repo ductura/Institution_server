@@ -81,8 +81,9 @@ function riff(...chunks: Buffer[]): Buffer {
 /** A bitstream chunk with its header and a few filler bytes of "image data". */
 function stream(kind: "VP8 " | "VP8L", width: number, height: number): Buffer {
   if (kind === "VP8 ") {
+    // Key frame, version 0, shown, first partition of 1 byte.
     const data = Buffer.alloc(14);
-    data.set([0, 0, 0, 0x9d, 0x01, 0x2a]);
+    data.set([0x30, 0, 0, 0x9d, 0x01, 0x2a]);
     data.writeUInt16LE(width, 6);
     data.writeUInt16LE(height, 8);
     return riffChunk(kind, data);
@@ -245,6 +246,42 @@ describe("readLogo", () => {
       readLogo("image/webp", b64(riff(vp8x(1, 1), stream("VP8L", 1, 1), stream("VP8 ", 1, 1)))),
     ).toBeUndefined();
     expect(readLogo("image/webp", b64(riff(stream("VP8L", 1, 1), vp8x(1, 1))))).toBeUndefined();
+  });
+
+  it("refuses a WebP whose bitstream header no decoder takes", () => {
+    // Codex on #1226: a 30-byte VP8L with version bits 7 and zero-filled data was taken as 1x1.
+    const lossless = Buffer.alloc(10);
+    lossless[0] = 0x2f;
+    lossless.writeUInt32LE((7 << 29) >>> 0, 1);
+    const damaged = riff(riffChunk("VP8L", lossless));
+    expect(damaged.length).toBe(30);
+    expect(readLogo("image/webp", b64(damaged))).toBeUndefined();
+    lossless.writeUInt32LE(1 << 29, 1);
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", lossless))))).toBeUndefined();
+    lossless.writeUInt32LE(1 << 28, 1); // the alpha bit alone is fine
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8L", lossless))))).toMatchObject({
+      width: 1,
+      height: 1,
+    });
+    // VP8: an inter frame, version 4, a hidden frame, an empty or too long first partition.
+    const lossy = (tag: number, start = [0x9d, 0x01, 0x2a]) => {
+      const data = Buffer.alloc(14);
+      data.writeUIntLE(tag, 0, 3);
+      data.set(start, 3);
+      data.writeUInt16LE(1, 6);
+      data.writeUInt16LE(1, 8);
+      return riff(riffChunk("VP8 ", data));
+    };
+    expect(readLogo("image/webp", b64(lossy(0x30)))).toMatchObject({ width: 1, height: 1 });
+    // Version 3 with a first partition of 3 bytes still leaves token data.
+    expect(readLogo("image/webp", b64(lossy((3 << 5) | 0x10 | 6)))).toMatchObject({ width: 1 });
+    for (const tag of [0x31, 0x38, 0x20, 0x10, (4 << 5) | 0x10])
+      expect(readLogo("image/webp", b64(lossy(tag)))).toBeUndefined();
+    expect(readLogo("image/webp", b64(lossy(0x30, [0x9d, 0x01, 0x2b])))).toBeUndefined();
+    // A VP8X header that says animation, even without ANIM chunks.
+    const animated = vp8x(1, 1);
+    animated[8] = 0x02;
+    expect(readLogo("image/webp", b64(riff(animated, stream("VP8L", 1, 1))))).toBeUndefined();
   });
 
   it("refuses a side of 0 or over 4096 pixels and takes 4096", () => {
