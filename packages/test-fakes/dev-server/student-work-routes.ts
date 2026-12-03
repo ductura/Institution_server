@@ -1,6 +1,7 @@
 // SRV-1412: the student starts the own work and reads the own works, on the
 // dev fake server. One work per student and assignment; the fake holds no
 // institution config, so rulesVersion is always null.
+import { nearestFacultyExamTerm } from "./faculty-exam-term-routes.ts";
 import { randomUUID } from "node:crypto";
 
 import type { Handlers } from "./server.ts";
@@ -48,7 +49,7 @@ export const STUDENT_WORK_HANDLERS: Handlers = {
     const language = assignment.studentLanguage.get(account.id) ?? assignment.language;
     return { status: 200, body: { workId: work.documentId, rulesVersion: null, language } };
   },
-  "student-work.works.get": ({ state, account }) => {
+  "student-work.works.get": ({ state, account, now }) => {
     if (account === null) return { error: "unauthorized" };
     const works = studentAssignments(state, account).flatMap((assignment) => {
       const work = state.works.find(
@@ -75,6 +76,7 @@ export const STUDENT_WORK_HANDLERS: Handlers = {
           revision: work.revision,
           submittedAt: work.submittedAt,
           language: assignment.studentLanguage.get(account.id) ?? assignment.language,
+          facultyExamTerm: nearestFacultyExamTerm(state, now),
           noticeChangedSinceSeen: seen !== undefined && seen < assignment.version,
           ...(work.submittedAt === null ? {} : { afterDeadline: work.submittedAt > dueAt }),
         },

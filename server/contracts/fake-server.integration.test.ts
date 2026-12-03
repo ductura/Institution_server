@@ -227,7 +227,8 @@ describe("fake server over HTTP", () => {
     // Merge of main (comment confirmation five, comment places five) with SRV-USTANOVA-ZNAK five.
     // SRV-ED-PROFIL-ALATI: teacher.assignment-profile-tools.put five.
     // SRV-OBAV-ARHIVA: notifications archive, restore, snooze and muted-kinds put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1079);
+    // SRV-ED-ROK-FAKULTETA: institution.faculty-exam-terms.post five, .delete five.
+    expect(VECTORS.length - overHttp.length).toBe(1089);
     expect(
       VECTORS.filter(
         (v) =>

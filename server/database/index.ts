@@ -732,6 +732,16 @@ export {
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
 export {
+  createFacultyExamTerms,
+  isExamTermDay,
+  isExamTermName,
+  isExamTermSource,
+  type ExamTerm,
+  type ExamTermInput,
+  type ExamTermResult,
+  type FacultyExamTerms,
+} from "./faculty-exam-terms/index.ts";
+export {
   createAssistantMatch,
   type AssistantMatch,
   type AssistantMatchCheckOutcome,
