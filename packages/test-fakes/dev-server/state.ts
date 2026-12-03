@@ -155,6 +155,14 @@ export type Consultation = {
   additions: { id: string; text: string; createdAt: string }[];
   /** F4 wave 2 #2: the whole minute it was held; null when none was given. */
   heldAt: string | null;
+  /** The account that wrote the record; never in a response (the database keeps created_by). */
+  authorId: string;
+  /** SRV-ED-ZAPISNIK-POTVRDA: the owning student's answer, given once; null while there is none. */
+  confirmation: {
+    state: "confirmed" | "objected";
+    objection: string | null;
+    answeredAt: string;
+  } | null;
 };
 
 /** An amendment or dispute of a summary event (SRV-1315); only ever added. */
@@ -486,6 +494,8 @@ export type State = {
   comments: Comment[];
   /** Thread id -> its state. */
   threads: Map<string, "open" | "answered" | "resolved">;
+  /** SRV-ED-KOM-POTVRDA (D47): the threads whose resolution the teacher confirmed. */
+  confirmedThreads: Set<string>;
   revisionRequests: RevisionRequest[];
   revisionSends: RevisionSend[];
   suggestions: DevSuggestion[];
@@ -735,6 +745,7 @@ export function createState(
     adminActions: seedAdminActions(),
     comments: [],
     threads: new Map(),
+    confirmedThreads: new Set(),
     revisionRequests: [],
     revisionSends: [],
     suggestions: [],

@@ -51,6 +51,18 @@ const HeldAtInput = Type.String({
 });
 
 const Addition = closed({ id: RecordId, text: AdditionText, createdAt: Minute });
+/**
+ * SRV-ED-ZAPISNIK-POTVRDA (D17): the answer of the other side of the meeting,
+ * the student who owns the work, to a record the teacher wrote. Given once and
+ * never changed: "confirmed" without a text, or "objected" with what does not
+ * agree. The time is a whole UTC minute (D-24); who answered is never in the body.
+ */
+const ConfirmationState = Type.Union([Type.Literal("confirmed"), Type.Literal("objected")]);
+const Confirmation = closed({
+  state: ConfirmationState,
+  objection: Type.Union([AdditionText, Type.Null()]),
+  answeredAt: Minute,
+});
 const ConsultationRecord = closed({
   id: RecordId,
   heldOn: HeldOn,
@@ -60,6 +72,8 @@ const ConsultationRecord = closed({
   additions: Type.Array(Addition, { maxItems: 10_000 }),
   /** F4 wave 2 #2: the minute the meeting was held; null when none was given. */
   heldAt: Type.Optional(Type.Union([Minute, Type.Null()])),
+  /** SRV-ED-ZAPISNIK-POTVRDA: the answer of the student; null while there is none. */
+  confirmation: Type.Optional(Type.Union([Confirmation, Type.Null()])),
 });
 
 const WRITE_ERRORS = [
@@ -133,8 +147,27 @@ export const consultationAdditionsPost = defineRoute({
   errors: WRITE_ERRORS,
 });
 
+export const consultationConfirmationPost = defineRoute({
+  id: "work.consultation-confirmation.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/consultation-records/{recordId}/confirmation",
+  inventory: "app/api/works/[documentId]/consultation-records/[recordId]/confirmation/route.ts",
+  access: "student_owner",
+  summary:
+    "The student who owns the work answers a consultation record the teacher wrote: {state: confirmed} with no objection, or {state: objected} with the objection, at most 8 KiB. Only the owner answers, once; the teacher, anyone else or a record of another work reads as 404, a second answer is 409, a confirmation with a text or an objection without one is 422. Answers 201 with the answer and its whole-minute time.",
+  request: {
+    params: closed({ documentId: WorkId, recordId: RecordId }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({ state: ConfirmationState, objection: Type.Optional(AdditionText) }),
+  },
+  responses: [{ status: 201, description: "the answer", body: Confirmation }],
+  errors: [...WRITE_ERRORS, error(409, "conflict")],
+});
+
 export const consultationRecordsRoutes = [
   consultationRecordsGet,
   consultationRecordsPost,
   consultationAdditionsPost,
+  consultationConfirmationPost,
 ] as const;

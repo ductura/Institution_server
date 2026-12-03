@@ -1157,6 +1157,29 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/comments/list", as: "student", body: { documentId: IDS.document } },
   },
+  // SRV-ED-KOM-POTVRDA: the teacher's thread, resolved, then confirmed by the teacher.
+  "collaboration.comment-confirmation.post": {
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.comments.push({
+        id: "00000000-0000-4000-8000-0000000d4701",
+        threadId: "00000000-0000-4000-8000-0000000d4702",
+        documentId: work.documentId,
+        authorId: IDS.teacher,
+        body: "Izmišljeni obavezni komentar.",
+        anchor: null,
+        revision: 1,
+        at: "2026-12-03T10:00:00.000Z",
+        deletedAt: null,
+      });
+      state.threads.set("00000000-0000-4000-8000-0000000d4702", "resolved");
+    },
+    request: {
+      path: "/api/v1/comment-confirmation/confirm",
+      as: "nastavnik",
+      body: { threadId: "00000000-0000-4000-8000-0000000d4702" },
+    },
+  },
   "collaboration.revision-requests.post": {
     before: [createRequest],
     request: {
@@ -2092,6 +2115,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { text: "Izmišljena dopuna." },
     },
   },
+  // SRV-ED-ZAPISNIK-POTVRDA (D17): the owning student answers the teacher's record.
+  "work.consultation-confirmation.post": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION],
+    request: {
+      path: `/api/v1/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/confirmation`,
+      as: "student",
+      headers: ORIGIN,
+      body: { state: "objected", objection: "Izmišljena primjedba." },
+    },
+  },
   // SRV-MENTOR-1 (MK-5): agreed tasks, written and marked by the teacher of the work.
   "work.consultation-tasks.get": {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION, ADD_TASK],
@@ -2854,6 +2887,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
+  "institution.sessions-live.get": {
+    request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
+  },
   "ops.events.get": {
     request: {
       path: "/api/v1/ops/events?from=2026-11-18T00:00:00Z&to=2026-11-18T12:00:00Z",

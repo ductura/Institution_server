@@ -13,6 +13,7 @@ export { createWorkSourceRoutesFor } from "./work-sources/index.ts";
 export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
+export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
 export {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
@@ -78,6 +79,7 @@ export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export { createPilotMetricsRouteFor } from "./pilot-metrics/index.ts";
+export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export {
   ANALYSIS_ENABLED,

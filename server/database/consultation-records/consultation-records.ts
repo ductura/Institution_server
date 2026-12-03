@@ -4,7 +4,9 @@
 // with the relation of the comments (the teacher of the assignment or the
 // student who owns the work), answer for another's work as for a missing one
 // (ZD403, C-23) and check the revision against the same work. Nothing here
-// updates or deletes: a record and an addition are only added.
+// updates or deletes: a record and an addition are only added. Since
+// SRV-ED-ZAPISNIK-POTVRDA (D17) the student who owns the work answers a record
+// once (confirmed, or objected with a text); a second answer is ZD409.
 import type { WithActor } from "../index.ts";
 
 export type Addition = {
@@ -12,6 +14,20 @@ export type Addition = {
   readonly text: string;
   /** A whole UTC minute (D-24). */
   readonly createdAt: string;
+};
+export type ConfirmationState = "confirmed" | "objected";
+/** The owning student's answer to a record (D17); never who answered. */
+export type Confirmation = {
+  readonly state: ConfirmationState;
+  /** The text of an objection; null for a confirmation. */
+  readonly objection: string | null;
+  /** A whole UTC minute (D-24). */
+  readonly answeredAt: string;
+};
+export type ConfirmationInput = {
+  readonly state: ConfirmationState;
+  /** Required for an objection, absent for a confirmation (the database refuses otherwise). */
+  readonly objection?: string | null;
 };
 export type ConsultationRecord = {
   readonly id: string;
@@ -23,6 +39,8 @@ export type ConsultationRecord = {
   readonly additions: readonly Addition[];
   /** F4 wave 2 #2: the whole UTC minute the meeting was held (D-24); null when none was given. */
   readonly heldAt: string | null;
+  /** SRV-ED-ZAPISNIK-POTVRDA: the answer of the owning student; null while there is none. */
+  readonly confirmation: Confirmation | null;
 };
 export type RecordInput = {
   readonly heldOn: string;
@@ -32,7 +50,9 @@ export type RecordInput = {
   /** An ISO instant; the database keeps its whole minute. Absent or null: no time. */
   readonly heldAt?: string | null;
 };
-type Refusal = { readonly status: "unauthenticated" | "not_found" | "invalid_input" };
+type Refusal = {
+  readonly status: "unauthenticated" | "not_found" | "invalid_input" | "conflict";
+};
 export type ListAnswer =
   | { readonly status: "ok"; readonly records: readonly ConsultationRecord[] }
   | Refusal
@@ -46,6 +66,11 @@ export type AddAnswer =
   | Refusal
   | { readonly status: "unavailable" };
 
+export type AnswerAnswer =
+  | { readonly status: "ok"; readonly confirmation: Confirmation }
+  | Refusal
+  | { readonly status: "unavailable" };
+
 export type ConsultationRecords = {
   list(token: string, documentId: string): Promise<ListAnswer>;
   create(token: string, documentId: string, input: RecordInput): Promise<CreateAnswer>;
@@ -55,6 +80,12 @@ export type ConsultationRecords = {
     recordId: string,
     text: string,
   ): Promise<AddAnswer>;
+  answer(
+    token: string,
+    documentId: string,
+    recordId: string,
+    input: ConfirmationInput,
+  ): Promise<AnswerAnswer>;
 };
 
 type Row = Record<string, unknown>;
@@ -71,12 +102,19 @@ const CREATE =
 const ADD = `SELECT addition_id AS id, addition_minute AS "createdAt"
   FROM collaboration.add_consultation_addition($1, $2::uuid, $3)`;
 
+// SRV-ED-ZAPISNIK-POTVRDA: the answers, read in the same transaction as the list.
+const CONFIRMATIONS = `SELECT record_id AS "recordId", state, objection, answered_minute AS "answeredAt"
+  FROM collaboration.list_consultation_confirmations($1)`;
+const ANSWER = `SELECT answered_minute AS "answeredAt"
+  FROM collaboration.answer_consultation_record($1, $2::uuid, $3, $4)`;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 const REVISION = /^[1-9][0-9]{0,15}$/u;
 const REFUSALS = new Map<string, Refusal["status"]>([
   ["ZD401", "unauthenticated"],
   ["ZD403", "not_found"],
+  ["ZD409", "conflict"],
   ["ZD422", "invalid_input"],
 ]);
 
@@ -166,6 +204,7 @@ export function recordsOf(rows: readonly Row[]): ConsultationRecord[] | null {
         agreement,
         additions: list,
         heldAt,
+        confirmation: null,
       });
     }
     if (row.additionId !== null) {
@@ -184,12 +223,51 @@ export function recordsOf(rows: readonly Row[]): ConsultationRecord[] | null {
   return records;
 }
 
+/**
+ * The records with the answers set on them, or null if an answer row is not
+ * what the function returns or names a record that is not in the list.
+ */
+export function withConfirmations(
+  records: readonly ConsultationRecord[],
+  rows: readonly Row[],
+): ConsultationRecord[] | null {
+  const answers = new Map<string, Confirmation>();
+  for (const row of rows) {
+    const { recordId, state, objection } = row;
+    const answeredAt = minuteOf(row.answeredAt);
+    if (
+      typeof recordId !== "string" ||
+      answers.has(recordId) ||
+      (state !== "confirmed" && state !== "objected") ||
+      (state === "confirmed" ? objection !== null : typeof objection !== "string") ||
+      answeredAt === null
+    ) {
+      return null;
+    }
+    answers.set(recordId, { state, objection: objection as string | null, answeredAt });
+  }
+  const answered = records.map((record) => ({
+    ...record,
+    confirmation: answers.get(record.id) ?? null,
+  }));
+  const known = new Set(records.map((record) => record.id));
+  return [...answers.keys()].every((id) => known.has(id)) ? answered : null;
+}
+
 export function createConsultationRecords(withActor: WithActor): ConsultationRecords {
   return {
     async list(token, documentId) {
       try {
-        const { rows } = await withActor(token, (tx) => tx.query<Row>(LIST, [documentId]));
-        const records = recordsOf(rows);
+        // The answers first: under READ COMMITTED each statement has its own
+        // snapshot, and a record is never deleted, so every record an answer
+        // names is still in the list read after it. A record made between the
+        // two reads only shows without its answer, never as an unknown one.
+        const [answers, list] = await withActor(token, async (tx) => [
+          (await tx.query<Row>(CONFIRMATIONS, [documentId])).rows,
+          (await tx.query<Row>(LIST, [documentId])).rows,
+        ]);
+        const plain = recordsOf(list);
+        const records = plain === null ? null : withConfirmations(plain, answers);
         return records === null ? { status: "unavailable" } : { status: "ok", records };
       } catch (error) {
         const refusal = refusalOf(error);
@@ -223,7 +301,16 @@ export function createConsultationRecords(withActor: WithActor): ConsultationRec
         const { heldOn, revision, topic, agreement } = input;
         return {
           status: "ok",
-          record: { id, heldOn, revision, topic, agreement, additions: [], heldAt },
+          record: {
+            id,
+            heldOn,
+            revision,
+            topic,
+            agreement,
+            additions: [],
+            heldAt,
+            confirmation: null,
+          },
         };
       } catch (error) {
         const refusal = refusalOf(error);
@@ -242,6 +329,21 @@ export function createConsultationRecords(withActor: WithActor): ConsultationRec
           return { status: "unavailable" };
         }
         return { status: "ok", addition: { id: row.id, text, createdAt } };
+      } catch (error) {
+        const refusal = refusalOf(error);
+        if (refusal === null) throw error;
+        return refusal;
+      }
+    },
+    async answer(token, documentId, recordId, input) {
+      const objection = input.objection ?? null;
+      try {
+        const { rows } = await withActor(token, (tx) =>
+          tx.query<Row>(ANSWER, [documentId, recordId, input.state, objection]),
+        );
+        const answeredAt = rows.length === 1 ? minuteOf(rows[0]?.answeredAt) : null;
+        if (answeredAt === null) return { status: "unavailable" };
+        return { status: "ok", confirmation: { state: input.state, objection, answeredAt } };
       } catch (error) {
         const refusal = refusalOf(error);
         if (refusal === null) throw error;

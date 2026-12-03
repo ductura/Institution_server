@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6790);
+SELECT plan(6872);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1279,6 +1279,69 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.admin_action_log(
 FROM (VALUES
   ('iva', '2'), ('lea', '2'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- SRV-OP-SESIJE-UZIVO: the live sessions. Only the web role executes the four
+-- RPCs, the helpers are the owner's alone. The administrator reads the own
+-- institution's live sessions, any other account ZD403; the operator RPCs
+-- (also behind step 8 in the server) only an account in
+-- identity.platform_operator, any other ZD403. Petra is made an operator
+-- below (as a superuser, the only writer). Rows, roles, pages, counts and the
+-- table's own access are in 311-operator-sessions-live.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin
+                      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                      AND r.rolname <> 'ductus_identity')
+    AND NOT has_table_privilege('public', c.oid, 'SELECT')
+    AND NOT has_table_privilege('ductus_identity', c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE'),
+  'SRV-OP-SESIJE-UZIVO: platform_operator has forced RLS, its owner only reads it and no other role holds a right')
+  FROM pg_class c WHERE c.oid = 'identity.platform_operator'::regclass;
+INSERT INTO identity.platform_operator (user_id, institution_id) VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.institution_live_sessions(timestamptz,uuid)', 'app.institution_live_session_counts()',
+       'app.operator_live_sessions(timestamptz,uuid)', 'app.operator_live_session_counts()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-OP-SESIJE-UZIVO: only ductus_app and the owner execute the live sessions'
+);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['identity.live_session_rows(boolean)', 'identity.live_sessions_admin_scope()',
+       'identity.live_sessions_operator_scope()', 'identity.live_sessions_page(boolean,timestamptz,uuid)',
+       'identity.live_sessions_counts(boolean)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-OP-SESIJE-UZIVO: the helpers of the live sessions are private to their owner'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.institution_live_sessions(NULL, NULL)'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s reads the institution''s live sessions: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '7'), ('lea', '3'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(sum(sessions), 0)::text FROM app.institution_live_session_counts()'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s counts the institution''s live sessions: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '7'), ('lea', '3'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.operator_live_sessions(NULL, NULL)'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s reads every live session (operator RPC): %s', c.actor, c.result))
+FROM (VALUES
+  ('petra', '10'), ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'),
+  ('ana', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(sum(sessions), 0)::text FROM app.operator_live_session_counts()'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s counts every live session (operator RPC): %s', c.actor, c.result))
+FROM (VALUES
+  ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- SRV-1304 (plan M10.2, M10.7): the dry run of the data classes. Only the web
 -- role executes it, with no institution from the caller; only the administrator
@@ -3329,6 +3392,60 @@ CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'mar
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY q.n, a.k;
 
+-- 8b. SRV-ED-ZAPISNIK-POTVRDA (20261221450000, D17): the answer to a
+-- consultation record. An invented record of Vesna on Ana's work, written
+-- directly, so that the student owner can answer it (she comes first, and the
+-- call is counted only when it returns); the rest is in 163.
+INSERT INTO ref VALUES ('zapisnik_ana', '00000000-0000-4000-8000-000000030f02');
+INSERT INTO collaboration.consultation_record
+  (id, institution_id, document_id, assignment_id, owner_id, held_on, revision, topic, agreement, created_by)
+VALUES (pg_temp.id('zapisnik_ana'), pg_temp.id('fak_a'), 'doc-ana-z1', pg_temp.id('z1'), pg_temp.id('ana'),
+        current_date, 1, 'Izmišljena tema', 'Izmišljeni dogovor.', pg_temp.id('vesna'));
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, q.sql), 1, 40), '-'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated'
+       WHEN a.actor = ANY (q.allowed) THEN q.ok
+       ELSE q.refused END,
+  format('F4S-PRISTUP: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  -- 163-consultation-record-access.sql: the teacher of the work and the student owner read the answers.
+  (1, 'collaboration.list_consultation_confirmations', $$ SELECT count(*)::text FROM collaboration.list_consultation_confirmations('doc-ana-z1') $$,
+      ARRAY['ana', 'vesna'], '0', 'ZD403: forbidden'),
+  -- Only the student owner answers; everybody else, the teacher included, reads a missing record.
+  (2, 'collaboration.answer_consultation_record', $$ SELECT 'ok' FROM collaboration.answer_consultation_record('doc-ana-z1',
+        {zapisnik_ana}, 'confirmed', NULL) $$,
+      ARRAY['ana'], 'ok', 'ZD403: forbidden')
+) AS q (n, fn, sql, allowed, ok, refused)
+CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+                   (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY q.n, a.k;
+
+-- 8c. 312-comment-confirmation.sql: Vesna's resolved must thread on Ana's
+-- work. Only the teacher of the work passes the relation; the student owner
+-- is refused, anybody else reads the thread as missing. Vesna sends it back
+-- (it opens), resolves it again and confirms it; the details are in 312.
+INSERT INTO ref SELECT 'potvrda', pg_temp.ask('vesna',
+  $$ SELECT collaboration.create_comment_draft_v2('doc-ana-z1', 'Izmišljeni obavezni komentar.', NULL, 'must') $$);
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.publish_comments('doc-ana-z1') $$), '2',
+  'F4S-PRISTUP: Vesna publishes a must comment on Ana''s work (with the draft of row 10)');
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.resolve_thread({potvrda}::uuid)::text $$), NULL,
+  'F4S-PRISTUP: and resolves it');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.send_back_comment_thread({potvrda}::uuid, NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.send_back_comment_thread, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.resolve_thread({potvrda}::uuid)::text $$), NULL,
+  'F4S-PRISTUP: Vesna resolves the thread again');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.confirm_comment_thread({potvrda}::uuid)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.confirm_comment_thread, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 9. F4S-PRISTUP: every function the application may execute is called by
 -- this file (track_functions, set at the top), or is on the list below of
 -- those whose rows are elsewhere. A function granted to ductus_app later
@@ -3454,7 +3571,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
   ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
   ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
-  ('collaboration.publish_comments(text)'), ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
+  ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
   ('collaboration.publish_live_state(text,uuid,text)'),
   ('collaboration.publish_teacher_direct_edit(text,text,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
@@ -3463,7 +3580,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.read_live_state(text,text)'),
   ('collaboration.reopen_revision_request(uuid,bigint,text,bigint)'), ('collaboration.reopen_thread(uuid)'),
   ('collaboration.reply_comment(uuid,text)'), ('collaboration.reply_comment_draft(text,uuid,text)'),
-  ('collaboration.rereview_revision_request(uuid,bigint)'), ('collaboration.resolve_thread(uuid)'),
+  ('collaboration.rereview_revision_request(uuid,bigint)'),
   ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
   ('collaboration.save_work_rubric_mark(text,text,smallint,text)'),
   ('collaboration.save_working_criterion(text,text,smallint,text)'), ('collaboration.send_revision(text,text)'),

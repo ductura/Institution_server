@@ -844,6 +844,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064713035",
   },
+  // SRV-OP-SESIJE-UZIVO (owner 3. 12. 2026.): the live sessions for the
+  // operator and for the institution's administrator; no Ductus route.
+  "app/api/ops/sessions/live/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
+  },
+  "app/api/institution/sessions/live/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
+  },
   // SRV-1406: the versioned rules of the institution; no Ductus route.
   "app/api/institution/config/route.ts": {
     methods: ["GET"],
@@ -1281,6 +1291,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7178648513",
   },
+  // SRV-ED-KOM-POTVRDA (Ductus#2063, ED-CIJELI D47): the teacher confirms or sends back a must comment.
+  "app/api/comment-confirmation/[action]/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7384025394",
+  },
   // SRV-ED42-PRIJEDLOZI (Ductus#2058, PITANJE ED-42): a teacher's text suggestions; the student owner accepts or rejects.
   "app/api/suggestions/route.ts": {
     methods: ["POST"],
@@ -1305,6 +1320,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/consultation-records/[recordId]/additions/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7047671233",
+  },
+  "app/api/works/[documentId]/consultation-records/[recordId]/confirmation/route.ts": {
+    methods: ["POST"],
+    source: "SRV-ED-ZAPISNIK-POTVRDA",
   },
   // SRV-1315 (Ductus#2052; plan M7.8): amendments and disputes of process summary events; Ductus has no such route.
   "app/api/works/[documentId]/event-disputes/route.ts": {

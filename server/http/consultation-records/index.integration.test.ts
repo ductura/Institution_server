@@ -24,7 +24,8 @@ afterEach(async () => {
 
 type Statement = { sql: string; values: readonly unknown[] | undefined };
 
-async function serve(answer: object[] | Error) {
+/** `answer` for every statement but the read of the answers, which gets `confirmations`. */
+async function serve(answer: object[] | Error, confirmations: object[] = []) {
   const statements: Statement[] = [];
   const withActor: WithActor = async (token, run) => {
     expect(token).toBe(TOKEN);
@@ -32,7 +33,8 @@ async function serve(answer: object[] | Error) {
       async query<Row>(sql: string, values?: readonly unknown[]) {
         statements.push({ sql, values });
         if (answer instanceof Error) throw answer;
-        return { rows: answer as Row[], rowCount: answer.length };
+        const rows = sql.includes("list_consultation_confirmations") ? confirmations : answer;
+        return { rows: rows as Row[], rowCount: rows.length };
       },
     });
   };
@@ -94,6 +96,7 @@ it("lists the records with their additions for whoever may read the work", async
           { id: ADDITION, text: "Dopuna nastavnika.", createdAt: "2026-11-19T09:30:00.000Z" },
         ],
         heldAt: null,
+        confirmation: null,
       },
     ],
   });
@@ -131,6 +134,7 @@ it("creates a record: 201 with the record and no additions", async () => {
     ...RECORD_BODY,
     additions: [],
     heldAt: null,
+    confirmation: null,
   });
   expect(statements[0]?.values).toEqual([
     DOCUMENT,
@@ -153,6 +157,7 @@ it("creates a record with the time it was held: sent as given, answered as its w
     ...RECORD_BODY,
     additions: [],
     heldAt: "2026-11-18T10:15:00.000Z",
+    confirmation: null,
   });
   expect(statements[0]?.values?.[5]).toBe("2026-11-18T10:15:42.123Z");
   const bare = await write(url, { ...RECORD_BODY, heldAt: null });
@@ -234,4 +239,86 @@ it("answers 404 for a record id that is not one and 503 for a failing database",
       .status,
   ).toBe(404);
   expect((await write(`${base}/${DOCUMENT}/consultation-records`, RECORD_BODY)).status).toBe(503);
+});
+
+// SRV-ED-ZAPISNIK-POTVRDA (D17): the owning student confirms a record or objects to it, once.
+it("lists the answer of the student on its record", async () => {
+  const { base, statements } = await serve(
+    [row(null)],
+    [{ recordId: RECORD, state: "objected", objection: "Ne slažem se.", answeredAt: MINUTE }],
+  );
+  const response = await fetch(`${base}/${DOCUMENT}/consultation-records`, {
+    headers: { cookie: COOKIE },
+  });
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as { records: { confirmation: unknown }[] };
+  expect(body.records.map((r) => r.confirmation)).toEqual([
+    { state: "objected", objection: "Ne slažem se.", answeredAt: "2026-11-19T09:30:00.000Z" },
+  ]);
+  expect(statements.map((s) => s.values)).toEqual([[DOCUMENT], [DOCUMENT]]);
+});
+
+it("answers a record: 201 with the state, the objection and a whole minute", async () => {
+  const { base, statements } = await serve([{ answeredAt: MINUTE }]);
+  const url = `${base}/${DOCUMENT}/consultation-records/${RECORD}/confirmation`;
+  const confirmed = await write(url, { state: "confirmed" });
+  expect(confirmed.status).toBe(201);
+  expect(await confirmed.json()).toEqual({
+    state: "confirmed",
+    objection: null,
+    answeredAt: "2026-11-19T09:30:00.000Z",
+  });
+  const objected = await write(url, { state: "objected", objection: "Rok je bio drugi." });
+  expect(objected.status).toBe(201);
+  expect(((await objected.json()) as { objection: unknown }).objection).toBe("Rok je bio drugi.");
+  expect(statements.map((s) => s.values)).toEqual([
+    [DOCUMENT, RECORD, "confirmed", null],
+    [DOCUMENT, RECORD, "objected", "Rok je bio drugi."],
+  ]);
+  expect(statements[0]?.sql).toContain("answer_consultation_record(");
+});
+
+it("refuses a confirmation with a text, an objection without a clean one, another state or an extra field with 422, before the database", async () => {
+  const { base, statements } = await serve([{ answeredAt: MINUTE }]);
+  const url = `${base}/${DOCUMENT}/consultation-records/${RECORD}/confirmation`;
+  for (const body of [
+    { state: "confirmed", objection: "Slažem se." },
+    { state: "objected" },
+    { state: "objected", objection: "" },
+    { state: "objected", objection: "   " },
+    { state: "objected", objection: "a\u0007b" },
+    { state: "objected", objection: "a\u202eb" },
+    { state: "accepted" },
+    { state: "confirmed", extra: 1 },
+    {},
+  ]) {
+    expect((await write(url, body)).status).toBe(422);
+  }
+  expect(statements).toEqual([]);
+});
+
+it("maps the answer refusals: ZD409 to 409, ZD403 to 404, ZD422 to 422, ZD401 to 401; no session is 401 and a bad record id 404", async () => {
+  const url = (base: string) => `${base}/${DOCUMENT}/consultation-records/${RECORD}/confirmation`;
+  for (const [code, status] of [
+    ["ZD409", 409],
+    ["ZD403", 404],
+    ["ZD422", 422],
+    ["ZD401", 401],
+  ] as const) {
+    const { base } = await serve(coded(code));
+    expect((await write(url(base), { state: "confirmed" })).status).toBe(status);
+    await running?.close();
+    running = undefined;
+  }
+  const { base, statements } = await serve(new Error("izmišljeno"));
+  expect((await write(url(base), { state: "confirmed" }, null)).status).toBe(401);
+  expect(
+    (
+      await write(`${base}/${DOCUMENT}/consultation-records/nije-id/confirmation`, {
+        state: "confirmed",
+      })
+    ).status,
+  ).toBe(404);
+  expect(statements).toEqual([]);
+  expect((await write(url(base), { state: "confirmed" })).status).toBe(503);
 });

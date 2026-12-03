@@ -7,6 +7,8 @@
 // topic or addition and a date that does not exist are refused. Records and
 // additions are only added. The real rules are the functions of
 // collaboration (list, create_consultation_record, add_consultation_addition).
+// SRV-ED-ZAPISNIK-POTVRDA: the owner answers a record once (confirmed, or
+// objected with a text), as collaboration.answer_consultation_record.
 import type { Handlers } from "./server.ts";
 import { readerOf } from "./state.ts";
 
@@ -41,7 +43,7 @@ export const CONSULTATION_HANDLERS: Handlers = {
     const records = state.consultations
       .filter((record) => record.documentId === work.documentId)
       .sort((a, b) => a.heldOn.localeCompare(b.heldOn))
-      .map(({ documentId: _work, ...record }) => record);
+      .map(({ documentId: _work, authorId: _author, ...record }) => record);
     return { status: 200, body: { records } };
   },
   "work.consultation-records.post": ({ state, account, params, body, now }) => {
@@ -75,8 +77,9 @@ export const CONSULTATION_HANDLERS: Handlers = {
       agreement: body.agreement,
       additions: [],
       heldAt: heldTime === null ? null : minuteOf(new Date(heldTime)),
+      confirmation: null,
     };
-    state.consultations.push({ documentId: work.documentId, ...record });
+    state.consultations.push({ documentId: work.documentId, authorId: account.id, ...record });
     return { status: 201, body: record };
   },
   "work.consultation-additions.post": ({ state, account, params, body, now }) => {
@@ -97,5 +100,28 @@ export const CONSULTATION_HANDLERS: Handlers = {
     };
     record.additions.push(addition);
     return { status: 201, body: addition };
+  },
+  "work.consultation-confirmation.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner") {
+      return { error: "not_found" };
+    }
+    // A record the student wrote herself (before SRV-MENTOR-1) reads as a missing
+    // one, as collaboration.answer_consultation_record.
+    const record = state.consultations.find(
+      (r) =>
+        r.id === params.recordId && r.documentId === work.documentId && r.authorId !== account.id,
+    );
+    if (record === undefined) return { error: "not_found" };
+    const objection = body.objection ?? null;
+    const invalid =
+      body.state === "confirmed"
+        ? objection !== null
+        : objection === null || objection.trim() === "";
+    if (invalid) return { error: "invalid_input" };
+    if (record.confirmation !== null) return { error: "conflict" };
+    record.confirmation = { state: body.state, objection, answeredAt: minuteOf(now) };
+    return { status: 201, body: record.confirmation };
   },
 };

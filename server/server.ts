@@ -107,6 +107,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
+  createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -151,6 +152,7 @@ import {
   createProblemReportsRouteFor,
   createLiveRoutesFor,
   createCollaborationCommentsRouteFor,
+  createCommentConfirmationRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentRoutesFor,
@@ -488,6 +490,8 @@ async function main(): Promise<void> {
       // with PUT, every reader gets the same bytes and ETag with GET.
       ...createLiveRoutesFor(databases.main),
       createCollaborationCommentsRouteFor(databases.main),
+      // SRV-ED-KOM-POTVRDA (D47): the teacher confirms or sends back a must comment.
+      createCommentConfirmationRouteFor(databases.main),
       // SRV-2006: revision requests (DAN-314), the teacher asks for a rework of a passage.
       createRevisionRequestsRouteFor(databases.main),
       createRevisionSendRouteFor(databases.main),
@@ -658,6 +662,14 @@ async function main(): Promise<void> {
       createCourseAggregateRouteFor(databases.main),
       // SRV-1906 (plan P-D6): the operator's pilot numbers, behind step 8.
       createPilotMetricsRouteFor(databases.main),
+      // SRV-OP-SESIJE-UZIVO: the live sessions, for the operator behind step 8
+      // (every institution) and for the institution's administrator (its own);
+      // each read goes to the log as operator.sessions_viewed when the logs
+      // database is set.
+      ...createSessionsLiveRoutesFor(
+        databases.main,
+        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
+      ),
       // DAN-843-2: the operator's read of the log, behind step 8, over the
       // reader login of the logs database (LOGS_READER_DATABASE_URL); 503 without it.
       createOpsEventsRouteFor(databases.logsReader, databases.main),

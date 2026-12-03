@@ -25,6 +25,7 @@ import {
   createCollaborationCommentsRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
+  createCommentConfirmationRouteFor,
   createSuggestionRoutesFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
@@ -131,6 +132,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
+  createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -309,6 +311,12 @@ const SESSION_ROUTES = {
     body: () => ({ documentId: randomUUID(), message: null }),
     live: 404,
   },
+  // SRV-ED-KOM-POTVRDA: a thread that is not the caller's is 404.
+  "collaboration.comment-confirmation.post": {
+    path: "/api/v1/comment-confirmation/confirm",
+    body: () => ({ threadId: randomUUID() }),
+    live: 404,
+  },
   // SRV-ED42-PRIJEDLOZI: a work or suggestion that is not the caller's is 404.
   "collaboration.suggestions-list.post": {
     path: "/api/v1/suggestions/list",
@@ -356,6 +364,12 @@ const SESSION_ROUTES = {
   "work.consultation-additions.post": {
     path: `/api/v1/works/${randomUUID()}/consultation-records/${randomUUID()}/additions`,
     body: () => ({ text: "Dopuna." }),
+    live: 404,
+  },
+  // SRV-ED-ZAPISNIK-POTVRDA: an answer on a work it may not read is 404.
+  "work.consultation-confirmation.post": {
+    path: `/api/v1/works/${randomUUID()}/consultation-records/${randomUUID()}/confirmation`,
+    body: () => ({ state: "confirmed" }),
     live: 404,
   },
   // SRV-1315: a work it may not read is 404 for the list and for the write.
@@ -2120,6 +2134,22 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // SRV-OP-SESIJE-UZIVO: step 8 lets every account through here, but the
+  // database itself checks the operator (identity.platform_operator) and the
+  // actor is not on it, so a live session is 403 and the old cookie still 401;
+  // the institution's door is the database's, and the actor is no administrator.
+  "ops.sessions-live.get": {
+    method: "GET",
+    path: "/api/v1/ops/sessions/live",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.sessions-live.get": {
+    method: "GET",
+    path: "/api/v1/institution/sessions/live",
+    body: () => undefined,
+    live: 403,
+  },
   // DAN-843-2: the log is an empty stub (MOUNTED below); the route asks the
   // main database whether the session is live, so the old cookie is its 401.
   "ops.events.get": {
@@ -3186,6 +3216,7 @@ const FACTORIES = [
   "createIsvuSourceRoutesFor",
   "createLiveRoutesFor",
   "createCollaborationCommentsRouteFor",
+  "createCommentConfirmationRouteFor",
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
@@ -3279,6 +3310,7 @@ const FACTORIES = [
   "createTeacherSubmissionNotesRouteFor",
   "createCourseAggregateRouteFor",
   "createPilotMetricsRouteFor",
+  "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
@@ -3367,6 +3399,7 @@ const MOUNTED = [
   ...createIsvuSourceRoutesFor(databases.main),
   ...createLiveRoutesFor(databases.main),
   createCollaborationCommentsRouteFor(databases.main),
+  createCommentConfirmationRouteFor(databases.main),
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
@@ -3465,6 +3498,7 @@ const MOUNTED = [
   createTeacherSubmissionNotesRouteFor(databases.main),
   createCourseAggregateRouteFor(databases.main),
   createPilotMetricsRouteFor(databases.main),
+  ...createSessionsLiveRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.
   createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),
