@@ -44,6 +44,19 @@ const KNOWN = new Set(
   ),
 );
 const NODE_MAJOR = readFileSync(resolve(ROOT, ".nvmrc"), "utf8").trim();
+/**
+ * The base of every stage (ZEL-SRV-CI-WEB-GHCR, CI 429 step B): the
+ * digest-preserving GHCR copy that .github/workflows/base-images.yml makes,
+ * never Docker Hub or another mirror. Each FROM is one copied target:tag@digest.
+ */
+const BASE_REPO = "ghcr.io/ductura/ci-base-node";
+const COPIED = new Set(
+  [
+    ...readFileSync(resolve(ROOT, ".github/workflows/base-images.yml"), "utf8").matchAll(
+      /^\s*target: (\S+)\r?\n\s*tag: (\S+)\r?\n\s*digest: (sha256:[0-9a-f]{64})\s*$/gm,
+    ),
+  ].map(([, target, tag, digest]) => `${target}:${tag}@${digest}`),
+);
 const ENV_ALLOWED = new Set(["HOST", "PORT"]);
 /** The test server's mode (S-1H.7): only in its stage, and only these exact values. */
 const TEST_MODE = new Map([
@@ -149,8 +162,11 @@ function problems(text: string): string[] {
   if (all.some((i) => !KNOWN.has(i.op))) out.push("unknown instruction");
   // A parser directive (escape=) changes the continuation; a heredoc hides lines.
   if (/^#\s*\w+\s*=/m.test(text) || text.includes("<<")) out.push("unknown instruction");
-  const major = new RegExp(`^\\S+/node:${NODE_MAJOR}\\.[0-9.]+-\\S+@`);
+  const major = new RegExp(`^\\S+:${NODE_MAJOR}\\.[0-9.]+-\\S+@`);
   if (froms.some((i) => !major.test(i.args))) out.push("node version");
+  const image = (i: Instruction): string => i.args.split(/\s+/)[0] ?? "";
+  if (froms.some((i) => !image(i).startsWith(`${BASE_REPO}:`) || !COPIED.has(image(i))))
+    out.push("registry");
   if (all.some((i) => i.op === "ARG" || i.op === "ONBUILD")) out.push("build argument");
   if (all.some((i) => i.op === "ENV" && !i.args.includes("="))) out.push("environment");
   for (const stage of staged) {
@@ -345,8 +361,49 @@ describe("infra/web/Dockerfile", () => {
     ["an escape directive", () => `# escape=\`\n${DOCKERFILE}`, "unknown instruction"],
     ["a heredoc", () => inFinal("RUN <<EOF\nEOF"), "unknown instruction"],
     ["another Node major", () => DOCKERFILE.replaceAll("node:24.", "node:22."), "node version"],
+    [
+      "the final stage from mirror.gcr.io",
+      () =>
+        DOCKERFILE.slice(0, lastFrom) +
+        DOCKERFILE.slice(lastFrom).replace(`${BASE_REPO}:`, "mirror.gcr.io/library/node:"),
+      "registry",
+    ],
+    [
+      "the build stage from Docker Hub",
+      () => DOCKERFILE.replace(`FROM ${BASE_REPO}:`, "FROM docker.io/library/node:"),
+      "registry",
+    ],
+    [
+      "a lookalike repository",
+      () => DOCKERFILE.replace(`FROM ${BASE_REPO}:`, `FROM ${BASE_REPO}-x:`),
+      "registry",
+    ],
+    [
+      "another owner",
+      () => DOCKERFILE.replace(`FROM ${BASE_REPO}:`, "FROM ghcr.io/someone/ci-base-node:"),
+      "registry",
+    ],
+    [
+      "a digest the copy does not hold",
+      () => DOCKERFILE.replace("@sha256:af02", "@sha256:bf02"),
+      "registry",
+    ],
+    [
+      "a tag the copy does not carry",
+      () => DOCKERFILE.replace("ci-base-node:24.22.3-", "ci-base-node:24.22.4-"),
+      "registry",
+    ],
   ])("refuses %s", (_name, mutate, problem) => {
     expect(problems(mutate())).toContain(problem);
+  });
+
+  it("every stage is the node copy of base-images.yml", () => {
+    expect(COPIED).toContain(
+      `${BASE_REPO}:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0`,
+    );
+    const froms = instructions(DOCKERFILE).filter((i) => i.op === "FROM");
+    expect(froms).toHaveLength(3);
+    for (const from of froms) expect(COPIED).toContain(from.args.split(/\s+/)[0]);
   });
 
   it("the real Dockerfile keeps every rule, also with CRLF line ends", () => {

@@ -664,7 +664,11 @@ function pinned(file: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].map((match) => `${match[1]!}@${match[2]!}`);
 }
 const PINNED_NODE = [
-  ...pinned("infra/web/Dockerfile", /^FROM \S+\/node:([\w.-]+)@(sha256:[0-9a-f]{64})\b/gm),
+  // ZEL-SRV-CI-WEB-GHCR: the web image names the GHCR copy itself.
+  ...pinned(
+    "infra/web/Dockerfile",
+    /^FROM \S+\/(?:ci-base-)?node:([\w.-]+)@(sha256:[0-9a-f]{64})\b/gm,
+  ),
   // ZEL-SRV-CI-FAKEOIDC-GHCR: the provider's image names the GHCR copy itself.
   ...pinned(
     "infra/fake-oidc/Dockerfile",
