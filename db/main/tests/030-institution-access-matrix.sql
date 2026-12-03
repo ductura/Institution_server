@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6753);
+SELECT plan(6765);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -677,6 +677,8 @@ SELECT bag_eq(
     'add_source_proof(p_assignment_id uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app',
     'source_proofs(p_assignment_id uuid, p_source_id uuid, p_student_id uuid) definer app',
     'read_source_proof_image(p_assignment_id uuid, p_source_id uuid, p_proof_id uuid, p_student_id uuid) definer app',
+    -- SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): the student removes one proof, softly, with an audit row.
+    'remove_source_proof(p_assignment_id uuid, p_source_id uuid, p_proof_id uuid) definer app',
     'refuse_deadline_extension_change()',
     'reject_late_submission_exception_change()',
     'grant_late_submission_exception(p_assignment_id uuid, p_student_id uuid, p_until_at timestamp with time zone, p_reason_id text) definer app',
@@ -1860,6 +1862,18 @@ FROM (VALUES
   ('dora', '{ana}', 'ZD403'), ('dora', 'NULL', 'ZD403'), ('marko', '{ana}', 'ZD403'), ('iva', '{ana}', 'ZD403'),
   ('petra', '{ana}', 'ZD403'), ('lea', '{ana}', 'ZD403'), ('anon', '{ana}', 'ZD401')
 ) AS c (actor, student, result);
+-- SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): only the student of the work removes a
+-- proof, once; a reader does not. The rest (softness, the audit trail, the
+-- bound) is in 160-source-proof-access.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT ''ok'' FROM institution.remove_source_proof({z1}, {pf_src}, {pf_ana})'), 1, 5),
+  c.result, format('C-40 (%s): %s removes Ana''s proof: %s', c.n, c.actor, c.result)
+)
+FROM (VALUES
+  (1, 'dora', 'ZD403'), (2, 'vesna', 'ZD403'), (3, 'marko', 'ZD403'), (4, 'iva', 'ZD403'), (5, 'boris', 'ZD403'),
+  (6, 'nina', 'ZD403'), (7, 'petra', 'ZD403'), (8, 'lea', 'ZD403'), (9, 'tomo', 'ZD403'), (10, 'anon', 'ZD401'),
+  (11, 'ana', 'ok'), (12, 'ana', 'ZD403')
+) AS c (n, actor, result) ORDER BY c.n;
 -- 1i. SRV-1108: deadline extensions (institution.deadline_extension) only
 -- through their RPCs; the web role has no privilege or policy on the table.
 -- One cell per actor on Z1 of K1; the rest (scope, effective deadline,

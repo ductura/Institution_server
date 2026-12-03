@@ -145,6 +145,14 @@ SELECT is(pg_temp.ask('vesna', format($q$ SELECT count(*) FROM institution.sourc
 SELECT is(pg_temp.ask('marko', format($q$ SELECT count(*) FROM institution.source_proofs({z1}, %L, {ana}) $q$, pg_temp.sid(1))), '1', 'a collaborator reads them');
 SELECT matches(pg_temp.ask('dora', format($q$ SELECT count(*) FROM institution.source_proofs({z1}, %L, {ana}) $q$, pg_temp.sid(1))), '^ZD403', 'another student does not');
 SELECT is(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-a')->'sources'->0->>'proofCount' $$), '1', 'the guidance counts the proof');
+-- SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): a proof the student removed no longer counts or reads.
+SELECT is(pg_temp.ask('ana', format($q$ SELECT count(*) FROM institution.add_source_proof({z1}, %L, '15', NULL, '\xffd8ffd9'::bytea) $q$, pg_temp.sid(1))),
+  '1', 'the student attaches a second proof');
+SELECT is(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-a')->'sources'->0->>'proofCount' $$), '2', 'the guidance counts both');
+SELECT is(pg_temp.ask('ana', format($q$ SELECT 'ok' FROM institution.remove_source_proof({z1}, %L, (SELECT id FROM institution.source_proofs({z1}, %L) WHERE page = '15')) $q$, pg_temp.sid(1), pg_temp.sid(1))),
+  'ok', 'the student removes the second proof');
+SELECT is(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-a')->'sources'->0->>'proofCount' $$), '1', 'the guidance no longer counts the removed proof');
+SELECT is(pg_temp.ask('vesna', format($q$ SELECT string_agg(page, ',') FROM institution.source_proofs({z1}, %L, {ana}) $q$, pg_temp.sid(1))), '14', 'the holder reads only the proof that stays');
 
 -- 6. litSeen: the mark that the literature of the work was reviewed.
 SELECT is(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-a')->>'literatureSeenAt' $$), NULL, 'no mark yet');

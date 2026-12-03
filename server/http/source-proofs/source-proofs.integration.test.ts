@@ -74,6 +74,11 @@ async function fixture() {
           const found = stored.find((s) => s.source === source && s.id === values[2]);
           if (found === undefined) throw coded("ZD403");
           rows = [{ image: found.image, sha256: "izmisljeno" }];
+        } else if (sql.includes("institution.remove_source_proof(")) {
+          const at = stored.findIndex((s) => s.source === source && s.id === values[2]);
+          if (at < 0) throw coded("ZD403");
+          stored.splice(at, 1);
+          rows = [{ removed: null }];
         } else {
           rows = [{ touched: true }];
         }
@@ -256,5 +261,41 @@ describe("student.source-proofs", () => {
     });
     expect(status).toBe(413);
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("removes one proof of a source (C-40): the source and its other proofs stay, a second removal is 404", async () => {
+    const { proofs, stored } = await fixture();
+    for (const page of ["14", "15"])
+      expect((await post(proofs(), form({ image: JPEG, page }))).status).toBe(201);
+    const first = `${proofs()}/00000000-0000-4000-8000-000000000001`;
+    const remove = (
+      url: string,
+      token = ANA,
+      headers: Record<string, string> = { origin: ORIGIN },
+    ) => fetch(url, { method: "DELETE", headers: { cookie: cookie(token), ...headers } });
+
+    // Another student, another source, a malformed id: 404, nothing removed.
+    expect((await remove(first, BORIS)).status).toBe(404);
+    expect((await remove(first.replace(SOURCE, OTHER_SOURCE))).status).toBe(404);
+    expect((await remove(`${proofs()}/nije-uuid`)).status).toBe(404);
+    expect(stored).toHaveLength(2);
+    // A mutation guard: no origin is refused before the database.
+    expect((await remove(first, ANA, {})).status).toBe(403);
+    expect((await fetch(first, { method: "DELETE", headers: { origin: ORIGIN } })).status).toBe(
+      401,
+    );
+    expect((await remove(first, SIGNED_OUT)).status).toBe(401);
+    expect((await remove(first, BROKEN)).status).toBe(503);
+
+    const removed = await remove(first);
+    expect(removed.status).toBe(204);
+    expect(removed.headers.get("cache-control")).toBe("no-store");
+    expect(await removed.text()).toBe("");
+    const list = await fetch(proofs(), { headers: { cookie: cookie(ANA) } });
+    expect(
+      ((await list.json()) as { proofs: { page: string }[] }).proofs.map((p) => p.page),
+    ).toEqual(["15"]);
+    expect((await fetch(`${first}/image`, { headers: { cookie: cookie(ANA) } })).status).toBe(404);
+    expect((await remove(first)).status).toBe(404);
   });
 });
