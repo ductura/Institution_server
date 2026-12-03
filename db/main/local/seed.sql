@@ -269,10 +269,12 @@ BEGIN
      AND m.work_type = 'bachelor_thesis' AND m.ended_at IS NULL;
   SET LOCAL ROLE ductus_app;
   IF v_mentorship IS NULL THEN
+    -- Read as demo-student, so the policy shows the own request to any teacher;
+    -- open means the predicate of mentorship_request_open_idx.
+    PERFORM set_config('app.session_token', v_tokens[4], true);
     SELECT r.id, r.teacher_id INTO v_mentor_request, v_mentor FROM institution.mentorship_request r
      WHERE r.institution_id = v_institution AND r.student_id = v_ids[4] AND r.work_type = 'bachelor_thesis'
-       AND r.withdrawn_at IS NULL AND r.approved_at IS NULL;
-    PERFORM set_config('app.session_token', v_tokens[4], true);
+       AND r.withdrawn_at IS NULL AND r.approved_at IS NULL AND r.declined_at IS NULL;
     IF v_mentor_request IS NOT NULL AND v_mentor IS DISTINCT FROM v_ids[2] THEN
       PERFORM institution.withdraw_mentorship_request(v_mentor_request);
       v_mentor_request := NULL;
