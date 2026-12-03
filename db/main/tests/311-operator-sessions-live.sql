@@ -1,5 +1,5 @@
 -- SRV-OP-SESIJE-UZIVO (owner 3. 12. 2026., Ductus#2063): the live sessions
--- (20261221390000_operator_sessions_live.sql). The administrator reads the
+-- (20261221430000_operator_sessions_live.sql). The administrator reads the
 -- own institution's, the operator RPCs every institution's, only for an
 -- account in identity.platform_operator (Petra below); a row is the
 -- session's id, issue time, last activity, the account's internal id, the

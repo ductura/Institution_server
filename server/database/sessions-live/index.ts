@@ -1,5 +1,5 @@
 // SRV-OP-SESIJE-UZIVO: the live sessions (migration
-// 20261221390000_operator_sessions_live.sql). Scope "institution" is the
+// 20261221430000_operator_sessions_live.sql). Scope "institution" is the
 // caller's own institution, for a confirmed administrator only (ZD403
 // otherwise); scope "all" is every institution, for an operator only (an
 // account in identity.platform_operator, ZD403 otherwise), and the server

@@ -92,6 +92,51 @@ export const studentEnrollmentsPost = defineRoute({
   ],
 });
 
+// SRV-STUDENT-KOLEGIJI (Ductus#2063): the courses the caller is enrolled in.
+// student.assignments.get lists only courses that have an assignment, so a
+// course enrolled with a code before its first assignment was in no list.
+// Over institution.student_enrollments() (20261221420000): the membership
+// predicate of student_assignments() and the own group it already names.
+const LowerUuid = Type.String({
+  pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+});
+const EnrolledAt = Type.String({
+  pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+});
+
+export const studentEnrollmentsGet = defineRoute({
+  id: "student.enrollments.get",
+  method: "GET",
+  path: "/api/v1/student/enrollments",
+  inventory: "app/api/student/enrollments/route.ts",
+  access: "signed_in",
+  summary:
+    "The courses of the caller's open student memberships in the session's institution, also those without an assignment yet: the course id, its name and academic year, the caller's own open seminar group (null when none) and when the membership began. By course name (hr collation), then id; an empty list when the caller is enrolled in no course. No other student and no enrolment code is read. The identity comes from the session only.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "the caller's enrolments, possibly none",
+      headers: ["cache-control"],
+      body: closed({
+        enrollments: Type.Array(
+          closed({
+            courseId: LowerUuid,
+            courseName: Type.String({ minLength: 1 }),
+            academicYear: Type.String({ pattern: "^\\d{4}/\\d{4}$" }),
+            group: Type.Union([
+              closed({ id: LowerUuid, name: Type.String({ minLength: 1 }) }),
+              Type.Null(),
+            ]),
+            enrolledAt: EnrolledAt,
+          }),
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
+});
+
 export const acknowledgmentPost = defineRoute({
   id: "institution.acknowledgment.post",
   method: "POST",
@@ -245,6 +290,7 @@ export const workWorkLanguageGet = defineRoute({
 export const enrollmentRoutes = [
   enrollmentsPost,
   studentEnrollmentsPost,
+  studentEnrollmentsGet,
   acknowledgmentPost,
   workLanguagePost,
   studentWorkLanguagePost,

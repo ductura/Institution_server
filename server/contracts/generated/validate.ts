@@ -1902,6 +1902,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 2
     )
   }),
+  "sources.search.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['query'] === 'string') &&
+      value['query'].length <= 300 &&
+      value['query'].length >= 3 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "student-work.start.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

@@ -1504,6 +1504,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { kind: "doi", identifier: "10.99999/izmisljeni" },
     },
   },
+  "sources.search.post": {
+    request: { path: "/api/v1/sources/search", as: "student", body: { query: "izmisljeni rad" } },
+  },
   "student.access-log.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/access-log`, as: "student" },
   },
@@ -1541,6 +1544,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student-work.works.get": { request: { path: "/api/v1/student/works", as: "student" } },
+  "student.enrollments.get": {
+    request: { path: "/api/v1/student/enrollments", as: "student" },
+  },
   "student.enrollments.post": {
     request: {
       path: "/api/v1/student/enrollments",

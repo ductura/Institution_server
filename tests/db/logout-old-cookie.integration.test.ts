@@ -90,6 +90,7 @@ import {
   createWorkCompareRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
+  createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
@@ -118,6 +119,7 @@ import {
   createSettingsReadRoutes,
   createSettingsValuesPutRoute,
   createSourceLookupRouteFor,
+  createSourceSearchRouteFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -1344,6 +1346,12 @@ const SESSION_ROUTES = {
   "student.my-assignments.get": {
     method: "GET",
     path: "/api/v1/student/my-assignments",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.enrollments.get": {
+    method: "GET",
+    path: "/api/v1/student/enrollments",
     body: () => undefined,
     live: 200,
   },
@@ -2973,6 +2981,11 @@ const SESSION_ROUTES = {
     body: () => ({ kind: "doi", identifier: "10.99999/izmisljeni" }),
     live: 503,
   },
+  "sources.search.post": {
+    path: "/api/v1/sources/search",
+    body: () => ({ query: "izmisljeni rad" }),
+    live: 503,
+  },
   "institution.assignment.get": {
     method: "GET",
     path: `/api/v1/institution/assignments/${ASSIGNMENT}`,
@@ -3135,6 +3148,7 @@ const FACTORIES = [
   "createEvidenceOpenRoute",
   "createStudentAssignmentWorkRouteFor",
   "createStudentMyAssignmentsRouteFor",
+  "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
   "createWorkSourceRoutesFor",
   "createSourceNotebookRoutesFor",
@@ -3153,6 +3167,7 @@ const FACTORIES = [
   "createTeacherWorkingCriteriaRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createSourceLookupRouteFor",
+  "createSourceSearchRouteFor",
   "createPublicVerificationRoutesFor",
   "createDownloadsManifestRoute",
   "createSettingsValuesPutRoute",
@@ -3316,6 +3331,7 @@ const MOUNTED = [
   createEvidenceOpenRoute(databases.main),
   createStudentAssignmentWorkRouteFor(databases.main),
   createStudentMyAssignmentsRouteFor(databases.main),
+  createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
   ...createWorkSourceRoutesFor(databases.main),
   ...createSourceNotebookRoutesFor(databases.main),
@@ -3333,6 +3349,7 @@ const MOUNTED = [
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   createSourceLookupRouteFor(databases.main, ENV),
+  createSourceSearchRouteFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
   createDownloadsManifestRoute(),
   createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),
@@ -3734,6 +3751,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-reports.get" ||
         id === "support.problem-report-status.post" ||
         id === "sources.lookup.post" ||
+        id === "sources.search.post" ||
         id === "course.aggregate.get" ||
         id.startsWith("analysis.") ||
         id.startsWith("institution.") ||

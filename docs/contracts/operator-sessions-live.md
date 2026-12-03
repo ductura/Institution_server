@@ -15,7 +15,7 @@ Imena slijede pravilo `<područje>.<ime>.<metoda>` iz `server/contracts/schema`.
 
 ## 2. Što je živa sesija
 
-Stanje `active` iz `identity.session_state` (migracija `20261116180000`): sesija nije zatvorena, nije istekla i viđena je u zadnja 2 sata; isti uvjet kao `app.current_actor`. Čita se `identity.session` (migracija `20261221390000_operator_sessions_live.sql`). Uvjet je u bazi napisan ponovno, jer `identity.session_state` čita jednu sesiju i samo za administratora; `311-operator-sessions-live.sql` nad svim sesijama ustanove provjerava da je `session_state` `active` točno za sesije koje pregled navodi, pa promjena jednog od njih ruši test. Metrika `active_sessions` (`server/metrics`) zasad nema pisca, pa broj dolazi iz iste tablice istim uvjetom.
+Stanje `active` iz `identity.session_state` (migracija `20261116180000`): sesija nije zatvorena, nije istekla i viđena je u zadnja 2 sata; isti uvjet kao `app.current_actor`. Čita se `identity.session` (migracija `20261221430000_operator_sessions_live.sql`). Uvjet je u bazi napisan ponovno, jer `identity.session_state` čita jednu sesiju i samo za administratora; `311-operator-sessions-live.sql` nad svim sesijama ustanove provjerava da je `session_state` `active` točno za sesije koje pregled navodi, pa promjena jednog od njih ruši test. Metrika `active_sessions` (`server/metrics`) zasad nema pisca, pa broj dolazi iz iste tablice istim uvjetom.
 
 Poznata granica: poslužitelj prekida neaktivnu sesiju po postavci `network.session_idle_minutes` (zadano 30 minuta, `401 session_idle_expired`), a baza tek nakon 2 sata. Sesija neaktivna između te dvije granice broji se kao živa.
 
