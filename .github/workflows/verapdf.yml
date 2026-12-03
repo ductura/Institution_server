@@ -43,7 +43,9 @@ defaults:
 jobs:
   verapdf:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      PGBIN: /usr/lib/postgresql/17/bin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,11 +68,50 @@ jobs:
         env:
           PDF_EXPORT_CI: "1"
         run: pnpm test:equality
+      - name: Instalacija PostgreSQL-a (PGDG)
+        env:
+          PGDG_KEY_FINGERPRINT: B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+        run: |
+          pgdg_install() {
+            curl -fsSL -o "$RUNNER_TEMP/pgdg.asc" https://www.postgresql.org/media/keys/ACCC4CF8.asc &&
+              gpg --show-keys --with-colons "$RUNNER_TEMP/pgdg.asc" | grep -qx "fpr:::::::::$PGDG_KEY_FINGERPRINT:" &&
+              sudo install -D -m 0644 "$RUNNER_TEMP/pgdg.asc" /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc &&
+              . /etc/os-release &&
+              echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+                | sudo tee /etc/apt/sources.list.d/pgdg.list &&
+              sudo apt-get update -q &&
+              sudo apt-get install -y -q --no-install-recommends postgresql-17 postgresql-17-pgtap libtap-parser-sourcehandler-pgtap-perl
+          }
+          pgdg_install || { echo "::warning::PGDG install failed, retrying once in 30 s"; sleep 30; pgdg_install; }
+      - name: Baza za migracije
+        env:
+          MAIN_PASSWORD: ductus-local-only
+        run: |
+          umask 077
+          "$PGBIN/postgres" --version
+          printf '%s\n' "$MAIN_PASSWORD" > "$RUNNER_TEMP/main-password"
+          "$PGBIN/initdb" -D "$RUNNER_TEMP/main-data" -U ductus --pwfile="$RUNNER_TEMP/main-password" \
+            --auth-local=trust --auth-host=scram-sha-256 --encoding=UTF8 --locale=C.UTF-8
+          "$PGBIN/pg_ctl" -D "$RUNNER_TEMP/main-data" -l "$RUNNER_TEMP/main.log" -w start \
+            -o "-p 54329 -k $RUNNER_TEMP -c listen_addresses=127.0.0.1"
+          "$PGBIN/psql" "postgres://ductus:$MAIN_PASSWORD@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 \
+            -c 'CREATE DATABASE ductura'
       - name: Provjera vlasnika i mentora u PostgreSQL-u
         env:
           DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
         run: |
-          docker compose up -d --build --wait postgres-main
-          pnpm db:provision
+          "$PGBIN/psql" "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f db/main/local/migrator.sql
           node scripts/db/migrate-locked.ts --url "$DATABASE_URL?sslmode=disable&role=ductus_migrator"
+          major="$("$PGBIN/psql" "$DATABASE_URL" -tAc "SELECT current_setting('server_version_num')::integer / 10000")"
+          [ "$major" -eq 17 ]
+          applied="$("$PGBIN/psql" "$DATABASE_URL" -tAc 'SELECT count(*) FROM public.schema_migrations')"
+          files="$(find db/main/migrations -maxdepth 1 -name '*.sql' | wc -l)"
+          [ "$applied" -eq "$files" ]
           pnpm test:integration:pg server/http/export/work-pdf.pg.integration.test.ts
+      - name: Zaustavljanje izolirane baze
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/main-data/postmaster.pid" ]; then
+            "$PGBIN/pg_ctl" -D "$RUNNER_TEMP/main-data" -m fast -w stop
+          fi
+          rm -f "$RUNNER_TEMP/main-password"
