@@ -26,7 +26,7 @@ import {
 import {
   DUCTUS_PROTOCOL_VERSION,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
-  verifyDocumentSnapshot,
+  verifyVersionedDocumentSnapshot,
 } from "../evidence/index.ts";
 import { checkSession, liveSessionTokenFromCookie, recordActivity } from "../session/index.ts";
 
@@ -200,12 +200,18 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
               : [400, "bad_request"];
         return refuse(response, status, code);
       }
-      // Only the exact JCS bytes of a valid document (BACKEND 4.12 point 6, as 4.10 point 2).
-      const snapshot = await verifyDocumentSnapshot(body.bytes);
+      // Only the exact JCS bytes of a valid document (BACKEND 4.12 point 6, as 4.10 point 2),
+      // of any version by its own rules (SRV-ED-SHEMA-V4-SPREMANJE, document-schema-v4.md §10).
+      const snapshot = await verifyVersionedDocumentSnapshot(body.bytes);
       if (!snapshot.ok) {
         return snapshot.reason === "too_large"
           ? sendProblem(response, 413, "too_large")
           : sendProblem(response, 422, "invalid_document");
+      }
+      // A teacher's direct edit stays v1 only, as before: its port does not read
+      // the work's version, so it is not widened here (open item of the step).
+      if ("hash" in expected && snapshot.document.schemaVersion !== 1) {
+        return sendProblem(response, 422, "invalid_document");
       }
       try {
         // A teacher's direct edit (SRV-1702): the database allows it only while
@@ -223,6 +229,7 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
                 documentId,
                 expected.token,
                 snapshot.text,
+                snapshot.document.schemaVersion,
               );
         if (outcome.status === "accepted" || outcome.status === "unchanged") {
           sendJson(response, 200, { outcome: outcome.status, token: outcome.token });
