@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6847);
+SELECT plan(6872);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3416,6 +3416,33 @@ CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'mar
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY q.n, a.k;
 
+-- 8c. 312-comment-confirmation.sql: Vesna's resolved must thread on Ana's
+-- work. Only the teacher of the work passes the relation; the student owner
+-- is refused, anybody else reads the thread as missing. Vesna sends it back
+-- (it opens), resolves it again and confirms it; the details are in 312.
+INSERT INTO ref SELECT 'potvrda', pg_temp.ask('vesna',
+  $$ SELECT collaboration.create_comment_draft_v2('doc-ana-z1', 'Izmišljeni obavezni komentar.', NULL, 'must') $$);
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.publish_comments('doc-ana-z1') $$), '2',
+  'F4S-PRISTUP: Vesna publishes a must comment on Ana''s work (with the draft of row 10)');
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.resolve_thread({potvrda}::uuid)::text $$), NULL,
+  'F4S-PRISTUP: and resolves it');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.send_back_comment_thread({potvrda}::uuid, NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.send_back_comment_thread, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.resolve_thread({potvrda}::uuid)::text $$), NULL,
+  'F4S-PRISTUP: Vesna resolves the thread again');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.confirm_comment_thread({potvrda}::uuid)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.confirm_comment_thread, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 9. F4S-PRISTUP: every function the application may execute is called by
 -- this file (track_functions, set at the top), or is on the list below of
 -- those whose rows are elsewhere. A function granted to ductus_app later
@@ -3541,7 +3568,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
   ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
   ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
-  ('collaboration.publish_comments(text)'), ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
+  ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
   ('collaboration.publish_live_state(text,uuid,text)'),
   ('collaboration.publish_teacher_direct_edit(text,text,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
@@ -3550,7 +3577,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.read_live_state(text,text)'),
   ('collaboration.reopen_revision_request(uuid,bigint,text,bigint)'), ('collaboration.reopen_thread(uuid)'),
   ('collaboration.reply_comment(uuid,text)'), ('collaboration.reply_comment_draft(text,uuid,text)'),
-  ('collaboration.rereview_revision_request(uuid,bigint)'), ('collaboration.resolve_thread(uuid)'),
+  ('collaboration.rereview_revision_request(uuid,bigint)'),
   ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
   ('collaboration.save_work_rubric_mark(text,text,smallint,text)'),
   ('collaboration.save_working_criterion(text,text,smallint,text)'), ('collaboration.send_revision(text,text)'),

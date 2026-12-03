@@ -1291,6 +1291,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7178648513",
   },
+  // SRV-ED-KOM-POTVRDA (Ductus#2063, ED-CIJELI D47): the teacher confirms or sends back a must comment.
+  "app/api/comment-confirmation/[action]/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7384025394",
+  },
   // SRV-ED42-PRIJEDLOZI (Ductus#2058, PITANJE ED-42): a teacher's text suggestions; the student owner accepts or rejects.
   "app/api/suggestions/route.ts": {
     methods: ["POST"],

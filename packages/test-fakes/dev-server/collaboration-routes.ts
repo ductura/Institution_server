@@ -264,6 +264,8 @@ export const COLLABORATION_HANDLERS: Handlers = {
         const first = threadOf(input.threadId);
         if (first === undefined) return { error: "not_found" };
         state.threads.set(first.threadId, params.action === "resolve" ? "resolved" : "open");
+        // Every change of state clears a confirmation (20261221500000).
+        state.confirmedThreads.delete(first.threadId);
         return { status: 204 };
       }
       case "delete": {
@@ -285,6 +287,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
             state: state.threads.get(c.threadId) ?? "open",
             createdWindow: windowOf(c.at),
             revision: c.revision,
+            confirmed: state.confirmedThreads.has(c.threadId),
           };
           return c.deletedAt === null
             ? { ...base, body: c.body, deletedWindow: null }
@@ -406,6 +409,46 @@ export const COLLABORATION_HANDLERS: Handlers = {
       status: 200,
       body: { outcome: "applied", row_seq: found.seq, version: found.version, state: found.state },
     };
+  },
+  // SRV-ED-KOM-POTVRDA (D47): the teacher of the work confirms a resolved
+  // thread or sends it back with an optional note; the student owner 403,
+  // anybody else and an unknown thread 404, a thread that does not wait 409.
+  // The fake keeps no kinds, so every resolved thread of a teacher waits.
+  "collaboration.comment-confirmation.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const keys = params.action === "confirm" ? ["threadId"] : ["note", "threadId"];
+    if (!hasKeys(body, keys)) return { error: "invalid_input" };
+    const input = body as { threadId: string; note?: string | null };
+    const first = state.comments.find((c) => c.threadId === input.threadId);
+    const work = state.works.find((w) => w.documentId === first?.documentId);
+    const reader = readerOf(state, work, account);
+    if (first === undefined || work === undefined || reader === null) return { error: "not_found" };
+    if (reader !== "teacher") return { error: "forbidden" };
+    if (
+      state.threads.get(first.threadId) !== "resolved" ||
+      state.confirmedThreads.has(first.threadId) ||
+      first.authorId === work.studentId
+    )
+      return { error: "conflict" };
+    if (params.action === "confirm") {
+      state.confirmedThreads.add(first.threadId);
+      return { status: 204 };
+    }
+    if (typeof input.note === "string") {
+      state.comments.push({
+        id: randomUUID(),
+        threadId: first.threadId,
+        documentId: work.documentId,
+        authorId: account.id,
+        body: input.note,
+        anchor: null,
+        revision: first.revision,
+        at: now.toISOString(),
+        deletedAt: null,
+      });
+    }
+    state.threads.set(first.threadId, "open");
+    return { status: 204 };
   },
   // SRV-ED43-DORADA-POSALJI: the next round only when a request was opened or
   // reopened since the previous one; the teacher 403, anybody else 404.

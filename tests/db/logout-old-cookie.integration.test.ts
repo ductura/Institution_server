@@ -25,6 +25,7 @@ import {
   createCollaborationCommentsRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
+  createCommentConfirmationRouteFor,
   createSuggestionRoutesFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
@@ -308,6 +309,12 @@ const SESSION_ROUTES = {
   "collaboration.revision-send.post": {
     path: "/api/v1/revision-send",
     body: () => ({ documentId: randomUUID(), message: null }),
+    live: 404,
+  },
+  // SRV-ED-KOM-POTVRDA: a thread that is not the caller's is 404.
+  "collaboration.comment-confirmation.post": {
+    path: "/api/v1/comment-confirmation/confirm",
+    body: () => ({ threadId: randomUUID() }),
     live: 404,
   },
   // SRV-ED42-PRIJEDLOZI: a work or suggestion that is not the caller's is 404.
@@ -3202,6 +3209,7 @@ const FACTORIES = [
   "createIsvuSourceRoutesFor",
   "createLiveRoutesFor",
   "createCollaborationCommentsRouteFor",
+  "createCommentConfirmationRouteFor",
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
@@ -3384,6 +3392,7 @@ const MOUNTED = [
   ...createIsvuSourceRoutesFor(databases.main),
   ...createLiveRoutesFor(databases.main),
   createCollaborationCommentsRouteFor(databases.main),
+  createCommentConfirmationRouteFor(databases.main),
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
