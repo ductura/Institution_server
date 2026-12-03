@@ -78,9 +78,10 @@ SELECT i.id, 'local' FROM identity.institution i
 --   demo-admin      administrator of demo-fakultet (file account, djelatnik)
 --   demo-teacher    confirmed teacher, holder of both courses
 --   demo-teacher-2  confirmed teacher, teaches group B (course team, collaborator)
---   demo-student    enrolled in the seminar, group A, notice confirmed, work open (v4, revision 0)
+--   demo-student    enrolled in the seminar, group A, notice confirmed, work open (v4, revision 0);
+--                   mentee of demo-teacher (bachelor thesis) with an open practice
 --   demo-student-2  not enrolled (empty "Moji zadaci")
---   demo-operater   second administrator (djelatnik): the local operator
+--   demo-operater   second administrator (djelatnik) and network engineer: the local operator
 --   demo-bez-uloge  file account (djelatnik) with no confirmed role; not made here
 -- Codes: UPIS2026DEMO (seminar, valid), STARI2025KOD (seminar, expired and
 -- replaced), PRAZNI2026DEMO (the course without an assignment, valid).
@@ -128,6 +129,8 @@ DECLARE
   v_version integer;
   v_outcome text;
   v_document text;
+  v_mentor_request uuid;
+  v_mentorship uuid;
   i integer;
 BEGIN
   SELECT id INTO STRICT v_institution FROM identity.institution
@@ -154,10 +157,10 @@ BEGIN
 
   -- 2. The first administrator, as provisioning appoints one (no actor).
   PERFORM institution.appoint_institution_admin(v_ids[1], 'lokalni-seed');
-  -- SEED-OIDC-OPERATER: the invented local operator account. The model has no
-  -- operator role of its own: the dev fake lets the administrator stand in for
-  -- the operator (packages/test-fakes/dev-server/ops-routes.ts), so this account
-  -- is a second administrator of demo-fakultet, nothing else. No new role or right.
+  -- SEED-OIDC-OPERATER: the invented local operator account, a second
+  -- administrator of demo-fakultet (the dev fake lets the administrator stand in
+  -- for the operator, packages/test-fakes/dev-server/ops-routes.ts). Step 3 also
+  -- appoints it network engineer (SEED-OPERATER-PRAKSA).
   PERFORM institution.appoint_institution_admin(v_ids[6], 'lokalni-seed');
 
   -- 3. The administrator confirms both teachers (the product flow).
@@ -169,6 +172,11 @@ BEGIN
       PERFORM institution.confirm_teacher_role(v_ids[i]);
     END IF;
   END LOOP;
+  -- SEED-OPERATER-PRAKSA: the administrator appoints demo-operater network
+  -- engineer (the product flow; false and nothing written when already done),
+  -- so the operator's own pages (/operater/*, account network_engineer) open
+  -- for it locally.
+  PERFORM identity.appoint_network_engineer(v_ids[6]);
 
   -- 4. The holder's courses, groups, codes and assignment.
   PERFORM set_config('app.session_token', v_tokens[2], true);
@@ -244,6 +252,29 @@ BEGIN
     SET LOCAL ROLE ductus_evidence;
     PERFORM set_config('app.session_token', v_tokens[2], true);
     PERFORM app.record_fast_path_opening(v_document);
+    RESET ROLE;
+  END IF;
+
+  -- 6a. SEED-OPERATER-PRAKSA: demo-student asks demo-teacher for a bachelor
+  -- thesis mentorship, the mentor approves and opens an invented practice whose
+  -- period holds today, so the student's practice journal ("Dnevnik prakse")
+  -- can be written locally. Skipped once the mentorship or the practice exists.
+  SELECT m.id INTO v_mentorship FROM institution.mentorship m
+   WHERE m.institution_id = v_institution AND m.mentor_id = v_ids[2] AND m.student_id = v_ids[4]
+     AND m.work_type = 'bachelor_thesis' AND m.ended_at IS NULL;
+  SET LOCAL ROLE ductus_app;
+  IF v_mentorship IS NULL THEN
+    PERFORM set_config('app.session_token', v_tokens[4], true);
+    v_mentor_request := institution.request_mentorship(v_ids[2], 'bachelor_thesis');
+    PERFORM set_config('app.session_token', v_tokens[2], true);
+    v_mentorship := app.approve_mentorship_request_once(v_mentor_request);
+  END IF;
+  RESET ROLE;
+  IF NOT EXISTS (SELECT 1 FROM institution.practice_placement p WHERE p.mentorship_id = v_mentorship) THEN
+    SET LOCAL ROLE ductus_app;
+    PERFORM set_config('app.session_token', v_tokens[2], true);
+    PERFORM app.open_practice_placement(v_mentorship, 'Izmišljena udruga za gradske vrtove',
+                                        DATE '2026-10-01', DATE '2027-06-30');
     RESET ROLE;
   END IF;
 
