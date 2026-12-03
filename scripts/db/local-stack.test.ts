@@ -68,3 +68,31 @@ test("compose binds every port to 127.0.0.1 and uses only local-only passwords",
     /ductus:ductus-logs-local-only@127\.0\.0\.1:54330\/ductus_logs\?/,
   );
 });
+
+// ZEL-SRV-CI-COMPOSE-GHCR (CI 429 step C1): both database services build on the
+// digest-preserving GHCR copy of the postgres base, never a Docker Hub mirror,
+// with the very tag and index digest base-images.yml copies there.
+test("compose builds both databases on the GHCR copy of the pinned postgres base", () => {
+  const workflow = readFileSync(
+    new URL("../../.github/workflows/base-images.yml", import.meta.url),
+    "utf8",
+  );
+  const copied =
+    /- name: postgres\n\s+source: \S+\n\s+target: (\S+)\n\s+tag: (\S+)\n\s+digest: (sha256:[0-9a-f]{64})\n/.exec(
+      workflow,
+    );
+  assert.ok(copied, "base-images.yml has no postgres entry");
+  const [, target, tag, digest] = copied;
+  assert.equal(target, "ghcr.io/ductura/ci-base-postgres");
+  const defaults = [...compose.matchAll(/POSTGRES_BASE_IMAGE: (.*)$/gm)].map((match) => match[1]);
+  assert.deepEqual(defaults, [
+    `\${DUCTUS_POSTGRES_IMAGE:-${target}:${tag}@${digest}}`,
+    `\${DUCTUS_POSTGRES_IMAGE:-${target}:${tag}@${digest}}`,
+  ]);
+  assert.doesNotMatch(compose, /mirror\.gcr\.io|docker\.io/);
+  for (const service of ["postgres-main", "postgres-logs"])
+    assert.match(
+      compose,
+      new RegExp(`^  ${service}:\\n    build:\\n      context: infra/postgres\\n`, "m"),
+    );
+});
