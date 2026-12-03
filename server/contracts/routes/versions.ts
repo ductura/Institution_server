@@ -22,6 +22,13 @@ import { MUTATION_GUARD } from "./shared.ts";
 // revision it restored from; the server finds the later revision of the same
 // student with the same committed text and never trusts a revision the client
 // names for itself.
+//
+// SRV-ED-VERZIJA-TOCKA (B74, ED-CIJELI "Spremi točku"): the student who owns
+// the work names its current saved revision (work.checkpoints.post,
+// app.record_revision_point, 20261221430000). The client sends only the name;
+// the server takes the revision the work is at, never one the client names,
+// and keeps one name per revision (append-only). The versions list shows the
+// name on that checkpoint (name), for the owner and the teacher alike.
 
 const CODE_POINT = "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]";
 /** isDocumentId: 1 to 256 code points, trimmed, no control character (as live.ts). */
@@ -35,12 +42,25 @@ const Minute = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.
 /** The most versions in one page (WORK_VERSIONS_PAGE_SIZE of the database port). */
 const PAGE_SIZE = 200;
 
+/**
+ * The name of a saved point: 1 to 80 code points, no control character, no
+ * bidi control or isolate and no space at either end (the editor trims it).
+ * NFC too, which a pattern cannot say: the server refuses another form (422),
+ * as the table's check does. The student's own words.
+ */
+export const POINT_NAME_MAX = 80;
+const PointName = Type.String({
+  pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069\\uD800-\\uDFFF]){1,${POINT_NAME_MAX}}(?<!\\s)(?![\\s\\S])`,
+});
+
 const Checkpoint = closed({
   kind: Type.Literal("checkpoint"),
   revision: Revision,
   savedMinute: Minute,
   /** The earlier revision whose text this checkpoint restored; absent when it restored none. */
   restoredFromRevision: Type.Optional(Revision),
+  /** The name the student gave this saved point (work.checkpoints.post); absent when none. */
+  name: Type.Optional(PointName),
 });
 const Submission = closed({
   kind: Type.Literal("submission"),
@@ -131,4 +151,42 @@ export const workRestorePost = defineRoute({
   ],
 });
 
-export const versionsRoutes = [workVersionsGet, workRestorePost] as const;
+export const workCheckpointsPost = defineRoute({
+  id: "work.checkpoints.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/checkpoints",
+  inventory: "app/api/works/[documentId]/checkpoints/route.ts",
+  access: "student_owner",
+  summary:
+    "The student who owns the work names the revision the work is saved at now (the editor's save point): the body is exactly {name}, 1 to 80 code points, NFC, without a control character, a bidi control or a space at either end. The server takes the current revision of the work, never one the client names, and keeps one name per revision; a name is never changed. Answers 200 {outcome, revision}: saved (the name is kept against that revision) or already_saved (that revision already has a name, which stays; a retry reads this), or 200 {outcome} with no_saved_revision (nothing is saved yet; nothing is kept). The name shows on that checkpoint in work.versions.get, for the owner and the teacher of the assignment. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ name: PointName }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "whether the name was kept",
+      body: Type.Union([
+        closed({
+          outcome: Type.Union([Type.Literal("saved"), Type.Literal("already_saved")]),
+          revision: Revision,
+        }),
+        closed({ outcome: Type.Literal("no_saved_revision") }),
+      ]),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const versionsRoutes = [workVersionsGet, workRestorePost, workCheckpointsPost] as const;
