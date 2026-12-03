@@ -48,8 +48,8 @@ UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.i
 SELECT is(pg_temp.ask('dora', 'SELECT count(*) FROM institution.student_faculty_rule_versions()'), '0', 'Dora, whose membership is closed, reads nothing');
 
 -- 5. The administrator's read does not change.
-SELECT is(pg_temp.ask('iva', $$SELECT count(*) FROM institution.faculty_rule_version WHERE institution_id = '{fak_a}'$$), '2', 'Iva still reads both versions through the policy');
-SELECT is(pg_temp.ask('iva', $$SELECT count(*) FROM institution.faculty_rule_version WHERE institution_id = '{fak_b}'$$), '0', 'and nothing of fak-b');
+SELECT is(pg_temp.ask('iva', $$SELECT count(*) FROM institution.faculty_rule_version WHERE institution_id = {fak_a}$$), '2', 'Iva still reads both versions through the policy');
+SELECT is(pg_temp.ask('iva', $$SELECT count(*) FROM institution.faculty_rule_version WHERE institution_id = {fak_b}$$), '0', 'and nothing of fak-b');
 
 SELECT * FROM finish();
 ROLLBACK;
