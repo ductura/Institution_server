@@ -30,15 +30,26 @@ const REVISION = /^[1-9][0-9]{0,15}$/;
 /** The longest name in code points, as the contract (POINT_NAME_MAX) and the table's check. */
 export const POINT_NAME_LIMIT = 80;
 
-/** A control character: C0, DEL or C1. */
-function isRefused(unit: number): boolean {
-  return unit <= 0x1f || (unit >= 0x7f && unit <= 0x9f);
+/** A control character (C0, DEL, C1) or a bidi embedding, override or isolate. */
+function isRefused(point: number): boolean {
+  return (
+    point <= 0x1f ||
+    (point >= 0x7f && point <= 0x9f) ||
+    (point >= 0x202a && point <= 0x202e) ||
+    (point >= 0x2066 && point <= 0x2069)
+  );
 }
 
-/** The name as the contract and the table accept it: no control character, no space at either end. */
+/**
+ * The name as the contract and the table's check accept it: NFC, 1 to 80 code
+ * points, no refused character and no space at either end (Unicode spaces too,
+ * as trim). A name the table could hold always passes, so no stored row can
+ * turn the versions page into 503.
+ */
 export function isPointName(name: unknown): name is string {
   if (typeof name !== "string" || name.trim() !== name || /[\uD800-\uDFFF]/u.test(name))
     return false;
+  if (name.normalize("NFC") !== name) return false;
   const points = [...name];
   if (points.length < 1 || points.length > POINT_NAME_LIMIT) return false;
   return points.every((point) => !isRefused(point.codePointAt(0) as number));

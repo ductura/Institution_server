@@ -31,8 +31,17 @@ CREATE TABLE evidence.revision_point (
   document_id text NOT NULL,
   institution_id uuid NOT NULL,
   revision bigint NOT NULL CHECK (revision BETWEEN 1 AND 9007199254740991),
+  -- The name rule, the same in app.record_revision_point, the contract
+  -- (POINT_NAME) and isPointName: NFC, 1 to 80 characters, no control
+  -- character (C0, DEL, C1), no bidi embedding, override or isolate
+  -- (U+202A-U+202E, U+2066-U+2069; as work_plan and comments) and no space at
+  -- either end, Unicode spaces included (as JavaScript's trim). A row the
+  -- reader would refuse can never be written.
   name text NOT NULL CHECK (
-    char_length(name) BETWEEN 1 AND 80 AND name !~ '[[:cntrl:]]' AND name = pg_catalog.btrim(name)
+    name IS NFC NORMALIZED AND char_length(name) BETWEEN 1 AND 80
+    AND name !~ '[\u0001-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]'
+    AND name !~ '^[ \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
+    AND name !~ '[ \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]$'
   ),
   principal_id uuid NOT NULL,
   recorded_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
@@ -114,10 +123,11 @@ RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 
--- ZD401 without an open session, whatever is asked; ZD422 for a name that is
--- not 1 to 80 characters without a control character or a space at either
--- end. One row not_found for every refusal, a malformed id and a missing
--- document alike (C-23): only the owning student names.
+-- ZD401 without an open session, whatever is asked; ZD422 for a name outside
+-- the rule of the table's check (NFC, 1 to 80 characters, no control or bidi
+-- character, no space at either end). One row not_found for every refusal, a
+-- malformed id and a missing document alike (C-23): only the owning student
+-- names.
 CREATE FUNCTION app.record_revision_point(p_document_id text, p_name text)
 RETURNS TABLE (outcome text, revision bigint)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -126,8 +136,11 @@ DECLARE
   v_scope record;
 BEGIN
   PERFORM institution.require_actor();
-  IF p_name IS NULL OR char_length(p_name) NOT BETWEEN 1 AND 80
-     OR p_name ~ '[[:cntrl:]]' OR p_name <> pg_catalog.btrim(p_name) THEN
+  IF NOT coalesce(
+    p_name IS NFC NORMALIZED AND char_length(p_name) BETWEEN 1 AND 80
+      AND p_name !~ '[\u0001-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]'
+      AND p_name !~ '^[ \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
+      AND p_name !~ '[ \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]$', false) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   IF p_document_id IS NULL OR length(p_document_id) NOT BETWEEN 1 AND 256

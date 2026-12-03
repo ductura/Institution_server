@@ -20,7 +20,7 @@ Kod:
 `work.checkpoints.post`:
 
 - Imenuje reviziju na kojoj je rad sada. Klijent šalje samo naziv; reviziju uzima poslužitelj (`evidence.document.current_revision`, red zaključan `FOR SHARE`), nikad iz klijenta, kao `work.restore.post`.
-- Tijelo je točno `{ name }`: 1 do 80 kodnih točaka, bez kontrolnih znakova i bez razmaka na rubovima; tijelo najviše 1024 B.
+- Tijelo je točno `{ name }`: 1 do 80 kodnih točaka u obliku NFC, bez kontrolnih znakova (C0, DEL, C1), bez znakova smjera pisanja (U+202A–U+202E, U+2066–U+2069) i bez razmaka na rubovima, uključujući Unicode razmake; tijelo najviše 1024 B. Isto pravilo provjeravaju ugovor, `isPointName`, RPC i CHECK tablice, pa baza ne može primiti naziv koji čitač popisa odbija.
 - Odgovori 200:
   - `{ outcome: "saved", revision }`: naziv je spremljen uz tu reviziju;
   - `{ outcome: "already_saved", revision }`: revizija već ima naziv i prvi ostaje (ponovni pokušaj nakon izgubljenog odgovora ne piše dvaput);

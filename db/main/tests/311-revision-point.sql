@@ -137,11 +137,51 @@ SELECT is(pg_temp.point('anon', ''), 'ZD401: not authenticated', 'the session is
 SELECT is(pg_temp.point('ana', n.name), 'ZD422: invalid input', 'Ana is refused ' || n.label)
 FROM (VALUES ('', 'an empty name'), (' Uvod', 'a blank at the start'), ('Uvod ', 'a blank at the end'),
              ('Uvod' || chr(10) || 'novi', 'a new line'), ('Uvod' || chr(7), 'a control character'),
-             (repeat('a', 81), '81 characters'), (NULL, 'no name'))
+             (repeat('a', 81), '81 characters'), (NULL, 'no name'),
+             ('Uvod' || chr(133), 'a C1 control'),
+             ('Uvod' || chr(8238) || 'ovtI', 'a right-to-left override'),
+             ('Uvod' || chr(8294) || 'x' || chr(8297), 'a bidi isolate'),
+             (chr(160) || 'Uvod', 'a no-break space at the start'),
+             ('Uvod' || chr(8195), 'an em space at the end'),
+             ('Uvod' || chr(65279), 'a zero width no-break space at the end'),
+             ('Uvode' || chr(769), 'a name not in NFC'))
   AS n (name, label);
+SELECT is(pg_temp.point('ana', 'Uvod' || chr(160) || 'i rasprava'), 'already_saved@2',
+  'a no-break space inside the name is allowed');
 SELECT is(pg_temp.point('ana', repeat('č', 80)), 'already_saved@2', '80 characters are a name');
 SELECT is(pg_temp.point('vesna', ''), 'ZD422: invalid input', 'the name is checked before the access');
 SELECT is(pg_temp.records(), '1=Prva verzija uvoda,2=Prije preslagivanja Analize', 'no refused call kept a name');
+
+-- The table's check holds the same rule, so no row the reader refuses can be written.
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', format($$ INSERT INTO evidence.revision_point
+  (document_id, institution_id, revision, name, principal_id)
+  VALUES ('doc-a', %L, 1, %L, %L) $$, pg_temp.id('fak_a'), c.name, pg_temp.id('ana'))),
+  '^23514:', 'the check refuses ' || c.label)
+FROM (VALUES (chr(160) || 'Uvod', 'a no-break space at the start'), ('Uvod' || chr(8238), 'a bidi override'),
+             ('Uvode' || chr(769), 'a name not in NFC'), ('Uvod' || chr(133), 'a C1 control'))
+  AS c (name, label);
+SET CONSTRAINTS ALL DEFERRED;
+
+-- The submission of revision 2 cuts the names there: a name kept on a later
+-- revision is read by nobody, the owner included, as the versions list.
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 2) $$), 'requested',
+  'fixture: Ana requests revision 2');
+SELECT is(pg_temp.commit(3, 'e', 'f', '7'), 'reserved', 'fixture: revision 3 is f, written after the request');
+SELECT is(pg_temp.point('ana', 'Nakon predaje'), 'saved@3', 'Ana names revision 3');
+SELECT is(pg_temp.names(a.name, ARRAY[3, 2, 1]::bigint[]),
+  'r3=Nakon predaje,r2=Prije preslagivanja Analize,r1=Prva verzija uvoda',
+  a.name || ' reads the name of revision 3 while nothing is submitted')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('e'))),
+  'recorded', 'fixture: the submission of revision 2 is recorded');
+SELECT is(pg_temp.names(a.name, ARRAY[3, 2, 1]::bigint[]),
+  'r2=Prije preslagivanja Analize,r1=Prva verzija uvoda',
+  a.name || ' no longer reads the name of revision 3, past the submitted revision')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.records(), '1=Prva verzija uvoda,2=Prije preslagivanja Analize,3=Nakon predaje',
+  'the name of revision 3 is kept, only not read');
 
 -- The names are append-only, even for their owner, and only on a revision.
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ UPDATE evidence.revision_point

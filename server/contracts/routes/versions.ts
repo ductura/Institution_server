@@ -43,12 +43,14 @@ const Minute = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.
 const PAGE_SIZE = 200;
 
 /**
- * The name of a saved point: 1 to 80 code points, no control character and no
- * space at either end (the editor trims it). The student's own words.
+ * The name of a saved point: 1 to 80 code points in NFC, no control character,
+ * no bidi embedding, override or isolate (U+202A-U+202E, U+2066-U+2069) and no
+ * space at either end (the editor trims it). The student's own words, which the
+ * teacher also reads. NFC is checked by the server (a pattern cannot say it).
  */
 export const POINT_NAME_MAX = 80;
 const PointName = Type.String({
-  pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,${POINT_NAME_MAX}}(?<!\\s)(?![\\s\\S])`,
+  pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069\\uD800-\\uDFFF]){1,${POINT_NAME_MAX}}(?<!\\s)(?![\\s\\S])`,
 });
 
 const Checkpoint = closed({
@@ -156,7 +158,7 @@ export const workCheckpointsPost = defineRoute({
   inventory: "app/api/works/[documentId]/checkpoints/route.ts",
   access: "student_owner",
   summary:
-    "The student who owns the work names the revision the work is saved at now (the editor's save point): the body is exactly {name}, 1 to 80 code points without a control character or a space at either end. The server takes the current revision of the work, never one the client names, and keeps one name per revision; a name is never changed. Answers 200 {outcome, revision}: saved (the name is kept against that revision) or already_saved (that revision already has a name, which stays; a retry reads this), or 200 {outcome} with no_saved_revision (nothing is saved yet; nothing is kept). The name shows on that checkpoint in work.versions.get, for the owner and the teacher of the assignment. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
+    "The student who owns the work names the revision the work is saved at now (the editor's save point): the body is exactly {name}, 1 to 80 code points in NFC without a control character, a bidi embedding, override or isolate, or a space at either end. The server takes the current revision of the work, never one the client names, and keeps one name per revision; a name is never changed. Answers 200 {outcome, revision}: saved (the name is kept against that revision) or already_saved (that revision already has a name, which stays; a retry reads this), or 200 {outcome} with no_saved_revision (nothing is saved yet; nothing is kept). The name shows on that checkpoint in work.versions.get, for the owner and the teacher of the assignment. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",

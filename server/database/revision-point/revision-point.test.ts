@@ -109,6 +109,13 @@ describe("createRevisionPoint", () => {
     ["a C1 control", "Uvod\u0085"],
     ["a lone surrogate", "Uvod\uD800"],
     ["81 code points", "a".repeat(81)],
+    ["a right-to-left override", "Uvod\u202Eovti"],
+    ["a left-to-right embedding", "\u202AUvod"],
+    ["a bidi isolate", "Uvod\u2066x\u2069"],
+    ["a no-break space at the start", "\u00A0Uvod"],
+    ["an em space at the end", "Uvod\u2003"],
+    ["a zero width no-break space at the end", "Uvod\uFEFF"],
+    ["a name not in NFC", "Uvode\u0301"],
   ])("refuses a name with %s before the database", async (_name, name) => {
     const { record, seen } = fake([{ outcome: "saved", revision: "3" }]);
     expect(await record(TOKEN, DOCUMENT, name)).toEqual({ status: "invalid" });
@@ -117,6 +124,11 @@ describe("createRevisionPoint", () => {
 });
 
 describe("isPointName", () => {
+  it("keeps a no-break space inside and a composed letter", () => {
+    expect(isPointName("Uvod\u00A0i rasprava")).toBe(true);
+    expect(isPointName("Uvod\u00E9")).toBe(true);
+  });
+
   it("counts code points, not UTF-16 units", () => {
     expect(isPointName("😀".repeat(80))).toBe(true);
     expect(isPointName("😀".repeat(81))).toBe(false);

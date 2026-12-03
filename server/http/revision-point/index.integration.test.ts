@@ -129,6 +129,9 @@ describe("work.checkpoints.post", () => {
     ["a control character", { name: "Uvod\u0000" }],
     ["81 code points", { name: "a".repeat(81) }],
     ["a name that is a number", { name: 7 }],
+    ["a bidi override", { name: "Uvod\u202Eovti" }],
+    ["a bidi isolate", { name: "Uvod\u2066x\u2069" }],
+    ["a no-break space at the end", { name: "Uvod\u00A0" }],
   ])("a body with %s is 422 and the port is not asked", async (_name, body) => {
     const base = await start();
     const got = await post(base, "izmisljeni-rad-0001", {
@@ -137,6 +140,16 @@ describe("work.checkpoints.post", () => {
     });
     expect(got.status).toBe(422);
     expect(calls).toEqual([]);
+  });
+
+  it("a name not in NFC passes the pattern and the port's refusal is 422", async () => {
+    reply = async () => ({ status: "invalid" });
+    const base = await start();
+    const got = await post(base, "izmisljeni-rad-0001", {
+      headers: STUDENT,
+      body: JSON.stringify({ name: "Uvode\u0301" }),
+    });
+    expect(got.status).toBe(422);
   });
 
   it("80 code points outside the basic plane reach the port", async () => {
