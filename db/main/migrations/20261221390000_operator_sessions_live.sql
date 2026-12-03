@@ -36,12 +36,6 @@
 -- pair given, both or neither (ZD422 for one alone). The counts are one row
 -- per institution and role with at least one live session.
 --
--- A live session is exactly the state `active` of identity.session_state:
--- not closed, now before both the expiry and 2 hours after the last activity.
--- session_state reads one session for an administrator, so the condition is
--- written again here; 311-operator-sessions-live.sql compares the two over
--- every session of an institution, so a change of either fails that file.
---
 -- The role of a session is the first that holds for its account, in this
 -- order: institution_admin (confirmed administrator), network_engineer
 -- (appointment in force), mentor (an open mentorship as mentor), teacher
@@ -129,6 +123,9 @@ AS $$
          END
     FROM identity.session s
    WHERE (p_all OR s.institution_id = (SELECT a.institution_id FROM app.current_actor() a))
+     -- The state active of identity.session_state (20261116180000): not
+     -- closed, not expired, seen within 2 hours. Kept equal to it by
+     -- db/main/tests/311-operator-sessions-live.sql.
      AND s.closed_at IS NULL
      AND s.expires_at > pg_catalog.now()
      AND s.last_seen_at > pg_catalog.now() - interval '2 hours'
