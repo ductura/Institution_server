@@ -664,6 +664,14 @@ function baseImagesViolations(doc: Doc): string[] {
     !copies[0]!.endsWith('"docker://$SOURCE@$DIGEST" "docker://$TARGET:$TAG"')
   )
     out.push(`copy: ${copies.join(" | ")}`);
+  // Only a confirmed "does not exist" may reach the copy; any other inspect error stops it.
+  const guard = runs.find((run) => /^ *skopeo copy /m.test(run)) ?? "";
+  const copyAt = guard.search(/^ *skopeo copy /m);
+  const notFoundAt = guard.indexOf(
+    "grep -Eiq 'manifest unknown|name unknown' \"$dir/existing.err\" || {",
+  );
+  if (notFoundAt < 0 || notFoundAt > copyAt || !guard.slice(notFoundAt, copyAt).includes("exit 1"))
+    out.push("copy: not only after a confirmed missing tag");
   const check = runs.find((run) => run.includes('for ref in "$TARGET:$TAG" "$TARGET@$DIGEST"'));
   if (
     check === undefined ||
@@ -729,6 +737,13 @@ describe("base-images.yml", () => {
       (doc) => {
         const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
         step["run"] = String(step["run"]).replace("copy --all ", "copy ");
+      },
+    ],
+    [
+      "a copy after any inspect error",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace(/^ *grep -Eiq .*\n/m, "");
       },
     ],
     [

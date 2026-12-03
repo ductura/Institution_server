@@ -80,16 +80,20 @@ jobs:
           [ "$got" = "$DIGEST" ] || { echo "::error::$SOURCE index is $got, not $DIGEST"; exit 1; }
           jq -e '(.mediaType == "application/vnd.oci.image.index.v1+json" or .mediaType == "application/vnd.docker.distribution.manifest.list.v2+json") and (.manifests | length) > 1' "$dir/source.json"
       # A tag that already holds the same index is left as it is (a rerun); one
-      # that holds another index fails, it is never moved.
+      # that holds another index fails, it is never moved. Only a registry answer
+      # that the tag or the package does not exist lets the copy run; any other
+      # error (a 503, denied) stops the job without a copy.
       - name: Kopija
         run: |
           dir="$RUNNER_TEMP/base-images"
-          if skopeo inspect --raw --authfile "$dir/auth.json" "docker://$TARGET:$TAG" > "$dir/existing.json"; then
+          if skopeo inspect --raw --authfile "$dir/auth.json" --retry-times 3 "docker://$TARGET:$TAG" > "$dir/existing.json" 2> "$dir/existing.err"; then
             got="sha256:$(sha256sum "$dir/existing.json" | cut -d' ' -f1)"
             [ "$got" = "$DIGEST" ] || { echo "::error::$TARGET:$TAG already is $got, not $DIGEST; not moved"; exit 1; }
             echo "::notice::$TARGET:$TAG already is $DIGEST"
             exit 0
           fi
+          cat "$dir/existing.err"
+          grep -Eiq 'manifest unknown|name unknown' "$dir/existing.err" || { echo "::error::could not tell whether $TARGET:$TAG exists; nothing copied"; exit 1; }
           skopeo copy --all --preserve-digests --retry-times 5 --src-no-creds --dest-authfile "$dir/auth.json" "docker://$SOURCE@$DIGEST" "docker://$TARGET:$TAG"
       # The tag and the digest in GHCR must give the source index byte for byte,
       # and every manifest it lists (each platform) must be there by its digest.
