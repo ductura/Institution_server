@@ -365,6 +365,12 @@ const SESSION_ROUTES = {
     body: () => ({ text: "Dopuna." }),
     live: 404,
   },
+  // SRV-ED-ZAPISNIK-POTVRDA: an answer on a work it may not read is 404.
+  "work.consultation-confirmation.post": {
+    path: `/api/v1/works/${randomUUID()}/consultation-records/${randomUUID()}/confirmation`,
+    body: () => ({ state: "confirmed" }),
+    live: 404,
+  },
   // SRV-1315: a work it may not read is 404 for the list and for the write.
   "work.event-disputes.get": {
     method: "GET",

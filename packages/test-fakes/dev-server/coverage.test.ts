@@ -2115,6 +2115,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { text: "Izmišljena dopuna." },
     },
   },
+  // SRV-ED-ZAPISNIK-POTVRDA (D17): the owning student answers the teacher's record.
+  "work.consultation-confirmation.post": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION],
+    request: {
+      path: `/api/v1/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/confirmation`,
+      as: "student",
+      headers: ORIGIN,
+      body: { state: "objected", objection: "Izmišljena primjedba." },
+    },
+  },
   // SRV-MENTOR-1 (MK-5): agreed tasks, written and marked by the teacher of the work.
   "work.consultation-tasks.get": {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION, ADD_TASK],
