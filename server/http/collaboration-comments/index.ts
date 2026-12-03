@@ -18,6 +18,7 @@ import {
 import { ACTS, execute, type Action } from "./store.ts";
 
 export { createCommentConfirmationRouteFor } from "./confirmation.ts";
+export { createCommentPlaceRouteFor } from "./place.ts";
 
 const CONTRACT = ROUTES.find((route) => route.id === "collaboration.comments.post")!;
 const BODY = CONTRACT.request.body!;

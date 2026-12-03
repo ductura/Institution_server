@@ -4,7 +4,7 @@ import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
   body, anchor, state, created_window AS "createdWindow", deleted_window AS "deletedWindow",
-  revision, kind, confirmed FROM collaboration.list_comments($1)`;
+  revision, kind, confirmed, also FROM collaboration.list_comments($1)`;
 // INT-15-SRV: every new thread names a revision (the teacher must, the
 // student may); the RPC checks that it exists and that the caller may read it.
 const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, $4) AS id";
@@ -18,7 +18,7 @@ export const ACTS = {
 } as const;
 export type Action = keyof typeof ACTS;
 
-type Anchor = {
+export type Anchor = {
   nodeId: string;
   quote: string;
   prefix: string;
@@ -49,7 +49,8 @@ function anchorText(document: VerifiedSnapshot["document"], nodeId: string): str
   return undefined;
 }
 
-async function checkAnchor(
+/** 200 when the anchor selects its quote exactly in the current text; also for a further place (comment-place). */
+export async function checkAnchor(
   tx: ActorTransaction,
   documentId: unknown,
   anchor: Anchor,
@@ -196,6 +197,8 @@ export async function execute(
         mandatory: row.kind === "must",
         // D47: the teacher confirmed the resolution (20261221500000); a missing value is not.
         confirmed: row.confirmed === true,
+        // D56: the further places of the thread (20261221520000), on the opening comment.
+        also: Array.isArray(row.also) ? row.also : [],
       };
     });
     return { status: 200, body: { comments } };

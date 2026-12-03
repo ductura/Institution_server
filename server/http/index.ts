@@ -14,6 +14,7 @@ export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
+export { createCommentPlaceRouteFor } from "./collaboration-comments/index.ts";
 export {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,

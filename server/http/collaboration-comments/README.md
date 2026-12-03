@@ -23,3 +23,11 @@ Pristup je isti kao prije: popis niti odlučuje `collaboration.list_comments`; t
 Funkcije baze su `collaboration.confirm_comment_thread` i `collaboration.send_back_comment_thread` (migracija `20261221500000_komentar_potvrda.sql`). Pristup je kao za razrješenje i ponovno otvaranje: odlučuje odnos prema radu (`collaboration.actor_role`) pri svakom pozivu. Student vlasnik rada dobiva 403, svi ostali, nit iz druge ustanove i nepostojeća nit 404. Nit koja nije razriješena, nije nastavnička `must` nit ili je već potvrđena daje 409. Svaka promjena stanja niti (razrješenje, ponovno otvaranje, vraćanje) briše raniju potvrdu.
 
 `list` uz svaku stavku vraća i `confirmed`: `true` kad je nastavnik potvrdio rješenje niti, inače `false`. Polje je isto za studenta i nastavnika i ne otkriva tko je ni kada potvrdio.
+
+## Komentar na više mjesta (SRV-ED-KOM-VISE-MJESTA, D56)
+
+`place.ts` postavlja rutu `POST /api/v1/comment-places` (`collaboration.comment-place.post`), zasebnu uz rutu komentara jer bi nova radnja promijenila postojeće sheme (`contracts:breaking`). Tijelo `{anchor, documentId, threadId}`: nastavnik rada dodaje niti još jedno mjesto u tekstu. Odgovor 204.
+
+U jednoj transakciji ruta prvo poziva `collaboration.add_comment_thread_place` (migracija `20261221520000_komentar_vise_mjesta.sql`), koja odlučuje odnos (student vlasnik 403, svi ostali, drugi rad i nepostojeća nit 404) i stanje niti (409), a zatim sidro provjerava prema trenutačnom tekstu rada istim `checkAnchor` kao za novu nit (422 ili 409). Odbijeno sidro baca grešku, pa se mjesto vraća s transakcijom.
+
+`list` na prvom komentaru niti vraća i `also`: dodatna mjesta redom kojim su dodana; na ostalim komentarima prazan niz. Ugovor: `docs/contracts/comment-place-v1.md`.

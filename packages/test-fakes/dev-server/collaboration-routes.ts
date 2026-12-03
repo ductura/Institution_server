@@ -288,6 +288,11 @@ export const COLLABORATION_HANDLERS: Handlers = {
             createdWindow: windowOf(c.at),
             revision: c.revision,
             confirmed: state.confirmedThreads.has(c.threadId),
+            // SRV-ED-KOM-VISE-MJESTA (D56): the further places, on the opening comment.
+            also:
+              own.find((o) => o.threadId === c.threadId) === c
+                ? (state.threadPlaces.get(c.threadId) ?? [])
+                : [],
           };
           return c.deletedAt === null
             ? { ...base, body: c.body, deletedWindow: null }
@@ -448,6 +453,35 @@ export const COLLABORATION_HANDLERS: Handlers = {
       });
     }
     state.threads.set(first.threadId, "open");
+    return { status: 204 };
+  },
+  // SRV-ED-KOM-VISE-MJESTA (D56): the teacher of the work adds a further place
+  // to a thread a teacher opened; the student owner 403, anybody else, another
+  // work and an unknown thread 404; a resolved or general thread, the same
+  // place twice and a twenty-first place 409. The fake does not check the
+  // anchor against the text.
+  "collaboration.comment-place.post": ({ state, account, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!hasKeys(body, ["anchor", "documentId", "threadId"])) return { error: "invalid_input" };
+    const input = body as { anchor: Record<string, unknown>; documentId: string; threadId: string };
+    const first = state.comments.find((c) => c.threadId === input.threadId);
+    const work = state.works.find((w) => w.documentId === first?.documentId);
+    const reader = readerOf(state, work, account);
+    if (first === undefined || work === undefined || reader === null) return { error: "not_found" };
+    if (work.documentId !== input.documentId) return { error: "not_found" };
+    if (reader !== "teacher") return { error: "forbidden" };
+    const places = state.threadPlaces.get(first.threadId) ?? [];
+    const same = (a: unknown) => JSON.stringify(a) === JSON.stringify(input.anchor);
+    if (
+      state.threads.get(first.threadId) === "resolved" ||
+      first.anchor === null ||
+      first.authorId === work.studentId ||
+      places.length >= 20 ||
+      same(first.anchor) ||
+      places.some(same)
+    )
+      return { error: "conflict" };
+    state.threadPlaces.set(first.threadId, [...places, input.anchor]);
     return { status: 204 };
   },
   // SRV-ED43-DORADA-POSALJI: the next round only when a request was opened or
