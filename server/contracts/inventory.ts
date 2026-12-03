@@ -1290,6 +1290,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7047671233",
   },
+  "app/api/works/[documentId]/consultation-records/[recordId]/confirmation/route.ts": {
+    methods: ["POST"],
+    source: "SRV-ED-ZAPISNIK-POTVRDA",
+  },
   // SRV-1315 (Ductus#2052; plan M7.8): amendments and disputes of process summary events; Ductus has no such route.
   "app/api/works/[documentId]/event-disputes/route.ts": {
     methods: ["GET", "POST"],

@@ -215,7 +215,8 @@ describe("fake server over HTTP", () => {
     // FUN-ASISTENT-POVRATNA-SRV2: teacher.practice-feedback.put five.
     // UVOZ-DOCX-FUSNOTE-SRV: work.imports.preview.post five, as work.imports.post.
     // FUN-VJEZBA-RUBRIKA-OBJAVA-SRV: the teacher PUT adds five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1019);
+    // SRV-ED-ZAPISNIK-POTVRDA: work.consultation-confirmation.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1024);
     expect(
       VECTORS.filter(
         (v) =>

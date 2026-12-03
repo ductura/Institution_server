@@ -8,6 +8,7 @@ import {
   heldAtMinute,
   isCalendarDate,
   recordsOf,
+  withConfirmations,
 } from "./consultation-records.ts";
 
 const TOKEN = "izmisljeni-token-studenta-00000000000000001";
@@ -18,14 +19,16 @@ const A1 = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21";
 const MINUTE = new Date("2026-11-19T09:30:00.000Z");
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 
-function fake(answer: unknown[] | Error) {
+/** `answer` for every statement but the read of the answers, which gets `confirmations`. */
+function fake(answer: unknown[] | Error, confirmations: unknown[] = []) {
   const seen: { token: unknown; sql: string; values: readonly unknown[] }[] = [];
   const withActor = (async (token, fn) =>
     fn({
       async query(sql: string, values: readonly unknown[] = []) {
         seen.push({ token, sql, values });
         if (answer instanceof Error) throw answer;
-        return { rows: answer, rowCount: answer.length };
+        const rows = sql.includes("list_consultation_confirmations") ? confirmations : answer;
+        return { rows, rowCount: rows.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
   return { port: createConsultationRecords(withActor), seen };
@@ -65,6 +68,39 @@ describe("list", () => {
     });
     expect(answer.records[0]?.revision).toBe(3);
     expect(answer.records[0]?.heldAt).toBeNull();
+    expect(answer.records[0]?.confirmation).toBeNull();
+  });
+
+  it("reads the answers in the same transaction and sets them on their records (D17)", async () => {
+    const { port, seen } = fake(
+      [row(R1, A1), row(R2)],
+      [
+        { recordId: R1, state: "confirmed", objection: null, answeredAt: MINUTE },
+        { recordId: R2, state: "objected", objection: "Ne slažem se.", answeredAt: MINUTE },
+      ],
+    );
+    const answer = await port.list(TOKEN, DOCUMENT);
+    expect(seen.map((s) => s.token)).toEqual([TOKEN, TOKEN]);
+    expect(seen[1]?.sql).toContain("FROM collaboration.list_consultation_confirmations($1)");
+    expect(seen[1]?.values).toEqual([DOCUMENT]);
+    expect(answer.status === "ok" && answer.records.map((r) => r.confirmation)).toEqual([
+      { state: "confirmed", objection: null, answeredAt: "2026-11-19T09:30:00.000Z" },
+      { state: "objected", objection: "Ne slažem se.", answeredAt: "2026-11-19T09:30:00.000Z" },
+    ]);
+  });
+
+  it("is unavailable when an answer row is not what the function returns", async () => {
+    const good = { recordId: R1, state: "confirmed", objection: null, answeredAt: MINUTE };
+    for (const bad of [
+      { ...good, state: "accepted" },
+      { ...good, objection: "tekst" },
+      { ...good, state: "objected" },
+      { ...good, answeredAt: new Date("2026-11-19T09:30:05.000Z") },
+      { ...good, recordId: R2 },
+    ]) {
+      expect((await fake([row(R1)], [bad]).port.list(TOKEN, DOCUMENT)).status).toBe("unavailable");
+    }
+    expect(withConfirmations([], [good, good])).toBeNull();
   });
 
   it("reads the time of a meeting as its whole minute (F4 wave 2 #2)", async () => {
@@ -105,7 +141,7 @@ describe("create", () => {
     const { port, seen } = fake([{ id: R1 }]);
     expect(await port.create(TOKEN, DOCUMENT, input)).toEqual({
       status: "ok",
-      record: { id: R1, ...input, additions: [], heldAt: null },
+      record: { id: R1, ...input, additions: [], heldAt: null, confirmation: null },
     });
     expect(seen[0]?.sql).toContain("collaboration.create_consultation_record_v2(");
     expect(seen[0]?.values).toEqual([DOCUMENT, "2026-11-18", 3, "Tema", "Dogovor.", null]);
@@ -119,7 +155,13 @@ describe("create", () => {
     });
     expect(answer).toEqual({
       status: "ok",
-      record: { id: R1, ...input, additions: [], heldAt: "2026-11-18T10:15:00.000Z" },
+      record: {
+        id: R1,
+        ...input,
+        additions: [],
+        heldAt: "2026-11-18T10:15:00.000Z",
+        confirmation: null,
+      },
     });
     expect(seen[0]?.values[5]).toBe("2026-11-18T10:15:42.5Z");
   });
@@ -169,6 +211,49 @@ describe("addAddition", () => {
 
   it("is unavailable when the row is not what the function returns", async () => {
     expect((await fake([]).port.addAddition(TOKEN, DOCUMENT, R1, "x")).status).toBe("unavailable");
+  });
+});
+
+describe("answer", () => {
+  it("asks answer_consultation_record with the work, the record, the state and no text", async () => {
+    const { port, seen } = fake([{ answeredAt: MINUTE }]);
+    expect(await port.answer(TOKEN, DOCUMENT, R1, { state: "confirmed" })).toEqual({
+      status: "ok",
+      confirmation: { state: "confirmed", objection: null, answeredAt: "2026-11-19T09:30:00.000Z" },
+    });
+    expect(seen[0]?.sql).toContain(
+      "collaboration.answer_consultation_record($1, $2::uuid, $3, $4)",
+    );
+    expect(seen[0]?.values).toEqual([DOCUMENT, R1, "confirmed", null]);
+  });
+
+  it("sends the text of an objection", async () => {
+    const { port, seen } = fake([{ answeredAt: MINUTE }]);
+    const answer = await port.answer(TOKEN, DOCUMENT, R1, { state: "objected", objection: "Ne." });
+    expect(answer.status === "ok" && answer.confirmation.objection).toBe("Ne.");
+    expect(seen[0]?.values).toEqual([DOCUMENT, R1, "objected", "Ne."]);
+  });
+
+  it("maps ZD409 to conflict, ZD403 to not_found and ZD422 to invalid_input", async () => {
+    const input = { state: "confirmed" } as const;
+    expect(await fake(coded("ZD409")).port.answer(TOKEN, DOCUMENT, R1, input)).toEqual({
+      status: "conflict",
+    });
+    expect((await fake(coded("ZD403")).port.answer(TOKEN, DOCUMENT, R1, input)).status).toBe(
+      "not_found",
+    );
+    expect((await fake(coded("ZD422")).port.answer(TOKEN, DOCUMENT, R1, input)).status).toBe(
+      "invalid_input",
+    );
+    await expect(fake(coded("08006")).port.answer(TOKEN, DOCUMENT, R1, input)).rejects.toThrow();
+  });
+
+  it("is unavailable when the row is not a whole minute", async () => {
+    for (const rows of [[], [{ answeredAt: new Date("2026-11-19T09:30:01.000Z") }]]) {
+      expect(
+        (await fake(rows).port.answer(TOKEN, DOCUMENT, R1, { state: "confirmed" })).status,
+      ).toBe("unavailable");
+    }
   });
 });
 

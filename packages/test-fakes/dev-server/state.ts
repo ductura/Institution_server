@@ -153,6 +153,12 @@ export type Consultation = {
   additions: { id: string; text: string; createdAt: string }[];
   /** F4 wave 2 #2: the whole minute it was held; null when none was given. */
   heldAt: string | null;
+  /** SRV-ED-ZAPISNIK-POTVRDA: the owning student's answer, given once; null while there is none. */
+  confirmation: {
+    state: "confirmed" | "objected";
+    objection: string | null;
+    answeredAt: string;
+  } | null;
 };
 
 /** An amendment or dispute of a summary event (SRV-1315); only ever added. */

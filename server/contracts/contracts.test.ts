@@ -394,6 +394,7 @@ describe("route inventory", () => {
       "work.consultation-records.get: app/api/works/[documentId]/consultation-records/route.ts is not in the inventory",
       "work.consultation-records.post: app/api/works/[documentId]/consultation-records/route.ts is not in the inventory",
       "work.consultation-additions.post: app/api/works/[documentId]/consultation-records/[recordId]/additions/route.ts is not in the inventory",
+      "work.consultation-confirmation.post: app/api/works/[documentId]/consultation-records/[recordId]/confirmation/route.ts is not in the inventory",
       "work.event-disputes.get: app/api/works/[documentId]/event-disputes/route.ts is not in the inventory",
       "work.event-disputes.post: app/api/works/[documentId]/event-disputes/route.ts is not in the inventory",
       "institution.faculty-rules.get: app/api/institution/faculty-rules/route.ts is not in the inventory",

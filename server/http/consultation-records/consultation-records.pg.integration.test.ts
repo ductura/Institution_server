@@ -115,6 +115,51 @@ it("stores one shared record under ductus_app that the student and the teacher b
         status: "not_found",
       });
     }
+    // SRV-ED-ZAPISNIK-POTVRDA (D17): the owning student answers once; the teacher
+    // and strangers read a missing record; both sides read the same answer.
+    const confirm = { state: "confirmed" } as const;
+    expect(await port.answer(TEACHER, DOCUMENT, created.record.id, confirm)).toEqual({
+      status: "not_found",
+    });
+    for (const token of [OTHER_STUDENT, OTHER_TENANT]) {
+      expect(await port.answer(token, DOCUMENT, created.record.id, confirm)).toEqual({
+        status: "not_found",
+      });
+    }
+    expect(
+      await port.answer(STUDENT, DOCUMENT, created.record.id, {
+        state: "objected",
+        objection: " ",
+      }),
+    ).toEqual({ status: "invalid_input" });
+    const answered = await port.answer(STUDENT, DOCUMENT, created.record.id, {
+      state: "objected",
+      objection: "Rok je bio ponedjeljak.",
+    });
+    expect(answered).toMatchObject({
+      status: "ok",
+      confirmation: { state: "objected", objection: "Rok je bio ponedjeljak." },
+    });
+    expect(await port.answer(STUDENT, DOCUMENT, created.record.id, confirm)).toEqual({
+      status: "conflict",
+    });
+    expect(await port.answer(STUDENT, DOCUMENT, withTime.record.id, confirm)).toMatchObject({
+      status: "ok",
+    });
+    const [studentView, teacherView] = await Promise.all([
+      port.list(STUDENT, DOCUMENT),
+      port.list(TEACHER, DOCUMENT),
+    ]);
+    expect(studentView).toEqual(teacherView);
+    expect(
+      studentView.status === "ok" &&
+        studentView.records.find((r) => r.id === created.record.id)?.confirmation,
+    ).toEqual(answered.status === "ok" ? answered.confirmation : null);
+    expect(
+      studentView.status === "ok" &&
+        studentView.records.find((r) => r.id === withTime.record.id)?.confirmation?.state,
+    ).toBe("confirmed");
+
     expect(await port.list(STUDENT, "doc-nema")).toEqual({ status: "not_found" });
     expect(await port.list("x".repeat(43), DOCUMENT)).toEqual({ status: "unauthenticated" });
   } finally {
