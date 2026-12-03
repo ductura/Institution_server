@@ -157,7 +157,10 @@
               "state": "answered",
               "createdWindow": "2026-11-03T10:05:00.000Z",
               "deletedWindow": null,
-              "revision": 3
+              "revision": 3,
+              "kind": "must",
+              "round": 2,
+              "mandatory": true
             },
             {
               "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
@@ -170,7 +173,26 @@
               "state": "answered",
               "createdWindow": "2026-11-03T11:00:00.000Z",
               "deletedWindow": "2026-11-03T11:10:00.000Z",
-              "revision": 3
+              "revision": 3,
+              "kind": null,
+              "round": 2,
+              "mandatory": false
+            },
+            {
+              "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c04",
+              "commentId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c05",
+              "position": 1,
+              "authorRole": "teacher",
+              "isOwn": true,
+              "body": "Izmišljeno opće pitanje.",
+              "anchor": null,
+              "state": "open",
+              "createdWindow": "2026-11-03T10:05:00.000Z",
+              "deletedWindow": null,
+              "revision": null,
+              "kind": "q",
+              "round": null,
+              "mandatory": false
             }
           ]
         }
