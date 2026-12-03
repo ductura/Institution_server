@@ -12,6 +12,11 @@
 // version of the plan as decimal strings (a bigint, never a JS number); ZD409 is
 // conflict, the write at a version that is no longer the plan's. read and write
 // keep their answers: a plan emptied since reads as no plan.
+//
+// SRV-ED-ROKOVI (20261221550000): the versioned read and write also carry the
+// student's own deadlines of the chapters (dues), through get_work_plan_state and
+// put_work_plan_dues_v. A versioned write without dues keeps those kept; read and
+// write (the old routes) never see them and keep them too.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export type PlanPurpose = { readonly nodeId: string; readonly purpose: string };
@@ -26,9 +31,15 @@ export type WorkPlan = {
   readonly terms: readonly PlanTerm[];
   readonly updatedAt: string | null;
 };
-export type WorkPlanInput = Pick<WorkPlan, "question" | "purposes" | "terms">;
-/** The plan with its versions, canonical decimal strings up to 2^63 - 1. */
+/** The student's own deadline of a chapter: the heading's block id and a day, YYYY-MM-DD. */
+export type PlanChapterDue = { readonly nodeId: string; readonly dueOn: string };
+/** dues undefined keeps the deadlines kept (the versioned write only). */
+export type WorkPlanInput = Pick<WorkPlan, "question" | "purposes" | "terms"> & {
+  readonly dues?: readonly PlanChapterDue[] | undefined;
+};
+/** The plan with its deadlines and versions, canonical decimal strings up to 2^63 - 1. */
 export type VersionedWorkPlan = WorkPlan & {
+  readonly dues: readonly PlanChapterDue[];
   readonly stateVersion: string;
   readonly lastClearedVersion: string;
 };
@@ -56,13 +67,16 @@ export type WorkPlanStore = {
 };
 
 const COLUMNS = 'question, purposes, terms, updated_at AS "updatedAt"';
-const VERSIONED = `${COLUMNS}, state_version::text AS "stateVersion", last_cleared_version::text AS "lastClearedVersion"`;
+const VERSIONED = `${COLUMNS}, dues, state_version::text AS "stateVersion", last_cleared_version::text AS "lastClearedVersion"`;
 const SQL = {
   read: `SELECT ${COLUMNS} FROM collaboration.get_work_plan($1)`,
   write: `SELECT ${COLUMNS} FROM collaboration.put_work_plan($1, $2, $3::jsonb, $4::jsonb)`,
-  readVersioned: `SELECT ${VERSIONED} FROM collaboration.get_work_plan($1)`,
-  writeVersioned: `SELECT ${VERSIONED} FROM collaboration.put_work_plan_v($1, $2, $3::jsonb, $4::jsonb, $5::bigint)`,
+  readVersioned: `SELECT ${VERSIONED} FROM collaboration.get_work_plan_state($1)`,
+  writeVersioned: `SELECT ${VERSIONED} FROM collaboration.put_work_plan_dues_v($1, $2, $3::jsonb, $4::jsonb, $5::jsonb, $6::bigint)`,
 } as const;
+
+/** A day as the database keeps a deadline (collaboration.is_plan_dues). */
+const DAY = /^20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$/u;
 
 /** A canonical decimal version as the database writes a bigint. */
 const VERSION = /^(?:0|[1-9][0-9]{0,18})$/u;
@@ -137,11 +151,25 @@ function version(value: unknown): string {
   return value;
 }
 
+function dues(value: unknown): PlanChapterDue[] {
+  return list(value).map((item) => {
+    const e = object(item);
+    const dueOn = text(e["dueOn"]);
+    if (!DAY.test(dueOn)) throw new Malformed();
+    return { nodeId: text(e["nodeId"]), dueOn };
+  });
+}
+
 /** No row is a work never written: version 0, nothing cleared. */
 function toVersionedPlan(rows: readonly Record<string, unknown>[]): VersionedWorkPlan {
-  if (rows.length === 0) return { ...EMPTY, stateVersion: "0", lastClearedVersion: "0" };
-  const plan = toPlan(rows);
+  if (rows.length === 0) {
+    return { ...EMPTY, dues: [], stateVersion: "0", lastClearedVersion: "0" };
+  }
   const row = rows[0]!;
+  const kept = rows.length === 1 ? dues(row["dues"]) : [];
+  // A plan emptied since has no deadline either.
+  if (row["updatedAt"] === null && kept.length > 0) throw new Malformed();
+  const plan = { ...toPlan(rows), dues: kept };
   const stateVersion = version(row["stateVersion"]);
   const lastClearedVersion = version(row["lastClearedVersion"]);
   if (BigInt(lastClearedVersion) > BigInt(stateVersion)) throw new Malformed();
@@ -188,7 +216,11 @@ export function createWorkPlanStore(withActor: WithActor): WorkPlanStore {
       return run(
         token,
         SQL.writeVersioned,
-        [...args(documentId, plan), expectedStateVersion],
+        [
+          ...args(documentId, plan),
+          plan.dues === undefined ? null : JSON.stringify(plan.dues),
+          expectedStateVersion,
+        ],
         toVersionedPlan,
       );
     },

@@ -5929,6 +5929,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local3 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,80}(?<!\s)(?![\s\S])/;
   const local4 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,500}(?<!\s)(?![\s\S])/;
   const local5 = /^(?:0|[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)(?![\s\S])/;
+  const local6 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
+  const local7 = /^20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -5941,7 +5943,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['term'] === 'string') && local3.test(value['term']) && (typeof value['definition'] === 'string') && local4.test(value['definition']) && (((value['kind'] === 'term')) || ((value['kind'] === 'abbreviation'))) && Object.getOwnPropertyNames(value).length === 3))) { return false }; return true; })(value['terms']) &&
       (typeof value['expectedStateVersion'] === 'string') &&
       local5.test(value['expectedStateVersion']) &&
-      Object.getOwnPropertyNames(value).length === 4
+      (value['dues'] !== undefined ? (Array.isArray(value['dues']) && value['dues'].length <= 200 && ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['nodeId'] === 'string') && local6.test(value['nodeId']) && (typeof value['dueOn'] === 'string') && local7.test(value['dueOn']) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['dues'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['question', 'purposes', 'terms', 'expectedStateVersion', 'dues'].includes(key))
     )
   }
   })(),

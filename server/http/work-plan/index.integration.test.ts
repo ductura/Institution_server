@@ -163,8 +163,20 @@ it("a work id that is not one is the same 404 as another's work and reaches no d
 // SRV-PLAN-VERZIJA: the version of the plan on /plan-state.
 const planState = (id = "izmisljeni-rad") =>
   `http://127.0.0.1:${server.port}/api/v1/works/${id}/plan-state`;
-const VERSIONED_ROW = { ...ROW, stateVersion: "9007199254740994", lastClearedVersion: "3" };
-const VERSIONED = { ...STATE, stateVersion: "9007199254740994", lastClearedVersion: "3" };
+// SRV-ED-ROKOVI: the versioned answer carries the student's own chapter deadlines.
+const DUES = [{ nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", dueOn: "2027-01-15" }];
+const VERSIONED_ROW = {
+  ...ROW,
+  dues: DUES,
+  stateVersion: "9007199254740994",
+  lastClearedVersion: "3",
+};
+const VERSIONED = {
+  ...STATE,
+  dues: DUES,
+  stateVersion: "9007199254740994",
+  lastClearedVersion: "3",
+};
 
 it("reads the plan with both versions as decimal strings, a work never written as 0 and 0", async () => {
   query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
@@ -176,6 +188,7 @@ it("reads the plan with both versions as decimal strings, a work never written a
     purposes: [],
     terms: [],
     updatedAt: null,
+    dues: [],
     stateVersion: "0",
     lastClearedVersion: "0",
   });
@@ -184,7 +197,7 @@ it("reads the plan with both versions as decimal strings, a work never written a
   // Past 2^53 the text is passed on exactly; a JSON number would round it.
   expect(await kept.text()).toContain('"stateVersion":"9007199254740994"');
   expect(query.mock.calls[1]![0]).toMatch(/state_version::text AS "stateVersion"/u);
-  expect(query.mock.calls[1]![0]).toMatch(/collaboration\.get_work_plan\(\$1\)/u);
+  expect(query.mock.calls[1]![0]).toMatch(/collaboration\.get_work_plan_state\(\$1\)/u);
 });
 
 it("reads an emptied plan as no plan with the version it was emptied at", async () => {
@@ -193,6 +206,7 @@ it("reads an emptied plan as no plan with the version it was emptied at", async 
     purposes: [],
     terms: [],
     updatedAt: null,
+    dues: [],
     stateVersion: "5",
     lastClearedVersion: "5",
   };
@@ -215,15 +229,50 @@ it("writes the whole plan at the expected version through the conditional RPC", 
   expect(written.headers.get("cache-control")).toBe("no-store");
   expect(await written.json()).toEqual(VERSIONED);
   expect(query.mock.calls[0]![0]).toMatch(
-    /collaboration\.put_work_plan_v\(\$1, \$2, \$3::jsonb, \$4::jsonb, \$5::bigint\)/u,
+    /collaboration\.put_work_plan_dues_v\(\$1, \$2, \$3::jsonb, \$4::jsonb, \$5::jsonb, \$6::bigint\)/u,
   );
+  // Without dues the database keeps the deadlines kept: NULL, never [].
   expect(query.mock.calls[0]![1]).toEqual([
     "izmisljeni-rad",
     PLAN.question,
     JSON.stringify(PLAN.purposes),
     JSON.stringify(PLAN.terms),
+    null,
     "9007199254740993",
   ]);
+});
+
+it("passes the chapter deadlines on when given, and [] removes them", async () => {
+  query.mockResolvedValueOnce({ rows: [VERSIONED_ROW], rowCount: 1 });
+  const written = await put({ ...PLAN, dues: DUES, expectedStateVersion: "1" }, planState());
+  expect(written.status).toBe(200);
+  expect(((await written.json()) as { dues: unknown }).dues).toEqual(DUES);
+  expect(query.mock.calls[0]![1]![4]).toBe(JSON.stringify(DUES));
+  query.mockResolvedValueOnce({ rows: [VERSIONED_ROW], rowCount: 1 });
+  expect((await put({ ...PLAN, dues: [], expectedStateVersion: "1" }, planState())).status).toBe(
+    200,
+  );
+  expect(query.mock.calls[1]![1]![4]).toBe("[]");
+});
+
+it.each([
+  ["a day with a time", [{ nodeId: DUES[0]!.nodeId, dueOn: "2027-01-15T00:00:00.000Z" }]],
+  ["a short day", [{ nodeId: DUES[0]!.nodeId, dueOn: "2027-1-5" }]],
+  ["a 13th month", [{ nodeId: DUES[0]!.nodeId, dueOn: "2027-13-01" }]],
+  ["a year past 2099", [{ nodeId: DUES[0]!.nodeId, dueOn: "2100-01-01" }]],
+  ["a malformed block", [{ nodeId: "nije-uuid", dueOn: "2027-01-15" }]],
+  ["another key", [{ ...DUES[0]!, note: "x" }]],
+  ["not a list", DUES[0]],
+  ["201 chapters", Array.from({ length: 201 }, () => DUES[0]!)],
+])("refuses chapter deadlines with %s as 422 before the database", async (_n, dues) => {
+  const refused = await put({ ...PLAN, dues, expectedStateVersion: "1" }, planState());
+  expect(refused.status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it("the old write takes no deadlines: dues there is 422", async () => {
+  expect((await put({ ...PLAN, dues: DUES })).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
 });
 
 it("a write at a version that is no longer the plan's is 409 with no plan in the answer", async () => {
@@ -265,7 +314,7 @@ it("accepts the greatest version and refuses a plan that is not one at any versi
   query.mockResolvedValueOnce({ rows: [VERSIONED_ROW], rowCount: 1 });
   const top = await put({ ...PLAN, expectedStateVersion: "9223372036854775807" }, planState());
   expect(top.status).toBe(200);
-  expect(query.mock.calls[0]![1]![4]).toBe("9223372036854775807");
+  expect(query.mock.calls[0]![1]![5]).toBe("9223372036854775807");
   const bad = await put({ ...PLAN, question: "", expectedStateVersion: "1" }, planState());
   expect(bad.status).toBe(422);
   expect(query).toHaveBeenCalledTimes(1);
@@ -294,6 +343,17 @@ it("a versioned row of an unexpected shape is 503", async () => {
     { ...VERSIONED_ROW, stateVersion: "2", lastClearedVersion: "3" },
     { ...VERSIONED_ROW, lastClearedVersion: null },
     { ...VERSIONED_ROW, updatedAt: null },
+    // SRV-ED-ROKOVI: deadlines missing, malformed, or on a plan emptied since.
+    { ...VERSIONED_ROW, dues: undefined },
+    { ...VERSIONED_ROW, dues: [{ nodeId: DUES[0]!.nodeId, dueOn: "15. 1. 2027." }] },
+    { ...VERSIONED_ROW, dues: [{ nodeId: 7, dueOn: "2027-01-15" }] },
+    {
+      ...VERSIONED_ROW,
+      question: null,
+      purposes: [],
+      terms: [],
+      updatedAt: null,
+    },
   ]) {
     query.mockResolvedValueOnce({ rows: [row], rowCount: 1 });
     expect((await fetch(planState(), { headers: cookie })).status).toBe(503);

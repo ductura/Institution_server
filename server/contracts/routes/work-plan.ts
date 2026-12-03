@@ -34,6 +34,15 @@ import { MUTATION_GUARD } from "./shared.ts";
 // a canonical decimal string up to 2^63 - 1, never a JSON number (it may pass
 // 2^53). work.plan.put stays as it was on the wire and raises the version too
 // (SRV-PLAN-V1-ZATVORI closes it).
+//
+// SRV-ED-ROKOVI (ED-CIJELI B103; 20261221550000): the student's own deadline of
+// a chapter ("Rok poglavlja", set by the student alone) is kept with the plan:
+// `dues`, one calendar day per chapter, keyed by the id of its heading block as
+// a purpose is. Only work.plan.state.* carry it, as an optional field, so the
+// change is additive: the read always answers it, and a write without it keeps
+// the deadlines kept (an older device never erases them); `dues: []` removes
+// them. A deadline alone keeps the plan. work.plan.get and work.plan.put stay
+// as they were and keep the deadlines too. Who may is unchanged (owner only).
 
 const CODE_POINT = "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]";
 const END = "(?![\\s\\S])";
@@ -72,6 +81,18 @@ export const WORK_PLAN_TERM_KINDS = ["term", "abbreviation"] as const;
 const TermKind = Type.Union(WORK_PLAN_TERM_KINDS.map((kind) => Type.Literal(kind)));
 
 const Purpose = closed({ nodeId: BlockId, purpose: line(WORK_PLAN_PURPOSE_MAX) });
+/**
+ * A calendar day, YYYY-MM-DD, from 2000-01-01 to 2099-12-31; a day that does
+ * not exist (2027-02-30) is the server's to refuse (422).
+ */
+export const PlanDay = Type.String({
+  pattern: `^20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])${END}`,
+});
+/** The student's own deadline of one chapter (ED-CIJELI B103). */
+export const ChapterDue = closed({ nodeId: BlockId, dueOn: PlanDay });
+/** The summaries of existing routes do not change (contracts:breaking): the field says it. */
+const DUES_READ = `The student's own deadlines of the chapters (ED-CIJELI B103), always answered (an empty list when none): up to ${WORK_PLAN_MAX_ITEMS} of {nodeId, dueOn}, a block id once, dueOn a day YYYY-MM-DD. Owner only, as the plan.`;
+const DUES_WRITE = `The student's own deadlines of the chapters (ED-CIJELI B103): up to ${WORK_PLAN_MAX_ITEMS} of {nodeId, dueOn}, a block id once, dueOn a day that exists, YYYY-MM-DD from 2000-01-01 to 2099-12-31 (422 otherwise). Absent keeps the deadlines kept, an empty list removes them; a plan with no question, no purpose, no term and no deadline is emptied.`;
 const Term = closed({
   term: line(WORK_PLAN_TERM_MAX),
   definition: line(WORK_PLAN_DEFINITION_MAX),
@@ -173,6 +194,10 @@ export const WorkPlanVersionedState = closed({
   updatedAt: Type.Union([Instant, Type.Null()]),
   stateVersion: WorkPlanVersion,
   lastClearedVersion: WorkPlanVersion,
+  /** Always answered; optional only so that the field is additive on the wire. */
+  dues: Type.Optional(
+    Type.Array(ChapterDue, { maxItems: WORK_PLAN_MAX_ITEMS, description: DUES_READ }),
+  ),
 });
 
 /** The whole plan and the version it was written over. */
@@ -181,6 +206,10 @@ export const WorkPlanVersionedInput = closed({
   purposes: Type.Array(Purpose, { maxItems: WORK_PLAN_MAX_ITEMS }),
   terms: Type.Array(Term, { maxItems: WORK_PLAN_MAX_ITEMS }),
   expectedStateVersion: WorkPlanVersion,
+  /** Absent keeps the deadlines kept; an empty list removes them. */
+  dues: Type.Optional(
+    Type.Array(ChapterDue, { maxItems: WORK_PLAN_MAX_ITEMS, description: DUES_WRITE }),
+  ),
 });
 
 const VERSIONS =
