@@ -10,5 +10,6 @@ export {
   type SourceProofImage,
   type SourceProofInput,
   type SourceProofList,
+  type SourceProofRemove,
   type SourceProofs,
 } from "./source-proofs.ts";

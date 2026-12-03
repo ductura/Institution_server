@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6779);
+SELECT plan(6800);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -677,6 +677,8 @@ SELECT bag_eq(
     'add_source_proof(p_assignment_id uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app',
     'source_proofs(p_assignment_id uuid, p_source_id uuid, p_student_id uuid) definer app',
     'read_source_proof_image(p_assignment_id uuid, p_source_id uuid, p_proof_id uuid, p_student_id uuid) definer app',
+    -- SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): the student removes one proof, softly, with an audit row.
+    'remove_source_proof(p_assignment_id uuid, p_source_id uuid, p_proof_id uuid) definer app',
     'refuse_deadline_extension_change()',
     'reject_late_submission_exception_change()',
     'grant_late_submission_exception(p_assignment_id uuid, p_student_id uuid, p_until_at timestamp with time zone, p_reason_id text) definer app',
@@ -1276,8 +1278,19 @@ FROM (VALUES
 -- SRV-OP-SESIJE-UZIVO: the live sessions. Only the web role executes the four
 -- RPCs, the helpers are the owner's alone. The administrator reads the own
 -- institution's live sessions, any other account ZD403; the operator RPCs
--- (behind step 8 in the server) only need a session. Rows, roles, pages and
--- counts are in 311-operator-sessions-live.sql.
+-- (also behind step 8 in the server) only an account in
+-- identity.platform_operator, any other ZD403. Petra is made an operator
+-- below (as a superuser, the only writer). Rows, roles, pages, counts and the
+-- table's own access are in 311-operator-sessions-live.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin
+                      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                      AND r.rolname <> 'ductus_identity')
+    AND NOT has_table_privilege('public', c.oid, 'SELECT')
+    AND NOT has_table_privilege('ductus_identity', c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE'),
+  'SRV-OP-SESIJE-UZIVO: platform_operator has forced RLS, its owner only reads it and no other role holds a right')
+  FROM pg_class c WHERE c.oid = 'identity.platform_operator'::regclass;
+INSERT INTO identity.platform_operator (user_id, institution_id) VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
@@ -1294,7 +1307,7 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['identity.live_session_rows(boolean)', 'identity.live_sessions_admin_scope()',
-       'identity.live_sessions_require_session()', 'identity.live_sessions_page(boolean,timestamptz,uuid)',
+       'identity.live_sessions_operator_scope()', 'identity.live_sessions_page(boolean,timestamptz,uuid)',
        'identity.live_sessions_counts(boolean)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-OP-SESIJE-UZIVO: the helpers of the live sessions are private to their owner'
@@ -1315,12 +1328,15 @@ FROM (VALUES
 SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.operator_live_sessions(NULL, NULL)'), c.result,
   format('SRV-OP-SESIJE-UZIVO: %s reads every live session (operator RPC): %s', c.actor, c.result))
 FROM (VALUES
-  ('iva', '10'), ('tomo', '10'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+  ('petra', '10'), ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'),
+  ('ana', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(sum(sessions), 0)::text FROM app.operator_live_session_counts()'), c.result,
   format('SRV-OP-SESIJE-UZIVO: %s counts every live session (operator RPC): %s', c.actor, c.result))
 FROM (VALUES
-  ('vesna', '10'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+  ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- SRV-1304 (plan M10.2, M10.7): the dry run of the data classes. Only the web
 -- role executes it, with no institution from the caller; only the administrator
@@ -1909,6 +1925,18 @@ FROM (VALUES
   ('dora', '{ana}', 'ZD403'), ('dora', 'NULL', 'ZD403'), ('marko', '{ana}', 'ZD403'), ('iva', '{ana}', 'ZD403'),
   ('petra', '{ana}', 'ZD403'), ('lea', '{ana}', 'ZD403'), ('anon', '{ana}', 'ZD401')
 ) AS c (actor, student, result);
+-- SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): only the student of the work removes a
+-- proof, once; a reader does not. The rest (softness, the audit trail, the
+-- bound) is in 160-source-proof-access.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT ''ok'' FROM institution.remove_source_proof({z1}, {pf_src}, {pf_ana})'), 1, 5),
+  c.result, format('C-40 (%s): %s removes Ana''s proof: %s', c.n, c.actor, c.result)
+)
+FROM (VALUES
+  (1, 'dora', 'ZD403'), (2, 'vesna', 'ZD403'), (3, 'marko', 'ZD403'), (4, 'iva', 'ZD403'), (5, 'boris', 'ZD403'),
+  (6, 'nina', 'ZD403'), (7, 'petra', 'ZD403'), (8, 'lea', 'ZD403'), (9, 'tomo', 'ZD403'), (10, 'anon', 'ZD401'),
+  (11, 'ana', 'ok'), (12, 'ana', 'ZD403')
+) AS c (n, actor, result) ORDER BY c.n;
 -- 1i. SRV-1108: deadline extensions (institution.deadline_extension) only
 -- through their RPCs; the web role has no privilege or policy on the table.
 -- One cell per actor on Z1 of K1; the rest (scope, effective deadline,

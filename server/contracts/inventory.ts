@@ -436,6 +436,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7047672399",
   },
+  // SRV-ED-IZVOR-POTVRDA-UKLONI (ED-CIJELI, C-40): removing one proof of a source; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/[proofId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7379938328",
+  },
   // SRV-1101 (Val 11, C-12): the text checks and Lekta profile of the institution; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/text-check-config/route.ts": {
     methods: ["GET"],
