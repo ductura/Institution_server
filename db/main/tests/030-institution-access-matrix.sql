@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6932);
+SELECT plan(6998);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -246,6 +246,8 @@ SELECT bag_eq(
         'assignment_code_tests',
         -- SRV-ASIST-PREKIDAC: the assistant switch per course; cells in 255-assistant-course-switch.sql.
         'course_assistant_setting',
+        -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 315-notification-archive.sql.
+        'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
@@ -339,6 +341,7 @@ SELECT bag_eq(
     'course_copy_request: course_copy_request_owner ALL to ductus_identity',
     'mentor_note: mentor_note_read SELECT to ductus_app',
     'notification: notification_owner ALL to ductus_identity',
+    'notification_muted_kinds: notification_muted_kinds_owner ALL to ductus_identity',
     'course_holder: course_holder_owner ALL to ductus_identity',
     'course_holder: course_holder_read SELECT to ductus_app',
     'course_assistant: course_assistant_owner ALL to ductus_identity',
@@ -703,6 +706,16 @@ SELECT bag_eq(
       'list_notifications(p_before uuid, p_reminder_seconds integer) definer app',
       'list_revision_notifications(p_before uuid) definer app',
       'read_notification(p_id uuid) definer app',
+      -- SRV-OBAV-ARHIVA: the archive, the snooze and the muted kinds of notifications (315).
+      'archive_notification(p_id uuid) definer app',
+      'snooze_notification(p_id uuid, p_until timestamp with time zone) definer app',
+      'restore_notification(p_id uuid) definer app',
+      'notification_states(p_ids uuid[]) definer app',
+      'muted_notification_kinds() definer app',
+      'set_muted_notification_kinds(p_kinds text[]) definer app',
+      'notification_kind_order()',
+      'is_notification_kinds(p_kinds text[])',
+      'own_notification_for_update(p_user uuid, p_id uuid)',
     'guard_merlin_package()',
     'refuse_merlin_package_download_change()',
     'merlin_package_visible(p_assignment_id uuid, p_student_ids uuid[])',
@@ -1136,6 +1149,22 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
     AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   'PIL-K-IZJAVA-SRV: audit.declaration_required_event has forced RLS, the identity owner and no privilege for another role')
   FROM pg_class c WHERE c.oid = 'audit.declaration_required_event'::regclass;
+-- The trail of the archive, snooze and muted kinds of notifications (audit.notification_state_event), SRV-OBAV-ARHIVA.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_identity'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'SRV-OBAV-ARHIVA: audit.notification_state_event has forced RLS, the identity owner and no privilege for another role')
+  FROM pg_class c WHERE c.oid = 'audit.notification_state_event'::regclass;
+-- The muted kinds of notifications (institution.notification_muted_kinds), SRV-OBAV-ARHIVA.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_identity'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'SRV-OBAV-ARHIVA: institution.notification_muted_kinds has forced RLS, the identity owner and no privilege for another role')
+  FROM pg_class c WHERE c.oid = 'institution.notification_muted_kinds'::regclass;
 -- The trail of the profile tools of an assignment (audit.profile_tools_event), SRV-ED-PROFIL-ALATI.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (
@@ -2909,13 +2938,13 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
                         'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
-                        'course_assistant_setting'])
+                        'course_assistant_setting', 'notification_muted_kinds'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'mentor_working_style', 'course_copy_request') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -3695,6 +3724,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.add_work_interview_note(text,text,text,bytea)'),
   ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
   ('institution.admin_create_course(text,text,text,uuid)'), ('institution.allow_student_return(uuid,uuid)'),
+  -- SRV-OBAV-ARHIVA: every actor and case is in 315-notification-archive.sql.
+  ('institution.archive_notification(uuid)'), ('institution.snooze_notification(uuid,timestamp with time zone)'),
+  ('institution.restore_notification(uuid)'), ('institution.notification_states(uuid[])'),
+  ('institution.muted_notification_kinds()'), ('institution.set_muted_notification_kinds(text[])'),
   -- 306-teacher-open-course.sql
   ('institution.admin_resolve_teacher_course(uuid,text,uuid)'), ('institution.admin_teacher_courses()'),
   ('institution.teacher_open_course(text,text,text)'),
