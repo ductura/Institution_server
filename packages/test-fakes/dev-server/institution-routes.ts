@@ -31,6 +31,9 @@ function taughtAssignment(state: State, account: Account | null, id: string): As
 }
 
 /** institution.ai_policy_rank: later in the list is more permissive. */
+/** When a seeded membership began; the seed records no enrolment time (student.enrollments.get). */
+const SEEDED_ENROLLED_AT = "2026-10-01T08:00:00.000Z";
+
 const AI_POLICIES = ["prohibited", "partially_allowed", "encouraged"] as const;
 
 /**
@@ -151,10 +154,32 @@ export const INSTITUTION_HANDLERS: Handlers = {
       return { error: "expired_code" };
     }
     course.studentIds.push(account.id);
+    (course.enrolledAt ??= new Map()).set(account.id, now.toISOString());
     const outcome = state.assignments.some((a) => a.courseId === course.id)
       ? "enrolled"
       : "enrolled_no_assignment";
     return { status: 200, body: { outcome, courseId: course.id } };
+  },
+  // SRV-STUDENT-KOLEGIJI: the caller's own enrolments, with or without an assignment.
+  "student.enrollments.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    const enrollments = state.courses
+      .filter((course) => course.studentIds.includes(account.id))
+      .map((course) => {
+        const group = course.groups.find((g) => g.studentIds.includes(account.id));
+        return {
+          courseId: course.id,
+          courseName: course.name,
+          academicYear: course.academicYear,
+          group: group === undefined ? null : { id: group.id, name: group.name },
+          enrolledAt: course.enrolledAt?.get(account.id) ?? SEEDED_ENROLLED_AT,
+        };
+      })
+      .sort(
+        (a, b) =>
+          a.courseName.localeCompare(b.courseName, "hr") || a.courseId.localeCompare(b.courseId),
+      );
+    return { status: 200, body: { enrollments } };
   },
   // SRV-02 (PO-7): the notice of the current version was read; the first time is kept.
   "student.notice-read.post": ({ state, account, params, body, now }) => {

@@ -152,7 +152,7 @@ export const consultationConfirmationPost = defineRoute({
   method: "POST",
   path: "/api/v1/works/{documentId}/consultation-records/{recordId}/confirmation",
   inventory: "app/api/works/[documentId]/consultation-records/[recordId]/confirmation/route.ts",
-  access: "owner_or_course_teacher",
+  access: "student_owner",
   summary:
     "The student who owns the work answers a consultation record the teacher wrote: {state: confirmed} with no objection, or {state: objected} with the objection, at most 8 KiB. Only the owner answers, once; the teacher, anyone else or a record of another work reads as 404, a second answer is 409, a confirmation with a text or an objection without one is 422. Answers 201 with the answer and its whole-minute time.",
   request: {

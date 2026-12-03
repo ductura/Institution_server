@@ -642,6 +642,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
+    -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
+    'student_enrollments() definer app',
     -- FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell.
     'upcoming_deadlines(p_limit integer) definer app',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
@@ -3270,7 +3272,7 @@ CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'mar
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY q.n, a.k;
 
--- 8b. SRV-ED-ZAPISNIK-POTVRDA (20261221380000, D17): the answer to a
+-- 8b. SRV-ED-ZAPISNIK-POTVRDA (20261221430000, D17): the answer to a
 -- consultation record. An invented record of Vesna on Ana's work, written
 -- directly, so that the student owner can answer it (she comes first, and the
 -- call is counted only when it returns); the rest is in 163.
@@ -3512,6 +3514,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.set_work_interview_appointment(text,uuid,text,timestamp with time zone)'),
   ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
+  ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
   ('institution.withdraw_mentorship_request(uuid)'),
