@@ -54,6 +54,18 @@ const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
 const EVIDENCE = { ...ORIGIN, "ductus-protocol": "1" };
 const SEGMENT = evidenceSegment(createState());
+// SRV-USTANOVA-ZNAK: an invented 1x1 PNG as the logo of the display mark.
+const BRANDING_BODY = {
+  shortLabel: "DEMO",
+  universityNameHr: "Izmišljeno sveučilište",
+  universityNameEn: "Invented University",
+  sourceUrl: "https://primjer.invalid/znak.png",
+  permissionNote: "Izmišljena napomena o dopuštenju.",
+  logoMediaType: "image/png",
+  logoBase64:
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+};
+const BRANDING_LOGO_SHA256 = "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817";
 const commit = (txid: string, baseRevision: number): Step => ({
   path: "/api/v1/evidence/commit",
   as: "student",
@@ -2750,6 +2762,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         defaultWorkLanguage: "hr",
       },
     },
+  },
+  // SRV-USTANOVA-ZNAK: the display mark; the logo is asked after the PUT stores it.
+  "institution.branding.get": {
+    request: { path: "/api/v1/institution/branding", as: "student" },
+  },
+  "institution.branding.put": {
+    request: {
+      path: "/api/v1/institution/branding",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: BRANDING_BODY,
+    },
+  },
+  "institution.branding-logo.get": {
+    before: [
+      {
+        path: "/api/v1/institution/branding",
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: BRANDING_BODY,
+      },
+    ],
+    request: { path: `/api/v1/institution/branding/logo/${BRANDING_LOGO_SHA256}`, as: "student" },
   },
   "student.qual-materials.get": {
     prepare: seedQualMaterialOfStudent,

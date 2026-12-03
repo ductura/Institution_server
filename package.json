@@ -51,6 +51,7 @@
     "db:provision:worker": "node scripts/db/provision-worker.ts",
     "db:provision:auth": "node scripts/db/provision-auth.ts",
     "db:seed": "docker compose exec -T postgres-main psql -U ductus -d ductura -v ON_ERROR_STOP=1 -q < db/main/local/seed.sql",
+    "db:seed:branding": "docker compose exec -T postgres-main psql -U ductus -d ductura -v ON_ERROR_STOP=1 -q < db/main/local/seed-institution-branding.sql",
     "db:migrate": "pnpm db:migrate:main && pnpm db:migrate:logs && pnpm db:migrate:legal",
     "db:migrate:main": "pnpm db:provision && node scripts/db/migrate-locked.ts --url \"postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura?sslmode=disable&role=ductus_migrator\" && pnpm db:provision:app && pnpm db:provision:worker && pnpm db:provision:auth",
     "db:provision:logs": "docker compose exec -T postgres-logs psql -U ductus -d ductus_logs -v ON_ERROR_STOP=1 -q < db/logs/local/migrator.sql",
