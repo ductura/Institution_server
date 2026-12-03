@@ -110,6 +110,13 @@ const commentView = (standing: boolean) =>
       }),
     ),
     /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    round: Type.Optional(
+      Type.Union([Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }), Type.Null()], {
+        description:
+          "ED-KOM-OBAVEZNO-KRUG (D53): the round of the thread, derived: 1 plus the number of submissions (a withdrawn one included) of the work with a revision below the thread's revision. Null when the thread has no revision or the work's submissions are not known to the caller's reader.",
+      }),
+    ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
     mandatory: Type.Optional(
       Type.Boolean({
         description:
