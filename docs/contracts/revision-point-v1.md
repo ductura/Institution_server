@@ -1,6 +1,6 @@
 # Ručna točka verzije v1
 
-**Status: ugovor zadatka SRV-ED-VERZIJA-TOCKA** (`srv-ed-verzija-tocka`, `Risk: critical`). Izvor je nalog na Ductus#2063: serverski dio za ED-CIJELI, stavka 15 (B74, „Spremi točku”) iz `docs/nalazi/paritet-editor-3.md` (WEB grana `ed/cijeli-editor`) i iz lab BLOK-a c.7345805273. Ugovor je aditivan: nova ruta i jedno novo neobavezno polje; nijedna postojeća ruta, polje ni funkcija se ne mijenja. API 1.220.0.
+**Status: ugovor zadatka SRV-ED-VERZIJA-TOCKA** (`srv-ed-verzija-tocka`, `Risk: critical`). Izvor je nalog na Ductus#2063: serverski dio za ED-CIJELI, stavka 15 (B74, „Spremi točku”) iz `docs/nalazi/paritet-editor-3.md` (WEB grana `ed/cijeli-editor`) i iz lab BLOK-a c.7345805273. Ugovor je aditivan: nova ruta i jedno novo neobavezno polje; nijedna postojeća ruta, polje ni funkcija se ne mijenja. API 1.221.0.
 
 Kod:
 

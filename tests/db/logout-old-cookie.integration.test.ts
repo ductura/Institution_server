@@ -119,6 +119,7 @@ import {
   createSettingsReadRoutes,
   createSettingsValuesPutRoute,
   createSourceLookupRouteFor,
+  createSourceSearchRouteFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -2964,6 +2965,11 @@ const SESSION_ROUTES = {
     body: () => ({ kind: "doi", identifier: "10.99999/izmisljeni" }),
     live: 503,
   },
+  "sources.search.post": {
+    path: "/api/v1/sources/search",
+    body: () => ({ query: "izmisljeni rad" }),
+    live: 503,
+  },
   "institution.assignment.get": {
     method: "GET",
     path: `/api/v1/institution/assignments/${ASSIGNMENT}`,
@@ -3145,6 +3151,7 @@ const FACTORIES = [
   "createTeacherWorkingCriteriaRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createSourceLookupRouteFor",
+  "createSourceSearchRouteFor",
   "createPublicVerificationRoutesFor",
   "createDownloadsManifestRoute",
   "createSettingsValuesPutRoute",
@@ -3324,6 +3331,7 @@ const MOUNTED = [
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   createSourceLookupRouteFor(databases.main, ENV),
+  createSourceSearchRouteFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
   createDownloadsManifestRoute(),
   createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),
@@ -3725,6 +3733,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-reports.get" ||
         id === "support.problem-report-status.post" ||
         id === "sources.lookup.post" ||
+        id === "sources.search.post" ||
         id === "course.aggregate.get" ||
         id.startsWith("analysis.") ||
         id.startsWith("institution.") ||

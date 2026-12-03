@@ -118,6 +118,7 @@ describe("fake server over HTTP", () => {
     // teacher.assignment-submissions.post (DAN-903-1) five, as the fast path;
     // student.enrollments.post and student.notice-read.post (SRV-02) five each;
     // the four mutation routes of SRV-03 five each; student.submission-notes.post (SRV-19) five;
+    // sources.search.post (SRV-ED-IZVORI-PRETRAGA) five, as the lookup;
     // sources.lookup.post (SRV-7D) five, plus the work-source mutations (SRV-7C);
     // the detailed process summary (SRV-9D) adds five more.
     // public.verification.post (SRV-9B) four.
@@ -217,7 +218,7 @@ describe("fake server over HTTP", () => {
     // FUN-VJEZBA-RUBRIKA-OBJAVA-SRV: the teacher PUT adds five framing vectors.
     // SRV-ED-IZVOR-POTVRDA-UKLONI: student.source-proof.delete adds five framing vectors.
     // SRV-ED-VERZIJA-TOCKA: work.checkpoints.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1029);
+    expect(VECTORS.length - overHttp.length).toBe(1034);
     expect(
       VECTORS.filter(
         (v) =>
