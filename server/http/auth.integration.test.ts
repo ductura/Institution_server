@@ -1,5 +1,5 @@
 // Login over real HTTP against the fake OIDC provider in each of its four
-// modes (S-1E-a, DAN-808; docs/PLAN.md, test table: "četiri načina lažnog
+// modes (S-1E-a, DAN-808; docs/PLAN.md (removed; rev. fd0002ef), test table: "četiri načina lažnog
 // OIDC-a"): success, refuse, expired and unavailable. The server runs the
 // real pipeline, router and login routes; only the database ports are in
 // memory. Accounts and values are invented (D-09: the fake provider runs

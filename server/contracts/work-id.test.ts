@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { isWorkId, WORK_ID_MAX, workIdFromPath } from "./index.ts";
 
-// Cases from docs/PLAN.md §6, "Pomoćne funkcije" (S-1H.1-c). Invented ids only.
+// Cases from docs/PLAN.md (removed; rev. fd0002ef) §6, "Pomoćne funkcije" (S-1H.1-c). Invented ids only.
 describe("isWorkId", () => {
   it("accepts a valid id and a UUID as open_work makes it", () => {
     expect(isWorkId("doc-izmisljeni-1")).toBe(true);

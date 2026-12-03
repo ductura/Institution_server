@@ -13,7 +13,7 @@ Server s prijavom preko simulatora AAI@EduHr, migracijama i izmišljenim ustanov
 
 ```bash
 pnpm install
-pnpm build              # jedan ulaz server/server.ts -> jedna datoteka dist/server.js (esbuild)
+pnpm build              # esbuild: server/server.ts -> dist/server.js i server/worker-main.ts -> dist/worker.js (bez source mapa)
 pnpm start              # node --disallow-code-generation-from-strings dist/server.js (DAN-772); traži APP_DATABASE_URL, sluša na HOST:PORT (zadano 127.0.0.1:4000)
 pnpm typecheck          # TypeScript strict, bez izlaznih datoteka
 pnpm lint               # ESLint nad cijelim repoom, bez upozorenja
@@ -35,7 +35,7 @@ pnpm dev:lazni-server   # lažni dev server iz @ductura/test-fakes (samo lokalni
 pnpm release:check      # provjera izdanja (release:stage, release:tag i release:tarball su dijelovi tog tijeka)
 ```
 
-Pregled okoline za produkciju je u [docs/OPERATIONS.md](docs/OPERATIONS.md), postavljanje u [docs/DEPLOY.md](docs/DEPLOY.md) i [docs/STAGING.md](docs/STAGING.md). Kod je u TypeScriptu. Server se za pokretanje gradi u `dist/server.js` (`pnpm build`); skripte i testovi se pokreću izravno (Node 24, `tsx`), bez koraka prevođenja. Neispravna okolina zaustavlja pokretanje prije slušanja, s izlaznim kodom 78 (`EXIT_CONFIGURATION`) i retkom `startup.refused` koji imenuje varijablu, nikad vrijednost (`server/config`). Baza se pri pokretanju ne otvara: `server/database` se spaja pri prvom upitu, jedan pool po bazi (`main`, `logs`, `legal`), pa baza koja ne radi ruši samo vlastite pozive (prijava `APP_DATABASE_URL`).
+Pregled okoline za produkciju je u [docs/OPERATIONS.md](docs/OPERATIONS.md), postavljanje u [docs/DEPLOY.md](docs/DEPLOY.md) i [docs/STAGING.md](docs/STAGING.md). Kod je u TypeScriptu. Server se za pokretanje gradi u `dist/server.js`, a radnik u `dist/worker.js` (`pnpm build`); skripte i testovi se pokreću izravno (Node 24, `tsx`), bez koraka prevođenja. Neispravna okolina zaustavlja pokretanje prije slušanja, s izlaznim kodom 78 (`EXIT_CONFIGURATION`) i retkom `startup.refused` koji imenuje varijablu, nikad vrijednost (`server/config`). Baza se pri pokretanju ne otvara: `server/database` se spaja pri prvom upitu, jedan pool po bazi (`main`, `logs`, `legal`), pa baza koja ne radi ruši samo vlastite pozive (prijava `APP_DATABASE_URL`).
 
 ### Lokalni računi
 
@@ -75,6 +75,7 @@ Za taj prolaz stog treba montirane studentske rute za upis, zadatke, obavijest i
 | `infra/`            | Dockerfile slike lažnog OIDC-a, PostgreSQL-a i weba (lokalni stog i CI)                                                                                                                                                 |
 | `docs/`             | Dokumentacija na hrvatskom (`plan/` je snimka kanonskog plana, `contracts/` ugovori, `adr/`); vidi [Pravilnik koda](docs/CODE_STYLE.md) i [Kartu servera](docs/server-map.md) (područja, dopušteni uvozi, tok zahtjeva) |
 | `scripts/`          | Alati repoa (lokalna lint pravila, gate, CI u `scripts/ci/`, `db/`, `lokalno/`, `stack/`, `release/`, skener zabranjenih izraza)                                                                                        |
+| `spikes/`, `fuzz/`  | Istraživački pokusi (`spikes/`) i fuzz ulazi za DOCX (`fuzz/`); nisu dio produkcijskog koda                                                                                                                             |
 | `tests/`            | Testovi alata repoa (lint, formatiranje), ugovora (`tests/contracts`) i sloja baze (`tests/db`)                                                                                                                         |
 
 Kanonski plan razvoja je u repozitoriju `ductura/.github` (`docs/plan/PLAN-MIGRACIJE.md`); ovdje je samo snimka [docs/plan/PLAN-MIGRACIJE.md](docs/plan/PLAN-MIGRACIJE.md) koja se ne uređuje. Pravila za agente su u [CLAUDE.md](CLAUDE.md) i [AGENTS.md](AGENTS.md).
@@ -125,7 +126,7 @@ Svi podaci u testovima su izmišljeni (`student-a@primjer.invalid`).
 `.github/workflows/ci.yml` (okidači: PR, a push u `main` i `migracija/kopija-ductus-backend`) ima tri posla uz zbirni `ci-ok`:
 
 - `scope` razvrstava promjene (`scripts/ci/scope.ts`, pravila u [scripts/ci/README.md](scripts/ci/README.md)).
-- `checks` („Provjere i testovi”) ima pet grana (`provjere`, `1/4` do `4/4`). Grana `provjere` pokreće statičke provjere (tipovi, knjiga migracija, lint, formatiranje, test jednakosti, probno izdanje, zaštita ugovora, slike), a četiri grane dijele vitest projekte unit i integration po datotekama (`vitest --shard`); svojstveni testovi rade na granama 3/4 i 4/4.
+- `checks` („Provjere i testovi”) ima šest grana (`provjere`, `svojstveni`, `1/4` do `4/4`). Grana `provjere` pokreće statičke provjere (tipovi, knjiga migracija, Squawk, lint, formatiranje, poveznice dokumenata, test jednakosti, probno izdanje, zaštita ugovora, slike, SBOM), grana `svojstveni` svojstvene testove, a četiri numerirane grane dijele vitest projekte unit i integration po datotekama (`.github/workflows/shard-plan.ts`). PR samo s dokumentima ima jednu granu, `dokumenti`.
 - `database` („PostgreSQL i pgTAP”) ima tri grane (`shard: [1, 2, 3]`). Podiže PostgreSQL 17 nativno iz PGDG repoa, bez Dockera, primjenjuje migracije kroz `scripts/db/migrate-locked.ts` i dijeli po datotekama projekte `database` i `integration-pg` te pgTAP matricu (`pnpm test:db:native`).
 - `ci-ok` je jedini zbirni status. PR prema `main` ili `migracija/kopija-ductus-backend` (`DOCS_BASES` u `scripts/ci/scope.ts`) u kojem su samo dokumenti s točnog popisa (`DOCS_ONLY_PATHS` u `scripts/ci/docs-allowlist.ts`) radi samo formatiranje i provjeru poveznica dokumenata, preskače ostale provjere i posao baze i prolazi `ci-ok`; pad bilo kojeg potrebnog posla ruši `ci-ok`. Svaki push i PR prema drugoj grani uvijek rade puni profil.
 
@@ -136,11 +137,11 @@ Akcije su prikvačene na puni SHA. Uz `ci.yml` postoje `engineering-gate.yml`, `
 - Prijava: studenti i nastavnici se prijavljuju isključivo preko AAI@EduHr (D-09); tok i sesije su u `server/http/auth.ts` i `auth-flow.ts`, a `server/server.ts` ih montira kroz `createAuthRoutes`. Sesija je kolačić, a pristup sadržaju određuje baza iz odnosa (student u kolegiju, nastavnik zadatka, mentor rada). Privremena testna zamjena prijave (`Authorization: Bearer <id korisnika>`) uklonjena je s kosturom (DAN-1537) i ne radi.
 - Lažni OIDC pružatelj (`packages/test-fakes/oidc/`, „Demo prijava”): samo lokalno i u CI-ju (D-09), računi su izmišljeni. Pokreće ga `pnpm lokalno` (port 8090) ili ručno `pnpm exec tsx packages/test-fakes/oidc/server.ts`. `FAKE_OIDC_MODE` bira način rada: `success` (zadano), `refuse`, `expired`, `unavailable`. S `NODE_ENV` različitim od praznog, `development` i `test` ne pokreće se.
 - Baza: PostgreSQL 17, tri baze (`db/main`, `db/logs`, `db/legal`) s migracijama i RLS-om; web proces radi pod prijavom `ductus_app` kroz `withActor` (`server/database`). Memorijska baza kostura uklonjena je (DAN-1537).
-- Pozadinski poslovi: prvi radnik (potpis potvrda na čekanju, `server/worker/signing`) postoji kao modul, a ulazna točka procesa radnika je još planirana ([server/worker/README.md](server/worker/README.md)).
+- Pozadinski poslovi: prvi radnik (potpis potvrda na čekanju, `server/worker/signing`) postoje kao moduli (potpis potvrda, kontrolne točke rekonstrukcije, presuda predaje), a proces radnika gradi `server/worker-main.ts` u `dist/worker.js` i pokreće se odvojeno od web procesa ([server/worker/README.md](server/worker/README.md)).
 
 ## API
 
-Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Ugovor ima 363 operacije (`openapi/v1.json`). Nijedna nije ugovorena, a nemontirana: popis takvih ruta (`CONTRACT_ONLY` u `server/contracts/inventory.ts`) je prazan otkad je montirana zadnja, `ops.events.get` (DAN-843-2); `tests/contracts/contract-only.test.ts` čuva da popis odgovara montiranim rutama. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
+Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Ugovor ima 442 operacije (`openapi/v1.json`). Nijedna nije ugovorena, a nemontirana: popis takvih ruta (`CONTRACT_ONLY` u `server/contracts/inventory.ts`) je prazan otkad je montirana zadnja, `ops.events.get` (DAN-843-2); `tests/contracts/contract-only.test.ts` čuva da popis odgovara montiranim rutama. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
 
 Stare rute kostura `/api/documents` uklonjene su (DAN-1537) i odgovaraju 404.
 
@@ -158,4 +159,4 @@ Ugovor je izvor koda (DAN-736, Ductura U4). Svaka ruta ima shemu u `server/contr
 
 Promjena koja lomi postojeće klijente nije dopuštena unutar iste glavne verzije. CI na svakom PR-u pokreće `pnpm contracts:breaking` prema ciljnoj grani. Zaštita je zatvorena prema zadanome (Ductus#87, c.6880838648): sheme se normaliziraju (sortirani ključevi, bez `description`, `example`, `examples` i `title`), a svaka preostala razlika postojeće rute, parametra, polja, statusa (i statusa greške), zaglavlja ili `x-*` ključa ruši CI, bez zaključivanja o tome sužava li ili proširuje (`anyOf`, `format`, ograničenja). Sigurne su samo: nova ruta ili metoda; novo neobavezno polje u odgovoru; novo neobavezno polje u zahtjevu kad je objekt i prije i poslije zatvoren (`additionalProperties: false`), jer ga nijedan stari zahtjev nije mogao poslati; promjena `description`, `example`, `examples` ili `title`. Nalaz je oblika `GET /api/v1/x <JSON pointer>: field removed`. Lomljiva promjena je nova glavna verzija, novi dokument i nova putanja.
 
-Popis ruta je preslika inventara iz Ductusa (`server/contracts/inventory.ts`). Ruta izvan inventara ruši test. Svaka datoteka inventara ima shemu; popis `PENDING` je prazan i smije se samo smanjivati. Trenutačna verzija ugovora je 1.146.0 (`server/contracts/version.ts`).
+Popis ruta je preslika inventara iz Ductusa (`server/contracts/inventory.ts`). Ruta izvan inventara ruši test. Svaka datoteka inventara ima shemu; popis `PENDING` je prazan i smije se samo smanjivati. Trenutačna verzija ugovora je 1.218.0 (`server/contracts/version.ts`).

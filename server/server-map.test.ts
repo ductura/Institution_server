@@ -45,13 +45,13 @@ const REQUIRED_AREAS = [
   "backup",
   "deletion",
   "downloads",
-  // PLAN.md §3 area, made by DAN-815 b1 (VS-1 narrow cut, evidence/commit).
+  // PLAN.md §3 area (old rev. fd0002ef), made by DAN-815 b1 (VS-1 narrow cut, evidence/commit).
   "evidence",
-  // PLAN.md §3 area, made by DAN-851-1b (S-M-1, interface language).
+  // PLAN.md §3 area (old rev. fd0002ef), made by DAN-851-1b (S-M-1, interface language).
   "profile",
-  // PLAN.md §3 area, made by DAN-852-1 (S-M-2a, courses and enrolment codes).
+  // PLAN.md §3 area (old rev. fd0002ef), made by DAN-852-1 (S-M-2a, courses and enrolment codes).
   "institution",
-  // PLAN.md §3 area, made by DAN-851-2b (S-M-2, problem report).
+  // PLAN.md §3 area (old rev. fd0002ef), made by DAN-851-2b (S-M-2, problem report).
   "support",
   "source-lookup",
   // SRV-9B (Ductus#2028 c.7041664094, ✓ C-6): the public check of a receipt.
