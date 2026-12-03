@@ -2,7 +2,7 @@ import { deflateSync } from "node:zlib";
 
 import { describe, expect, it } from "vitest";
 
-import { LOGO_MAX_BYTES, readLogo } from "./image.ts";
+import { LOGO_MAX_BYTES, LOGO_MAX_SCANLINE_BYTES, readLogo } from "./image.ts";
 import { parseBrandingBody } from "./input.ts";
 
 // Invented images: headers and filler built here, never a real mark.
@@ -255,6 +255,23 @@ describe("readLogo", () => {
       width: 4096,
       height: 4096,
     });
+  });
+
+  it("refuses image data that would inflate past the cap, before inflating it", () => {
+    // Whole, valid PNGs of blank scanlines: small files, large images.
+    expect(scanlineBytes(1448, 1448)).toBeLessThanOrEqual(LOGO_MAX_SCANLINE_BYTES);
+    expect(readLogo("image/png", b64(png(1448, 1448)))).toMatchObject({ width: 1448 });
+    expect(scanlineBytes(2048, 2048)).toBeGreaterThan(LOGO_MAX_SCANLINE_BYTES);
+    const over = png(2048, 2048);
+    expect(over.length).toBeLessThan(LOGO_MAX_BYTES);
+    expect(readLogo("image/png", b64(over))).toBeUndefined();
+    // 4096 x 4096 RGBA at 16 bits: about 130 KB that inflates to 134 MB.
+    const bomb = png(4096, 4096, { depth: 16 });
+    expect(bomb.length).toBeLessThan(LOGO_MAX_BYTES);
+    const base64 = b64(bomb);
+    const started = performance.now();
+    expect(readLogo("image/png", base64)).toBeUndefined();
+    expect(performance.now() - started).toBeLessThan(100);
   });
 
   it("refuses more than 256 KiB", () => {

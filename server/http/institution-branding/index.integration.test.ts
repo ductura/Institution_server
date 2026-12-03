@@ -1,11 +1,13 @@
 // institution.branding.get, institution.branding-logo.get and
 // institution.branding.put (SRV-USTANOVA-ZNAK) on a real server with the real
 // pipeline, over a fake store: the vectors, the headers of the logo, that a
-// refused body never reaches the store, the one log record of an accepted
+// refused body never reaches the write, that who may write is asked before the
+// logo is read (sigurnosni-nalazi#44), the one log record of an accepted
 // write and 503 for a throw. Who may and which institution are the
 // database's (db/main/tests/313-institution-branding.sql and
 // institution-branding.pg.integration.test.ts). All values are invented.
 import { readFileSync } from "node:fs";
+import { crc32, deflateSync } from "node:zlib";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -38,6 +40,15 @@ const LOGO = load("institution.branding-logo.get");
 const PUT = load("institution.branding.put");
 const ORIGIN = "https://ductura.example.invalid";
 const vector = (list: Vector[], name: string) => list.find((v) => v.name === name)!;
+/** One PNG chunk: length, type, data and the CRC of type and data. */
+const pngChunk = (type: string, data: Buffer) => {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const typed = Buffer.concat([Buffer.from(type, "latin1"), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(typed));
+  return Buffer.concat([length, typed, crc]);
+};
 
 const FULL = vector(GET, "with-logo").response.body as {
   logo: { sha256: string; bytes: number; width: number; height: number };
@@ -70,12 +81,14 @@ let logo: () => Promise<unknown> = async () => ({
   bytes: PNG,
 });
 let put: () => Promise<unknown> = async () => ({ status: "ok", branding: STORED });
+let writer: () => Promise<unknown> = async () => ({ status: "ok" });
 
 async function start(): Promise<string> {
   const store = {
     read: (...args: unknown[]) => (calls.push(["read", ...args]), read()),
     logo: (...args: unknown[]) => (calls.push(["logo", ...args]), logo()),
     put: (...args: unknown[]) => (calls.push(["put", ...args]), put()),
+    writer: (...args: unknown[]) => (calls.push(["writer", ...args]), writer()),
   } as unknown as InstitutionBrandingStore;
   running = await startServer({
     host: "127.0.0.1",
@@ -97,6 +110,7 @@ afterEach(async () => {
   read = async () => ({ status: "ok", branding: STORED });
   logo = async () => ({ status: "ok", mediaType: "image/png", bytes: PNG });
   put = async () => ({ status: "ok", branding: STORED });
+  writer = async () => ({ status: "ok" });
   await running?.close();
   running = undefined;
 });
@@ -225,8 +239,8 @@ describe("institution.branding.put", () => {
     const got = await putOf(base, v);
     expect(got.status).toBe(200);
     expect(await got.json()).toEqual(v.response.body);
-    expect(calls).toHaveLength(1);
-    const [, , write] = calls[0] as [string, string, { logo: { bytes: Buffer; width: number } }];
+    expect(calls.map(([name]) => name)).toEqual(["writer", "put"]);
+    const [, , write] = calls[1] as [string, string, { logo: { bytes: Buffer; width: number } }];
     expect(write.logo.bytes.equals(PNG)).toBe(true);
     expect(write.logo.width).toBe(1);
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -252,7 +266,7 @@ describe("institution.branding.put", () => {
     const got = await putOf(base, v);
     expect(got.status).toBe(200);
     expect(await got.json()).toEqual(v.response.body);
-    expect((calls[0] as [string, string, { logo: unknown }])[2].logo).toBeNull();
+    expect((calls[1] as [string, string, { logo: unknown }])[2].logo).toBeNull();
   });
 
   it.each([
@@ -262,12 +276,50 @@ describe("institution.branding.put", () => {
     "label-too-long",
     "type-without-bytes",
     "unknown-key",
-  ])("refuses %s with 422 before the store", async (name) => {
+  ])("refuses %s with 422 before the write", async (name) => {
     const base = await start();
     const v = vector(PUT, name);
     await expectProblem(await putOf(base, v), v);
-    expect(calls).toEqual([]);
+    // At most the question whether the session may write; never the write.
+    expect(calls.map(([call]) => call).filter((call) => call !== "writer")).toEqual([]);
     expect(records).toEqual([]);
+  });
+
+  it("asks who may write before it reads the logo", async () => {
+    const base = await start();
+    const v = vector(PUT, "corrupt-image-data");
+    writer = async () => ({ status: "unauthorized" });
+    const unauthorized = await putOf(base, v);
+    expect(unauthorized.status).toBe(401);
+    writer = async () => ({ status: "forbidden" });
+    const forbidden = await putOf(base, v);
+    expect(forbidden.status).toBe(403);
+    expect(calls.map(([call]) => call)).toEqual(["writer", "writer"]);
+    expect(records).toEqual([]);
+  });
+
+  it("answers 401 before it reads a large image for a session that may not write", async () => {
+    // An invented 4096 x 4096 RGBA PNG at 16 bits: about 130 KB, 134 MB inflated.
+    const raw = Buffer.alloc(4096 * (1 + 4096 * 8));
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(4096, 0);
+    ihdr.writeUInt32BE(4096, 4);
+    ihdr.set([16, 6, 0, 0, 0], 8);
+    const bomb = Buffer.concat([
+      Buffer.from("89504e470d0a1a0a", "hex"),
+      pngChunk("IHDR", ihdr),
+      pngChunk("IDAT", deflateSync(raw)),
+      pngChunk("IEND", Buffer.alloc(0)),
+    ]);
+    const v = vector(PUT, "with-logo");
+    const body = { ...(v.request.body as object), logoBase64: bomb.toString("base64") };
+    writer = async () => ({ status: "unauthorized" });
+    const base = await start();
+    const started = performance.now();
+    const got = await putOf(base, v, body);
+    expect(got.status).toBe(401);
+    expect(performance.now() - started).toBeLessThan(200);
+    expect(calls.map(([call]) => call)).toEqual(["writer"]);
   });
 
   it("answers a teacher or a student 403 and writes no record", async () => {

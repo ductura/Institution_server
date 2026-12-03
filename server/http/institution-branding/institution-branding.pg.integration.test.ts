@@ -57,6 +57,12 @@ it("lets the administrator write the mark and only the own institution read it",
 
     expect(await store.read(ANA)).toEqual({ status: "ok", branding: null });
     expect(await store.read(UNKNOWN)).toEqual({ status: "unauthorized" });
+    // Asked before a logo is read: only a live administrator may write.
+    expect(await store.writer(UNKNOWN)).toEqual({ status: "unauthorized" });
+    expect(await store.writer(VESNA)).toEqual({ status: "forbidden" });
+    expect(await store.writer(ANA)).toEqual({ status: "forbidden" });
+    expect(await store.writer(IVA)).toEqual({ status: "ok" });
+    expect(await store.writer(LEA)).toEqual({ status: "ok" });
     expect(await store.put(VESNA, write)).toEqual({ status: "forbidden" });
     expect(await store.put(ANA, write)).toEqual({ status: "forbidden" });
     expect(await store.put(IVA, { ...write, shortLabel: "SEDAMZN" })).toEqual({

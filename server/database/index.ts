@@ -68,6 +68,7 @@ export {
   type BrandingPut,
   type BrandingPutOutcome,
   type BrandingReadOutcome,
+  type BrandingWriterOutcome,
   type InstitutionBrandingStore,
   type LogoOutcome,
   type StoredBranding,

@@ -9,6 +9,12 @@ import { Inflate } from "fflate/browser";
 
 export const LOGO_MAX_BYTES = 262_144;
 export const LOGO_MAX_PIXELS = 4096;
+/**
+ * Most bytes a PNG's image data may inflate to: 8 MiB, room for 1448 x 1448
+ * RGBA at 8 bits. A display mark needs no more, and a small file that claims
+ * a far larger image (a decompression bomb) is refused before it is inflated.
+ */
+export const LOGO_MAX_SCANLINE_BYTES = 8_388_608;
 
 export type LogoMediaType = "image/png" | "image/webp";
 
@@ -84,6 +90,7 @@ function scanlinesWhole(zlib: Buffer, rows: readonly (readonly [number, number])
   if ((cmf & 0x0f) !== 8 || cmf >> 4 > 7 || (cmf * 256 + flg) % 31 !== 0 || flg & 0x20)
     return false;
   const expected = rows.reduce((sum, [count, size]) => sum + count * size, 0);
+  if (expected > LOGO_MAX_SCANLINE_BYTES) return false;
   let total = 0;
   let pass = 0;
   let rowsLeft = rows[0]![0];

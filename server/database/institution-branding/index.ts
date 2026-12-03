@@ -9,6 +9,9 @@ import type { WithActor } from "../index.ts";
  *   bytes, or null when the institution has none.
  * - `logo`: the bytes and their type, only under the current SHA-256 of the
  *   caller's own institution; anything else is "not_found".
+ * - `writer`: whether the token is a live session of a confirmed
+ *   administrator, asked before the logo of a write is read at all, so a
+ *   caller who may not write never makes the server inflate an image.
  * - `put`: a confirmed administrator of the institution replaces the row.
  *
  * ZD401, ZD403 and ZD422 are outcomes, never thrown; any other error and any
@@ -58,6 +61,8 @@ export type LogoOutcome =
     }
   | { readonly status: "unauthorized" | "not_found" };
 
+export type BrandingWriterOutcome = { readonly status: "ok" | "unauthorized" | "forbidden" };
+
 export type BrandingPutOutcome =
   | { readonly status: "ok"; readonly branding: StoredBranding }
   | { readonly status: "unauthorized" | "forbidden" | "invalid_input" };
@@ -65,6 +70,7 @@ export type BrandingPutOutcome =
 export type InstitutionBrandingStore = {
   read(token: string): Promise<BrandingReadOutcome>;
   logo(token: string, sha256: string): Promise<LogoOutcome>;
+  writer(token: string): Promise<BrandingWriterOutcome>;
   put(token: string, write: BrandingPut): Promise<BrandingPutOutcome>;
 };
 
@@ -74,6 +80,8 @@ const SQL = {
       logo_width AS width, logo_height AS height, logo_sha256 AS sha256, logo_bytes AS bytes,
       source_url AS "sourceUrl", permission_note AS "permissionNote", updated_at AS "updatedAt"
     FROM app.my_institution_branding()`,
+  writer: `SELECT (SELECT a.user_id FROM app.current_actor() a) IS NOT NULL AS authenticated,
+      institution.actor_has_role('admin') AS admin`,
   logo: `SELECT media_type AS "mediaType", logo FROM app.my_institution_logo($1::text)`,
   put: `SELECT updated_at FROM app.put_institution_branding($1::text, $2::text, $3::text,
       $4::bytea, $5::text, $6::integer, $7::integer, $8::text, $9::text)`,
@@ -172,6 +180,20 @@ export function createInstitutionBrandingStore(withActor: WithActor): Institutio
           mediaType: row.mediaType as "image/png" | "image/webp",
           bytes: row.logo,
         };
+      } catch (error) {
+        if (codeOf(error) === "ZD401") return { status: "unauthorized" };
+        throw error;
+      }
+    },
+    async writer(token) {
+      try {
+        const { rows } = await withActor(token, (tx) => tx.query<Row>(SQL.writer));
+        const row = rows[0];
+        if (rows.length !== 1 || typeof row!.authenticated !== "boolean") {
+          throw new Error("institution branding: invalid writer row");
+        }
+        if (!row!.authenticated) return { status: "unauthorized" };
+        return { status: row!.admin === true ? "ok" : "forbidden" };
       } catch (error) {
         if (codeOf(error) === "ZD401") return { status: "unauthorized" };
         throw error;

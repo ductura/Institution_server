@@ -10,8 +10,8 @@
 // GET answers 200 with every field null, and WEB shows the neutral mark. The
 // logo is served under its SHA-256 only, with its own type, nosniff and an
 // immutable cache; any other hash is 404. The PUT body is checked against its
-// contract and the logo read as a whole PNG or WebP (server/institution) before
-// anything reaches the database. An accepted write hands one
+// contract, the session asked whether it may write, and only then the logo read
+// as a whole PNG or WebP (server/institution); the write itself checks again. An accepted write hands one
 // institution.branding_updated record to the log, without waiting for it.
 import type { ServerResponse } from "node:http";
 
@@ -180,9 +180,14 @@ export function createInstitutionBrandingRoutes({
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
       if (!Value.Check(PUT_INPUT, json.value)) return sendProblem(response, 422, "invalid_input");
-      const body = parseBrandingBody(json.value);
-      if (body === undefined) return sendProblem(response, 422, "invalid_input");
       try {
+        // Who may write is asked before the logo is read: reading a PNG costs
+        // CPU, which only a session that may write gets to spend.
+        const writer = await store.writer(token);
+        if (writer.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
+        if (writer.status === "forbidden") return sendProblem(response, 403, "forbidden");
+        const body = parseBrandingBody(json.value);
+        if (body === undefined) return sendProblem(response, 422, "invalid_input");
         const outcome = await store.put(token, body);
         switch (outcome.status) {
           case "unauthorized":
