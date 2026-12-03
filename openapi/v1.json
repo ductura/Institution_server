@@ -27770,8 +27770,8 @@
     "/api/v1/institution/faculty-rules": {
       "get": {
         "operationId": "institution.faculty-rules.get",
-        "summary": "The faculty rules of the caller's institution for an administrator of it or a student of it (an open membership of one of its courses, or the student of an open mentorship): one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published). Both get the same answer. No query: any query parameter is 422. A teacher who is neither, a student whose memberships are all closed and any other account are 403.",
-        "x-access": "signed_in",
+        "summary": "The faculty rules of the caller's institution for an administrator of it: one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published). No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
+        "x-access": "institution_admin",
         "x-inventory": "app/api/institution/faculty-rules/route.ts",
         "responses": {
           "200": {
@@ -28991,6 +28991,350 @@
             "status": 409,
             "code": "conflict",
             "key": "errors.conflict"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
+    "/api/v1/institution/faculty-rules/student": {
+      "get": {
+        "operationId": "institution.faculty-rules.student.get",
+        "summary": "The faculty rules of the caller's institution for a student of it (an open student membership of one of its courses, or the student of an open mentorship with an assignment), read only: one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published), the same versions the administrator reads. The institution comes only from the session. No query: any query parameter is 422. An account that is no student of an institution (a teacher, an administrator, a student whose memberships are all closed) is 404, as for a route that does not exist.",
+        "x-access": "student",
+        "x-inventory": "app/api/institution/faculty-rules/student/route.ts",
+        "responses": {
+          "200": {
+            "description": "the rule versions per work type",
+            "headers": {
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "rules"
+                  ],
+                  "properties": {
+                    "rules": {
+                      "maxItems": 7,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "workType",
+                          "versions"
+                        ],
+                        "properties": {
+                          "workType": {
+                            "anyOf": [
+                              {
+                                "const": "short_paper",
+                                "type": "string"
+                              },
+                              {
+                                "const": "essay",
+                                "type": "string"
+                              },
+                              {
+                                "const": "seminar_paper",
+                                "type": "string"
+                              },
+                              {
+                                "const": "bachelor_thesis",
+                                "type": "string"
+                              },
+                              {
+                                "const": "master_thesis",
+                                "type": "string"
+                              },
+                              {
+                                "const": "specialist_thesis",
+                                "type": "string"
+                              },
+                              {
+                                "const": "doctoral_thesis",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "versions": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "versionNo",
+                                "aiPolicy",
+                                "aiPurposes",
+                                "evidenceProfile",
+                                "importAllowed",
+                                "origin",
+                                "publishedAt"
+                              ],
+                              "properties": {
+                                "versionNo": {
+                                  "minimum": 1,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                "aiPolicy": {
+                                  "anyOf": [
+                                    {
+                                      "const": "prohibited",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "partially_allowed",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "encouraged",
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "aiPurposes": {
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "const": "formatting",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "proofreading",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "literature_search",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "transcription",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "translation",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "evidenceProfile": {
+                                  "anyOf": [
+                                    {
+                                      "const": "basic",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "extended",
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "importAllowed": {
+                                  "type": "boolean"
+                                },
+                                "origin": {
+                                  "anyOf": [
+                                    {
+                                      "const": "operator",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "administrator",
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "publishedAt": {
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
           },
           {
             "status": 503,

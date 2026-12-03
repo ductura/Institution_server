@@ -46,14 +46,14 @@ const EMPTY: Row = {
 // one row without a version otherwise. `raw` replaces the answer as given.
 function database(answer: {
   authenticated?: unknown;
-  allowed?: unknown;
+  admin?: unknown;
   rows?: Row[];
   raw?: Row[];
   code?: string;
 }) {
   const calls: string[] = [];
   const authenticated = "authenticated" in answer ? answer.authenticated : true;
-  const allowed = "allowed" in answer ? answer.allowed : true;
+  const admin = "admin" in answer ? answer.admin : true;
   const withActor = vi.fn(
     async (_token: string | null | undefined, fn: (tx: ActorTransaction) => Promise<unknown>) =>
       fn({
@@ -61,12 +61,12 @@ function database(answer: {
           calls.push(text);
           if (answer.code)
             throw Object.assign(new Error(`do not leak ${CANARY}`), { code: answer.code });
-          const versions = allowed === true ? (answer.rows ?? []) : [];
+          const versions = admin === true ? (answer.rows ?? []) : [];
           const rows =
             answer.raw ??
             (versions.length > 0
-              ? versions.map((row) => ({ authenticated, allowed, ...row }))
-              : [{ authenticated, allowed, ...EMPTY }]);
+              ? versions.map((row) => ({ authenticated, admin, ...row }))
+              : [{ authenticated, admin, ...EMPTY }]);
           return { rows, rowCount: rows.length };
         },
       } as unknown as ActorTransaction),
@@ -207,15 +207,35 @@ describe("readFacultyRules", () => {
     expect(db.calls[0]).toMatch(
       /^SELECT \(SELECT a\.user_id FROM app\.current_actor\(\) a\) IS NOT NULL AS authenticated,/,
     );
-    // SRV-ED-PRAVA-STUDENT: the administrator or a student of the institution (C-23).
     expect(db.calls[0]).toMatch(
-      /FROM \(SELECT institution\.actor_has_role\('admin'\)\s+OR institution\.actor_reads_faculty_rules_as_student\(\) AS allowed\) r/,
+      /FROM \(SELECT institution\.actor_has_role\('admin'\) AS admin\) r/,
     );
-    expect(db.calls[0]).toMatch(/FROM institution\.faculty_rule_version t\s+UNION\s+SELECT/);
-    expect(db.calls[0]).toMatch(/FROM institution\.student_faculty_rule_versions\(\)/);
-    expect(db.calls[0]).toMatch(/\) v ON r\.allowed IS TRUE/);
+    expect(db.calls[0]).toMatch(
+      /LEFT JOIN institution\.faculty_rule_version v ON r\.admin IS TRUE/,
+    );
     expect(db.calls[0]).toMatch(/ORDER BY v\.work_type, v\.version_no\s*$/);
     expect(db.calls[0]).not.toMatch(/\$1|institution_id/);
+  });
+
+  it("reads as a student through the two definer functions, never the table or the role (SRV-ED-PRAVA-STUDENT)", async () => {
+    const db = database({ rows: [version()] });
+    const read = await readFacultyRules(TOKEN, db.withActor, "student");
+    expect(read.kind).toBe("ok");
+    expect(db.calls).toHaveLength(1);
+    expect(db.calls[0]).toMatch(
+      /^SELECT \(SELECT a\.user_id FROM app\.current_actor\(\) a\) IS NOT NULL AS authenticated,/,
+    );
+    expect(db.calls[0]).toMatch(
+      /FROM \(SELECT institution\.actor_reads_faculty_rules_as_student\(\) AS admin\) r/,
+    );
+    expect(db.calls[0]).toMatch(
+      /LEFT JOIN institution\.student_faculty_rule_versions\(\) v ON r\.admin IS TRUE/,
+    );
+    expect(db.calls[0]).not.toMatch(/actor_has_role|faculty_rule_version v|\$1|institution_id/);
+    const refused = database({ admin: false, rows: [version()] });
+    expect(await readFacultyRules(TOKEN, refused.withActor, "student")).toEqual({
+      kind: "notFound",
+    });
   });
 
   it("gives every work type without versions to an administrator of an institution without any", async () => {
@@ -223,31 +243,31 @@ describe("readFacultyRules", () => {
     expect(read).toEqual({ kind: "ok", rules: facultyRulesOf([]) });
   });
 
-  it("answers notFound to anyone who is neither an administrator nor a student of the institution, never an empty list", async () => {
+  it("answers notFound to anyone who is not an administrator, never an empty list", async () => {
     // QA on #1649 (c.6696173192): the role revoked as the versions are read is notFound, not ok with no rows.
-    const db = database({ allowed: false, rows: [version()] });
+    const db = database({ admin: false, rows: [version()] });
     expect(await readFacultyRules(TOKEN, db.withActor)).toEqual({ kind: "notFound" });
     expect(db.calls).toHaveLength(1);
   });
 
   it("answers unauthorized to a session that is no longer open, before the role (ZEL-S10)", async () => {
     // The old cookie after logout: no actor, so actor_has_role is false too; 401, not 403.
-    const db = database({ authenticated: false, allowed: false, rows: [version()] });
+    const db = database({ authenticated: false, admin: false, rows: [version()] });
     expect(await readFacultyRules(TOKEN, db.withActor)).toEqual({ kind: "unauthorized" });
     expect(db.calls).toHaveLength(1);
   });
 
   it.each([
     ["no row", { raw: [] }],
-    ["not authenticated but an administrator", { authenticated: false, allowed: true }],
+    ["not authenticated but an administrator", { authenticated: false, admin: true }],
     ["authenticated as null", { authenticated: null }],
-    ["authenticated missing", { raw: [{ allowed: true, ...EMPTY }] }],
+    ["authenticated missing", { raw: [{ admin: true, ...EMPTY }] }],
     [
       "authenticated only on the first row",
       {
         raw: [
-          { authenticated: true, allowed: true, ...version() },
-          { allowed: true, ...version({ version_no: 2 }) },
+          { authenticated: true, admin: true, ...version() },
+          { admin: true, ...version({ version_no: 2 }) },
         ],
       },
     ],
@@ -255,8 +275,8 @@ describe("readFacultyRules", () => {
       "false with versions",
       {
         raw: [
-          { allowed: false, ...version() },
-          { allowed: false, ...EMPTY },
+          { admin: false, ...version() },
+          { admin: false, ...EMPTY },
         ],
       },
     ],
@@ -264,8 +284,8 @@ describe("readFacultyRules", () => {
       "true then false",
       {
         raw: [
-          { allowed: true, ...version() },
-          { allowed: false, ...version({ version_no: 2 }) },
+          { admin: true, ...version() },
+          { admin: false, ...version({ version_no: 2 }) },
         ],
       },
     ],
@@ -273,8 +293,8 @@ describe("readFacultyRules", () => {
       "false then true",
       {
         raw: [
-          { allowed: false, ...EMPTY },
-          { allowed: true, ...version() },
+          { admin: false, ...EMPTY },
+          { admin: true, ...version() },
         ],
       },
     ],
@@ -282,13 +302,13 @@ describe("readFacultyRules", () => {
       "two rows without a version",
       {
         raw: [
-          { allowed: true, ...EMPTY },
-          { allowed: true, ...EMPTY },
+          { admin: true, ...EMPTY },
+          { admin: true, ...EMPTY },
         ],
       },
     ],
-    ["a null", { allowed: null }],
-    ["a string", { allowed: "t" }],
+    ["a null", { admin: null }],
+    ["a string", { admin: "t" }],
   ])("is unavailable when the role column holds %s", async (_name, answer) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await readFacultyRules(TOKEN, database(answer).withActor)).toEqual({

@@ -52,11 +52,9 @@ export const facultyRulesGet = defineRoute({
   method: "GET",
   path: "/api/v1/institution/faculty-rules",
   inventory: "app/api/institution/faculty-rules/route.ts",
-  // SRV-ED-PRAVA-STUDENT: the administrator or a student of the institution;
-  // the database decides from the relation (C-23).
-  access: "signed_in",
+  access: "institution_admin",
   summary:
-    "The faculty rules of the caller's institution for an administrator of it or a student of it (an open membership of one of its courses, or the student of an open mentorship): one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published). Both get the same answer. No query: any query parameter is 422. A teacher who is neither, a student whose memberships are all closed and any other account are 403.",
+    "The faculty rules of the caller's institution for an administrator of it: one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published). No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
   request: { query: Type.Object({}, { maxProperties: 0 }) },
   responses: [
     {
@@ -126,4 +124,45 @@ export const facultyRulesPost = defineRoute({
   ],
 });
 
-export const facultyRulesRoutes = [facultyRulesGet, facultyRulesPost] as const;
+// SRV-ED-PRAVA-STUDENT (ED-CIJELI, WEB #1424; NAS-R20: a narrow new route, the
+// administrator's route keeps its access): a student of the institution reads
+// the same published versions, read only. Access comes from the relation
+// (C-23), never from the role.
+export const facultyRulesStudentGet = defineRoute({
+  id: "institution.faculty-rules.student.get",
+  method: "GET",
+  path: "/api/v1/institution/faculty-rules/student",
+  inventory: "app/api/institution/faculty-rules/student/route.ts",
+  access: "student",
+  summary:
+    "The faculty rules of the caller's institution for a student of it (an open student membership of one of its courses, or the student of an open mentorship with an assignment), read only: one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published), the same versions the administrator reads. The institution comes only from the session. No query: any query parameter is 422. An account that is no student of an institution (a teacher, an administrator, a student whose memberships are all closed) is 404, as for a route that does not exist.",
+  request: { query: Type.Object({}, { maxProperties: 0 }) },
+  responses: [
+    {
+      status: 200,
+      description: "the rule versions per work type",
+      body: closed({
+        rules: Type.Array(
+          closed({
+            workType: WorkType,
+            versions: Type.Array(FacultyRuleVersion, { maxItems: 500 }),
+          }),
+          { maxItems: 7 },
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const facultyRulesRoutes = [
+  facultyRulesGet,
+  facultyRulesPost,
+  facultyRulesStudentGet,
+] as const;

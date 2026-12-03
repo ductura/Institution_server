@@ -2,16 +2,12 @@ import type { WithActor } from "../database/with-actor.ts";
 
 /**
  * DAN-590 (M2.12-P03, screen A-04; contract on #1091, c.6695058963): the
- * faculty rule versions of the caller's own institution, read only, for its
- * administrator and (SRV-ED-PRAVA-STUDENT) a student of it: an open course
- * membership or mentorship as student (C-23). One statement in a withActor
- * transaction: whether the session is open (app.current_actor(), 401 when it
- * is not) and whether the caller may read (institution.actor_has_role('admin')
- * or institution.actor_reads_faculty_rules_as_student()), so an institution
- * without versions is told apart from a caller who may not see them
- * (notFound, as for a route that does not exist), joined with the versions
- * read through the faculty_rule_version_read policy (DAN-315) or, for the
- * student, institution.student_faculty_rule_versions(). One
+ * faculty rule versions of the administrator's own institution, read only.
+ * One statement in a withActor transaction: whether the session is open
+ * (app.current_actor(), 401 when it is not) and institution.actor_has_role('admin'),
+ * so an institution without versions is told apart from a caller who may not
+ * see them (notFound, as for a route that does not exist), joined with the
+ * versions read through the faculty_rule_version_read policy (DAN-315). One
  * statement is one snapshot under READ COMMITTED (the functions are STABLE),
  * so a role revoked between two statements cannot read as an empty list. The
  * institution comes only from the session. Any row the table's CHECKs would refuse, or a
@@ -66,27 +62,31 @@ export type FacultyRulesRead =
 
 type Row = Record<string, unknown>;
 
-// The access row always comes back; versions join it only when it is true. A
+// The role row always comes back; versions join it only when it is true. A
 // session that is not open (closed by logout, expired) is not an actor, so
 // authenticated is false and the answer is 401 before the role is asked, as on
-// the other routes (ZEL-S10). SRV-ED-PRAVA-STUDENT: a student of the
-// institution (an open course membership or mentorship, C-23) reads the same
-// versions through institution.student_faculty_rule_versions(); the
-// administrator still reads the table through its policy. UNION drops the
-// copy when one caller is both.
+// the other routes (ZEL-S10).
 const QUERY = `SELECT (SELECT a.user_id FROM app.current_actor() a) IS NOT NULL AS authenticated,
-    r.allowed, v.work_type, v.version_no, v.ai_policy, v.ai_purposes, v.evidence_profile,
+    r.admin, v.work_type, v.version_no, v.ai_policy, v.ai_purposes, v.evidence_profile,
     v.import_allowed, v.origin, v.published_at
-  FROM (SELECT institution.actor_has_role('admin')
-            OR institution.actor_reads_faculty_rules_as_student() AS allowed) r
-  LEFT JOIN (
-    SELECT t.work_type, t.version_no, t.ai_policy, t.ai_purposes, t.evidence_profile,
-           t.import_allowed, t.origin, t.published_at
-      FROM institution.faculty_rule_version t
-    UNION
-    SELECT * FROM institution.student_faculty_rule_versions()
-  ) v ON r.allowed IS TRUE
+  FROM (SELECT institution.actor_has_role('admin') AS admin) r
+  LEFT JOIN institution.faculty_rule_version v ON r.admin IS TRUE
   ORDER BY v.work_type, v.version_no`;
+
+// SRV-ED-PRAVA-STUDENT (institution.faculty-rules.student.get): the same shape
+// for a student of the institution (an open course membership or mentorship,
+// C-23), through the two definer functions; the table stays the
+// administrator's. The access column keeps the name admin so one reading
+// serves both; here it means "may read as a student".
+const STUDENT_QUERY = `SELECT (SELECT a.user_id FROM app.current_actor() a) IS NOT NULL AS authenticated,
+    r.admin, v.work_type, v.version_no, v.ai_policy, v.ai_purposes, v.evidence_profile,
+    v.import_allowed, v.origin, v.published_at
+  FROM (SELECT institution.actor_reads_faculty_rules_as_student() AS admin) r
+  LEFT JOIN institution.student_faculty_rule_versions() v ON r.admin IS TRUE
+  ORDER BY v.work_type, v.version_no`;
+
+/** Who reads: the administrator through the table's policy, or a student of the institution. */
+export type FacultyRulesReader = "administrator" | "student";
 
 const oneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
   typeof value === "string" && (list as readonly string[]).includes(value);
@@ -152,7 +152,7 @@ export function facultyRulesOf(rows: readonly Row[]): FacultyRules | null {
   return rules;
 }
 
-/** The allowed caller's rows: one row without a version when none is published. */
+/** The administrator's rows: one row without a version when none is published. */
 function versionsOf(rows: readonly Row[]): FacultyRules | null {
   if (rows.length === 1 && rows[0]!.work_type === null) return facultyRulesOf([]);
   return facultyRulesOf(rows);
@@ -166,11 +166,13 @@ function codeOf(error: unknown): string | undefined {
 export async function readFacultyRules(
   sessionToken: string | undefined,
   withActor: WithActor,
+  reader: FacultyRulesReader = "administrator",
 ): Promise<FacultyRulesRead> {
   if (sessionToken === undefined || !TOKEN.test(sessionToken)) return { kind: "unauthorized" };
+  const query = reader === "student" ? STUDENT_QUERY : QUERY;
   let rows: Row[];
   try {
-    rows = await withActor(sessionToken, async (tx) => (await tx.query<Row>(QUERY)).rows);
+    rows = await withActor(sessionToken, async (tx) => (await tx.query<Row>(query)).rows);
   } catch (error) {
     const code = codeOf(error);
     if (code === "ZD401") return { kind: "unauthorized" };
@@ -182,14 +184,12 @@ export async function readFacultyRules(
     return { kind: "unavailable" };
   }
   const first = rows.length === 1 ? rows[0]! : undefined;
-  if (first?.authenticated === false && first.allowed === false) return { kind: "unauthorized" };
-  const allowed = rows.length > 0 ? rows[0]!.allowed : undefined;
+  if (first?.authenticated === false && first.admin === false) return { kind: "unauthorized" };
+  const admin = rows.length > 0 ? rows[0]!.admin : undefined;
   const signedIn = rows.every((row) => row.authenticated === true);
-  if (signedIn && allowed === false && rows.length === 1) return { kind: "notFound" };
+  if (signedIn && admin === false && rows.length === 1) return { kind: "notFound" };
   const rules =
-    signedIn && allowed === true && rows.every((row) => row.allowed === true)
-      ? versionsOf(rows)
-      : null;
+    signedIn && admin === true && rows.every((row) => row.admin === true) ? versionsOf(rows) : null;
   if (rules === null) {
     console.error("faculty rules read failed", "row_malformed");
     return { kind: "unavailable" };

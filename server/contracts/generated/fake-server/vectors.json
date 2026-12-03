@@ -20407,47 +20407,6 @@
   },
   {
     "route": "institution.faculty-rules.get",
-    "name": "student-of-the-institution",
-    "request": {
-      "headers": {
-        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
-      }
-    },
-    "response": {
-      "status": 200,
-      "contentType": "application/json",
-      "headers": {
-        "cache-control": "no-store"
-      },
-      "body": {
-        "rules": [
-          {
-            "workType": "seminar_paper",
-            "versions": [
-              {
-                "versionNo": 1,
-                "aiPolicy": "partially_allowed",
-                "aiPurposes": [
-                  "formatting",
-                  "proofreading"
-                ],
-                "evidenceProfile": "basic",
-                "importAllowed": true,
-                "origin": "administrator",
-                "publishedAt": "2026-11-03T10:00:00.000Z"
-              }
-            ]
-          },
-          {
-            "workType": "bachelor_thesis",
-            "versions": []
-          }
-        ]
-      }
-    }
-  },
-  {
-    "route": "institution.faculty-rules.get",
     "name": "unauthorized",
     "request": {},
     "response": {
@@ -21186,6 +21145,126 @@
         "messageKey": "errors.invalidEvidenceProfile",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-000000140623"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-rules.student.get",
+    "name": "ready",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "rules": [
+          {
+            "workType": "seminar_paper",
+            "versions": [
+              {
+                "versionNo": 1,
+                "aiPolicy": "partially_allowed",
+                "aiPurposes": [
+                  "formatting",
+                  "proofreading"
+                ],
+                "evidenceProfile": "basic",
+                "importAllowed": true,
+                "origin": "administrator",
+                "publishedAt": "2026-11-03T10:00:00.000Z"
+              }
+            ]
+          },
+          {
+            "workType": "bachelor_thesis",
+            "versions": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-rules.student.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000141001"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-rules.student.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000141002"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-rules.student.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "groupId": "demo"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000141003"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-rules.student.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000141004"
       }
     }
   },

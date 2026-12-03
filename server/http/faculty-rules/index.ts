@@ -14,6 +14,7 @@ import {
   publishFacultyRule,
   readFacultyRules,
   type FacultyRuleInput,
+  type FacultyRulesReader,
 } from "../../institution/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
@@ -31,6 +32,9 @@ import {
 const BODY_TIMEOUT_MS = 5_000;
 const GET_ID = "institution.faculty-rules.get";
 const POST_ID = "institution.faculty-rules.post";
+// SRV-ED-PRAVA-STUDENT: a student of the institution reads the same versions;
+// anyone else is 404, as for a route that does not exist (C-23).
+const STUDENT_ID = "institution.faculty-rules.student.get";
 
 function contractOf(id: string) {
   const contract = ROUTES.find((route) => route.id === id);
@@ -50,41 +54,50 @@ export function createFacultyRuleRoutes({
   withActor,
   recordActivity: touch,
 }: FacultyRuleRoutesOptions): Route[] {
-  const get = contractOf(GET_ID);
   const post = contractOf(POST_ID);
   const input = post.contract.request.body;
   if (input === undefined) throw new Error(`no request body of ${POST_ID}`);
 
-  const read: Route = {
-    contract: get.contract,
-    async handle(request, response) {
-      const token = liveSessionTokenFromCookie(request.headers.cookie);
-      if (token === undefined) return sendProblem(response, 401, "unauthorized");
-      const target = request.url ?? "";
-      const queryAt = target.indexOf("?");
-      if (queryAt >= 0 && new URLSearchParams(target.slice(queryAt + 1)).size > 0) {
-        return sendProblem(response, 422, "invalid_input");
-      }
-      try {
-        const result = await readFacultyRules(token, withActor);
-        if (result.kind === "unauthorized") return sendProblem(response, 401, "unauthorized");
-        if (result.kind === "notFound") return sendProblem(response, 403, "forbidden");
-        if (result.kind === "ok") {
-          const answer = { rules: result.rules };
-          if (Value.Check(get.body, answer)) return sendJson(response, 200, answer);
-          reportServerError(
-            "route",
-            new Error("answer outside the contract"),
-            requestIdOf(response),
-            GET_ID,
-          );
+  // The administrator's read (a refusal is 403) and the student's (404).
+  const reading = (id: string, reader: FacultyRulesReader): Route => {
+    const get = contractOf(id);
+    return {
+      contract: get.contract,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const target = request.url ?? "";
+        const queryAt = target.indexOf("?");
+        if (queryAt >= 0 && new URLSearchParams(target.slice(queryAt + 1)).size > 0) {
+          return sendProblem(response, 422, "invalid_input");
         }
-      } catch (error) {
-        reportServerError("route", error, requestIdOf(response), GET_ID);
-      }
-      return sendProblem(response, 503, "unavailable");
-    },
+        try {
+          const result = await readFacultyRules(token, withActor, reader);
+          if (result.kind === "unauthorized") return sendProblem(response, 401, "unauthorized");
+          if (result.kind === "notFound") {
+            return reader === "student"
+              ? sendProblem(response, 404, "not_found")
+              : sendProblem(response, 403, "forbidden");
+          }
+          if (result.kind === "ok") {
+            const answer = { rules: result.rules };
+            if (Value.Check(get.body, answer)) return sendJson(response, 200, answer);
+            reportServerError(
+              "route",
+              new Error("answer outside the contract"),
+              requestIdOf(response),
+              id,
+            );
+          }
+        } catch (error) {
+          reportServerError("route", error, requestIdOf(response), id);
+        }
+        return sendProblem(response, 503, "unavailable");
+      },
+    };
   };
+  const read = reading(GET_ID, "administrator");
+  const readAsStudent = reading(STUDENT_ID, "student");
 
   const publish: Route = {
     contract: post.contract,
@@ -145,7 +158,7 @@ export function createFacultyRuleRoutes({
     },
   };
 
-  return [read, publish];
+  return [read, publish, readAsStudent];
 }
 
 /** The routes over main's application withActor; server/server.ts mounts them. */

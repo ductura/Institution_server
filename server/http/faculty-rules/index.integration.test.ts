@@ -25,6 +25,7 @@ const load = (id: string) =>
   ).vectors;
 const GET = load("institution.faculty-rules.get");
 const POST = load("institution.faculty-rules.post");
+const STUDENT = load("institution.faculty-rules.student.get");
 const ORIGIN = "https://ductura.example.invalid";
 const AT = new Date("2026-11-21T09:00:00.000Z");
 const PATH = "/api/v1/institution/faculty-rules";
@@ -75,7 +76,7 @@ const problem = async (got: Response) => ((await got.json()) as { code: string }
 
 const EMPTY = {
   authenticated: true,
-  allowed: true,
+  admin: true,
   work_type: null,
   version_no: null,
   ai_policy: null,
@@ -95,7 +96,7 @@ describe("institution.faculty-rules.get", () => {
       rows: [
         {
           authenticated: true,
-          allowed: true,
+          admin: true,
           work_type: "essay",
           version_no: 1,
           ai_policy: "partially_allowed",
@@ -116,33 +117,6 @@ describe("institution.faculty-rules.get", () => {
     expect(ready.response.status).toBe(200);
   });
 
-  it("answers a student of the institution the same versions (SRV-ED-PRAVA-STUDENT)", async () => {
-    const student = GET.find((v) => v.name === "student-of-the-institution")!;
-    answer = () => ({
-      rows: [
-        {
-          authenticated: true,
-          allowed: true,
-          work_type: "seminar_paper",
-          version_no: 1,
-          ai_policy: "partially_allowed",
-          ai_purposes: ["formatting", "proofreading"],
-          evidence_profile: "basic",
-          import_allowed: true,
-          origin: "administrator",
-          published_at: new Date("2026-11-03T10:00:00.000Z"),
-        },
-      ],
-    });
-    const got = await send(await start(), student);
-    expect(got.status).toBe(200);
-    const body = (await got.json()) as { rules: { workType: string; versions: unknown[] }[] };
-    expect(body.rules.find((r) => r.workType === "seminar_paper")!.versions).toEqual(
-      (student.response.body.rules as { versions: unknown[] }[])[0]!.versions,
-    );
-    expect(queries[0]!.text).toContain("actor_reads_faculty_rules_as_student()");
-  });
-
   it("answers an institution without versions with seven empty entries", async () => {
     answer = () => ({ rows: [EMPTY] });
     const got = await send(await start(), withCookie);
@@ -154,10 +128,10 @@ describe("institution.faculty-rules.get", () => {
     const base = await start();
     const un = GET.find((v) => v.name === "unauthorized")!;
     expect((await send(base, un)).status).toBe(401);
-    answer = () => ({ rows: [{ ...EMPTY, allowed: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, admin: false }] });
     expect((await send(base, withCookie)).status).toBe(403);
     // A cookie whose session is closed (logout) is 401 before the role (ZEL-S10).
-    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, allowed: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, admin: false }] });
     const closed = await send(base, withCookie);
     expect([closed.status, await problem(closed)]).toEqual([401, "unauthorized"]);
     answer = () => {
@@ -263,5 +237,76 @@ describe("institution.faculty-rules.post", () => {
       throw new Error("izmisljena greska");
     };
     expect((await post(base, created)).status).toBe(503);
+  });
+});
+
+// SRV-ED-PRAVA-STUDENT: the student's read goes through the two definer
+// functions and answers anyone who is no student of the institution 404.
+describe("institution.faculty-rules.student.get", () => {
+  const ready = STUDENT.find((v) => v.name === "ready")!;
+  const at = async () => `${(await start()).replace(PATH, `${PATH}/student`)}`;
+
+  it("answers a student of the institution the versions, read through the student functions", async () => {
+    answer = () => ({
+      rows: [
+        {
+          authenticated: true,
+          admin: true,
+          work_type: "seminar_paper",
+          version_no: 1,
+          ai_policy: "partially_allowed",
+          ai_purposes: ["formatting", "proofreading"],
+          evidence_profile: "basic",
+          import_allowed: true,
+          origin: "administrator",
+          published_at: new Date("2026-11-03T10:00:00.000Z"),
+        },
+      ],
+    });
+    const got = await send(await at(), ready);
+    expect(got.status).toBe(200);
+    expect(got.headers.get("cache-control")).toBe("no-store");
+    const body = (await got.json()) as { rules: { workType: string; versions: unknown[] }[] };
+    expect(body.rules).toHaveLength(7);
+    expect(body.rules.find((r) => r.workType === "seminar_paper")!.versions).toEqual(
+      (ready.response.body as { rules: { versions: unknown[] }[] }).rules[0]!.versions,
+    );
+    expect(queries).toHaveLength(1);
+    expect(queries[0]!.text).toContain("institution.actor_reads_faculty_rules_as_student()");
+    expect(queries[0]!.text).toContain("institution.student_faculty_rule_versions()");
+    expect(queries[0]!.text).not.toContain("actor_has_role");
+    expect(queries[0]!.text).not.toContain("institution.faculty_rule_version ");
+  });
+
+  it("answers no session 401, a closed session 401, no student 404, a throw 503", async () => {
+    const base = await at();
+    const un = STUDENT.find((v) => v.name === "unauthorized")!;
+    expect((await send(base, un)).status).toBe(401);
+    const notFound = STUDENT.find((v) => v.name === "not-found")!;
+    answer = () => ({ rows: [{ ...EMPTY, admin: false }] });
+    const refused = await send(base, notFound);
+    expect([refused.status, await problem(refused)]).toEqual([404, "not_found"]);
+    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, admin: false }] });
+    const closed = await send(base, ready);
+    expect([closed.status, await problem(closed)]).toEqual([401, "unauthorized"]);
+    answer = () => {
+      throw new Error("izmisljena greska");
+    };
+    expect((await send(base, ready)).status).toBe(503);
+  });
+
+  it("answers a query 422 before the database", async () => {
+    const base = await at();
+    const v = STUDENT.find((x) => x.name === "invalid-input")!;
+    expect((await send(`${base}?a=1`, v)).status).toBe(422);
+    expect(queries).toEqual([]);
+  });
+
+  it("leaves the administrator's route on the table and 403", async () => {
+    const base = await start();
+    answer = () => ({ rows: [{ ...EMPTY, admin: false }] });
+    expect((await send(base, ready)).status).toBe(403);
+    expect(queries[0]!.text).toContain("institution.actor_has_role('admin')");
+    expect(queries[0]!.text).not.toContain("student_faculty_rule_versions");
   });
 });

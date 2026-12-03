@@ -14,6 +14,7 @@ export {
   publishFacultyRule,
   readFacultyRules,
   type FacultyRuleInput,
+  type FacultyRulesReader,
 } from "./faculty-rules.ts";
 export {
   readAssistantSetting,
