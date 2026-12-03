@@ -269,11 +269,20 @@ const HISTORY = [
 ];
 
 // SRV-ED-KOM-POTVRDA: confirmed comes from the database as it is (D47).
+// SRV-ED-KOM-VISE-MJESTA: so do the further places, also (D56).
+const FURTHER_PLACE = {
+  nodeId: "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
+  quote: "drugo mjesto",
+  prefix: "",
+  suffix: "",
+  startHint: 4,
+  endHint: 16,
+};
 const THREADS = [
-  { kind: "must", revision: 3, round: 3, mandatory: true, confirmed: true },
-  { kind: "q", revision: 2, round: 2, mandatory: false, confirmed: false },
-  { kind: null, revision: 1, round: 1, mandatory: false, confirmed: false },
-  { kind: "must", revision: null, round: null, mandatory: true, confirmed: false },
+  { kind: "must", revision: 3, round: 3, mandatory: true, confirmed: true, also: [FURTHER_PLACE] },
+  { kind: "q", revision: 2, round: 2, mandatory: false, confirmed: false, also: [] },
+  { kind: null, revision: 1, round: 1, mandatory: false, confirmed: false, also: [] },
+  { kind: "must", revision: null, round: null, mandatory: true, confirmed: false, also: [] },
 ] as const;
 const expectedList = (isOwn: boolean) =>
   THREADS.map((t, i) => ({
