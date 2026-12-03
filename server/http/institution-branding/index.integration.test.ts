@@ -298,21 +298,23 @@ describe("institution.branding.put", () => {
     expect(records).toEqual([]);
   });
 
-  it("answers 401 before it reads a large image for a session that may not write", async () => {
-    // An invented 4096 x 4096 RGBA PNG at 16 bits: about 130 KB, 134 MB inflated.
-    const raw = Buffer.alloc(4096 * (1 + 4096 * 8));
+  /** Invented, blank: 4096 by 4096 RGBA at 16 bits, 134 MB of scanlines in about 130 KB. */
+  const worstPng = () => {
     const ihdr = Buffer.alloc(13);
     ihdr.writeUInt32BE(4096, 0);
     ihdr.writeUInt32BE(4096, 4);
     ihdr.set([16, 6, 0, 0, 0], 8);
-    const bomb = Buffer.concat([
+    return Buffer.concat([
       Buffer.from("89504e470d0a1a0a", "hex"),
       pngChunk("IHDR", ihdr),
-      pngChunk("IDAT", deflateSync(raw)),
+      pngChunk("IDAT", deflateSync(Buffer.alloc(4096 * (1 + 4096 * 8)))),
       pngChunk("IEND", Buffer.alloc(0)),
     ]);
+  };
+
+  it("answers 401 before it reads a large image for a session that may not write", async () => {
     const v = vector(PUT, "with-logo");
-    const body = { ...(v.request.body as object), logoBase64: bomb.toString("base64") };
+    const body = { ...(v.request.body as object), logoBase64: worstPng().toString("base64") };
     writer = async () => ({ status: "unauthorized" });
     const base = await start();
     const started = performance.now();
@@ -320,6 +322,15 @@ describe("institution.branding.put", () => {
     expect(got.status).toBe(401);
     expect(performance.now() - started).toBeLessThan(200);
     expect(calls.map(([call]) => call)).toEqual(["writer"]);
+  });
+
+  it("refuses with 422 before the write a PNG whose image data inflates past the limit", async () => {
+    const base = await start();
+    const v = vector(PUT, "corrupt-image-data");
+    const body = { ...(v.request.body as object), logoBase64: worstPng().toString("base64") };
+    await expectProblem(await putOf(base, v, body), v);
+    expect(calls.map(([call]) => call)).toEqual(["writer"]);
+    expect(records).toEqual([]);
   });
 
   it("answers a teacher or a student 403 and writes no record", async () => {

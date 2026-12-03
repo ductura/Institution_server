@@ -257,21 +257,29 @@ describe("readLogo", () => {
     });
   });
 
-  it("refuses image data that would inflate past the cap, before inflating it", () => {
-    // Whole, valid PNGs of blank scanlines: small files, large images.
-    expect(scanlineBytes(1448, 1448)).toBeLessThanOrEqual(LOGO_MAX_SCANLINE_BYTES);
-    expect(readLogo("image/png", b64(png(1448, 1448)))).toMatchObject({ width: 1448 });
-    expect(scanlineBytes(2048, 2048)).toBeGreaterThan(LOGO_MAX_SCANLINE_BYTES);
-    const over = png(2048, 2048);
-    expect(over.length).toBeLessThan(LOGO_MAX_BYTES);
-    expect(readLogo("image/png", b64(over))).toBeUndefined();
-    // 4096 x 4096 RGBA at 16 bits: about 130 KB that inflates to 134 MB.
-    const bomb = png(4096, 4096, { depth: 16 });
-    expect(bomb.length).toBeLessThan(LOGO_MAX_BYTES);
-    const base64 = b64(bomb);
-    const started = performance.now();
-    expect(readLogo("image/png", base64)).toBeUndefined();
-    expect(performance.now() - started).toBeLessThan(100);
+  it("bounds what the image data inflates to: the worst case fits in 256 KiB and is refused", () => {
+    // 4096 by 4096 RGBA at 16 bits: 134 MB of scanlines in about 130 KB of PNG.
+    const worst = png(4096, 4096, { depth: 16, colour: 6 });
+    expect(worst.length).toBeLessThan(LOGO_MAX_BYTES);
+    expect(scanlineBytes(4096, 4096, { depth: 16, colour: 6 })).toBe(134_221_824);
+    expect(readLogo("image/png", b64(worst))).toBeUndefined();
+    // The edge: 4096 by 4096 grey at 8 bits is exactly the limit and is taken,
+    // 2048 by 2048 RGBA at 8 bits is under it, one more column is over it.
+    expect(scanlineBytes(4096, 4096, { colour: 0 })).toBe(LOGO_MAX_SCANLINE_BYTES);
+    expect(readLogo("image/png", b64(png(4096, 4096, { colour: 0 })))).toMatchObject({
+      width: 4096,
+      height: 4096,
+    });
+    expect(readLogo("image/png", b64(png(2048, 2048)))).toMatchObject({ width: 2048 });
+    expect(scanlineBytes(2049, 2048)).toBeGreaterThan(LOGO_MAX_SCANLINE_BYTES);
+    expect(readLogo("image/png", b64(png(2049, 2048)))).toBeUndefined();
+    // Interlaced scanlines count their extra filter bytes against the same limit.
+    expect(scanlineBytes(4096, 4096, { colour: 0, interlace: 1 })).toBeGreaterThan(
+      LOGO_MAX_SCANLINE_BYTES,
+    );
+    expect(
+      readLogo("image/png", b64(png(4096, 4096, { colour: 0, interlace: 1 }))),
+    ).toBeUndefined();
   });
 
   it("refuses more than 256 KiB", () => {

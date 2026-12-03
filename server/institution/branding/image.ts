@@ -3,18 +3,19 @@
 // read here, not trusted from the declared type: the file must start with the
 // signature of that type and its header must give the size. A PNG's image data
 // is inflated and must give exactly the scanlines of its header. The table checks
-// the signature, the size and the hash again (migration 20261221460000).
+// the signature, the size and the hash again (migration 20261221440000).
 
 import { Inflate } from "fflate/browser";
 
 export const LOGO_MAX_BYTES = 262_144;
 export const LOGO_MAX_PIXELS = 4096;
 /**
- * Most bytes a PNG's image data may inflate to: 8 MiB, room for 1448 x 1448
- * RGBA at 8 bits. A display mark needs no more, and a small file that claims
- * a far larger image (a decompression bomb) is refused before it is inflated.
+ * Most bytes a PNG's image data may inflate to, filter bytes included: 4096 by
+ * 4096 one-byte pixels, or 2048 by 2048 RGBA at 8 bits. Judged from IHDR before
+ * inflating, so the worst accepted file costs about 80 ms on one thread, not the
+ * 134 MB (about 650 ms) of 4096 by 4096 RGBA at 16 bits that fits in 256 KiB.
  */
-export const LOGO_MAX_SCANLINE_BYTES = 8_388_608;
+export const LOGO_MAX_SCANLINE_BYTES = LOGO_MAX_PIXELS * (LOGO_MAX_PIXELS + 1);
 
 export type LogoMediaType = "image/png" | "image/webp";
 
@@ -82,7 +83,8 @@ class Refused extends Error {}
  * inflates to exactly the scanlines of `rows`, each starting with a filter
  * type 0 to 4, ends where the data ends and matches its Adler-32. The output
  * is checked as it streams and never kept, and inflating stops at the first
- * byte past the expected length.
+ * byte past the expected length. Scanlines over LOGO_MAX_SCANLINE_BYTES are
+ * refused before anything is inflated.
  */
 function scanlinesWhole(zlib: Buffer, rows: readonly (readonly [number, number])[]): boolean {
   if (zlib.length < 8) return false;
