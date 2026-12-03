@@ -53,6 +53,15 @@ const SCENARIOS = [
     text: "U izmišljenom Lipovcu gradski vrt upija kišnicu. Vrtlari skupljaju ostatak u spremnik za zalijevanje.",
     afterDeadline: true,
   },
+  {
+    // SEED-PREDANI-RAD: the assignment allows import (db/main/local/seed.sql).
+    account: "demo-student-7",
+    code: "UVOZ2026DEMO",
+    course: "Izmišljeni seminar iz akademskog pisanja",
+    title: "Esej: uvoz izmišljenog teksta",
+    text: "Izmišljeni esej počinje uvezenim odlomkom o gradskim vrtovima u Lipovcu i nastavlja se vlastitim zaključkom.",
+    afterDeadline: false,
+  },
 ] as const;
 
 type Scenario = {
@@ -308,6 +317,23 @@ export async function seedSubmission(api: Api, scenario: Scenario) {
     )
   )
     throw new Error("Stanje studentskog rada nije submitted.");
+  return { assignmentId: assignment.id, documentId: work.documentId };
+}
+
+/** The teacher's overview of an assignment lists the seeded work as submitted. */
+export async function assertVisibleToTeacher(
+  api: Api,
+  seeded: { assignmentId: string; documentId: string },
+) {
+  const { submissions } = await json<{
+    submissions: { documentId: string | null; submitted: boolean; revision: number | null }[];
+  }>(api, `teacher/assignments/${encodeURIComponent(seeded.assignmentId)}/submissions`);
+  if (
+    !submissions.some(
+      (entry) => entry.documentId === seeded.documentId && entry.submitted && entry.revision === 1,
+    )
+  )
+    throw new Error("Nastavnik ne vidi predani rad u pregledu predaja.");
 }
 
 async function signOut(api: Api) {
@@ -417,16 +443,24 @@ async function main() {
   assertLocal(process.env);
   const { direct } = parseFlags(process.argv.slice(2));
   const { origin } = stackOptions(direct);
+  const seeded: { assignmentId: string; documentId: string }[] = [];
   for (const scenario of SCENARIOS) {
     const api = await signIn(origin, ISSUER, `sim:student:${scenario.account}@demo.ductus.test`);
     try {
-      await seedSubmission(api, scenario);
+      seeded.push(await seedSubmission(api, scenario));
       console.log(
         `${scenario.account}: ${scenario.afterDeadline ? "predano nakon roka" : "predano"}.`,
       );
     } finally {
       await signOut(api);
     }
+  }
+  const teacher = await signIn(origin, ISSUER, MENTORSHIP_TEACHER);
+  try {
+    for (const work of seeded) await assertVisibleToTeacher(teacher, work);
+    console.log("demo-teacher: predani radovi vidljivi u pregledu predaja.");
+  } finally {
+    await signOut(teacher);
   }
   try {
     await seedMentorshipRequest(origin);

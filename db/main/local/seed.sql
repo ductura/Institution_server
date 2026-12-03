@@ -522,3 +522,68 @@ BEGIN
   RESET ROLE;
 END
 $sent$;
+
+-- SEED-PREDANI-RAD (seed-predani-rad-a2; Ductus#2063): an assignment that allows
+-- import (`import_allowed`), in a course of its own, so the local demo can hold
+-- a SUBMITTED work with an import-capable assignment (the gap of the A2 check of
+-- POST /api/v1/works/{documentId}/imports/preview). Only the course, the
+-- enrolment code and the assignment are made here, by demo-teacher through the
+-- functions the application calls (as the blocks above); the invented student
+-- `demo-student-7` enrols, confirms the notice, writes and submits through the
+-- routes of the product in scripts/lokalno/seed-predaja.ts, so the receipt is
+-- the server's own signed one. Everything is invented. A rerun adds nothing: the
+-- block is skipped once the course exists. One DO block is one transaction; the
+-- session it opens is closed at its end.
+DO $import$
+DECLARE
+  c_issuer constant text := 'http://localhost:8090';
+  c_home_org constant text := 'demo.ductus.test';
+  c_course constant text := 'Izmišljeni seminar iz akademskog pisanja';
+  c_request constant uuid := 'c5ed0000-0000-4000-8000-0000000000b1';
+  v_institution uuid;
+  v_token text;
+  v_teacher uuid;
+  v_course uuid;
+BEGIN
+  SELECT id INTO STRICT v_institution FROM identity.institution
+   WHERE slug = 'demo-fakultet' AND aai_home_org = c_home_org;
+  IF EXISTS (SELECT 1 FROM institution.course c
+              WHERE c.institution_id = v_institution AND c.name = c_course) THEN
+    RETURN;
+  END IF;
+
+  v_token := rtrim(translate(encode(
+    sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), 'base64'), '+/', '-_'), '=');
+  SET LOCAL ROLE ductus_auth;
+  PERFORM identity.open_session(c_issuer, 'demo-teacher', 'demo-teacher@' || c_home_org, c_home_org,
+                                sha256(convert_to(v_token, 'UTF8')), 'Petar', 'Kranjčec', NULL,
+                                'hrEduPersonAffiliation', NULL, false);
+  RESET ROLE;
+  SELECT u.id INTO STRICT v_teacher FROM identity.user_account u
+   WHERE u.oidc_issuer = c_issuer AND u.oidc_subject = 'demo-teacher' AND u.institution_id = v_institution;
+
+  SET LOCAL ROLE ductus_app;
+  PERFORM set_config('app.session_token', v_token, true);
+  v_course := institution.create_course(c_course, '2026/2027', 'partially_allowed');
+  PERFORM institution.set_course_holder(v_course, v_teacher);
+  PERFORM institution.create_assignment(
+    v_course, c_request, 'Esej: uvoz izmišljenog teksta',
+    'Uvezi izmišljeni tekst iz datoteke i dovrši ga u uređivaču.' || E'\n\n'
+      || 'Kolegij, zadatak i tekst su izmišljeni i služe samo za lokalni demo.',
+    'short_paper', '2026-09-01 08:00:00+02', '2027-06-30 23:59:00+02', 'partially_allowed',
+    ARRAY['proofreading'], 'basic', true, NULL, NULL, 1);
+  RESET ROLE;
+
+  INSERT INTO institution.course_enrollment_code (course_id, code_hash, valid_until, active, created_by, created_at)
+  VALUES (v_course, sha256(convert_to('UVOZ2026DEMO', 'UTF8')), '2027-09-30 23:59:00+02', true, v_teacher, now())
+  ON CONFLICT (code_hash) DO NOTHING;
+
+  SET LOCAL ROLE ductus_app;
+  PERFORM set_config('app.session_token', v_token, true);
+  IF NOT identity.close_current_session() THEN
+    RAISE EXCEPTION 'demo session did not close';
+  END IF;
+  PERFORM set_config('app.session_token', '', true);
+  RESET ROLE;
+END
+$import$;
