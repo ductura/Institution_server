@@ -2937,6 +2937,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.faculty-rules.get": {
     request: { path: "/api/v1/institution/faculty-rules", as: "administrator" },
   },
+  "institution.faculty-rules.student.get": {
+    request: { path: "/api/v1/institution/faculty-rules/student", as: "student" },
+  },
   "institution.assistant-setting.get": {
     request: { path: "/api/v1/institution/assistant-setting", as: "administrator" },
   },

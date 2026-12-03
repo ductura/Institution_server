@@ -3083,6 +3083,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-ED-PRAVA-STUDENT: the faculty rules for a student; no student of an institution, so 404.
+  "institution.faculty-rules.student.get": {
+    method: "GET",
+    path: "/api/v1/institution/faculty-rules/student",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-ADMIN-3: the faculty's assistant setting; not an administrator, so 403.
   "institution.assistant-setting.get": {
     method: "GET",

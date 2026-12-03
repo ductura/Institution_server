@@ -30,12 +30,28 @@ type Version = {
 const history = new WeakMap<State, Map<WorkType, Version[]>>();
 const isAdmin = (account: Account | null): boolean =>
   account?.roles.includes("institution_admin") ?? false;
+// SRV-ED-PRAVA-STUDENT: the fake has one institution and no closed memberships,
+// so a student account stands for a student of it; the real rule is the
+// relation (institution.actor_reads_faculty_rules_as_student, C-23).
+const isStudent = (account: Account | null): boolean => account?.roles.includes("student") ?? false;
 
 export const FACULTY_RULE_HANDLERS: Handlers = {
   "institution.faculty-rules.get": ({ state, account, query }) => {
     if (account === null) return { error: "unauthorized" };
-    if (!isAdmin(account)) return { error: "forbidden" };
     if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    if (!isAdmin(account)) return { error: "forbidden" };
+    const kept = history.get(state);
+    return {
+      status: 200,
+      body: {
+        rules: WORK_TYPES.map((workType) => ({ workType, versions: kept?.get(workType) ?? [] })),
+      },
+    };
+  },
+  "institution.faculty-rules.student.get": ({ state, account, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    if (!isStudent(account)) return { error: "not_found" };
     const kept = history.get(state);
     return {
       status: 200,
