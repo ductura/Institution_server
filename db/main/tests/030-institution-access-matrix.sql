@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6790);
+SELECT plan(6812);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3321,6 +3321,33 @@ FROM (VALUES
   (21, 'app.my_submitted_round', $$ SELECT coalesce(from_revision::text, '-') || '/' || coalesce(to_revision::text, '-')
                                     FROM app.my_submitted_round('doc-ana-z1') $$,
        ARRAY['ana'], '-/-', 'ZD403: forbidden')
+) AS q (n, fn, sql, allowed, ok, refused)
+CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+                   (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY q.n, a.k;
+
+-- 8b. SRV-ED-ZAPISNIK-POTVRDA (20261221450000, D17): the answer to a
+-- consultation record. An invented record of Vesna on Ana's work, written
+-- directly, so that the student owner can answer it (she comes first, and the
+-- call is counted only when it returns); the rest is in 163.
+INSERT INTO ref VALUES ('zapisnik_ana', '00000000-0000-4000-8000-000000030f02');
+INSERT INTO collaboration.consultation_record
+  (id, institution_id, document_id, assignment_id, owner_id, held_on, revision, topic, agreement, created_by)
+VALUES (pg_temp.id('zapisnik_ana'), pg_temp.id('fak_a'), 'doc-ana-z1', pg_temp.id('z1'), pg_temp.id('ana'),
+        current_date, 1, 'Izmišljena tema', 'Izmišljeni dogovor.', pg_temp.id('vesna'));
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, q.sql), 1, 40), '-'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated'
+       WHEN a.actor = ANY (q.allowed) THEN q.ok
+       ELSE q.refused END,
+  format('F4S-PRISTUP: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  -- 163-consultation-record-access.sql: the teacher of the work and the student owner read the answers.
+  (1, 'collaboration.list_consultation_confirmations', $$ SELECT count(*)::text FROM collaboration.list_consultation_confirmations('doc-ana-z1') $$,
+      ARRAY['ana', 'vesna'], '0', 'ZD403: forbidden'),
+  -- Only the student owner answers; everybody else, the teacher included, reads a missing record.
+  (2, 'collaboration.answer_consultation_record', $$ SELECT 'ok' FROM collaboration.answer_consultation_record('doc-ana-z1',
+        {zapisnik_ana}, 'confirmed', NULL) $$,
+      ARRAY['ana'], 'ok', 'ZD403: forbidden')
 ) AS q (n, fn, sql, allowed, ok, refused)
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
