@@ -1,4 +1,9 @@
-export { createSourceLookup, type LookupResult, type SourceLookup } from "./catalogue.ts";
+export {
+  type CallGate,
+  createSourceLookup,
+  type LookupResult,
+  type SourceLookup,
+} from "./catalogue.ts";
 export {
   parseSourceIdentifier,
   SOURCE_IDENTIFIER_MAX_LENGTH,

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createSourceSearch, parseSourceQuery } from "./index.ts";
+import { createSourceLookup, createSourceSearch, parseSourceQuery } from "./index.ts";
 
 const ITEMS = {
   message: {
@@ -77,6 +77,21 @@ describe("createSourceSearch", () => {
     expect(await search("izmišljeno")).toEqual({ kind: "unavailable" });
     clock = 2000;
     expect(await search("izmišljeno")).toEqual({ kind: "unavailable" });
+  });
+
+  it("shares the Crossref limit with the DOI lookup, not with Open Library", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({}));
+    const crossrefGate = { at: 0 };
+    const options = { fetcher, now: () => 0, crossrefGate };
+    const search = createSourceSearch("operater@example.invalid", options);
+    const lookup = createSourceLookup("operater@example.invalid", options);
+    await search("izmišljeno");
+    expect(await lookup({ kind: "doi", value: "10.99999/x" })).toEqual({
+      kind: "limited",
+      retryAfter: 1,
+    });
+    await lookup({ kind: "isbn", value: "9780000000422" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it("times out", async () => {

@@ -1,4 +1,4 @@
-import { json } from "./catalogue.ts";
+import { type CallGate, json } from "./catalogue.ts";
 import { crossrefMetadata, record, type SourceMetadata } from "./metadata.ts";
 
 export const SOURCE_SEARCH_MIN_LENGTH = 3;
@@ -60,13 +60,20 @@ export function createSourceSearch(
     fetcher = fetch,
     now = () => performance.now(),
     timeoutMs = SEARCH_TIMEOUT_MS,
-  }: { fetcher?: typeof fetch; now?: () => number; timeoutMs?: number } = {},
+    crossrefGate = { at: 0 },
+  }: {
+    fetcher?: typeof fetch;
+    now?: () => number;
+    timeoutMs?: number;
+    crossrefGate?: CallGate;
+  } = {},
 ): SourceSearch {
-  let next = 0;
   return async (query) => {
     const start = now();
-    if (start < next) return { kind: "limited", retryAfter: Math.ceil((next - start) / 1000) };
-    next = start + MIN_INTERVAL_MS;
+    if (start < crossrefGate.at) {
+      return { kind: "limited", retryAfter: Math.ceil((crossrefGate.at - start) / 1000) };
+    }
+    crossrefGate.at = start + MIN_INTERVAL_MS;
     const signal = AbortSignal.timeout(timeoutMs);
     try {
       const params = new URLSearchParams({

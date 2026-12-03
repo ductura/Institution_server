@@ -6,6 +6,9 @@ type CatalogueAnswer = { kind: "found"; source: SourceMetadata } | { kind: "miss
 export type LookupResult =
   CatalogueAnswer | { kind: "unavailable" | "timeout" } | { kind: "limited"; retryAfter: number };
 
+/** Earliest start of the next call to one catalogue; shared by every caller of that catalogue. */
+export type CallGate = { at: number };
+
 export type SourceLookup = (identifier: SourceIdentifier) => Promise<LookupResult>;
 
 const MAX_RESPONSE_BYTES = 1024 * 1024;
@@ -73,9 +76,15 @@ export function createSourceLookup(
     fetcher = fetch,
     now = () => performance.now(),
     timeoutMs = LOOKUP_TIMEOUT_MS,
-  }: { fetcher?: typeof fetch; now?: () => number; timeoutMs?: number } = {},
+    crossrefGate = { at: 0 },
+  }: {
+    fetcher?: typeof fetch;
+    now?: () => number;
+    timeoutMs?: number;
+    crossrefGate?: CallGate;
+  } = {},
 ): SourceLookup {
-  const next = { doi: 0, isbn: 0 };
+  const next = { doi: crossrefGate, isbn: { at: 0 } };
   const cache = new Map<string, { expiresAt: number; answer: CatalogueAnswer }>();
   return async ({ kind, value }) => {
     const start = now();
@@ -84,10 +93,10 @@ export function createSourceLookup(
       if (cached && start < cached.expiresAt) return cached.answer;
       cache.delete(value);
     }
-    if (start < next[kind]) {
-      return { kind: "limited", retryAfter: Math.ceil((next[kind] - start) / 1000) };
+    if (start < next[kind].at) {
+      return { kind: "limited", retryAfter: Math.ceil((next[kind].at - start) / 1000) };
     }
-    next[kind] = start + MIN_INTERVAL_MS;
+    next[kind].at = start + MIN_INTERVAL_MS;
     const signal = AbortSignal.timeout(timeoutMs);
     try {
       const answer = await requestCatalogue({ kind, value }, fetcher, contact, signal);
