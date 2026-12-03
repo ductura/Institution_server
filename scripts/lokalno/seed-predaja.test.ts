@@ -13,7 +13,7 @@ import {
   REVISION_ZERO_V4_SHA256,
 } from "../../server/domain/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
-import { initialCommit, seedSubmission } from "./seed-predaja.ts";
+import { assertVisibleToTeacher, initialCommit, seedSubmission } from "./seed-predaja.ts";
 
 it("sends a valid first segment whose final hash matches the edited snapshot", () => {
   const work = {
@@ -174,4 +174,22 @@ it("reuses enrollment, acknowledgment and revision across two seed runs", async 
       wordMax: null,
     }),
   });
+});
+
+it("SEED-PREDANI-RAD: the teacher's overview must list the work as submitted", async () => {
+  const seeded = { assignmentId: "a-1", documentId: "d-1" };
+  const overview = (submissions: object[]) => async (path: string) => {
+    expect(path).toBe("teacher/assignments/a-1/submissions");
+    return Response.json({ submissions });
+  };
+  await expect(
+    assertVisibleToTeacher(overview([{ documentId: "d-1", submitted: true, revision: 1 }]), seeded),
+  ).resolves.toBeUndefined();
+  for (const entry of [
+    { documentId: "d-1", submitted: false, revision: null },
+    { documentId: "d-2", submitted: true, revision: 1 },
+  ])
+    await expect(assertVisibleToTeacher(overview([entry]), seeded)).rejects.toThrow(
+      "Nastavnik ne vidi",
+    );
 });
