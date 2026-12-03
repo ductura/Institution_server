@@ -41,6 +41,7 @@ import {
   createAnalysisRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
+  createFacultyExamTermRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionConfigRoutesFor,
   createWorkAccessRouteFor,
@@ -537,6 +538,15 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.faculty-rules.student.get",
     ],
     routes: () => createFacultyRuleRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createFacultyExamTermRoutesFor(databases.main)",
+    ids: [
+      "institution.faculty-exam-terms.get",
+      "institution.faculty-exam-terms.post",
+      "institution.faculty-exam-terms.delete",
+    ],
+    routes: () => createFacultyExamTermRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "createAssistantSettingRouteFor(databases.main)",
@@ -1298,6 +1308,9 @@ describe("routes the entry point mounts itself", () => {
       "institution.faculty-rules.get",
       "institution.faculty-rules.post",
       "institution.faculty-rules.student.get",
+      "institution.faculty-exam-terms.get",
+      "institution.faculty-exam-terms.post",
+      "institution.faculty-exam-terms.delete",
       "institution.assistant-setting.get",
       "institution.config.get",
       "institution.config-versions.post",

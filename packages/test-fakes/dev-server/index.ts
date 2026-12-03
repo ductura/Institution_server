@@ -79,6 +79,7 @@ import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
 import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
+import { FACULTY_EXAM_TERM_HANDLERS } from "./faculty-exam-term-routes.ts";
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
 import { ASSISTANT_SETTING_HANDLERS } from "./assistant-setting-routes.ts";
 import { INSTITUTION_BRANDING_HANDLERS } from "./institution-branding-routes.ts";
@@ -221,6 +222,7 @@ export const DEV_HANDLERS: Handlers = {
   ...LEGAL_HOLD_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,
+  ...FACULTY_EXAM_TERM_HANDLERS,
   ...ASSISTANT_SETTING_HANDLERS,
   ...INSTITUTION_CONFIG_HANDLERS,
   ...INSTITUTION_BRANDING_HANDLERS,
