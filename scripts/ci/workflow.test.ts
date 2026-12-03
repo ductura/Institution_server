@@ -715,6 +715,7 @@ function baseImagesViolations(doc: Doc): string[] {
   if (
     copies.length !== 1 ||
     !copies[0]!.includes("skopeo copy --all --preserve-digests ") ||
+    !copies[0]!.includes(" --src-no-creds ") ||
     !copies[0]!.endsWith('"docker://$SOURCE@$DIGEST" "docker://$TARGET:$TAG"')
   )
     out.push(`copy: ${copies.join(" | ")}`);
@@ -726,6 +727,11 @@ function baseImagesViolations(doc: Doc): string[] {
   );
   if (notFoundAt < 0 || notFoundAt > copyAt || !guard.slice(notFoundAt, copyAt).includes("exit 1"))
     out.push("copy: not only after a confirmed missing tag");
+  // A tag that already holds another index fails before the copy; it is never moved.
+  const keepAt = guard.indexOf(
+    '[ "$got" = "$DIGEST" ] || { echo "::error::$TARGET:$TAG already is $got, not $DIGEST; not moved"; exit 1; }',
+  );
+  if (keepAt < 0 || keepAt > copyAt) out.push("copy: may move a tag that holds another index");
   const check = runs.find((run) => run.includes('for ref in "$TARGET:$TAG" "$TARGET@$DIGEST"'));
   if (
     check === undefined ||
@@ -798,6 +804,23 @@ describe("base-images.yml", () => {
       (doc) => {
         const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
         step["run"] = String(step["run"]).replace(/^ *grep -Eiq .*\n/m, "");
+      },
+    ],
+    [
+      "a tag with another index moved",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace(
+          /^ *\[ "\$got" = "\$DIGEST" \] \|\| .*not moved.*\n/m,
+          "",
+        );
+      },
+    ],
+    [
+      "a source read with credentials",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace(" --src-no-creds", "");
       },
     ],
     [
