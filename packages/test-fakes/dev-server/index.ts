@@ -32,6 +32,7 @@ import { MESSAGES_HANDLERS } from "./messages-routes.ts";
 import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
 import { WORK_PLAN_HANDLERS } from "./work-plan-routes.ts";
 import { SELF_NOTE_SEALED_HANDLERS } from "./self-note-sealed-routes.ts";
+import { NOTIFICATION_ARCHIVE_HANDLERS } from "./notification-archive-routes.ts";
 import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
 import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
@@ -178,6 +179,7 @@ export const DEV_HANDLERS: Handlers = {
   ...WORK_PLAN_HANDLERS,
   ...SELF_NOTE_SEALED_HANDLERS,
   ...NOTIFICATION_HANDLERS,
+  ...NOTIFICATION_ARCHIVE_HANDLERS,
   ...COMMENTS_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
