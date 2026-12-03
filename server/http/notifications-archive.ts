@@ -190,7 +190,6 @@ export function createNotificationsArchiveRoutes(port: Port): Route[] {
         if (!sameOrigin(request)) return sendProblem(response, 403, "forbidden");
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return sendProblem(response, 401, "unauthorized");
-        if ((request.url ?? "").includes("?")) return sendProblem(response, 422, "invalid_input");
         await guarded(response, MUTED_GET.id, async () =>
           sendKinds(response, MUTED_GET.id, await port.mutedKinds(token)),
         );

@@ -43009,6 +43009,27 @@
   },
   {
     "route": "notifications.muted-kinds.get",
+    "name": "other-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000002361"
+      }
+    }
+  },
+  {
+    "route": "notifications.muted-kinds.get",
     "name": "unavailable",
     "request": {
       "headers": {

@@ -60403,7 +60403,7 @@
     "/api/v1/notifications/muted-kinds": {
       "get": {
         "operationId": "notifications.muted-kinds.get",
-        "summary": "The kinds of notifications the signed-in account does not want shown, on every device: {kinds}, each once, in a fixed order; an empty list when none is muted. Muting only hides them in the bell: the lists still give them.",
+        "summary": "The kinds of notifications the signed-in account does not want shown, on every device: {kinds}, each once, in a fixed order; an empty list when none is muted. Muting only hides them in the bell: the lists still give them. A read from another site is 403.",
         "x-access": "signed_in",
         "x-inventory": "app/api/notifications/muted-kinds/route.ts",
         "responses": {
@@ -60518,6 +60518,42 @@
               }
             }
           },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "503": {
             "description": "unavailable",
             "content": {
@@ -60560,6 +60596,11 @@
             "status": 401,
             "code": "unauthorized",
             "key": "errors.unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
           },
           {
             "status": 503,
