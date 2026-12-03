@@ -292,6 +292,7 @@ describe("route inventory", () => {
       "student.declaration-third.get: app/api/student/assignments/[assignmentId]/declaration-v3/route.ts is not in the inventory",
       "student.declaration-third.put: app/api/student/assignments/[assignmentId]/declaration-v3/route.ts is not in the inventory",
       "student.enrollments.post: app/api/student/enrollments/route.ts is not in the inventory",
+      "student.enrollments.get: app/api/student/enrollments/route.ts is not in the inventory",
       "institution.admin-courses.post: app/api/institution/admin/courses/route.ts is not in the inventory",
       "institution.course-groups.get: app/api/institution/courses/[courseId]/groups/route.ts is not in the inventory",
       "institution.course-groups.post: app/api/institution/courses/[courseId]/groups/route.ts is not in the inventory",
