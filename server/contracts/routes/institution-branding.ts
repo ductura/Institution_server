@@ -6,7 +6,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-USTANOVA-ZNAK (Ductus#2063, Daniel 3 Dec 2026): the display mark of the
 // caller's institution comes from the server (institution.branding, migration
-// 20261221440000), not from a list written into WEB. Everyone with a live
+// 20261221460000), not from a list written into WEB. Everyone with a live
 // session of the institution reads it; a confirmed administrator of that
 // institution writes it. The logo is PNG or WebP only, never SVG, at most
 // 256 KiB; its address carries its SHA-256, so a cached copy never changes.

@@ -6,7 +6,7 @@
 //   PUT /api/v1/institution/branding              institution.branding.put
 //
 // Who may and which institution are the database's (migration
-// 20261221440000); the caller comes only from the session. Without a row the
+// 20261221460000); the caller comes only from the session. Without a row the
 // GET answers 200 with every field null, and WEB shows the neutral mark. The
 // logo is served under its SHA-256 only, with its own type, nosniff and an
 // immutable cache; any other hash is 404. The PUT body is checked against its
