@@ -2105,11 +2105,10 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
-  // SRV-OP-SESIJE-UZIVO: every account passes step 8 here, but the database
-  // checks the operator itself (identity.platform_operator, which no test of
-  // this file writes), so a live session is 403 from the database and the old
-  // cookie 401; the operator's 200 is in db/main/tests/311. The institution's
-  // door is the database's as well, and the actor is no administrator.
+  // SRV-OP-SESIJE-UZIVO: step 8 lets every account through here, but the
+  // database itself checks the operator (identity.platform_operator) and the
+  // actor is not on it, so a live session is 403 and the old cookie still 401;
+  // the institution's door is the database's, and the actor is no administrator.
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
