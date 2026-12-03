@@ -371,6 +371,16 @@ Struktura kao u v3 (jedan prazan odlomak s fiksnim ID-om `00000000-0000-4000-800
 - Ovaj zadatak ne mijenja bazu. Nijedan rad ne postaje v4, a `app.open_student_work` i dalje upisuje reviziju nula kakvu danas upisuje. Okidač iste verzije (SRV-33) odbija snimku v4 za rad v1 do v3. Rad postaje v4 tek kasnijim korakom baze, istim putem kao v3 (ugovor v3, odjeljak 7), kad editor v4 piše dokument i korake v4.
 - Nema pretvorbe postojećeg rada u v4 (D-225).
 
+### 10.1 Prihvat uživo (`live.document.put`, SRV-ED-SHEMA-V4-SPREMANJE)
+
+Rad se otvara kao v4 (KR-V4-SRV), a prihvat evidencije (`evidence.commit.post`) i čitači uživo (`live.document.get`, brzi put nastavnika, izvoz) već čitaju v4. Ruta uživo je pisanje primala samo v1 (`verifyDocumentSnapshot`), pa se v4 rad nije mogao objaviti nastavniku (stavke editora C-55, N-07, B88, r.582: „čeka Poslužitelja”). Od ovog koraka:
+
+- Ruta provjerava tijelo s `verifyVersionedDocumentSnapshot`: točni JCS bajtovi dokumenta v1 do v4, svaki po svojim pravilima (nepoznata polja i dalje odbijena, B-8). Ugovor rute (`Snapshot` je otvoren objekt) se ne mijenja; dodan je vektor `accepted-v4`.
+- Stanje uživo drži verziju rada (Invarijanta: jedna verzija od revizije nula do predaje). Port (`server/database/live-state.ts`) u istoj transakciji prije `collaboration.publish_live_state` čita reviziju nula pozivatelja (`readWorkVersion`). Rad čiju reviziju nula pozivatelj vidi prima samo dokument svoje verzije; drugu verziju odbija s 422 `invalid_document` i ništa ne upisuje.
+- Rad čiju verziju pozivatelj ne može pročitati (nije njegov, ili revizija nula nije poznata) prima samo v1, kao prije ovog koraka, i o pristupu i dalje odlučuje baza (404). Kasnija verzija se tada odbija s 422 bez upisa; to vrijedi jednako za rad koji postoji i koji ne postoji, pa odgovor ne otkriva postojanje.
+- Izravna izmjena nastavnika (SRV-1702, `If-Match` s ETagom) ostaje samo v1, kao prije: njezin port ne čita verziju rada. Proširenje je otvorena stavka.
+- Bez migracije i bez nove funkcije ili prava: provjeru radi poslužitelj nad postojećim čitanjem revizije nula (RLS `evidence_revision_read`).
+
 ## 11. Potrošači i redoslijed PR-ova
 
 | Potrošač                         | Mjesto                                              | Ishod u v4                                                                                                                                                                                           |

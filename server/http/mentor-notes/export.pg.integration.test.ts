@@ -56,7 +56,7 @@ it("exports the student's saved work without the real note stored against its me
         await db.exec("RESET ROLE");
       }
     };
-    expect(await createLiveStates(withActor).publish(OWNER, DOC, null, BODY)).toMatchObject({
+    expect(await createLiveStates(withActor).publish(OWNER, DOC, null, BODY, 1)).toMatchObject({
       status: "accepted",
     });
     const revision = await db.query<{ outcome: string }>(
