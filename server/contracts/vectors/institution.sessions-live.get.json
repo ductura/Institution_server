@@ -1,0 +1,300 @@
+{
+  "route": "institution.sessions-live.get",
+  "vectors": [
+    {
+      "name": "ready",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "asOf": "2026-12-03T09:15:00.000Z",
+          "total": 3,
+          "byRole": [
+            {
+              "role": "institution_admin",
+              "sessions": 1
+            },
+            {
+              "role": "network_engineer",
+              "sessions": 0
+            },
+            {
+              "role": "mentor",
+              "sessions": 0
+            },
+            {
+              "role": "teacher",
+              "sessions": 1
+            },
+            {
+              "role": "student",
+              "sessions": 1
+            },
+            {
+              "role": "none",
+              "sessions": 0
+            }
+          ],
+          "byInstitution": [
+            {
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "sessions": 3
+            }
+          ],
+          "sessions": [
+            {
+              "sessionId": "5e550000-0000-4000-8000-000000000001",
+              "issuedAt": "2026-12-03T08:00:00.000Z",
+              "lastSeenAt": "2026-12-03T09:10:00.000Z",
+              "userId": "acc00000-0000-4000-8000-000000000001",
+              "role": "teacher",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+            },
+            {
+              "sessionId": "5e550000-0000-4000-8000-000000000002",
+              "issuedAt": "2026-12-03T08:05:30.250Z",
+              "lastSeenAt": "2026-12-03T09:12:00.000Z",
+              "userId": "acc00000-0000-4000-8000-000000000002",
+              "role": "student",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+            },
+            {
+              "sessionId": "5e550000-0000-4000-8000-000000000003",
+              "issuedAt": "2026-12-03T09:00:00.000Z",
+              "lastSeenAt": "2026-12-03T09:14:00.000Z",
+              "userId": "acc00000-0000-4000-8000-000000000003",
+              "role": "institution_admin",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    {
+      "name": "after-cursor",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        },
+        "query": {
+          "afterIssuedAt": "2026-12-03T09:00:00.000Z",
+          "afterSessionId": "5e550000-0000-4000-8000-000000000003"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "asOf": "2026-12-03T09:15:00.000Z",
+          "total": 3,
+          "byRole": [
+            {
+              "role": "institution_admin",
+              "sessions": 1
+            },
+            {
+              "role": "network_engineer",
+              "sessions": 0
+            },
+            {
+              "role": "mentor",
+              "sessions": 0
+            },
+            {
+              "role": "teacher",
+              "sessions": 1
+            },
+            {
+              "role": "student",
+              "sessions": 1
+            },
+            {
+              "role": "none",
+              "sessions": 0
+            }
+          ],
+          "byInstitution": [
+            {
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "sessions": 3
+            }
+          ],
+          "sessions": [],
+          "next": null
+        }
+      }
+    },
+    {
+      "name": "ready-empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "asOf": "2026-12-03T09:15:00.000Z",
+          "total": 0,
+          "byRole": [
+            {
+              "role": "institution_admin",
+              "sessions": 0
+            },
+            {
+              "role": "network_engineer",
+              "sessions": 0
+            },
+            {
+              "role": "mentor",
+              "sessions": 0
+            },
+            {
+              "role": "teacher",
+              "sessions": 0
+            },
+            {
+              "role": "student",
+              "sessions": 0
+            },
+            {
+              "role": "none",
+              "sessions": 0
+            }
+          ],
+          "byInstitution": [],
+          "sessions": [],
+          "next": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000005e2001"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000005e2002"
+        }
+      }
+    },
+    {
+      "name": "cursor-half",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        },
+        "query": {
+          "afterIssuedAt": "2026-12-03T09:00:00.000Z"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000005e2003"
+        }
+      }
+    },
+    {
+      "name": "query",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        },
+        "query": {
+          "ustanova": "fak-a"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000005e2004"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000005e2005"
+        }
+      }
+    }
+  ]
+}
