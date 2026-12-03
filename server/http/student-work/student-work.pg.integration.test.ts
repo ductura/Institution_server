@@ -126,6 +126,8 @@ it("starts a work once and lists only the student's own works", async () => {
             language: "hr",
             // She confirmed the current (second) notice of Z1.
             noticeChangedSinceSeen: false,
+            // SRV-ED-ROK-FAKULTETA: no exam term is entered for fak-a.
+            facultyExamTerm: null,
           },
         ],
       });

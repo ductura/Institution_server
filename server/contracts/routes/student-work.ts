@@ -8,6 +8,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { NearestFacultyExamTerm } from "./faculty-exam-terms.ts";
 import { DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { END } from "./teacher.ts";
 
@@ -59,6 +60,13 @@ export const StudentWork = closed({
    * time of that moment. Absent while no submission is recorded.
    */
   afterDeadline: Type.Optional(Type.Boolean()),
+  /**
+   * SRV-ED-ROK-FAKULTETA: the faculty's nearest exam term that has not passed
+   * (the day in Zagreb), as the administrator of the institution entered it
+   * from the faculty's pages, with the link to that page as its source. Null
+   * when none is entered or all have passed. Absent from an older server.
+   */
+  facultyExamTerm: Type.Optional(Type.Union([NearestFacultyExamTerm, Type.Null()])),
 });
 
 export const studentWorkRoutes = [

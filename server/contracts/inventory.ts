@@ -1364,6 +1364,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7381651517",
   },
+  // SRV-ED-ROK-FAKULTETA (Ductus#2063 c.7393848661): the faculty's exam terms, entered and withdrawn by the administrator of the institution; Ductus has no such route.
+  "app/api/institution/faculty-exam-terms/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393848661",
+  },
+  "app/api/institution/faculty-exam-terms/[termId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393848661",
+  },
   // SRV-ADMIN-3 (Ductus#2055 c.7116134498; NF-7 OA-9, OC-1): the faculty's assistant setting, read only by its administrator; Ductus has no such route.
   "app/api/institution/assistant-setting/route.ts": {
     methods: ["GET"],

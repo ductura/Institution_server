@@ -32,6 +32,9 @@ const row = (overrides: Record<string, unknown> = {}) =>
     language: "hr",
     noticeChanged: false,
     afterDeadline: null,
+    examTermName: null,
+    examTermStartsOn: null,
+    examTermSource: null,
     ...overrides,
   });
 
@@ -136,6 +139,24 @@ describe("the student's works", () => {
     expect(onTime!.afterDeadline).toBe(false);
   });
 
+  // SRV-ED-ROK-FAKULTETA: the faculty's nearest exam term, all three columns or none.
+  it("passes the faculty's nearest exam term with its source, or null", () => {
+    const [none] = worksOf([row()]);
+    expect(none!.facultyExamTerm).toBeNull();
+    const [term] = worksOf([
+      row({
+        examTermName: "Zimski ispitni rok",
+        examTermStartsOn: "2027-01-25",
+        examTermSource: "https://fakultet.example.invalid/studij/ispitni-rokovi",
+      }),
+    ]);
+    expect(term!.facultyExamTerm).toEqual({
+      name: "Zimski ispitni rok",
+      startsOn: "2027-01-25",
+      sourceUrl: "https://fakultet.example.invalid/studij/ispitni-rokovi",
+    });
+  });
+
   it("copies only the named columns", () => {
     const [work] = worksOf([row({ grade: "A", accommodation: true })]);
     expect(Object.keys(work!)).not.toContain("grade");
@@ -155,6 +176,29 @@ describe("the student's works", () => {
       [row({ noticeChanged: undefined })],
       [row({ afterDeadline: "false" })],
       [row({ afterDeadline: undefined })],
+      [row({ examTermName: undefined })],
+      [row({ examTermName: "Rok", examTermStartsOn: null, examTermSource: null })],
+      [
+        row({
+          examTermName: "Rok",
+          examTermStartsOn: "2027-02-30",
+          examTermSource: "https://fakultet.example.invalid/r",
+        }),
+      ],
+      [
+        row({
+          examTermName: "Rok",
+          examTermStartsOn: "2027-01-25",
+          examTermSource: "http://fakultet.example.invalid/r",
+        }),
+      ],
+      [
+        row({
+          examTermName: " Rok",
+          examTermStartsOn: "2027-01-25",
+          examTermSource: "https://fakultet.example.invalid/r",
+        }),
+      ],
       [inherited],
       [row(), row()],
       [null],
