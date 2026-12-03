@@ -198,6 +198,8 @@ export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
 export { inputRhythmRoutes, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./input-rhythm.ts";
 export { autotyperFlagRoutes } from "./autotyper-flag.ts";
 export { declarationRequiredRoutes } from "./declaration-required.ts";
+// SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
+export { assignmentProfileToolsRoutes } from "./assignments.ts";
 export { declarationQuestionRoutes } from "./declaration-question.ts";
 export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";

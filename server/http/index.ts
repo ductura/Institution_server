@@ -281,6 +281,7 @@ export {
   createDeclarationRequiredRoutes,
   createDeclarationRequiredRoutesFor,
 } from "./declaration-required.ts";
+export { createProfileToolsRoutes, createProfileToolsRoutesFor } from "./profile-tools.ts";
 export {
   createWorkAccommodationRoutes,
   createWorkAccommodationRoutesFor,

@@ -173,6 +173,7 @@ import {
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createDeclarationRequiredRoutesFor,
+  createProfileToolsRoutesFor,
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createSubmissionReconstructionRoutesFor,
@@ -1988,6 +1989,25 @@ const SESSION_ROUTES = {
     body: () => ({ required: true }),
     live: 404,
   },
+  // SRV-ED-PROFIL-ALATI: a live session without a relation to such an assignment gets 404 and changes nothing.
+  "teacher.assignment-profile-tools.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/profile-tools`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-profile-tools.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/profile-tools`,
+    body: () => ({ tools: ["formula"] }),
+    live: 404,
+  },
+  "student.assignment-profile-tools.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/profile-tools`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-IZJAVA-PITANJE: a live session that teaches no such assignment gets 404 and changes nothing.
   "teacher.declaration-question.get": {
     method: "GET",
@@ -3327,6 +3347,7 @@ const FACTORIES = [
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
   "createDeclarationRequiredRoutesFor",
+  "createProfileToolsRoutesFor",
   "createDeclarationQuestionRoutesFor",
   "createLateSubmissionRoutesFor",
   "createSubmissionReconstructionRoutesFor",
@@ -3517,6 +3538,7 @@ const MOUNTED = [
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
   ...createDeclarationRequiredRoutesFor(databases.main),
+  ...createProfileToolsRoutesFor(databases.main),
   ...createDeclarationQuestionRoutesFor(databases.main),
   ...createLateSubmissionRoutesFor(databases.main),
   ...createSubmissionReconstructionRoutesFor(databases.main),

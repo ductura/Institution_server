@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { ProfileTools } from "./assignments.ts";
 import { SignedSubmissionReceipt } from "./evidence.ts";
 import { ConfirmationCode, DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name, StudentSubmissionState } from "./teacher.ts";
@@ -505,6 +506,31 @@ export const studentAssignmentRequirementsGet = defineRoute({
   errors: assignmentReadErrors,
 });
 
+// SRV-ED-PROFIL-ALATI (ED-CIJELI B64, Ductus#2063; docs/contracts/profile-tools-v1.md): the extra
+// editor tools of the assignment's profile, for its student. A route of its own, not a member of
+// student.assignment-requirements.get (a new member of an existing route is a major release). The
+// teacher of the assignment sets them (teacher.assignment-profile-tools.put); who set them and when is
+// not here.
+export const studentAssignmentProfileToolsGet = defineRoute({
+  id: "student.assignment-profile-tools.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/profile-tools",
+  inventory: "app/api/student/assignments/[assignmentId]/profile-tools/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The extra editor tools of the assignment's profile (formula, code, chem), each at most once and in that order; [] is none, the default. Only a student of the assignment reads them; a teacher, another student, an unknown or a malformed assignment returns 404.",
+  request: { params: assignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the tools",
+      body: closed({ tools: ProfileTools }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: assignmentReadErrors,
+});
+
 // SRV-NF1-PREDANO (Ductus#2055, NF-1 P-6): when each own submission was confirmed, for the
 // whole list at once. A route of its own, not two fields of student.assignment-work.get: a
 // new member of an existing route is a major release of @ductura/contracts
@@ -610,6 +636,7 @@ export const studentRoutes = [
   studentNoticeGet,
   studentSubmissionGet,
   studentAssignmentRequirementsGet,
+  studentAssignmentProfileToolsGet,
   studentAssignmentSubmissionsGet,
   studentSubmissionConfirmationCodeGet,
   studentSubmissionNotesGet,

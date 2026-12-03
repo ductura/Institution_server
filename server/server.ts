@@ -187,6 +187,7 @@ import {
   createEvidenceReplayRouteFor,
   createSubmissionRouteFor,
   createDeclarationRequiredRoutesFor,
+  createProfileToolsRoutesFor,
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createSubmissionReconstructionRoutesFor,
@@ -613,6 +614,8 @@ async function main(): Promise<void> {
       // PIL-K-IZJAVA-SRV: the second major, with 409 declaration_required, and the teacher's switch.
       createSubmissionRouteFor(databases.main, evidenceDeps, 2),
       ...createDeclarationRequiredRoutesFor(databases.main),
+      // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
+      ...createProfileToolsRoutesFor(databases.main),
       // SRV-IZJAVA-PITANJE: the teacher's optional question with the declaration.
       ...createDeclarationQuestionRoutesFor(databases.main),
       // SRV-NF4-KASNA-POLJE: whether a submission after the deadline is allowed.

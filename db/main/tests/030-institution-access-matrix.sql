@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6907);
+SELECT plan(6932);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -723,6 +723,13 @@ SELECT bag_eq(
     'set_declaration_required(p_assignment_id uuid, p_required boolean) definer app',
     'declaration_required_of(p_assignment_id uuid)',
     'declaration_required_setting(p_assignment_id uuid) definer app',
+    -- SRV-ED-PROFIL-ALATI: the extra tools of an assignment's profile (314).
+    'is_profile_tools(p_tools text[])',
+    'profile_tools_of(p_assignment_id uuid)',
+    'profile_tools_relation(p_user_id uuid, p_assignment_id uuid)',
+    'profile_tools_setting(p_assignment_id uuid) definer app',
+    'set_profile_tools(p_assignment_id uuid, p_tools text[]) definer app',
+    'student_profile_tools(p_assignment_id uuid) definer app',
     'is_declaration_question(p_text text)',
     'declaration_question_of(p_assignment_id uuid)',
     'declaration_question_setting(p_assignment_id uuid) definer app',
@@ -1129,6 +1136,14 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
     AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   'PIL-K-IZJAVA-SRV: audit.declaration_required_event has forced RLS, the identity owner and no privilege for another role')
   FROM pg_class c WHERE c.oid = 'audit.declaration_required_event'::regclass;
+-- The trail of the profile tools of an assignment (audit.profile_tools_event), SRV-ED-PROFIL-ALATI.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_identity'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'SRV-ED-PROFIL-ALATI: audit.profile_tools_event has forced RLS, the identity owner and no privilege for another role')
+  FROM pg_class c WHERE c.oid = 'audit.profile_tools_event'::regclass;
 -- The trail of the teacher's question with the declaration (audit.declaration_question_event), SRV-IZJAVA-PITANJE.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (
@@ -2426,6 +2441,32 @@ SELECT is(
   c.result, format('PIL-K-IZJAVA-SRV: %s sets the declaration switch of Z1: %s', c.actor, c.result))
 FROM (VALUES
   ('vesna', 'false'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
+  ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
+) AS c (actor, result);
+
+-- 1i2a. SRV-ED-PROFIL-ALATI: the extra tools of an assignment's profile
+-- (institution.assignment.profile_tools, its trail in audit.profile_tools_event)
+-- only through its RPCs: the teacher of the assignment reads and sets them, a
+-- student of the assignment reads them. The rest is in 314-profile-tools.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT tools::text FROM institution.profile_tools_setting({z1})'), 1, 5),
+  c.result, format('SRV-ED-PROFIL-ALATI: %s reads the profile tools setting of Z1: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', '{}'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
+  ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT tools::text FROM institution.set_profile_tools({z1}, ''{}'')'), 1, 5),
+  c.result, format('SRV-ED-PROFIL-ALATI: %s sets the profile tools of Z1: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', '{}'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
+  ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT tools::text FROM institution.student_profile_tools({z1})'), 1, 5),
+  c.result, format('SRV-ED-PROFIL-ALATI: %s reads the profile tools of Z1 as a student: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD403'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', '{}'), ('dora', '{}'),
   ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
 ) AS c (actor, result);
 
