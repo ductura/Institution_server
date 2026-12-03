@@ -324,7 +324,9 @@ export function alphaWhole(
   if (end - start < 2) return false;
   const head = bytes[start]!;
   const method = head & 0x03;
-  if (head >>> 6 !== 0 || (head >>> 4) & 0x03 || method > 1) return false;
+  // Preprocessing (bits 4 and 5) is 0 or 1 (libwebp ALPHInit: at most
+  // ALPHA_PREPROCESSED_LEVELS); cwebp writes 1 for -alpha_q under 100.
+  if (head >>> 6 !== 0 || ((head >>> 4) & 0x03) > 1 || method > 1) return false;
   if (method === 0) return end - start - 1 >= width * height;
   return whole(() => readImage(new Bits(bytes, start + 1, end), width, height));
 }

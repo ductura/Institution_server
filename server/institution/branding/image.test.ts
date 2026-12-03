@@ -423,6 +423,14 @@ describe("readLogo", () => {
     expect(readLogo("image/webp", b64(raw(30)))).toMatchObject({ width: 6, height: 5 });
     for (const file of [raw(29), raw(30, 2), raw(30, 0x40)])
       expect(readLogo("image/webp", b64(file))).toBeUndefined();
+    // Preprocessing 1 (cwebp -alpha_q under 100) is taken, as libwebp takes it;
+    // 2 and 3 are not.
+    expect(readLogo("image/webp", b64(raw(30, 0x10)))).toMatchObject({ width: 6, height: 5 });
+    const levelled = Buffer.from(alpha!);
+    levelled[8]! |= 0x10;
+    expect(readLogo("image/webp", b64(riff(head!, levelled, frame!)))).toMatchObject({ width: 6 });
+    for (const file of [raw(30, 0x20), raw(30, 0x30)])
+      expect(readLogo("image/webp", b64(file))).toBeUndefined();
     // Alpha belongs to a lossy frame only.
     const vp8x6x5 = vp8x(6, 5);
     expect(
