@@ -4,7 +4,7 @@
 // signature of that type and its header must give the size. A PNG's image data
 // is inflated and must give exactly the scanlines of its header; a WebP's
 // bitstream is read as libwebp reads it (webp-bitstream.ts). The table checks
-// the signature, the size and the hash again (migration 20261221440000).
+// the signature, the size and the hash again (migration 20261221530000).
 
 import { Inflate } from "fflate/browser";
 

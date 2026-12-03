@@ -602,6 +602,15 @@ const REQUEST_MENTORSHIP: Step = {
 };
 const MENTORSHIP_REQUEST = `${MENTORSHIP_REQUESTS}/b1400000-0000-4000-8000-000000000001`;
 
+/** SRV-ED-KOM-VISE-MJESTA: an invented text anchor. */
+const COMMENT_PLACE = {
+  nodeId: "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
+  quote: "drugo mjesto",
+  prefix: "",
+  suffix: "",
+  startHint: 10,
+  endHint: 22,
+};
 const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.requests.post": { request: REQUEST_MENTORSHIP },
   // F4 wave 2 #3: a declined request carries the teacher's reason.
@@ -1190,6 +1199,32 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/comment-confirmation/confirm",
       as: "nastavnik",
       body: { threadId: "00000000-0000-4000-8000-0000000d4702" },
+    },
+  },
+  // SRV-ED-KOM-VISE-MJESTA: the teacher's thread with a place; the teacher adds a second one.
+  "collaboration.comment-place.post": {
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.comments.push({
+        id: "00000000-0000-4000-8000-0000000d5601",
+        threadId: "00000000-0000-4000-8000-0000000d5602",
+        documentId: work.documentId,
+        authorId: IDS.teacher,
+        body: "Izmišljeni komentar na više mjesta.",
+        anchor: { ...COMMENT_PLACE, startHint: 0, endHint: 6, quote: "Prvo m" },
+        revision: 1,
+        at: "2026-12-03T10:00:00.000Z",
+        deletedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/comment-places",
+      as: "nastavnik",
+      body: {
+        anchor: COMMENT_PLACE,
+        documentId: IDS.document,
+        threadId: "00000000-0000-4000-8000-0000000d5602",
+      },
     },
   },
   "collaboration.revision-requests.post": {
