@@ -5,9 +5,10 @@
 -- not closed, not expired and seen within the last 2 hours, the same
 -- condition as app.current_actor. No table and no column is added.
 --
---   identity.live_session_rows(p_institution)  private to its owner
---       (ductus_identity): one row per live session of one institution, or of
---       every institution for NULL, with the session's row id, its issue time
+--   identity.live_session_rows(p_all)  private to its owner
+--       (ductus_identity): one row per live session of the caller's own
+--       institution (app.current_actor), or of every institution for true;
+--       no function takes an institution from its caller (U1). Each row has the session's row id, its issue time
 --       and last activity cut to milliseconds, the account's internal id, the
 --       institution and one role of the account. Never the token, its hash,
 --       a name, an e-mail or any attribute of the login.
@@ -36,7 +37,7 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA identity, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
-CREATE FUNCTION identity.live_session_rows(p_institution uuid)
+CREATE FUNCTION identity.live_session_rows(p_all boolean)
 RETURNS TABLE (session_id uuid, issued_at timestamptz, last_seen_at timestamptz,
                user_id uuid, institution_id uuid, role text)
 LANGUAGE sql STABLE SET search_path = ''
@@ -69,30 +70,28 @@ AS $$
            ELSE 'none'
          END
     FROM identity.session s
-   WHERE (p_institution IS NULL OR s.institution_id = p_institution)
+   WHERE (p_all OR s.institution_id = (SELECT a.institution_id FROM app.current_actor() a))
      AND s.closed_at IS NULL
      AND s.expires_at > pg_catalog.now()
      AND s.last_seen_at > pg_catalog.now() - interval '2 hours'
 $$;
-REVOKE ALL ON FUNCTION identity.live_session_rows(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION identity.live_session_rows(boolean) FROM PUBLIC;
 
--- The caller's institution when the caller may read it, else an error: ZD401
+-- Nothing when the caller may read the own institution, else an error: ZD401
 -- without a session, ZD403 for an account that is not a confirmed administrator.
-CREATE FUNCTION identity.live_sessions_admin_scope() RETURNS uuid
+CREATE FUNCTION identity.live_sessions_admin_scope() RETURNS void
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 DECLARE
   v_user uuid;
-  v_institution uuid;
 BEGIN
-  SELECT a.user_id, a.institution_id INTO v_user, v_institution FROM app.current_actor() a;
+  SELECT a.user_id INTO v_user FROM app.current_actor() a;
   IF v_user IS NULL THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
   END IF;
   IF NOT institution.actor_has_role('admin') THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  RETURN v_institution;
 END
 $$;
 REVOKE ALL ON FUNCTION identity.live_sessions_admin_scope() FROM PUBLIC;
@@ -110,7 +109,7 @@ $$;
 REVOKE ALL ON FUNCTION identity.live_sessions_require_session() FROM PUBLIC;
 
 -- One page of at most 100 rows after the pair (p_after_issued_at, p_after_session_id).
-CREATE FUNCTION identity.live_sessions_page(p_institution uuid, p_after_issued_at timestamptz,
+CREATE FUNCTION identity.live_sessions_page(p_all boolean, p_after_issued_at timestamptz,
                                             p_after_session_id uuid)
 RETURNS TABLE (session_id uuid, issued_at timestamptz, last_seen_at timestamptz,
                user_id uuid, institution_id uuid, role text)
@@ -122,42 +121,47 @@ BEGIN
   END IF;
   RETURN QUERY
   SELECT r.session_id, r.issued_at, r.last_seen_at, r.user_id, r.institution_id, r.role
-    FROM identity.live_session_rows(p_institution) r
+    FROM identity.live_session_rows(p_all) r
    WHERE p_after_issued_at IS NULL
       OR (r.issued_at, r.session_id) > (p_after_issued_at, p_after_session_id)
    ORDER BY r.issued_at, r.session_id
    LIMIT 100;
 END
 $$;
-REVOKE ALL ON FUNCTION identity.live_sessions_page(uuid, timestamptz, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION identity.live_sessions_page(boolean, timestamptz, uuid) FROM PUBLIC;
 
-CREATE FUNCTION identity.live_sessions_counts(p_institution uuid)
+CREATE FUNCTION identity.live_sessions_counts(p_all boolean)
 RETURNS TABLE (institution_id uuid, role text, sessions integer)
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT r.institution_id, r.role, count(*)::integer
-    FROM identity.live_session_rows(p_institution) r
+    FROM identity.live_session_rows(p_all) r
    GROUP BY r.institution_id, r.role
    ORDER BY r.institution_id, r.role
 $$;
-REVOKE ALL ON FUNCTION identity.live_sessions_counts(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION identity.live_sessions_counts(boolean) FROM PUBLIC;
 
 CREATE FUNCTION app.institution_live_sessions(p_after_issued_at timestamptz, p_after_session_id uuid)
 RETURNS TABLE (session_id uuid, issued_at timestamptz, last_seen_at timestamptz,
                user_id uuid, institution_id uuid, role text)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT * FROM identity.live_sessions_page(identity.live_sessions_admin_scope(),
-                                            p_after_issued_at, p_after_session_id)
+BEGIN
+  PERFORM identity.live_sessions_admin_scope();
+  RETURN QUERY SELECT * FROM identity.live_sessions_page(false, p_after_issued_at, p_after_session_id);
+END
 $$;
 REVOKE ALL ON FUNCTION app.institution_live_sessions(timestamptz, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.institution_live_sessions(timestamptz, uuid) TO ductus_app;
 
 CREATE FUNCTION app.institution_live_session_counts()
 RETURNS TABLE (institution_id uuid, role text, sessions integer)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT * FROM identity.live_sessions_counts(identity.live_sessions_admin_scope())
+BEGIN
+  PERFORM identity.live_sessions_admin_scope();
+  RETURN QUERY SELECT * FROM identity.live_sessions_counts(false);
+END
 $$;
 REVOKE ALL ON FUNCTION app.institution_live_session_counts() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.institution_live_session_counts() TO ductus_app;
@@ -169,7 +173,7 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
   PERFORM identity.live_sessions_require_session();
-  RETURN QUERY SELECT * FROM identity.live_sessions_page(NULL, p_after_issued_at, p_after_session_id);
+  RETURN QUERY SELECT * FROM identity.live_sessions_page(true, p_after_issued_at, p_after_session_id);
 END
 $$;
 REVOKE ALL ON FUNCTION app.operator_live_sessions(timestamptz, uuid) FROM PUBLIC;
@@ -181,7 +185,7 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
   PERFORM identity.live_sessions_require_session();
-  RETURN QUERY SELECT * FROM identity.live_sessions_counts(NULL);
+  RETURN QUERY SELECT * FROM identity.live_sessions_counts(true);
 END
 $$;
 REVOKE ALL ON FUNCTION app.operator_live_session_counts() FROM PUBLIC;
@@ -198,9 +202,9 @@ DROP FUNCTION app.operator_live_session_counts();
 DROP FUNCTION app.operator_live_sessions(timestamptz, uuid);
 DROP FUNCTION app.institution_live_session_counts();
 DROP FUNCTION app.institution_live_sessions(timestamptz, uuid);
-DROP FUNCTION identity.live_sessions_counts(uuid);
-DROP FUNCTION identity.live_sessions_page(uuid, timestamptz, uuid);
+DROP FUNCTION identity.live_sessions_counts(boolean);
+DROP FUNCTION identity.live_sessions_page(boolean, timestamptz, uuid);
 DROP FUNCTION identity.live_sessions_require_session();
 DROP FUNCTION identity.live_sessions_admin_scope();
-DROP FUNCTION identity.live_session_rows(uuid);
+DROP FUNCTION identity.live_session_rows(boolean);
 RESET ROLE;

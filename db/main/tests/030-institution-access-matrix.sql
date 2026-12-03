@@ -1293,9 +1293,9 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['identity.live_session_rows(uuid)', 'identity.live_sessions_admin_scope()',
-       'identity.live_sessions_require_session()', 'identity.live_sessions_page(uuid,timestamptz,uuid)',
-       'identity.live_sessions_counts(uuid)']) f
+     CROSS JOIN unnest(ARRAY['identity.live_session_rows(boolean)', 'identity.live_sessions_admin_scope()',
+       'identity.live_sessions_require_session()', 'identity.live_sessions_page(boolean,timestamptz,uuid)',
+       'identity.live_sessions_counts(boolean)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-OP-SESIJE-UZIVO: the helpers of the live sessions are private to their owner'
 );
