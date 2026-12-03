@@ -248,6 +248,20 @@ export const EVENT_CATALOG = {
       userId: ID,
     },
   },
+  // SRV-OP-SESIJE-UZIVO: a read of the live sessions, by the institution's
+  // administrator (scope institution) or by the operator (scope all, behind
+  // step 8). The operator is no account kind (D-172 is open), so its record
+  // says anonymous, as authz.operator_denied does; userId names the account
+  // that read, institutionId its institution, returned the size of the page.
+  "operator.sessions_viewed": {
+    actors: ["institution_admin", "anonymous"],
+    fields: {
+      scope: code("institution", "all"),
+      institutionId: ID,
+      userId: ID,
+      returned: int(0, 100),
+    },
+  },
   // Metrics.
   "metrics.collected": {
     actors: ANONYMOUS,

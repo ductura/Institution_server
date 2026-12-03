@@ -838,6 +838,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064713035",
   },
+  // SRV-OP-SESIJE-UZIVO (owner 3. 12. 2026.): the live sessions for the
+  // operator and for the institution's administrator; no Ductus route.
+  "app/api/ops/sessions/live/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
+  },
+  "app/api/institution/sessions/live/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
+  },
   // SRV-1406: the versioned rules of the institution; no Ductus route.
   "app/api/institution/config/route.ts": {
     methods: ["GET"],
