@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import { DATABASES } from "../db/index.ts";
 import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
 import { jobsFor, POSTGRES_MAJOR } from "./index.ts";
@@ -645,5 +645,192 @@ describe("SBOM in the static leg", () => {
     const steps = tail.split(/\n(?= {6}- )/);
     expect(steps).toHaveLength(3);
     for (const step of steps) expect(step).toContain("if: matrix.leg == 'provjere'");
+  });
+});
+
+// ZEL-SRV-CI-GHCR-OBJAVA (CI 429 step B0): base-images.yml copies the pinned base
+// images to GHCR. Only a manual run on main, packages: write only in its one job,
+// actions pinned by SHA, no secret but the run token, and the digests it copies
+// are the ones infra/web/Dockerfile and compose.yaml pin.
+type Doc = Record<string, unknown>;
+const BASE_IMAGES = readFileSync(resolve(ROOT, ".github/workflows/base-images.yml"), "utf8");
+// GitHub applies no `<<` merge key; a duplicate key is an error.
+const readYaml = (text: string): Doc => parse(text, { uniqueKeys: true, merge: false }) as Doc;
+const DIGEST = /^sha256:[0-9a-f]{64}$/;
+
+/** tag@digest of every FROM in a Dockerfile, or of the postgres base in compose.yaml. */
+function pinned(file: string, pattern: RegExp): string[] {
+  const text = readFileSync(resolve(ROOT, file), "utf8");
+  return [...text.matchAll(pattern)].map((match) => `${match[1]!}@${match[2]!}`);
+}
+const PINNED_NODE = [
+  ...pinned("infra/web/Dockerfile", /^FROM \S+\/node:([\w.-]+)@(sha256:[0-9a-f]{64})\b/gm),
+  ...pinned("infra/fake-oidc/Dockerfile", /^FROM \S+\/node:([\w.-]+)@(sha256:[0-9a-f]{64})\b/gm),
+];
+const PINNED_POSTGRES = pinned(
+  "compose.yaml",
+  /POSTGRES_BASE_IMAGE: \$\{DUCTUS_POSTGRES_IMAGE:-\S+postgres:([\w.-]+)@(sha256:[0-9a-f]{64})\}/g,
+);
+
+function baseImagesViolations(doc: Doc): string[] {
+  const out: string[] = [];
+  const on = doc["on"];
+  if (on === null || typeof on !== "object" || Array.isArray(on)) out.push("on: not a mapping");
+  else {
+    const triggers = Object.keys(on);
+    if (triggers.join() !== "workflow_dispatch") out.push(`on: ${triggers.join()}`);
+    if ((on as Doc)["workflow_dispatch"] != null) out.push("on: workflow_dispatch has inputs");
+  }
+  if (JSON.stringify(doc["permissions"]) !== "{}") out.push("permissions: not {}");
+  const jobs = (doc["jobs"] ?? {}) as Record<string, Doc>;
+  if (Object.keys(jobs).join() !== "copy") out.push(`jobs: ${Object.keys(jobs).join()}`);
+  const copy = jobs["copy"] ?? {};
+  if (JSON.stringify(copy["permissions"]) !== '{"contents":"read","packages":"write"}')
+    out.push(`copy.permissions: ${JSON.stringify(copy["permissions"])}`);
+  if (copy["if"] !== "github.ref == 'refs/heads/main'") out.push(`copy.if: ${String(copy["if"])}`);
+  const text = stringify(doc);
+  for (const match of text.matchAll(/\buses: *(\S+)/g))
+    if (!/@[0-9a-f]{40}$/.test(match[1]!)) out.push(`uses: ${match[1]!}`);
+  for (const match of text.matchAll(/\$\{\{\s*(secrets\.\w+|github\.token)\s*\}\}/g))
+    if (match[1] !== "github.token") out.push(`secret: ${match[1]!}`);
+  const matrix = ((copy["strategy"] as Doc | undefined)?.["matrix"] ?? {}) as Doc;
+  const images = (matrix["image"] ?? []) as Doc[];
+  const want = [
+    ["node", PINNED_NODE],
+    ["postgres", PINNED_POSTGRES],
+  ] as const;
+  if (images.map((image) => image["name"]).join() !== "node,postgres")
+    out.push("matrix: not node, postgres");
+  for (const [name, refs] of want) {
+    const image = images.find((entry) => entry["name"] === name) ?? {};
+    if (image["source"] !== `docker.io/library/${name}`) out.push(`${name}: source`);
+    if (image["target"] !== `ghcr.io/ductura/ci-base-${name}`) out.push(`${name}: target`);
+    if (!DIGEST.test(String(image["digest"]))) out.push(`${name}: digest`);
+    const ref = `${String(image["tag"])}@${String(image["digest"])}`;
+    if (refs.length === 0 || refs.some((pin) => pin !== ref))
+      out.push(`${name}: not ${refs.join()}`);
+  }
+  const runs = ((copy["steps"] ?? []) as Doc[]).map((step) => String(step["run"] ?? ""));
+  const copies = runs.flatMap((run) => run.match(/^ *skopeo copy .*$/gm) ?? []);
+  if (
+    copies.length !== 1 ||
+    !copies[0]!.includes("skopeo copy --all --preserve-digests ") ||
+    !copies[0]!.includes(" --src-no-creds ") ||
+    !copies[0]!.endsWith('"docker://$SOURCE@$DIGEST" "docker://$TARGET:$TAG"')
+  )
+    out.push(`copy: ${copies.join(" | ")}`);
+  // Only a confirmed "does not exist" may reach the copy; any other inspect error stops it.
+  const guard = runs.find((run) => /^ *skopeo copy /m.test(run)) ?? "";
+  const copyAt = guard.search(/^ *skopeo copy /m);
+  const notFoundAt = guard.indexOf(
+    "grep -Eiq 'manifest unknown|name unknown' \"$dir/existing.err\" || {",
+  );
+  if (notFoundAt < 0 || notFoundAt > copyAt || !guard.slice(notFoundAt, copyAt).includes("exit 1"))
+    out.push("copy: not only after a confirmed missing tag");
+  // A tag that already holds another index fails before the copy; it is never moved.
+  const keepAt = guard.indexOf(
+    '[ "$got" = "$DIGEST" ] || { echo "::error::$TARGET:$TAG already is $got, not $DIGEST; not moved"; exit 1; }',
+  );
+  if (keepAt < 0 || keepAt > copyAt) out.push("copy: may move a tag that holds another index");
+  const check = runs.find((run) => run.includes('for ref in "$TARGET:$TAG" "$TARGET@$DIGEST"'));
+  if (
+    check === undefined ||
+    !check.includes('[ "$got" = "$DIGEST" ] || {') ||
+    !check.includes("exit 1") ||
+    !check.includes('[ "$got" = "$child" ] || {')
+  )
+    out.push("no digest check in GHCR");
+  return out;
+}
+
+describe("base-images.yml", () => {
+  const mutate = (change: (doc: Doc) => void): Doc => {
+    const doc = readYaml(BASE_IMAGES);
+    change(doc);
+    return doc;
+  };
+  const copyJob = (doc: Doc): Doc => (doc["jobs"] as Record<string, Doc>)["copy"]!;
+  const image = (doc: Doc, i: number): Doc =>
+    ((copyJob(doc)["strategy"] as Doc)["matrix"] as { image: Doc[] }).image[i]!;
+  const steps = (doc: Doc): Doc[] => copyJob(doc)["steps"] as Doc[];
+
+  it("pins the same node and postgres digests as the images and compose", () => {
+    expect(PINNED_NODE.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(PINNED_NODE).size).toBe(1);
+    expect(PINNED_POSTGRES.length).toBe(2);
+    expect(new Set(PINNED_POSTGRES).size).toBe(1);
+  });
+
+  it("passes the check as it is", () => {
+    expect(baseImagesViolations(readYaml(BASE_IMAGES))).toEqual([]);
+  });
+
+  it.each<[string, (doc: Doc) => void]>([
+    ["a pull_request trigger", (doc) => ((doc["on"] as Doc)["pull_request"] = null)],
+    ["a pull_request_target trigger", (doc) => ((doc["on"] as Doc)["pull_request_target"] = null)],
+    ["a push trigger", (doc) => ((doc["on"] as Doc)["push"] = { branches: ["main"] })],
+    ["a dispatch input", (doc) => ((doc["on"] as Doc)["workflow_dispatch"] = { inputs: {} })],
+    ["packages: write for the workflow", (doc) => (doc["permissions"] = { packages: "write" })],
+    [
+      "contents: write in the job",
+      (doc) => ((copyJob(doc)["permissions"] as Doc)["contents"] = "write"),
+    ],
+    ["id-token in the job", (doc) => ((copyJob(doc)["permissions"] as Doc)["id-token"] = "write")],
+    ["no branch guard", (doc) => delete copyJob(doc)["if"]],
+    ["another branch", (doc) => (copyJob(doc)["if"] = "github.ref != ''")],
+    ["a second job", (doc) => ((doc["jobs"] as Doc)["more"] = { "runs-on": "ubuntu-24.04" })],
+    ["an action by tag", (doc) => steps(doc).unshift({ uses: "actions/checkout@v7" })],
+    ["another secret", (doc) => (steps(doc)[1]!["env"] = { token: "${{ secrets.GHCR_TOKEN }}" })],
+    ["another node digest", (doc) => (image(doc, 0)["digest"] = `sha256:${"0".repeat(64)}`)],
+    ["another postgres tag", (doc) => (image(doc, 1)["tag"] = "17.10-trixie")],
+    ["another registry", (doc) => (image(doc, 0)["target"] = "docker.io/ductura/ci-base-node")],
+    ["a source by tag", (doc) => (image(doc, 1)["source"] = "mirror.gcr.io/library/postgres")],
+    [
+      "a copy that does not keep digests",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace(" --preserve-digests", "");
+      },
+    ],
+    [
+      "a copy of one platform",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace("copy --all ", "copy ");
+      },
+    ],
+    [
+      "a copy after any inspect error",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace(/^ *grep -Eiq .*\n/m, "");
+      },
+    ],
+    [
+      "a tag with another index moved",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace(
+          /^ *\[ "\$got" = "\$DIGEST" \] \|\| .*not moved.*\n/m,
+          "",
+        );
+      },
+    ],
+    [
+      "a source read with credentials",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["run"]).includes("skopeo copy"))!;
+        step["run"] = String(step["run"]).replace(" --src-no-creds", "");
+      },
+    ],
+    [
+      "no digest check",
+      (doc) => {
+        const step = steps(doc).find((s) => String(s["name"]) === "Provjera digesta u GHCR")!;
+        step["run"] = "true";
+      },
+    ],
+  ])("fails with %s", (_name, change) => {
+    expect(baseImagesViolations(mutate(change))).not.toEqual([]);
   });
 });
