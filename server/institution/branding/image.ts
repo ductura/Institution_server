@@ -9,6 +9,13 @@ import { Inflate } from "fflate/browser";
 
 export const LOGO_MAX_BYTES = 262_144;
 export const LOGO_MAX_PIXELS = 4096;
+/**
+ * Most bytes a PNG's image data may inflate to, filter bytes included: 4096 by
+ * 4096 one-byte pixels, or 2048 by 2048 RGBA at 8 bits. Judged from IHDR before
+ * inflating, so the worst accepted file costs about 80 ms on one thread, not the
+ * 134 MB (about 650 ms) of 4096 by 4096 RGBA at 16 bits that fits in 256 KiB.
+ */
+export const LOGO_MAX_SCANLINE_BYTES = LOGO_MAX_PIXELS * (LOGO_MAX_PIXELS + 1);
 
 export type LogoMediaType = "image/png" | "image/webp";
 
@@ -76,7 +83,8 @@ class Refused extends Error {}
  * inflates to exactly the scanlines of `rows`, each starting with a filter
  * type 0 to 4, ends where the data ends and matches its Adler-32. The output
  * is checked as it streams and never kept, and inflating stops at the first
- * byte past the expected length.
+ * byte past the expected length. Scanlines over LOGO_MAX_SCANLINE_BYTES are
+ * refused before anything is inflated.
  */
 function scanlinesWhole(zlib: Buffer, rows: readonly (readonly [number, number])[]): boolean {
   if (zlib.length < 8) return false;
@@ -84,6 +92,7 @@ function scanlinesWhole(zlib: Buffer, rows: readonly (readonly [number, number])
   if ((cmf & 0x0f) !== 8 || cmf >> 4 > 7 || (cmf * 256 + flg) % 31 !== 0 || flg & 0x20)
     return false;
   const expected = rows.reduce((sum, [count, size]) => sum + count * size, 0);
+  if (expected > LOGO_MAX_SCANLINE_BYTES) return false;
   let total = 0;
   let pass = 0;
   let rowsLeft = rows[0]![0];

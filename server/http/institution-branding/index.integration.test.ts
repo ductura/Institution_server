@@ -6,6 +6,7 @@
 // database's (db/main/tests/313-institution-branding.sql and
 // institution-branding.pg.integration.test.ts). All values are invented.
 import { readFileSync } from "node:fs";
+import { crc32, deflateSync } from "node:zlib";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -266,6 +267,34 @@ describe("institution.branding.put", () => {
     const base = await start();
     const v = vector(PUT, name);
     await expectProblem(await putOf(base, v), v);
+    expect(calls).toEqual([]);
+    expect(records).toEqual([]);
+  });
+
+  it("refuses with 422 before the store a PNG whose image data inflates past the limit", async () => {
+    // Invented, blank: 4096 by 4096 RGBA at 16 bits, 134 MB of scanlines in about 130 KB.
+    const chunk = (type: string, data: Buffer) => {
+      const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+      const out = Buffer.alloc(body.length + 8);
+      out.writeUInt32BE(data.length);
+      body.copy(out, 4);
+      out.writeUInt32BE(crc32(body), body.length + 4);
+      return out;
+    };
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(4096, 0);
+    ihdr.writeUInt32BE(4096, 4);
+    ihdr.set([16, 6, 0, 0, 0], 8);
+    const worst = Buffer.concat([
+      Buffer.from("89504e470d0a1a0a", "hex"),
+      chunk("IHDR", ihdr),
+      chunk("IDAT", deflateSync(Buffer.alloc(4096 * (1 + 4096 * 8)))),
+      chunk("IEND", Buffer.alloc(0)),
+    ]);
+    const base = await start();
+    const v = vector(PUT, "corrupt-image-data");
+    const body = { ...(v.request.body as object), logoBase64: worst.toString("base64") };
+    await expectProblem(await putOf(base, v, body), v);
     expect(calls).toEqual([]);
     expect(records).toEqual([]);
   });
