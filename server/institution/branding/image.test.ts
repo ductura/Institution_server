@@ -35,25 +35,41 @@ function png(width: number, height: number, filler = 0): Buffer {
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
-function webp(kind: "VP8 " | "VP8L" | "VP8X", width: number, height: number): Buffer {
-  const data = Buffer.alloc(10);
+function riffChunk(type: string, data: Buffer): Buffer {
+  const size = Buffer.alloc(4);
+  size.writeUInt32LE(data.length);
+  return Buffer.concat([Buffer.from(type, "latin1"), size, data, Buffer.alloc(data.length % 2)]);
+}
+function riff(...chunks: Buffer[]): Buffer {
+  const body = Buffer.concat([Buffer.from("WEBP", "latin1"), ...chunks]);
+  const size = Buffer.alloc(4);
+  size.writeUInt32LE(body.length);
+  return Buffer.concat([Buffer.from("RIFF", "latin1"), size, body]);
+}
+/** A bitstream chunk with its header and a few filler bytes of "image data". */
+function stream(kind: "VP8 " | "VP8L", width: number, height: number): Buffer {
   if (kind === "VP8 ") {
+    const data = Buffer.alloc(14);
     data.set([0, 0, 0, 0x9d, 0x01, 0x2a]);
     data.writeUInt16LE(width, 6);
     data.writeUInt16LE(height, 8);
-  } else if (kind === "VP8L") {
-    data[0] = 0x2f;
-    data.writeUInt32LE(((width - 1) & 0x3fff) | (((height - 1) & 0x3fff) << 14), 1);
-  } else {
-    data.writeUIntLE(width - 1, 4, 3);
-    data.writeUIntLE(height - 1, 7, 3);
+    return riffChunk(kind, data);
   }
-  const size = Buffer.alloc(4);
-  size.writeUInt32LE(data.length);
-  const body = Buffer.concat([Buffer.from("WEBP" + kind, "latin1"), size, data]);
-  const riff = Buffer.alloc(4);
-  riff.writeUInt32LE(body.length);
-  return Buffer.concat([Buffer.from("RIFF", "latin1"), riff, body]);
+  const data = Buffer.alloc(9);
+  data[0] = 0x2f;
+  data.writeUInt32LE(((width - 1) & 0x3fff) | (((height - 1) & 0x3fff) << 14), 1);
+  return riffChunk(kind, data);
+}
+function vp8x(width: number, height: number): Buffer {
+  const data = Buffer.alloc(10);
+  data.writeUIntLE(width - 1, 4, 3);
+  data.writeUIntLE(height - 1, 7, 3);
+  return riffChunk("VP8X", data);
+}
+function webp(kind: "VP8 " | "VP8L" | "VP8X", width: number, height: number): Buffer {
+  return kind === "VP8X"
+    ? riff(vp8x(width, height), stream("VP8L", width, height))
+    : riff(stream(kind, width, height));
 }
 const b64 = (bytes: Buffer) => bytes.toString("base64");
 
@@ -89,6 +105,25 @@ describe("readLogo", () => {
     const lying = webp("VP8X", 2, 2);
     lying.writeUInt32LE(lying.readUInt32LE(4) + 4, 4);
     expect(readLogo("image/webp", b64(lying))).toBeUndefined();
+  });
+
+  it("refuses a WebP without image data: a VP8X header alone, a bare bitstream header, an animation", () => {
+    // Codex on #1214: a 30-byte VP8X-only file was taken as a 1x1 logo.
+    const headerOnly = riff(vp8x(1, 1));
+    expect(headerOnly.length).toBe(30);
+    expect(readLogo("image/webp", b64(headerOnly))).toBeUndefined();
+    const bare = Buffer.alloc(10);
+    bare.set([0, 0, 0, 0x9d, 0x01, 0x2a]);
+    bare.writeUInt16LE(1, 6);
+    bare.writeUInt16LE(1, 8);
+    expect(readLogo("image/webp", b64(riff(riffChunk("VP8 ", bare))))).toBeUndefined();
+    const anim = riff(vp8x(1, 1), riffChunk("ANIM", Buffer.alloc(6)), stream("VP8L", 1, 1));
+    expect(readLogo("image/webp", b64(anim))).toBeUndefined();
+    expect(readLogo("image/webp", b64(riff(vp8x(2, 2), stream("VP8L", 1, 1))))).toBeUndefined();
+    expect(
+      readLogo("image/webp", b64(riff(vp8x(1, 1), stream("VP8L", 1, 1), stream("VP8 ", 1, 1)))),
+    ).toBeUndefined();
+    expect(readLogo("image/webp", b64(riff(stream("VP8L", 1, 1), vp8x(1, 1))))).toBeUndefined();
   });
 
   it("refuses a side of 0 or over 4096 pixels and takes 4096", () => {
