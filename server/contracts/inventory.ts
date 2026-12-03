@@ -748,6 +748,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7205801182",
   },
+  // SRV-ED-PROFIL-ALATI (ED-CIJELI B64, Ductus#2063 c.7391293641): the extra editor tools of an
+  // assignment's profile, set by its teacher and read by its student; Ductus has no such routes.
+  "app/api/teacher/assignments/[assignmentId]/profile-tools/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7391293641",
+  },
+  "app/api/student/assignments/[assignmentId]/profile-tools/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7391293641",
+  },
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/accommodation/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7205801182",
