@@ -69,7 +69,9 @@ ALTER TABLE collaboration.work_plan
 ALTER TABLE collaboration.work_plan
   -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT work_plan_dues_check CHECK (collaboration.is_plan_dues(dues));
--- A plan with nothing in it is deleted, never kept; a deadline alone is something.
+-- A plan with nothing in it is deleted, never kept; a deadline alone is something. The rule is
+-- replaced by a looser one in the same transaction: every row that held the old one holds the new.
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE collaboration.work_plan DROP CONSTRAINT work_plan_check;
 ALTER TABLE collaboration.work_plan
   -- squawk-ignore constraint-missing-not-valid
