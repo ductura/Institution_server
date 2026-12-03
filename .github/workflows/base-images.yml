@@ -1,0 +1,118 @@
+name: Bazne slike CI u GHCR
+
+# ZEL-SRV-CI-GHCR-OBJAVA, CI 429 step B0 (Ductus#2063): copies the node and
+# postgres base images that CI and the images pin, by their digest, from
+# docker.io to ghcr.io/ductura/ci-base-node and ci-base-postgres, every
+# platform (skopeo copy --all --preserve-digests), so a later step can pull the
+# same bytes without the Docker Hub pull limit. Then it checks that the index
+# digest in GHCR is the source digest, and each platform manifest under it, and
+# fails if not. A tag that already points elsewhere is never moved.
+# Only a manual run on main; never on a pull request. No secret but the run's
+# own token; only this job may write packages. scripts/ci/workflow.test.ts
+# checks the trigger, the permissions and that the digests are the ones
+# infra/web/Dockerfile and compose.yaml pin.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+# DAN-867: every run step is bash -eo pipefail (scripts/ci/shell.ts).
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: base-images
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    name: Kopija ${{ matrix.image.name }}
+    if: github.ref == 'refs/heads/main'
+    # 24.04 has skopeo; a newer label might not.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      # One at a time: fewer anonymous docker.io pulls at once.
+      max-parallel: 1
+      matrix:
+        image:
+          - name: node
+            source: docker.io/library/node
+            target: ghcr.io/ductura/ci-base-node
+            tag: 24.22.3-trixie-slim
+            digest: sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0
+          - name: postgres
+            source: docker.io/library/postgres
+            target: ghcr.io/ductura/ci-base-postgres
+            tag: 17.11-trixie
+            digest: sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+    env:
+      SOURCE: ${{ matrix.image.source }}
+      TARGET: ${{ matrix.image.target }}
+      TAG: ${{ matrix.image.tag }}
+      DIGEST: ${{ matrix.image.digest }}
+    steps:
+      - name: Provjera ulaza
+        run: |
+          [[ "$SOURCE" =~ ^docker\.io/library/(node|postgres)$ ]]
+          [ "$TARGET" = "ghcr.io/ductura/ci-base-${BASH_REMATCH[1]}" ]
+          [[ "$TAG" =~ ^[0-9][0-9.]*-trixie(-slim)?$ ]]
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          skopeo --version
+          mkdir -p "$RUNNER_TEMP/base-images"
+      # The token goes in on stdin into an auth file of this run, never on a command line.
+      - name: Prijava u GHCR
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GITHUB_TOKEN" | skopeo login --authfile "$RUNNER_TEMP/base-images/auth.json" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+      # The source by digest only (skopeo takes no tag beside a digest). The raw
+      # index must hash to the pinned digest and list more than one manifest.
+      - name: Izvor
+        run: |
+          dir="$RUNNER_TEMP/base-images"
+          skopeo inspect --raw --no-creds --retry-times 5 "docker://$SOURCE@$DIGEST" > "$dir/source.json"
+          got="sha256:$(sha256sum "$dir/source.json" | cut -d' ' -f1)"
+          [ "$got" = "$DIGEST" ] || { echo "::error::$SOURCE index is $got, not $DIGEST"; exit 1; }
+          jq -e '(.mediaType == "application/vnd.oci.image.index.v1+json" or .mediaType == "application/vnd.docker.distribution.manifest.list.v2+json") and (.manifests | length) > 1' "$dir/source.json"
+      # A tag that already holds the same index is left as it is (a rerun); one
+      # that holds another index fails, it is never moved.
+      - name: Kopija
+        run: |
+          dir="$RUNNER_TEMP/base-images"
+          if skopeo inspect --raw --authfile "$dir/auth.json" "docker://$TARGET:$TAG" > "$dir/existing.json"; then
+            got="sha256:$(sha256sum "$dir/existing.json" | cut -d' ' -f1)"
+            [ "$got" = "$DIGEST" ] || { echo "::error::$TARGET:$TAG already is $got, not $DIGEST; not moved"; exit 1; }
+            echo "::notice::$TARGET:$TAG already is $DIGEST"
+            exit 0
+          fi
+          skopeo copy --all --preserve-digests --retry-times 5 --src-no-creds --dest-authfile "$dir/auth.json" "docker://$SOURCE@$DIGEST" "docker://$TARGET:$TAG"
+      # The tag and the digest in GHCR must give the source index byte for byte,
+      # and every manifest it lists (each platform) must be there by its digest.
+      - name: Provjera digesta u GHCR
+        run: |
+          dir="$RUNNER_TEMP/base-images"
+          for ref in "$TARGET:$TAG" "$TARGET@$DIGEST"; do
+            skopeo inspect --raw --authfile "$dir/auth.json" --retry-times 3 "docker://$ref" > "$dir/target.json"
+            got="sha256:$(sha256sum "$dir/target.json" | cut -d' ' -f1)"
+            [ "$got" = "$DIGEST" ] || { echo "::error::$ref is $got, not $DIGEST"; exit 1; }
+          done
+          cmp "$dir/source.json" "$dir/target.json"
+          mapfile -t children < <(jq -r '.manifests[].digest' "$dir/target.json")
+          [ "${#children[@]}" -gt 1 ]
+          for child in "${children[@]}"; do
+            skopeo inspect --raw --authfile "$dir/auth.json" --retry-times 3 "docker://$TARGET@$child" > "$dir/child.json"
+            got="sha256:$(sha256sum "$dir/child.json" | cut -d' ' -f1)"
+            [ "$got" = "$child" ] || { echo "::error::$TARGET@$child is $got"; exit 1; }
+          done
+          {
+            echo "### $TARGET:$TAG"
+            echo "Indeks \`$DIGEST\`, isti kao izvor $SOURCE; manifesta: ${#children[@]}."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Odjava
+        if: always()
+        run: rm -f "$RUNNER_TEMP/base-images/auth.json"
