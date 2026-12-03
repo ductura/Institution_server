@@ -14,7 +14,7 @@
 // checkpoint that restored an earlier revision names it (INT-21 C,
 // 20261214100000): the database recorded it against a later revision of the
 // same student with the same committed text. A checkpoint the student named
-// ("Spremi točku", SRV-ED-VERZIJA-TOCKA, 20261221390000) carries that name:
+// ("Spremi točku", SRV-ED-VERZIJA-TOCKA, 20261221430000) carries that name:
 // app.read_work_version_points, in the same statement, with the access of
 // the versions read and its cut at the submission.
 import type { WithActor } from "../index.ts";

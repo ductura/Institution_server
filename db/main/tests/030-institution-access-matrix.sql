@@ -642,6 +642,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
+    -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
+    'student_enrollments() definer app',
     -- FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell.
     'upcoming_deadlines(p_limit integer) definer app',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
@@ -1730,7 +1732,7 @@ SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_
 -- runtime role, and the helpers are never the web role's. This fixture has
 -- no work, so every signed-in actor gets the one answer for a missing
 -- document; the owner, the teacher, another student and an owner of another
--- work are in 311-revision-point.sql.
+-- work are in 312-revision-point.sql.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
     AND ARRAY(SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
                                          'ductus_identity', 'public']) r
@@ -3539,6 +3541,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.set_work_interview_appointment(text,uuid,text,timestamp with time zone)'),
   ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
+  ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
   ('institution.withdraw_mentorship_request(uuid)'),

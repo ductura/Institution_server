@@ -1,11 +1,11 @@
 # Ručna točka verzije v1
 
-**Status: ugovor zadatka SRV-ED-VERZIJA-TOCKA** (`srv-ed-verzija-tocka`, `Risk: critical`). Izvor je nalog na Ductus#2063: serverski dio za ED-CIJELI, stavka 15 (B74, „Spremi točku”) iz `docs/nalazi/paritet-editor-3.md` (WEB grana `ed/cijeli-editor`) i iz lab BLOK-a c.7345805273. Ugovor je aditivan: nova ruta i jedno novo neobavezno polje; nijedna postojeća ruta, polje ni funkcija se ne mijenja. API 1.221.0.
+**Status: ugovor zadatka SRV-ED-VERZIJA-TOCKA** (`srv-ed-verzija-tocka`, `Risk: critical`). Izvor je nalog na Ductus#2063: serverski dio za ED-CIJELI, stavka 15 (B74, „Spremi točku”) iz `docs/nalazi/paritet-editor-3.md` (WEB grana `ed/cijeli-editor`) i iz lab BLOK-a c.7345805273. Ugovor je aditivan: nova ruta i jedno novo neobavezno polje; nijedna postojeća ruta, polje ni funkcija se ne mijenja. API 1.222.0.
 
 Kod:
 
-- migracija `db/main/migrations/20261221390000_verzija_tocka.sql`;
-- pgTAP `db/main/tests/311-revision-point.sql`, redci u `002-matrix-coverage.sql`, `030-institution-access-matrix.sql` i `032-institution-assignments.sql`;
+- migracija `db/main/migrations/20261221430000_verzija_tocka.sql`;
+- pgTAP `db/main/tests/312-revision-point.sql`, redci u `002-matrix-coverage.sql`, `030-institution-access-matrix.sql` i `032-institution-assignments.sql`;
 - ruta `server/contracts/routes/versions.ts` (`work.checkpoints.post`, polje `name` u `work.versions.get`), vektori `server/contracts/vectors/work.checkpoints.post.json`;
 - priključak baze `server/database/revision-point/` i čitač popisa `server/database/work-versions/`, HTTP rub `server/http/revision-point/`, montiran u `server/server.ts`;
 - lažni dev server `packages/test-fakes/dev-server/versions-routes.ts`.

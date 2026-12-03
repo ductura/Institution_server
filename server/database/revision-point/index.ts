@@ -1,5 +1,5 @@
 // SRV-ED-VERZIJA-TOCKA (B74, "Spremi točku"): the database port of the name
-// of a saved point (app.record_revision_point, 20261221390000). The student
+// of a saved point (app.record_revision_point, 20261221430000). The student
 // who owns a work sends only the name; the database keeps it against the
 // revision the work is at now and never against a revision the client names.
 // One name per revision: a second save at the same revision keeps the first

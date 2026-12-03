@@ -298,6 +298,11 @@ export {
   type MyAssignmentsRead,
 } from "./my-assignments.ts";
 export {
+  readStudentEnrollments,
+  type StudentEnrollment,
+  type StudentEnrollmentsRead,
+} from "./student-enrollments.ts";
+export {
   createMySubmissionStateReader,
   MY_SUBMISSION_STATE_DATABASE_ERROR,
   MY_SUBMISSION_STATE_ERRORS,
