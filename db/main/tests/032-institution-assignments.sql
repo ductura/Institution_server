@@ -360,6 +360,8 @@ ALTER TABLE declaration.question_answer DISABLE TRIGGER question_answer_no_trunc
 ALTER TABLE declaration.mismatch_explanation DISABLE TRIGGER mismatch_explanation_no_truncate;
 -- The record of a restore (INT-21) references the revisions of a work; it is append only.
 ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_truncate;
+-- The names of saved points (SRV-ED-VERZIJA-TOCKA) reference the checkpoints of a work; append only.
+ALTER TABLE evidence.revision_point DISABLE TRIGGER revision_point_no_truncate;
 -- The ranges of origin of a revision (SRV-KARTA-RASPON) reference the revisions of a work; append only.
 ALTER TABLE evidence.origin_segment DISABLE TRIGGER origin_segment_no_truncate;
 -- The resolution of a revision committed over a conflict (F4-EDI-R05-SRV) references the revisions and receipts; append only.
@@ -386,6 +388,7 @@ SELECT is(
   'with the TRUNCATE trigger disabled the same statement empties the versions'
 );
 ALTER TABLE evidence.revision_restore ENABLE TRIGGER revision_restore_no_truncate;
+ALTER TABLE evidence.revision_point ENABLE TRIGGER revision_point_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;

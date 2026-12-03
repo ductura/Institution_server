@@ -932,6 +932,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "ductura/Institution_server#645",
   },
+  // SRV-ED-VERZIJA-TOCKA (ED-CIJELI B74 "Spremi točku", Ductus#2063 c.7379940132): the owner names a saved point; Ductus has no such route.
+  "app/api/works/[documentId]/checkpoints/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7379940132",
+  },
   // SRV-1310 (plan M8.4, Ductus#2052 c.7063253708): the DOCX of a saved version of a work; Ductus has no such route.
   "app/api/works/[documentId]/export/route.ts": {
     methods: ["GET"],
