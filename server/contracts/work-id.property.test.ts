@@ -14,7 +14,7 @@ function byCheck(value: string): boolean {
   );
 }
 
-// Plain text plus the characters the cases in docs/PLAN.md are about.
+// Plain text plus the characters the cases in docs/PLAN.md (removed; rev. fd0002ef) are about.
 const piece = fc.oneof(
   fc.string({ unit: "grapheme", maxLength: 8 }),
   fc.constantFrom("'", ";", "%00", "../", "\u0000", " ", "\t", " ", "\uD800", "😀", "č"),
