@@ -7,9 +7,11 @@
 # environment at run time, and the provider refuses to start without them
 # (packages/test-fakes/oidc/staging.ts). DUCTURA_DEPLOYMENT=staging is fixed
 # here, so this image never runs the local mode; NODE_ENV stays unset, which
-# the provider's guard allows. Base as infra/web/Dockerfile (same digest,
-# .nvmrc); Node runs the TypeScript sources directly (type stripping).
-FROM mirror.gcr.io/library/node:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0 AS build
+# the provider's guard allows. Base: the digest-preserving GHCR copy of the
+# node image (base-images.yml), the same tag and digest as infra/web/Dockerfile
+# (.nvmrc); change it only by its digest, in both stages. Node runs the
+# TypeScript sources directly (type stripping).
+FROM ghcr.io/ductura/ci-base-node:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0 AS build
 WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -19,7 +21,7 @@ COPY packages/test-fakes/package.json packages/test-fakes/
 # --ignore-scripts: `prepare` installs git hooks, which a build has no use for.
 RUN pnpm install --frozen-lockfile --ignore-scripts --prod --filter @ductura/test-fakes
 
-FROM mirror.gcr.io/library/node:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0
+FROM ghcr.io/ductura/ci-base-node:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0
 WORKDIR /app
 COPY --from=build /src/node_modules node_modules
 COPY --from=build /src/packages/test-fakes/node_modules packages/test-fakes/node_modules
