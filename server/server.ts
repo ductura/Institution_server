@@ -94,6 +94,7 @@ import {
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createSourceLookupRouteFor,
+  createSourceSearchRouteFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -448,6 +449,7 @@ async function main(): Promise<void> {
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       createSourceLookupRouteFor(databases.main, process.env),
+      createSourceSearchRouteFor(databases.main, process.env),
       // The public check of a receipt (SRV-9B, C-6): no session read or issued (D-09).
       ...createPublicVerificationRoutesFor(databases.main),
       // The desktop packages over the release configuration built in (S-1H.5-b, DAN-932).
