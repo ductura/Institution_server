@@ -1,4 +1,4 @@
-// The closed catalog of log events (S-1K.1, DAN-796; docs/PLAN.md §6). Every
+// The closed catalog of log events (S-1K.1, DAN-796; docs/PLAN.md (removed; rev. fd0002ef) §6). Every
 // record has a time, an event kind from this list, the server request id and
 // the account kind (or `anonymous`). Its fields are closed too: a field is a
 // code from a fixed list, a bounded integer, a flag, an id, a version or a
