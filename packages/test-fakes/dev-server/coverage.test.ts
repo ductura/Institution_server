@@ -2684,6 +2684,39 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  "notifications.archive.post": {
+    request: {
+      method: "POST",
+      path: "/api/v1/notifications/00000000-0000-4000-8000-000000001701/archive",
+      as: "student",
+    },
+  },
+  "notifications.restore.post": {
+    request: {
+      method: "POST",
+      path: "/api/v1/notifications/00000000-0000-4000-8000-000000001701/restore",
+      as: "student",
+    },
+  },
+  "notifications.snooze.post": {
+    request: {
+      method: "POST",
+      path: "/api/v1/notifications/00000000-0000-4000-8000-000000001701/snooze",
+      as: "student",
+      body: { until: new Date(Date.now() + 3_600_000).toISOString() },
+    },
+  },
+  "notifications.muted-kinds.get": {
+    request: { path: "/api/v1/notifications/muted-kinds", as: "student" },
+  },
+  "notifications.muted-kinds.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/notifications/muted-kinds",
+      as: "student",
+      body: { kinds: ["deadline_reminder"] },
+    },
+  },
   "work.direct-edit.get": {
     before: [
       {

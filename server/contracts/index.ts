@@ -331,6 +331,10 @@ export {
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
+  MutedNotificationKinds,
+  NotificationSnoozeInput,
+  NOTIFICATION_KINDS,
+  NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./routes/index.ts";
 

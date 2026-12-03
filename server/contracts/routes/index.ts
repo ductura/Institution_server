@@ -84,6 +84,10 @@ export {
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
+  MutedNotificationKinds,
+  NotificationSnoozeInput,
+  NOTIFICATION_KINDS,
+  NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
 export { commentsRoutes } from "./comments.ts";

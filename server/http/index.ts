@@ -533,6 +533,10 @@ export {
 } from "./self-note-sealed/index.ts";
 export { createNotificationsRoutesFor } from "./notifications/index.ts";
 export {
+  createNotificationsArchiveRoutes,
+  createNotificationsArchiveRoutesFor,
+} from "./notifications-archive.ts";
+export {
   createDirectEditGetRoute,
   createDirectEditPutRoute,
   createDirectEditRoutesFor,

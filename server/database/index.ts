@@ -1027,7 +1027,12 @@ export {
   type SelfNoteKeyWrite,
   type SelfNoteSealed,
 } from "./self-note-sealed/index.ts";
-export { createNotifications } from "./notifications/index.ts";
+export {
+  createNotifications,
+  type MutedKindsAnswer,
+  type NotificationState,
+  type NotificationStateChange,
+} from "./notifications/index.ts";
 export {
   ASSISTANT_REQUEST_STATES,
   createAssistantRequests,

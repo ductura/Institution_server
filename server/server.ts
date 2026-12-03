@@ -164,6 +164,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createSuggestionRoutesFor,
   createImportRoutesFor,
@@ -514,6 +515,8 @@ async function main(): Promise<void> {
       // SRV-NF6-SIFRA: the note to self sealed on the device and the wrapped note key (B2).
       ...createSelfNoteSealedRoutesFor(databases.main),
       ...createNotificationsRoutesFor(databases.main, reminderCooldown),
+      // SRV-OBAV-ARHIVA: archive, snooze and muted kinds per account.
+      ...createNotificationsArchiveRoutesFor(databases.main),
       // SRV-1703: delayed comments (D-51), the comment bank (N-03) and the changes since the last review (N-05).
       ...createCommentRoutesFor(databases.main, evidenceDeps),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.

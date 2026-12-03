@@ -15,6 +15,8 @@ let running: Running;
 
 beforeEach(async () => {
   query.mockReset();
+  // SRV-OBAV-ARHIVA: the lists then read the state of their rows; none is archived or snoozed.
+  query.mockResolvedValue({ rows: [], rowCount: 0 });
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -43,7 +45,9 @@ it("bounds the inbox page and passes the configured cooldown with the cursor", a
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.json()).toEqual({
-    notifications: rows.slice(0, 50).map((row) => ({ ...row, createdAt: AT })),
+    notifications: rows
+      .slice(0, 50)
+      .map((row) => ({ ...row, createdAt: AT, archivedAt: null, snoozedUntil: null })),
     nextBefore: rows[49]?.id,
   });
   expect(query.mock.calls[0]?.[1]).toEqual([ID, 900]);
@@ -126,6 +130,8 @@ const revisionRow = (i: number) => ({
   revisionDueAt: i % 2 === 0 ? "2026-12-15T12:00:00.000Z" : null,
   createdAt: AT,
   readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
 });
 
 it("lists the notifications of returned work with the work, the comment and the new due date", async () => {
@@ -171,6 +177,8 @@ const messageRow = (i: number) => ({
   slotId: i % 2 === 0 ? null : ID,
   createdAt: AT,
   readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
 });
 
 it("leaves message and slot kinds out of the inbox but counts them in the page", async () => {
@@ -240,6 +248,8 @@ const questionnaireRow = (i: number) => ({
   courseId: ID,
   createdAt: AT,
   readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
 });
 
 it("leaves the questionnaire kind out of the inbox but counts it in the page", async () => {
