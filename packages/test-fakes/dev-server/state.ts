@@ -62,6 +62,8 @@ export type Course = {
   codes: EnrollmentCode[];
   /** Removed students, refused by a code until a teacher lets them back. */
   removed: string[];
+  /** When a student enrolled with a code (student.enrollments.get); a seeded member has none. */
+  enrolledAt?: Map<string, string>;
 };
 
 export type AssignmentContent = {

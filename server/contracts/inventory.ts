@@ -392,9 +392,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7282722667",
   },
-  // SRV-02 (Ductus#2028 c.7008147932, A-2): the outcomes of enrolment told apart.
+  // SRV-02 (Ductus#2028 c.7008147932, A-2): the outcomes of enrolment told apart;
+  // GET is SRV-STUDENT-KOLEGIJI (Ductus#2063 c.7381206205), the own enrolments.
   "app/api/student/enrollments/route.ts": {
-    methods: ["POST"],
+    methods: ["POST", "GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7008147932",
   },
   // SRV-02 (Ductus#2028 c.7008147932, PO-7): Ductus has no record of reading a notice.

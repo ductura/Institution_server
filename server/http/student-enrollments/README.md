@@ -1,0 +1,5 @@
+# HTTP za popis upisanih kolegija studenta
+
+`GET /api/v1/student/enrollments` (`student.enrollments.get`, SRV-STUDENT-KOLEGIJI, Ductus#2063): student dobiva svoje otvorene upise u kolegije svoje ustanove, i one bez ijednog zadatka, pa kolegij upisan kodom može ponovno pronaći. Za svaki upis: `courseId`, naziv i akademska godina kolegija, vlastita otvorena seminarska grupa (`null` ako je nema) i kada je upis počeo; redom po nazivu (hrvatsko razvrstavanje), pa po id-u. Prazan popis je 200.
+
+Rub je isti kao `student-my-assignments.ts`: `Sec-Fetch-Site`, ako je poslan, točno jedan `same-origin` (inače 403), zatim živi kolačić sesije (401). Čitanje i pretvorba stupaca su u `server/database/student-enrollments.ts` (CODE_STYLE §9) preko `institution.student_enrollments()` (migracija `20261221420000`): ista pretpostavka članstva kao `student_assignments()` i ista vlastita grupa koju ta funkcija već imenuje. Tuđi upisi, nastavnik, druga ustanova i zatvoren upis se ne čitaju; tko pita dolazi samo iz sesije. Redak koji čitanje ne može jamčiti daje 503 za cijeli odgovor, nikad kraći popis.
