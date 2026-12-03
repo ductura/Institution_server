@@ -250,7 +250,7 @@ SELECT bag_eq(
         'roster_import', 'roster_import_entry',
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
         'assignment_group',
-        -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 311-institution-branding.sql.
+        -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 312-institution-branding.sql.
         'branding'],
   'the institution schema holds exactly the tables of this matrix'
 );
@@ -647,6 +647,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
+    -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
+    'student_enrollments() definer app',
     -- FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell.
     'upcoming_deadlines(p_limit integer) definer app',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
@@ -3284,7 +3286,7 @@ ORDER BY q.n, a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
-  -- SRV-USTANOVA-ZNAK: cells per actor in 311-institution-branding.sql.
+  -- SRV-USTANOVA-ZNAK: cells per actor in 312-institution-branding.sql.
   ('app.my_institution_branding()'), ('app.my_institution_logo(text)'),
   ('app.put_institution_branding(text,text,text,bytea,text,integer,integer,text,text)'),
   ('app.add_peer_review(uuid,jsonb,text)'), ('app.add_practice_entry(uuid,date,numeric,text,uuid)'),
@@ -3494,6 +3496,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.set_work_interview_appointment(text,uuid,text,timestamp with time zone)'),
   ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
+  ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
   ('institution.withdraw_mentorship_request(uuid)'),

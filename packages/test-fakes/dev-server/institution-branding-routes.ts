@@ -4,7 +4,7 @@
 // the mark of its fake state; only the administrator replaces it. The logo is
 // served under its SHA-256 only. The real checks (PNG or WebP header, the
 // limits, the institution of the session) are server/institution/branding and
-// migration 20261221400000; this fake checks the signature and the size only.
+// migration 20261221440000; this fake checks the signature and the size only.
 import { createHash } from "node:crypto";
 
 import type { Handlers } from "./server.ts";

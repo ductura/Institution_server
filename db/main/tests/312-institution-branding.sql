@@ -1,5 +1,5 @@
 -- SRV-USTANOVA-ZNAK (Ductus#2063): the display mark of an institution
--- (institution.branding, migration 20261221400000). Everyone with a live
+-- (institution.branding, migration 20261221440000). Everyone with a live
 -- session of the institution reads its row; only a confirmed administrator of
 -- that institution writes it through app.put_institution_branding, and the
 -- operator through institution.operator_put_institution_branding, which no

@@ -3,7 +3,7 @@
 // read here, not trusted from the declared type: the file must start with the
 // signature of that type and its header must give the size. A PNG's image data
 // is inflated and must give exactly the scanlines of its header. The table checks
-// the signature, the size and the hash again (migration 20261221400000).
+// the signature, the size and the hash again (migration 20261221440000).
 
 import { Inflate } from "fflate/browser";
 

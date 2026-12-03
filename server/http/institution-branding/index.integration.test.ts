@@ -3,7 +3,7 @@
 // pipeline, over a fake store: the vectors, the headers of the logo, that a
 // refused body never reaches the store, the one log record of an accepted
 // write and 503 for a throw. Who may and which institution are the
-// database's (db/main/tests/311-institution-branding.sql and
+// database's (db/main/tests/312-institution-branding.sql and
 // institution-branding.pg.integration.test.ts). All values are invented.
 import { readFileSync } from "node:fs";
 
