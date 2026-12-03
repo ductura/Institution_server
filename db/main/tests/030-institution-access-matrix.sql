@@ -653,6 +653,9 @@ SELECT bag_eq(
     'upcoming_deadlines(p_limit integer) definer app',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
     'student_assignment_differs_from_faculty_rule(p_assignment_id uuid) definer app',
+    -- SRV-ED-PRAVA-STUDENT: a student of the institution reads its faculty rules (311).
+    'actor_reads_faculty_rules_as_student() definer app',
+    'student_faculty_rule_versions() definer app',
     'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
     -- NAS-KOLEGIJ-SRV (Ductus#2063): a teacher opens a course as a fallback; the administrator keeps or merges it.
     'course_label_key(p_name text)',
@@ -3695,6 +3698,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.set_work_interview_appointment(text,uuid,text,timestamp with time zone)'),
   ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
+  -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.
+  ('institution.actor_reads_faculty_rules_as_student()'), ('institution.student_faculty_rule_versions()'),
   ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),

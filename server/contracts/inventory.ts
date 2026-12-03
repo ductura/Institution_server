@@ -1349,6 +1349,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7074314666",
   },
+  // SRV-ED-PRAVA-STUDENT (Ductus#2063 c.7381651517; NAS-R20): the same faculty rules, read only by a student of the institution; Ductus has no such route.
+  "app/api/institution/faculty-rules/student/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7381651517",
+  },
   // SRV-ADMIN-3 (Ductus#2055 c.7116134498; NF-7 OA-9, OC-1): the faculty's assistant setting, read only by its administrator; Ductus has no such route.
   "app/api/institution/assistant-setting/route.ts": {
     methods: ["GET"],
