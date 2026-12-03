@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6837);
+SELECT plan(6872);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1276,6 +1276,69 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.admin_action_log(
 FROM (VALUES
   ('iva', '2'), ('lea', '2'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- SRV-OP-SESIJE-UZIVO: the live sessions. Only the web role executes the four
+-- RPCs, the helpers are the owner's alone. The administrator reads the own
+-- institution's live sessions, any other account ZD403; the operator RPCs
+-- (also behind step 8 in the server) only an account in
+-- identity.platform_operator, any other ZD403. Petra is made an operator
+-- below (as a superuser, the only writer). Rows, roles, pages, counts and the
+-- table's own access are in 311-operator-sessions-live.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin
+                      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                      AND r.rolname <> 'ductus_identity')
+    AND NOT has_table_privilege('public', c.oid, 'SELECT')
+    AND NOT has_table_privilege('ductus_identity', c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE'),
+  'SRV-OP-SESIJE-UZIVO: platform_operator has forced RLS, its owner only reads it and no other role holds a right')
+  FROM pg_class c WHERE c.oid = 'identity.platform_operator'::regclass;
+INSERT INTO identity.platform_operator (user_id, institution_id) VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.institution_live_sessions(timestamptz,uuid)', 'app.institution_live_session_counts()',
+       'app.operator_live_sessions(timestamptz,uuid)', 'app.operator_live_session_counts()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-OP-SESIJE-UZIVO: only ductus_app and the owner execute the live sessions'
+);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['identity.live_session_rows(boolean)', 'identity.live_sessions_admin_scope()',
+       'identity.live_sessions_operator_scope()', 'identity.live_sessions_page(boolean,timestamptz,uuid)',
+       'identity.live_sessions_counts(boolean)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-OP-SESIJE-UZIVO: the helpers of the live sessions are private to their owner'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.institution_live_sessions(NULL, NULL)'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s reads the institution''s live sessions: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '7'), ('lea', '3'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(sum(sessions), 0)::text FROM app.institution_live_session_counts()'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s counts the institution''s live sessions: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '7'), ('lea', '3'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.operator_live_sessions(NULL, NULL)'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s reads every live session (operator RPC): %s', c.actor, c.result))
+FROM (VALUES
+  ('petra', '10'), ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'),
+  ('ana', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(sum(sessions), 0)::text FROM app.operator_live_session_counts()'), c.result,
+  format('SRV-OP-SESIJE-UZIVO: %s counts every live session (operator RPC): %s', c.actor, c.result))
+FROM (VALUES
+  ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- SRV-1304 (plan M10.2, M10.7): the dry run of the data classes. Only the web
 -- role executes it, with no institution from the caller; only the administrator

@@ -2884,6 +2884,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
+  "institution.sessions-live.get": {
+    request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
+  },
   "ops.events.get": {
     request: {
       path: "/api/v1/ops/events?from=2026-11-18T00:00:00Z&to=2026-11-18T12:00:00Z",

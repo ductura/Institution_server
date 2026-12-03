@@ -1,0 +1,3 @@
+# Žive sesije
+
+Čitač živih sesija (SRV-OP-SESIJE-UZIVO; migracija `20261221460000_operator_sessions_live.sql`, pgTAP `db/main/tests/311-operator-sessions-live.sql`). U jednoj `withActor` transakciji čita brojeve po ustanovi i ulozi, stranicu od najviše 100 sesija i vrijeme baze. Opseg `institution` je vlastita ustanova i samo za potvrđenog administratora (`ZD403` inače), opseg `all` su sve ustanove i server ga montira samo iza operaterske putanje (koraci 3 i 8). Bez sesije `ZD401`, kursor sa samo jednom polovicom `ZD422`. Redak je id retka sesije, vrijeme podizanja, zadnja aktivnost, interni id računa, ustanova i uloga; nikad token, njegov hash, ime, e-pošta ni OIB. Redak izvan očekivanog oblika daje `unavailable` za cijelo čitanje.

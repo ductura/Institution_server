@@ -5,13 +5,90 @@
 // gets 403. Counts come from the invented works and keep the real rule: a
 // count from 1 to 4, or one derivable from the published ones, is null, and a
 // shown count is rounded down to a multiple of five.
-import type { Handlers } from "./server.ts";
+import type { Operations } from "../../contracts/index.ts";
+
+import type { Context, Handlers } from "./server.ts";
 
 const MIN_GROUP = 5;
 /** The longest window of ops.events.get: 24 hours, exactly 24 allowed. */
 const WINDOW_MS = 24 * 60 * 60 * 1000;
+/** The one invented institution of the fake. */
+const FAKE_INSTITUTION = "00000000-0000-4000-8000-5e5500000001";
+const SESSION_ROLE_ORDER = [
+  "institution_admin",
+  "network_engineer",
+  "mentor",
+  "teacher",
+  "student",
+  "none",
+] as const;
+const CURSOR_KEYS = ["afterIssuedAt", "afterSessionId"];
 const shown = (count: number): 0 | number | null =>
   count > 0 && count < MIN_GROUP ? null : count - (count % MIN_GROUP);
+
+// SRV-OP-SESIJE-UZIVO: the live sessions. Every signed-in session of the fake
+// is live, in one invented institution, issued at the fake's now; the
+// administrator stands in for the operator on the operator path as above. A
+// cursor (both halves) reads past the one page the fake ever has.
+type LiveBody = Operations["ops.sessions-live.get"]["success"]["body"];
+
+function sessionsLive({
+  state,
+  account,
+  header,
+  query,
+  now,
+}: Pick<Context<"ops.sessions-live.get">, "state" | "account" | "header" | "query" | "now">):
+  "unauthenticated" | "forbidden" | "invalid_input" | LiveBody {
+  const site = header("sec-fetch-site");
+  if (site !== undefined && site !== "same-origin") return "forbidden";
+  if (account === null) return "unauthenticated";
+  if (!account.roles.includes("institution_admin")) return "forbidden";
+  const keys = Object.keys(query);
+  if (!(keys.length === 0 || (keys.length === 2 && CURSOR_KEYS.every((key) => key in query)))) {
+    return "invalid_input";
+  }
+  const at = new Date(now).toISOString();
+  const all = [...state.sessions.values()].flatMap((accountId, i) => {
+    const owner = state.accounts.find((candidate) => candidate.id === accountId);
+    if (owner === undefined) return [];
+    const role: (typeof SESSION_ROLE_ORDER)[number] = owner.roles.includes("institution_admin")
+      ? "institution_admin"
+      : owner.roles.includes("teacher")
+        ? "teacher"
+        : owner.roles.includes("student")
+          ? "student"
+          : "none";
+    return [
+      {
+        sessionId: `00000000-0000-4000-8000-5e55${String(i + 1).padStart(8, "0")}`,
+        issuedAt: at,
+        lastSeenAt: at,
+        userId: owner.id,
+        role,
+        institutionId: FAKE_INSTITUTION,
+      },
+    ];
+  });
+  const sessions = keys.length === 0 ? all.slice(0, 100) : [];
+  const byRole = SESSION_ROLE_ORDER.map((role) => ({
+    role,
+    sessions: all.filter((session) => session.role === role).length,
+  }));
+  const last = sessions.at(-1);
+  return {
+    asOf: at,
+    total: all.length,
+    byRole,
+    byInstitution:
+      all.length === 0 ? [] : [{ institutionId: FAKE_INSTITUTION, sessions: all.length }],
+    sessions,
+    next:
+      sessions.length === 100 && last !== undefined
+        ? { afterIssuedAt: last.issuedAt, afterSessionId: last.sessionId }
+        : null,
+  };
+}
 
 export const OPS_HANDLERS: Handlers = {
   "ops.pilot-metrics.get": ({ state, account, header, query, now }) => {
@@ -53,5 +130,16 @@ export const OPS_HANDLERS: Handlers = {
     const to = Date.parse(query.to);
     if (!(from < to) || to - from > WINDOW_MS) return { error: "invalid_input" };
     return { status: 200, body: { events: [], next: null } };
+  },
+  // SRV-OP-SESIJE-UZIVO: the live sessions (sessionsLive below).
+  "ops.sessions-live.get": (ctx) => {
+    const answer = sessionsLive(ctx);
+    return typeof answer === "string" ? { error: answer } : { status: 200, body: answer };
+  },
+  // An institution route answers 401 as unauthorized, as institution.admin-actions.get.
+  "institution.sessions-live.get": (ctx) => {
+    const answer = sessionsLive(ctx);
+    if (answer === "unauthenticated") return { error: "unauthorized" };
+    return typeof answer === "string" ? { error: answer } : { status: 200, body: answer };
   },
 };
