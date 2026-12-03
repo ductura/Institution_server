@@ -1,6 +1,6 @@
 // D-91 (3), DAN-71: the connection on which scripts/db/migrate-locked.ts
 // holds the migration advisory lock. It lives here because only server/database
-// may hold the database driver (docs/PLAN.md §3, rule 4); the application never
+// may hold the database driver (docs/PLAN.md (removed; rev. fd0002ef) §3, rule 4); the application never
 // imports it. Node runs it with type stripping. Ported from Ductus
 // src/server/db/migration-lock.ts at d52a92c3 (S-0.13, DAN-726).
 import pg from "pg";
