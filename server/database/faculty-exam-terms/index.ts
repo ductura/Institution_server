@@ -82,13 +82,13 @@ const LIST_SQL = `SELECT id::text AS term_id, name, to_char(starts_on, 'YYYY-MM-
 const ADD_SQL = "SELECT institution.add_faculty_exam_term($1, $2::date, $3)::text AS term_id";
 const WITHDRAW_SQL = "SELECT institution.withdraw_faculty_exam_term($1::uuid)";
 
-const REFUSALS: Readonly<Record<string, ExamTermRefusal>> = {
-  ZD401: "unauthenticated",
-  ZD403: "forbidden",
-  ZD404: "not_found",
-  ZD409: "conflict",
-  ZD422: "invalid",
-};
+const REFUSALS: ReadonlyMap<string, ExamTermRefusal> = new Map([
+  ["ZD401", "unauthenticated"],
+  ["ZD403", "forbidden"],
+  ["ZD404", "not_found"],
+  ["ZD409", "conflict"],
+  ["ZD422", "invalid"],
+]);
 
 function codeOf(thrown: unknown): unknown {
   try {
@@ -104,7 +104,7 @@ async function outcomeOf<T>(work: () => Promise<T>): Promise<ExamTermResult<T>> 
     return { status: "ok", value: await work() };
   } catch (error) {
     const code = codeOf(error);
-    const refusal = typeof code === "string" ? REFUSALS[code] : undefined;
+    const refusal = typeof code === "string" ? REFUSALS.get(code) : undefined;
     if (refusal !== undefined) return { status: refusal };
     throw error;
   }

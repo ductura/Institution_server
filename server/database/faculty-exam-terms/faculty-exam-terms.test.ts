@@ -31,6 +31,14 @@ function fake(answer: (text: string, values: readonly unknown[]) => unknown) {
     } as unknown as ActorTransaction)) as unknown as WithActor;
   return { store: createFacultyExamTerms(withActor), seen };
 }
+/** A database row: camelCase keys here, snake_case columns as the driver gives them. */
+const columns = (values: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [
+      key.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`),
+      value,
+    ]),
+  );
 const refusal = (code: string) => Object.assign(new Error("refused"), { code });
 
 describe("the checks of the table", () => {
@@ -67,7 +75,7 @@ describe("the checks of the table", () => {
 
 describe("the port", () => {
   it("adds a term and refuses invalid input without the database", async () => {
-    const { store, seen } = fake(() => ({ rows: [{ term_id: TERM }] }));
+    const { store, seen } = fake(() => ({ rows: [columns({ termId: TERM })] }));
     expect(await store.add("t", INPUT)).toEqual({ status: "ok", value: TERM });
     expect(seen[0]!.values).toEqual([INPUT.name, INPUT.startsOn, INPUT.sourceUrl]);
     expect(await store.add("t", { ...INPUT, startsOn: "2027-02-30" })).toEqual({
@@ -109,23 +117,18 @@ describe("the port", () => {
   });
 
   it("lists rows in the shape of the contract and throws on any other", async () => {
-    const row = {
-      term_id: TERM,
-      name: INPUT.name,
-      starts_on: INPUT.startsOn,
-      source_url: INPUT.sourceUrl,
-      added_at: "2026-12-01T09:00:00.000Z",
-    };
+    const fields = { termId: TERM, ...INPUT, addedAt: "2026-12-01T09:00:00.000Z" };
+    const row = columns(fields);
     const { store } = fake(() => ({ rows: [row] }));
     expect(await store.list("t")).toEqual({
       status: "ok",
       value: [{ termId: TERM, ...INPUT, addedAt: "2026-12-01T09:00:00.000Z" }],
     });
     for (const bad of [
-      { ...row, term_id: "x" },
-      { ...row, starts_on: "2027-02-30" },
-      { ...row, source_url: "http://x.invalid" },
-      { ...row, added_at: "2026-12-01" },
+      columns({ ...fields, termId: "x" }),
+      columns({ ...fields, startsOn: "2027-02-30" }),
+      columns({ ...fields, sourceUrl: "http://x.invalid" }),
+      columns({ ...fields, addedAt: "2026-12-01" }),
       Object.create(row) as object,
       null,
     ]) {

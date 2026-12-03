@@ -42,14 +42,17 @@ function contractOf(id: string) {
   return contract;
 }
 
-const PROBLEMS = {
-  unauthenticated: [401, "unauthorized"],
-  forbidden: [403, "forbidden"],
-  not_found: [404, "not_found"],
-  conflict: [409, "conflict"],
-  invalid: [422, "invalid_input"],
-  unavailable: [503, "unavailable"],
-} as const;
+const PROBLEMS = new Map<
+  Exclude<ExamTermResult<unknown>["status"], "ok">,
+  readonly [number, string]
+>([
+  ["unauthenticated", [401, "unauthorized"]],
+  ["forbidden", [403, "forbidden"]],
+  ["not_found", [404, "not_found"]],
+  ["conflict", [409, "conflict"]],
+  ["invalid", [422, "invalid_input"]],
+  ["unavailable", [503, "unavailable"]],
+]);
 
 export type FacultyExamTermRoutesOptions = {
   readonly store: Pick<FacultyExamTerms, "list" | "add" | "withdraw">;
@@ -78,7 +81,7 @@ export function createFacultyExamTermRoutes({
     result: ExamTermResult<T>,
   ): result is Exclude<ExamTermResult<T>, { status: "ok" }> => {
     if (result.status === "ok") return false;
-    const [status, code] = PROBLEMS[result.status];
+    const [status, code] = PROBLEMS.get(result.status) ?? [503, "unavailable"];
     sendProblem(response, status, code);
     return true;
   };
