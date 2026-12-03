@@ -31,8 +31,8 @@ GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
 -- No row of the web role: it reaches a place only through the functions below.
--- A place goes with its thread (a discarded draft thread never has one, since
--- a place needs a published opening comment, but the cascade keeps it so).
+-- A place needs a published opening comment, so a thread with places is never
+-- one that discarding a draft removes (20261129100200); no key cascades (033).
 CREATE TABLE collaboration.comment_thread_place (
   thread_id uuid NOT NULL,
   institution_id uuid NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE collaboration.comment_thread_place (
   created_by uuid NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (thread_id, position),
-  FOREIGN KEY (thread_id, institution_id) REFERENCES collaboration.comment_thread (id, institution_id) ON DELETE CASCADE,
+  FOREIGN KEY (thread_id, institution_id) REFERENCES collaboration.comment_thread (id, institution_id),
   FOREIGN KEY (created_by, institution_id) REFERENCES identity.user_account (id, institution_id)
 );
 CREATE INDEX comment_thread_place_created_by_idx ON collaboration.comment_thread_place (created_by, institution_id);
