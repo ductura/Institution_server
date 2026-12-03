@@ -4,7 +4,7 @@ SRV-USTANOVA-ZNAK, Daniel 3. 12. 2026. (Ductus#2063): prikazni znak ustanove dol
 
 ## Podaci
 
-Tablica `institution.branding`, jedan redak po ustanovi (migracija `20261221460000_institution_branding.sql`): kratka oznaka (1 do 6 znakova, jedan redak), naziv sveučilišta hr i en (neobavezno), logotip kao `bytea` (samo `image/png` ili `image/webp`, najviše 262 144 bajta, potpis datoteke se provjerava, nikad SVG), širina i visina (1 do 4096), SHA-256 bajtova, izvorni URL (`https://`), napomena o dopuštenju, `updated_at`, `updated_by` (administrator) ili `operator_request_ref` (operater).
+Tablica `institution.branding`, jedan redak po ustanovi (migracija `20261221470000_institution_branding.sql`): kratka oznaka (1 do 6 znakova, jedan redak), naziv sveučilišta hr i en (neobavezno), logotip kao `bytea` (samo `image/png` ili `image/webp`, najviše 262 144 bajta, potpis datoteke se provjerava, nikad SVG), širina i visina (1 do 4096), SHA-256 bajtova, izvorni URL (`https://`), napomena o dopuštenju, `updated_at`, `updated_by` (administrator) ili `operator_request_ref` (operater).
 
 RLS: čita svatko s potvrđenom (živom) sesijom te ustanove; nitko od aplikacijskih uloga ne piše izravno. Piše samo `app.put_institution_branding` (potvrđeni administrator vlastite ustanove) i `institution.operator_put_institution_branding(slug, nalog, …)` (operater platforme u vlastitoj sesiji vlasnika, bez granta aplikaciji, kao `institution.appoint_institution_admin`; ustanovu imenuje slugom, kao rute provisioninga, jer nijedna funkcija ne prima id ustanove — pgTAP 033, U1). Ćelije po ulogama su u `db/main/tests/313-institution-branding.sql`, katalog u `030-institution-access-matrix.sql`.
 

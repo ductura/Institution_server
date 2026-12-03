@@ -288,6 +288,17 @@ export {
   type AnalysisId,
 } from "./analysis.ts";
 export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./pilot-metrics.ts";
+export {
+  institutionSessionsLiveGet,
+  LiveSession,
+  opsSessionsLiveGet,
+  SESSION_ROLES,
+  SessionRole,
+  SESSIONS_LIVE_PAGE,
+  SessionsLive,
+  SessionsLiveCursor,
+  sessionsLiveRoutes,
+} from "./sessions-live.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";

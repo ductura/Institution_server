@@ -1027,6 +1027,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 2
     )
   }),
+  "institution.sessions-live.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['afterIssuedAt'] !== undefined ? ((typeof value['afterIssuedAt'] === 'string') && local0.test(value['afterIssuedAt'])) : true) &&
+      (value['afterSessionId'] !== undefined ? ((typeof value['afterSessionId'] === 'string') && local1.test(value['afterSessionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['afterIssuedAt', 'afterSessionId'].includes(key))
+    )
+  }
+  })(),
   "institution.student-data-exports-approve.post:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -1582,6 +1594,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "ops.sessions-live.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['afterIssuedAt'] !== undefined ? ((typeof value['afterIssuedAt'] === 'string') && local0.test(value['afterIssuedAt'])) : true) &&
+      (value['afterSessionId'] !== undefined ? ((typeof value['afterSessionId'] === 'string') && local1.test(value['afterSessionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['afterIssuedAt', 'afterSessionId'].includes(key))
+    )
+  }
+  })(),
   "peer-review.allocate.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

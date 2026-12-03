@@ -1098,6 +1098,18 @@ export {
   type AdminActionRow,
 } from "./admin-action-log/index.ts";
 export {
+  createLiveSessionsReader,
+  LIVE_SESSION_ROLES,
+  LIVE_SESSIONS_PAGE,
+  type LiveSessionCount,
+  type LiveSessionRole,
+  type LiveSessionRow,
+  type LiveSessionScope,
+  type LiveSessionsCursor,
+  type LiveSessionsRead,
+  type LiveSessionsReader,
+} from "./sessions-live/index.ts";
+export {
   classesAwaitingDecision,
   createRetentionDryRunReader,
   retentionPeriodStatus,

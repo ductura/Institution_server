@@ -22,6 +22,7 @@ import {
   institutionConfigRoutes,
   institutionBrandingRoutes,
   pilotMetricsGet,
+  sessionsLiveRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -191,6 +192,14 @@ export {
   institutionBrandingGet,
   institutionBrandingLogoGet,
   institutionBrandingPut,
+  institutionSessionsLiveGet,
+  LiveSession,
+  opsSessionsLiveGet,
+  SESSION_ROLES,
+  SessionRole,
+  SESSIONS_LIVE_PAGE,
+  SessionsLive,
+  SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsEventsGet } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
@@ -440,6 +449,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workRubricRoutes,
   courseAggregateGet,
   pilotMetricsGet,
+  ...sessionsLiveRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,

@@ -188,6 +188,8 @@ describe("route inventory", () => {
       "teacher.exercise-rubric-definition.get: app/api/teacher/works/[documentId]/rubric-publication/definition/route.ts is not in the inventory",
       "course.aggregate.get: app/api/courses/[id]/aggregate/route.ts is not in the inventory",
       "ops.pilot-metrics.get: app/api/ops/pilot-metrics/route.ts is not in the inventory",
+      "ops.sessions-live.get: app/api/ops/sessions/live/route.ts is not in the inventory",
+      "institution.sessions-live.get: app/api/institution/sessions/live/route.ts is not in the inventory",
       "institution.retention.get: app/api/institution/retention/route.ts is not in the inventory",
       "institution.config.get: app/api/institution/config/route.ts is not in the inventory",
       "institution.config-versions.post: app/api/institution/config/versions/route.ts is not in the inventory",

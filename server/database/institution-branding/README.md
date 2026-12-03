@@ -1,6 +1,6 @@
 # server/database/institution-branding
 
-Port baze prikaznog znaka ustanove (SRV-USTANOVA-ZNAK, migracija `20261221460000_institution_branding.sql`).
+Port baze prikaznog znaka ustanove (SRV-USTANOVA-ZNAK, migracija `20261221470000_institution_branding.sql`).
 
 - `read(token)`: redak ustanove iz sesije bez bajtova (`app.my_institution_branding`) ili `null`.
 - `logo(token, sha256)`: bajtovi i tip samo pod trenutačnim hashom vlastite ustanove (`app.my_institution_logo`); sve drugo je `not_found`, a neispravan hash ne ide u bazu.
