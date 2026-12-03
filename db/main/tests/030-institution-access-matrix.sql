@@ -249,7 +249,9 @@ SELECT bag_eq(
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
-        'assignment_group'],
+        'assignment_group',
+        -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
+        'branding'],
   'the institution schema holds exactly the tables of this matrix'
 );
 SELECT is_empty(
@@ -296,7 +298,8 @@ SELECT bag_eq(
     'ductus_app SELECT faculty_rule_version',
     'ductus_app SELECT work_language_override',
     'ductus_app SELECT work_accommodation',
-    'ductus_app SELECT notice_read'
+    'ductus_app SELECT notice_read',
+    'ductus_app SELECT branding'
   ],
   'besides the owner only ductus_app holds a privilege on an institution table, and only SELECT'
 );
@@ -419,7 +422,9 @@ SELECT bag_eq(
     'course_assistant_setting: course_assistant_setting_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
-    'assignment_group: assignment_group_owner ALL to ductus_identity'
+    'assignment_group: assignment_group_owner ALL to ductus_identity',
+    'branding: branding_owner ALL to ductus_identity',
+    'branding: branding_read SELECT to ductus_app'
   ],
   'policies: the owner on every table and ductus_app for SELECT on its readable tables'
 );
@@ -823,7 +828,8 @@ SELECT bag_eq(
     'check_assignment_group_course()',
     'add_assignment_groups(p_assignment_id uuid, p_group_ids uuid[]) definer app',
     'assignment_groups(p_assignment_id uuid) definer app',
-    'create_assignment_with_groups(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_group_ids uuid[], p_document_kind text) definer app'
+    'create_assignment_with_groups(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_group_ids uuid[], p_document_kind text) definer app',
+    'operator_put_institution_branding(p_slug text, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 text)'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -3451,6 +3457,9 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- SRV-USTANOVA-ZNAK: cells per actor in 313-institution-branding.sql.
+  ('app.my_institution_branding()'), ('app.my_institution_logo(text)'),
+  ('app.put_institution_branding(text,text,text,bytea,text,integer,integer,text,text)'),
   ('app.add_peer_review(uuid,jsonb,text)'), ('app.add_practice_entry(uuid,date,numeric,text,uuid)'),
   ('app.add_work_event_dispute(text,text,text,text)'),
   ('app.add_work_milestone(text,text,timestamp with time zone,text)'), ('app.allocate_peer_review(uuid)'),
