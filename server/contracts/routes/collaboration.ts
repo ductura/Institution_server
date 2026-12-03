@@ -123,6 +123,13 @@ const commentView = (standing: boolean) =>
           "ED-KOM-OBAVEZNO-KRUG (D43, D62): true when the comment's kind is must; derived, never stored.",
       }),
     ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    confirmed: Type.Optional(
+      Type.Boolean({
+        description:
+          "SRV-ED-KOM-POTVRDA (D47): true when the teacher of the work confirmed the resolution of the thread (collaboration.comment-confirmation.post); the same on every comment of the thread. False while it is not resolved, waits for a confirmation or needs none; any later change of the thread's state clears it.",
+      }),
+    ),
   });
 
 export const commentsPost = defineRoute({
@@ -395,4 +402,48 @@ export const revisionSendPost = defineRoute({
   ],
 });
 
-export const collaborationRoutes = [commentsPost, revisionRequestsPost, revisionSendPost] as const;
+// SRV-ED-KOM-POTVRDA (Ductus#2063, ED-CIJELI D47): closing a must comment in
+// two steps. The teacher of the work confirms the resolution of a must thread
+// ("Potvrdi rješenje") or sends it back to the student ("Vrati studentu") with
+// an optional note. A route of its own, beside the actions of comments,
+// because a new action would change that route's existing schemas
+// (contracts:breaking). Database: collaboration.confirm_comment_thread and
+// collaboration.send_back_comment_thread (20261221500000).
+
+/** The note of a send back: a comment text, or null for none. */
+const SendBackNote = Type.Union([CommentBody, Type.Null()]);
+
+export const commentConfirmationPost = defineRoute({
+  id: "collaboration.comment-confirmation.post",
+  method: "POST",
+  path: "/api/v1/comment-confirmation/{action}",
+  inventory: "app/api/comment-confirmation/[action]/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of the work closes a must comment in two steps (D47). The action picks the body, exactly those keys, at most 16 KiB: confirm {threadId} confirms the resolution of a resolved thread opened by a teacher's published must comment; send-back {threadId, note} opens it again for the student, the note (a comment text, or null for none) being the teacher's reply in it. Both answer 204; the list of comments then shows confirmed, or the thread open again. The student who owns the work is 403; anybody else and a thread that does not exist are 404; a thread that is not resolved, not a must thread or already confirmed is 409; an unknown action is 404.",
+  request: {
+    params: closed({ action: literals(["confirm", "send-back"]) }),
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: Type.Union([closed({ threadId: Id }), closed({ note: SendBackNote, threadId: Id })]),
+  },
+  responses: [{ status: 204, description: "confirmed, or sent back to the student" }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const collaborationRoutes = [
+  commentsPost,
+  revisionRequestsPost,
+  revisionSendPost,
+  commentConfirmationPost,
+] as const;

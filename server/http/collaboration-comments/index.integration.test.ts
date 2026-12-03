@@ -268,11 +268,12 @@ const HISTORY = [
   { kind: "withdrawal", revision: "2" },
 ];
 
+// SRV-ED-KOM-POTVRDA: confirmed comes from the database as it is (D47).
 const THREADS = [
-  { kind: "must", revision: 3, round: 3, mandatory: true },
-  { kind: "q", revision: 2, round: 2, mandatory: false },
-  { kind: null, revision: 1, round: 1, mandatory: false },
-  { kind: "must", revision: null, round: null, mandatory: true },
+  { kind: "must", revision: 3, round: 3, mandatory: true, confirmed: true },
+  { kind: "q", revision: 2, round: 2, mandatory: false, confirmed: false },
+  { kind: null, revision: 1, round: 1, mandatory: false, confirmed: false },
+  { kind: "must", revision: null, round: null, mandatory: true, confirmed: false },
 ] as const;
 const expectedList = (isOwn: boolean) =>
   THREADS.map((t, i) => ({
