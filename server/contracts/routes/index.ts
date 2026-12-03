@@ -235,6 +235,12 @@ export {
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
+  EXAM_TERM_NAME_MAX,
+  EXAM_TERM_SOURCE_MAX,
+  EXAM_TERMS_MAX,
+  facultyExamTermsRoutes,
+} from "./faculty-exam-terms.ts";
+export {
   AssistantSetting,
   assistantSettingGet,
   assistantSettingRoutes,
