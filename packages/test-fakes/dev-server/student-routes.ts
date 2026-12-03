@@ -454,6 +454,23 @@ export const STUDENT_HANDLERS: Handlers = {
     state.sourceProofs.push(proof);
     return { status: 201, body: proofAnswer(proof) };
   },
+  // SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): the student removes one proof; the
+  // source and its other proofs stay. The live server keeps the row softly with
+  // an audit row; here it simply no longer reads, and a second removal is 404.
+  "student.source-proof.delete": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const source = ownSource(state, account, params.assignmentId, params.sourceId);
+    const proof = state.sourceProofs.find(
+      (p) =>
+        p.studentId === account.id &&
+        p.sourceId === source?.id &&
+        p.assignmentId === source?.assignmentId &&
+        p.id === params.proofId.toLowerCase(),
+    );
+    if (proof === undefined) return { error: "not_found" };
+    state.sourceProofs = state.sourceProofs.filter((p) => p !== proof);
+    return { status: 204 };
+  },
   "student.source-proof-image.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const source = ownSource(state, account, params.assignmentId, params.sourceId);
