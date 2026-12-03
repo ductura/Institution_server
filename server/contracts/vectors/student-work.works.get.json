@@ -51,6 +51,61 @@
       }
     },
     {
+      "name": "works-with-faculty-exam-term",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "works": [
+            {
+              "workId": "00000000-0000-4000-8000-0000000014c1",
+              "assignmentId": "00000000-0000-4000-8000-000000001412",
+              "assignmentTitle": "Izmišljeni esej o gradu",
+              "courseId": "00000000-0000-4000-8000-0000000014f1",
+              "courseName": "Izmišljeni kolegij",
+              "academicYear": "2026/2027",
+              "dueAt": "2026-12-15T22:59:00.000Z",
+              "state": "in_progress",
+              "revision": 3,
+              "submittedAt": null,
+              "language": "hr",
+              "noticeChangedSinceSeen": true,
+              "facultyExamTerm": {
+                "name": "Zimski ispitni rok",
+                "startsOn": "2027-01-25",
+                "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+              }
+            },
+            {
+              "workId": "00000000-0000-4000-8000-0000000014c2",
+              "assignmentId": "00000000-0000-4000-8000-000000001413",
+              "assignmentTitle": "Izmišljeni seminar",
+              "courseId": "00000000-0000-4000-8000-0000000014f1",
+              "courseName": "Izmišljeni kolegij",
+              "academicYear": "2026/2027",
+              "dueAt": "2027-01-20T22:59:00.000Z",
+              "state": "submitted",
+              "revision": 12,
+              "submittedAt": "2027-01-19T10:15:00.000Z",
+              "language": "en",
+              "noticeChangedSinceSeen": false,
+              "afterDeadline": false,
+              "facultyExamTerm": null
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "no-works",
       "kind": "success",
       "request": {
