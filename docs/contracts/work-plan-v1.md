@@ -29,6 +29,18 @@ Oblik plana: `{question, purposes, terms, updatedAt}`.
 - `updatedAt` je `null` dok plan ne postoji. `GET` bez plana: `{question: null, purposes: [], terms: [], updatedAt: null}`.
 - Tijelo `PUT` do 1 MiB (gornja granica koju shema dopušta u UTF-8).
 
+## Rokovi poglavlja (SRV-ED-ROKOVI)
+
+Zadatak SRV-ED-ROKOVI `srv-ed-rokovi` (Ductus#2063; ED-CIJELI B103, uz B20 i C-16). Status: **aditivno, unatrag kompatibilno** (API 1.230.0). Baza je `20261221550000_rok_poglavlja.sql`.
+
+- Rok poglavlja je **studentov vlastiti rok** („Vaš rok za {poglavlje}”, „postavili ste sami” u prototipu): jedan kalendarski dan po poglavlju, poglavlje je id bloka naslova kao kod svrhe. Čuva se uz plan (stupac `collaboration.work_plan.dues`), pa vrijede ista načela: samo student vlasnik, nije promjena dokumenta, briše se s radom.
+- Nose ga samo `work.plan.state.get` i `work.plan.state.put`, kao neobavezno polje `dues`: do 200 `{nodeId, dueOn}`, `nodeId` jednom (velika i mala slova su isto), `dueOn` dan koji postoji, `YYYY-MM-DD` od 2000-01-01 do 2099-12-31 (inače 422).
+- Čitanje uvijek vraća `dues` (prazna lista kad rokova nema).
+- Upis bez `dues` zadržava spremljene rokove (stariji uređaj ih ne briše); `dues: []` ih uklanja. Plan bez pitanja, svrha, pojmova i rokova se prazni; sam rok čuva plan.
+- `work.plan.get` i `work.plan.put` ostaju kakvi su bili: rokove ne prikazuju i ne brišu.
+- RPC: `collaboration.get_work_plan_state`, `collaboration.put_work_plan_dues_v` (`SECURITY DEFINER`, samo `ductus_app`); pgTAP `db/main/tests/262-work-plan-dues.sql` i retci u matrici pristupa.
+- Rok dorade ostaje u `work.revision-due.get`, rok predaje u `dueAt` zadatka. Rokovi fakulteta nisu dio ovog ugovora: pravila fakulteta (`institution.faculty-rules.*`) nemaju polje za rok, pa bi to bila promjena sheme pravila i rute administratora (zaseban zadatak).
+
 ## Što ugovor ne odlučuje
 
 - podcrtavanje pojmova u tekstu (D-250 točka 5) i prikaze Nit i Pojmovnik: web (M5.14c);

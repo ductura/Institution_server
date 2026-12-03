@@ -4,6 +4,11 @@
 // the mentor and the teachers included, reads 404), it is written whole, a block
 // id and a term (case aside) appear once (422 otherwise), and a plan with no
 // question, no purpose and no term is not kept.
+//
+// SRV-ED-ROKOVI (20261221550000): the student's own deadlines of the chapters
+// (dues) are kept with the plan and carried by work.plan.state.* only; a write
+// without dues keeps them, a day that does not exist is 422, and a deadline
+// alone keeps the plan.
 import type { Handlers } from "./server.ts";
 import { owned } from "./mentorship-follow-routes.ts";
 import type { State } from "./state.ts";
@@ -12,6 +17,7 @@ type Plan = {
   question: string | null;
   purposes: { nodeId: string; purpose: string }[];
   terms: { term: string; definition: string; kind: "term" | "abbreviation" }[];
+  dues: { nodeId: string; dueOn: string }[];
   updatedAt: string;
 };
 
@@ -41,25 +47,48 @@ function setVersions(state: State, documentId: string, versions: Versions): void
 
 const NONE = { question: null, purposes: [], terms: [], updatedAt: null };
 
+/** The plan as the old routes answer it: without the deadlines. */
+function unversioned(plan: Plan | null) {
+  if (plan === null) return NONE;
+  return {
+    question: plan.question,
+    purposes: plan.purposes,
+    terms: plan.terms,
+    updatedAt: plan.updatedAt,
+  };
+}
+
+/** A day that exists: 2027-02-30 is not one. */
+function isDay(value: string): boolean {
+  const at = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
+}
+
 function repeated(values: readonly string[]): boolean {
   return new Set(values.map((v) => v.toLowerCase())).size !== values.length;
 }
 
-type Written = Omit<Plan, "updatedAt">;
+type Written = Omit<Plan, "updatedAt" | "dues"> & { dues?: Plan["dues"] | undefined };
 
-const isEmpty = (plan: Written): boolean =>
-  plan.question === null && plan.purposes.length === 0 && plan.terms.length === 0;
+const isEmpty = (plan: Plan | Written): boolean =>
+  plan.question === null &&
+  plan.purposes.length === 0 &&
+  plan.terms.length === 0 &&
+  (plan.dues ?? []).length === 0;
 
 /** Keeps the plan whole and raises the version by one; an emptying drops it and records the version. */
 function write(state: State, documentId: string, plan: Written, now: Date): Plan | null {
   const versions = versionsOf(state, documentId);
   const stateVersion = versions.stateVersion + 1n;
-  if (isEmpty(plan)) {
+  // Without dues the deadlines kept stay.
+  const dues = plan.dues ?? plansOf(state).get(documentId)?.dues ?? [];
+  const whole = { ...plan, dues };
+  if (isEmpty(whole)) {
     plansOf(state).delete(documentId);
     setVersions(state, documentId, { stateVersion, lastClearedVersion: stateVersion });
     return null;
   }
-  const kept: Plan = { ...plan, updatedAt: now.toISOString() };
+  const kept: Plan = { ...whole, updatedAt: now.toISOString() };
   plansOf(state).set(documentId, kept);
   setVersions(state, documentId, { ...versions, stateVersion });
   return kept;
@@ -68,7 +97,7 @@ function write(state: State, documentId: string, plan: Written, now: Date): Plan
 function versioned(state: State, documentId: string) {
   const { stateVersion, lastClearedVersion } = versionsOf(state, documentId);
   return {
-    ...(plansOf(state).get(documentId) ?? NONE),
+    ...(plansOf(state).get(documentId) ?? { ...NONE, dues: [] }),
     stateVersion: stateVersion.toString(),
     lastClearedVersion: lastClearedVersion.toString(),
   };
@@ -78,7 +107,7 @@ export const WORK_PLAN_HANDLERS: Handlers = {
   "work.plan.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
-    return { status: 200, body: plansOf(state).get(params.documentId) ?? NONE };
+    return { status: 200, body: unversioned(plansOf(state).get(params.documentId) ?? null) };
   },
   "work.plan.put": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
@@ -87,7 +116,7 @@ export const WORK_PLAN_HANDLERS: Handlers = {
     if (repeated(plan.purposes.map((p) => p.nodeId)) || repeated(plan.terms.map((t) => t.term))) {
       return { error: "invalid_input" };
     }
-    return { status: 200, body: write(state, params.documentId, plan, now) ?? NONE };
+    return { status: 200, body: unversioned(write(state, params.documentId, plan, now)) };
   },
   "work.plan.state.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -98,7 +127,12 @@ export const WORK_PLAN_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
     const { expectedStateVersion, ...plan } = body as Written & { expectedStateVersion: string };
-    if (repeated(plan.purposes.map((p) => p.nodeId)) || repeated(plan.terms.map((t) => t.term))) {
+    if (
+      repeated(plan.purposes.map((p) => p.nodeId)) ||
+      repeated(plan.terms.map((t) => t.term)) ||
+      repeated((plan.dues ?? []).map((d) => d.nodeId)) ||
+      !(plan.dues ?? []).every((d) => isDay(d.dueOn))
+    ) {
       return { error: "invalid_input" };
     }
     if (BigInt(expectedStateVersion) !== versionsOf(state, params.documentId).stateVersion) {

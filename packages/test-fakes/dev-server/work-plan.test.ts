@@ -86,3 +86,38 @@ describe("work plan version", () => {
     });
   });
 });
+
+// SRV-ED-ROKOVI: the student's own deadlines of the chapters, kept with the plan.
+describe("chapter deadlines", () => {
+  const DUE = { nodeId: PURPOSE.nodeId, dueOn: "2027-01-15" };
+
+  it("keeps them, keeps them on a write without dues and removes them with []", async () => {
+    const { state, headers, documentId } = await setup();
+    const path = `/api/v1/works/${documentId}/plan-state`;
+    const put = (body: object) => send(state, path, { method: "PUT", headers, body });
+    expect((await send(state, path, { headers })).json).toMatchObject({ dues: [] });
+    const first = await put({ ...EMPTY, dues: [DUE], expectedStateVersion: "0" });
+    // A deadline alone keeps the plan.
+    expect(first.json).toMatchObject({ dues: [DUE], stateVersion: "1", lastClearedVersion: "0" });
+    const kept = await put({ ...FILLED, expectedStateVersion: "1" });
+    expect(kept.json).toMatchObject({ dues: [DUE], question: FILLED.question });
+    // The old route neither shows nor erases them.
+    const old = await send(state, `/api/v1/works/${documentId}/plan`, { headers });
+    expect(old.json).not.toHaveProperty("dues");
+    const removed = await put({ ...EMPTY, dues: [], expectedStateVersion: "2" });
+    expect(removed.json).toMatchObject({ dues: [], stateVersion: "3", lastClearedVersion: "3" });
+  });
+
+  it("refuses a day that does not exist and a chapter twice", async () => {
+    const { state, headers, documentId } = await setup();
+    const path = `/api/v1/works/${documentId}/plan-state`;
+    const put = (dues: object[]) =>
+      send(state, path, {
+        method: "PUT",
+        headers,
+        body: { ...FILLED, dues, expectedStateVersion: "0" },
+      });
+    expect((await put([{ ...DUE, dueOn: "2027-02-30" }])).status).toBe(422);
+    expect((await put([DUE, { ...DUE, nodeId: DUE.nodeId.toUpperCase() }])).status).toBe(422);
+  });
+});

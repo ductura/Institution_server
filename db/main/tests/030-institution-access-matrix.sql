@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6885);
+SELECT plan(6907);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3392,7 +3392,16 @@ FROM (VALUES
   -- V11: only the student owner can read the submitted round. Ana has no submission yet.
   (21, 'app.my_submitted_round', $$ SELECT coalesce(from_revision::text, '-') || '/' || coalesce(to_revision::text, '-')
                                     FROM app.my_submitted_round('doc-ana-z1') $$,
-       ARRAY['ana'], '-/-', 'ZD403: forbidden')
+       ARRAY['ana'], '-/-', 'ZD403: forbidden'),
+  -- 262-work-plan-dues.sql (SRV-ED-ROKOVI): the plan with the student's own chapter deadlines, read and
+  -- written by the student owner alone; the teacher and the mentor read the same refusal as anyone.
+  (22, 'collaboration.get_work_plan_state', $$ SELECT count(*)::text FROM collaboration.get_work_plan_state('doc-ana-z1') $$,
+       ARRAY['ana'], '1', 'ZD403: forbidden'),
+  (23, 'collaboration.put_work_plan_dues_v', $$ SELECT dues->0->>'dueOn' FROM collaboration.put_work_plan_dues_v('doc-ana-z1',
+         'Kako se izmišljeni primjer mijenja?', '[]'::jsonb, '[]'::jsonb,
+         '[{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "dueOn": "2027-01-15"}]'::jsonb,
+         (SELECT coalesce(max(state_version), 0) FROM collaboration.get_work_plan_state('doc-ana-z1'))) $$,
+       ARRAY['ana'], '2027-01-15', 'ZD403: forbidden')
 ) AS q (n, fn, sql, allowed, ok, refused)
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
