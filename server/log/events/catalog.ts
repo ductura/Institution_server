@@ -299,6 +299,12 @@ export const EVENT_CATALOG = {
     actors: SIGNED_IN,
     fields: { legalText: LEGAL_TEXT, version: int(1, 1_000_000) },
   },
+  // The display mark of an institution (SRV-USTANOVA-ZNAK): an administrator
+  // replaced it; whether a logo is stored, never the texts or the bytes.
+  "institution.branding_updated": {
+    actors: ["institution_admin"],
+    fields: { hasLogo: FLAG },
+  },
   // Backup.
   "backup.started": { actors: BACKUP, fields: { trigger: code("scheduled", "manual") } },
   "backup.completed": { actors: BACKUP, fields: { durationMs: DURATION_MS, sizeBytes: COUNT } },

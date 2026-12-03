@@ -56,7 +56,7 @@ LANGUAGE sql AS $$ SELECT encode(sha256(bytes), 'hex') FROM img WHERE name = p_i
 
 -- 1. The functions: definers of the owner with an empty path; the reads are
 --    STABLE; only the web process calls the three RPCs, and no application
---    role calls the private write or the operator's function.
+--    role calls the operator's function.
 SELECT ok(p.prosecdef AND pg_get_userbyid(p.proowner) = 'ductus_identity'
           AND p.proconfig = ARRAY['search_path=""'], p.oid::regprocedure::text || ' is a definer of the owner with an empty path')
   FROM pg_proc p
@@ -74,13 +74,11 @@ SELECT is(
   ARRAY['ductus_app'], 'the three RPCs are executable by ductus_app alone');
 SELECT is(
   (SELECT count(*)::integer FROM pg_roles r
-    CROSS JOIN unnest(ARRAY[
-      'institution.write_branding(uuid,uuid,text,text,text,text,bytea,text,integer,integer,text,text)',
-      'institution.operator_put_institution_branding(uuid,text,text,text,text,bytea,text,integer,integer,text,text)']) f
-    WHERE (r.rolname LIKE 'ductus\_%' AND r.rolname NOT LIKE '%\_local' AND r.rolname <> 'ductus_identity'
-           AND has_function_privilege(r.oid, f::regprocedure, 'EXECUTE'))),
-  0, 'no application role executes the private write or the operator''s function');
-SELECT ok(NOT has_function_privilege('public', 'institution.operator_put_institution_branding(uuid,text,text,text,text,bytea,text,integer,integer,text,text)', 'EXECUTE'),
+    WHERE r.rolname LIKE 'ductus\_%' AND r.rolname NOT LIKE '%\_local' AND r.rolname <> 'ductus_identity'
+      AND has_function_privilege(r.oid,
+        'institution.operator_put_institution_branding(text,text,text,text,text,bytea,text,integer,integer,text,text)', 'EXECUTE')),
+  0, 'no application role executes the operator''s function');
+SELECT ok(NOT has_function_privilege('public', 'institution.operator_put_institution_branding(text,text,text,text,text,bytea,text,integer,integer,text,text)', 'EXECUTE'),
           'PUBLIC does not execute the operator''s function');
 SELECT is(pg_get_userbyid(c.relowner)::text, 'ductus_identity', 'branding belongs to ductus_identity')
   FROM pg_class c WHERE c.oid = 'institution.branding'::regclass;
@@ -177,22 +175,22 @@ SELECT is(pg_temp.ask(v.actor, v.sql), '42501: permission denied for table brand
 
 -- 9. The operator's function, in the operator's own session (this test's role).
 SELECT is((SELECT logo_sha256 FROM institution.operator_put_institution_branding(
-             pg_temp.id('fak_b'), 'NALOG-IZMISLJEN-1', 'FPZ', 'Izmišljeno sveučilište', NULL,
+             'fak-b', 'NALOG-IZMISLJEN-1', 'FPZ', 'Izmišljeno sveučilište', NULL,
              (SELECT bytes FROM img WHERE name = 'png2'), 'image/png', 2, 2, NULL, NULL)),
           pg_temp.hash('png2'), 'the operator writes the branding of fak-b');
 SELECT ok((SELECT updated_by IS NULL AND operator_request_ref = 'NALOG-IZMISLJEN-1' FROM institution.branding
             WHERE institution_id = pg_temp.id('fak_b')), 'the operator''s row keeps the request, not an administrator');
 SELECT is(pg_temp.read('tomo'), 'FPZ/image/png/24', 'tomo: reads what the operator wrote');
 SELECT throws_ok($$ SELECT institution.operator_put_institution_branding(
-                      '00000000-0000-4000-8000-00000000dead', 'NALOG-IZMISLJEN-2', 'X', NULL, NULL,
+                      'nema-je', 'NALOG-IZMISLJEN-2', 'X', NULL, NULL,
                       NULL, NULL, NULL, NULL, NULL, NULL) $$,
-                 'ZD404', 'not found', 'the operator: an unknown institution is ZD404');
+                 'ZD404', 'not found', 'the operator: an unknown slug is ZD404');
 SELECT throws_ok($$ SELECT institution.operator_put_institution_branding(
-                      '00000000-0000-4000-8000-00000000000b', NULL, 'X', NULL, NULL,
+                      'fak-b', NULL, 'X', NULL, NULL,
                       NULL, NULL, NULL, NULL, NULL, NULL) $$,
                  'ZD422', 'invalid input', 'the operator: a write without a request reference is ZD422');
 SELECT throws_ok($$ SELECT institution.operator_put_institution_branding(
-                      '00000000-0000-4000-8000-00000000000b', ' ', 'X', NULL, NULL,
+                      'fak-b', ' ', 'X', NULL, NULL,
                       NULL, NULL, NULL, NULL, NULL, NULL) $$,
                  'ZD422', 'invalid input', 'the operator: a blank request reference is ZD422');
 

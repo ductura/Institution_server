@@ -1,0 +1,29 @@
+# Prikazni znak ustanove (institution-branding)
+
+SRV-USTANOVA-ZNAK, Daniel 3. 12. 2026. (Ductus#2063): prikazni znak ustanove dolazi s poslužitelja, umjesto popisa upisanog u WEB.
+
+## Podaci
+
+Tablica `institution.branding`, jedan redak po ustanovi (migracija `20261221380000_institution_branding.sql`): kratka oznaka (1 do 6 znakova, jedan redak), naziv sveučilišta hr i en (neobavezno), logotip kao `bytea` (samo `image/png` ili `image/webp`, najviše 262 144 bajta, potpis datoteke se provjerava, nikad SVG), širina i visina (1 do 4096), SHA-256 bajtova, izvorni URL (`https://`), napomena o dopuštenju, `updated_at`, `updated_by` (administrator) ili `operator_request_ref` (operater).
+
+RLS: čita svatko s potvrđenom (živom) sesijom te ustanove; nitko od aplikacijskih uloga ne piše izravno. Piše samo `app.put_institution_branding` (potvrđeni administrator vlastite ustanove) i `institution.operator_put_institution_branding(slug, nalog, …)` (operater platforme u vlastitoj sesiji vlasnika, bez granta aplikaciji, kao `institution.appoint_institution_admin`; ustanovu imenuje slugom, kao rute provisioninga, jer nijedna funkcija ne prima id ustanove — pgTAP 033, U1). Ćelije po ulogama su u `db/main/tests/311-institution-branding.sql`, katalog u `030-institution-access-matrix.sql`.
+
+## Rute (API 1.219.0)
+
+| Operacija                       | Metoda i putanja                               | Tko                                  |
+| ------------------------------- | ---------------------------------------------- | ------------------------------------ |
+| `institution.branding.get`      | `GET /api/v1/institution/branding`             | svatko s potvrđenom sesijom ustanove |
+| `institution.branding-logo.get` | `GET /api/v1/institution/branding/logo/{hash}` | isto                                 |
+| `institution.branding.put`      | `PUT /api/v1/institution/branding`             | potvrđeni administrator te ustanove  |
+
+`institution.branding.get` daje `{shortLabel, universityNameHr, universityNameEn, logo, sourceUrl, permissionNote, updatedAt}`; `logo` je `{url, mediaType, width, height, sha256, bytes}` bez bajtova ili `null`. Ustanova bez znaka daje 200 sa svim poljima `null`; WEB tada prikazuje neutralni znak. `url` nosi SHA-256 kao verziju.
+
+Logotip: bajtovi s ispravnim `Content-Type`, `X-Content-Type-Options: nosniff`, `ETag: "<sha256>"` i `Cache-Control: private, max-age=31536000, immutable`. Bilo koji drugi hash, hash druge ustanove i ustanova bez logotipa daju 404.
+
+`institution.branding.put` zamjenjuje cijeli znak: `{shortLabel, universityNameHr, universityNameEn, sourceUrl, permissionNote, logoMediaType, logoBase64}`, JSON do 360 000 bajtova. `logoMediaType` i `logoBase64` su oba `null` (bez logotipa) ili oba zadana; Base64 mora biti kanonski, a bajtovi cijeli PNG ili WebP tog tipa. Odgovor je spremljeni znak kao u GET-u. Prihvaćen PUT bilježi događaj kataloga `institution.branding_updated` (`hasLogo`).
+
+`/me` i sesija se ne mijenjaju.
+
+## Lokalni seed
+
+`db/main/local/seed-institution-branding.sql` (`pnpm db:seed:branding`, nakon `pnpm db:seed`): „Demo fakultet” dobiva ERF, „Demo fakultet B” FPZ, PNG-ove iz WEB `packages/app/public/institution-branding/` bajt za bajt, provjerene SHA-256 iz `SOURCES.md`. Produkcijske podatke unosi operater ili administrator kroz rutu ili funkciju, nikad migracija ni seed.

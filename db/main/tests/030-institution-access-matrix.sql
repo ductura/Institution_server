@@ -825,8 +825,7 @@ SELECT bag_eq(
     'add_assignment_groups(p_assignment_id uuid, p_group_ids uuid[]) definer app',
     'assignment_groups(p_assignment_id uuid) definer app',
     'create_assignment_with_groups(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_group_ids uuid[], p_document_kind text) definer app',
-    'write_branding(p_institution_id uuid, p_actor_id uuid, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 bytea)',
-    'operator_put_institution_branding(p_institution_id uuid, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 text)'
+    'operator_put_institution_branding(p_slug text, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 text)'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );

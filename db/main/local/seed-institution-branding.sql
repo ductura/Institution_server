@@ -19,7 +19,7 @@ SELECT pg_catalog.inet_server_addr() IS NULL AS local_socket \gset
 -- ERF: erf.png (10047 bytes, 462x75), SHA-256 75bdc7ef04f993198e624700ed1bd9488377154b2a270715beded6252db807ee.
 SELECT b.logo_sha256 = '75bdc7ef04f993198e624700ed1bd9488377154b2a270715beded6252db807ee' AS erf_ok
   FROM institution.operator_put_institution_branding(
-    (SELECT i.id FROM identity.institution i WHERE i.slug = 'demo-fakultet'), 'lokalni-seed', 'ERF',
+    'demo-fakultet', 'lokalni-seed', 'ERF',
     'Sveučilište u Zagrebu', 'University of Zagreb',
     pg_catalog.decode(pg_catalog.replace($hex$
 89504e470d0a1a0a0000000d49484452000001ce0000004b0803000000ce32975d000000017352474201d9c92c7f000002ee
@@ -235,7 +235,7 @@ $hex$, E'\n', ''), 'hex'),
 -- FPZ: fpz.png (2554 bytes, 75x77), SHA-256 eefa6f868eeb39045ec8f81ca3f05754535430177fa09005ba0befe2ddcb90b3.
 SELECT b.logo_sha256 = 'eefa6f868eeb39045ec8f81ca3f05754535430177fa09005ba0befe2ddcb90b3' AS fpz_ok
   FROM institution.operator_put_institution_branding(
-    (SELECT i.id FROM identity.institution i WHERE i.slug = 'demo-fakultet-b'), 'lokalni-seed', 'FPZ',
+    'demo-fakultet-b', 'lokalni-seed', 'FPZ',
     'Sveučilište u Zagrebu', 'University of Zagreb',
     pg_catalog.decode(pg_catalog.replace($hex$
 89504e470d0a1a0a0000000d494844520000004b0000004d0806000000ee1799f7000000017352474200aece1ce900000004

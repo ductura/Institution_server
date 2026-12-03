@@ -15,15 +15,16 @@
 --                                       while the hash is the current one
 --   app.put_institution_branding(...)   a confirmed administrator of the
 --                                       caller's own institution
---   institution.operator_put_institution_branding(institution, request, ...)
+--   institution.operator_put_institution_branding(slug, request, ...)
 --                                       the platform operator, as
 --                                       institution.appoint_institution_admin:
 --                                       SECURITY INVOKER and no grant, so only
 --                                       the operator's own session runs it
 --
 -- The institution always comes from the session; no application RPC takes
--- one. The checks are on the table, so a direct write by the owner cannot
--- store what the RPCs refuse: the media type is PNG or WebP and the bytes
+-- one, and no function here takes an institution id (033, U1): the operator
+-- names it by its slug, as the provisioning routes do. The checks are on the
+-- table, so a direct write by the owner cannot store what the RPCs refuse: the media type is PNG or WebP and the bytes
 -- start with its signature, the stored SHA-256 is the one of the bytes, the
 -- logo fields are all present or all absent. The width and height are the
 -- server's reading of the image (server/institution/branding); the database
@@ -87,38 +88,6 @@ CREATE POLICY branding_read ON institution.branding FOR SELECT TO ductus_app
   USING (institution_id = (SELECT app.current_institution_id()));
 GRANT SELECT ON institution.branding TO ductus_app;
 
--- The one write of both paths. Not granted; check violations become ZD422.
-CREATE FUNCTION institution.write_branding(
-  p_institution_id uuid, p_actor_id uuid, p_request_ref text, p_short_label text,
-  p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text,
-  p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text,
-  OUT updated_at timestamptz, OUT logo_sha256 bytea)
-LANGUAGE plpgsql VOLATILE SET search_path = ''
-AS $$
-BEGIN
-  INSERT INTO institution.branding AS b
-    (institution_id, short_label, university_name_hr, university_name_en, logo, logo_media_type,
-     logo_width, logo_height, logo_sha256, source_url, permission_note, updated_at, updated_by,
-     operator_request_ref)
-  VALUES (p_institution_id, p_short_label, p_university_name_hr, p_university_name_en, p_logo,
-          p_logo_media_type, p_logo_width, p_logo_height,
-          CASE WHEN p_logo IS NULL THEN NULL ELSE pg_catalog.sha256(p_logo) END,
-          p_source_url, p_permission_note, pg_catalog.clock_timestamp(), p_actor_id, p_request_ref)
-  ON CONFLICT (institution_id) DO UPDATE SET
-    short_label = EXCLUDED.short_label, university_name_hr = EXCLUDED.university_name_hr,
-    university_name_en = EXCLUDED.university_name_en, logo = EXCLUDED.logo,
-    logo_media_type = EXCLUDED.logo_media_type, logo_width = EXCLUDED.logo_width,
-    logo_height = EXCLUDED.logo_height, logo_sha256 = EXCLUDED.logo_sha256,
-    source_url = EXCLUDED.source_url, permission_note = EXCLUDED.permission_note,
-    updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by,
-    operator_request_ref = EXCLUDED.operator_request_ref
-  RETURNING b.updated_at, b.logo_sha256 INTO updated_at, logo_sha256;
-EXCEPTION
-  WHEN check_violation OR not_null_violation OR string_data_right_truncation THEN
-    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
-END
-$$;
-
 CREATE FUNCTION app.my_institution_branding()
 RETURNS TABLE (short_label text, university_name_hr text, university_name_en text,
                logo_media_type text, logo_width integer, logo_height integer, logo_sha256 text,
@@ -171,10 +140,28 @@ BEGIN
   IF NOT institution.actor_has_role('admin') THEN
     RAISE EXCEPTION 'not allowed' USING ERRCODE = 'ZD403';
   END IF;
-  SELECT * INTO v_written FROM institution.write_branding(
-    v_actor.institution_id, v_actor.user_id, NULL, p_short_label, p_university_name_hr,
-    p_university_name_en, p_logo, p_logo_media_type, p_logo_width, p_logo_height, p_source_url,
-    p_permission_note);
+  BEGIN
+    INSERT INTO institution.branding AS b
+      (institution_id, short_label, university_name_hr, university_name_en, logo, logo_media_type,
+       logo_width, logo_height, logo_sha256, source_url, permission_note, updated_at, updated_by,
+       operator_request_ref)
+    VALUES (v_actor.institution_id, p_short_label, p_university_name_hr, p_university_name_en, p_logo,
+            p_logo_media_type, p_logo_width, p_logo_height,
+            CASE WHEN p_logo IS NULL THEN NULL ELSE pg_catalog.sha256(p_logo) END,
+            p_source_url, p_permission_note, pg_catalog.clock_timestamp(), v_actor.user_id, NULL)
+    ON CONFLICT (institution_id) DO UPDATE SET
+      short_label = EXCLUDED.short_label, university_name_hr = EXCLUDED.university_name_hr,
+      university_name_en = EXCLUDED.university_name_en, logo = EXCLUDED.logo,
+      logo_media_type = EXCLUDED.logo_media_type, logo_width = EXCLUDED.logo_width,
+      logo_height = EXCLUDED.logo_height, logo_sha256 = EXCLUDED.logo_sha256,
+      source_url = EXCLUDED.source_url, permission_note = EXCLUDED.permission_note,
+      updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by,
+      operator_request_ref = EXCLUDED.operator_request_ref
+    RETURNING b.updated_at, b.logo_sha256 INTO v_written;
+  EXCEPTION
+    WHEN check_violation OR not_null_violation OR string_data_right_truncation THEN
+      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END;
   updated_at := v_written.updated_at;
   logo_sha256 := pg_catalog.encode(v_written.logo_sha256, 'hex');
 END
@@ -183,33 +170,52 @@ $$;
 -- Operator only (see the header). The request reference names the order the
 -- operator acted on; the row keeps it in place of an administrator.
 CREATE FUNCTION institution.operator_put_institution_branding(
-  p_institution_id uuid, p_request_ref text, p_short_label text, p_university_name_hr text,
+  p_slug text, p_request_ref text, p_short_label text, p_university_name_hr text,
   p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer,
   p_logo_height integer, p_source_url text, p_permission_note text,
   OUT updated_at timestamptz, OUT logo_sha256 text)
 LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path = ''
 AS $$
 DECLARE
+  v_target uuid;
   v_written record;
 BEGIN
   IF p_request_ref IS NULL THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM identity.institution i WHERE i.id = p_institution_id) THEN
+  SELECT i.id INTO v_target FROM identity.institution i WHERE i.slug = p_slug;
+  IF v_target IS NULL THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
-  SELECT * INTO v_written FROM institution.write_branding(
-    p_institution_id, NULL, p_request_ref, p_short_label, p_university_name_hr,
-    p_university_name_en, p_logo, p_logo_media_type, p_logo_width, p_logo_height, p_source_url,
-    p_permission_note);
+  BEGIN
+    INSERT INTO institution.branding AS b
+      (institution_id, short_label, university_name_hr, university_name_en, logo, logo_media_type,
+       logo_width, logo_height, logo_sha256, source_url, permission_note, updated_at, updated_by,
+       operator_request_ref)
+    VALUES (v_target, p_short_label, p_university_name_hr, p_university_name_en, p_logo,
+            p_logo_media_type, p_logo_width, p_logo_height,
+            CASE WHEN p_logo IS NULL THEN NULL ELSE pg_catalog.sha256(p_logo) END,
+            p_source_url, p_permission_note, pg_catalog.clock_timestamp(), NULL, p_request_ref)
+    ON CONFLICT (institution_id) DO UPDATE SET
+      short_label = EXCLUDED.short_label, university_name_hr = EXCLUDED.university_name_hr,
+      university_name_en = EXCLUDED.university_name_en, logo = EXCLUDED.logo,
+      logo_media_type = EXCLUDED.logo_media_type, logo_width = EXCLUDED.logo_width,
+      logo_height = EXCLUDED.logo_height, logo_sha256 = EXCLUDED.logo_sha256,
+      source_url = EXCLUDED.source_url, permission_note = EXCLUDED.permission_note,
+      updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by,
+      operator_request_ref = EXCLUDED.operator_request_ref
+    RETURNING b.updated_at, b.logo_sha256 INTO v_written;
+  EXCEPTION
+    WHEN check_violation OR not_null_violation OR string_data_right_truncation THEN
+      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END;
   updated_at := v_written.updated_at;
   logo_sha256 := pg_catalog.encode(v_written.logo_sha256, 'hex');
 END
 $$;
 
 REVOKE ALL ON FUNCTION
-  institution.write_branding(uuid, uuid, text, text, text, text, bytea, text, integer, integer, text, text),
-  institution.operator_put_institution_branding(uuid, text, text, text, text, bytea, text, integer, integer, text, text),
+  institution.operator_put_institution_branding(text, text, text, text, text, bytea, text, integer, integer, text, text),
   app.my_institution_branding(),
   app.my_institution_logo(text),
   app.put_institution_branding(text, text, text, bytea, text, integer, integer, text, text)
@@ -232,11 +238,10 @@ GRANT CREATE ON SCHEMA institution TO ductus_identity;
 GRANT CREATE ON SCHEMA app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
-DROP FUNCTION institution.operator_put_institution_branding(uuid, text, text, text, text, bytea, text, integer, integer, text, text);
+DROP FUNCTION institution.operator_put_institution_branding(text, text, text, text, text, bytea, text, integer, integer, text, text);
 DROP FUNCTION app.put_institution_branding(text, text, text, bytea, text, integer, integer, text, text);
 DROP FUNCTION app.my_institution_logo(text);
 DROP FUNCTION app.my_institution_branding();
-DROP FUNCTION institution.write_branding(uuid, uuid, text, text, text, text, bytea, text, integer, integer, text, text);
 DROP TABLE institution.branding;
 
 RESET ROLE;
