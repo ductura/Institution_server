@@ -119,6 +119,7 @@ describe("route inventory", () => {
       "student.source-proofs.get: app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/route.ts is not in the inventory",
       "student.source-proofs.post: app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/route.ts is not in the inventory",
       "student.source-proof-image.get: app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/[proofId]/image/route.ts is not in the inventory",
+      "student.source-proof.delete: app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/[proofId]/route.ts is not in the inventory",
       "student.text-check-config.get: app/api/student/assignments/[assignmentId]/text-check-config/route.ts is not in the inventory",
       "teacher.source-guidance.get: app/api/teacher/works/[documentId]/source-guidance/route.ts is not in the inventory",
       "teacher.source-recommendation.put: app/api/teacher/works/[documentId]/source-recommendations/[sourceId]/route.ts is not in the inventory",

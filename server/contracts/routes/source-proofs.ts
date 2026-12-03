@@ -120,8 +120,29 @@ export const studentSourceProofImageGet = defineRoute({
   errors: READ_ERRORS,
 });
 
+// SRV-ED-IZVOR-POTVRDA-UKLONI (ED-CIJELI, paritet-editor-3 C-40): the student
+// removes one proof (not the whole source). The proof is removed softly
+// (institution.remove_source_proof, migration 20261221380000): it no longer
+// reads or counts anywhere, and the removal is kept in the audit trail
+// (audit.source_proof_removal_event).
+export const studentSourceProofDelete = defineRoute({
+  id: "student.source-proof.delete",
+  method: "DELETE",
+  path: `${PATH}/{proofId}`,
+  inventory: `${INVENTORY}/[proofId]/route.ts`,
+  access: "student_enrolled",
+  summary:
+    "Removes one proof of a source of the caller's own work; the source and its other proofs stay. The proof no longer reads, the removal is kept in the audit trail. The proof is named by its work, source and id together; another student's work, another source, a proof already removed or an unknown or malformed id return 404.",
+  request: {
+    params: closed({ ...proofsParams.properties, proofId: Type.String({ minLength: 1 }) }),
+  },
+  responses: [{ status: 204, description: "removed" }],
+  errors: [...MUTATION_GUARD, ...READ_ERRORS],
+});
+
 export const sourceProofsRoutes = [
   studentSourceProofsGet,
   studentSourceProofsPost,
   studentSourceProofImageGet,
+  studentSourceProofDelete,
 ] as const;
