@@ -1,6 +1,6 @@
 # Potvrda i primjedba na zapisnik konzultacija v1
 
-**Status: PRIMIJENJEN** u SRV-ED-ZAPISNIK-POTVRDA `srv-ed-zapisnik-potvrda` (`Risk: critical`), API 1.222.0.
+**Status: PRIMIJENJEN** u SRV-ED-ZAPISNIK-POTVRDA `srv-ed-zapisnik-potvrda` (`Risk: critical`), API 1.223.0.
 
 Izvori:
 
