@@ -91,6 +91,37 @@ it("attaches a proof and reads it back, bytes and all, only as the student of th
     expect(await proofs.add(ANA, { ...input, note: null, image: PDF })).toEqual({
       status: "invalid_input",
     });
+
+    // SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): removing one proof. Another student,
+    // another source and a malformed id remove nothing.
+    const kept = await proofs.add(ANA, { ...input, page: "15", note: null });
+    if (kept.status !== "added") throw new Error("the second fixture proof was not added");
+    const id = added.proof.id;
+    expect(await proofs.remove(DORA, ASSIGNMENT, SOURCE, id)).toEqual({ status: "not_found" });
+    expect(await proofs.remove(ANA, ASSIGNMENT, OTHER_SOURCE, id)).toEqual({ status: "not_found" });
+    expect(await proofs.remove(ANA, ASSIGNMENT, SOURCE, "nije-id")).toEqual({
+      status: "not_found",
+    });
+    expect(await proofs.list(ANA, ASSIGNMENT, SOURCE)).toMatchObject({
+      proofs: [{ id }, { id: kept.proof.id }],
+    });
+
+    expect(await proofs.remove(ANA, ASSIGNMENT, SOURCE, id)).toEqual({ status: "removed" });
+    expect(await proofs.list(ANA, ASSIGNMENT, SOURCE)).toEqual({
+      status: "read",
+      proofs: [kept.proof],
+    });
+    expect(await proofs.image(ANA, ASSIGNMENT, SOURCE, id)).toEqual({ status: "not_found" });
+    expect(await proofs.remove(ANA, ASSIGNMENT, SOURCE, id)).toEqual({ status: "not_found" });
+    // Soft: the row stays, marked; the removal is one row of the audit trail with the hash.
+    const { rows } = await db.query<{ removed: boolean; trail: string; sha: boolean }>(
+      `SELECT p.removed_at IS NOT NULL AS removed,
+              (SELECT count(*)::text FROM audit.source_proof_removal_event e WHERE e.proof_id = p.id) AS trail,
+              (SELECT e.sha256 = p.sha256 FROM audit.source_proof_removal_event e WHERE e.proof_id = p.id) AS sha
+         FROM institution.source_proof p WHERE p.id = $1`,
+      [id],
+    );
+    expect(rows).toEqual([{ removed: true, trail: "1", sha: true }]);
   } finally {
     await db.close();
   }
