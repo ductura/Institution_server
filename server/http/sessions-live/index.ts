@@ -2,7 +2,8 @@
 // sessions, two doors over one reader.
 //   GET /api/v1/ops/sessions/live          ops.sessions-live.get, every
 //       institution. An operator path: step 3 (network) and step 8 (operator
-//       list, second factor) let only an operator reach this handler.
+//       list, second factor) let only an operator reach this handler, and the
+//       database refuses any account that is not an operator (403).
 //   GET /api/v1/institution/sessions/live  institution.sessions-live.get, the
 //       caller's institution; who may read it (a confirmed administrator) is
 //       the database's.

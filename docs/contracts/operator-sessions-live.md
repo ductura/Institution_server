@@ -4,7 +4,7 @@ SRV-OP-SESIJE-UZIVO `op-sesije-uzivo`, `Risk: critical`. Nalog vlasnika od 3. 12
 
 ## 1. Rute
 
-Nalog traži jednu rutu `operator.sessions.live`, a prava „operater vidi sve ustanove, administrator ustanove samo svoju”. Baza ne poznaje račun operatera (D-172 je otvorena; `server/roles/account-kinds.ts`): operatera određuje samo korak 8 cjevovoda (popis operatera na poslužitelju i potvrđeni drugi faktor) na putanjama `/api/v1/ops`, a koraci 3 i 8 administratoru ustanove tu putanju zatvaraju. Zato isti odgovor ima dvoja vrata:
+Nalog traži jednu rutu `operator.sessions.live`, a prava „operater vidi sve ustanove, administrator ustanove samo svoju”. Operatera na putanjama `/api/v1/ops` određuje korak 8 cjevovoda (popis operatera na poslužitelju i potvrđeni drugi faktor), a koraci 3 i 8 administratoru ustanove tu putanju zatvaraju. Uz to i sama baza provjerava operatera (operaterska provjera u RPC-u, §6). Zato isti odgovor ima dvoja vrata:
 
 | Ruta                            | Putanja                             | Tko                                                               | Opseg                  |
 | ------------------------------- | ----------------------------------- | ----------------------------------------------------------------- | ---------------------- |
@@ -15,7 +15,7 @@ Imena slijede pravilo `<područje>.<ime>.<metoda>` iz `server/contracts/schema`.
 
 ## 2. Što je živa sesija
 
-Stanje `active` iz `identity.session_state` (migracija `20261116180000`): sesija nije zatvorena, nije istekla i viđena je u zadnja 2 sata; isti uvjet kao `app.current_actor`. Nema nove tablice ni stupca: čita se `identity.session` (migracija `20261221390000_operator_sessions_live.sql`). Metrika `active_sessions` (`server/metrics`) zasad nema pisca, pa broj dolazi iz iste tablice istim uvjetom.
+Stanje `active` iz `identity.session_state` (migracija `20261116180000`): sesija nije zatvorena, nije istekla i viđena je u zadnja 2 sata; isti uvjet kao `app.current_actor`. Čita se `identity.session` (migracija `20261221390000_operator_sessions_live.sql`). Uvjet je u bazi napisan ponovno, jer `identity.session_state` čita jednu sesiju i samo za administratora; `311-operator-sessions-live.sql` nad svim sesijama ustanove provjerava da je `session_state` `active` točno za sesije koje pregled navodi, pa promjena jednog od njih ruši test. Metrika `active_sessions` (`server/metrics`) zasad nema pisca, pa broj dolazi iz iste tablice istim uvjetom.
 
 Poznata granica: poslužitelj prekida neaktivnu sesiju po postavci `network.session_idle_minutes` (zadano 30 minuta, `401 session_idle_expired`), a baza tek nakon 2 sata. Sesija neaktivna između te dvije granice broji se kao živa.
 
@@ -45,6 +45,8 @@ Svako čitanje s odgovorom 200 predaje dnevniku jedan događaj kataloga `operato
 
 ## 6. Baza i matrica pristupa
 
-`app.institution_live_sessions`, `app.institution_live_session_counts` (ZD401 bez sesije, ZD403 za račun koji nije potvrđeni administrator) i `app.operator_live_sessions`, `app.operator_live_session_counts` (samo ZD401) izvršava samo `ductus_app`; pomoćne funkcije `identity.live_session*` samo vlasnik `ductus_identity`. Retci su u `db/main/tests/030-institution-access-matrix.sql`, a uloge, stranice, kursor, tuđa ustanova i završene sesije u `db/main/tests/311-operator-sessions-live.sql`.
+`app.institution_live_sessions`, `app.institution_live_session_counts` (ZD401 bez sesije, ZD403 za račun koji nije potvrđeni administrator) i `app.operator_live_sessions`, `app.operator_live_session_counts` (ZD401 bez sesije, ZD403 za račun koji nema neopozvan redak u `identity.platform_operator`) izvršava samo `ductus_app`; pomoćne funkcije `identity.live_session*` samo vlasnik `ductus_identity`. Retci su u `db/main/tests/030-institution-access-matrix.sql`, a uloge, stranice, kursor, tuđa ustanova i završene sesije u `db/main/tests/311-operator-sessions-live.sql`.
 
-Poznata granica: operaterske funkcije u bazi provjeravaju samo prijavljenog pozivatelja, kao `app.pilot_metrics`; da ih zove samo operater jamči poslužitelj (montirane su samo iza koraka 8). Uži pristup u bazi traži račun operatera u bazi (D-172).
+Operatera u bazi bilježi nova tablica `identity.platform_operator` (račun i ustanova, `created_at`, `revoked_at`): RLS je prisiljen, čita je samo vlasnik `ductus_identity` kroz provjeru u funkciji, a ne piše je nijedna uloga aplikacije, ni vlasnik; samo vlasnik platforme izvan aplikacije, kao superuser (isti obrazac kao `identity.app_admin`, V-7). Redak u njoj mora pratiti popis operatera na poslužitelju (DAN-1092-1); dok je prazna, operaterska vrata odbijaju i u bazi.
+
+Poznata granica: je li operater zasebna vrsta računa ostaje otvoreno (D-305, D-172). Tablica veže operatera na postojeći račun (AAI), kao i popis na poslužitelju; ako vlasnik odluči drukčije, mijenja se samo tablica i jedna provjera.

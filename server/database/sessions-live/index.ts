@@ -1,8 +1,9 @@
 // SRV-OP-SESIJE-UZIVO: the live sessions (migration
 // 20261221390000_operator_sessions_live.sql). Scope "institution" is the
 // caller's own institution, for a confirmed administrator only (ZD403
-// otherwise); scope "all" is every institution, for the operator route the
-// server keeps behind step 8. Without a session ZD401, a cursor with one half
+// otherwise); scope "all" is every institution, for an operator only (an
+// account in identity.platform_operator, ZD403 otherwise), and the server
+// also keeps that route behind step 8. Without a session ZD401, a cursor with one half
 // ZD422. One withActor transaction reads the counts, the page, the time and
 // the reading account;
 // a row outside the expected shape makes the whole read "unavailable".

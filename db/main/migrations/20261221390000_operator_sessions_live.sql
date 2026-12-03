@@ -18,14 +18,29 @@
 --       session ZD401, any other account ZD403.
 --   app.operator_live_sessions(after_issued_at, after_session_id)
 --   app.operator_live_session_counts()
---       every institution. The database knows no operator account (D-172 is
---       open; server/roles/account-kinds.ts), so these check only a signed-in
---       caller (ZD401), as app.pilot_metrics does; the server mounts them only
---       behind an operator path (/api/v1/ops, steps 3 and 8 of the pipeline).
+--       every institution, for an operator only: the caller's account has a
+--       row in identity.platform_operator that is not revoked. Without a
+--       session ZD401, any other account ZD403. The server also mounts them
+--       only behind an operator path (/api/v1/ops, steps 3 and 8 of the
+--       pipeline); the check here holds even if a route ever calls them
+--       elsewhere.
+--
+--   identity.platform_operator  the accounts of the platform's operators
+--       (DAN-1092-1: an existing account the operator list names; whether the
+--       operator becomes an account kind of its own stays open, D-305). Like
+--       identity.app_admin (V-7) no application role writes it, the owner
+--       included: only the owner of the platform, outside the application, as
+--       a superuser. Only its owner reads it, through the check above.
 --
 -- A page is at most 100 sessions in the order of (issue time, id), after the
 -- pair given, both or neither (ZD422 for one alone). The counts are one row
 -- per institution and role with at least one live session.
+--
+-- A live session is exactly the state `active` of identity.session_state:
+-- not closed, now before both the expiry and 2 hours after the last activity.
+-- session_state reads one session for an administrator, so the condition is
+-- written again here; 311-operator-sessions-live.sql compares the two over
+-- every session of an institution, so a change of either fails that file.
 --
 -- The role of a session is the first that holds for its account, in this
 -- order: institution_admin (confirmed administrator), network_engineer
@@ -36,6 +51,49 @@ SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA identity, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+
+CREATE TABLE identity.platform_operator (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  institution_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz,
+  CHECK (revoked_at >= created_at)
+);
+CREATE INDEX platform_operator_user_idx ON identity.platform_operator (user_id, institution_id);
+
+ALTER TABLE identity.platform_operator ENABLE ROW LEVEL SECURITY;
+ALTER TABLE identity.platform_operator FORCE ROW LEVEL SECURITY;
+CREATE POLICY platform_operator_owner_read ON identity.platform_operator FOR SELECT TO ductus_identity USING (true);
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON identity.platform_operator FROM ductus_identity;
+
+-- SECURITY INVOKER, so current_user is the role that writes, not the owner.
+-- No foreign key to identity.user_account: its check locks the row FOR KEY
+-- SHARE, which needs a write right the owner does not hold, so deleting any
+-- account would fail. The row's account is checked here instead, on each
+-- write; a row whose account is later deleted matches no session.
+CREATE FUNCTION identity.refuse_platform_operator_write() RETURNS trigger
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
+AS $$
+BEGIN
+  IF NOT coalesce((SELECT r.rolsuper FROM pg_catalog.pg_roles r WHERE r.rolname = current_user), false) THEN
+    RAISE EXCEPTION 'platform_operator is written only outside the application' USING ERRCODE = 'ZD409';
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  IF TG_OP IN ('INSERT', 'UPDATE') AND NOT EXISTS (
+      SELECT 1 FROM identity.user_account u WHERE u.id = NEW.user_id AND u.institution_id = NEW.institution_id) THEN
+    RAISE EXCEPTION 'no such account' USING ERRCODE = '23503';
+  END IF;
+  RETURN NEW;
+END
+$$;
+REVOKE ALL ON FUNCTION identity.refuse_platform_operator_write() FROM PUBLIC;
+CREATE TRIGGER platform_operator_refuse_row_write BEFORE INSERT OR UPDATE OR DELETE ON identity.platform_operator
+  FOR EACH ROW EXECUTE FUNCTION identity.refuse_platform_operator_write();
+CREATE TRIGGER platform_operator_refuse_truncate BEFORE TRUNCATE ON identity.platform_operator
+  FOR EACH STATEMENT EXECUTE FUNCTION identity.refuse_platform_operator_write();
 
 CREATE FUNCTION identity.live_session_rows(p_all boolean)
 RETURNS TABLE (session_id uuid, issued_at timestamptz, last_seen_at timestamptz,
@@ -96,17 +154,28 @@ END
 $$;
 REVOKE ALL ON FUNCTION identity.live_sessions_admin_scope() FROM PUBLIC;
 
--- Only a signed-in caller; the operator gate is the server's (see above).
-CREATE FUNCTION identity.live_sessions_require_session() RETURNS void
+-- Nothing when the caller is an operator, else an error: ZD401 without a
+-- session, ZD403 for an account without a row in platform_operator that is
+-- not revoked. The account and institution come from the session only.
+CREATE FUNCTION identity.live_sessions_operator_scope() RETURNS void
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
+DECLARE
+  v_user uuid;
+  v_institution uuid;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM app.current_actor() a WHERE a.user_id IS NOT NULL) THEN
+  SELECT a.user_id, a.institution_id INTO v_user, v_institution FROM app.current_actor() a;
+  IF v_user IS NULL THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM identity.platform_operator o
+                  WHERE o.user_id = v_user AND o.institution_id = v_institution
+                    AND o.revoked_at IS NULL AND o.created_at <= pg_catalog.now()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
 END
 $$;
-REVOKE ALL ON FUNCTION identity.live_sessions_require_session() FROM PUBLIC;
+REVOKE ALL ON FUNCTION identity.live_sessions_operator_scope() FROM PUBLIC;
 
 -- One page of at most 100 rows after the pair (p_after_issued_at, p_after_session_id).
 CREATE FUNCTION identity.live_sessions_page(p_all boolean, p_after_issued_at timestamptz,
@@ -172,7 +241,7 @@ RETURNS TABLE (session_id uuid, issued_at timestamptz, last_seen_at timestamptz,
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
-  PERFORM identity.live_sessions_require_session();
+  PERFORM identity.live_sessions_operator_scope();
   RETURN QUERY SELECT * FROM identity.live_sessions_page(true, p_after_issued_at, p_after_session_id);
 END
 $$;
@@ -184,7 +253,7 @@ RETURNS TABLE (institution_id uuid, role text, sessions integer)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
-  PERFORM identity.live_sessions_require_session();
+  PERFORM identity.live_sessions_operator_scope();
   RETURN QUERY SELECT * FROM identity.live_sessions_counts(true);
 END
 $$;
@@ -204,7 +273,9 @@ DROP FUNCTION app.institution_live_session_counts();
 DROP FUNCTION app.institution_live_sessions(timestamptz, uuid);
 DROP FUNCTION identity.live_sessions_counts(boolean);
 DROP FUNCTION identity.live_sessions_page(boolean, timestamptz, uuid);
-DROP FUNCTION identity.live_sessions_require_session();
+DROP FUNCTION identity.live_sessions_operator_scope();
 DROP FUNCTION identity.live_sessions_admin_scope();
 DROP FUNCTION identity.live_session_rows(boolean);
+DROP TABLE identity.platform_operator;
+DROP FUNCTION identity.refuse_platform_operator_write();
 RESET ROLE;
