@@ -25,7 +25,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 //
 // SRV-ED-VERZIJA-TOCKA (B74, ED-CIJELI "Spremi točku"): the student who owns
 // the work names its current saved revision (work.checkpoints.post,
-// app.record_revision_point, 20261221380000). The client sends only the name;
+// app.record_revision_point, 20261221390000). The client sends only the name;
 // the server takes the revision the work is at, never one the client names,
 // and keeps one name per revision (append-only). The versions list shows the
 // name on that checkpoint (name), for the owner and the teacher alike.

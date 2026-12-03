@@ -348,6 +348,8 @@ ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmatio
 ALTER TABLE institution.work_milestone_event DISABLE TRIGGER work_milestone_event_no_truncate;
 -- The trail of an interview preparation (SRV-1530) references the assignment through the interview; it is append only.
 ALTER TABLE audit.work_interview_event DISABLE TRIGGER work_interview_event_no_truncate;
+-- The removals of a source proof (SRV-ED-IZVOR-POTVRDA-UKLONI) reference the assignment; they are append only.
+ALTER TABLE audit.source_proof_removal_event DISABLE TRIGGER source_proof_removal_event_no_truncate;
 -- The trail of the teacher's switch of the rhythm (PIL-P1-RITAM-SRV) references the assignment; it is append only.
 ALTER TABLE audit.input_rhythm_switch_event DISABLE TRIGGER input_rhythm_switch_event_no_truncate;
 -- The trail of the teacher's declaration switch (PIL-K-IZJAVA-SRV) references the assignment; it is append only.
@@ -415,6 +417,7 @@ ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_atta
 ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
 ALTER TABLE audit.work_interview_event ENABLE TRIGGER work_interview_event_no_truncate;
+ALTER TABLE audit.source_proof_removal_event ENABLE TRIGGER source_proof_removal_event_no_truncate;
 ALTER TABLE audit.input_rhythm_switch_event ENABLE TRIGGER input_rhythm_switch_event_no_truncate;
 ALTER TABLE audit.declaration_required_event ENABLE TRIGGER declaration_required_event_no_truncate;
 ALTER TABLE audit.declaration_question_event ENABLE TRIGGER declaration_question_event_no_truncate;
