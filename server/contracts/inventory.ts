@@ -917,6 +917,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7036755565",
   },
+  // SRV-ED-IZVORI-PRETRAGA (ED-CIJELI stavka 14, C-48, N-10, Ductus#2063 c.7379913976): free-text search beside the lookup; Ductus has no such route.
+  "app/api/sources/search/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7379913976",
+  },
   // SRV-9B (✓ C-6): Ductus has no public check of a receipt.
   "app/api/public/verification/route.ts": {
     methods: ["POST"],
