@@ -238,6 +238,10 @@ describe("GET: every vector", () => {
 describe("PUT: every vector", () => {
   const OUTCOMES: Record<string, (v: Vector) => LivePublishOutcome> = {
     accepted: (v) => ({ status: "accepted", token: (v.response.body as { token: string }).token }),
+    "accepted-v4": (v) => ({
+      status: "accepted",
+      token: (v.response.body as { token: string }).token,
+    }),
     "first-write": (v) => ({
       status: "accepted",
       token: (v.response.body as { token: string }).token,
@@ -279,8 +283,13 @@ describe("PUT: every vector", () => {
     const published = calls.filter((c) => c[0] === "publish");
     if (arrange !== undefined) {
       const expected = v.request.headers["if-match"]?.slice(1, -1) ?? null;
+      // SRV-ED-SHEMA-V4-SPREMANJE: the student's write carries the checked version;
+      // a teacher's direct edit (its own port) does not.
+      const version = (v.request.body as { schemaVersion: number }).schemaVersion;
       expect(published).toEqual([
-        ["publish", token, v.request.params.documentId, expected, bodyOf(v)],
+        v.name.startsWith("teacher-")
+          ? ["publish", token, v.request.params.documentId, expected, bodyOf(v)]
+          : ["publish", token, v.request.params.documentId, expected, bodyOf(v), version],
       ]);
     } else {
       expect(published).toEqual([]);
@@ -355,6 +364,32 @@ describe("PUT: the order before the body", () => {
       ).toBe(422);
     }
     expect(calls.map((c) => c[0])).toEqual(["actor", "actor", "actor", "actor"]);
+  });
+
+  it("a v4 document goes to the port with its version; a teacher's direct edit stays v1 only", async () => {
+    publishAnswer = { status: "accepted", token: "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8fa" };
+    await start();
+    const v4 = PUTS.find((x) => x.name === "accepted-v4")!;
+    const text = bodyOf(v4);
+    const sent = (list: [string, string][]) =>
+      send(
+        raw(
+          "PUT",
+          PATH("rad"),
+          list.filter(([k]) => k !== "content-length"),
+          text,
+        ),
+      );
+    expect((await sent(headers)).status).toBe(200);
+    expect(calls.filter((c) => c[0] === "publish")).toEqual([
+      ["publish", tokenOf(v), "rad", v.request.headers["if-match"]!.slice(1, -1), text, 4],
+    ]);
+    calls.length = 0;
+    const teacher = PUTS.find((x) => x.name === "teacher-direct-edit")!;
+    const refused = await sent(Object.entries(teacher.request.headers));
+    expect(refused.status).toBe(422);
+    expect(refused.body).toContain("invalid_document");
+    expect(calls.filter((c) => c[0] === "publish")).toEqual([]);
   });
 
   it("an answer the contract does not declare is 500, never a 409 of another shape", async () => {

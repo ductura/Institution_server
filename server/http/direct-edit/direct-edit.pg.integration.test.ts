@@ -52,7 +52,7 @@ it("lets a teacher edit only while the student has direct edits on, and records 
     const live = createLiveStates(withActor);
     const edits = createDirectEdits(withActor);
 
-    expect(await live.publish(STUDENT, WORK, null, S1)).toMatchObject({ status: "accepted" });
+    expect(await live.publish(STUDENT, WORK, null, S1, 1)).toMatchObject({ status: "accepted" });
 
     // (4) suggestions by default, the same answer for both sides.
     const before = await edits.read(STUDENT, WORK);

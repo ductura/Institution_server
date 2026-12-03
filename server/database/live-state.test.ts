@@ -6,6 +6,13 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_SHA256,
+} from "../domain/index.ts";
+
 import { createLiveStates } from "./live-state.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
@@ -27,17 +34,20 @@ function fake(answer: unknown[] | Error) {
     } as unknown as ActorTransaction)) as WithActor;
   return { states: createLiveStates(withActor), seen };
 }
+const REVISION_ZERO_SQL = `SELECT content_hash FROM evidence.document_revision
+ WHERE document_id = $1 AND revision = 0`;
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 const MALFORMED = { status: "unavailable", reason: "row_malformed" };
 
 describe("publish", () => {
   it("passes the work, the expected token and the text; answers the written token", async () => {
     const { states, seen } = fake([{ outcome: "accepted", write_token: WRITE }]);
-    expect(await states.publish(TOKEN, DOC, null, TEXT)).toEqual({
+    expect(await states.publish(TOKEN, DOC, null, TEXT, 1)).toEqual({
       status: "accepted",
       token: WRITE,
     });
     expect(seen).toEqual([
+      { token: TOKEN, sql: REVISION_ZERO_SQL, values: [DOC] },
       {
         token: TOKEN,
         sql: "SELECT outcome, write_token FROM collaboration.publish_live_state($1, $2, $3)",
@@ -74,7 +84,7 @@ describe("publish", () => {
       MALFORMED,
     ],
   ])("%s", async (_name, rows, expected) => {
-    expect(await fake(rows).states.publish(TOKEN, DOC, WRITE, TEXT)).toEqual(expected);
+    expect(await fake(rows).states.publish(TOKEN, DOC, WRITE, TEXT, 1)).toEqual(expected);
   });
 
   it.each([
@@ -83,8 +93,73 @@ describe("publish", () => {
     ["ZD422", { status: "invalid_document" }],
     ["ZD409", { status: "unavailable", reason: "database_error" }],
   ])("%s", async (code, expected) => {
-    expect(await fake(coded(code)).states.publish(TOKEN, DOC, null, TEXT)).toEqual(expected);
+    expect(await fake(coded(code)).states.publish(TOKEN, DOC, null, TEXT, 1)).toEqual(expected);
     expect(await fake(coded(code)).states.read(TOKEN, DOC, null)).toEqual(expected);
+  });
+});
+
+// SRV-ED-SHEMA-V4-SPREMANJE (document-schema-v4.md §10): the live state of a
+// work is kept at the version of its revision 0, read in the same transaction.
+describe("publish: the version of the work", () => {
+  const ZERO: Record<number, string> = {
+    1: REVISION_ZERO_SHA256,
+    2: REVISION_ZERO_V2_SHA256,
+    3: REVISION_ZERO_V3_SHA256,
+    4: REVISION_ZERO_V4_SHA256,
+  };
+  /** A transaction whose revision 0 has `hash` (or none), and which publishes when asked. */
+  function work(revisionZero: unknown[]) {
+    const seen: string[] = [];
+    const withActor = (async (_token, fn) =>
+      fn({
+        async query(sql: string) {
+          seen.push(sql);
+          const rows =
+            sql === REVISION_ZERO_SQL
+              ? revisionZero
+              : [{ outcome: "accepted", write_token: WRITE }];
+          return { rows, rowCount: rows.length };
+        },
+      } as unknown as ActorTransaction)) as WithActor;
+    return { states: createLiveStates(withActor), seen };
+  }
+  const VERSIONS = [1, 2, 3, 4] as const;
+
+  it.each(VERSIONS)("a v%i work takes a document of its own version", async (version) => {
+    const { states, seen } = work([{ content_hash: ZERO[version] }]);
+    expect(await states.publish(TOKEN, DOC, null, TEXT, version)).toEqual({
+      status: "accepted",
+      token: WRITE,
+    });
+    expect(seen).toHaveLength(2);
+  });
+
+  it.each(
+    VERSIONS.flatMap((work) => VERSIONS.filter((doc) => doc !== work).map((doc) => [work, doc])),
+  )("a v%i work refuses a v%i document, and nothing is published", async (version, other) => {
+    const { states, seen } = work([{ content_hash: ZERO[version] }]);
+    expect(await states.publish(TOKEN, DOC, WRITE, TEXT, other as 1 | 2 | 3 | 4)).toEqual({
+      status: "invalid_document",
+    });
+    expect(seen).toEqual([REVISION_ZERO_SQL]);
+  });
+
+  it.each<[string, unknown[]]>([
+    ["no revision 0 the caller sees", []],
+    ["an unknown revision 0", [{ content_hash: "a".repeat(64) }]],
+    ["two rows", [{ content_hash: ZERO[4] }, { content_hash: ZERO[4] }]],
+  ])("%s: only v1 goes on to the database, as before", async (_name, rows) => {
+    const v1 = work(rows);
+    expect(await v1.states.publish(TOKEN, DOC, null, TEXT, 1)).toMatchObject({
+      status: "accepted",
+    });
+    for (const version of [2, 3, 4] as const) {
+      const later = work(rows);
+      expect(await later.states.publish(TOKEN, DOC, null, TEXT, version)).toEqual({
+        status: "invalid_document",
+      });
+      expect(later.seen).toEqual([REVISION_ZERO_SQL]);
+    }
   });
 });
 
