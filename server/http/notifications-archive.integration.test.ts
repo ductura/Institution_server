@@ -14,6 +14,7 @@ type Vector = {
   name: string;
   request: {
     params?: Record<string, string>;
+    query?: Record<string, string>;
     headers?: Record<string, string>;
     body?: unknown;
     rawBody?: string;
@@ -107,7 +108,8 @@ describe.each(ROUTES.map((r) => [r.id, r] as const))("%s", (id, route) => {
   it.each(vectors.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
     reply = async () => portAnswer(id, v);
     const base = await start();
-    const got = await fetch(base + route.path(v.request.params?.id), {
+    const query = new URLSearchParams(v.request.query ?? {}).toString();
+    const got = await fetch(base + route.path(v.request.params?.id) + (query ? `?${query}` : ""), {
       method: route.method,
       headers: v.request.headers ?? {},
       ...(v.request.rawBody !== undefined || v.request.body !== undefined

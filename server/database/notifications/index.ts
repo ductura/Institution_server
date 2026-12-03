@@ -1,6 +1,6 @@
 import type { WithActor } from "../index.ts";
 
-// SRV-OBAV-ARHIVA (Ductus#2063; migration 20261221570000): the archive, the snooze and the muted
+// SRV-OBAV-ARHIVA (Ductus#2063; migration 20261221580000): the archive, the snooze and the muted
 // kinds of the caller's own notifications, kept per account so they follow it on every device.
 // Each list adds the state of its rows from institution.notification_states in the same
 // transaction (an id that is not the caller's own is left out there, so it reads as none). The

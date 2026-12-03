@@ -246,7 +246,7 @@ SELECT bag_eq(
         'assignment_code_tests',
         -- SRV-ASIST-PREKIDAC: the assistant switch per course; cells in 255-assistant-course-switch.sql.
         'course_assistant_setting',
-        -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 315-notification-archive.sql.
+        -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
@@ -3724,7 +3724,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.add_work_interview_note(text,text,text,bytea)'),
   ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
   ('institution.admin_create_course(text,text,text,uuid)'), ('institution.allow_student_return(uuid,uuid)'),
-  -- SRV-OBAV-ARHIVA: every actor and case is in 315-notification-archive.sql.
+  -- SRV-OBAV-ARHIVA: every actor and case is in 316-notification-archive.sql.
   ('institution.archive_notification(uuid)'), ('institution.snooze_notification(uuid,timestamp with time zone)'),
   ('institution.restore_notification(uuid)'), ('institution.notification_states(uuid[])'),
   ('institution.muted_notification_kinds()'), ('institution.set_muted_notification_kinds(text[])'),
