@@ -85,8 +85,11 @@ const WORK_OF_TEACHER =
   'SELECT assignment_id::text AS "assignmentId", student_id::text AS "studentId" FROM app.teacher_work_get($1)';
 const HISTORY_OF_TEACHER =
   "SELECT kind, revision::text AS revision FROM app.teacher_submission_history($1::uuid, $2::uuid)";
-const WORK_OF_STUDENT =
-  'SELECT assignment_id::text AS "assignmentId" FROM app.student_workspace() WHERE document_id = $1';
+// Courses and mentorships alike, as my-assignment-work.ts lists them.
+const WORK_OF_STUDENT = `SELECT assignment_id::text AS "assignmentId" FROM (
+  SELECT assignment_id, document_id FROM app.student_workspace()
+  UNION ALL
+  SELECT assignment_id, document_id FROM app.student_mentored_workspace()) w WHERE document_id = $1`;
 const HISTORY_OF_STUDENT =
   "SELECT kind, revision::text AS revision FROM app.my_submission_history($1::uuid)";
 
@@ -95,7 +98,7 @@ const HISTORY_OF_STUDENT =
  * existing RPCs only (no migration, no access-log write): for a teacher
  * app.teacher_work_get names the assignment and student and
  * app.teacher_submission_history lists them; for the owning student
- * app.student_workspace names the assignment and app.my_submission_history
+ * app.student_workspace (or app.student_mentored_workspace, as my-assignment-work.ts) names the assignment and app.my_submission_history
  * lists them. A submission counts once handed in, also when it was later
  * withdrawn (kind withdrawal rows name the same revision), as the review round
  * of comment-delay does. null when neither reader knows the work (the round is

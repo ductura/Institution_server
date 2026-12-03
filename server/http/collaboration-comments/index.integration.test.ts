@@ -268,6 +268,30 @@ const HISTORY = [
   { kind: "withdrawal", revision: "2" },
 ];
 
+const THREADS = [
+  { kind: "must", revision: 3, round: 3, mandatory: true },
+  { kind: "q", revision: 2, round: 2, mandatory: false },
+  { kind: null, revision: 1, round: 1, mandatory: false },
+  { kind: "must", revision: null, round: null, mandatory: true },
+] as const;
+const expectedList = (isOwn: boolean) =>
+  THREADS.map((t, i) => ({
+    ...base,
+    threadId: ID.replace("01", `0${i + 1}`),
+    isOwn,
+    createdWindow: LIST_WINDOW,
+    ...t,
+  }));
+const listedRows = () =>
+  some(
+    expectedList(false).map(({ round: _round, mandatory: _mandatory, ...row }) => ({
+      ...row,
+      createdWindow: new Date(LIST_WINDOW),
+      // node-postgres gives a bigint as a string.
+      revision: row.revision === null ? null : String(row.revision),
+    })),
+  );
+
 // ED-KOM-OBAVEZNO-KRUG: mandatory comes from the kind (must), round from the
 // submissions below the thread's revision (D53), for either reader.
 it.each([
@@ -275,40 +299,44 @@ it.each([
     "teacher",
     TEACHER,
     [some([{ assignmentId: ASSIGNMENT, studentId: OWNER }]), some(HISTORY)],
-    ["app.teacher_work_get(", "app.teacher_submission_history("],
+    [
+      ["app.teacher_work_get(", [INPUT.documentId]],
+      ["app.teacher_submission_history(", [ASSIGNMENT, OWNER]],
+    ],
   ],
   [
     "student",
     STUDENT,
     [some([]), some([{ assignmentId: ASSIGNMENT }]), some(HISTORY)],
-    ["app.teacher_work_get(", "app.student_workspace()", "app.my_submission_history("],
+    [
+      ["app.teacher_work_get(", [INPUT.documentId]],
+      ["app.student_workspace()", [INPUT.documentId]],
+      ["app.my_submission_history(", [ASSIGNMENT]],
+    ],
+  ],
+  [
+    "student of a mentored work",
+    STUDENT,
+    [some([]), some([{ assignmentId: ASSIGNMENT }]), some(HISTORY)],
+    [
+      ["app.teacher_work_get(", [INPUT.documentId]],
+      ["app.student_mentored_workspace()", [INPUT.documentId]],
+      ["app.my_submission_history(", [ASSIGNMENT]],
+    ],
   ],
 ] as const)(
   "lists comments of a %s with the derived round and mandatory",
-  async (_who, token, replies, rpcs) => {
-    query.mockResolvedValueOnce(
-      listRows([
-        { kind: "must", revision: 3 },
-        { kind: "q", revision: 2 },
-        { kind: null, revision: 1 },
-        { kind: "must", revision: null },
-      ]),
-    );
+  async (_who, token, replies, calls) => {
+    query.mockResolvedValueOnce(listedRows());
     for (const reply of replies) query.mockResolvedValueOnce(reply);
     const result = await post("list", { documentId: INPUT.documentId }, token);
     expect(result.status).toBe(200);
     expect(result.headers.get("cache-control")).toBe("no-store");
-    const { comments } = (await result.json()) as { comments: Record<string, unknown>[] };
-    expect(comments.map((c) => [c.kind, c.revision, c.round, c.mandatory])).toEqual([
-      ["must", 3, 3, true],
-      ["q", 2, 2, false],
-      [null, 1, 1, false],
-      ["must", null, null, true],
-    ]);
+    expect(await result.json()).toEqual({ comments: expectedList(false) });
     expect(actor.mock.calls).toEqual([[token]]);
-    expect(query.mock.calls.map(([sql]) => sql)).toEqual([
-      expect.stringContaining("collaboration.list_comments("),
-      ...rpcs.map((rpc) => expect.stringContaining(rpc)),
+    expect(query.mock.calls).toEqual([
+      [expect.stringContaining("collaboration.list_comments("), [INPUT.documentId]],
+      ...calls.map(([rpc, args]) => [expect.stringContaining(rpc), args]),
     ]);
   },
 );

@@ -94,8 +94,20 @@ it("stores shared comments under ductus_app without changing the work or its rev
         status: 200,
         body: {
           comments: expect.arrayContaining([
-            expect.objectContaining({ ...comment, anchor, revision: 1 }),
-            expect.objectContaining({ ...comment, anchor: null, revision: 1 }),
+            expect.objectContaining({
+              ...comment,
+              anchor,
+              revision: 1,
+              round: 1,
+              mandatory: false,
+            }),
+            expect.objectContaining({
+              ...comment,
+              anchor: null,
+              revision: 1,
+              round: 1,
+              mandatory: false,
+            }),
           ]),
         },
       });
