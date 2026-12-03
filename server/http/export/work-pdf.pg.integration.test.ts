@@ -41,7 +41,7 @@ it("binds export to the real document owner or current mentor through the databa
         await db.exec("RESET ROLE");
       }
     };
-    expect(await createLiveStates(withActor).publish(OWNER, DOC, null, BODY)).toMatchObject({
+    expect(await createLiveStates(withActor).publish(OWNER, DOC, null, BODY, 1)).toMatchObject({
       status: "accepted",
     });
     const read = readPdfSource(withActor);

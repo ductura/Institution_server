@@ -36679,6 +36679,58 @@
   },
   {
     "route": "live.document.put",
+    "name": "accepted-v4",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "if-match": "\"1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9\""
+      },
+      "body": {
+        "nodes": [
+          {
+            "children": [
+              {
+                "marks": [],
+                "text": "Izmišljeni tekst rada ",
+                "type": "text"
+              },
+              {
+                "marks": [
+                  "sup"
+                ],
+                "text": "2",
+                "type": "text"
+              }
+            ],
+            "id": "0f1e2d3c-4b5a-4968-8776-655443322110",
+            "type": "paragraph"
+          },
+          {
+            "id": "1f1e2d3c-4b5a-4968-8776-655443322111",
+            "type": "pageBreak"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "outcome": "accepted",
+        "token": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8fa"
+      }
+    }
+  },
+  {
+    "route": "live.document.put",
     "name": "first-write",
     "request": {
       "params": {

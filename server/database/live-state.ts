@@ -9,7 +9,8 @@
 // (PRODUCT §5 rule 17). Nothing here adds what the RPCs do not return.
 import { createHash } from "node:crypto";
 
-import type { WithActor } from "./with-actor.ts";
+import { type DocumentSchemaVersion, readWorkVersion } from "./evidence-work-version.ts";
+import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HASH = /^[0-9a-f]{64}$/;
@@ -41,12 +42,18 @@ export type LiveReadOutcome =
   | Unavailable;
 
 export type LiveStates = {
-  /** `expected` is the last write token, or null for the first write (If-None-Match: *). */
+  /**
+   * `expected` is the last write token, or null for the first write
+   * (If-None-Match: *). `schemaVersion` is the version of the checked document
+   * in `text` (SRV-ED-SHEMA-V4-SPREMANJE, docs/contracts/document-schema-v4.md
+   * §10): the live state of a work is kept at the version of its revision 0.
+   */
   publish(
     token: string,
     documentId: string,
     expected: string | null,
     text: string,
+    schemaVersion: DocumentSchemaVersion,
   ): Promise<LivePublishOutcome>;
   /** `known` is the hash of the ETag sent, or null. */
   read(token: string, documentId: string, known: string | null): Promise<LiveReadOutcome>;
@@ -71,18 +78,40 @@ function refusalFor(thrown: unknown): Refusal | Unavailable {
 
 type Row = Record<string, unknown>;
 const MALFORMED: Unavailable = { status: "unavailable", reason: "row_malformed" };
+const INVALID: Refusal = { status: "invalid_document" };
+
+/**
+ * SRV-ED-SHEMA-V4-SPREMANJE (document-schema-v4.md §10, "Prihvat uživo"):
+ * whether a document of `schemaVersion` may be the live state of the work, read
+ * in the publishing transaction. A work whose revision 0 the caller sees takes
+ * only its own version (a work has one version from revision 0 to
+ * submission). A work whose version the caller cannot read (not its own, or a
+ * revision 0 that is no known one) takes only v1, as before this step, and the
+ * database still decides who may publish; a later version is refused unwritten.
+ */
+async function versionAllowed(
+  tx: ActorTransaction,
+  documentId: string,
+  schemaVersion: DocumentSchemaVersion,
+): Promise<boolean> {
+  const work = await readWorkVersion(tx, documentId, "text");
+  return work === null ? schemaVersion === 1 : work.schemaVersion === schemaVersion;
+}
 
 export function createLiveStates(withActor: WithActor): LiveStates {
   return {
-    async publish(token, documentId, expected, text) {
-      let rows: Row[];
+    async publish(token, documentId, expected, text, schemaVersion) {
+      let rows: Row[] | null;
       try {
-        rows = (
-          await withActor(token, (tx) => tx.query<Row>(PUBLISH_SQL, [documentId, expected, text]))
-        ).rows;
+        rows = await withActor(token, async (tx) =>
+          (await versionAllowed(tx, documentId, schemaVersion))
+            ? (await tx.query<Row>(PUBLISH_SQL, [documentId, expected, text])).rows
+            : null,
+        );
       } catch (thrown) {
         return refusalFor(thrown);
       }
+      if (rows === null) return INVALID;
       const row = rows.length === 1 ? rows[0] : undefined;
       const written =
         typeof row?.write_token === "string" && UUID.test(row.write_token)

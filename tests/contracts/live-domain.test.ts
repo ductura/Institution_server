@@ -8,7 +8,10 @@ import { describe, expect, it } from "vitest";
 
 import { VECTORS } from "../../server/contracts/generated/fake-server/index.ts";
 import { canonicalJson } from "../../server/contracts/generated/index.ts";
-import { verifyDocumentSnapshot } from "../../server/domain/index.ts";
+import {
+  verifyDocumentSnapshot,
+  verifyVersionedDocumentSnapshot,
+} from "../../server/domain/index.ts";
 
 const ETAG = /^"([0-9a-f]{64})"$/u;
 const live = (route: string, status: number) =>
@@ -20,8 +23,18 @@ describe("live.document.put vectors", () => {
     expect(answered.length).toBeGreaterThanOrEqual(5);
     for (const v of answered) {
       const bytes = new TextEncoder().encode(canonicalJson(v.request.body));
-      expect((await verifyDocumentSnapshot(bytes)).ok, v.name).toBe(true);
+      // SRV-ED-SHEMA-V4-SPREMANJE: the route checks every version by its own rules.
+      expect((await verifyVersionedDocumentSnapshot(bytes)).ok, v.name).toBe(true);
     }
+  });
+
+  it("the v4 vector is a v4 document the domain accepts and the v1-only check refuses", async () => {
+    const [v] = VECTORS.filter((x) => x.route === "live.document.put" && x.name === "accepted-v4");
+    expect(v?.response.status).toBe(200);
+    expect((v?.request.body as { schemaVersion?: unknown }).schemaVersion).toBe(4);
+    const bytes = new TextEncoder().encode(canonicalJson(v?.request.body));
+    expect((await verifyVersionedDocumentSnapshot(bytes)).ok).toBe(true);
+    expect((await verifyDocumentSnapshot(bytes)).ok).toBe(false);
   });
 
   it("the invalid-document vector is one the domain refuses", async () => {
@@ -29,7 +42,7 @@ describe("live.document.put vectors", () => {
       (x) => x.route === "live.document.put" && x.name === "invalid-document",
     );
     const bytes = new TextEncoder().encode(canonicalJson(v?.request.body));
-    expect((await verifyDocumentSnapshot(bytes)).ok).toBe(false);
+    expect((await verifyVersionedDocumentSnapshot(bytes)).ok).toBe(false);
   });
 });
 
