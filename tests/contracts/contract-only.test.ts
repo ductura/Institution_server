@@ -531,7 +531,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createFacultyRuleRoutesFor(databases.main)",
-    ids: ["institution.faculty-rules.get", "institution.faculty-rules.post"],
+    ids: [
+      "institution.faculty-rules.get",
+      "institution.faculty-rules.post",
+      "institution.faculty-rules.student.get",
+    ],
     routes: () => createFacultyRuleRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
@@ -1293,6 +1297,7 @@ describe("routes the entry point mounts itself", () => {
       "course.aggregate.get",
       "institution.faculty-rules.get",
       "institution.faculty-rules.post",
+      "institution.faculty-rules.student.get",
       "institution.assistant-setting.get",
       "institution.config.get",
       "institution.config-versions.post",

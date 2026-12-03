@@ -67,11 +67,26 @@ type Row = Record<string, unknown>;
 // authenticated is false and the answer is 401 before the role is asked, as on
 // the other routes (ZEL-S10).
 const QUERY = `SELECT (SELECT a.user_id FROM app.current_actor() a) IS NOT NULL AS authenticated,
-    r.admin, v.work_type, v.version_no, v.ai_policy, v.ai_purposes, v.evidence_profile,
+    r.allowed, v.work_type, v.version_no, v.ai_policy, v.ai_purposes, v.evidence_profile,
     v.import_allowed, v.origin, v.published_at
-  FROM (SELECT institution.actor_has_role('admin') AS admin) r
-  LEFT JOIN institution.faculty_rule_version v ON r.admin IS TRUE
+  FROM (SELECT institution.actor_has_role('admin') AS allowed) r
+  LEFT JOIN institution.faculty_rule_version v ON r.allowed IS TRUE
   ORDER BY v.work_type, v.version_no`;
+
+// SRV-ED-PRAVA-STUDENT (institution.faculty-rules.student.get): the same shape
+// for a student of the institution (an open course membership or mentorship,
+// C-23), through the two definer functions; the table stays the
+// administrator's. The access column is allowed in both statements: the
+// administrator's role there, the student relation here.
+const STUDENT_QUERY = `SELECT (SELECT a.user_id FROM app.current_actor() a) IS NOT NULL AS authenticated,
+    r.allowed, v.work_type, v.version_no, v.ai_policy, v.ai_purposes, v.evidence_profile,
+    v.import_allowed, v.origin, v.published_at
+  FROM (SELECT institution.actor_reads_faculty_rules_as_student() AS allowed) r
+  LEFT JOIN institution.student_faculty_rule_versions() v ON r.allowed IS TRUE
+  ORDER BY v.work_type, v.version_no`;
+
+/** Who reads: the administrator through the table's policy, or a student of the institution. */
+export type FacultyRulesReader = "administrator" | "student";
 
 const oneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
   typeof value === "string" && (list as readonly string[]).includes(value);
@@ -151,11 +166,13 @@ function codeOf(error: unknown): string | undefined {
 export async function readFacultyRules(
   sessionToken: string | undefined,
   withActor: WithActor,
+  reader: FacultyRulesReader = "administrator",
 ): Promise<FacultyRulesRead> {
   if (sessionToken === undefined || !TOKEN.test(sessionToken)) return { kind: "unauthorized" };
+  const query = reader === "student" ? STUDENT_QUERY : QUERY;
   let rows: Row[];
   try {
-    rows = await withActor(sessionToken, async (tx) => (await tx.query<Row>(QUERY)).rows);
+    rows = await withActor(sessionToken, async (tx) => (await tx.query<Row>(query)).rows);
   } catch (error) {
     const code = codeOf(error);
     if (code === "ZD401") return { kind: "unauthorized" };
@@ -167,12 +184,14 @@ export async function readFacultyRules(
     return { kind: "unavailable" };
   }
   const first = rows.length === 1 ? rows[0]! : undefined;
-  if (first?.authenticated === false && first.admin === false) return { kind: "unauthorized" };
-  const admin = rows.length > 0 ? rows[0]!.admin : undefined;
+  if (first?.authenticated === false && first.allowed === false) return { kind: "unauthorized" };
+  const allowed = rows.length > 0 ? rows[0]!.allowed : undefined;
   const signedIn = rows.every((row) => row.authenticated === true);
-  if (signedIn && admin === false && rows.length === 1) return { kind: "notFound" };
+  if (signedIn && allowed === false && rows.length === 1) return { kind: "notFound" };
   const rules =
-    signedIn && admin === true && rows.every((row) => row.admin === true) ? versionsOf(rows) : null;
+    signedIn && allowed === true && rows.every((row) => row.allowed === true)
+      ? versionsOf(rows)
+      : null;
   if (rules === null) {
     console.error("faculty rules read failed", "row_malformed");
     return { kind: "unavailable" };

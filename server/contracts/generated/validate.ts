@@ -887,6 +887,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 6
     )
   }),
+  "institution.faculty-rules.student.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "institution.isvu-courses.get:query": (() => {
   const local0 = /^\d{4}\/\d{4}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
