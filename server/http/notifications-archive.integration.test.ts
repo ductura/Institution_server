@@ -227,6 +227,17 @@ describe("the muted kinds", () => {
     expect(calls).toEqual([]);
   });
 
+  it("a query naming another account changes nothing: the port gets only the caller's token", async () => {
+    reply = async () => ({ status: "read", kinds: ["comment_posted"] });
+    const base = await start();
+    const got = await fetch(`${base}/muted-kinds?user=${ID}&kinds=deadline_reminder`, {
+      headers: HEADERS,
+    });
+    expect(got.status).toBe(200);
+    expect(await got.json()).toEqual({ kinds: ["comment_posted"] });
+    expect(calls).toEqual([["mutedKinds", TOKEN]]);
+  });
+
   it.each([
     ["an unknown kind", { status: "read", kinds: ["email_digest"] }],
     ["no kinds", { status: "read" }],
