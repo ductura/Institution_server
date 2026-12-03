@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.218.0",
+    "version": "1.219.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -27770,8 +27770,8 @@
     "/api/v1/institution/faculty-rules": {
       "get": {
         "operationId": "institution.faculty-rules.get",
-        "summary": "The faculty rules of the caller's institution for an administrator of it: one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published). No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
-        "x-access": "institution_admin",
+        "summary": "The faculty rules of the caller's institution for an administrator of it or a student of it (an open membership of one of its courses, or the student of an open mentorship): one entry per work type, in the fixed order of work types, each with its published versions in ascending order of versionNo (an empty list when none is published). Both get the same answer. No query: any query parameter is 422. A teacher who is neither, a student whose memberships are all closed and any other account are 403.",
+        "x-access": "signed_in",
         "x-inventory": "app/api/institution/faculty-rules/route.ts",
         "responses": {
           "200": {

@@ -75,7 +75,7 @@ const problem = async (got: Response) => ((await got.json()) as { code: string }
 
 const EMPTY = {
   authenticated: true,
-  admin: true,
+  allowed: true,
   work_type: null,
   version_no: null,
   ai_policy: null,
@@ -95,7 +95,7 @@ describe("institution.faculty-rules.get", () => {
       rows: [
         {
           authenticated: true,
-          admin: true,
+          allowed: true,
           work_type: "essay",
           version_no: 1,
           ai_policy: "partially_allowed",
@@ -116,6 +116,33 @@ describe("institution.faculty-rules.get", () => {
     expect(ready.response.status).toBe(200);
   });
 
+  it("answers a student of the institution the same versions (SRV-ED-PRAVA-STUDENT)", async () => {
+    const student = GET.find((v) => v.name === "student-of-the-institution")!;
+    answer = () => ({
+      rows: [
+        {
+          authenticated: true,
+          allowed: true,
+          work_type: "seminar_paper",
+          version_no: 1,
+          ai_policy: "partially_allowed",
+          ai_purposes: ["formatting", "proofreading"],
+          evidence_profile: "basic",
+          import_allowed: true,
+          origin: "administrator",
+          published_at: new Date("2026-11-03T10:00:00.000Z"),
+        },
+      ],
+    });
+    const got = await send(await start(), student);
+    expect(got.status).toBe(200);
+    const body = (await got.json()) as { rules: { workType: string; versions: unknown[] }[] };
+    expect(body.rules.find((r) => r.workType === "seminar_paper")!.versions).toEqual(
+      (student.response.body.rules as { versions: unknown[] }[])[0]!.versions,
+    );
+    expect(queries[0]!.text).toContain("actor_reads_faculty_rules_as_student()");
+  });
+
   it("answers an institution without versions with seven empty entries", async () => {
     answer = () => ({ rows: [EMPTY] });
     const got = await send(await start(), withCookie);
@@ -127,10 +154,10 @@ describe("institution.faculty-rules.get", () => {
     const base = await start();
     const un = GET.find((v) => v.name === "unauthorized")!;
     expect((await send(base, un)).status).toBe(401);
-    answer = () => ({ rows: [{ ...EMPTY, admin: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, allowed: false }] });
     expect((await send(base, withCookie)).status).toBe(403);
     // A cookie whose session is closed (logout) is 401 before the role (ZEL-S10).
-    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, admin: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, allowed: false }] });
     const closed = await send(base, withCookie);
     expect([closed.status, await problem(closed)]).toEqual([401, "unauthorized"]);
     answer = () => {
