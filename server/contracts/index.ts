@@ -143,6 +143,7 @@ import {
   consultationRecordsRoutes,
   eventDisputesRoutes,
   facultyRulesRoutes,
+  facultyExamTermsRoutes,
   assistantSettingRoutes,
   webauthnRoutes,
 } from "./routes/index.ts";
@@ -536,6 +537,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...consultationRecordsRoutes,
   ...eventDisputesRoutes,
   ...facultyRulesRoutes,
+  ...facultyExamTermsRoutes,
   ...assistantSettingRoutes,
   ...workMilestonesRoutes,
   ...milestoneTemplateRoutes,

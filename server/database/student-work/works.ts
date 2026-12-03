@@ -1,3 +1,4 @@
+import { isExamTermDay, isExamTermName, isExamTermSource } from "../faculty-exam-terms/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { languageOf, StudentWorkRowError } from "./start.ts";
@@ -23,6 +24,10 @@ import { languageOf, StudentWorkRowError } from "./start.ts";
 // keeps no version (only the first read_at), so it adds nothing here.
 // after_deadline is the recorded submission's own flag (requested after the
 // due time then); null while no submission is recorded.
+//
+// SRV-ED-ROK-FAKULTETA: the faculty's nearest exam term that has not passed
+// (institution.student_nearest_faculty_exam_term, a definer that answers only
+// a student of the own institution) is joined once; no row is null.
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
 const iso = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', ${ISO})`;
 const WORKS_SQL = `SELECT w.document_id, w.assignment_id::text AS assignment_id, w.title,
@@ -33,9 +38,12 @@ const WORKS_SQL = `SELECT w.document_id, w.assignment_id::text AS assignment_id,
        coalesce((SELECT max(n.version_no) FROM institution.notice_acknowledgment n
                   WHERE n.assignment_id = w.assignment_id AND n.student_id = app.current_user_id())
                 < w.current_version, false) AS notice_changed,
-       w.after_deadline
+       w.after_deadline,
+       t.name AS exam_term_name, to_char(t.starts_on, 'YYYY-MM-DD') AS exam_term_starts_on,
+       t.source_url AS exam_term_source
   FROM app.student_workspace() w
   LEFT JOIN LATERAL app.my_submission_state(w.assignment_id) s ON true
+  LEFT JOIN institution.student_nearest_faculty_exam_term() t ON true
  WHERE w.document_id IS NOT NULL`;
 
 export type StudentWorkRow = {
@@ -54,6 +62,14 @@ export type StudentWorkRow = {
   readonly noticeChangedSinceSeen: boolean;
   /** Present once a submission is recorded: it was asked for after the due time. */
   readonly afterDeadline?: boolean;
+  /** The faculty's nearest exam term that has not passed, with its source; null when none. */
+  readonly facultyExamTerm: FacultyExamTermRow | null;
+};
+
+export type FacultyExamTermRow = {
+  readonly name: string;
+  readonly startsOn: string;
+  readonly sourceUrl: string;
 };
 
 const own = (row: object, key: string): unknown =>
@@ -104,6 +120,7 @@ export function workOf(row: unknown): StudentWorkRow {
     language: languageOf(own(row, "language")),
     noticeChangedSinceSeen: flag(row, "notice_changed"),
     ...afterDeadlineOf(own(row, "after_deadline")),
+    facultyExamTerm: examTermOf(row),
   };
 }
 
@@ -111,6 +128,18 @@ function flag(row: object, key: string): boolean {
   const value = own(row, key);
   if (typeof value !== "boolean") throw new StudentWorkRowError(key);
   return value;
+}
+
+/** All three columns or none: a term with its source, or no term. */
+function examTermOf(row: object): FacultyExamTermRow | null {
+  const name = own(row, "exam_term_name");
+  const startsOn = own(row, "exam_term_starts_on");
+  const sourceUrl = own(row, "exam_term_source");
+  if (name === null && startsOn === null && sourceUrl === null) return null;
+  if (!isExamTermName(name) || !isExamTermDay(startsOn) || !isExamTermSource(sourceUrl)) {
+    throw new StudentWorkRowError("exam_term");
+  }
+  return { name, startsOn, sourceUrl };
 }
 
 function afterDeadlineOf(value: unknown): { afterDeadline?: boolean } {

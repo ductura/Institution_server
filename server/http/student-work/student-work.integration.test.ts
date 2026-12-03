@@ -60,6 +60,9 @@ const workRow = (overrides: Record<string, unknown> = {}) =>
     language: "hr",
     noticeChanged: false,
     afterDeadline: null,
+    examTermName: null,
+    examTermStartsOn: null,
+    examTermSource: null,
     ...overrides,
   });
 
@@ -159,7 +162,11 @@ describe("the student's works", () => {
         noticeChanged: true,
         afterDeadline: false,
       }),
-      workRow(),
+      workRow({
+        examTermName: "Zimski ispitni rok",
+        examTermStartsOn: "2027-01-25",
+        examTermSource: "https://fakultet.example.invalid/studij/ispitni-rokovi",
+      }),
     ]);
     const response = await works(STUDENT);
     expect(response.status).toBe(200);
@@ -172,7 +179,16 @@ describe("the student's works", () => {
       noticeChangedSinceSeen: true,
       afterDeadline: false,
     });
-    expect(body.works[0]).toMatchObject({ noticeChangedSinceSeen: false });
+    expect(body.works[0]).toMatchObject({
+      noticeChangedSinceSeen: false,
+      // SRV-ED-ROK-FAKULTETA: the faculty's nearest exam term with its source.
+      facultyExamTerm: {
+        name: "Zimski ispitni rok",
+        startsOn: "2027-01-25",
+        sourceUrl: "https://fakultet.example.invalid/studij/ispitni-rokovi",
+      },
+    });
+    expect(body.works[1]!.facultyExamTerm).toBeNull();
     expect(body.works[0]).not.toHaveProperty("afterDeadline");
     for (const work of body.works) {
       expect(
@@ -186,6 +202,7 @@ describe("the student's works", () => {
           "assignmentId",
           "assignmentTitle",
           "courseId",
+          "facultyExamTerm",
           "courseName",
           "dueAt",
           "language",
@@ -216,6 +233,8 @@ describe("the student's works", () => {
     query.mockReturnValueOnce([workRow(), workRow()]);
     expect((await works(STUDENT)).status).toBe(503);
     query.mockReturnValueOnce([workRow({ noticeChanged: null })]);
+    expect((await works(STUDENT)).status).toBe(503);
+    query.mockReturnValueOnce([workRow({ examTermName: "Rok" })]);
     expect((await works(STUDENT)).status).toBe(503);
     query.mockImplementationOnce(() => {
       throw refusal("ZD401");

@@ -867,6 +867,39 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "institution.faculty-exam-terms.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['termId'] === 'string') &&
+      value['termId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.faculty-exam-terms.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "institution.faculty-exam-terms.post:body": (() => {
+  const local0 = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  const local1 = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][!-~]*)?$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['name'] === 'string') &&
+      value['name'].length <= 120 &&
+      value['name'].length >= 1 &&
+      (typeof value['startsOn'] === 'string') &&
+      local0.test(value['startsOn']) &&
+      (typeof value['sourceUrl'] === 'string') &&
+      value['sourceUrl'].length <= 2048 &&
+      value['sourceUrl'].length >= 9 &&
+      local1.test(value['sourceUrl']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
   "institution.faculty-rules.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

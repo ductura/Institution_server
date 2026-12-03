@@ -22360,6 +22360,980 @@
     }
   },
   {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "withdrawn",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 204,
+      "headers": {
+        "cache-control": "no-store"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e87"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e88"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e89"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "999999"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000007e8a"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "22"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000007e8b"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000007e8c"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "9999"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000007e8d"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "22"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000007e8e"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000007e8f"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e70ff"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000007e90"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000007e91"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.delete",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e92"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.get",
+    "name": "ready",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "terms": [
+          {
+            "termId": "00000000-0000-4000-8000-0000000e7001",
+            "name": "Zimski ispitni rok",
+            "startsOn": "2027-01-25",
+            "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi",
+            "addedAt": "2026-12-01T09:00:00.000Z"
+          },
+          {
+            "termId": "00000000-0000-4000-8000-0000000e7002",
+            "name": "Ljetni ispitni rok",
+            "startsOn": "2027-06-14",
+            "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi#ljeto",
+            "addedAt": "2026-12-01T09:05:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.get",
+    "name": "none-entered",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "terms": []
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000007e71"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e72"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "groupId": "demo"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000007e73"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000007e74"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "created",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "termId": "00000000-0000-4000-8000-0000000e7001"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e75"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e76"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e77"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "rawBody": "{\"requestKey\":\"00000000-0000-4000-8000-000000140401\",\"courseId\":\"00000000-0000-4000-8000-0000000000b2\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000007e78"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"requestId\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000007e79"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000007e7a"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000007e7b"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"req"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000007e7c"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000007e7d"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"requestKey\":\"00000000-0000-4000-8000-000000140401\",\"courseId\":\"00000000-0000-4000-8000-0000000000b2\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000007e7e"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"requestKey\":\"00000000-0000-4000-8000-000000140401\",\"courseId\":\"00000000-0000-4000-8000-0000000000b2\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000007e7f"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000007e80"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "conflict",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000007e81"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000007e82"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "unknown-key",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi",
+        "endsOn": "2027-02-05"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000007e83"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "day-that-does-not-exist",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-02-30",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000007e84"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "link-not-https",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "http://fakultet.example.invalid/rokovi"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000007e85"
+      }
+    }
+  },
+  {
+    "route": "institution.faculty-exam-terms.post",
+    "name": "name-with-space-at-end",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Zimski ispitni rok ",
+        "startsOn": "2027-01-25",
+        "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000007e86"
+      }
+    }
+  },
+  {
     "route": "institution.faculty-rules.get",
     "name": "ready",
     "request": {
@@ -47338,7 +48312,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.232.0",
+        "apiVersion": "1.233.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -47354,7 +48328,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.232.0",
+        "apiVersion": "1.233.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -55946,6 +56920,61 @@
             "language": "en",
             "noticeChangedSinceSeen": false,
             "afterDeadline": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student-work.works.get",
+    "name": "works-with-faculty-exam-term",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": [
+          {
+            "workId": "00000000-0000-4000-8000-0000000014c1",
+            "assignmentId": "00000000-0000-4000-8000-000000001412",
+            "assignmentTitle": "Izmišljeni esej o gradu",
+            "courseId": "00000000-0000-4000-8000-0000000014f1",
+            "courseName": "Izmišljeni kolegij",
+            "academicYear": "2026/2027",
+            "dueAt": "2026-12-15T22:59:00.000Z",
+            "state": "in_progress",
+            "revision": 3,
+            "submittedAt": null,
+            "language": "hr",
+            "noticeChangedSinceSeen": true,
+            "facultyExamTerm": {
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-01-25",
+              "sourceUrl": "https://fakultet.example.invalid/studij/ispitni-rokovi"
+            }
+          },
+          {
+            "workId": "00000000-0000-4000-8000-0000000014c2",
+            "assignmentId": "00000000-0000-4000-8000-000000001413",
+            "assignmentTitle": "Izmišljeni seminar",
+            "courseId": "00000000-0000-4000-8000-0000000014f1",
+            "courseName": "Izmišljeni kolegij",
+            "academicYear": "2026/2027",
+            "dueAt": "2027-01-20T22:59:00.000Z",
+            "state": "submitted",
+            "revision": 12,
+            "submittedAt": "2027-01-19T10:15:00.000Z",
+            "language": "en",
+            "noticeChangedSinceSeen": false,
+            "afterDeadline": false,
+            "facultyExamTerm": null
           }
         ]
       }

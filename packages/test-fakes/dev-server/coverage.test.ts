@@ -2977,6 +2977,41 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "institution.faculty-exam-terms.get": {
+    request: { path: "/api/v1/institution/faculty-exam-terms", as: "administrator" },
+  },
+  "institution.faculty-exam-terms.post": {
+    request: {
+      path: "/api/v1/institution/faculty-exam-terms",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        name: "Zimski ispitni rok",
+        startsOn: "2027-02-01",
+        sourceUrl: "https://fakultet.example.invalid/rokovi",
+      },
+    },
+  },
+  "institution.faculty-exam-terms.delete": {
+    before: [
+      {
+        path: "/api/v1/institution/faculty-exam-terms",
+        as: "administrator",
+        headers: ORIGIN,
+        body: {
+          name: "Zimski ispitni rok",
+          startsOn: "2027-02-01",
+          sourceUrl: "https://fakultet.example.invalid/rokovi",
+        },
+      },
+    ],
+    request: {
+      path: "/api/v1/institution/faculty-exam-terms/00000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {

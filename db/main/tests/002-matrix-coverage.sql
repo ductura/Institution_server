@@ -228,6 +228,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'course_required_source', '030-institution-access-matrix.sql'),
     ('institution', 'deadline_extension', '030-institution-access-matrix.sql'),
     ('institution', 'enrollment_attempt', '030-institution-access-matrix.sql'),
+    ('institution', 'faculty_exam_term', '315-faculty-exam-term.sql'),
     ('institution', 'faculty_rule_version', '030-institution-access-matrix.sql'),
     ('institution', 'faculty_work_rule', '030-institution-access-matrix.sql'),
     ('institution', 'institution_role', '030-institution-access-matrix.sql'),

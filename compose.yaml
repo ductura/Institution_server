@@ -4,7 +4,10 @@
 # renamed postgres-main. The logs database has its own service, postgres-logs
 # (S-1F-c, DAN-779); the legal texts database ductus_legal lives in
 # postgres-main next to ductura (`pnpm db:migrate:legal` makes it).
-# The image default is the digest-pinned image Ductus CI uses (F-017).
+# The image default is the digest-pinned image Ductus CI uses (F-017), pulled
+# from its digest-preserving GHCR copy (.github/workflows/base-images.yml),
+# not a Docker Hub mirror (CI 429, ZEL-SRV-CI-COMPOSE-GHCR): same tag, same
+# index digest. Change it only together with base-images.yml.
 name: ductura-server
 
 services:
@@ -13,7 +16,7 @@ services:
     build:
       context: infra/postgres
       args:
-        POSTGRES_BASE_IMAGE: ${DUCTUS_POSTGRES_IMAGE:-mirror.gcr.io/library/postgres:17.11-trixie@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3}
+        POSTGRES_BASE_IMAGE: ${DUCTUS_POSTGRES_IMAGE:-ghcr.io/ductura/ci-base-postgres:17.11-trixie@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3}
     environment:
       POSTGRES_USER: ductus
       POSTGRES_PASSWORD: ductus-local-only
@@ -36,7 +39,7 @@ services:
     build:
       context: infra/postgres
       args:
-        POSTGRES_BASE_IMAGE: ${DUCTUS_POSTGRES_IMAGE:-mirror.gcr.io/library/postgres:17.11-trixie@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3}
+        POSTGRES_BASE_IMAGE: ${DUCTUS_POSTGRES_IMAGE:-ghcr.io/ductura/ci-base-postgres:17.11-trixie@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3}
     # wal_level=logical: tests/db/log-chain-base-replication.integration.test.ts
     # applies logical replication to the chain base (DAN-868-1a).
     command: ["postgres", "-c", "wal_level=logical"]
