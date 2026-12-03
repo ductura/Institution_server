@@ -100,6 +100,7 @@ export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
+export { createInstitutionBrandingRoutesFor } from "./institution-branding/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createDeadlineExtensionRoutes,

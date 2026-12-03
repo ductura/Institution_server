@@ -309,6 +309,27 @@ export type Operations = {
     success: { status: 200; body: { "assistant": boolean; "transcription": boolean; "tools": boolean; "settingVersion": number | null; "changeable": false }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.branding-logo.get": {
+    params: { "hash": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "cache-control"?: string; "etag"?: string; "x-content-type-options"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "institution.branding.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "shortLabel": string | null; "universityNameHr": string | null; "universityNameEn": string | null; "logo": { "url": string; "mediaType": "image/png" | "image/webp"; "width": number; "height": number; "sha256": string; "bytes": number } | null; "sourceUrl": string | null; "permissionNote": string | null; "updatedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "invalid_input" | "unavailable";
+  };
+  "institution.branding.put": {
+    params: undefined;
+    query: undefined;
+    body: { "shortLabel": string; "universityNameHr": string | null; "universityNameEn": string | null; "sourceUrl": string | null; "permissionNote": string | null; "logoMediaType": "image/png" | "image/webp" | null; "logoBase64": string | null };
+    success: { status: 200; body: { "shortLabel": string | null; "universityNameHr": string | null; "universityNameEn": string | null; "logo": { "url": string; "mediaType": "image/png" | "image/webp"; "width": number; "height": number; "sha256": string; "bytes": number } | null; "sourceUrl": string | null; "permissionNote": string | null; "updatedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.config-versions.post": {
     params: undefined;
     query: undefined;

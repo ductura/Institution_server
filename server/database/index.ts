@@ -62,6 +62,17 @@ export {
   type InstitutionConfigStore,
   type InstitutionConfigVersion,
 } from "./institution-config/index.ts";
+// SRV-USTANOVA-ZNAK: the display mark of the institution and its logo.
+export {
+  createInstitutionBrandingStore,
+  type BrandingPut,
+  type BrandingPutOutcome,
+  type BrandingReadOutcome,
+  type BrandingWriterOutcome,
+  type InstitutionBrandingStore,
+  type LogoOutcome,
+  type StoredBranding,
+} from "./institution-branding/index.ts";
 export type {
   BackchannelLogout,
   BackchannelLogoutInput,
