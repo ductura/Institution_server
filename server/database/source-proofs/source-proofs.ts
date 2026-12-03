@@ -31,6 +31,7 @@ export type SourceProofAdd =
   | Refusal
   | { readonly status: "invalid_input" };
 export type SourceProofImage = { readonly status: "read"; readonly image: Buffer } | Refusal;
+export type SourceProofRemove = { readonly status: "removed" } | Refusal;
 
 /** The largest excerpt the table keeps (institution.source_proof.image). */
 export const SOURCE_PROOF_MAX_BYTES = 1_048_576;
@@ -43,6 +44,8 @@ const ADD_SQL = `SELECT ${FIELDS}
   FROM institution.add_source_proof($1::uuid, $2::uuid, $3::text, $4::text, $5::bytea)`;
 const IMAGE_SQL =
   "SELECT image, sha256 FROM institution.read_source_proof_image($1::uuid, $2::uuid, $3::uuid, NULL)";
+
+const REMOVE_SQL = "SELECT institution.remove_source_proof($1::uuid, $2::uuid, $3::uuid)";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const SPACE_AT_END = /^\s|\s$/u;
@@ -180,6 +183,30 @@ export function createSourceProofs(withActor: WithActor) {
           if (rows.length !== 1 || !Buffer.isBuffer(image) || !isSourceProofJpeg(image))
             throw new Error("invalid source proof image");
           return { status: "read", image };
+        });
+      } catch (error) {
+        return rethrowUnlessRefusal(error);
+      }
+    },
+    /**
+     * The student of the work removes one proof of a source of the own work
+     * (SRV-ED-IZVOR-POTVRDA-UKLONI, C-40): softly, with a row in the audit
+     * trail; the source and its other proofs stay. A proof already removed is
+     * not_found like one that never was.
+     */
+    async remove(
+      token: string,
+      assignmentId: string,
+      sourceId: string,
+      proofId: string,
+    ): Promise<SourceProofRemove> {
+      if (!isId(assignmentId) || !isId(sourceId) || !isId(proofId)) return { status: "not_found" };
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query(REMOVE_SQL, [assignmentId, sourceId, proofId]);
+          // The RPC returns one row (void) or raises; anything else rolls back.
+          if (rows.length !== 1) throw new Error("unconfirmed source proof removal");
+          return { status: "removed" };
         });
       } catch (error) {
         return rethrowUnlessRefusal(error);

@@ -1633,6 +1633,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [SAVE_SOURCE, ADD_PROOF],
     request: { path: `${PROOFS}/00000000-0000-4000-8000-d00000000001/image`, as: "student" },
   },
+  "student.source-proof.delete": {
+    before: [SAVE_SOURCE, ADD_PROOF],
+    request: {
+      path: `${PROOFS}/00000000-0000-4000-8000-d00000000001`,
+      as: "student",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
   "student.work-sources.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/sources`, as: "student" },
   },
@@ -3426,6 +3435,27 @@ describe("dev fake server covers the whole contract", () => {
     expect((await run(state, SAVE_SOURCE)).status).toBe(200);
     const read = await run(state, { path: PROOFS, as: "student" });
     expect(JSON.parse(read.body)).toEqual({ proofs: [] });
+  });
+
+  it("removes one proof of a source and keeps the source and its other proofs (C-40)", async () => {
+    const state = createState();
+    for (const step of [SAVE_SOURCE, ADD_PROOF, ADD_PROOF])
+      expect((await run(state, step)).status).toBeLessThan(300);
+    const first = `${PROOFS}/00000000-0000-4000-8000-d00000000001`;
+    const remove: Step = { path: first, as: "student", method: "DELETE", headers: ORIGIN };
+    expect((await run(state, remove)).status).toBe(204);
+    const read = await run(state, { path: PROOFS, as: "student" });
+    expect(JSON.parse(read.body).proofs.map((p: { id: string }) => p.id)).toEqual([
+      "00000000-0000-4000-8000-d00000000002",
+    ]);
+    expect((await run(state, { path: `${first}/image`, as: "student" })).status).toBe(404);
+    // A second removal, and a removal through another source, are 404.
+    expect((await run(state, remove)).status).toBe(404);
+    const otherSource = `${STUDENT_ASSIGNMENT}/sources/00000000-0000-4000-8000-00000000c0a2/proofs/00000000-0000-4000-8000-d00000000002`;
+    expect((await run(state, { ...remove, path: otherSource })).status).toBe(404);
+    expect((await run(state, SCENARIOS["student.work-sources.get"].request)).body).toContain(
+      WORK_SOURCE.id,
+    );
   });
 
   it("never gives a new proof the id of one that still exists after a source is removed", async () => {

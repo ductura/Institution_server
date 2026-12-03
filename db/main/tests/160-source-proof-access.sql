@@ -12,7 +12,7 @@ SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(101);
+SELECT plan(133);
 
 INSERT INTO ref VALUES
   ('src_a', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
@@ -49,6 +49,13 @@ LANGUAGE sql AS $$
     FROM (SELECT pg_temp.ask(p_actor, format(
       'SELECT coalesce(string_agg(page || ''/'' || coalesce(note, ''-''), ''|'' ORDER BY created_at, id), ''-'') FROM institution.source_proofs(%s, %s, %s)',
       p_assignment, p_source, p_student)) AS r) x
+$$;
+-- SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): 'ok' or the SQLSTATE of removing one proof.
+CREATE FUNCTION pg_temp.remove(p_actor text, p_assignment text, p_source text, p_proof text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT CASE WHEN r = 'ok' THEN 'ok' ELSE substr(r, 1, 5) END
+    FROM (SELECT pg_temp.ask(p_actor, format(
+      'SELECT ''ok'' FROM institution.remove_source_proof(%s, %s, %s)', p_assignment, p_source, p_proof)) AS r) x
 $$;
 -- The bytes of one proof as text, or the SQLSTATE.
 CREATE FUNCTION pg_temp.image(p_actor text, p_assignment text, p_source text, p_proof text, p_student text)
@@ -248,10 +255,76 @@ SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), pg_temp.id('sr
 SELECT is(pg_temp.proof('dora', '{z1}', '{src_a}', '9', NULL, pg_temp.jpeg('y')), 'ZD422',
   'the 201st proof of a work is refused');
 
+-- 9b. SRV-ED-IZVOR-POTVRDA-UKLONI (C-40, migration 20261221380000): the
+-- student of the work removes one proof, not the source. Softly: the row
+-- stays with removed_at, reads nowhere, and one append-only row of
+-- audit.source_proof_removal_event keeps the removal. Nobody else removes.
+SELECT table_owner_is('audit', 'source_proof_removal_event', 'ductus_identity', 'the owner role owns the trail');
+SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class
+            WHERE oid = 'audit.source_proof_removal_event'::regclass), 'the trail: ENABLE and FORCE ROW LEVEL SECURITY');
+SELECT bag_eq(
+  $$ SELECT policyname || ' ' || cmd || ' to ' || array_to_string(roles, ',') FROM pg_policies
+      WHERE schemaname = 'audit' AND tablename = 'source_proof_removal_event' $$,
+  ARRAY['source_proof_removal_event_owner ALL to ductus_identity'],
+  'the trail: only the owner''s policy'
+);
+SELECT is_empty(
+  $$ SELECT r.rolname FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_app')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'institution.remove_source_proof(uuid,uuid,uuid)', 'EXECUTE') $$,
+  'only the web role and the owner execute the removal; nobody else, nor PUBLIC'
+);
+SELECT ok(NOT has_table_privilege('ductus_app', 'audit.source_proof_removal_event', 'SELECT,INSERT,UPDATE,DELETE'),
+  'the web role holds no privilege on the trail');
+SELECT is(pg_temp.remove(c.actor, c.assignment, c.source, c.proof), c.outcome,
+  format('C-40: %s removes %s on %s through %s: %s', c.actor, c.proof, c.assignment, c.source, c.outcome))
+FROM (VALUES
+  ('vesna', '{z1}', '{src_a}', '{pf_xii}', 'ZD403'), ('marko', '{z1}', '{src_a}', '{pf_xii}', 'ZD403'),
+  ('dora', '{z1}', '{src_a}', '{pf_xii}', 'ZD403'), ('iva', '{z1}', '{src_a}', '{pf_xii}', 'ZD403'),
+  ('boris', '{z1}', '{src_a}', '{pf_xii}', 'ZD403'), ('petra', '{z1}', '{src_a}', '{pf_xii}', 'ZD403'),
+  ('tomo', '{z3}', '{src_a}', '{pf_xii}', 'ZD403'), ('anon', '{z1}', '{src_a}', '{pf_xii}', 'ZD401'),
+  ('ana', '{z1}', '{src_b}', '{pf_xii}', 'ZD403'), ('ana', '{zm1}', '{src_a}', '{pf_xii}', 'ZD403'),
+  ('ana', '{z1}', '{src_a}', '''eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee''', 'ZD403')
+) AS c (actor, assignment, source, proof, outcome);
+SELECT is((SELECT count(*) FROM audit.source_proof_removal_event), 0::bigint, 'no refused removal leaves a trail');
+SELECT is(pg_temp.remove('ana', '{z1}', '{src_a}', '{pf_xii}'), 'ok', 'Ana removes her proof of page xii');
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(page, ',' ORDER BY created_at, id) FROM institution.source_proofs({z1}, {src_a}) $$),
+  '14,' || repeat('9', 30), 'the source and its other proofs stay; page xii no longer reads');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM institution.source_proofs({z1}, {src_a}, {ana}) $$), '2',
+  'nor does a reader see it');
+SELECT is(pg_temp.image('ana', '{z1}', '{src_a}', '{pf_xii}', 'NULL'), 'ZD403', 'its bytes no longer read for Ana');
+SELECT is(pg_temp.image('vesna', '{z1}', '{src_a}', '{pf_xii}', '{ana}'), 'ZD403', 'nor for a reader');
+SELECT is(pg_temp.remove('ana', '{z1}', '{src_a}', '{pf_xii}'), 'ZD403', 'a second removal is refused like an unknown proof');
+SELECT ok((SELECT removed_at IS NOT NULL FROM institution.source_proof WHERE id = pg_temp.id('pf_xii')),
+  'soft: the row stays, marked as removed');
+SELECT results_eq(
+  $$ SELECT e.institution_id, e.assignment_id, e.student_id, e.source_id, e.sha256, e.occurred_at
+       FROM audit.source_proof_removal_event e $$,
+  $$ SELECT p.institution_id, p.assignment_id, p.student_id, p.source_id, p.sha256, p.removed_at
+       FROM institution.source_proof p WHERE p.id = pg_temp.id('pf_xii') $$,
+  'one row of the trail: the work, the source, the hash of the bytes and the time of the removal'
+);
+SELECT is(substr(pg_temp.ask_as('ductus_identity', 'anon',
+  'UPDATE audit.source_proof_removal_event SET sha256 = repeat(''0'', 64)'), 1, 5), 'ZD403',
+  'the trail is append-only, even for the owner role');
+SELECT is(substr(pg_temp.ask_as('ductus_identity', 'anon', 'DELETE FROM audit.source_proof_removal_event'), 1, 5),
+  'ZD403', 'and no row of it is deleted');
+SELECT is((SELECT count(*) FROM audit.access_log), 0::bigint, 'removing a proof writes no access log');
+-- The bound counts the proofs that still read: Dora, at 200, removes one and attaches again.
+INSERT INTO ref VALUES ('pf_dora_1', (SELECT id::text FROM institution.source_proof
+                                     WHERE student_id = pg_temp.id('dora') AND page = '1'));
+SELECT is(pg_temp.remove('dora', '{z1}', '{src_a}', '{pf_dora_1}'), 'ok', 'Dora removes one of her 200 proofs');
+SELECT is(pg_temp.proof('dora', '{z1}', '{src_a}', '9', NULL, pg_temp.jpeg('y')), 'ok',
+  'and may attach one again: a removed proof does not count towards 200');
+SELECT is(pg_temp.proof('dora', '{z1}', '{src_a}', '9', NULL, pg_temp.jpeg('w')), 'ZD422',
+  'the next is again over the bound');
+
 -- 10. A removed student neither attaches nor reads.
 UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.id('ana') AND course_id = pg_temp.id('k1');
 SELECT is(pg_temp.proof('ana', '{z1}', '{src_a}', '1', NULL, pg_temp.jpeg('z')), 'ZD403', 'removed: no new proof');
 SELECT is(pg_temp.image('ana', '{z1}', '{src_a}', '{pf_14}', 'NULL'), 'ZD403', 'removed: no read');
+SELECT is(pg_temp.remove('ana', '{z1}', '{src_a}', '{pf_14}'), 'ZD403', 'removed: no removal of a proof');
 
 -- 11. A mistaken grant to the web role still reaches no row.
 GRANT SELECT, INSERT, UPDATE, DELETE ON institution.source_proof TO ductus_app;
