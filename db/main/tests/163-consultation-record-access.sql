@@ -263,6 +263,23 @@ SELECT is(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer
 SELECT is(pg_temp.ask('vesna', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r2}, 'confirmed', NULL) $$),
   'ZD403: forbidden', 'the teacher still reads a missing record after the answer');
 
+-- A record Ana wrote herself (as before SRV-MENTOR-1, written directly as the
+-- owning role): she cannot answer her own record; it reads as a missing one
+-- and nothing is written.
+INSERT INTO ref VALUES ('own', '00000000-0000-4000-8000-000000163001');
+SET LOCAL ROLE ductus_identity;
+INSERT INTO collaboration.consultation_record
+  (id, institution_id, document_id, assignment_id, owner_id, held_on, revision, topic, agreement, created_by)
+VALUES (pg_temp.id('own'), pg_temp.id('fak_a'), 'doc-a', pg_temp.id('z1'), pg_temp.id('ana'),
+        '2026-11-10', 1, 'Vlastita bilješka', 'Izmišljeni dogovor.', pg_temp.id('ana'));
+RESET ROLE;
+SELECT is(pg_temp.ask('ana', format($$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', %L, %L, %L) $$,
+    pg_temp.id('own'), a.state, a.objection)),
+  'ZD403: forbidden', 'Ana cannot answer a record she wrote herself: ' || a.state)
+FROM (VALUES ('confirmed', NULL), ('objected', 'Primjedba na vlastiti zapis.')) AS a (state, objection);
+SELECT is((SELECT count(*)::integer FROM collaboration.consultation_confirmation WHERE record_id = pg_temp.id('own')), 0,
+  'nothing is written for a record the student wrote herself');
+
 -- Reading: the same answers for both sides, in the order of the records; strangers read nothing.
 SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(format('%s|%s', state, coalesce(objection, '-')), ';')
     FROM collaboration.list_consultation_confirmations('doc-a') $$),
