@@ -47,14 +47,53 @@ const FROMS = (text: string) =>
     .filter((i) => i.op === "FROM")
     .map((i) => i.args.split(/\s+/u)[0]);
 
+// ZEL-SRV-CI-FAKEOIDC-GHCR (CI 429 step C2): every stage pulls the
+// digest-preserving GHCR copy (base-images.yml), never Docker Hub or its
+// mirror, at the tag and digest infra/web/Dockerfile pins, so both images run
+// the same node index whichever registry the web image names.
+const GHCR_NODE = /^ghcr\.io\/ductura\/ci-base-node:([\w.-]+@sha256:[0-9a-f]{64})$/u;
+const tagDigest = (from: string) =>
+  /\/(?:ci-base-)?node:([\w.-]+@sha256:[0-9a-f]{64})$/u.exec(from)?.[1];
+
+/** "" when both stages are the GHCR copy of the web base, else what is wrong. */
+function baseProblem(text: string): string {
+  const base = tagDigest(FROMS(WEB)[0] ?? "");
+  if (base === undefined) return "infra/web/Dockerfile: base not pinned by tag and digest";
+  const froms = FROMS(text);
+  if (froms.length !== 2) return `${froms.length} stages`;
+  return froms.find((from) => GHCR_NODE.exec(from ?? "")?.[1] !== base) ?? "";
+}
+
 describe("infra/fake-oidc/Dockerfile", () => {
   const all = instructions(DOCKERFILE);
   const final = finalStage(DOCKERFILE);
 
-  it("is built on the base image of infra/web/Dockerfile, pinned by digest", () => {
-    const base = FROMS(WEB)[0];
-    expect(base).toMatch(/@sha256:[0-9a-f]{64}$/u);
-    for (const from of FROMS(DOCKERFILE)) expect(from).toBe(base);
+  it("is built on the GHCR copy of the base of infra/web/Dockerfile, same tag and digest", () => {
+    expect(baseProblem(DOCKERFILE)).toBe("");
+  });
+
+  it.each<[string, string, string]>([
+    [
+      "the Docker Hub mirror",
+      "FROM ghcr.io/ductura/ci-base-node:",
+      "FROM mirror.gcr.io/library/node:",
+    ],
+    ["Docker Hub", "FROM ghcr.io/ductura/ci-base-node:", "FROM docker.io/library/node:"],
+    ["another owner", "FROM ghcr.io/ductura/ci-base-node:", "FROM ghcr.io/other/ci-base-node:"],
+    [
+      "a tag only",
+      "-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0",
+      "-slim",
+    ],
+    ["another digest", "@sha256:af02d57b", "@sha256:0002d57b"],
+    ["another tag", "node:24.22.3-trixie-slim@", "node:24.22.2-trixie-slim@"],
+  ])("refuses a stage on %s", (_name, from, to) => {
+    // Each stage on its own: one changed stage is enough to fail.
+    for (const at of [DOCKERFILE.indexOf(from), DOCKERFILE.lastIndexOf(from)]) {
+      expect(at).toBeGreaterThanOrEqual(0);
+      const changed = DOCKERFILE.slice(0, at) + to + DOCKERFILE.slice(at + from.length);
+      expect(baseProblem(changed)).not.toBe("");
+    }
   });
 
   it("fixes the staging mode and sets nothing else but the port", () => {
