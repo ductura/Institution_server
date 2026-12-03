@@ -313,6 +313,19 @@ export {
   InstitutionRules,
   institutionConfigRoutes,
 } from "./institution-config.ts";
+export {
+  INSTITUTION_BRANDING_MAX_BODY_BYTES,
+  INSTITUTION_LOGO_MAX_BYTES,
+  INSTITUTION_LOGO_MAX_PIXELS,
+  INSTITUTION_SHORT_LABEL_MAX,
+  InstitutionBranding,
+  InstitutionBrandingInput,
+  InstitutionLogo,
+  institutionBrandingGet,
+  institutionBrandingLogoGet,
+  institutionBrandingPut,
+  institutionBrandingRoutes,
+} from "./institution-branding.ts";
 export { consultationSlotRoutes } from "./consultation-slots.ts";
 export {
   WORK_INTERVIEW_DRAFT_DAYS,

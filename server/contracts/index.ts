@@ -20,6 +20,7 @@ import {
   mentorNotesPost,
   courseAggregateGet,
   institutionConfigRoutes,
+  institutionBrandingRoutes,
   pilotMetricsGet,
   retentionGet,
   accessLogRoutes,
@@ -178,6 +179,18 @@ export {
   selfNoteSealedRoutes,
 } from "./routes/index.ts";
 export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./routes/index.ts";
+export {
+  INSTITUTION_BRANDING_MAX_BODY_BYTES,
+  INSTITUTION_LOGO_MAX_BYTES,
+  INSTITUTION_LOGO_MAX_PIXELS,
+  INSTITUTION_SHORT_LABEL_MAX,
+  InstitutionBranding,
+  InstitutionBrandingInput,
+  InstitutionLogo,
+  institutionBrandingGet,
+  institutionBrandingLogoGet,
+  institutionBrandingPut,
+} from "./routes/index.ts";
 export { opsEventsGet } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
@@ -423,6 +436,7 @@ export const ROUTES: readonly RouteContract[] = [
   pilotMetricsGet,
   retentionGet,
   ...institutionConfigRoutes,
+  ...institutionBrandingRoutes,
   ...accessLogRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
