@@ -54,8 +54,9 @@ RESET ROLE;
 SELECT bag_eq($$ SELECT c.relname::text FROM pg_class c
     WHERE c.relnamespace = 'collaboration'::regnamespace AND c.relname LIKE 'consultation\_%' AND c.relkind = 'r'
       AND c.relrowsecurity AND c.relforcerowsecurity $$,
-  $$ VALUES ('consultation_record'), ('consultation_addition'), ('consultation_task'), ('consultation_task_mark') $$,
-  'the record tables and the task tables of 232 have forced row level security');
+  $$ VALUES ('consultation_record'), ('consultation_addition'), ('consultation_task'), ('consultation_task_mark'),
+            ('consultation_confirmation') $$,
+  'the record tables, the task tables of 232 and the answer table have forced row level security');
 SELECT is((SELECT count(*)::integer FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence'])
     AS r, unnest(ARRAY['collaboration.consultation_record', 'collaboration.consultation_addition']) AS t
     WHERE has_table_privilege(r, t, 'SELECT,INSERT,UPDATE,DELETE')), 0, 'no role but the identity role has a right on the tables');
@@ -202,5 +203,91 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT coalesce(held_at::text, 'null') FROM co
   'a record without a time reads a null time');
 SELECT is(pg_temp.ask('ana', $$ SELECT coalesce(held_at::text, 'null') FROM collaboration.list_consultation_records('doc-a') WHERE record_id = {r1} LIMIT 1 $$), 'null',
   'a record of the first version reads a null time');
+-- SRV-ED-ZAPISNIK-POTVRDA (20261221380000, D17): the student who owns the
+-- work answers a record once: confirmed, or objected with a text. The teacher
+-- and everybody else get the answer for a missing record; both sides read the
+-- same answers.
+SELECT is((SELECT count(*)::integer FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence'])
+    AS r WHERE has_table_privilege(r, 'collaboration.consultation_confirmation', 'SELECT,INSERT,UPDATE,DELETE')), 0,
+  'no role but the identity role has a right on the answer table');
+SELECT bag_eq($$ SELECT f::text FROM unnest(ARRAY['collaboration.list_consultation_confirmations(text)',
+      'collaboration.answer_consultation_record(text,uuid,text,text)']) AS f
+    WHERE has_function_privilege('ductus_app', f::regprocedure, 'EXECUTE')
+      AND NOT has_function_privilege('ductus_worker', f::regprocedure, 'EXECUTE')
+      AND NOT has_function_privilege('ductus_evidence', f::regprocedure, 'EXECUTE')
+      AND NOT has_function_privilege('public', f::regprocedure, 'EXECUTE') $$,
+  $$ VALUES ('collaboration.list_consultation_confirmations(text)'), ('collaboration.answer_consultation_record(text,uuid,text,text)') $$,
+  'only the web role executes the answer functions');
+SELECT ok(bool_and(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = 'ductus_identity'::regrole),
+  'the answer functions are SECURITY DEFINER functions of the identity role with an empty search_path')
+FROM pg_proc p WHERE p.oid IN ('collaboration.list_consultation_confirmations(text)'::regprocedure,
+  'collaboration.answer_consultation_record(text,uuid,text,text)'::regprocedure);
+
+-- Before any answer: both sides read none.
+SELECT is(pg_temp.ask(a.name, $$ SELECT count(*) FROM collaboration.list_consultation_confirmations('doc-a') $$), '0',
+  a.name || ' reads no answer before one is given') FROM (VALUES ('ana'), ('vesna')) AS a (name);
+
+-- Who may answer: only Ana, the owner; the teacher who wrote it and every stranger read a missing record.
+SELECT is(pg_temp.ask(a.name, $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r1}, 'confirmed', NULL) $$),
+  'ZD403: forbidden', a.name || ' cannot answer a record of Ana''s work')
+FROM (VALUES ('vesna'), ('dora'), ('marko'), ('iva'), ('petra'), ('tomo'), ('boris'), ('nina')) AS a (name);
+SELECT matches(pg_temp.ask(t.name, $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r1}, 'confirmed', NULL) $$), '^ZD401',
+  'an answer with session ' || t.name || ' is not signed in')
+FROM (VALUES ('anon'), ('expired'), ('closed'), ('unknown')) AS t (name);
+SELECT is(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', gen_random_uuid(), 'confirmed', NULL) $$),
+  'ZD403: forbidden', 'an unknown record reads as a forbidden one');
+SELECT is(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-b', {r1}, 'confirmed', NULL) $$),
+  'ZD403: forbidden', 'a record is not reachable through another work');
+SELECT is(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer_consultation_record(NULL, {r1}, 'confirmed', NULL) $$),
+  'ZD403: forbidden', 'a missing work reads as a forbidden one');
+
+-- Input: the state is one of two; a confirmation carries no text, an objection a clean one.
+SELECT is(pg_temp.ask('ana', format($$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r1}, %L, %L) $$, i.state, i.objection)),
+  'ZD422: invalid input', 'refused: ' || i.why)
+FROM (VALUES (NULL, NULL, 'no state'), ('accepted', NULL, 'an unknown state'), ('confirmed', 'Slažem se.', 'a confirmation with a text'),
+             ('objected', NULL, 'an objection without a text'), ('objected', '', 'an empty objection'),
+             ('objected', '   ', 'a blank objection'), ('objected', repeat('a', 2001), 'an objection over 2000 characters'),
+             ('objected', E'a‮b', 'a bidirectional override'), ('objected', E'a\u0007b', 'a control character'))
+  AS i (state, objection, why);
+SELECT is((SELECT count(*)::integer FROM collaboration.consultation_confirmation), 0, 'nothing refused was written');
+
+-- Ana confirms r1 and objects to r2; each answer is final.
+SELECT matches(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r1}, 'confirmed', NULL) $$),
+  '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:00\+00$', 'Ana confirms the first record and reads back a whole minute');
+SELECT matches(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r2}, 'objected', 'Rok nije bio petak nego ponedjeljak.') $$),
+  '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:00\+00$', 'Ana objects to the second record with a text');
+SELECT is(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r1}, 'objected', 'Ipak ne.') $$),
+  'ZD409: already answered', 'a confirmed record cannot be answered again');
+SELECT is(pg_temp.ask('ana', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r2}, 'confirmed', NULL) $$),
+  'ZD409: already answered', 'an objected record cannot be confirmed afterwards');
+SELECT is(pg_temp.ask('vesna', $$ SELECT answered_minute FROM collaboration.answer_consultation_record('doc-a', {r2}, 'confirmed', NULL) $$),
+  'ZD403: forbidden', 'the teacher still reads a missing record after the answer');
+
+-- Reading: the same answers for both sides, in the order of the records; strangers read nothing.
+SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(format('%s|%s', state, coalesce(objection, '-')), ';')
+    FROM collaboration.list_consultation_confirmations('doc-a') $$),
+  'confirmed|-;objected|Rok nije bio petak nego ponedjeljak.', a.name || ' reads both answers')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(c.record_id::text, ',' ORDER BY c.record_id)
+    FROM collaboration.list_consultation_confirmations('doc-a') c $$),
+  (SELECT string_agg(val, ',' ORDER BY val) FROM ref WHERE name IN ('r1', 'r2')), 'the answers name the records they answer');
+SELECT is(pg_temp.ask(a.name, $$ SELECT count(*) FROM collaboration.list_consultation_confirmations('doc-a') $$), 'ZD403: forbidden',
+  a.name || ' reads no answer of Ana''s work')
+FROM (VALUES ('dora'), ('marko'), ('iva'), ('petra'), ('tomo'), ('boris'), ('nina')) AS a (name);
+SELECT matches(pg_temp.ask('anon', $$ SELECT count(*) FROM collaboration.list_consultation_confirmations('doc-a') $$), '^ZD401',
+  'the answers without a session are not signed in');
+SELECT is(pg_temp.ask('ana', $$ SELECT bool_and(extract(second FROM answered_minute) = 0) FROM collaboration.list_consultation_confirmations('doc-a') $$), 'true',
+  'an answer time is a whole minute');
+
+-- The row: author and scope from the session and the record.
+SELECT row_eq($$ SELECT institution_id, author_id, state FROM collaboration.consultation_confirmation WHERE record_id = pg_temp.id('r2') $$,
+  ROW(pg_temp.id('fak_a'), pg_temp.id('ana'), 'objected'::text), 'the answer takes its author from the session and its institution from the record');
+-- The table refuses what the function would.
+SELECT throws_ok($$ INSERT INTO collaboration.consultation_confirmation (record_id, institution_id, state, objection, author_id)
+    VALUES (pg_temp.id('h1'), pg_temp.id('fak_a'), 'confirmed', 'tekst', pg_temp.id('ana')) $$,
+  '23514', NULL, 'the table refuses a confirmation with a text');
+SELECT throws_ok($$ INSERT INTO collaboration.consultation_confirmation (record_id, institution_id, state, objection, author_id)
+    VALUES (pg_temp.id('h1'), pg_temp.id('fak_b'), 'confirmed', NULL, pg_temp.id('ana')) $$,
+  '23503', NULL, 'an answer cannot name another institution than its record');
 SELECT * FROM finish();
 ROLLBACK;
