@@ -31,8 +31,15 @@ CREATE TABLE evidence.revision_point (
   document_id text NOT NULL,
   institution_id uuid NOT NULL,
   revision bigint NOT NULL CHECK (revision BETWEEN 1 AND 9007199254740991),
+  -- The rule of isPointName and the contract, character for character: 1 to
+  -- 80 code points, NFC, no control character (C0, DEL, C1), no bidi control
+  -- or isolate (as work_plan), and no space at either end, Unicode spaces as
+  -- JavaScript trims them (NBSP, U+2000..U+200A, U+3000, ...). The reader
+  -- drops a row the rule refuses, so the table never takes one.
   name text NOT NULL CHECK (
-    char_length(name) BETWEEN 1 AND 80 AND name !~ '[[:cntrl:]]' AND name = pg_catalog.btrim(name)
+    char_length(name) BETWEEN 1 AND 80 AND name IS NFC NORMALIZED
+    AND name !~ E'[\u0001-\u001F\u007F-\u009F‪-‮⁦-⁩]'
+    AND name !~ E'^[    -     　﻿]|[    -     　﻿]$'
   ),
   principal_id uuid NOT NULL,
   recorded_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
@@ -115,8 +122,8 @@ SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 
 -- ZD401 without an open session, whatever is asked; ZD422 for a name that is
--- not 1 to 80 characters without a control character or a space at either
--- end. One row not_found for every refusal, a malformed id and a missing
+-- not 1 to 80 characters, NFC, without a control character, a bidi control
+-- or a space (Unicode included) at either end: the rule of the table's check. One row not_found for every refusal, a malformed id and a missing
 -- document alike (C-23): only the owning student names.
 CREATE FUNCTION app.record_revision_point(p_document_id text, p_name text)
 RETURNS TABLE (outcome text, revision bigint)
@@ -126,8 +133,9 @@ DECLARE
   v_scope record;
 BEGIN
   PERFORM institution.require_actor();
-  IF p_name IS NULL OR char_length(p_name) NOT BETWEEN 1 AND 80
-     OR p_name ~ '[[:cntrl:]]' OR p_name <> pg_catalog.btrim(p_name) THEN
+  IF p_name IS NULL OR char_length(p_name) NOT BETWEEN 1 AND 80 OR p_name IS NOT NFC NORMALIZED
+     OR p_name ~ E'[\u0001-\u001F\u007F-\u009F‪-‮⁦-⁩]'
+     OR p_name ~ E'^[    -     　﻿]|[    -     　﻿]$' THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   IF p_document_id IS NULL OR length(p_document_id) NOT BETWEEN 1 AND 256

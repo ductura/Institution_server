@@ -109,6 +109,14 @@ describe("createRevisionPoint", () => {
     ["a C1 control", "Uvod\u0085"],
     ["a lone surrogate", "Uvod\uD800"],
     ["81 code points", "a".repeat(81)],
+    ["a no-break space at the start", "\u00a0Uvod"],
+    ["an em space at the end", "Uvod\u2003"],
+    ["an ideographic space at the start", "\u3000Uvod"],
+    ["a BOM at the end", "Uvod\ufeff"],
+    ["a bidi override inside", "Uvod \u202eanaliza"],
+    ["a bidi embedding inside", "Uvod \u202aanaliza"],
+    ["a bidi isolate inside", "Uvod \u2066analiza\u2069"],
+    ["a decomposed letter (not NFC)", "Pocetak e\u0301"],
   ])("refuses a name with %s before the database", async (_name, name) => {
     const { record, seen } = fake([{ outcome: "saved", revision: "3" }]);
     expect(await record(TOKEN, DOCUMENT, name)).toEqual({ status: "invalid" });
@@ -125,5 +133,11 @@ describe("isPointName", () => {
 
   it("has the bound of the table's check", () => {
     expect(POINT_NAME_LIMIT).toBe(80);
+  });
+
+  it("takes a Unicode space inside and a composed letter, as the table's check", () => {
+    expect(isPointName("Uvod\u00a0i\u2003analiza")).toBe(true);
+    expect(isPointName("Po\u010detak")).toBe(true);
+    expect(isPointName("Pocetak e\u0301".normalize("NFC"))).toBe(true);
   });
 });

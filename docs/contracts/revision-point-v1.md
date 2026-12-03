@@ -20,7 +20,7 @@ Kod:
 `work.checkpoints.post`:
 
 - Imenuje reviziju na kojoj je rad sada. Klijent šalje samo naziv; reviziju uzima poslužitelj (`evidence.document.current_revision`, red zaključan `FOR SHARE`), nikad iz klijenta, kao `work.restore.post`.
-- Tijelo je točno `{ name }`: 1 do 80 kodnih točaka, bez kontrolnih znakova i bez razmaka na rubovima; tijelo najviše 1024 B.
+- Tijelo je točno `{ name }`: 1 do 80 kodnih točaka u obliku NFC, bez kontrolnih znakova (C0, DEL, C1), bez bidi kontrola i izolata (U+202A–U+202E, U+2066–U+2069) i bez razmaka na rubovima, uključujući Unicode razmake (NBSP, U+2000–U+200A, U+3000 i ostale koje skida JavaScript `trim`); tijelo najviše 1024 B. Isto pravilo, znak za znak, provjeravaju ugovor (osim NFC-a, koji uzorak ne može izraziti), `isPointName`, CHECK tablice i `app.record_revision_point`, kao kod `work_plan`. Čitač popisa verzija odbacuje redak koji pravilo ne prima, pa ga tablica nikad ne prima.
 - Odgovori 200:
   - `{ outcome: "saved", revision }`: naziv je spremljen uz tu reviziju;
   - `{ outcome: "already_saved", revision }`: revizija već ima naziv i prvi ostaje (ponovni pokušaj nakon izgubljenog odgovora ne piše dvaput);
@@ -40,6 +40,6 @@ Kod:
 
 ## Granice
 
-- Točka spremljena nakon predaje ne pojavljuje se u popisu jer popis reže točke na predanoj reviziji (postojeće ponašanje); ruta tada i dalje vraća `saved`.
+- Točka spremljena nakon predaje ne pojavljuje se u popisu jer popis reže točke na predanoj reviziji (postojeće ponašanje); ruta tada i dalje vraća `saved`. Klijent bi inače dao potvrdu za točku koja se ne vidi, pa WEB zadatak „Spremi točku” mora to obraditi (npr. gumb nedostupan nakon predaje ili poruka uz potvrdu). Otvoreno za WEB.
 - Granica prototipa od 10 točaka nije na poslužitelju; broj je ograničen brojem revizija, a naziv s 80 znakova.
 - Nazivi točaka nisu u izvozu podataka studenta; to je zaseban zadatak ako se traži.
