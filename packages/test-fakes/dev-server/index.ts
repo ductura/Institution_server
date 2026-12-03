@@ -96,6 +96,7 @@ import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
 import type { Handlers } from "./server.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
+type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
 type PublicVerificationBody = Operations["public.verification.post"]["success"]["body"];
 
 export {
@@ -249,6 +250,14 @@ export const DEV_HANDLERS: Handlers = {
     const result = match
       ? (successBody("sources.lookup.post") as SourceLookupBody)
       : { source: null };
+    return { status: 200, body: result };
+  },
+  "sources.search.post": ({ account, body }) => {
+    if (!account?.roles.includes("student")) return { error: "forbidden" };
+    const match = body.query.trim().toLowerCase().includes("izmisljeni");
+    const result = match
+      ? (successBody("sources.search.post") as SourceSearchBody)
+      : { results: [] };
     return { status: 200, body: result };
   },
   // SRV-9B (C-6): only the invented pair of the contract's "match" vector matches.

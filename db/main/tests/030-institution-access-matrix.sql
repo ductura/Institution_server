@@ -642,6 +642,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
+    -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
+    'student_enrollments() definer app',
     -- FUN-ROKOVI-LJUSKA-SRV (Ductus#2063): the caller's nearest deadlines for the shell.
     'upcoming_deadlines(p_limit integer) definer app',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
@@ -3490,6 +3492,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
   -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.
   ('institution.actor_reads_faculty_rules_as_student()'), ('institution.student_faculty_rule_versions()'),
+  ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
   ('institution.withdraw_mentorship_request(uuid)'),

@@ -392,9 +392,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7282722667",
   },
-  // SRV-02 (Ductus#2028 c.7008147932, A-2): the outcomes of enrolment told apart.
+  // SRV-02 (Ductus#2028 c.7008147932, A-2): the outcomes of enrolment told apart;
+  // GET is SRV-STUDENT-KOLEGIJI (Ductus#2063 c.7381206205), the own enrolments.
   "app/api/student/enrollments/route.ts": {
-    methods: ["POST"],
+    methods: ["POST", "GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7008147932",
   },
   // SRV-02 (Ductus#2028 c.7008147932, PO-7): Ductus has no record of reading a notice.
@@ -916,6 +917,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/sources/lookup/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7036755565",
+  },
+  // SRV-ED-IZVORI-PRETRAGA (ED-CIJELI stavka 14, C-48, N-10, Ductus#2063 c.7379913976): free-text search beside the lookup; Ductus has no such route.
+  "app/api/sources/search/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7379913976",
   },
   // SRV-9B (✓ C-6): Ductus has no public check of a receipt.
   "app/api/public/verification/route.ts": {
