@@ -130,6 +130,7 @@ DECLARE
   v_outcome text;
   v_document text;
   v_mentor_request uuid;
+  v_mentor uuid;
   v_mentorship uuid;
   i integer;
 BEGIN
@@ -258,19 +259,35 @@ BEGIN
   -- 6a. SEED-OPERATER-PRAKSA: demo-student asks demo-teacher for a bachelor
   -- thesis mentorship, the mentor approves and opens an invented practice whose
   -- period holds today, so the student's practice journal ("Dnevnik prakse")
-  -- can be written locally. Skipped once the mentorship or the practice exists.
-  SELECT m.id INTO v_mentorship FROM institution.mentorship m
-   WHERE m.institution_id = v_institution AND m.mentor_id = v_ids[2] AND m.student_id = v_ids[4]
+  -- can be written locally. Rerun safe on a used local database: an active
+  -- mentorship is reused, an open request to demo-teacher is approved instead
+  -- of asked again, and an open request to another teacher is withdrawn first
+  -- (one open request of a kind per student). An active bachelor mentorship
+  -- with another mentor is left alone and the step is skipped.
+  SELECT m.id, m.mentor_id INTO v_mentorship, v_mentor FROM institution.mentorship m
+   WHERE m.institution_id = v_institution AND m.student_id = v_ids[4]
      AND m.work_type = 'bachelor_thesis' AND m.ended_at IS NULL;
   SET LOCAL ROLE ductus_app;
   IF v_mentorship IS NULL THEN
+    SELECT r.id, r.teacher_id INTO v_mentor_request, v_mentor FROM institution.mentorship_request r
+     WHERE r.institution_id = v_institution AND r.student_id = v_ids[4] AND r.work_type = 'bachelor_thesis'
+       AND r.withdrawn_at IS NULL AND r.approved_at IS NULL;
     PERFORM set_config('app.session_token', v_tokens[4], true);
-    v_mentor_request := institution.request_mentorship(v_ids[2], 'bachelor_thesis');
+    IF v_mentor_request IS NOT NULL AND v_mentor IS DISTINCT FROM v_ids[2] THEN
+      PERFORM institution.withdraw_mentorship_request(v_mentor_request);
+      v_mentor_request := NULL;
+    END IF;
+    IF v_mentor_request IS NULL THEN
+      v_mentor_request := institution.request_mentorship(v_ids[2], 'bachelor_thesis');
+    END IF;
     PERFORM set_config('app.session_token', v_tokens[2], true);
     v_mentorship := app.approve_mentorship_request_once(v_mentor_request);
+    v_mentor := v_ids[2];
   END IF;
   RESET ROLE;
-  IF NOT EXISTS (SELECT 1 FROM institution.practice_placement p WHERE p.mentorship_id = v_mentorship) THEN
+  IF v_mentor IS DISTINCT FROM v_ids[2] THEN
+    RAISE NOTICE 'demo-student has a bachelor mentorship with another mentor; no practice is opened';
+  ELSIF NOT EXISTS (SELECT 1 FROM institution.practice_placement p WHERE p.mentorship_id = v_mentorship) THEN
     SET LOCAL ROLE ductus_app;
     PERFORM set_config('app.session_token', v_tokens[2], true);
     PERFORM app.open_practice_placement(v_mentorship, 'Izmišljena udruga za gradske vrtove',
