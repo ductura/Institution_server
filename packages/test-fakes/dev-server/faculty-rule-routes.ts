@@ -38,8 +38,8 @@ const isStudent = (account: Account | null): boolean => account?.roles.includes(
 export const FACULTY_RULE_HANDLERS: Handlers = {
   "institution.faculty-rules.get": ({ state, account, query }) => {
     if (account === null) return { error: "unauthorized" };
-    if (!isAdmin(account)) return { error: "forbidden" };
     if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    if (!isAdmin(account)) return { error: "forbidden" };
     const kept = history.get(state);
     return {
       status: 200,
@@ -50,8 +50,8 @@ export const FACULTY_RULE_HANDLERS: Handlers = {
   },
   "institution.faculty-rules.student.get": ({ state, account, query }) => {
     if (account === null) return { error: "unauthorized" };
-    if (!isStudent(account)) return { error: "not_found" };
     if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    if (!isStudent(account)) return { error: "not_found" };
     const kept = history.get(state);
     return {
       status: 200,

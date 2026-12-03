@@ -76,7 +76,7 @@ const problem = async (got: Response) => ((await got.json()) as { code: string }
 
 const EMPTY = {
   authenticated: true,
-  admin: true,
+  allowed: true,
   work_type: null,
   version_no: null,
   ai_policy: null,
@@ -96,7 +96,7 @@ describe("institution.faculty-rules.get", () => {
       rows: [
         {
           authenticated: true,
-          admin: true,
+          allowed: true,
           work_type: "essay",
           version_no: 1,
           ai_policy: "partially_allowed",
@@ -128,10 +128,10 @@ describe("institution.faculty-rules.get", () => {
     const base = await start();
     const un = GET.find((v) => v.name === "unauthorized")!;
     expect((await send(base, un)).status).toBe(401);
-    answer = () => ({ rows: [{ ...EMPTY, admin: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, allowed: false }] });
     expect((await send(base, withCookie)).status).toBe(403);
     // A cookie whose session is closed (logout) is 401 before the role (ZEL-S10).
-    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, admin: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, allowed: false }] });
     const closed = await send(base, withCookie);
     expect([closed.status, await problem(closed)]).toEqual([401, "unauthorized"]);
     answer = () => {
@@ -251,7 +251,7 @@ describe("institution.faculty-rules.student.get", () => {
       rows: [
         {
           authenticated: true,
-          admin: true,
+          allowed: true,
           work_type: "seminar_paper",
           version_no: 1,
           ai_policy: "partially_allowed",
@@ -283,10 +283,10 @@ describe("institution.faculty-rules.student.get", () => {
     const un = STUDENT.find((v) => v.name === "unauthorized")!;
     expect((await send(base, un)).status).toBe(401);
     const notFound = STUDENT.find((v) => v.name === "not-found")!;
-    answer = () => ({ rows: [{ ...EMPTY, admin: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, allowed: false }] });
     const refused = await send(base, notFound);
     expect([refused.status, await problem(refused)]).toEqual([404, "not_found"]);
-    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, admin: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, authenticated: false, allowed: false }] });
     const closed = await send(base, ready);
     expect([closed.status, await problem(closed)]).toEqual([401, "unauthorized"]);
     answer = () => {
@@ -304,7 +304,7 @@ describe("institution.faculty-rules.student.get", () => {
 
   it("leaves the administrator's route on the table and 403", async () => {
     const base = await start();
-    answer = () => ({ rows: [{ ...EMPTY, admin: false }] });
+    answer = () => ({ rows: [{ ...EMPTY, allowed: false }] });
     expect((await send(base, ready)).status).toBe(403);
     expect(queries[0]!.text).toContain("institution.actor_has_role('admin')");
     expect(queries[0]!.text).not.toContain("student_faculty_rule_versions");

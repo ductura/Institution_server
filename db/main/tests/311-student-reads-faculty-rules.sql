@@ -1,7 +1,8 @@
 -- SRV-ED-PRAVA-STUDENT (ED-CIJELI, WEB #1424): a student of the institution
 -- reads its faculty rules through two definer functions; the table and its
 -- policy stay the administrator's. Access comes from the relation (C-23): an
--- open student membership of a course of the own institution. Personas of
+-- open student membership of a course of the own institution, or an open
+-- mentorship with an assignment of which the caller is the student. Personas of
 -- institution.inc: Ana and Dora students in K1 of fak-a, Boris in no course,
 -- Vesna teacher of K1, Iva administrator of fak-a; Tomo student in K3 and Lea
 -- administrator of fak-b.
@@ -50,6 +51,35 @@ SELECT is(pg_temp.ask('dora', 'SELECT count(*) FROM institution.student_faculty_
 -- 5. The administrator's read does not change.
 SELECT is(pg_temp.ask('iva', $$SELECT count(*) FROM institution.faculty_rule_version WHERE institution_id = {fak_a}$$), '2', 'Iva still reads both versions through the policy');
 SELECT is(pg_temp.ask('iva', $$SELECT count(*) FROM institution.faculty_rule_version WHERE institution_id = {fak_b}$$), '0', 'and nothing of fak-b');
+
+-- 6. The mentorship branch (actor_assignment_ids('{student}')): Boris is in no
+-- course, so only a mentorship can make him a reader. Vesna mentors his
+-- invented master thesis; the ids are invented.
+INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type, started_at)
+VALUES ('00000000-0000-4000-8000-000000311a01', pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('boris'),
+        'master_thesis', now() - interval '10 days');
+SELECT is(pg_temp.ask('boris', 'SELECT institution.actor_reads_faculty_rules_as_student()'), 'false',
+  'an open mentorship without an assignment does not make Boris a reader (known limit)');
+
+INSERT INTO institution.assignment (id, mentorship_id, institution_id, current_version, created_by)
+VALUES ('00000000-0000-4000-8000-000000311b01', '00000000-0000-4000-8000-000000311a01', pg_temp.id('fak_a'), 1,
+        pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (
+  assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+  evidence_profile, import_allowed, created_by
+)
+VALUES ('00000000-0000-4000-8000-000000311b01', 1, 'IZMISLJENI DIPLOMSKI', 'Upute za izmišljeni mentorski rad.',
+        'master_thesis', now(), now() + interval '365 days', 'prohibited', '{}', 'basic', false, pg_temp.id('vesna'));
+SELECT is(pg_temp.ask('boris', 'SELECT institution.actor_reads_faculty_rules_as_student()'), 'true',
+  'Boris, in no course, reads as the student of an open mentorship with an assignment');
+SELECT is(pg_temp.ask('boris', $$SELECT string_agg(work_type || ':' || version_no, ',' ORDER BY work_type, version_no) FROM institution.student_faculty_rule_versions()$$),
+  'essay:1,essay:2', 'Boris reads the versions of fak-a and nothing of fak-b');
+
+UPDATE institution.mentorship SET ended_at = now() WHERE id = '00000000-0000-4000-8000-000000311a01';
+SELECT is(pg_temp.ask('boris', 'SELECT institution.actor_reads_faculty_rules_as_student()'), 'false',
+  'once the mentorship ended Boris is no reader');
+SELECT is(pg_temp.ask('boris', 'SELECT count(*) FROM institution.student_faculty_rule_versions()'), '0',
+  'and reads nothing');
 
 SELECT * FROM finish();
 ROLLBACK;
