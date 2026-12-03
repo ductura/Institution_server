@@ -36,6 +36,24 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
     await db.exec(seed);
     expect(await lateAssignment()).toEqual(first);
 
+    const importAssignment = async () =>
+      (
+        await db.query(`
+        SELECT v.import_allowed AS "importAllowed", v.due_at > clock_timestamp() AS open, EXISTS (
+          SELECT 1 FROM institution.course_enrollment_code e
+          WHERE e.course_id = c.id AND e.active
+            AND e.code_hash = sha256(convert_to('UVOZ2026DEMO', 'UTF8'))
+        ) AS code
+        FROM institution.assignment a
+        JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
+        JOIN institution.course c ON c.id = a.course_id
+        WHERE c.name = 'Izmišljeni seminar iz akademskog pisanja'
+          AND v.title = 'Esej: uvoz izmišljenog teksta'
+      `)
+      ).rows;
+    // SEED-PREDANI-RAD: one assignment that allows import, made once.
+    expect(await importAssignment()).toEqual([{ importAllowed: true, open: true, code: true }]);
+
     const states = await db.query(`
       SELECT u.oidc_subject AS subject,
         EXISTS (SELECT 1 FROM institution.course_member m WHERE m.user_id = u.id
