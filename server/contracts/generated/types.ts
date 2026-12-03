@@ -846,7 +846,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "kinds": ("comment_posted" | "assignment_version" | "submission_recorded" | "course_handover" | "deadline_reminder" | "returned_for_revision" | "mentorship_opened" | "message_posted" | "slot_requested" | "slot_proposed" | "questionnaire_opened")[] }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
   "notifications.muted-kinds.put": {
     params: undefined;

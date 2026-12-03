@@ -304,7 +304,7 @@ export const notificationsMutedKindsGet = defineRoute({
   inventory: "app/api/notifications/muted-kinds/route.ts",
   access: "signed_in",
   summary:
-    "The kinds of notifications the signed-in account does not want shown, on every device: {kinds}, each once, in a fixed order; an empty list when none is muted. Muting only hides them in the bell: the lists still give them. A read from another site (Sec-Fetch-Site other than same-origin) is 403 and one with a query is 422, both before any reading.",
+    "The kinds of notifications the signed-in account does not want shown, on every device: {kinds}, each once, in a fixed order; an empty list when none is muted. Muting only hides them in the bell: the lists still give them. A read from another site is 403.",
   request: {},
   responses: [
     {
@@ -314,7 +314,7 @@ export const notificationsMutedKindsGet = defineRoute({
       headers: ["cache-control"],
     },
   ],
-  errors: [unauthorized, error(403, "forbidden"), error(422, "invalid_input"), unavailable],
+  errors: [unauthorized, error(403, "forbidden"), unavailable],
 });
 
 export const notificationsMutedKindsPut = defineRoute({
