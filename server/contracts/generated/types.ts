@@ -110,7 +110,7 @@ export type Operations = {
     params: { "action": "create" | "reply" | "resolve" | "reopen" | "delete" | "list" };
     query: undefined;
     body: { "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "body": string; "documentId": string; "revision"?: number } | { "body": string; "threadId": string } | { "threadId": string } | { "commentId": string } | { "documentId": string } | { "anchor": null; "body": string; "documentId": string; "revision"?: number };
-    success: { status: 200; body: { "id": string } | { "comments": ({ "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": string; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": null; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null } | { "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": null; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": string; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null })[] }; headers: {  } } | { status: 204; body: undefined; headers: {  } };
+    success: { status: 200; body: { "id": string } | { "comments": ({ "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": string; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": null; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null; "round"?: number | null; "mandatory"?: boolean } | { "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": null; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": string; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null; "round"?: number | null; "mandatory"?: boolean })[] }; headers: {  } } | { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "not_found" | "unavailable";
   };
   "collaboration.revision-requests.post": {
@@ -2423,6 +2423,13 @@ export type Operations = {
     success: { status: 200; body: { "reviewedRevision": number | null; "currentRevision": number; "fromRevision"?: number | null; "toRevision"?: number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added" } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added" })[]; "moves"?: ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "work.checkpoints.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "name": string };
+    success: { status: 200; body: { "outcome": "saved" | "already_saved"; "revision": number } | { "outcome": "no_saved_revision" }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "work.cloud-imports.connect.post": {
     params: { "documentId": string; "provider": "microsoft" | "google" };
     query: undefined;
@@ -3127,7 +3134,7 @@ export type Operations = {
     params: { "documentId": string };
     query: { "beforeRevision"?: string };
     body: undefined;
-    success: { status: 200; body: { "versions": ({ "kind": "submission"; "revision": number; "savedMinute": string; "afterDeadline": boolean } | { "kind": "checkpoint"; "revision": number; "savedMinute": string; "restoredFromRevision"?: number })[]; "nextBeforeRevision": number | null }; headers: {  } };
+    success: { status: 200; body: { "versions": ({ "kind": "submission"; "revision": number; "savedMinute": string; "afterDeadline": boolean } | { "kind": "checkpoint"; "revision": number; "savedMinute": string; "restoredFromRevision"?: number; "name"?: string })[]; "nextBeforeRevision": number | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
 };

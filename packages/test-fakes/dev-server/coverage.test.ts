@@ -2366,6 +2366,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { fromRevision: 1 },
     },
   },
+  "work.checkpoints.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/checkpoints`,
+      as: "student",
+      headers: ORIGIN,
+      body: { name: "Prije preslagivanja Analize" },
+    },
+  },
   "work.export.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },

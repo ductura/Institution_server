@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6800);
+SELECT plan(6825);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1788,6 +1788,60 @@ FROM (VALUES ('', 'empty'), (' doc-nema', 'a blank at its edge'), ('doc' || chr(
   AS d (id, label);
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 0) $$),
   'ZD422: invalid input', 'INT-21 C: a revision below 1 is refused before the access');
+
+-- 1f-quater. SRV-ED-VERZIJA-TOCKA: the names of saved points
+-- (evidence.revision_point) only through app.record_revision_point and
+-- app.read_work_version_points; the table has forced RLS and no right for a
+-- runtime role, and the helpers are never the web role's. This fixture has
+-- no work, so every signed-in actor gets the one answer for a missing
+-- document; the owner, the teacher, another student and an owner of another
+-- work are in 312-revision-point.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND ARRAY(SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
+                                         'ductus_identity', 'public']) r
+               WHERE has_table_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')) = '{}'
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'evidence' AND p.tablename = c.relname
+        AND p.roles = ARRAY['ductus_evidence'::name] AND p.cmd = 'ALL') = ARRAY['evidence_revision_point_owner']
+    AND (SELECT count(*) FROM pg_policies p WHERE p.schemaname = 'evidence' AND p.tablename = c.relname) = 1,
+  'SRV-ED-VERZIJA-TOCKA: evidence.revision_point has forced RLS and only the evidence owner has access')
+  FROM pg_class c WHERE c.oid = to_regclass('evidence.revision_point');
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.record_revision_point(text,text)', 'app.read_work_version_points(text,bigint[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.revision_point_record(text,text)', 'app.work_version_point_rows(text,bigint[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-ED-VERZIJA-TOCKA: only ductus_app and the owner execute the entries; only the identity role and the owner the helpers'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.record_revision_point('doc-nema', 'Točka') $$), 1, 9),
+  c.outcome, format('SRV-ED-VERZIJA-TOCKA: %s names a point of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
+  ('iva', 'not_found'), ('boris', 'not_found'), ('nina', 'not_found'), ('tomo', 'not_found'),
+  ('lea', 'not_found'), ('petra', 'not_found'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.read_work_version_points('doc-nema', ARRAY[1]::bigint[]) $$), 1, 9),
+  c.outcome, format('SRV-ED-VERZIJA-TOCKA: %s reads the points of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
+  ('iva', 'not_found'), ('boris', 'not_found'), ('nina', 'not_found'), ('tomo', 'not_found'),
+  ('lea', 'not_found'), ('petra', 'not_found'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_point('doc-nema', ' ') $$),
+  'ZD422: invalid input', 'SRV-ED-VERZIJA-TOCKA: a malformed name is refused before the access');
 
 -- 1f-ter. F4-EDI-R05-SRV (B1): the resolution of a revision committed over a
 -- conflict (evidence.revision_resolution) is written only through the
