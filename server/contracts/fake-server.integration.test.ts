@@ -220,7 +220,8 @@ describe("fake server over HTTP", () => {
     // FUN-VJEZBA-RUBRIKA-OBJAVA-SRV: the teacher PUT adds five framing vectors.
     // SRV-ED-IZVOR-POTVRDA-UKLONI: student.source-proof.delete adds five framing vectors.
     // SRV-USTANOVA-ZNAK: institution.branding.put five.
-    expect(VECTORS.length - overHttp.length).toBe(1034);
+    // SRV-ED-VERZIJA-TOCKA: work.checkpoints.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1039);
     expect(
       VECTORS.filter(
         (v) =>
