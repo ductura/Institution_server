@@ -91,6 +91,8 @@ function parsed(answer: ReturnType<typeof answerFake>) {
   // A JPEG or DOCX answer is compared in Base64, as the vector writes it.
   if (
     type === "image/jpeg" ||
+    type === "image/png" ||
+    type === "image/webp" ||
     type === "text/csv" ||
     type === "application/pdf" ||
     String(type).startsWith("application/vnd.openxmlformats-officedocument.")

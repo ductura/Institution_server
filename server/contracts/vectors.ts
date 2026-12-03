@@ -34,6 +34,8 @@ const VectorSchema = closed({
         Type.Literal("application/json"),
         Type.Literal("text/html"),
         Type.Literal("image/jpeg"),
+        Type.Literal("image/png"),
+        Type.Literal("image/webp"),
         Type.Literal("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
         Type.Literal("text/csv"),
         Type.Literal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
@@ -72,6 +74,8 @@ export type Vector = {
       | "application/json"
       | "text/html"
       | "image/jpeg"
+      | "image/png"
+      | "image/webp"
       | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       | "text/csv"
       | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -193,6 +197,10 @@ const JPEG_BASE64 = /^\/9j\/[A-Za-z0-9+/]*={0,2}$/u;
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+/** Base64 of bytes that start with the PNG signature 89 50 4E 47 0D 0A 1A 0A (iVBORw0KGgo). */
+const PNG_BASE64 = /^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/u;
+/** Base64 of bytes that start with "RIFF" (UklGR); the WebP of a RIFF container. */
+const WEBP_BASE64 = /^UklGR[A-Za-z0-9+/]*={0,2}$/u;
 /** Base64 of bytes that start with "%PDF-" (JVBERi0). */
 const PDF_BASE64 = /^JVBERi0[A-Za-z0-9+/]*={0,2}$/u;
 /** Base64 of bytes that start with the ZIP marker "PK" 03 04 (a DOCX is a ZIP). */
@@ -207,6 +215,8 @@ function checkBody(
     | "none"
     | "html"
     | "image/jpeg"
+    | "image/png"
+    | "image/webp"
     | typeof DOCX_TYPE
     | "text/csv"
     | typeof XLSX_TYPE
@@ -221,6 +231,14 @@ function checkBody(
       JPEG_BASE64.test(response.body)
       ? []
       : ["the contract answers with JPEG bytes"];
+  }
+  if (expected === "image/png" || expected === "image/webp") {
+    const signature = expected === "image/png" ? PNG_BASE64 : WEBP_BASE64;
+    return response.contentType === expected &&
+      typeof response.body === "string" &&
+      signature.test(response.body)
+      ? []
+      : [`the contract answers with ${expected === "image/png" ? "PNG" : "WebP"} bytes`];
   }
   if (expected === DOCX_TYPE) {
     return response.contentType === DOCX_TYPE &&

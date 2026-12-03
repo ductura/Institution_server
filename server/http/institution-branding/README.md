@@ -1,0 +1,5 @@
+# HTTP za prikazni znak ustanove
+
+`GET /api/v1/institution/branding`, `GET /api/v1/institution/branding/logo/{hash}` i `PUT /api/v1/institution/branding` (SRV-USTANOVA-ZNAK, Ductus#2063) nad `server/database/institution-branding`. Ugovor je u [docs/contracts/institution-branding.md](../../../docs/contracts/institution-branding.md).
+
+Tko smije i koja je ustanova odlučuje baza (`app.my_institution_branding`, `app.my_institution_logo`, `app.put_institution_branding`, migracija `20261221460000`); pozivatelj dolazi samo iz sesije. Rukovatelj dodaje oblik zahtjeva, pitanje smije li sesija pisati (`writer`: 401 ili 403 prije nego što se logotip uopće čita), čitanje logotipa kao cijelog PNG-a ili WebP-a (`server/institution/branding`) prije baze, preslikavanje ishoda (nastavnik i student 403 na PUT, neispravno 422, nepoznat ili tuđi hash 404) i zaglavlja: GET i PUT `Cache-Control: no-store`, logotip svoj `Content-Type`, `X-Content-Type-Options: nosniff`, `ETag` s hashom i `Cache-Control: private, max-age=31536000, immutable`. Prihvaćen PUT predaje jedan zapis `institution.branding_updated` (samo `hasLogo`) servisu zapisa, bez čekanja.

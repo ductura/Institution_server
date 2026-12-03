@@ -598,6 +598,40 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.branding-logo.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['hash'] === 'string') &&
+      value['hash'].length <= 64 &&
+      value['hash'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.branding.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "institution.branding.put:body": (() => {
+  const local0 = /^https:\/\/\S+$/;
+  const local1 = /^[A-Za-z0-9+/]+={0,2}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['shortLabel'] === 'string') &&
+      value['shortLabel'].length <= 6 &&
+      value['shortLabel'].length >= 1 &&
+      (((typeof value['universityNameHr'] === 'string') && value['universityNameHr'].length <= 200 && value['universityNameHr'].length >= 1) || ((value['universityNameHr'] === null))) &&
+      (((typeof value['universityNameEn'] === 'string') && value['universityNameEn'].length <= 200 && value['universityNameEn'].length >= 1) || ((value['universityNameEn'] === null))) &&
+      (((typeof value['sourceUrl'] === 'string') && value['sourceUrl'].length <= 2000 && value['sourceUrl'].length >= 9 && local0.test(value['sourceUrl'])) || ((value['sourceUrl'] === null))) &&
+      (((typeof value['permissionNote'] === 'string') && value['permissionNote'].length <= 500 && value['permissionNote'].length >= 1) || ((value['permissionNote'] === null))) &&
+      (((((value['logoMediaType'] === 'image/png')) || ((value['logoMediaType'] === 'image/webp')))) || ((value['logoMediaType'] === null))) &&
+      (((typeof value['logoBase64'] === 'string') && value['logoBase64'].length <= 349528 && value['logoBase64'].length >= 4 && local1.test(value['logoBase64'])) || ((value['logoBase64'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 7
+    )
+  }
+  })(),
   "institution.config-versions.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
