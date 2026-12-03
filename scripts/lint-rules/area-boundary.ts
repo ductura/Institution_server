@@ -1,4 +1,4 @@
-// Import boundaries between the server areas (docs/PLAN.md §3 "Pravilo
+// Import boundaries between the server areas (docs/PLAN.md (removed; rev. fd0002ef) §3 "Pravilo
 // granica", S-1A-b, DAN-769; docs/server-map.md §2). One table of allowed
 // imports, AREA_IMPORTS; server/server-map.test.ts checks that it equals the
 // table in docs/server-map.md §2 and has no cycle. Because only edges of that
