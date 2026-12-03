@@ -1,0 +1,124 @@
+{
+  "route": "institution.branding.get",
+  "vectors": [
+    {
+      "name": "with-logo",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "logo": {
+            "url": "/api/v1/institution/branding/logo/1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817",
+            "mediaType": "image/png",
+            "width": 1,
+            "height": 1,
+            "sha256": "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817",
+            "bytes": 70
+          },
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "updatedAt": "2026-12-03T09:30:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "no-branding",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "shortLabel": null,
+          "universityNameHr": null,
+          "universityNameEn": null,
+          "logo": null,
+          "sourceUrl": null,
+          "permissionNote": null,
+          "updatedAt": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000380101"
+        }
+      }
+    },
+    {
+      "name": "query-refused",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "institutionId": "00000000-0000-4000-8000-00000000000b"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000380102"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-pokvaren-00000000000000000"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000380103"
+        }
+      }
+    }
+  ]
+}

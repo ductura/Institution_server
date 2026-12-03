@@ -47,6 +47,9 @@ export type ErrorSpec = {
 /** The binary media types a success can answer with. */
 export type BinaryContentType =
   | "image/jpeg"
+  /** SRV-USTANOVA-ZNAK: the display mark of an institution, PNG or WebP only (never SVG). */
+  | "image/png"
+  | "image/webp"
   | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   | "text/csv"
   | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
