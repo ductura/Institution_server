@@ -113,11 +113,18 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
   };
+  "collaboration.comment-place.post": {
+    params: undefined;
+    query: undefined;
+    body: { "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "documentId": string; "threadId": string };
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "collaboration.comments.post": {
     params: { "action": "create" | "reply" | "resolve" | "reopen" | "delete" | "list" };
     query: undefined;
     body: { "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "body": string; "documentId": string; "revision"?: number } | { "body": string; "threadId": string } | { "threadId": string } | { "commentId": string } | { "documentId": string } | { "anchor": null; "body": string; "documentId": string; "revision"?: number };
-    success: { status: 200; body: { "id": string } | { "comments": ({ "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": string; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": null; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null; "round"?: number | null; "mandatory"?: boolean; "confirmed"?: boolean } | { "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": null; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": string; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null; "round"?: number | null; "mandatory"?: boolean; "confirmed"?: boolean })[] }; headers: {  } } | { status: 204; body: undefined; headers: {  } };
+    success: { status: 200; body: { "id": string } | { "comments": ({ "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": string; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": null; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null; "round"?: number | null; "mandatory"?: boolean; "confirmed"?: boolean; "also"?: ({ [key: string]: unknown })[] } | { "threadId": string; "commentId": string; "position": number; "authorRole": "teacher" | "student"; "isOwn": boolean; "body": null; "anchor": { [key: string]: unknown } | null; "state": "open" | "answered" | "resolved"; "createdWindow": string; "deletedWindow": string; "kind"?: "must" | "sugg" | "q" | "praise" | null; "revision"?: number | null; "round"?: number | null; "mandatory"?: boolean; "confirmed"?: boolean; "also"?: ({ [key: string]: unknown })[] })[] }; headers: {  } } | { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "not_found" | "unavailable";
   };
   "collaboration.revision-requests.post": {
@@ -301,6 +308,27 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "assistant": boolean; "transcription": boolean; "tools": boolean; "settingVersion": number | null; "changeable": false }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.branding-logo.get": {
+    params: { "hash": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "cache-control"?: string; "etag"?: string; "x-content-type-options"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "institution.branding.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "shortLabel": string | null; "universityNameHr": string | null; "universityNameEn": string | null; "logo": { "url": string; "mediaType": "image/png" | "image/webp"; "width": number; "height": number; "sha256": string; "bytes": number } | null; "sourceUrl": string | null; "permissionNote": string | null; "updatedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "invalid_input" | "unavailable";
+  };
+  "institution.branding.put": {
+    params: undefined;
+    query: undefined;
+    body: { "shortLabel": string; "universityNameHr": string | null; "universityNameEn": string | null; "sourceUrl": string | null; "permissionNote": string | null; "logoMediaType": "image/png" | "image/webp" | null; "logoBase64": string | null };
+    success: { status: 200; body: { "shortLabel": string | null; "universityNameHr": string | null; "universityNameEn": string | null; "logo": { "url": string; "mediaType": "image/png" | "image/webp"; "width": number; "height": number; "sha256": string; "bytes": number } | null; "sourceUrl": string | null; "permissionNote": string | null; "updatedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "unavailable";
   };
   "institution.config-versions.post": {
     params: undefined;

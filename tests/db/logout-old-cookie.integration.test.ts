@@ -26,6 +26,7 @@ import {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentConfirmationRouteFor,
+  createCommentPlaceRouteFor,
   createSuggestionRoutesFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
@@ -140,6 +141,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createAssistantSettingRouteFor,
+  createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
   createWorkAccessRouteFor,
   createTeacherRosterRoutesFor,
@@ -315,6 +317,23 @@ const SESSION_ROUTES = {
   "collaboration.comment-confirmation.post": {
     path: "/api/v1/comment-confirmation/confirm",
     body: () => ({ threadId: randomUUID() }),
+    live: 404,
+  },
+  // SRV-ED-KOM-VISE-MJESTA: a thread that is not the caller's is 404.
+  "collaboration.comment-place.post": {
+    path: "/api/v1/comment-places",
+    body: () => ({
+      anchor: {
+        nodeId: "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
+        quote: "drugo",
+        prefix: "",
+        suffix: "",
+        startHint: 0,
+        endHint: 5,
+      },
+      documentId: randomUUID(),
+      threadId: randomUUID(),
+    }),
     live: 404,
   },
   // SRV-ED42-PRIJEDLOZI: a work or suggestion that is not the caller's is 404.
@@ -3090,6 +3109,34 @@ const SESSION_ROUTES = {
     }),
     live: 403,
   },
+  // SRV-USTANOVA-ZNAK: the display mark; a live session reads it (200 with every field
+  // null), an unknown hash is 404 and a non-administrator's PUT is 403.
+  "institution.branding.get": {
+    method: "GET",
+    path: "/api/v1/institution/branding",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.branding-logo.get": {
+    method: "GET",
+    path: `/api/v1/institution/branding/logo/${"0".repeat(64)}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "institution.branding.put": {
+    method: "PUT",
+    path: "/api/v1/institution/branding",
+    body: () => ({
+      shortLabel: "DEMO",
+      universityNameHr: null,
+      universityNameEn: null,
+      sourceUrl: null,
+      permissionNote: null,
+      logoMediaType: null,
+      logoBase64: null,
+    }),
+    live: 403,
+  },
   // SRV-1406: the rules of the institution; not an administrator, so 403.
   "institution.config.get": {
     method: "GET",
@@ -3217,6 +3264,7 @@ const FACTORIES = [
   "createLiveRoutesFor",
   "createCollaborationCommentsRouteFor",
   "createCommentConfirmationRouteFor",
+  "createCommentPlaceRouteFor",
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
@@ -3319,6 +3367,7 @@ const FACTORIES = [
   "createFacultyRuleRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
+  "createInstitutionBrandingRoutesFor",
   "createWorkAccessRouteFor",
   "createTeacherRosterRoutesFor",
   "createInstitutionReadRoutesFor",
@@ -3400,6 +3449,7 @@ const MOUNTED = [
   ...createLiveRoutesFor(databases.main),
   createCollaborationCommentsRouteFor(databases.main),
   createCommentConfirmationRouteFor(databases.main),
+  createCommentPlaceRouteFor(databases.main),
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
@@ -3509,6 +3559,7 @@ const MOUNTED = [
   ...createFacultyRuleRoutesFor(databases.main),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
+  ...createInstitutionBrandingRoutesFor(databases.main),
   createWorkAccessRouteFor(databases.main),
   ...createTeacherRosterRoutesFor(databases.main),
   ...createInstitutionReadRoutesFor(databases.main),

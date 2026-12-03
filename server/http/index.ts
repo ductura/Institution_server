@@ -14,6 +14,7 @@ export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
+export { createCommentPlaceRouteFor } from "./collaboration-comments/index.ts";
 export {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
@@ -99,6 +100,7 @@ export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
+export { createInstitutionBrandingRoutesFor } from "./institution-branding/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createDeadlineExtensionRoutes,

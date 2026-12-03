@@ -31,6 +31,7 @@ test("the local stack files are all there", () => {
     "db/main/local/evidence-signing-key.sql",
     "db/main/local/migrator.sql",
     "db/main/local/provision-demo-teacher.sql",
+    "db/main/local/seed-institution-branding.sql",
     "db/main/local/seed.sql",
     "db/main/local/worker-login.sql",
   ]);

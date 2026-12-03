@@ -863,6 +863,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7066464126",
   },
+  // SRV-USTANOVA-ZNAK: the display mark of the institution; no Ductus route.
+  "app/api/institution/branding/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380586175",
+  },
+  "app/api/institution/branding/logo/[hash]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7380586175",
+  },
   // SRV-1706 (plan M10.4): the student's access log in days; no Ductus route.
   "app/api/works/[documentId]/access/route.ts": {
     methods: ["GET"],
@@ -1295,6 +1304,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/comment-confirmation/[action]/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7384025394",
+  },
+  // SRV-ED-KOM-VISE-MJESTA (Ductus#2063, ED-CIJELI D56): the teacher adds a further place to a comment.
+  "app/api/comment-places/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7386231250",
   },
   // SRV-ED42-PRIJEDLOZI (Ductus#2058, PITANJE ED-42): a teacher's text suggestions; the student owner accepts or rejects.
   "app/api/suggestions/route.ts": {

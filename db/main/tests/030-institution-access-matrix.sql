@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(6872);
+SELECT plan(6885);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -249,7 +249,9 @@ SELECT bag_eq(
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
-        'assignment_group'],
+        'assignment_group',
+        -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
+        'branding'],
   'the institution schema holds exactly the tables of this matrix'
 );
 SELECT is_empty(
@@ -296,7 +298,8 @@ SELECT bag_eq(
     'ductus_app SELECT faculty_rule_version',
     'ductus_app SELECT work_language_override',
     'ductus_app SELECT work_accommodation',
-    'ductus_app SELECT notice_read'
+    'ductus_app SELECT notice_read',
+    'ductus_app SELECT branding'
   ],
   'besides the owner only ductus_app holds a privilege on an institution table, and only SELECT'
 );
@@ -419,7 +422,9 @@ SELECT bag_eq(
     'course_assistant_setting: course_assistant_setting_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
-    'assignment_group: assignment_group_owner ALL to ductus_identity'
+    'assignment_group: assignment_group_owner ALL to ductus_identity',
+    'branding: branding_owner ALL to ductus_identity',
+    'branding: branding_read SELECT to ductus_app'
   ],
   'policies: the owner on every table and ductus_app for SELECT on its readable tables'
 );
@@ -826,7 +831,8 @@ SELECT bag_eq(
     'check_assignment_group_course()',
     'add_assignment_groups(p_assignment_id uuid, p_group_ids uuid[]) definer app',
     'assignment_groups(p_assignment_id uuid) definer app',
-    'create_assignment_with_groups(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_group_ids uuid[], p_document_kind text) definer app'
+    'create_assignment_with_groups(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_group_ids uuid[], p_document_kind text) definer app',
+    'operator_put_institution_branding(p_slug text, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 text)'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -3446,6 +3452,34 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 8d. 313-comment-places.sql (SRV-ED-KOM-VISE-MJESTA, 20261221520000): the
+-- further places of a thread. Forced RLS with the owner's policy alone and no
+-- runtime grant on the table; only the teacher of the work adds a place
+-- through the definer RPC, the student owner is refused, anybody else reads
+-- the thread as missing. The details are in 313.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'collaboration' AND p.tablename = 'comment_thread_place') = ARRAY['comment_thread_place_owner']
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND r.rolname <> 'ductus_identity'
+      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'collaboration.comment_thread_place: forced RLS, comment_thread_place_owner ALL to ductus_identity, no runtime grant')
+  FROM pg_class c WHERE c.oid = 'collaboration.comment_thread_place'::regclass;
+INSERT INTO ref SELECT 'mjesta', pg_temp.ask('vesna',
+  $$ SELECT collaboration.create_comment_draft_v2('doc-ana-z1', 'Izmišljeni komentar na više mjesta.',
+       '{"nodeId":"aaaaaaaa-0000-4000-8000-000000000002","quote":"primjer","prefix":"","suffix":"","startHint":0,"endHint":7}'::jsonb, 'sugg') $$);
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.publish_comments('doc-ana-z1') $$), '1',
+  'F4S-PRISTUP: Vesna publishes a comment with a place on Ana''s work');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, format($q$ SELECT collaboration.add_comment_thread_place('doc-ana-z1', {mjesta}::uuid,
+    '{"nodeId":"aaaaaaaa-0000-4000-8000-0000000000%s","quote":"drugo","prefix":"","suffix":"","startHint":0,"endHint":5}'::jsonb)::text $q$,
+    lpad(a.k::text, 2, '0'))), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.add_comment_thread_place, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 9. F4S-PRISTUP: every function the application may execute is called by
 -- this file (track_functions, set at the top), or is on the list below of
 -- those whose rows are elsewhere. A function granted to ductus_app later
@@ -3454,6 +3488,9 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- SRV-USTANOVA-ZNAK: cells per actor in 313-institution-branding.sql.
+  ('app.my_institution_branding()'), ('app.my_institution_logo(text)'),
+  ('app.put_institution_branding(text,text,text,bytea,text,integer,integer,text,text)'),
   ('app.add_peer_review(uuid,jsonb,text)'), ('app.add_practice_entry(uuid,date,numeric,text,uuid)'),
   ('app.add_work_event_dispute(text,text,text,text)'),
   ('app.add_work_milestone(text,text,timestamp with time zone,text)'), ('app.allocate_peer_review(uuid)'),

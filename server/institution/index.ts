@@ -114,3 +114,13 @@ export {
   type WorkAccommodationRead,
   type WorkAccommodationWrite,
 } from "./work-accommodation.ts";
+// SRV-USTANOVA-ZNAK: the display mark of the institution, its logo and the body of its PUT.
+export {
+  LOGO_MAX_BYTES,
+  LOGO_MAX_PIXELS,
+  parseBrandingBody,
+  readLogo,
+  type BrandingWrite,
+  type Logo,
+  type LogoMediaType,
+} from "./branding/index.ts";

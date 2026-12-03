@@ -116,6 +116,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createAssistantSettingRouteFor,
+  createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
   createWorkAccessRouteFor,
   createTeacherRosterRoutesFor,
@@ -153,6 +154,7 @@ import {
   createLiveRoutesFor,
   createCollaborationCommentsRouteFor,
   createCommentConfirmationRouteFor,
+  createCommentPlaceRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentRoutesFor,
@@ -375,6 +377,10 @@ async function main(): Promise<void> {
   }
   const { host, port } = listenAddress(process.env);
   const databases = createDatabases();
+  // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's.
+  const institutionBrandingLog = logsConfigured(process.env)
+    ? trafficLogFor(databases.metricSamples)
+    : undefined;
   // F4-PM2-R11 (D-316): OpenAI behind the assistant port; null without a key and
   // prices, so ai_disabled. Only metadata is logged, never text, key or identity.
   // The address is checked above, so it is never null here; Europe by default.
@@ -492,6 +498,8 @@ async function main(): Promise<void> {
       createCollaborationCommentsRouteFor(databases.main),
       // SRV-ED-KOM-POTVRDA (D47): the teacher confirms or sends back a must comment.
       createCommentConfirmationRouteFor(databases.main),
+      // SRV-ED-KOM-VISE-MJESTA (D56): the teacher adds a further place to a comment.
+      createCommentPlaceRouteFor(databases.main),
       // SRV-2006: revision requests (DAN-314), the teacher asks for a rework of a passage.
       createRevisionRequestsRouteFor(databases.main),
       createRevisionSendRouteFor(databases.main),
@@ -687,6 +695,8 @@ async function main(): Promise<void> {
       // SRV-ADMIN-3 (NF-7 OA-9): the faculty's assistant setting, read only, for its administrator.
       createAssistantSettingRouteFor(databases.main),
       ...createInstitutionConfigRoutesFor(databases.main),
+      // SRV-USTANOVA-ZNAK: the display mark of the institution, its logo and the administrator's PUT.
+      ...createInstitutionBrandingRoutesFor(databases.main, institutionBrandingLog),
       // SRV-1706 (plan M10.4): who opened the student's own work, in days.
       createWorkAccessRouteFor(databases.main),
       ...createTeacherRosterRoutesFor(databases.main),
