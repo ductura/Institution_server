@@ -250,9 +250,16 @@ it("lists shared comments under each session with no cache", async () => {
   };
   for (const token of [TEACHER, STUDENT]) {
     const expected = [
-      { ...comment, isOwn: token === TEACHER, revision: 3 },
-      { ...comment, position: 2, isOwn: token === STUDENT, revision: 3 },
-      { ...comment, threadId: ID.replace("01", "02"), revision: null },
+      { ...comment, isOwn: token === TEACHER, revision: 3, kind: "must", mandatory: true },
+      {
+        ...comment,
+        position: 2,
+        isOwn: token === STUDENT,
+        revision: 3,
+        kind: null,
+        mandatory: false,
+      },
+      { ...comment, threadId: ID.replace("01", "02"), revision: null, kind: "q", mandatory: false },
     ];
     // node-postgres gives a bigint as a string.
     query.mockResolvedValueOnce({

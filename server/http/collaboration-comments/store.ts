@@ -113,6 +113,8 @@ export async function execute(
       ...row,
       createdWindow: iso(row.createdWindow),
       deletedWindow: iso(row.deletedWindow),
+      // ED-KOM-OBAVEZNO-KRUG (D43, D62): derived from the kind, never stored.
+      mandatory: row.kind === "must",
       // bigint arrives as a string; the contract bounds it to a safe integer.
       revision: row.revision === null ? null : Number(row.revision),
     }));

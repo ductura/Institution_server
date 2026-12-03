@@ -109,6 +109,13 @@ const commentView = (standing: boolean) =>
           "The revision of the work the thread was written on; a reply has its thread's. Null for a thread written before revisions were recorded.",
       }),
     ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    mandatory: Type.Optional(
+      Type.Boolean({
+        description:
+          "ED-KOM-OBAVEZNO-KRUG (D43, D62): true when the comment's kind is must; derived, never stored.",
+      }),
+    ),
   });
 
 export const commentsPost = defineRoute({
