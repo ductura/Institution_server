@@ -1,0 +1,66 @@
+{
+  "terms": [
+    {
+      "faculty": "erf",
+      "id": "erf-winter-pre",
+      "name": "Zimski ispitni predrok",
+      "startsOn": "2027-01-18",
+      "endsOn": "2027-01-22",
+      "kind": "preterm",
+      "granularity": "period",
+      "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti",
+      "scopeNote": "Kolegiji zimskog semestra; svi studiji."
+    },
+    {
+      "faculty": "erf",
+      "id": "erf-winter",
+      "name": "Zimski ispitni rok",
+      "startsOn": "2027-01-25",
+      "endsOn": "2027-02-19",
+      "kind": "regular",
+      "granularity": "period",
+      "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti",
+      "scopeNote": "Svi studiji."
+    },
+    {
+      "faculty": "erf",
+      "id": "erf-summer-pre",
+      "name": "Ljetni ispitni predrok",
+      "startsOn": "2027-05-31",
+      "endsOn": "2027-06-04",
+      "kind": "preterm",
+      "granularity": "period",
+      "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti",
+      "scopeNote": "Kolegiji ljetnog semestra; svi studiji."
+    },
+    {
+      "faculty": "erf",
+      "id": "erf-summer",
+      "name": "Ljetni ispitni rok",
+      "startsOn": "2027-06-07",
+      "endsOn": "2027-07-09",
+      "kind": "regular",
+      "granularity": "period",
+      "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti",
+      "scopeNote": "Svi studiji."
+    },
+    {
+      "faculty": "erf",
+      "id": "erf-autumn",
+      "name": "Jesenski ispitni rok",
+      "startsOn": "2027-08-23",
+      "endsOn": "2027-09-10",
+      "kind": "regular",
+      "granularity": "period",
+      "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti",
+      "scopeNote": "Svi studiji."
+    }
+  ],
+  "registrationNotes": [
+    {
+      "faculty": "erf",
+      "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti",
+      "note": "Prijava/odjava putem Studomata do 12:00 posljednjeg radnog dana prije konkretnog ispitnog roka."
+    }
+  ]
+}
