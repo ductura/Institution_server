@@ -1,0 +1,276 @@
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { createFetcher, type FetchFn } from "./fetcher.ts";
+import { runCollector } from "./run.ts";
+import { loadSources } from "./sources.ts";
+import type { Proposal, RunState } from "./types.ts";
+
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
+const expected = (key: string) =>
+  JSON.parse(fixture(`expected-${key}.json`).toString("utf8")) as Pick<
+    Proposal,
+    "terms" | "registrationNotes"
+  >;
+
+const FILES: Record<string, string> = {
+  "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti": "erf-ispiti.html",
+  "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/": "fpz-ispitni-rokovi.html",
+  "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf":
+    "fpz-akademski-kalendar.pdf",
+};
+
+/** Offline fetch: fixtures by URL, robots.txt 404, the request log kept for assertions. */
+function fakeNetwork(overrides: Record<string, Buffer> = {}) {
+  const log: { url: string; ua: string | undefined; at: number }[] = [];
+  let clock = 0;
+  const fetchFn: FetchFn = async (url, init) => {
+    log.push({ url, ua: init.headers["user-agent"], at: clock });
+    const body = overrides[url] ?? (FILES[url] ? fixture(FILES[url]) : null);
+    const status = url.endsWith("/robots.txt") ? 404 : body ? 200 : 404;
+    const bytes = body ?? Buffer.alloc(0);
+    return {
+      status,
+      arrayBuffer: async () =>
+        bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+    };
+  };
+  const fetcher = createFetcher({
+    fetchFn,
+    now: () => clock,
+    sleep: async (ms) => void (clock += ms),
+  });
+  return { fetcher, log };
+}
+
+const sources = loadSources(new URL("./izvori.json", import.meta.url));
+const NOW = () => new Date("2026-12-04T10:00:00Z");
+
+describe("runCollector with the saved ERF and FPZ snapshots", () => {
+  it("gives exactly the calendar of the owner's input for ERF and FPZ", async () => {
+    const { fetcher } = fakeNetwork();
+    const out = await runCollector({
+      sources,
+      fetcher,
+      previous: null,
+      only: ["erf", "fpz"],
+      now: NOW,
+    });
+    expect(out.report.faculties.map((f) => [f.key, f.status, f.manualReasons])).toEqual([
+      ["erf", "ok", []],
+      ["fpz", "ok", []],
+    ]);
+    for (const key of ["erf", "fpz"]) {
+      const proposal = out.proposals.find((p) => p.faculties[0]?.key === key);
+      expect(proposal?.schema).toBe("ductura-local-calendar-proposal/1");
+      expect(proposal?.academicYear).toBe("2026/2027");
+      expect(proposal?.terms).toEqual(expected(key).terms);
+      expect(proposal?.registrationNotes).toEqual(expected(key).registrationNotes);
+    }
+  });
+
+  it("omits the FPZ autumn period before the academic year and reports it", async () => {
+    const { fetcher } = fakeNetwork();
+    const out = await runCollector({ sources, fetcher, previous: null, only: ["fpz"], now: NOW });
+    const fpz = out.report.faculties[0];
+    expect(fpz?.checks.map((c) => [c.code, c.action])).toEqual([
+      ["OUTSIDE_ACADEMIC_YEAR", "omitted"],
+      ["OUTSIDE_ACADEMIC_YEAR", "omitted"],
+      ["OUTSIDE_ACADEMIC_YEAR", "omitted"],
+    ]);
+  });
+
+  it("requests only the listed sources, with the agreed agent, five seconds apart per domain", async () => {
+    const { fetcher, log } = fakeNetwork();
+    await runCollector({ sources, fetcher, previous: null, only: ["erf", "fpz"], now: NOW });
+    expect(log.every((r) => r.ua === "DucturaRokovi/1")).toBe(true);
+    expect(log.map((r) => new URL(r.url).pathname)).toEqual([
+      "/robots.txt",
+      "/studiranje/akademski_zivot/nastava/ispiti",
+      "/robots.txt",
+      "/hr/studiranje-na-fpz/ispitni-rokovi/",
+      "/file/165f36e347af1eea5b4d174013575dcb.pdf",
+    ]);
+    const fpz = log.filter((r) => r.url.includes("fpz.unizg.hr"));
+    for (let i = 1; i < fpz.length; i += 1) {
+      expect((fpz[i]?.at ?? 0) - (fpz[i - 1]?.at ?? 0)).toBeGreaterThanOrEqual(5_000);
+    }
+  });
+
+  it("detects a change by sha256 and lists the differences to the last run", async () => {
+    const first = await runCollector({
+      sources,
+      fetcher: fakeNetwork().fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(first.report.faculties[0]?.diff.firstRun).toBe(true);
+    expect(first.report.faculties[0]?.sources[0]?.changed).toBeNull();
+
+    const same = await runCollector({
+      sources,
+      fetcher: fakeNetwork().fetcher,
+      previous: first.state,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(same.report.faculties[0]?.sources[0]?.changed).toBe(false);
+    expect(same.report.faculties[0]?.diff).toEqual({
+      firstRun: false,
+      added: [],
+      removed: [],
+      changed: [],
+    });
+
+    const changedPage = Buffer.from(
+      fixture("erf-ispiti.html")
+        .toString("utf8")
+        .replace("25.1. – 19.2.2027.", "25.1. – 12.2.2027."),
+    );
+    const later = await runCollector({
+      sources,
+      fetcher: fakeNetwork({
+        "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti": changedPage,
+      }).fetcher,
+      previous: first.state,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(later.report.faculties[0]?.sources[0]?.changed).toBe(true);
+    expect(later.report.faculties[0]?.diff.changed).toEqual([
+      { id: "erf-winter", field: "endsOn", before: "2027-02-19", after: "2027-02-12" },
+    ]);
+  });
+
+  it("sends a source without a verified URL or rules to the manual report", async () => {
+    const { fetcher, log } = fakeNetwork();
+    const out = await runCollector({
+      sources,
+      fetcher,
+      previous: null,
+      only: ["pravni-fakultet"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]).toMatchObject({
+      key: "pravni-fakultet",
+      status: "manual",
+      manualReasons: ["izvor nije pronađen"],
+    });
+    expect(out.proposals).toEqual([]);
+    expect(log).toEqual([]);
+  });
+
+  it("sends a source to manual when the page no longer matches the rules, and writes no proposal", async () => {
+    const broken = Buffer.from("<html><body><p>Nema rokova.</p></body></html>");
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({
+        "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti": broken,
+      }).fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.report.faculties[0]?.manualReasons.length).toBeGreaterThan(0);
+    expect(out.proposals).toEqual([]);
+  });
+
+  it("does not keep a previous proposal when a source fails (state is untouched)", async () => {
+    const first = await runCollector({
+      sources,
+      fetcher: fakeNetwork().fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    const state: RunState = first.state;
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({
+        "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti": Buffer.from("x"),
+      }).fetcher,
+      previous: state,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.state.hashes).toEqual(state.hashes);
+  });
+
+  const ERF_URL = "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti";
+  const FPZ_PDF = "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf";
+  const erfHtml = () => fixture("erf-ispiti.html").toString("utf8");
+
+  it("contains a corrupt PDF to its faculty: ERF is still written, FPZ goes to manual", async () => {
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [FPZ_PDF]: Buffer.from("%PDF-1.7 pokvareno") }).fetcher,
+      previous: null,
+      only: ["erf", "fpz"],
+      now: NOW,
+    });
+    expect(out.report.faculties.map((f) => [f.key, f.status])).toEqual([
+      ["erf", "ok"],
+      ["fpz", "manual"],
+    ]);
+    expect(out.proposals.map((p) => p.faculties[0]?.key)).toEqual(["erf"]);
+  });
+
+  it("marks a faculty manual when a check keeps a doubtful term, and writes no proposal", async () => {
+    const html = Buffer.from(erfHtml().replace("25.1. – 19.2.2027.", "25.2. – 19.2.2027."));
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [ERF_URL]: html }).fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.report.faculties[0]?.checks.map((c) => c.code)).toContain("END_BEFORE_START");
+    expect(out.proposals).toEqual([]);
+  });
+
+  it("withholds the proposal and keeps the baseline when the rules report a problem", async () => {
+    const first = await runCollector({
+      sources,
+      fetcher: fakeNetwork().fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    const html = Buffer.from(
+      erfHtml().replace("do 12 sati zadnjeg radnog dana prije ispitnog roka", "do kraja dana"),
+    );
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [ERF_URL]: html }).fetcher,
+      previous: first.state,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.proposals).toEqual([]);
+    expect(out.state.proposals).toEqual(first.state.proposals);
+  });
+
+  it("does not read a line with an unsupported date format as a removed period", async () => {
+    const html = Buffer.from(
+      erfHtml().replace(
+        "Ljetni ispitni rok: 7.6. – 9.7.2027.",
+        "Ljetni ispitni rok: od 7. lipnja do 9. srpnja 2027.",
+      ),
+    );
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [ERF_URL]: html }).fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.report.faculties[0]?.manualReasons.join(" ")).toContain("Ljetni ispitni rok");
+    expect(out.proposals).toEqual([]);
+  });
+});
