@@ -71,15 +71,8 @@ SELECT pg_temp.mk('na3', 'ana', '0a000000-0000-4000-8000-000000000003');
 SELECT pg_temp.mk('na4', 'ana', '0a000000-0000-4000-8000-000000000004');
 SELECT pg_temp.mk('nd1', 'dora', '0a000000-0000-4000-8000-000000000005');
 SELECT pg_temp.mk('nt1', 'tomo', '0a000000-0000-4000-8000-000000000006');
--- A notice that a mentorship opened for Ana: its own list gives no archive or snooze, so it is
--- refused like an unknown one (SRV-OBAV-ARHIVA, codex review of #1255).
-WITH m AS (
-  INSERT INTO institution.notification (institution_id, recipient_id, kind, event_key, target_id)
-  SELECT u.institution_id, u.id, 'mentorship_opened', 'mentorship_opened:0a000000-0000-4000-8000-000000000007',
-         '0a000000-0000-4000-8000-000000000007'::uuid
-    FROM person u WHERE u.name = 'ana'
-  RETURNING id)
-INSERT INTO ref SELECT 'nm1', id::text FROM m;
+-- A notice that a mentorship opened: archived, snoozed and restored like the others since
+-- SRV-OBAV-ARHIVA-MENTOR; every actor and a kind outside the list are in 316-notification-archive-mentor.sql.
 
 -- 1. Catalogue: six definers for the web process, three helpers for nobody; the two new tables belong
 -- to the identity owner, have forced RLS and no privilege for any other role; the web process cannot
@@ -172,11 +165,6 @@ SELECT is(substr(pg_temp.ask('ana', 'SELECT institution.restore_notification(NUL
   'Ana restores a null id: ZD403');
 SELECT is(substr(pg_temp.archive('tomo', 'na1'), 1, 5), 'ZD403', 'Tomo of another institution gets the same ZD403');
 SELECT is(pg_temp.ask('dora', $$ SELECT institution.archive_notification({na1})::text $$), 'ZD403: forbidden', 'the error carries no input');
-SELECT is(substr(pg_temp.archive('ana', 'nm1'), 1, 5), 'ZD403', 'Ana archives the notice of her opened mentorship: ZD403');
-SELECT is(substr(pg_temp.snooze('ana', 'nm1', '{t1}::timestamptz'), 1, 5), 'ZD403',
-  'Ana snoozes the notice of her opened mentorship: ZD403');
-SELECT is(substr(pg_temp.restore('ana', 'nm1'), 1, 5), 'ZD403', 'Ana restores the notice of her opened mentorship: ZD403');
-SELECT is(pg_temp.row_state('nm1'), 'false false', 'the notice stays in the inbox');
 SELECT is(pg_temp.row_state('na1') || ', ' || pg_temp.row_state('nt1') || ', ' || pg_temp.row_state('nd1'),
   'false false, false false, false false', 'no refused call changed a notification');
 SELECT is(pg_temp.events(), '', 'no refused call wrote an audit row');
