@@ -1399,6 +1399,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7396688421",
   },
+  // SRV-ROK-PRIJEDLOZI (Ductus#2063 c.7397338662): exam term proposals loaded from a calendar document, confirmed or rejected. Ductus has no such route.
+  "app/api/institution/faculty-exam-term-proposals/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7397338662",
+  },
+  "app/api/institution/faculty-exam-term-proposals/[proposalId]/confirm/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7397338662",
+  },
+  "app/api/institution/faculty-exam-term-proposals/[proposalId]/reject/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7397338662",
+  },
   // SRV-ADMIN-3 (Ductus#2055 c.7116134498; NF-7 OA-9, OC-1): the faculty's assistant setting, read only by its administrator; Ductus has no such route.
   "app/api/institution/assistant-setting/route.ts": {
     methods: ["GET"],
