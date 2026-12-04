@@ -132,6 +132,7 @@ import {
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
   createTeacherDeclarationConversationRouteFor,
+  createTeacherNotesRoutesFor,
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
@@ -670,6 +671,23 @@ const SESSION_ROUTES = {
   "work.comments.publish-selected.post": {
     path: `/api/v1/works/${randomUUID()}/comments/publish-selected`,
     body: () => ({ draftIds: [randomUUID()] }),
+    live: 404,
+  },
+  "work.teacher-notes.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/teacher-notes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.teacher-notes.post": {
+    path: `/api/v1/works/${randomUUID()}/teacher-notes`,
+    body: () => ({ text: "Izmišljena bilješka.", anchor: null }),
+    live: 404,
+  },
+  "teacher.note.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher-notes/${randomUUID()}`,
+    body: () => undefined,
     live: 404,
   },
   "teacher.comment-bank.get": {
@@ -3448,6 +3466,7 @@ const FACTORIES = [
   "createNotificationsRoutesFor",
   "createNotificationsArchiveRoutesFor",
   "createCommentRoutesFor",
+  "createTeacherNotesRoutesFor",
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
@@ -3640,6 +3659,7 @@ const MOUNTED = [
   ...createNotificationsRoutesFor(databases.main),
   ...createNotificationsArchiveRoutesFor(databases.main),
   ...createCommentRoutesFor(databases.main, evidenceDeps),
+  ...createTeacherNotesRoutesFor(databases.main),
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
