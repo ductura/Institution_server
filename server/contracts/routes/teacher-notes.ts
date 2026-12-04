@@ -1,0 +1,101 @@
+import { Type } from "@sinclair/typebox";
+
+import { closed, defineRoute, error } from "../schema/index.ts";
+
+import { CommentText, Id, Instant, TextAnchor, WorkId } from "./comments.ts";
+import { MUTATION_GUARD } from "./shared.ts";
+
+// ED-CIJELI-SRV-PRIVATNE-BILJESKE (Ductus#2063 c.7424165640; D-130, PRODUCT.md
+// §5 rule 5): the edge of the mentor's working notes on a work, over the port
+// and RPCs of SRV-8B (20261121120000, server/database/teacher-notes). A note
+// is its author's alone: only a teacher of the work writes and lists, and only
+// their own; another teacher of the same work, the student and everyone else
+// never learn that one exists. A note is not a view of the work: no other
+// route (comments, summary, export, submission) carries it, and it is not
+// part of the access log. Identity, institution and role are never in a body;
+// the RPCs take them from the session. Where the student reads them is a
+// separate decision and not here.
+
+/** A stored note; the anchor is null for a note on the work as a whole. */
+const TeacherNote = closed({
+  id: Id,
+  text: CommentText,
+  anchor: Type.Union([TextAnchor, Type.Null()]),
+  createdAt: Instant,
+});
+
+export const workTeacherNotesGet = defineRoute({
+  id: "work.teacher-notes.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/teacher-notes",
+  inventory: "app/api/works/[documentId]/teacher-notes/route.ts",
+  access: "course_teacher",
+  summary:
+    "The caller's own notes on a work (D-130), oldest first, then by id, at most 500. Only a teacher of the work has any, and only their own: another teacher of the same work gets an empty list, the student and everyone else the same 404 as for a work that is not there (C-23). A note is never part of the work, its comments, the summary, an export or the submission.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the caller's notes, possibly none",
+      body: closed({ notes: Type.Array(TeacherNote, { maxItems: 500 }) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const workTeacherNotesPost = defineRoute({
+  id: "work.teacher-notes.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/teacher-notes",
+  inventory: "app/api/works/[documentId]/teacher-notes/route.ts",
+  access: "course_teacher",
+  summary:
+    "Writes a note on a work that only its author reads (D-130): {text, anchor}, anchor a text anchor of a paragraph or null for the work as a whole. The text is as a comment's: 1 to 2000 characters with a non-space, NFC, no control character but newline and tab, no bidi control; at most 8 KiB, sent as application/json. At most 500 notes of one teacher on one work (422). Nothing of the work changes. Only a teacher of the work may; every other caller gets 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({ text: CommentText, anchor: Type.Union([TextAnchor, Type.Null()]) }),
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the written note",
+      body: closed({ id: Id, createdAt: Instant }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherNoteDelete = defineRoute({
+  id: "teacher.note.delete",
+  method: "DELETE",
+  path: "/api/v1/teacher-notes/{noteId}",
+  inventory: "app/api/teacher-notes/[noteId]/route.ts",
+  access: "course_teacher",
+  summary:
+    "Removes a note of the caller while they are still a teacher of its work. Another's note, a note of a work the caller no longer teaches and one that is not there all answer 404.",
+  request: { params: closed({ noteId: Id }) },
+  responses: [{ status: 204, description: "removed" }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherNotesRoutes = [
+  workTeacherNotesGet,
+  workTeacherNotesPost,
+  teacherNoteDelete,
+] as const;

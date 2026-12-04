@@ -163,6 +163,7 @@ import {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentRoutesFor,
+  createTeacherNotesRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -524,6 +525,7 @@ async function main(): Promise<void> {
       ...createNotificationsArchiveRoutesFor(databases.main),
       // SRV-1703: delayed comments (D-51), the comment bank (N-03) and the changes since the last review (N-05).
       ...createCommentRoutesFor(databases.main, evidenceDeps),
+      ...createTeacherNotesRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.
