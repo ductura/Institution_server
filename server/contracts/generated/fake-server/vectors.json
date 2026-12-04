@@ -10314,6 +10314,491 @@
     }
   },
   {
+    "route": "evidence.log-consistency.get",
+    "name": "from-kept-size",
+    "request": {
+      "query": {
+        "firstSize": "4"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "checkpoint": {
+          "day": "2026-11-21",
+          "note": "ductus.example/log\n7\nEwHyGUNZ6WPOW7SaWmcfuMwpTwQ4JZwvwykkpwkd93Y=\n\n— ductus.example/log OE9b6327wnywBRr3V+ib8eWAhF6sUfsPynAdouKlrQX0eVyTcn0/nztOA/tmaLb1+6fr6WCiXWev9NuTRIesEb/DXww=\n",
+          "treeSize": 7,
+          "rootHash": "1301f2194359e963ce5bb49a5a671fb8cc294f0438259c2fc32924a7091df776"
+        },
+        "firstSize": 4,
+        "proof": [
+          "02a49a5813d4014a21e4ec49b3d0d9aede49fc4d9b2f53f8fb11c400fdba9065"
+        ]
+      }
+    }
+  },
+  {
+    "route": "evidence.log-consistency.get",
+    "name": "checkpoint-only",
+    "request": {
+      "query": {
+        "firstSize": "0",
+        "day": "2026-11-20"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "checkpoint": {
+          "day": "2026-11-20",
+          "note": "ductus.example/log\n4\nwXd6w0l8aocNJFXMIkDe/zfFF6Kt/cxHujcL1ngREwM=\n\n— ductus.example/log OE9b65bIbfnyIlbtxLV6E7GpDvxyvkVHDEc9FoFyeIcR5HmY1/uH8ojUT0um2scJP803BTqGzqv9TR/eY6jm0guHYAo=\n",
+          "treeSize": 4,
+          "rootHash": "c1777ac3497c6a870d2455cc2240deff37c517a2adfdcc47ba370bd678111303"
+        },
+        "firstSize": 0,
+        "proof": []
+      }
+    }
+  },
+  {
+    "route": "evidence.log-consistency.get",
+    "name": "unauthorized",
+    "request": {
+      "query": {
+        "firstSize": "4"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000e100e06"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-consistency.get",
+    "name": "cross-site",
+    "request": {
+      "query": {
+        "firstSize": "4"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000e100e07"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-consistency.get",
+    "name": "no-checkpoint",
+    "request": {
+      "query": {
+        "firstSize": "4",
+        "day": "2026-11-01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000e100e08"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-consistency.get",
+    "name": "first-size-beyond",
+    "request": {
+      "query": {
+        "firstSize": "8"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-00000e100e09"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-consistency.get",
+    "name": "first-size-malformed",
+    "request": {
+      "query": {
+        "firstSize": "-1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000e100e0a"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-consistency.get",
+    "name": "log-unreadable",
+    "request": {
+      "query": {
+        "firstSize": "4"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000e100e0b"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-inclusion.get",
+    "name": "newest-checkpoint",
+    "request": {
+      "query": {
+        "digest": "bdf8b6c36b6670efb7b359a28ba561081322521ceea4e29372eef6b5548d3689"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "checkpoint": {
+          "day": "2026-11-21",
+          "note": "ductus.example/log\n7\nEwHyGUNZ6WPOW7SaWmcfuMwpTwQ4JZwvwykkpwkd93Y=\n\n— ductus.example/log OE9b6327wnywBRr3V+ib8eWAhF6sUfsPynAdouKlrQX0eVyTcn0/nztOA/tmaLb1+6fr6WCiXWev9NuTRIesEb/DXww=\n",
+          "treeSize": 7,
+          "rootHash": "1301f2194359e963ce5bb49a5a671fb8cc294f0438259c2fc32924a7091df776"
+        },
+        "leafIndex": 4,
+        "auditPath": [
+          "f0c6bccb7bb906f67e3fb1060fba6b8d9dbf484e7e57cf6036c0538563f1e515",
+          "aa78e145f8af8434c627041bd5d2389f9274f538d23fc0afbe49cfe50130e6c9",
+          "c1777ac3497c6a870d2455cc2240deff37c517a2adfdcc47ba370bd678111303"
+        ]
+      }
+    }
+  },
+  {
+    "route": "evidence.log-inclusion.get",
+    "name": "asked-day",
+    "request": {
+      "query": {
+        "digest": "df98c865f4989e3a979d4c82654477c839b4d2f4ac5e7ecee05dfddb21aafce3",
+        "day": "2026-11-20"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "checkpoint": {
+          "day": "2026-11-20",
+          "note": "ductus.example/log\n4\nwXd6w0l8aocNJFXMIkDe/zfFF6Kt/cxHujcL1ngREwM=\n\n— ductus.example/log OE9b65bIbfnyIlbtxLV6E7GpDvxyvkVHDEc9FoFyeIcR5HmY1/uH8ojUT0um2scJP803BTqGzqv9TR/eY6jm0guHYAo=\n",
+          "treeSize": 4,
+          "rootHash": "c1777ac3497c6a870d2455cc2240deff37c517a2adfdcc47ba370bd678111303"
+        },
+        "leafIndex": 1,
+        "auditPath": [
+          "7a869409651875b458de721f8c415f31c719bb59f1545ca2d397f0778e5d77db",
+          "b25235ad09d34b2164d532abf2760174b9ce1eca9c010946721c0fc7088220e3"
+        ]
+      }
+    }
+  },
+  {
+    "route": "evidence.log-inclusion.get",
+    "name": "unauthorized",
+    "request": {
+      "query": {
+        "digest": "bdf8b6c36b6670efb7b359a28ba561081322521ceea4e29372eef6b5548d3689"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000e100e01"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-inclusion.get",
+    "name": "cross-site",
+    "request": {
+      "query": {
+        "digest": "bdf8b6c36b6670efb7b359a28ba561081322521ceea4e29372eef6b5548d3689"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000e100e02"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-inclusion.get",
+    "name": "digest-not-in-tree",
+    "request": {
+      "query": {
+        "digest": "5b407bc8b11d5817ca9b92004b3b5e36287a88622f95930316b85051ab4ea1e5",
+        "day": "2026-11-20"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000e100e03"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-inclusion.get",
+    "name": "digest-malformed",
+    "request": {
+      "query": {
+        "digest": "ABC"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000e100e04"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-inclusion.get",
+    "name": "log-unreadable",
+    "request": {
+      "query": {
+        "digest": "bdf8b6c36b6670efb7b359a28ba561081322521ceea4e29372eef6b5548d3689"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000e100e05"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-keys.get",
+    "name": "signing-keys",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "keys": [
+          {
+            "algorithm": "Ed25519",
+            "keyId": "izmisljeni-kljuc-ustanove",
+            "keyVersion": "v1",
+            "encoding": "spki-der",
+            "keyBase64Url": "MCowBQYDK2VwAyEA2AfEWO-KKjE--qcGsfHBv4nlf587sNqQVS_I0gjKu6E"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "evidence.log-keys.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000e100e0c"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-keys.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000e100e0d"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-keys.get",
+    "name": "query-given",
+    "request": {
+      "query": {
+        "day": "2026-11-20"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000e100e0e"
+      }
+    }
+  },
+  {
+    "route": "evidence.log-keys.get",
+    "name": "keys-unreadable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000e100e0f"
+      }
+    }
+  },
+  {
     "route": "evidence.open.post",
     "name": "opened",
     "request": {
@@ -53771,7 +54256,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.240.0",
+        "apiVersion": "1.241.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -53787,7 +54272,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.240.0",
+        "apiVersion": "1.241.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

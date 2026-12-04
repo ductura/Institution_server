@@ -234,6 +234,13 @@ export {
   upcomingDeadlinesGet,
   upcomingDeadlinesRoutes,
 } from "./upcoming-deadlines.ts";
+// EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
+export {
+  evidenceLogConsistencyGet,
+  evidenceLogInclusionGet,
+  evidenceLogKeysGet,
+  evidenceLogRoutes,
+} from "./evidence-log.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
