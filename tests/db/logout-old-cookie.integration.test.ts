@@ -145,6 +145,7 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createMePinsRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -2502,6 +2503,19 @@ const SESSION_ROUTES = {
     body: () => ({ locale: "en" }),
     live: 200,
   },
+  // SRV-ME-PINS: the signed-in person's pinned places, the account's own.
+  "me.pins.get": {
+    method: "GET",
+    path: "/api/v1/me/pins",
+    body: () => undefined,
+    live: 200,
+  },
+  "me.pins.put": {
+    method: "PUT",
+    path: "/api/v1/me/pins",
+    body: () => ({ pins: [{ href: "/kolegiji", label: "Kolegiji" }] }),
+    live: 200,
+  },
   // Ductus#2028 c.6993786629 §3.3: the signed-in account; it only reads.
   "profile.me.get": {
     method: "GET",
@@ -3530,6 +3544,7 @@ const FACTORIES = [
   "createFacultyExamTermRoutesFor",
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
+  "createMePinsRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
   "createInstitutionBrandingRoutesFor",
@@ -3728,6 +3743,7 @@ const MOUNTED = [
   ...createFacultyExamTermRoutesFor(databases.main),
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
+  ...createMePinsRoutesFor(databases.main),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
   ...createInstitutionBrandingRoutesFor(databases.main),
@@ -3925,9 +3941,10 @@ afterAll(async () => {
   ]);
   // The live session of student.qual-codes.post made a code of its own: it refers to user_account too.
   await admin.query("DELETE FROM institution.qual_code WHERE institution_id = $1", [institution]);
-  // user_preference and problem_report refer to user_account, so they go first.
+  // user_preference, problem_report and user_pins refer to user_account, so they go first.
   for (const table of [
     "user_preference",
+    "user_pins",
     "problem_report",
     "person_name",
     "teacher_eligibility",
@@ -4021,7 +4038,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("mentorship.") ||
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||
-        id.startsWith("auth.webauthn-")
+        id.startsWith("auth.webauthn-") ||
+        id.startsWith("me.pins.")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })

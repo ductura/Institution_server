@@ -44,6 +44,7 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createMePinsRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionConfigRoutesFor,
   createWorkAccessRouteFor,
@@ -575,6 +576,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.faculty-exam-term-proposals.reject.post",
     ],
     routes: () => createFacultyExamTermProposalRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    // SRV-ME-PINS: the signed-in person's pinned places.
+    call: "...createMePinsRoutesFor(databases.main)",
+    ids: ["me.pins.get", "me.pins.put"],
+    routes: () => createMePinsRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "createAssistantSettingRouteFor(databases.main)",
@@ -1358,6 +1365,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.faculty-exam-term-proposals.post",
       "institution.faculty-exam-term-proposals.confirm.post",
       "institution.faculty-exam-term-proposals.reject.post",
+      "me.pins.get",
+      "me.pins.put",
       "institution.assistant-setting.get",
       "institution.config.get",
       "institution.config-versions.post",

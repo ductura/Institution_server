@@ -230,7 +230,8 @@ describe("fake server over HTTP", () => {
     // SRV-ED-ROK-FAKULTETA: institution.faculty-exam-terms.post five, .delete five.
     // SRV-ROK-V2: institution.faculty-exam-terms.second.post five.
     // SRV-ROK-PRIJEDLOZI: institution.faculty-exam-term-proposals.post, .confirm.post and .reject.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1109);
+    // SRV-ME-PINS: me.pins.put five.
+    expect(VECTORS.length - overHttp.length).toBe(1114);
     expect(
       VECTORS.filter(
         (v) =>

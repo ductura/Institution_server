@@ -1569,6 +1569,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "profile.interface-locale.post": {
     request: { path: "/api/v1/profile/interface-locale", as: "student", body: { locale: "en" } },
   },
+  // SRV-ME-PINS: the signed-in person's pinned places.
+  "me.pins.get": { request: { path: "/api/v1/me/pins", as: "student" } },
+  "me.pins.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/me/pins",
+      as: "student",
+      headers: ORIGIN,
+      body: { pins: [{ href: "/kolegiji", label: "Kolegiji" }] },
+    },
+  },
   "profile.isvu-sync.get": { request: { path: "/api/v1/me/isvu-sync", as: "student" } },
   "profile.me.get": { request: { path: "/api/v1/me", as: "administrator" } },
   "profile.staff-affiliation.get": {

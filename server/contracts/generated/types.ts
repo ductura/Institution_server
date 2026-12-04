@@ -785,6 +785,20 @@ export type Operations = {
     success: { status: 200; body: { "outcome": "accepted" | "unchanged"; "token": string }; headers: {  } } | { status: 409; body: { "outcome": "conflict"; "token": string | null }; headers: {  } };
     errorCode: "forbidden" | "unsupported_media_type" | "unauthorized" | "precondition_required" | "not_found" | "too_large" | "timeout" | "bad_request" | "invalid_document" | "unavailable";
   };
+  "me.pins.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "pins": ({ "href": string; "label": string })[] }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "me.pins.put": {
+    params: undefined;
+    query: undefined;
+    body: { "pins": ({ "href": string; "label": string })[] };
+    success: { status: 200; body: { "pins": ({ "href": string; "label": string })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "too_many_pins" | "invalid_pin_href" | "invalid_pin_label" | "unavailable";
+  };
   "mentorship.key-dates.get": {
     params: { "id": string };
     query: undefined;
