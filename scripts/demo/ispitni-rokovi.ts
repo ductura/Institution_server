@@ -41,7 +41,7 @@ export const INSTITUTIONS = Object.freeze({
   },
   fpz: { slug: "demo-fakultet-b", admin: "demo-b-teacher", appoint: true },
 });
-const DEFAULT_STUDENT = "sim:student:demo-student-3@demo.ductus.test";
+const DEFAULT_STUDENT = "demo-student"; // seed.sql: the seminar work of group A
 const REQUEST_REF = "lokalni-demo-rokovi";
 const PLAN_FILE = new URL("./ispitni-rokovi.json", import.meta.url);
 
