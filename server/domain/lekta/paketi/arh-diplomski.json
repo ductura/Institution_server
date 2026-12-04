@@ -1,0 +1,78 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "arh",
+  "profil": "arh-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/arh/drafts/arh.json",
+      "sha256": "629eccf864652035d093bc8a4102230eaa129a2d2e7d6eb19ce9b9debf9f825c"
+    },
+    {
+      "datoteka": "data/sources/arh/arh-pravilnik-diplomski-2013.pdf",
+      "sha256": "d4986c4a74fce8686ad0766d61d7fb00dec7897af1b479e8fc941ce82781da09",
+      "sourceId": "arh-pravilnik-diplomski-2013"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "arh-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arh/arh-pravilnik-diplomski-2013.pdf",
+        "lokator": "clanak 16."
+      },
+      "ruleId": "arh-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "naslovnu stranicu, sadrzaj",
+      "sourceId": "arh-pravilnik-diplomski-2013",
+      "sourcePage": "clanak 16.",
+      "scored": true
+    },
+    {
+      "id": "arh-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline knjizice diplomskog rada",
+      "vrijednost": ["naslovnica", "sadrzaj", "pisani dio", "literatura"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arh/arh-pravilnik-diplomski-2013.pdf",
+        "lokator": "clanak 16."
+      },
+      "ruleId": "arh-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline knjizice diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "pisani dio s obrazlozenjem projekta, tehnickim pokazateljima i literaturom/izvorima",
+      "sourceId": "arh-pravilnik-diplomski-2013",
+      "sourcePage": "clanak 16.",
+      "scored": true
+    },
+    {
+      "id": "arh-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format knjizice (A3) i izlozbenog postera (A0)",
+      "vrijednost": "A3",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arh/arh-pravilnik-diplomski-2013.pdf",
+        "lokator": "clanak 16."
+      },
+      "ruleId": "arh-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format knjizice (A3) i izlozbenog postera (A0)",
+      "category": "format",
+      "quote": "Cetiri primjerka knjizice velicine A3 koja sadrzi:",
+      "sourceId": "arh-pravilnik-diplomski-2013",
+      "sourcePage": "clanak 16."
+    }
+  ]
+}

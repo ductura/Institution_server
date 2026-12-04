@@ -1,0 +1,143 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efst",
+  "profil": "efst-opci-akademski-rad",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efst/drafts/efst-opci-akademski-rad.json",
+      "sha256": "d2dcb43a3299e1ee4f72eefb8cae2e4052f41cc6a2db4428b1a00c1ccb46257b"
+    },
+    {
+      "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+      "sha256": "04a74df6eab084c41f547b6a46ed5b8e26dcac5df4aceb296e82610fed983fbe",
+      "sourceId": "efst-upute-studentski-radovi-2013"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efst-opci-akademski-rad--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "Odjeljak 4, \"Oblikovanje teksta\""
+      },
+      "ruleId": "efst-opci-akademski-rad--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se font Times New Roman, velicina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "Odjeljak 4, \"Oblikovanje teksta\"",
+      "scored": true
+    },
+    {
+      "id": "efst-opci-akademski-rad--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "Odjeljak 4, \"Oblikovanje teksta\""
+      },
+      "ruleId": "efst-opci-akademski-rad--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se font Times New Roman, velicina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "Odjeljak 4, \"Oblikovanje teksta\"",
+      "scored": true
+    },
+    {
+      "id": "efst-opci-akademski-rad--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "Odjeljak 4, \"Oblikovanje teksta\""
+      },
+      "ruleId": "efst-opci-akademski-rad--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se font Times New Roman, velicina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "Odjeljak 4, \"Oblikovanje teksta\"",
+      "scored": true
+    },
+    {
+      "id": "efst-opci-akademski-rad--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "Odjeljak 4, \"Oblikovanje teksta\""
+      },
+      "ruleId": "efst-opci-akademski-rad--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se font Times New Roman, velicina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "Odjeljak 4, \"Oblikovanje teksta\"",
+      "scored": true
+    },
+    {
+      "id": "efst-opci-akademski-rad--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "Odjeljak 4, \"Oblikovanje teksta\""
+      },
+      "ruleId": "efst-opci-akademski-rad--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se font Times New Roman, velicina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "Odjeljak 4, \"Oblikovanje teksta\"",
+      "scored": true
+    },
+    {
+      "id": "efst-opci-akademski-rad--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski, preporucen) (preporuka)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "Odjeljak 4, \"Oblikovanje teksta\""
+      },
+      "ruleId": "efst-opci-akademski-rad--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski, preporucen) (preporuka)",
+      "category": "citation",
+      "quote": "Koristi se font Times New Roman, velicina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "Odjeljak 4, \"Oblikovanje teksta\""
+    }
+  ]
+}

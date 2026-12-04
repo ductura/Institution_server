@@ -1,0 +1,187 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efri",
+  "profil": "efri-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efri/drafts/efri-zavrsni.json",
+      "sha256": "c923c5a55ff602fb563aac54ae20bcd00f24d8621fe0e51ad0e3d598e74000ec"
+    },
+    {
+      "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+      "sha256": "76d4b8d90d66a37b14e646251e7817fdfe622eb7b5314df24069c72e7ee683d2",
+      "sourceId": "efri-pravilnik-zavrsni-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efri-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 25 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 25 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 25 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 25 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 25 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 25 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 25 str.)",
+      "vrijednost": {
+        "min": 25
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 25 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 25 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvard, autor-godina)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 5."
+      },
+      "ruleId": "efri-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvard, autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za citiranje doslovno preuzetih dijelova i parafraziranih dijelova teksta koristi se Harvardski sustav citiranja.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 5.",
+      "scored": true
+    }
+  ]
+}

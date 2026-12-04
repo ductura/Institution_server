@@ -1,0 +1,194 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efri",
+  "profil": "efri-specijalisticki",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efri/drafts/efri-specijalisticki.json",
+      "sha256": "68ba4916ddb5e79cb9306d926b1159044cb8f474e0eb5eca6d1cb0e9750ec205"
+    },
+    {
+      "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+      "sha256": "dfaf18d4b7c19a21f8eb1008c325631fcfd93d31634be64f524a27f43518a3c0",
+      "sourceId": "efri-pravilnik-specijalisticki-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efri-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 50,
+        "max": 100
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 6., st. 1., str. 2."
+      },
+      "ruleId": "efri-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg rada je od 50 do 100 stranica A4 formata, a tekst je pisan u Times New Roman fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka pasusa), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 6., st. 1., str. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 6., st. 1., str. 2."
+      },
+      "ruleId": "efri-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je od 50 do 100 stranica A4 formata, a tekst je pisan u Times New Roman fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka pasusa), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 6., st. 1., str. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 6., st. 1., str. 2."
+      },
+      "ruleId": "efri-specijalisticki--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je od 50 do 100 stranica A4 formata, a tekst je pisan u Times New Roman fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka pasusa), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 6., st. 1., str. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 6., st. 1., str. 2."
+      },
+      "ruleId": "efri-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je od 50 do 100 stranica A4 formata, a tekst je pisan u Times New Roman fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka pasusa), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 6., st. 1., str. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 6., st. 1., str. 2."
+      },
+      "ruleId": "efri-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je od 50 do 100 stranica A4 formata, a tekst je pisan u Times New Roman fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka pasusa), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 6., st. 1., str. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 6., st. 1., str. 2."
+      },
+      "ruleId": "efri-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je od 50 do 100 stranica A4 formata, a tekst je pisan u Times New Roman fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka pasusa), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 6., st. 1., str. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 6., st. 1., str. 2."
+      },
+      "ruleId": "efri-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je od 50 do 100 stranica A4 formata, a tekst je pisan u Times New Roman fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka pasusa), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 6., st. 1., str. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--required-sections",
+      "podrucje": "Dijelovi specijalističkog rada",
+      "opis": "Obvezni dijelovi specijalističkog rada",
+      "vrijednost": [
+        "sažetak na hrvatskom i engleskom jeziku",
+        "uvod",
+        "glavna poglavlja",
+        "zaključak",
+        "popis korištene literature"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "čl. 3., st. 2., str. 1."
+      },
+      "ruleId": "efri-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi specijalističkog rada",
+      "category": "Dijelovi specijalističkog rada",
+      "modality": "directive",
+      "quote": "Tekst specijalističkog rada mora početi uvodom, a sadrži još kratak sažetak na hrvatskom i engleskom jeziku (koji u tekstu stoji prije uvoda), glavna poglavlja, fusnote, tablice, grafikone, slike, reference u tekstu, zaključak i popis korištene literature.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "čl. 3., st. 2., str. 1.",
+      "scored": false
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "arh",
+  "profil": "dizajn-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/arh/drafts/dizajn-diplomski.json",
+      "sha256": "3fe87feb9d3a2f617042d66b13b5034dff5fa68403154911538ba79c6dd22583"
+    },
+    {
+      "datoteka": "data/sources/arh/dizajn-pravilnik-diplomski-2016.pdf",
+      "sha256": "c3aef7aabca1e40c3e51d4e9a9ec5f84cf844fc8c97582e54c389453b75fd109",
+      "sourceId": "dizajn-pravilnik-diplomski-2016"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "dizajn-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada (istrazivacko-teorijski + projektni dio)",
+      "vrijednost": [
+        {
+          "key": "istrazivacko-teorijski",
+          "label": "Istrazivacko-teorijski dio",
+          "terms": [
+            "istrazivacko-teorijski",
+            "istraživačko-teorijski",
+            "teorijski dio",
+            "istrazivacki dio",
+            "istraživački dio"
+          ]
+        },
+        {
+          "key": "projektni",
+          "label": "Projektni dio",
+          "terms": ["projektni dio", "projektni", "projekt"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arh/dizajn-pravilnik-diplomski-2016.pdf",
+        "lokator": "Clanak 3"
+      },
+      "ruleId": "dizajn-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada (istrazivacko-teorijski + projektni dio)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad je cjelovita obrada utvrdjene teme, a sastoji se od dva dijela: istrazivacko-teorijskog dijela i projektnog dijela.",
+      "sourceId": "dizajn-pravilnik-diplomski-2016",
+      "sourcePage": "Clanak 3",
+      "scored": true
+    }
+  ]
+}

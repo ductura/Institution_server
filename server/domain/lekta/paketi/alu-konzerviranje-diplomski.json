@@ -1,0 +1,185 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "alu",
+  "profil": "alu-konzerviranje-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/alu/drafts/alu-konzerviranje-diplomski.json",
+      "sha256": "a4efcf866d54ea8da0f3363a90c33b62fc133964b68cf9b1ab4ab6a740a7d359"
+    },
+    {
+      "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+      "sha256": "14a33841c9b5799a374ed235e973485928a58b9c832b21f464625044c5e872ac",
+      "sourceId": "alu-okiru-upute-2015"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "alu-konzerviranje-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad se pise u formatu A-4 (sve 4 margine moraju biti 2,5 cm), Word txt u .doc formatu (kompatibilnom formatu), vrsta fonta: Times New Roman; velicina fonta: 12; razmak: 1,5 redova. U biljeskama (fusnotama) velicina fonta je 10 i jednostruki prored (single). Tekst mora biti uoblicen opcijom \"Justified\" (razvucen izmedju lijeve i desne margine).",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
+      "scored": true
+    }
+  ]
+}

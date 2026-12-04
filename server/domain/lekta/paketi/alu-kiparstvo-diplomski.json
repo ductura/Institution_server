@@ -1,0 +1,83 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "alu",
+  "profil": "alu-kiparstvo-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/alu/drafts/alu-kiparstvo-diplomski.json",
+      "sha256": "437348ce0cf1803b7b368b01b5c4a4e03f25aa51587e6a8108aab76f8bb95c00"
+    },
+    {
+      "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+      "sha256": "add03721e40b03cc2d3b688a5dd7fb4f7b714a0eff47d786396bd891a550892b",
+      "sourceId": "alu-pravilnik-diplomski-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "alu-kiparstvo-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 39, 48 (Kiparski odsjek)"
+      },
+      "ruleId": "alu-kiparstvo-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisano obrazlozenje... najmanje 10 a najvise 20 kartica pisanog teksta sa obrazlozenjem rada pisano velicinom slova od 12 tocaka i klasicnim proredom... Pisano obrazlozenje ispisuje se u polozenom formatu A4, tvrdi uvez. (Cl. 48: pohranjuju se u obliku tvrdog uveza u polozenom formatu A4...)",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 39, 48 (Kiparski odsjek)",
+      "scored": true
+    },
+    {
+      "id": "alu-kiparstvo-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4 (polozeni/landscape - provjera je orijentacijski neutralna)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 39, 48 (Kiparski odsjek)"
+      },
+      "ruleId": "alu-kiparstvo-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4 (polozeni/landscape - provjera je orijentacijski neutralna)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisano obrazlozenje... najmanje 10 a najvise 20 kartica pisanog teksta sa obrazlozenjem rada pisano velicinom slova od 12 tocaka i klasicnim proredom... Pisano obrazlozenje ispisuje se u polozenom formatu A4, tvrdi uvez. (Cl. 48: pohranjuju se u obliku tvrdog uveza u polozenom formatu A4...)",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 39, 48 (Kiparski odsjek)",
+      "scored": true
+    },
+    {
+      "id": "alu-kiparstvo-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog obrazlozenja (10-20 kartica)",
+      "vrijednost": {
+        "min": 10,
+        "max": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 39, 48 (Kiparski odsjek)"
+      },
+      "ruleId": "alu-kiparstvo-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg pisanog obrazlozenja (10-20 kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Pisano obrazlozenje... najmanje 10 a najvise 20 kartica pisanog teksta sa obrazlozenjem rada pisano velicinom slova od 12 tocaka i klasicnim proredom... Pisano obrazlozenje ispisuje se u polozenom formatu A4, tvrdi uvez. (Cl. 48: pohranjuju se u obliku tvrdog uveza u polozenom formatu A4...)",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 39, 48 (Kiparski odsjek)",
+      "scored": true
+    }
+  ]
+}
