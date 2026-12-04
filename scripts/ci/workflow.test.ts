@@ -147,9 +147,14 @@ describe("verapdf.yml", () => {
     const job = stepsOf(text, "verapdf");
     const names = job.steps.map((step) => step.name);
     const pick = (name: string) => job.steps.find((step) => step.name === name)!;
-    expect(pick(install)).toEqual(stepsOf(CI, "database").steps.find((s) => s.name === install));
+    // CI-SRV-PG-CACHE: the cache key and cache steps too, so both workflows share one cache.
+    const cache = ["PGDG package cache key", "PGDG package cache"];
+    for (const name of [...cache, install])
+      expect(pick(name)).toEqual(stepsOf(CI, "database").steps.find((s) => s.name === name));
     expect(job.env?.PGBIN).toBe(stepsOf(CI, "database").env?.PGBIN);
+    expect(job.env?.PGDG_PACKAGES).toBe(stepsOf(CI, "database").env?.PGDG_PACKAGES);
     const order = [
+      ...cache,
       install,
       "Baza za migracije",
       "Provjera vlasnika i mentora u PostgreSQL-u",

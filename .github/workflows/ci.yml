@@ -281,6 +281,7 @@ jobs:
         shard: [1, 2, 3]
     env:
       PGBIN: /usr/lib/postgresql/17/bin
+      PGDG_PACKAGES: postgresql-17 postgresql-17-pgtap libtap-parser-sourcehandler-pgtap-perl
       PGPORT: "5499"
       PGUSER: postgres
       PGDATABASE: ductura_ci
@@ -289,6 +290,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # CI-SRV-PG-CACHE: the .deb files that the verified install below fetched
+      # are cached per runner image and package list. On a hit the step installs
+      # them without the key, apt-get update or a download; if that fails, it
+      # falls back to the verified install. Only a run of this repository saves
+      # the cache, and a pull request reads its own or the one main saved.
+      - name: PGDG package cache key
+        id: pgdg-key
+        run: |
+          packages="$(printf '%s' "$PGDG_PACKAGES" | sha256sum | cut -c1-16)"
+          echo "key=pgdg-${ImageOS:-unknown}-${ImageVersion:-unknown}-$packages" >> "$GITHUB_OUTPUT"
+      - name: PGDG package cache
+        id: pgdg-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pgdg-debs
+          key: ${{ steps.pgdg-key.outputs.key }}
       # DAN-953: one retry for this step only, 30 s after a failed attempt.
       # The commands are chained with && because bash ignores set -e inside
       # `f || ...`. A retry overwrites what the first attempt wrote (curl -o,
@@ -296,7 +313,16 @@ jobs:
       - name: Instalacija PostgreSQL-a (PGDG)
         env:
           PGDG_KEY_FINGERPRINT: B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+          PGDG_CACHE_HIT: ${{ steps.pgdg-cache.outputs.cache-hit }}
         run: |
+          debs="$HOME/.cache/pgdg-debs"
+          archives=/var/cache/apt/archives
+          if [ "$PGDG_CACHE_HIT" = true ]; then
+            if sudo apt-get install -y -q --no-install-recommends "$debs"/*.deb; then exit 0; fi
+            echo "::warning::PGDG install from the cache failed, installing from apt.postgresql.org"
+          fi
+          # Only the .deb files this install adds go to the cache, none an earlier step kept.
+          find "$archives" -maxdepth 1 -name '*.deb' -printf '%f\n' | sort > "$RUNNER_TEMP/pgdg-kept"
           pgdg_install() {
             curl -fsSL -o "$RUNNER_TEMP/pgdg.asc" https://www.postgresql.org/media/keys/ACCC4CF8.asc &&
               gpg --show-keys --with-colons "$RUNNER_TEMP/pgdg.asc" | grep -qx "fpr:::::::::$PGDG_KEY_FINGERPRINT:" &&
@@ -305,9 +331,13 @@ jobs:
               echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
                 | sudo tee /etc/apt/sources.list.d/pgdg.list &&
               sudo apt-get update -q &&
-              sudo apt-get install -y -q --no-install-recommends postgresql-17 postgresql-17-pgtap libtap-parser-sourcehandler-pgtap-perl
+              sudo apt-get install -y -q --no-install-recommends -o APT::Keep-Downloaded-Packages=true $PGDG_PACKAGES
           }
           pgdg_install || { echo "::warning::PGDG install failed, retrying once in 30 s"; sleep 30; pgdg_install; }
+          mkdir -p "$debs"
+          find "$archives" -maxdepth 1 -name '*.deb' -printf '%f\n' | sort | comm -13 "$RUNNER_TEMP/pgdg-kept" - \
+            | sed "s|^|$archives/|" | xargs -r cp -t "$debs"
+          echo "PGDG packages kept for the cache: $(find "$debs" -maxdepth 1 -name '*.deb' | wc -l)"
       - name: Pokretanje baze
         run: |
           echo "PGHOST=$RUNNER_TEMP" >> "$GITHUB_ENV"
