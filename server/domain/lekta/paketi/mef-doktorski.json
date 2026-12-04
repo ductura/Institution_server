@@ -1,0 +1,212 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "mef",
+  "profil": "mef-doktorski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mef/drafts/mef-doktorski.json",
+      "sha256": "23e593a8dbe6d78be75df41e0f2753d6629e8ae30d38052317a99d6d796ac940"
+    },
+    {
+      "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+      "sha256": "8cad70ffeb947004dab365200762be290a065d2d4b3337226f745b6bbd056303",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mef-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+        "lokator": "tocka 1) Format radova"
+      },
+      "ruleId": "mef-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format radova je A 4 (21x29,7 cm)",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022",
+      "sourcePage": "tocka 1) Format radova",
+      "scored": true
+    },
+    {
+      "id": "mef-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+        "lokator": "tocka 6) Stranice obavezno oznaciti brojevima"
+      },
+      "ruleId": "mef-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice obavezno označiti brojevima",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022",
+      "sourcePage": "tocka 6) Stranice obavezno oznaciti brojevima",
+      "scored": true
+    },
+    {
+      "id": "mef-doktorski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+        "lokator": "tocka 5) Rad mora sadrzavati, stavka Sadrzaj prema poglavljima"
+      },
+      "ruleId": "mef-doktorski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj prema poglavljima",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022",
+      "sourcePage": "tocka 5) Rad mora sadrzavati, stavka Sadrzaj prema poglavljima",
+      "scored": true
+    },
+    {
+      "id": "mef-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline doktorskog rada",
+      "vrijednost": [
+        {
+          "key": "uvod",
+          "label": "Uvod i svrha rada",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "hipoteza",
+          "label": "Hipoteza",
+          "terms": ["hipoteza"]
+        },
+        {
+          "key": "ciljevi",
+          "label": "Ciljevi rada",
+          "terms": ["ciljevi"]
+        },
+        {
+          "key": "metode",
+          "label": "Materijali i metode",
+          "terms": ["materijali i metode", "metode"]
+        },
+        {
+          "key": "rezultati",
+          "label": "Rezultati",
+          "terms": ["rezultati"]
+        },
+        {
+          "key": "rasprava",
+          "label": "Rasprava",
+          "terms": ["rasprava"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zakljucak",
+          "terms": ["zakljucak"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Kratki sadrzaj na hrvatskom",
+          "terms": ["kratki sadrzaj", "sazetak"]
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "terms": ["summary"]
+        },
+        {
+          "key": "literatura",
+          "label": "Popis literature",
+          "terms": ["literatura"]
+        },
+        {
+          "key": "biografija",
+          "label": "Kratka biografija",
+          "terms": ["biografija", "zivotopis"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+        "lokator": "tocka 5) Rad mora sadrzavati (Sadrzaj, Popis oznaka i kratica te poglavlja 1-11)"
+      },
+      "ruleId": "mef-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline doktorskog rada",
+      "category": "structure",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022",
+      "sourcePage": "tocka 5) Rad mora sadrzavati (Sadrzaj, Popis oznaka i kratica te poglavlja 1-11)"
+    },
+    {
+      "id": "mef-doktorski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg kratkog sadrzaja i biografije (rijeci)",
+      "vrijednost": {
+        "max": 200
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+        "lokator": "tocka 5) stavke 9 (kratki sadrzaj EN) i 11 (kratka biografija)"
+      },
+      "ruleId": "mef-doktorski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg kratkog sadrzaja i biografije (rijeci)",
+      "category": "scope",
+      "quote": "Kratka biografija (do 200 riječi)",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022",
+      "sourcePage": "tocka 5) stavke 9 (kratki sadrzaj EN) i 11 (kratka biografija)"
+    },
+    {
+      "id": "mef-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numericki, Lijecnicki vjesnik / Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+        "lokator": "tocka 5) stavka 10 Popis literature"
+      },
+      "ruleId": "mef-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numericki, Lijecnicki vjesnik / Vancouver)",
+      "category": "citation",
+      "quote": "Popis literature (prema naputcima Liječničkog vjesnika)",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022",
+      "sourcePage": "tocka 5) stavka 10 Popis literature"
+    },
+    {
+      "id": "mef-doktorski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje pocinje od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+        "lokator": "tocka 6) Stranice obavezno oznaciti brojevima"
+      },
+      "ruleId": "mef-doktorski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje pocinje od Uvoda",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice obavezno označiti brojevima (prva stranica je stranica Uvod)",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022",
+      "sourcePage": "tocka 6) Stranice obavezno oznaciti brojevima",
+      "scored": true
+    }
+  ]
+}

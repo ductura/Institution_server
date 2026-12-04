@@ -1,0 +1,303 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "pravo-socijalni-rad-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+      "sha256": "f23d811384c5e80415aaf498c023488527d8d93eb6b9b13dc9bc07323535706e",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravo-socijalni-rad-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font glavnog teksta",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--font",
+      "checkId": "font",
+      "label": "Font glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "oblik i velicina slova treba biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman)",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta glavnog teksta",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina fonta glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "oblik i velicina slova treba biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman)",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnog teksta",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored treba biti: 1,5",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine trebaju biti slijedece: 3,5 cm s lijeve strane te 3 cm s desne strane, gore i dolje",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "pravo-social-author",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 13, Navodjenje autora u tekstu"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Referenca u tekstu se stavlja u zagrade, a sadrzi prezime autora i godinu izdanja. Ako je rijec o preciznijem navodu ili citatu u referencu treba ukljuciti i broj stranice.",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 13, Navodjenje autora u tekstu"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "declaration",
+          "label": "izjava o izvornosti",
+          "terms": ["izjava o izvornosti"]
+        },
+        {
+          "key": "toc",
+          "label": "sadržaj",
+          "terms": ["sadržaj", "contents"]
+        },
+        {
+          "key": "abstractHr",
+          "label": "sažetak na hrvatskom",
+          "terms": ["sažetak"]
+        },
+        {
+          "key": "abstractEn",
+          "label": "abstract na engleskom",
+          "terms": ["abstract"]
+        },
+        {
+          "key": "keywordsHr",
+          "label": "ključne riječi",
+          "terms": ["ključne riječi"]
+        },
+        {
+          "key": "keywordsEn",
+          "label": "keywords",
+          "terms": ["keywords", "key words"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "refs",
+          "label": "literatura",
+          "terms": ["literatura", "references"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 2-4 i 7, Struktura zavrsnog rada / Formativni izgled"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Struktura zavrsnog rada: Sazetak, Uvod, Razrada teme po poglavljima, Zakljucak, Literatura, Prilog. Na drugoj stranici se nalazi sadrzaj; Treca stranica sadrzava naslov, sazetak, kljucne rijeci na hrvatskom i engleskom jeziku; Cetvrta stranica sadrzi izjavu o izvornosti.",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 2-4 i 7, Struktura zavrsnog rada / Formativni izgled"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 4 i 6, Formativni izgled / Drugi list (Sadrzaj)"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Na drugoj stranici se nalazi sadrzaj rada i ona se ne numerira; preporucuje se decimalna numeracija poglavlja i odlomaka u poglavljima (npr. 1.1., 1.2.)",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 4 i 6, Formativni izgled / Drugi list (Sadrzaj)"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice trebaju biti oznacene rednim brojem (dolje desno), pri cemu se prva brojcana oznaka stavlja na prvu stranicu uvoda",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "A4 format",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+        "lokator": "paper-size"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "A4 format",
+      "category": "format"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "size": 12,
+        "align": "left",
+        "numberRequired": true,
+        "trailingDot": true,
+        "romanLevelOneAllowed": false,
+        "maxLevel": 5,
+        "levels": {
+          "1": {
+            "bold": true
+          },
+          "2": {
+            "italic": true
+          },
+          "3": {
+            "italic": true
+          },
+          "4": {
+            "italic": true
+          },
+          "5": {
+            "italic": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "glavni naslovi trebaju biti oznaceni masnim slovima (bold), a podnaslovi kosim slovima (italic) s brojcanim oznacavanjem arapskim brojkama, pri cemu je prije naslova, a iza zadnjeg broja potrebno staviti tocku, npr. 1. ...1.2. ...1.2.1... (najvise 5 u nizu)",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (broj stranica)",
+      "vrijednost": {
+        "min": 20,
+        "max": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 2, Opce napomene"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (broj stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ukupna duljina zavrsnog rada treba biti u rasponu izmedju 20 i 30 stranica teksta.",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 2, Opce napomene"
+    }
+  ]
+}
