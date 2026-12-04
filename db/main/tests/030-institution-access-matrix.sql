@@ -655,6 +655,8 @@ SELECT bag_eq(
     'refuse_notice_read_change()',
     'mark_notice_read(p_assignment_id uuid) definer app',
     'student_assignments() definer app',
+    -- SRV-MOJI-ZADACI-NAPREDAK (Ductus#2063): the progress of the caller's own works.
+    'student_assignment_progress() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
     -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
@@ -3813,6 +3815,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.set_work_interview_appointment(text,uuid,text,timestamp with time zone)'),
   ('institution.set_work_language(uuid,uuid,text)'), ('institution.source_notes(text,uuid,text,uuid,jsonb)'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
+  -- SRV-MOJI-ZADACI-NAPREDAK: every role, relation and institution cell is in 318-student-assignment-progress.sql.
+  ('institution.student_assignment_progress()'),
   -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.
   ('institution.actor_reads_faculty_rules_as_student()'), ('institution.student_faculty_rule_versions()'),
   -- SRV-ED-ROK-FAKULTETA: every role, relation and institution cell is in 315-faculty-exam-term.sql.

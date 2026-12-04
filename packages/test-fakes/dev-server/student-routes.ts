@@ -6,7 +6,11 @@ import { randomUUID } from "node:crypto";
 import { Value } from "@sinclair/typebox/value";
 
 import { WorkSourceRecord } from "../../../server/contracts/index.ts";
-import { enabledCheckIdsFor } from "../../../server/domain/index.ts";
+import {
+  documentWordCount,
+  enabledCheckIdsFor,
+  validateVersionedDocument,
+} from "../../../server/domain/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
 
@@ -127,6 +131,54 @@ export const STUDENT_HANDLERS: Handlers = {
           a.dueAt.localeCompare(b.dueAt) ||
           a.assignmentId.localeCompare(b.assignmentId),
       );
+    return { status: 200, body: { assignments } };
+  },
+  // SRV-MOJI-ZADACI-NAPREDAK: the progress of the caller's own works. The fake
+  // keeps no seen marks, so every teacher comment or open revision request
+  // counts as unread; milestone revision requests are not modelled here.
+  "student.assignment-progress.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignments = studentAssignments(state, account)
+      .map((a) => {
+        const work = state.works.find((w) => w.assignmentId === a.id && w.studentId === account.id);
+        if (work === undefined) {
+          return {
+            assignmentId: a.id,
+            wordCount: null,
+            lastEditedAt: null,
+            hasFeedback: false,
+            feedbackUnread: false,
+          };
+        }
+        let wordCount: number | null = null;
+        try {
+          const checked = validateVersionedDocument(
+            JSON.parse(Buffer.from(work.document, "base64").toString("utf8")),
+          );
+          wordCount = checked.ok ? documentWordCount(checked.doc) : null;
+        } catch {
+          wordCount = null;
+        }
+        const feedback =
+          state.comments.some(
+            (c) =>
+              c.documentId === work.documentId && c.authorId !== account.id && c.deletedAt === null,
+          ) ||
+          state.revisionRequests.some(
+            (r) =>
+              r.documentId === work.documentId &&
+              r.openerId !== account.id &&
+              r.state !== "withdrawn",
+          );
+        return {
+          assignmentId: a.id,
+          wordCount,
+          lastEditedAt: work.lastChangeAt,
+          hasFeedback: feedback,
+          feedbackUnread: feedback,
+        };
+      })
+      .sort((a, b) => a.assignmentId.localeCompare(b.assignmentId));
     return { status: 200, body: { assignments } };
   },
   "student.assignment-work.get": ({ state, account }) => {
