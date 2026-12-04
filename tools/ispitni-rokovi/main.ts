@@ -1,8 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 
 import { createFetcher } from "./fetcher.ts";
+import { writeOutputs } from "./output.ts";
 import { runCollector } from "./run.ts";
 import { loadSources } from "./sources.ts";
 import type { RunState } from "./types.ts";
@@ -37,12 +38,8 @@ const result = await runCollector({
   now: () => new Date(),
 });
 
-mkdirSync(outDir, { recursive: true });
-for (const proposal of result.proposals) {
-  const key = proposal.faculties[0]?.key ?? "nepoznato";
-  writeFileSync(join(outDir, `${key}.json`), `${JSON.stringify(proposal, null, 2)}\n`);
-}
-writeFileSync(join(outDir, "izvjestaj.json"), `${JSON.stringify(result.report, null, 2)}\n`);
+writeOutputs(outDir, result);
+mkdirSync(dirname(statePath), { recursive: true });
 writeFileSync(statePath, `${JSON.stringify(result.state, null, 2)}\n`);
 
 const manual = result.report.faculties.filter((f) => f.status === "manual");

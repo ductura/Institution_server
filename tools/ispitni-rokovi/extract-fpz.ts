@@ -62,6 +62,9 @@ const MONTH_ABBR = [
 
 const PERIOD =
   /(\d{1,2})\.(?:(\d{1,2})\.)?–(\d{1,2})\.(\d{1,2})\. (ZIMSKI|LJETNI|JESENSKI) ISPITNI ROK \(DVA TERMINA\)(?::? (\d{1,2})\.(?:(\d{1,2})\.)?–(\d{1,2})\.(\d{1,2})\. prvi termin i (\d{1,2})\.(?:(\d{1,2})\.)?–(\d{1,2})\.(\d{1,2})\. drugi termin)?/g;
+// `(drugi termin)` is the second line of a period that is already read from its first line.
+const PERIOD_HEADING = /(?:ZIMSKI|LJETNI|JESENSKI) ISPITNI ROK(?! \(drugi termin\))/g;
+const EXTRA_HEADING = /IZVANREDNI ISPITNI ROK/g;
 const EXTRA =
   /(\d{1,2})\.(\d{1,2})\. IZVANREDNI ISPITNI ROK \((\d{1,2}):(\d{2}) - (\d{1,2}):(\d{2}) sati\)/g;
 
@@ -134,6 +137,22 @@ function fromCalendar(
           scopeNote: WRITTEN_SCOPE,
         });
       });
+    }
+    // Every period named in the calendar must be understood; a line in an unknown shape
+    // would otherwise silently disappear from an accepted calendar.
+    const recognised = [...body.matchAll(PERIOD)].length;
+    const named = [...body.matchAll(PERIOD_HEADING)].length;
+    if (named !== recognised) {
+      problems.push(
+        `FPZ PDF: ${named - recognised} ispitnih razdoblja nije prepoznato (${section.year}.)`,
+      );
+    }
+    const extraNamed = [...body.matchAll(EXTRA_HEADING)].length;
+    const extraRecognised = [...body.matchAll(EXTRA)].length;
+    if (extraNamed !== extraRecognised) {
+      problems.push(
+        `FPZ PDF: ${extraNamed - extraRecognised} izvanrednih rokova nije prepoznato (${section.year}.)`,
+      );
     }
     for (const m of body.matchAll(EXTRA)) {
       const month = Number(m[2]);

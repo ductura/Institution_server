@@ -4,19 +4,59 @@ import type { FetchedSource } from "./types.ts";
 
 export const USER_AGENT = "DucturaRokovi/1";
 export const MIN_INTERVAL_MS = 5_000;
-const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 30_000;
 
 export type FetchFn = (
   url: string,
   init: { headers: Record<string, string>; signal: AbortSignal; redirect: "error" },
-) => Promise<{ status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+) => Promise<{
+  status: number;
+  /** Read chunk by chunk when present, so the size limit applies while the body is downloaded. */
+  body?: ReadableStream<Uint8Array> | null;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}>;
 
 export type FetcherDeps = {
   fetchFn: FetchFn;
   now: () => number;
   sleep: (ms: number) => Promise<void>;
+  /** Response size limit in bytes (default 10 MiB); tests lower it. */
+  maxBytes?: number;
 };
+
+class TooLargeError extends Error {}
+
+async function readBody(
+  response: Awaited<ReturnType<FetchFn>>,
+  maxBytes: number,
+): Promise<Uint8Array> {
+  if (!response.body) {
+    const all = new Uint8Array(await response.arrayBuffer());
+    if (all.byteLength > maxBytes) throw new TooLargeError();
+    return all;
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      throw new TooLargeError();
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
 
 export type FetchResult =
   | { ok: true; source: FetchedSource }
@@ -86,6 +126,7 @@ export function robotsAllows(rules: Rule[], path: string): boolean {
 
 /** Polite fetcher: robots.txt, one request per 5 s per host, fixed User-Agent, no cookies. */
 export function createFetcher(deps: FetcherDeps) {
+  const maxBytes = deps.maxBytes ?? MAX_BYTES;
   const lastRequest = new Map<string, number>();
   const robots = new Map<string, Rule[] | { deny: string }>();
 
@@ -107,8 +148,9 @@ export function createFetcher(deps: FetcherDeps) {
         signal: controller.signal,
         redirect: "error",
       });
-      // The body is read before the timer is cleared, so a stalled download is aborted too.
-      return { status: response.status, bytes: new Uint8Array(await response.arrayBuffer()) };
+      // The body is read before the timer is cleared, so a stalled download is aborted too,
+      // and reading stops as soon as it exceeds the limit.
+      return { status: response.status, bytes: await readBody(response, maxBytes) };
     } finally {
       clearTimeout(timer);
     }
@@ -150,12 +192,12 @@ export function createFetcher(deps: FetcherDeps) {
       if (response.status !== 200)
         return { ok: false, code: "HTTP_STATUS", detail: `${response.status} ${url}` };
       const { bytes } = response;
-      if (bytes.byteLength > MAX_BYTES) return { ok: false, code: "TOO_LARGE", detail: url };
       return {
         ok: true,
         source: { url, bytes, sha256: createHash("sha256").update(bytes).digest("hex") },
       };
     } catch (error) {
+      if (error instanceof TooLargeError) return { ok: false, code: "TOO_LARGE", detail: url };
       return {
         ok: false,
         code: "NETWORK",

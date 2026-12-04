@@ -119,4 +119,59 @@ describe("createFetcher", () => {
       vi.useRealTimers();
     }
   });
+
+  it("stops reading a body that exceeds the limit and cancels the stream", async () => {
+    let cancelled = false;
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(new Uint8Array(400));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const fetchFn: FetchFn = async (url) =>
+      url.endsWith("/robots.txt")
+        ? { status: 404, arrayBuffer: async () => new ArrayBuffer(0) }
+        : {
+            status: 200,
+            body: stream,
+            arrayBuffer: async () => {
+              throw new Error("whole body must not be buffered");
+            },
+          };
+    const fetcher = createFetcher({
+      fetchFn,
+      now: () => Date.now(),
+      sleep: async () => undefined,
+      maxBytes: 1_000,
+    });
+    expect(await fetcher.get("https://a.test/big")).toMatchObject({
+      ok: false,
+      code: "TOO_LARGE",
+    });
+    expect(cancelled).toBe(true);
+    expect(pulled).toBeLessThan(10);
+  });
+
+  it("reads a streamed body within the limit", async () => {
+    const fetchFn: FetchFn = async (url) => ({
+      status: url.endsWith("/robots.txt") ? 404 : 200,
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("ab"));
+          controller.enqueue(new TextEncoder().encode("c"));
+          controller.close();
+        },
+      }),
+      arrayBuffer: async () => new ArrayBuffer(0),
+    });
+    const fetcher = createFetcher({ fetchFn, now: () => Date.now(), sleep: async () => undefined });
+    const result = await fetcher.get("https://a.test/x");
+    expect(result.ok && result.source.sha256).toBe(
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    );
+  });
 });

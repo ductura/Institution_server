@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { createFetcher, type FetchFn } from "./fetcher.ts";
+import { extractFpz } from "./extract-fpz.ts";
+import { pdfToText } from "./pdf-text.ts";
 import { runCollector } from "./run.ts";
 import { loadSources } from "./sources.ts";
 import type { Proposal, RunState } from "./types.ts";
@@ -272,5 +274,29 @@ describe("runCollector with the saved ERF and FPZ snapshots", () => {
     expect(out.report.faculties[0]?.status).toBe("manual");
     expect(out.report.faculties[0]?.manualReasons.join(" ")).toContain("Ljetni ispitni rok");
     expect(out.proposals).toEqual([]);
+  });
+
+  it("reports FPZ calendar periods it cannot read instead of accepting the rest", async () => {
+    const original = fixture("fpz-akademski-kalendar.pdf");
+    const text = await pdfToText(new Uint8Array(original));
+    expect(text).not.toBeNull();
+    const mangled = (text ?? "").replace(
+      "LJETNI ISPITNI ROK (DVA TERMINA)",
+      "LJETNI ISPITNI ROK (PO DOGOVORU)",
+    );
+    const out = extractFpz({
+      pageHtml: fixture("fpz-ispitni-rokovi.html").toString("utf8"),
+      pageUrl: "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+      calendarText: mangled,
+      calendarUrl: FPZ_PDF,
+    });
+    expect(out.problems.join(" ")).toContain("ispitnih razdoblja nije prepoznato");
+    const clean = extractFpz({
+      pageHtml: fixture("fpz-ispitni-rokovi.html").toString("utf8"),
+      pageUrl: "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+      calendarText: text ?? "",
+      calendarUrl: FPZ_PDF,
+    });
+    expect(clean.problems.join(" ")).not.toContain("nije prepoznato");
   });
 });
