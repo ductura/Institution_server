@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "agr-doktorski",
+  "profil": "agr-doktorski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/agr-doktorski/drafts/agr-doktorski.json",
+      "sha256": "ce3d86b5a17a03ae6ecca9e003b733247d73bc2351054d4e6cd333e73b0b8a90"
+    },
+    {
+      "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+      "sha256": "7d88702516094d932f4eac67a91bf49d8119c214cc6aa56f03954b4e9bcd0f4c",
+      "sourceId": "agr-upute-doktorski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "agr-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "agr-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina pisma: 12 tipografskih tocaka",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "agr-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "agr-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "agr-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine (tijelo)",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "agr-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine (tijelo)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm; Gornja i donja margina: 2,5 cm",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "agr-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Opce upute"
+      },
+      "ruleId": "agr-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210 mm x 297 mm)",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Opce upute",
+      "scored": true
+    },
+    {
+      "id": "agr-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Opce upute"
+      },
+      "ruleId": "agr-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane. Broje se sve stranice od Uvoda do kraja rada",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Opce upute",
+      "scored": true
+    },
+    {
+      "id": "agr-doktorski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Rad mora sadrzavati"
+      },
+      "ruleId": "agr-doktorski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati: (...) Sadrzaj",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "agr-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (struka/harvard)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Popis literature"
+      },
+      "ruleId": "agr-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (struka/harvard)",
+      "category": "citation",
+      "quote": "Navoenje literature treba biti u skladu s uputama za casopis Agriculturae Conspectus Scientificus (harvardski nacin)",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Popis literature"
+    },
+    {
+      "id": "agr-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline doktorskog rada",
+      "vrijednost": [
+        "ocjena rada",
+        "podaci o mentoru",
+        "sazetak (HR i EN)",
+        "sadrzaj",
+        "uvod",
+        "pregled literature",
+        "rasprava",
+        "popis literature",
+        "prilozi",
+        "zivotopis"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+        "lokator": "odjeljak Rad mora sadrzavati"
+      },
+      "ruleId": "agr-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline doktorskog rada",
+      "category": "structure",
+      "quote": "Rad mora sadrzavati: Ocjena / mentor / Sazetak (HR i EN) / Sadrzaj / Uvod / Pregled literature / Rasprava / Popis literature / Prilozi / Zivotopis",
+      "sourceId": "agr-upute-doktorski-2026",
+      "sourcePage": "odjeljak Rad mora sadrzavati"
+    }
+  ]
+}

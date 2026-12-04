@@ -1,0 +1,43 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "adu",
+  "profil": "adu-produkcija-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/adu/drafts/adu-produkcija-diplomski.json",
+      "sha256": "f40858dffcf9aa8741140a53f8b89365c7620255748dc30936e6a011b437d08c"
+    },
+    {
+      "datoteka": "data/sources/adu/adu-produkcija-pravilnik-2017.doc",
+      "sha256": "68ca344db6c1e2cb05ce299d114639c544b0f6de48f5ebb7314b82d8a213e53b",
+      "sourceId": "adu-produkcija-pravilnik-2017"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "adu-produkcija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg teorijskog diplomskog rada (40-50 kartica)",
+      "vrijednost": {
+        "min": 40,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-produkcija-pravilnik-2017.doc",
+        "lokator": "Odjeljak 6.3 Diplomski rad"
+      },
+      "ruleId": "adu-produkcija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg teorijskog diplomskog rada (40-50 kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Svaki student MA studija Odsjeka produkcije duzan je u 4. semestru napisati teorijski diplomski rad opsega 40-50 kartica, napisan u skladu sa sveucilisnim pravilima pisanja diplomskih radova.",
+      "sourceId": "adu-produkcija-pravilnik-2017",
+      "sourcePage": "Odjeljak 6.3 Diplomski rad",
+      "scored": true
+    }
+  ]
+}

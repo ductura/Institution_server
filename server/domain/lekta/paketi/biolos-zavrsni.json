@@ -1,0 +1,145 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "biolos",
+  "profil": "biolos-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/biolos/drafts/biolos-zavrsni.json",
+      "sha256": "806a295941b9e78c973ab84ed0972a7a254badf3cbcf1b9d077f86d20e631a32"
+    },
+    {
+      "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+      "sha256": "eeb93c1ed214c9f2c7c5e4eeedb7918ec501a503777ebe21327b886a93664fd8",
+      "sourceId": "biolos-pravilnik-zavrsni-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "biolos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
+      },
+      "ruleId": "biolos-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Fontom Times New Roman ili Arial velicine slova 12 pt te proreda 1,5.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog \"Upute za izradu zavrsnog rada\", str. 4",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
+      },
+      "ruleId": "biolos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Fontom Times New Roman ili Arial velicine slova 12 pt te proreda 1,5.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog \"Upute za izradu zavrsnog rada\", str. 4",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
+      },
+      "ruleId": "biolos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Fontom Times New Roman ili Arial velicine slova 12 pt te proreda 1,5.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog \"Upute za izradu zavrsnog rada\", str. 4",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
+      },
+      "ruleId": "biolos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Fontom Times New Roman ili Arial velicine slova 12 pt te proreda 1,5.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog \"Upute za izradu zavrsnog rada\", str. 4",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
+      },
+      "ruleId": "biolos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Fontom Times New Roman ili Arial velicine slova 12 pt te proreda 1,5.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog \"Upute za izradu zavrsnog rada\", str. 4",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (donji desni kut, od Uvoda)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu zavrsnog rada\", odjeljak 6. Sadrzaj rada (str. 6 PDF-a)"
+      },
+      "ruleId": "biolos-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica (donji desni kut, od Uvoda)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica započinje na prvoj stranici Uvoda završnog rada, a numeriraju se sve stranice s tekstom, slikama i tablicama. Brojevi stranica ispisuju se u donjem desnom kutu.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog \"Upute za izradu zavrsnog rada\", odjeljak 6. Sadrzaj rada (str. 6 PDF-a)",
+      "scored": true
+    }
+  ]
+}

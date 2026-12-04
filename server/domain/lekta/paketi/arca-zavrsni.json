@@ -1,0 +1,130 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "arca",
+  "profil": "arca-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/arca/drafts/arca-zavrsni.json",
+      "sha256": "def9419982d6a564dbf4a232157b1e07a6f24ac322978cc6d28f5bbf9490fa86"
+    },
+    {
+      "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+      "sha256": "1e17ff9505c307ef0244f1a73ffe489af5983b7fb8e2c72ef6806c51b8dffa55",
+      "sourceId": "arca-pravilnik-zavrsni-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "arca-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog 3 (naslovnica), str. 9 PDF-a"
+      },
+      "ruleId": "arca-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Napomena: prva stranica završnog rada identična je naslovnoj stranici, format papira A4.",
+      "sourceId": "arca-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog 3 (naslovnica), str. 9 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "arca-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog 3 (Napomene za daljnje stranice), str. 11 PDF-a"
+      },
+      "ruleId": "arca-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice završnog rada se numeriraju, a tablice i slike numeriraju i opisuju.",
+      "sourceId": "arca-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog 3 (Napomene za daljnje stranice), str. 11 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "arca-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj", "kazalo"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak", "summary"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "bit",
+          "label": "Bit",
+          "terms": ["bit"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog 3 (Napomene za daljnje stranice), str. 10-11 PDF-a"
+      },
+      "ruleId": "arca-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "treća stranica – sadržaj završnog rada s nazivima poglavlja, podpoglavlja, naslove i podnaslove s rednim brojem stranice na kojoj se nalaze [...] • Sažetak [...] • Uvod • Bit • Zaključak • Literatura – popis korištene literature",
+      "sourceId": "arca-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog 3 (Napomene za daljnje stranice), str. 10-11 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "arca-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Prilog 3 (naslovnica), str. 9-10 PDF-a"
+      },
+      "ruleId": "arca-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "quote": "VELEUČILIŠTE ARCA (Times New Roman 14 Pt Bold-Center) [...] IME I PREZIME (Times New Roman 18 pt Bold-Center) [...] ZAVRŠNI RAD (Times New Roman 14 Pt Bold-Center)",
+      "sourceId": "arca-pravilnik-zavrsni-2023",
+      "sourcePage": "Prilog 3 (naslovnica), str. 9-10 PDF-a",
+      "scored": false
+    }
+  ]
+}

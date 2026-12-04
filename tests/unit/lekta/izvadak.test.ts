@@ -176,14 +176,46 @@ describe("shipped per-profile packages", () => {
     ]),
   );
 
-  it("is the sample of three profiles and parses as a catalogue", () => {
-    expect(Object.keys(raw).sort()).toEqual(["efzg-zavrsni", "fer-zavrsni", "fpz-zavrsni"]);
-    const catalog = parseLektaCatalog(raw, LEKTA_PROFILE_IDS);
+  it("keeps the sample of three, names each file after its profil and parses as a catalogue", () => {
+    for (const sample of ["fpz-zavrsni", "efzg-zavrsni", "fer-zavrsni"])
+      expect(Object.keys(raw)).toContain(sample);
+    for (const [name, pkg] of Object.entries<{ profil: string }>(raw))
+      expect(pkg.profil).toBe(name);
+    // Profiles outside LEKTA_PROFILE_IDS (settings lane, part of the catalogue contract)
+    // are checked as single packages below; they join the catalogue when that list grows.
+    const known = Object.fromEntries(
+      Object.entries(raw).filter(([name]) => LEKTA_PROFILE_IDS.includes(name)),
+    );
+    const catalog = parseLektaCatalog(known, LEKTA_PROFILE_IDS);
     expect(catalog.ok).toBe(true);
     if (!catalog.ok) return;
     for (const pkg of Object.values(catalog.value)) {
       expect(pkg.lektaCommit).toBe("d340aca91352");
       expect(pkg.pravila.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("every shipped package is valid and pinned to one commit", () => {
+    for (const [name, pkg] of Object.entries(raw)) {
+      const parsed = parseLektaPackage(pkg);
+      expect(parsed.ok, name).toBe(true);
+      if (parsed.ok) {
+        expect(parsed.value.lektaCommit, name).toBe("d340aca91352");
+        expect(parsed.value.pravila.length, name).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("drift: recorded hashes give no drift and one changed source is named, for every package", () => {
+    for (const [name, pkg] of Object.entries(raw)) {
+      const parsed = parseLektaPackage(pkg);
+      if (!parsed.ok) throw new Error(name);
+      const hashes = Object.fromEntries(parsed.value.izvori.map((s) => [s.datoteka, s.sha256]));
+      expect(lektaDrift(parsed.value, hashes), name).toEqual([]);
+      const first = parsed.value.izvori[0]?.datoteka as string;
+      expect(lektaDrift(parsed.value, { ...hashes, [first]: "0".repeat(64) }), name).toEqual([
+        first,
+      ]);
     }
   });
 
