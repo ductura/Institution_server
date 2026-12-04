@@ -103,7 +103,10 @@ describe("server/server.ts startup and shutdown of metrics", () => {
     expect(ENTRY_TEXT).toMatch(
       /const problems = \[(?:(?!\n\];)[\s\S])*\.\.\.metricsIntervalProblems\(process\.env\),/u,
     );
-    expect(ENTRY_TEXT).toMatch(/hooks: serverShutdownHooks\(\{ metrics, databases \}\)/u);
+    // EVID-ZIG-PREDAJE: the receipt time stamping is handed over too; the order stays in http.
+    expect(ENTRY_TEXT).toMatch(
+      /hooks: serverShutdownHooks\(\{ metrics, databases, timeStamping: submissionDeps\.timeStamping \}\)/u,
+    );
     expect(ENTRY_TEXT).not.toMatch(/hooks: \[/u);
   });
 

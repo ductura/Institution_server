@@ -194,7 +194,6 @@ import {
   createEvidenceReplayRouteFor,
   createSubmissionRouteFor,
   submissionTimeStampingFor,
-  submissionTimeStampingShutdownHooks,
   createDeclarationRequiredRoutesFor,
   createProfileToolsRoutesFor,
   createDeclarationQuestionRoutesFor,
@@ -812,10 +811,7 @@ async function main(): Promise<void> {
     coordinator: shutdown,
     listener: running,
     // EVID-ZIG-PREDAJE: the receipt time stamps still running are written first.
-    hooks: [
-      ...submissionTimeStampingShutdownHooks(submissionDeps.timeStamping),
-      ...serverShutdownHooks({ metrics, databases }),
-    ],
+    hooks: serverShutdownHooks({ metrics, databases, timeStamping: submissionDeps.timeStamping }),
     exit: (code) => process.exit(code),
   });
   // Announced only once the signals are handled: a SIGTERM sent on this line
