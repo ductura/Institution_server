@@ -469,6 +469,7 @@ SELECT bag_eq(
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
         'faculty_exam_term: faculty_exam_term_immutable 27 O', 'faculty_exam_term: faculty_exam_term_no_truncate 34 O',
+        'faculty_exam_term: faculty_exam_term_parent 7 O',
         'institution_role: institution_role_admin_appointed 5 O', 'institution_role: institution_role_admin_reappointed 17 O',
         'institution_role: institution_role_keeps_admin 17 O',
         'notice_acknowledgment: notice_acknowledgment_fingerprint_immutable 19 O',
@@ -671,6 +672,14 @@ SELECT bag_eq(
     'add_faculty_exam_term(p_name text, p_starts_on date, p_source_url text) definer app',
     'withdraw_faculty_exam_term(p_term_id uuid) definer app',
     'student_nearest_faculty_exam_term() definer app',
+    -- SRV-ROK-V2: periods with an end and a kind, written windows, the student's view on a day (315).
+    'is_exam_term_note(p_note text)',
+    'guard_exam_term_parent()',
+    'faculty_exam_terms_v2() definer app',
+    'add_faculty_exam_term_v2(p_name text, p_starts_on date, p_ends_on date, p_kind text, p_granularity text, p_parent_id uuid, p_scope_note text, p_source_url text) definer app',
+    'zagreb_day(p_at timestamp with time zone)',
+    'exam_terms_on(p_institution_id uuid, p_day date)',
+    'student_faculty_exam_terms_v2() definer app',
     'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
     -- NAS-KOLEGIJ-SRV (Ductus#2063): a teacher opens a course as a fallback; the administrator keeps or merges it.
     'course_label_key(p_name text)',
@@ -3798,6 +3807,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-ED-ROK-FAKULTETA: every role, relation and institution cell is in 315-faculty-exam-term.sql.
   ('institution.add_faculty_exam_term(text,date,text)'), ('institution.faculty_exam_terms()'),
   ('institution.student_nearest_faculty_exam_term()'), ('institution.withdraw_faculty_exam_term(uuid)'),
+  -- SRV-ROK-V2: every role, relation, institution and day cell is in 315-faculty-exam-term.sql.
+  ('institution.add_faculty_exam_term_v2(text,date,date,text,text,uuid,text,text)'),
+  ('institution.faculty_exam_terms_v2()'), ('institution.student_faculty_exam_terms_v2()'),
   ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
