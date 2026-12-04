@@ -48,22 +48,33 @@ AS $$
      AND p_note !~ E'[    -     　﻿]$'
 $$;
 
+-- The table is small (at most 500 standing terms an institution, entered by
+-- hand) and written only by the definers below, so the scans and locks of the
+-- checks, the key and the index are short.
 ALTER TABLE institution.faculty_exam_term
   ADD COLUMN ends_on date CHECK (ends_on BETWEEN DATE '2000-01-01' AND DATE '2099-12-31'),
   ADD COLUMN kind text CHECK (kind IN ('regular', 'preterm', 'extraordinary')),
   ADD COLUMN granularity text NOT NULL DEFAULT 'period' CHECK (granularity IN ('period', 'written_window')),
   ADD COLUMN parent_id uuid,
   ADD COLUMN scope_note text CHECK (institution.is_exam_term_note(scope_note)),
+  -- squawk-ignore constraint-missing-not-valid, disallowed-unique-constraint
   ADD CONSTRAINT faculty_exam_term_id_institution_key UNIQUE (id, institution_id),
   -- A legacy term has neither an end nor a kind, a v2 term both.
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT faculty_exam_term_v2_whole CHECK ((ends_on IS NULL) = (kind IS NULL)),
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT faculty_exam_term_ends_after CHECK (ends_on >= starts_on),
   -- A written window is exactly a subterm, and only a v2 term has subterms or is one.
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT faculty_exam_term_window_parent CHECK ((parent_id IS NULL) = (granularity = 'period')),
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT faculty_exam_term_v2_only CHECK (ends_on IS NOT NULL OR (parent_id IS NULL AND scope_note IS NULL)),
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT faculty_exam_term_not_own_parent CHECK (parent_id <> id),
+  -- squawk-ignore constraint-missing-not-valid, adding-foreign-key-constraint
   ADD CONSTRAINT faculty_exam_term_parent_fkey FOREIGN KEY (parent_id, institution_id)
     REFERENCES institution.faculty_exam_term (id, institution_id);
+-- squawk-ignore require-concurrent-index-creation
 CREATE INDEX faculty_exam_term_parent_idx ON institution.faculty_exam_term (parent_id) WHERE parent_id IS NOT NULL;
 
 -- Only the withdrawal changes a row, once, and nothing else of it (the v2
