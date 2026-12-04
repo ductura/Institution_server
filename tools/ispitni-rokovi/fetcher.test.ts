@@ -46,6 +46,59 @@ describe("robots.txt", () => {
     );
     expect(rules).toEqual([{ allow: false, path: "/a" }]);
   });
+  it("compares paths after percent decoding and NFC (RFC 9309 §2.2.2)", () => {
+    const rules =
+      parseRobots("User-agent: *\nDisallow: /studiranje/\nDisallow: /zaštićeno/\n") ?? [];
+    expect(robotsAllows(rules, "/%73tudiranje/akademski_zivot/nastava/ispiti")).toBe(false);
+    expect(robotsAllows(rules, "/%73%74udiranje/x")).toBe(false);
+    // new URL() gives the encoded form; lower-case hex and a decomposed rule are the same path.
+    expect(robotsAllows(rules, new URL("https://a.test/zaštićeno/x").pathname)).toBe(false);
+    expect(robotsAllows(rules, "/za%c5%a1ti%c4%87eno/x")).toBe(false);
+    expect(robotsAllows(rules, "/zaštićeno/x")).toBe(false);
+    const nfd = parseRobots("User-agent: *\nDisallow: /zaštićeno/\n") ?? [];
+    expect(robotsAllows(nfd, new URL("https://a.test/zaštićeno/x").pathname)).toBe(false);
+    // Reserved characters keep their escape: %2F is not a path separator.
+    const slash = parseRobots("User-agent: *\nDisallow: /a/b\n") ?? [];
+    expect(robotsAllows(slash, "/a%2Fb")).toBe(true);
+    expect(robotsAllows(rules, "/ispiti")).toBe(true);
+  });
+  it("matches rule paths case-sensitively but fields and agents case-insensitively", () => {
+    const rules = parseRobots("USER-AGENT: ducturarokovi\nDISALLOW: /Tajno\n") ?? [];
+    expect(robotsAllows(rules, "/Tajno/a")).toBe(false);
+    expect(robotsAllows(rules, "/tajno/a")).toBe(true);
+  });
+  it("does not take another agent's group as ours, nor an empty agent value", () => {
+    const rules =
+      parseRobots(
+        "User-agent: D\nDisallow: /\n\nUser-agent: DucturaRokoviX\nDisallow: /\n\nUser-agent: *\nDisallow: /x\n",
+      ) ?? [];
+    expect(robotsAllows(rules, "/a")).toBe(true);
+    expect(robotsAllows(rules, "/x")).toBe(false);
+    const versioned = parseRobots("User-agent: DucturaRokovi/1\nDisallow: /a\n") ?? [];
+    expect(robotsAllows(versioned, "/a")).toBe(false);
+  });
+  it("merges every group that names us and every * group", () => {
+    const rules =
+      parseRobots(
+        "User-agent: *\nDisallow: /a\n\nUser-agent: Googlebot\nDisallow: /b\n\nUser-agent: *\nDisallow: /c\n",
+      ) ?? [];
+    expect(robotsAllows(rules, "/a")).toBe(false);
+    expect(robotsAllows(rules, "/b")).toBe(true);
+    expect(robotsAllows(rules, "/c")).toBe(false);
+    const shared = parseRobots("User-agent: Googlebot\nUser-agent: DucturaRokovi\nDisallow: /d\n");
+    expect(robotsAllows(shared ?? [], "/d")).toBe(false);
+  });
+  it("an empty Disallow allows all; the longer of Allow and Disallow wins; * and $", () => {
+    expect(robotsAllows(parseRobots("User-agent: *\nDisallow:\n") ?? [], "/x")).toBe(true);
+    const rules = parseRobots("User-agent: *\nAllow: /p\nDisallow: /p/q\nAllow: /*.html$\n") ?? [];
+    expect(robotsAllows(rules, "/p/r")).toBe(true);
+    expect(robotsAllows(rules, "/p/q/s")).toBe(false);
+    expect(robotsAllows(rules, "/p/q/s.html")).toBe(true);
+    expect(robotsAllows(rules, "/p/q/s.html?x")).toBe(false);
+  });
+  it("reads a file with a byte order mark", () => {
+    expect(parseRobots("﻿User-agent: *\nDisallow: /a\n")).toEqual([{ allow: false, path: "/a" }]);
+  });
   it("does not read a file with a line it does not understand (fail closed)", () => {
     // A misspelt rule, a line without a field, a rule outside any group.
     expect(parseRobots("User-agent: *\nDisalow: /\n")).toBeNull();
@@ -78,6 +131,23 @@ describe("createFetcher", () => {
       ok: false,
       code: "ROBOTS_DISALLOW",
     });
+    expect(log.map((r) => r.url)).toEqual(["https://a.test/robots.txt"]);
+  });
+
+  it("does not request a forbidden path written with escapes or Croatian letters", async () => {
+    const { fetcher, log } = setup({
+      "https://a.test/robots.txt": {
+        status: 200,
+        body: "User-agent: *\nDisallow: /studiranje/\nDisallow: /zaštićeno/\n",
+      },
+    });
+    for (const url of [
+      "https://a.test/%73tudiranje/akademski_zivot/nastava/ispiti",
+      "https://a.test/zaštićeno/kalendar.pdf",
+      "https://a.test/za%c5%a1ti%c4%87eno/kalendar.pdf",
+    ]) {
+      expect(await fetcher.get(url)).toMatchObject({ ok: false, code: "ROBOTS_DISALLOW" });
+    }
     expect(log.map((r) => r.url)).toEqual(["https://a.test/robots.txt"]);
   });
 

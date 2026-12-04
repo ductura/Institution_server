@@ -510,6 +510,21 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       );
     });
 
+    it("ERF: a restriction on its own line goes to a person, not into the scope note", async () => {
+      // Without the scope check these lines carry no date, so the source was accepted as
+      // "svi studiji" while the page narrows it.
+      for (const restriction of [
+        "Napomena: rokovi vrijede samo za kolegije ljetnog semestra.",
+        "Ovi rokovi odnose se na preddiplomski studij.",
+        "Ne važi za studente prve godine.",
+      ]) {
+        await expectManual(
+          erf().replace("<p>Zimski ispitni rok:", `<p>${restriction}</p><p>Zimski ispitni rok:`),
+          `redak s ograničenjem nije prepoznat: „${restriction}`,
+        );
+      }
+    });
+
     it("ERF: the registration rule with changed wording is not read as the old rule", async () => {
       await expectManual(
         erf().replace("do 12 sati zadnjeg", "do 10 sati zadnjeg"),

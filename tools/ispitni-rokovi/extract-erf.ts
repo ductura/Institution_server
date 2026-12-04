@@ -29,6 +29,13 @@ const REGISTRATION =
  */
 const CALENDAR_WORDS =
   /predrok|\brok\b|\brokovi\b.*\d|ak\. ?god|\d{1,2}\.\s?\d{1,2}\.|\bdo \d{1,2}(?:[:.]\d{2})? sat/i;
+/**
+ * A line none of the rules read must not narrow or widen who the terms apply to either:
+ * a semester, a study programme, a year of study, "samo", "vrijedi", "osim" or "odnosi se
+ * na" sends it to a person, so a separate restriction is never dropped silently.
+ */
+const SCOPE_WORDS =
+  /semest|studij|godin|godišt|\bsamo\b|vrijed|\bva[žz][ie]\b|\bosim\b|\bizuzev|odnos[ie] se na/i;
 /** Quoted source text in a problem is cut, so a report stays readable. */
 const quote = (text: string) => (text.length > 160 ? `${text.slice(0, 157)}…` : text);
 
@@ -138,6 +145,8 @@ export function extractErf(html: string, pageUrl: string): Extraction {
     }
     if (CALENDAR_WORDS.test(line)) {
       problems.push(`ERF: redak s podacima o rokovima nije prepoznat: „${quote(line)}”`);
+    } else if (SCOPE_WORDS.test(line)) {
+      problems.push(`ERF: redak s ograničenjem nije prepoznat: „${quote(line)}”`);
     }
   }
 

@@ -68,6 +68,70 @@ export type FetchResult =
 
 type Rule = { allow: boolean; path: string };
 
+const UNRESERVED = /^[A-Za-z0-9\-._~]$/;
+const ESCAPES = /(?:%[0-9A-Fa-f]{2})+/g;
+
+/** Decodes one run of percent escapes: unreserved ASCII and valid UTF-8 become characters. */
+function decodeRun(run: string): string {
+  const bytes = run
+    .slice(1)
+    .split("%")
+    .map((hex) => Number.parseInt(hex, 16));
+  const escape = (b: number) => `%${b.toString(16).toUpperCase().padStart(2, "0")}`;
+  let out = "";
+  for (let i = 0; i < bytes.length;) {
+    const b = bytes[i] ?? 0;
+    if (b < 0x80) {
+      const char = String.fromCharCode(b);
+      // Reserved and other ASCII keep their escape: "%2F" is not the path separator.
+      out += UNRESERVED.test(char) ? char : escape(b);
+      i += 1;
+      continue;
+    }
+    const length = b >= 0xf0 ? 4 : b >= 0xe0 ? 3 : b >= 0xc2 ? 2 : 0;
+    const seq = length > 0 ? bytes.slice(i, i + length) : [];
+    let char: string | null = null;
+    if (seq.length === length && length > 0) {
+      try {
+        char = new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(seq));
+      } catch {
+        char = null;
+      }
+    }
+    if (char === null) {
+      out += escape(b);
+      i += 1;
+    } else {
+      out += char;
+      i += length;
+    }
+  }
+  return out;
+}
+
+/**
+ * One comparable form for a URL path and a robots.txt rule (RFC 9309 §2.2.2): escapes of
+ * unreserved ASCII and of UTF-8 text are decoded, the text is put in NFC, and every
+ * non-ASCII character is encoded again with upper-case hex. Reserved escapes stay, so
+ * `%73tudiranje` and `studiranje` compare equal, and so do `zaštićeno`, its decomposed
+ * form and `za%c5%a1ti%c4%87eno`.
+ */
+export function canonicalPath(raw: string): string {
+  const decoded = raw.replace(ESCAPES, decodeRun).normalize("NFC");
+  let out = "";
+  for (const char of decoded) {
+    if (char.charCodeAt(0) < 0x80) out += char;
+    else {
+      try {
+        out += encodeURIComponent(char);
+      } catch {
+        out += "%EF%BF%BD"; // a lone surrogate cannot be encoded; it matches no real rule
+      }
+    }
+  }
+  return out;
+}
+
 /** Records robots.txt may carry that do not affect which paths we may fetch. */
 const OTHER_RECORDS = new Set(["crawl-delay", "sitemap", "host", "clean-param", "request-rate"]);
 
@@ -80,7 +144,7 @@ export function parseRobots(text: string): Rule[] | null {
   const groups: { agents: string[]; rules: Rule[] }[] = [];
   let current: { agents: string[]; rules: Rule[] } | null = null;
   let lastWasAgent = false;
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n|\r/)) {
     const line = raw.replace(/#.*$/, "").trim();
     if (line === "") continue;
     const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
@@ -99,14 +163,17 @@ export function parseRobots(text: string): Rule[] | null {
     lastWasAgent = false;
     if (field === "allow" || field === "disallow") {
       if (current === null) return null;
-      if (value !== "") current.rules.push({ allow: field === "allow", path: value });
+      // An empty Disallow forbids nothing; an empty Allow allows nothing new.
+      if (value !== "")
+        current.rules.push({ allow: field === "allow", path: canonicalPath(value) });
     } else if (!OTHER_RECORDS.has(field)) {
       return null;
     }
   }
-  const mine = groups.filter((g) =>
-    g.agents.some((a) => USER_AGENT.toLowerCase().startsWith(a) && a !== "*"),
-  );
+  // Our product token only (case-insensitive, an optional version after "/"): an empty or
+  // shorter value such as "D" is another crawler, not us.
+  const token = (USER_AGENT.split("/")[0] ?? "").toLowerCase();
+  const mine = groups.filter((g) => g.agents.some((a) => a.split("/")[0]?.trim() === token));
   const chosen = mine.length > 0 ? mine : groups.filter((g) => g.agents.includes("*"));
   return chosen.flatMap((g) => g.rules);
 }
@@ -120,7 +187,9 @@ function pathMatches(rulePath: string, path: string): boolean {
   return new RegExp(`^${pattern}${anchored ? "$" : ""}`).test(path);
 }
 
-export function robotsAllows(rules: Rule[], path: string): boolean {
+/** `rules` come from parseRobots (already canonical); `rawPath` is put in the same form. */
+export function robotsAllows(rules: Rule[], rawPath: string): boolean {
+  const path = canonicalPath(rawPath);
   let best: Rule | null = null;
   for (const rule of rules) {
     if (!pathMatches(rule.path, path)) continue;
