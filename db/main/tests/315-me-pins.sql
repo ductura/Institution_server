@@ -29,9 +29,9 @@ SELECT is(
 SELECT is(
   (SELECT pg_get_expr(pol.polqual, pol.polrelid) || ' | ' || pg_get_expr(pol.polwithcheck, pol.polrelid)
    FROM pg_policy pol WHERE pol.polrelid = 'identity.user_pins'::regclass),
-  '((user_id = ( SELECT (app.current_actor()).user_id AS user_id)) AND (institution_id = ( SELECT (app.current_actor()).institution_id AS institution_id)))'
+  '((user_id = ( SELECT app.current_user_id() AS current_user_id)) AND (institution_id = ( SELECT app.current_institution_id() AS current_institution_id)))'
   || ' | '
-  || '((user_id = ( SELECT (app.current_actor()).user_id AS user_id)) AND (institution_id = ( SELECT (app.current_actor()).institution_id AS institution_id)))',
+  || '((user_id = ( SELECT app.current_user_id() AS current_user_id)) AND (institution_id = ( SELECT app.current_institution_id() AS current_institution_id)))',
   'the policy reads and writes only the session''s account and institution'
 );
 SELECT is(
@@ -125,13 +125,13 @@ SELECT is(pg_temp.ask_as('ductus_identity', 'dora',
 SELECT is(pg_temp.ask_as('ductus_identity', 'dora',
   'WITH x AS (DELETE FROM identity.user_pins WHERE user_id = {ana} RETURNING 1) SELECT ''rows='' || count(*) FROM x'),
   'rows=0', 'Dora deletes no row of Ana');
-SELECT like(pg_temp.ask_as('ductus_identity', 'dora',
+SELECT alike(pg_temp.ask_as('ductus_identity', 'dora',
   'WITH x AS (INSERT INTO identity.user_pins (user_id, institution_id, pins) VALUES ({nina}, {fak_a}, ''[{"href": "/x", "label": "X"}]'') RETURNING 1) SELECT ''rows='' || count(*) FROM x'),
   '42501: new row violates row-level security policy%', 'Dora adds no row for another person');
-SELECT like(pg_temp.ask_as('ductus_identity', 'dora',
+SELECT alike(pg_temp.ask_as('ductus_identity', 'dora',
   'WITH x AS (INSERT INTO identity.user_pins (user_id, institution_id, pins) VALUES ({dora}, {fak_b}, ''[{"href": "/x", "label": "X"}]'') RETURNING 1) SELECT ''rows='' || count(*) FROM x'),
   '42501: new row violates row-level security policy%', 'Dora adds no row under another institution');
-SELECT like(pg_temp.ask_as('ductus_identity', 'tomo',
+SELECT alike(pg_temp.ask_as('ductus_identity', 'tomo',
   'WITH x AS (UPDATE identity.user_pins SET user_id = {ana}, institution_id = {fak_a} RETURNING 1) SELECT ''rows='' || count(*) FROM x'),
   '42501: new row violates row-level security policy%', 'Tomo moves no row of his to another person');
 SELECT is(
