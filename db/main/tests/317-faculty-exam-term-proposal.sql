@@ -19,9 +19,9 @@ CREATE FUNCTION pg_temp.t(p_name text, p_from text, p_to text, p_kind text, p_gr
                           p_fetched text DEFAULT '2026-12-01T08:00:00.000Z') RETURNS jsonb
 LANGUAGE sql AS $$
   SELECT jsonb_strip_nulls(jsonb_build_object(
-    'name', p_name, 'starts_on', p_from, 'ends_on', p_to, 'kind', p_kind, 'granularity', p_granularity,
-    'parent_name', p_parent_name, 'parent_starts_on', p_parent_from, 'scope_note', p_note,
-    'source_url', p_url, 'source_sha256', p_sha, 'fetched_at', p_fetched))
+    'name', p_name, 'startsOn', p_from, 'endsOn', p_to, 'kind', p_kind, 'granularity', p_granularity,
+    'parentName', p_parent_name, 'parentStartsOn', p_parent_from, 'scopeNote', p_note,
+    'sourceUrl', p_url, 'sourceSha256', p_sha, 'fetchedAt', p_fetched))
 $$;
 CREATE FUNCTION pg_temp.load(p_actor text, p_terms jsonb, p_tool text DEFAULT 'alat-rok-skupljac/1') RETURNS text
 LANGUAGE sql AS $$

@@ -69,6 +69,7 @@ import {
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
+  createFacultyExamTermProposalRoutesFor,
   createFacultyThresholdRoutesFor,
   createHealthRoute,
   createImportRoutesFor,
@@ -757,6 +758,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createFacultyRuleRoutesFor", () => createFacultyRuleRoutesFor(STAND_IN)],
   ["createFacultyExamTermRoutesFor", () => createFacultyExamTermRoutesFor(STAND_IN)],
   ["createFacultyExamTermV2RoutesFor", () => createFacultyExamTermV2RoutesFor(STAND_IN)],
+  [
+    "createFacultyExamTermProposalRoutesFor",
+    () => createFacultyExamTermProposalRoutesFor(STAND_IN),
+  ],
   ["createAssistantSettingRouteFor", () => [createAssistantSettingRouteFor(STAND_IN)]],
   ["createInstitutionConfigRoutesFor", () => createInstitutionConfigRoutesFor(STAND_IN)],
   ["createInstitutionBrandingRoutesFor", () => createInstitutionBrandingRoutesFor(STAND_IN)],

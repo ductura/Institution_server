@@ -124,17 +124,17 @@ RETURNS TABLE (name text, starts_on date, ends_on date, kind text, granularity t
                fetched_at timestamptz)
 LANGUAGE sql STABLE STRICT SET search_path = ''
 AS $$
-  SELECT r.name, r.starts_on::date, r.ends_on::date, r.kind, r.granularity, r.parent_name,
-         r.parent_starts_on::date, r.scope_note, r.source_url, r.source_sha256, r.fetched_at::timestamptz
+  SELECT r.name, r."startsOn"::date, r."endsOn"::date, r.kind, r.granularity, r."parentName",
+         r."parentStartsOn"::date, r."scopeNote", r."sourceUrl", r."sourceSha256", r."fetchedAt"::timestamptz
     FROM pg_catalog.jsonb_to_recordset(p_terms) AS r(
-      name text, starts_on text, ends_on text, kind text, granularity text, parent_name text,
-      parent_starts_on text, scope_note text, source_url text, source_sha256 text, fetched_at text)
+      name text, "startsOn" text, "endsOn" text, kind text, granularity text, "parentName" text,
+      "parentStartsOn" text, "scopeNote" text, "sourceUrl" text, "sourceSha256" text, "fetchedAt" text)
 $$;
 
 -- Loads the proposals of one document for the own institution: 1 to 200
--- terms as a JSON array of objects with the keys name, starts_on, ends_on,
--- kind, granularity, parent_name, parent_starts_on, scope_note, source_url,
--- source_sha256 and fetched_at; one tool label for all. All or nothing: any
+-- terms as a JSON array of objects with the keys name, startsOn, endsOn,
+-- kind, granularity, parentName, parentStartsOn, scopeNote, sourceUrl,
+-- sourceSha256 and fetchedAt; one tool label for all. All or nothing: any
 -- invalid term, two terms of the same day and name, a window without its
 -- period in the same document or outside its days is ZD422.
 CREATE FUNCTION institution.load_faculty_exam_term_proposals(p_tool text, p_terms jsonb)
