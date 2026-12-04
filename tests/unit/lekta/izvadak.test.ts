@@ -4,20 +4,20 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  buildForProfile,
-  draftEntries,
-  sha256Of,
-  status,
-} from "../../../scripts/lekta-izvadak.mjs";
+import { buildForProfile, draftEntries, sha256Of, status } from "../../../scripts/lekta-izvadak.ts";
 import {
   lektaDrift,
   parseLektaCatalog,
   parseLektaPackage,
   ruleById,
 } from "../../../server/domain/lekta/index.ts";
-import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/lekta-profiles.ts";
+import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/index.ts";
 
+type Raw = {
+  pravila: Record<string, unknown>[];
+  izvori: Record<string, unknown>[];
+  profil?: string;
+};
 const PAKETI = new URL("../../../server/domain/lekta/paketi/", import.meta.url);
 const COMMIT = "0123456789abcdef";
 
@@ -200,11 +200,11 @@ describe("shipped per-profile packages", () => {
 
   it("rejects bad optional fields", () => {
     for (const mutate of [
-      (p: any) => (p.pravila[0].scored = "da"),
-      (p: any) => (p.pravila[0].quote = " "),
-      (p: any) => (p.pravila[0].sourcePage = 5),
-      (p: any) => (p.izvori[1].sourceId = ""),
-      (p: any) => (p.profil = "Lose Ime"),
+      (p: Raw) => (p.pravila[0].scored = "da"),
+      (p: Raw) => (p.pravila[0].quote = " "),
+      (p: Raw) => (p.pravila[0].sourcePage = 5),
+      (p: Raw) => (p.izvori[1].sourceId = ""),
+      (p: Raw) => (p.profil = "Lose Ime"),
     ]) {
       const p = JSON.parse(JSON.stringify(raw["fer-zavrsni"]));
       mutate(p);

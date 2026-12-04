@@ -1,2 +1,3 @@
 export * from "./catalogue.ts";
 export * from "./text-check-rules.ts";
+export { LEKTA_PROFILE_IDS } from "./lekta-profiles.ts";

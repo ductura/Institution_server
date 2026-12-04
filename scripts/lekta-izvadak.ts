@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SRV-LEKTA-SVI-GEN: builds one rule package per profile id from a read-only
 // Lekta checkout, at ONE pinned commit.
-//   node scripts/lekta-izvadak.mjs --lekta <dir> --commit <sha> [--profil a,b] [--out <dir>]
+//   node scripts/lekta-izvadak.ts --lekta <dir> --commit <sha> [--profil a,b] [--out <dir>]
 // Reads data/profiles/<ustanova>/drafts/*.json (entries are the source of truth;
 // the `rules` aggregate is never read) and writes server/domain/lekta/paketi/<profil>.json.
 // Only paths and sha256 of the drafts and of the source documents go into a
@@ -12,19 +12,30 @@ import { dirname, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+type Entry = Record<string, unknown> & {
+  ruleId: string;
+  checkId: string;
+  status?: string;
+  sourceId?: string;
+  sourcePage?: string | null;
+  scored?: unknown;
+};
+type Draft = { profiles?: Record<string, Entry[]>; profileId?: string; entries?: Entry[] };
+export type Pkg = Record<string, unknown> & { pravila: unknown[]; izvori: { datoteka: string }[] };
+
 export const SAMPLE_PROFILES = ["fpz-zavrsni", "efzg-zavrsni", "fer-zavrsni"];
 const TEXT = /\.(txt|html|md|json)$/;
 const SOURCE_EXT = [".pdf", ".doc", ".docx", ".rar", ".html", ".txt"];
 
 /** Hash as Lekta does it: text with CR normalised, binary files as raw bytes. */
-export function sha256Of(path) {
+export function sha256Of(path: string): string {
   const bytes = readFileSync(path);
   const body = TEXT.test(path) ? Buffer.from(bytes.toString("utf8").replace(/\r/g, "")) : bytes;
   return createHash("sha256").update(body).digest("hex");
 }
 
 /** `{ profileId: entries[] }` of one draft file, in either of the two Lekta shapes. */
-export function draftEntries(draft) {
+export function draftEntries(draft: Draft): Record<string, Entry[]> {
   if (draft.profiles && typeof draft.profiles === "object") return { ...draft.profiles };
   if (typeof draft.profileId === "string" && Array.isArray(draft.entries))
     return { [draft.profileId]: draft.entries };
@@ -32,9 +43,9 @@ export function draftEntries(draft) {
 }
 
 /** Path (relative to the Lekta root) of the source document named `sourceId`. */
-export function findSource(lektaDir, sourceId) {
+export function findSource(lektaDir: string, sourceId: string): string {
   const root = join(lektaDir, "data", "sources");
-  const hits = [];
+  const hits: string[] = [];
   for (const dir of readdirSync(root, { withFileTypes: true })) {
     if (!dir.isDirectory()) continue;
     for (const ext of SOURCE_EXT)
@@ -42,25 +53,40 @@ export function findSource(lektaDir, sourceId) {
         hits.push(`data/sources/${dir.name}/${sourceId}${ext}`);
   }
   if (hits.length !== 1) throw new Error(`source ${sourceId}: ${hits.length} matches`);
-  return hits[0];
+  return hits[0] as string;
 }
 
-export const status = (s) => (s === "verified" ? "potvrdeno" : "nepotvrdeno");
+export const status = (s: unknown): "potvrdeno" | "nepotvrdeno" =>
+  s === "verified" ? "potvrdeno" : "nepotvrdeno";
 
 /** One package from the entries of `profil`, hashing files under `lektaDir`. */
-export function buildPackage({ lektaDir, commit, profil, draftPath, entries }) {
-  const sha = (rel) => sha256Of(join(lektaDir, rel));
-  const izvori = [{ datoteka: draftPath, sha256: sha(draftPath) }];
-  const bySource = new Map();
+export function buildPackage({
+  lektaDir,
+  commit,
+  profil,
+  draftPath,
+  entries,
+}: {
+  lektaDir: string;
+  commit: string;
+  profil: string;
+  draftPath: string;
+  entries: Entry[];
+}): Pkg {
+  const sha = (rel: string) => sha256Of(join(lektaDir, rel));
+  const izvori: { datoteka: string; sha256: string; sourceId?: string }[] = [
+    { datoteka: draftPath, sha256: sha(draftPath) },
+  ];
+  const bySource = new Map<string, string>();
   const pravila = entries.map((e) => {
-    let izvor = { datoteka: draftPath, lokator: e.checkId };
+    let izvor: { datoteka: string; lokator: string } = { datoteka: draftPath, lokator: e.checkId };
     if (e.sourceId) {
       if (!bySource.has(e.sourceId)) {
         const datoteka = findSource(lektaDir, e.sourceId);
         bySource.set(e.sourceId, datoteka);
         izvori.push({ datoteka, sha256: sha(datoteka), sourceId: e.sourceId });
       }
-      izvor = { datoteka: bySource.get(e.sourceId), lokator: e.sourcePage ?? e.checkId };
+      izvor = { datoteka: bySource.get(e.sourceId) as string, lokator: e.sourcePage ?? e.checkId };
     }
     const rule = {
       id: e.ruleId,
@@ -93,7 +119,7 @@ export function buildPackage({ lektaDir, commit, profil, draftPath, entries }) {
 }
 
 /** Finds `profil` in the drafts of its institution; returns the package. */
-export function buildForProfile(lektaDir, commit, profil) {
+export function buildForProfile(lektaDir: string, commit: string, profil: string): Pkg {
   const base = join(lektaDir, "data", "profiles");
   for (const ustanova of readdirSync(base, { withFileTypes: true })) {
     if (!ustanova.isDirectory() || !existsSync(join(base, ustanova.name, "drafts"))) continue;
@@ -109,9 +135,9 @@ export function buildForProfile(lektaDir, commit, profil) {
   throw new Error(`profile ${profil} has no draft`);
 }
 
-function arg(name, fallback) {
+function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
-  return i > 0 ? process.argv[i + 1] : fallback;
+  return i > 0 ? (process.argv[i + 1] ?? fallback) : fallback;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

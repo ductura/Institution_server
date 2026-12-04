@@ -12,7 +12,7 @@ export type LektaRule = {
   vrijednost: unknown;
   status: "potvrdeno" | "nepotvrdeno";
   izvor: { datoteka: string; lokator: string };
-  // Present in per-profile packages (scripts/lekta-izvadak.mjs); absent in FPZG v1.
+  // Present in per-profile packages (scripts/lekta-izvadak.ts); absent in FPZG v1.
   ruleId?: string;
   checkId?: string;
   label?: string;
