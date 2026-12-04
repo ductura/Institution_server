@@ -190,7 +190,17 @@ function fromPage(
     `(Zimski|Ljetni|Jesenski) ispitni rok: prvi ispitni termin, pisani dio ispita: (od [^ ]+(?: (?:${MONTH_NAME_PATTERN}))? do \\d{1,2}\\. (?:${MONTH_NAME_PATTERN}) \\d{4}\\.) i drugi ispitni termin, pisani dio ispita: (od [^ ]+(?: (?:${MONTH_NAME_PATTERN}))? do \\d{1,2}\\. (?:${MONTH_NAME_PATTERN}) \\d{4}\\.)`,
     "gi",
   );
-  for (const m of text.matchAll(written)) {
+  // An announcement counts as read only when the whole pattern matched; every
+  // "pisani dio ispita" mention the pattern did not consume is reported, so a
+  // changed format cannot silently leave the calendar's older dates in place.
+  const matches = [...text.matchAll(written)];
+  const mentions = (text.match(/pisani dio ispita/gi) ?? []).length;
+  if (mentions !== matches.length * 2) {
+    problems.push(
+      `FPZ stranica: najava pisanih termina nije prepoznata (${mentions} spomena, ${matches.length * 2} pročitano)`,
+    );
+  }
+  for (const m of matches) {
     const season = (m[1] ?? "").toUpperCase();
     const ranges = [parseNamedRange(m[2] ?? ""), parseNamedRange(m[3] ?? "")];
     ranges.forEach((range, index) => {

@@ -300,6 +300,25 @@ describe("runCollector with the saved ERF and FPZ snapshots", () => {
     expect(clean.problems.join(" ")).not.toContain("nije prepoznato");
   });
 
+  it("reports an FPZ written-window announcement in an unrecognized format", async () => {
+    const text = await pdfToText(new Uint8Array(fixture("fpz-akademski-kalendar.pdf")));
+    const page = fixture("fpz-ispitni-rokovi.html").toString("utf8");
+    const changed = page.replace(
+      "<b>od 1</b><b>. do 5. veljače 2027.</b>",
+      "<b>8.–12. veljače 2027.</b>",
+    );
+    expect(changed).not.toBe(page);
+    const run = (pageHtml: string) =>
+      extractFpz({
+        pageHtml,
+        pageUrl: "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+        calendarText: text ?? "",
+        calendarUrl: FPZ_PDF,
+      });
+    expect(run(changed).problems.join(" ")).toContain("najava pisanih termina nije prepoznata");
+    expect(run(page).problems.join(" ")).not.toContain("najava pisanih termina");
+  });
+
   it("keeps the extracted start of classes as the academic window start in final validation", async () => {
     const out = await runCollector({
       sources,
