@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fpz",
+  "profil": "fpz-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fpz/drafts/fpz.json",
+      "sha256": "4a9094d7d54ffde909d3c73328006887ea1a57f92a7044c900c4f82c8523acd7"
+    },
+    {
+      "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+      "sha256": "b5040734e60a8238520b526c1511b288a92172718388bb5bfeda110c897a7c5b",
+      "sourceId": "fpz-upute-zavrsni-diplomski-2018"
+    },
+    {
+      "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+      "sha256": "3328794a2b9b7963f80af701a01b43ceb10002798f70da52bc5f77af55806880",
+      "sourceId": "fpz-upute-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fpz-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni elementi zavrsnog rada",
+      "vrijednost": [
+        "zadatak",
+        "sazetak",
+        "summary",
+        "kljucne rijeci",
+        "sadrzaj",
+        "uvod",
+        "izlaganje tematike",
+        "zakljucak",
+        "popis literature",
+        "popis ilustracija",
+        "izjava o akademskoj cestitosti"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "lokator": "odjeljak 2.2. Elementi zavrsnog rada"
+      },
+      "ruleId": "fpz-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni elementi zavrsnog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Zavrsni rad mora imati ove elemente, slozene redoslijedom prikazanim na slici 1:",
+      "sourceId": "fpz-upute-zavrsni-diplomski-2018",
+      "sourcePage": "odjeljak 2.2. Elementi zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "fpz-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "lokator": "odjeljak 6.3. Sadrzaj"
+      },
+      "ruleId": "fpz-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Sadrzaj je obvezan.",
+      "sourceId": "fpz-upute-zavrsni-diplomski-2018",
+      "sourcePage": "odjeljak 6.3. Sadrzaj",
+      "scored": true
+    },
+    {
+      "id": "fpz-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "lokator": "odjeljak 6.4. Uvod"
+      },
+      "ruleId": "fpz-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "ujedno i prva stranica rada, tj. stranica kojom zapocinje numeriranje (za numeraciju se",
+      "sourceId": "fpz-upute-zavrsni-diplomski-2018",
+      "sourcePage": "odjeljak 6.4. Uvod",
+      "scored": true
+    },
+    {
+      "id": "fpz-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+      },
+      "ruleId": "fpz-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se: odabrati velicinu slova 12 i prored 1,15, za fusnote odabrati velicinu slova 10, upotrebljavati standardne margine (gore, dolje, lijevo, desno po 2,5 cm).",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+    },
+    {
+      "id": "fpz-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+      },
+      "ruleId": "fpz-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se: odabrati velicinu slova 12 i prored 1,15, za fusnote odabrati velicinu slova 10, upotrebljavati standardne margine (gore, dolje, lijevo, desno po 2,5 cm).",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+    },
+    {
+      "id": "fpz-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+      },
+      "ruleId": "fpz-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se: odabrati velicinu slova 12 i prored 1,15, za fusnote odabrati velicinu slova 10, upotrebljavati standardne margine (gore, dolje, lijevo, desno po 2,5 cm).",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+    },
+    {
+      "id": "fpz-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "lokator": "odjeljak 6.5.2. Oznake izvora podataka"
+      },
+      "ruleId": "fpz-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "tue spoznaje i formulacije, odnosno navodi upotrijebljenu literaturu (izvor) i to moze ciniti",
+      "sourceId": "fpz-upute-zavrsni-diplomski-2018",
+      "sourcePage": "odjeljak 6.5.2. Oznake izvora podataka"
+    },
+    {
+      "id": "fpz-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota (preporuka)",
+      "vrijednost": [10],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+      },
+      "ruleId": "fpz-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se: odabrati velicinu slova 12 i prored 1,15, za fusnote odabrati velicinu slova 10, upotrebljavati standardne margine (gore, dolje, lijevo, desno po 2,5 cm).",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+    }
+  ]
+}
