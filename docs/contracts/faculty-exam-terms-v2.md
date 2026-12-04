@@ -31,7 +31,7 @@ Identifikator rute ne smije sadržavati znamenke (`server/contracts/check.ts`), 
 - `kind`: `regular`, `preterm` ili `extraordinary`. `granularity`: `period` (zadano) ili `written_window`. Pisani termin (`written_window`) je točno rok s `parentTermId`: razdoblje iste ustanove koje stoji, nije pisani termin ni v1 rok, i čiji dani uključuju dane termina. Razdoblje nema `parentTermId`. Pisani termin smije početi istog dana kao razdoblje.
 - `scopeNote`: javna napomena (semestar, studij), 1 do 500 znakova, ista pravila znakova kao naziv. Informacija je, nikad pravo na ispit.
 - Isti dan i naziv kao rok koji stoji, s potpuno istim ostatkom (kraj, vrsta, granularnost, roditelj, napomena, izvor), vraća isti `termId` i ništa ne piše. Bilo koja razlika, v1 rok istog dana i naziva ili 501. rok koji stoji je 409. Ispravak je povlačenje i novi unos, nikad izmjena povijesti.
-- Roditelj koji je nepoznat, tuđ, povučen ili neispravan id je 404; pisani termin izvan razdoblja ili ispod pisanog termina je 422.
+- Roditelj koji je nepoznat, tuđ ili povučen je isti 404; `parentTermId` koji nije UUID ne prolazi zatvorenu shemu i je 422; pisani termin izvan razdoblja ili ispod pisanog termina je 422.
 - Povlačenje ide kroz v1 `DELETE`. Povlačenje razdoblja u istoj naredbi povlači njegove pisane termine koji stoje, s istim autorom i vremenom; redci ostaju kao trag. Pisani termin smije se povući sam.
 - Pristup je nepromijenjen: unos i popis samo potvrđeni administrator ustanove (inače 403), studentski prikaz samo student ustanove po odnosu (C-23; inače 404), bez sesije 401. Nastavnik ne dobiva novu ovlast zato što su datumi javni.
 - Poslužitelj poveznicu nikad ne otvara; nema scrapea ni vanjskog HTTP-a.
