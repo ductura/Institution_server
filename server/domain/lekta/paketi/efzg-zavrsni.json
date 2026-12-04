@@ -45,10 +45,7 @@
       "id": "efzg-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": [
-        "Times New Roman",
-        "Arial"
-      ],
+      "vrijednost": ["Times New Roman", "Arial"],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",

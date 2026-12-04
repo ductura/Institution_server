@@ -97,9 +97,7 @@
       "id": "fpz-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [
-        12
-      ],
+      "vrijednost": [12],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
@@ -176,9 +174,7 @@
       "id": "fpz-zavrsni--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota (preporuka)",
-      "vrijednost": [
-        10
-      ],
+      "vrijednost": [10],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",

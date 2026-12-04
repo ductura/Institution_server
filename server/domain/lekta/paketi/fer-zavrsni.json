@@ -56,9 +56,7 @@
       "id": "fer-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": [
-        "Times New Roman"
-      ],
+      "vrijednost": ["Times New Roman"],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
@@ -76,9 +74,7 @@
       "id": "fer-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [
-        12
-      ],
+      "vrijednost": [12],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
@@ -155,14 +151,7 @@
       "id": "fer-zavrsni--required-sections",
       "podrucje": "structure",
       "opis": "Uobicajene cjeline rada",
-      "vrijednost": [
-        "uvod",
-        "poglavlja rada",
-        "zakljucak",
-        "literatura",
-        "sazetak",
-        "summary"
-      ],
+      "vrijednost": ["uvod", "poglavlja rada", "zakljucak", "literatura", "sazetak", "summary"],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",

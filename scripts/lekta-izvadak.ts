@@ -6,6 +6,7 @@
 // the `rules` aggregate is never read) and writes server/domain/lekta/paketi/<profil>.json.
 // Only paths and sha256 of the drafts and of the source documents go into a
 // package; document content never enters this repo. No network.
+// The repo checks formatting, so run `pnpm exec prettier --write server/domain/lekta/paketi` after generating.
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
