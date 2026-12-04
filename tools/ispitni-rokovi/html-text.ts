@@ -1,4 +1,5 @@
-const BLOCK = /<\/?(?:p|div|br|li|ul|ol|tr|td|th|table|h[1-6]|section|article)\b[^>]*>/gi;
+const BLOCK =
+  /<\/?(?:p|div|br|hr|li|ul|ol|dl|dt|dd|tr|td|th|thead|tbody|tfoot|caption|table|h[1-6]|section|article|header|footer|main|nav|aside|blockquote|pre|figure|figcaption|address|form|fieldset)\b[^>]*>/gi;
 const NAMED = new Map([
   ["nbsp", " "],
   ["amp", "&"],
@@ -44,7 +45,8 @@ export function htmlToText(html: string): string {
   const withBreaks = withoutCode
     .replace(/\s+/g, " ")
     .replace(BLOCK, "\n")
-    .replace(/<[^>]*>/g, "");
+    // Only a real tag is removed: `<` before a blank or a digit is text a browser shows.
+    .replace(/<(?:[A-Za-z][^>]*|\/[A-Za-z][^>]*|![^>]*|\?[^>]*)>/g, "");
   return decodeEntities(withBreaks);
 }
 
@@ -52,10 +54,11 @@ const DIV = /<div\b[^>]*>|<\/div\s*>/gi;
 const CLASS = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
 
 /**
- * HTML of the one `<div>` with the class `classToken` whose text starts with the line
+ * HTML of the one `<div>` with the class `classToken`, whose text starts with the line
  * `heading`: the content element of a page. What lies outside it is the site's header,
  * menus and footer. An element that is never closed runs to the end of the page. Null
- * when no such element exists or when there is more than one (the page changed shape).
+ * when no such element exists, or when the page has another element of that class (the
+ * page changed shape, or carries a second section).
  */
 export function contentElement(html: string, classToken: string, heading: string): string | null {
   const source = html
@@ -63,11 +66,13 @@ export function contentElement(html: string, classToken: string, heading: string
     .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ");
   const tags = [...source.matchAll(DIV)];
   const found: string[] = [];
+  let withClass = 0;
   tags.forEach((tag, index) => {
     if (tag[0].startsWith("</")) return;
     const cls = CLASS.exec(tag[0]);
     const tokens = (cls?.[1] ?? cls?.[2] ?? cls?.[3] ?? "").split(/\s+/);
     if (!tokens.includes(classToken)) return;
+    withClass += 1;
     let depth = 0;
     let end = source.length;
     for (const next of tags.slice(index)) {
@@ -84,5 +89,6 @@ export function contentElement(html: string, classToken: string, heading: string
       .find((line) => line !== "");
     if (first === heading) found.push(inner);
   });
-  return found.length === 1 ? (found[0] ?? null) : null;
+  // A second element of the same class is a second section the rules would not read.
+  return found.length === 1 && withClass === 1 ? (found[0] ?? null) : null;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createFetcher, parseRobots, robotsAllows, type FetchFn } from "./fetcher.ts";
+import { createFetcher, domainOf, parseRobots, robotsAllows, type FetchFn } from "./fetcher.ts";
 
 function setup(routes: Record<string, { status: number; body?: string }>) {
   const log: { url: string; at: number; ua: string | undefined }[] = [];
@@ -104,6 +104,53 @@ describe("robots.txt", () => {
     expect(parseRobots("User-agent: *\nDisalow: /\n")).toBeNull();
     expect(parseRobots("User-agent: *\nDisallow /\n")).toBeNull();
     expect(parseRobots("Disallow: /\nUser-agent: *\n")).toBeNull();
+  });
+});
+
+describe("robots.txt: cases from the adversarial review before SRV#1257 v9", () => {
+  it("keeps user-agent lines with a Sitemap or Crawl-delay between them in one group", () => {
+    for (const between of ["Sitemap: https://x.test/s.xml", "Crawl-delay: 10"]) {
+      const rules = parseRobots(
+        `User-agent: DucturaRokovi\n${between}\nUser-agent: Other\nDisallow: /\n`,
+      );
+      expect(robotsAllows(rules ?? [], "/a"), between).toBe(false);
+    }
+  });
+
+  it("does not read a path rule that starts with neither / nor * (fail closed)", () => {
+    expect(parseRobots("User-agent: *\nDisallow: private\n")).toBeNull();
+    expect(parseRobots("User-agent: *\nDisallow: *.pdf\n")).not.toBeNull();
+  });
+
+  it("compares a raw blank in a rule with the escape a URL carries", () => {
+    const rules = parseRobots("User-agent: *\nDisallow: /a b\n") ?? [];
+    expect(robotsAllows(rules, "/a%20b")).toBe(false);
+  });
+
+  it("keeps an empty query, so a rule ending in ? applies", async () => {
+    const { fetcher, log } = setup({
+      "https://q.test/robots.txt": { status: 200, body: "User-agent: *\nDisallow: /a?\n" },
+      "https://q.test/a?": { status: 200, body: "x" },
+      "https://q.test/a": { status: 200, body: "x" },
+    });
+    expect((await fetcher.get("https://q.test/a?")).ok).toBe(false);
+    expect((await fetcher.get("https://q.test/a")).ok).toBe(true);
+    expect(log.map((r) => r.url)).not.toContain("https://q.test/a?");
+  });
+
+  it("keeps one interval for every host of a domain", async () => {
+    expect(domainOf("www.fpz.unizg.hr")).toBe("unizg.hr");
+    expect(domainOf("WWW.ERF.UNIZG.HR.")).toBe("unizg.hr");
+    const { fetcher, log } = setup({
+      "https://www.erf.unizg.hr/1": { status: 200, body: "1" },
+      "https://www.fpz.unizg.hr/1": { status: 200, body: "2" },
+    });
+    await fetcher.get("https://www.erf.unizg.hr/1");
+    await fetcher.get("https://www.fpz.unizg.hr/1");
+    const times = log.map((r) => r.at);
+    for (let i = 1; i < times.length; i += 1) {
+      expect((times[i] ?? 0) - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(5_000);
+    }
   });
 });
 

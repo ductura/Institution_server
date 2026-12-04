@@ -934,6 +934,89 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       );
     });
 
+    // Adversarial review before v9 (podagent): each case gave status ok before the fix.
+    it("ERF and FPZ: a literal < … > paragraph is text, not a tag", async () => {
+      await expectManual(
+        erfWith("<p>&nbsp;< Isključivo za redovite studente. ></p>"),
+        "ERF: redak nije prepoznat: „< Isključivo za redovite studente. >”",
+      );
+      const out = await fpz((t) => t, inFpzContent("<p>< Isključivo za redovite studente. ></p>"));
+      expect(out.problems).toEqual([
+        "FPZ stranica: redak nije prepoznat: „< Isključivo za redovite studente. >”",
+      ]);
+    });
+
+    it("a missing period is not a year without it", async () => {
+      await expectManual(
+        erf().replace("<br />\nJesenski ispitni rok: 23.8. – 10.9.2027.", ""),
+        "ERF: rok erf-autumn nije pronađen",
+      );
+      const autumn = await fpz((t) =>
+        t
+          .replace(
+            "23.8. – 10.9. JESENSKI ISPITNI ROK (DVA TERMINA):\n23.-27.8. prvi termin i 2.-8.9. drugi termin pisanog dijela\nispita\n",
+            "",
+          )
+          .replace("2. – 8.9. JESENSKI ISPITNI ROK (drugi termin)\n", ""),
+      );
+      expect(autumn.problems).toContain(
+        "FPZ PDF: razdoblje fpz-autumn akademske godine nije pronađeno",
+      );
+      const summer = await fpz((t) =>
+        t.replace(
+          "23.6.-16.7. LJETNI ISPITNI ROK (DVA TERMINA): 23.-29.6. prvi\ntermin i 6.-10.7. drugi termin pisanog dijela ispita\n",
+          "",
+        ),
+      );
+      expect(summer.problems).toContain(
+        "FPZ PDF: razdoblje fpz-summer akademske godine nije pronađeno",
+      );
+    });
+
+    it("a second element of the content class is a section the rules do not read", async () => {
+      await expectManual(
+        erf().replace(
+          "</div>\n</body>",
+          '</div><div class="text"><h4>Dodatno</h4><p>Izvanredni ispitni rok: 15.3.2027.</p></div>\n</body>',
+        ),
+        "ERF: sadržaj stranice („Ispitni rokovi”) nije pronađen ili nije jednoznačan",
+      );
+    });
+
+    it("FPZ PDF: the start day of a range is checked in the end's month", async () => {
+      for (const [from, to, value] of [
+        ["NASTAVE: 25. – 29. 1. 2027.", "NASTAVE: 32. – 29. 1. 2027.", "„32.–29. 1. 2027”"],
+        ["NASTAVE: 14. – 18. 6. 2027.", "NASTAVE: 31. – 18. 6. 2027.", "„31.–18. 6. 2027”"],
+      ] as const) {
+        const out = await fpz((t) => t.replace(from, to));
+        expect(out.problems, to).toContain(`FPZ PDF: nemoguć datum ${value}`);
+      }
+    });
+
+    it("FPZ page: a file stamp that is not a known row or eight digits is unknown text", async () => {
+      for (const stamp of ["5122026", "050122026"]) {
+        const out = await fpz(
+          (t) => t,
+          (h) => h.replace("diplomski studiji_07112026.pdf", `diplomski studiji_${stamp}.pdf`),
+        );
+        expect(out.problems.join(" "), stamp).toContain(
+          `FPZ stranica: redak nije prepoznat: „Izvanredni ispitni rok - diplomski studiji_${stamp}.pdf”`,
+        );
+      }
+    });
+
+    it("FPZ page: a date outside the file table is unknown text", async () => {
+      const out = await fpz((t) => t, inFpzContent("<p>15. ožujka 2027.</p>"));
+      expect(out.problems).toEqual(["FPZ stranica: redak nije prepoznat: „15. ožujka 2027.”"]);
+    });
+
+    it("FPZ PDF: a stray number in a day grid is not hidden by the grid", async () => {
+      const out = await fpz((t) =>
+        t.replace("26 27 28 29 30 31\nPočetak", "26 27 28 29 30 31\n7\nPočetak"),
+      );
+      expect(out.problems).toEqual(["FPZ PDF: mreža dana odjeljka 2026. nije prepoznata"]);
+    });
+
     it("the saved snapshots leave no unread exam text", async () => {
       const out = await fpz(
         (t) => t,

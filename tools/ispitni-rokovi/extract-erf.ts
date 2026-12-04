@@ -40,6 +40,14 @@ const KNOWN_TEXT = new Set([
   "Postupak polaganja izbornog predmeta na drugoj sastavnici Sveučilišta u Zagrebu",
   "Prije polaganja izbornog kolegija na drugoj sastavnici Sveučilišta u Zagrebu student je dužan u studentskoj službi matičnog fakulteta (ERF) ovjeriti prijavnicu (može se nabaviti na porti Fakulteta). Nakon položenog ispita ovjerenu prijavnicu s potpisom nastavnika potrebno je ovjeriti u studentskoj službi fakulteta na kojem se polaže ispit te istu dostaviti u studentsku službu matičnog fakulteta (ERF)",
 ]);
+/** Periods the page lists every year (winter and summer pre-term, three regular periods). */
+const REQUIRED_TERMS = [
+  "erf-winter-pre",
+  "erf-summer-pre",
+  "erf-winter",
+  "erf-summer",
+  "erf-autumn",
+];
 /** Quoted source text in a problem is cut, so a report stays readable. */
 const quote = (text: string) => (text.length > 160 ? `${text.slice(0, 157)}…` : text);
 
@@ -161,6 +169,11 @@ export function extractErf(html: string, pageUrl: string): Extraction {
     problems.push(describeUnread("ERF", { kind: "unknown", text: line }));
   });
 
+  // Every period the page has always listed must be there: a missing line is a source in
+  // another shape, not a year without that period.
+  for (const id of REQUIRED_TERMS) {
+    if (!terms.some((term) => term.id === id)) problems.push(`ERF: rok ${id} nije pronađen`);
+  }
   if (academicYear === "") problems.push("ERF: akademska godina nije pronađena");
   if (terms.length === 0) problems.push("ERF: nijedan ispitni rok nije prepoznat");
   if (registrationNotes.length === 0) problems.push("ERF: napomena o prijavi nije pronađena");

@@ -112,6 +112,13 @@ const EXTRA =
 const EXTRA_FILE = /Izvanredni ispitni rok[^_]{0,160}_(\d+)\.pdf/gi;
 /** Quoted source text in a problem is cut, so a report stays readable. */
 const quote = (text: string) => (text.length > 160 ? `${text.slice(0, 157)}…` : text);
+/**
+ * The one row of the page of 4 December 2026 whose stamp has nine digits (`071120026`):
+ * known word for word, it does not link the page to any period. Any other stamp that is
+ * not eight digits is unknown text.
+ */
+const KNOWN_ODD_ROW =
+  "Izvanredni ispitni rok Prijediplomski studij Logistika - novi studij_071120026\\.pdf 6\\. listopada 2026\\.";
 /** Title of the content element on the exam page. */
 const PAGE_TITLE = "Ispitni rokovi";
 const MONTH_WORD = MONTH_HEADING.join("|");
@@ -147,26 +154,32 @@ const CALENDAR_KNOWN_ENTRIES = [
   /Početak nastave u ljetnom semestru: \d{1,2}\. \d{1,2}\. \d{4}\./g,
   /\d{1,2}\. SVRŠETAK NASTAVE U AKADEMSKOJ GODINI/g,
 ];
-/** Whole calendar lines known to carry no data: title, weekday row, day grid, legend. */
+/**
+ * The day grid of a month: the weekday row, then the days 1 to the end of the month in
+ * order (checked in `fromCalendar`), so a stray number cannot hide in it.
+ */
+const GRID = /P U S Č P S N((?: \d{1,2}(?![\d.]))+)/g;
+/** Whole calendar lines known to carry no data: title, month headings, legend. */
 const CALENDAR_KNOWN_LINES = [
   /KALENDAR FAKULTETA PROMETNIH ZNANOSTI SVEUČILIŠTA U ZAGREBU/,
-  /P U S Č P S N/,
-  /\d{1,2}(?: \d{1,2}){0,6}/,
   new RegExp(`(?:${MONTH_WORD})(?:\\/(?:${MONTH_WORD}))? \\d{4}\\.`),
   /Legenda:/,
   /NASTAVA TJEDAN ZA NADOKNADU NASTAVE/,
   /ISPITNI ROKOVI/,
 ];
-/** Whole lines of the exam page known to carry no data: titles and the file table. */
-const PAGE_KNOWN_LINES = [
-  new RegExp(PAGE_TITLE),
-  /Napomena\/najava/,
-  /Naziv datoteke/,
-  /Datum objave/,
-  /Izvanredni ispitni rok - (?:diplomski|prijediplomski) studiji_\d+\.pdf/,
-  /Izvanredni ispitni rok Prijediplomski studij \p{Lu}\p{Ll}+ - novi studij_\d+\.pdf/u,
-  new RegExp(`\\d{1,2}\\. (?:${MONTH_NAME_PATTERN}) \\d{4}\\.`),
-];
+/** Whole lines of the exam page known to carry no data: the titles. */
+const PAGE_KNOWN_LINES = [new RegExp(PAGE_TITLE), /Napomena\/najava/];
+const FILE_NAME =
+  "Izvanredni ispitni rok (?:- (?:diplomski|prijediplomski) studiji|Prijediplomski studij \\p{Lu}\\p{Ll}+ - novi studij)";
+/**
+ * The file table, read as a whole: the header, then rows of an announcement file whose
+ * eight-digit stamp (DDMMYYYY) is checked against the calendar, and its publication date.
+ * A date or name anywhere else on the page is unknown text.
+ */
+const FILE_TABLE = new RegExp(
+  `Naziv datoteke Datum objave(?: ${FILE_NAME}_\\d{8}\\.pdf \\d{1,2}\\. (?:${MONTH_NAME_PATTERN}) \\d{4}\\.| ${KNOWN_ODD_ROW})*`,
+  "gu",
+);
 /** A calendar line that starts with a day of its section's month (`25. i 26. BOŽIĆNI …`). */
 const DAY_ITEM = /^(\d{1,2})\.(?: i (\d{1,2})\.)? (?![\d–-])/;
 
@@ -202,7 +215,7 @@ function fromCalendar(
   // Whitelist: every line is read by an entry rule or is known text without exam data;
   // anything else goes to a person, whatever it says.
   for (const unread of findUnread(input.calendarText, {
-    entries: [YEAR_HEADING, START, PERIOD, SECOND_WINDOW, EXTRA, ...CALENDAR_KNOWN_ENTRIES],
+    entries: [YEAR_HEADING, START, PERIOD, SECOND_WINDOW, EXTRA, GRID, ...CALENDAR_KNOWN_ENTRIES],
     lines: CALENDAR_KNOWN_LINES,
   })) {
     problems.push(describeUnread("FPZ PDF", unread));
@@ -231,6 +244,22 @@ function fromCalendar(
     const months = monthsOfHeading(input.calendarText, section);
     if (months === null) {
       problems.push(`FPZ PDF: naslov mjesečnog odjeljka nije prepoznat (${section.year}.)`);
+    }
+    // The grid counts the days of one month of the section, from 1 without a gap.
+    for (const grid of body.matchAll(GRID)) {
+      const days = (grid[1] ?? "").trim().split(" ").map(Number);
+      const last = days.length;
+      const fits =
+        days.every((day, index) => day === index + 1) &&
+        months !== null &&
+        months.some(
+          (month) =>
+            isoDate(section.year, month, last) !== null &&
+            isoDate(section.year, month, last + 1) === null,
+        );
+      if (!fits) {
+        problems.push(`FPZ PDF: mreža dana odjeljka ${section.year}. nije prepoznata`);
+      }
     }
     // A day without a month belongs to the section's month: it must exist there.
     for (const line of section.text.split("\n").map(normalizeText)) {
@@ -485,7 +514,7 @@ function fromPage(
   // Whitelist: every line of the content element is read by a rule or is known text
   // without exam data; anything else goes to a person, whatever it says.
   for (const unread of findUnread(pageText, {
-    entries: [written, new RegExp(reg.source, "gi")],
+    entries: [written, new RegExp(reg.source, "gi"), FILE_TABLE],
     lines: PAGE_KNOWN_LINES,
   })) {
     problems.push(describeUnread("FPZ stranica", unread));
@@ -543,6 +572,13 @@ export function extractFpz(input: FpzInput): Extraction {
       });
     } else {
       terms.push(term);
+    }
+  }
+  // The three regular periods of the year must all be there: a missing one is a calendar
+  // in another shape, not a year without it.
+  for (const id of ["fpz-winter", "fpz-summer", "fpz-autumn"]) {
+    if (!terms.some((term) => term.id === id)) {
+      problems.push(`FPZ PDF: razdoblje ${id} akademske godine nije pronađeno`);
     }
   }
   fromPage(input, terms, registrationNotes, problems);

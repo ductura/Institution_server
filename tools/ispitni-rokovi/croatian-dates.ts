@@ -157,6 +157,19 @@ export function impossibleDatesAndTimes(text: string): string[] {
   for (const m of flat.matchAll(/(?<![\d.])(\d{1,2})\.(\d{1,2})\.(?! ?\d)/g)) {
     date(ANY_YEAR, Number(m[2]), Number(m[1]), m[0]);
   }
+  // The start day of a range takes the month (and year) of its end: `25.–29. 1. 2027.`,
+  // `18.–22.1.2027.`, `1.–26.2.`, `od 1. do 5. veljače 2027.`.
+  for (const m of flat.matchAll(/(?<![\d.])(\d{1,2})\.–\d{1,2}\. ?(\d{1,2})\.(?: ?(\d{4}))?/g)) {
+    date(m[3] !== undefined ? Number(m[3]) : ANY_YEAR, Number(m[2]), Number(m[1]), m[0]);
+  }
+  const namedRange = new RegExp(
+    `od (\\d{1,2})\\. do \\d{1,2}\\. (${MONTH_NAME_PATTERN})(?: (\\d{4}))?`,
+    "gi",
+  );
+  for (const m of flat.matchAll(namedRange)) {
+    const month = monthFromName(m[2] ?? "") ?? 0;
+    date(m[3] !== undefined ? Number(m[3]) : ANY_YEAR, month, Number(m[1]), m[0]);
+  }
   // `5. veljače 2027.`, `31. veljače` (a named month, with or without a year).
   const named = new RegExp(`(?<![\\d.])(\\d{1,2})\\. (${MONTH_NAME_PATTERN})(?: (\\d{4}))?`, "gi");
   for (const m of flat.matchAll(named)) {

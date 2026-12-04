@@ -69,6 +69,7 @@ export type FetchResult =
 type Rule = { allow: boolean; path: string };
 
 const UNRESERVED = /^[A-Za-z0-9\-._~]$/;
+const URL_ESCAPED = /^[\x00-\x20"<>`{|}\\^\x7f]$/;
 const ESCAPES = /(?:%[0-9A-Fa-f]{2})+/g;
 
 /** Decodes one run of percent escapes: unreserved ASCII and valid UTF-8 become characters. */
@@ -120,7 +121,11 @@ export function canonicalPath(raw: string): string {
   const decoded = raw.replace(ESCAPES, decodeRun).normalize("NFC");
   let out = "";
   for (const char of decoded) {
-    if (char.charCodeAt(0) < 0x80) out += char;
+    // ASCII that a URL never carries raw (a blank, quotes, brackets) is compared as the
+    // escape the URL parser writes, so `Disallow: /a b` also forbids `/a%20b`.
+    if (URL_ESCAPED.test(char)) {
+      out += `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`;
+    } else if (char.charCodeAt(0) < 0x80) out += char;
     else {
       try {
         out += encodeURIComponent(char);
@@ -160,13 +165,18 @@ export function parseRobots(text: string): Rule[] | null {
       lastWasAgent = true;
       continue;
     }
+    // Records outside groups (Sitemap, Crawl-delay) do not end a run of user-agent lines.
+    if (OTHER_RECORDS.has(field)) continue;
     lastWasAgent = false;
     if (field === "allow" || field === "disallow") {
       if (current === null) return null;
+      // A path rule starts with "/" or "*" (RFC 9309 §2.2.2); another value cannot be read,
+      // and a misread Disallow must not allow everything.
+      if (value !== "" && !/^[/*]/.test(value)) return null;
       // An empty Disallow forbids nothing; an empty Allow allows nothing new.
       if (value !== "")
         current.rules.push({ allow: field === "allow", path: canonicalPath(value) });
-    } else if (!OTHER_RECORDS.has(field)) {
+    } else {
       return null;
     }
   }
@@ -204,7 +214,16 @@ export function robotsAllows(rules: Rule[], rawPath: string): boolean {
   return best === null || best.allow;
 }
 
-/** Polite fetcher: robots.txt, one request per 5 s per host, fixed User-Agent, no cookies. */
+/**
+ * The domain the request interval is kept for: the last two labels of the host, so
+ * `www.fpz.unizg.hr` and `www.erf.unizg.hr` share one interval (`unizg.hr`). For a host
+ * under a two-label suffix this groups more than needed, which only makes the tool slower.
+ */
+export function domainOf(hostname: string): string {
+  return hostname.toLowerCase().replace(/\.$/, "").split(".").slice(-2).join(".");
+}
+
+/** Polite fetcher: robots.txt, one request per 5 s per domain, fixed User-Agent, no cookies. */
 export function createFetcher(deps: FetcherDeps) {
   const maxBytes = deps.maxBytes ?? MAX_BYTES;
   const lastRequest = new Map<string, number>();
@@ -263,14 +282,16 @@ export function createFetcher(deps: FetcherDeps) {
   async function get(url: string): Promise<FetchResult> {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return { ok: false, code: "NOT_HTTPS", detail: url };
-    const rules = await robotsFor(parsed.origin, parsed.host);
+    const rules = await robotsFor(parsed.origin, domainOf(parsed.hostname));
     if ("deny" in rules)
       return { ok: false, code: "ROBOTS_DISALLOW", detail: `${rules.deny}: ${url}` };
-    if (!robotsAllows(rules, `${parsed.pathname}${parsed.search}`)) {
+    // `new URL("…/a?").search` is empty: keep the "?" so a rule `/a?` still matches.
+    const query = (url.split("#")[0] ?? "").includes("?") ? parsed.search || "?" : "";
+    if (!robotsAllows(rules, `${parsed.pathname}${query}`)) {
       return { ok: false, code: "ROBOTS_DISALLOW", detail: url };
     }
     try {
-      const response = await request(url, parsed.host);
+      const response = await request(url, domainOf(parsed.hostname));
       if (response.status !== 200)
         return { ok: false, code: "HTTP_STATUS", detail: `${response.status} ${url}` };
       const { bytes } = response;
