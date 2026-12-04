@@ -9,16 +9,9 @@ import {
   LEKTA_CATALOG,
   LEKTA_PACKAGE_DATA,
   facultyFormatOf,
-  lektaPackageOf,
   parseLektaPackage,
   type LektaPackage,
 } from "../../../server/domain/index.ts";
-
-function pkg(profile: string): LektaPackage {
-  const found = lektaPackageOf(profile);
-  if (found === null) throw new Error(`no package ${profile}`);
-  return found;
-}
 
 const SHA = "a".repeat(64);
 const rule = (checkId: string, vrijednost: unknown, status = "potvrdeno") => ({
@@ -48,42 +41,63 @@ function invented(rules: unknown[]): LektaPackage {
 }
 
 describe("facultyFormatOf", () => {
-  it("takes font, size and spacing of the verified rules (efzg-zavrsni)", () => {
-    const format = facultyFormatOf("efzg-zavrsni", pkg("efzg-zavrsni"));
+  it("takes font, size and spacing of the verified rules", () => {
+    const format = facultyFormatOf(
+      "izmisljen-profil",
+      invented([
+        rule("font", ["Izmisljeni Font"]),
+        rule("font-size", 12),
+        rule("line-spacing", 1.5),
+        rule("citation-style", "harvard", "nepotvrdeno"),
+      ]),
+    );
     expect(format).toMatchObject({
-      profileId: "efzg-zavrsni",
-      packageVersion: "1.0.0",
-      font: "Times New Roman",
+      profileId: "izmisljen-profil",
+      packageVersion: "2.1.0",
+      font: "Izmisljeni Font",
       size: 12,
       spacing: 1.5,
-      // its citation-style rule is unverified
+      // the citation-style rule is unverified
       citationStyle: null,
     });
-    expect(format.rules.find((r) => r.ruleId === "efzg-zavrsni--citation-style")).toEqual({
-      ruleId: "efzg-zavrsni--citation-style",
-      label: "Stil citiranja (harvardski)",
-      category: "citation",
+    expect(format.rules.find((r) => r.ruleId === "izmisljen-profil--citation-style")).toEqual({
+      ruleId: "izmisljen-profil--citation-style",
+      label: "Izmisljeno citation-style",
+      category: "format",
       value: "harvard",
       status: "unverified",
     });
   });
 
-  it("never presents an unverified value as the requirement (fpz-zavrsni, fer-zavrsni)", () => {
-    for (const profile of ["fpz-zavrsni", "fer-zavrsni"]) {
-      const format = facultyFormatOf(profile, pkg(profile));
-      expect(format).toMatchObject({ font: null, size: null, spacing: null, citationStyle: null });
-      const size = format.rules.find((r) => r.ruleId === `${profile}--font-size`);
-      expect(size).toMatchObject({ value: [12], status: "unverified" });
-    }
+  it("never presents an unverified value as the requirement", () => {
+    const format = facultyFormatOf(
+      "izmisljen-profil",
+      invented([
+        rule("font", ["Izmisljeni Font"], "nepotvrdeno"),
+        rule("font-size", [12], "nepotvrdeno"),
+        rule("line-spacing", 1.15, "nepotvrdeno"),
+        rule("citation-style", "apa", "nepotvrdeno"),
+      ]),
+    );
+    expect(format).toMatchObject({ font: null, size: null, spacing: null, citationStyle: null });
+    expect(format.rules.map((r) => r.status)).toEqual([
+      "unverified",
+      "unverified",
+      "unverified",
+      "unverified",
+    ]);
   });
 
-  it("lists every rule of the package in its order, with its status", () => {
-    const source = pkg("fpz-zavrsni");
-    const format = facultyFormatOf("fpz-zavrsni", source);
-    expect(format.rules.map((r) => r.ruleId)).toEqual(source.pravila.map((r) => r.ruleId));
-    expect(format.rules.map((r) => r.status)).toEqual(
-      source.pravila.map((r) => (r.status === "potvrdeno" ? "verified" : "unverified")),
-    );
+  it("lists every rule of every package in its order, with its status", () => {
+    for (const [profile, source] of Object.entries(LEKTA_CATALOG)) {
+      const format = facultyFormatOf(profile, source);
+      expect(format.rules.map((r) => r.ruleId)).toEqual(
+        source.pravila.map((r) => r.ruleId ?? r.id),
+      );
+      expect(format.rules.map((r) => r.status)).toEqual(
+        source.pravila.map((r) => (r.status === "potvrdeno" ? "verified" : "unverified")),
+      );
+    }
   });
 
   it("takes the first allowed value and a verified citation style", () => {

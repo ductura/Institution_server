@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import type { WithActor } from "../../database/index.ts";
+import type { LektaPackage, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createFormatRulesRoutesFor } from "./index.ts";
@@ -32,7 +32,7 @@ type Answer = {
   /** settings.read_institution_values() rows (SRV-LEKTA-VEZA); none stored by default. */
   settings?: object[] | Error;
   /** The Lekta catalogue; the bundled one by default. */
-  packageOf?: (profileId: string | null) => null;
+  packageOf?: (profileId: string | null) => LektaPackage | null;
 };
 
 /** The word range comes from app.my_assignment_requirements, the skeleton from the template. */
@@ -113,39 +113,82 @@ it("keeps the open ends of the word range null and has no sections without a tem
   });
 });
 
-// SRV-LEKTA-VEZA: the rules package of the institution's Lekta profile.
+// SRV-LEKTA-VEZA: the rules package of the institution's Lekta profile. The package is
+// invented and passed as the catalogue, so a new extract of a real package changes nothing here;
+// the stored profile is a real id because only those pass the settings catalogue.
 const profile = (value: unknown) => [{ key: "lekta.profile", value }];
+const PROFILE = "agr-diplomski";
+const izvor = { datoteka: "izmisljeni-izvor.json", lokator: "odjeljak 1" };
+const rule = (checkId: string, vrijednost: unknown, status: "potvrdeno" | "nepotvrdeno") => ({
+  id: `${PROFILE}--${checkId}`,
+  ruleId: `${PROFILE}--${checkId}`,
+  checkId,
+  podrucje: "format",
+  category: checkId === "citation-style" ? "citation" : "format",
+  opis: `Izmisljeno pravilo ${checkId}`,
+  label: `Izmisljeno pravilo ${checkId}`,
+  vrijednost,
+  status,
+  izvor,
+});
+const INVENTED: LektaPackage = {
+  packageVersion: "3.2.1",
+  lektaCommit: "0123456789ab",
+  jezik: "hr",
+  fakultet: "izmisljeni",
+  profil: PROFILE,
+  izvori: [{ datoteka: izvor.datoteka, sha256: "b".repeat(64) }],
+  pravila: [
+    rule("font", ["Izmisljeni Font", "Drugi Font"], "potvrdeno"),
+    rule("font-size", 11, "potvrdeno"),
+    rule("line-spacing", 2, "nepotvrdeno"),
+    rule("citation-style", "apa", "nepotvrdeno"),
+  ],
+};
+const INVENTED_CATALOG = (id: string | null) => (id === PROFILE ? INVENTED : null);
 
 it("fills font, size and spacing from the verified rules of the institution's package", async () => {
   const { send } = await serve({
     requirements: RANGE,
     template: [FROZEN_ROW],
-    settings: profile("efzg-zavrsni"),
+    settings: profile(PROFILE),
+    packageOf: INVENTED_CATALOG,
   });
   const response = await send(PATH);
   expect(response.status).toBe(200);
-  const body = (await response.json()) as Record<string, unknown> & {
-    facultyRules: { rules: { ruleId: string; status: string }[] };
-  };
-  expect(body).toMatchObject({
+  expect(await response.json()).toEqual({
     wordMin: 800,
+    wordMax: 1200,
+    minSources: 0,
     requiredSections: ["Uvod", "Zaključak"],
     citationStyle: "fpzg",
-    font: "Times New Roman",
-    size: 12,
-    spacing: 1.5,
-    facultyRules: { profileId: "efzg-zavrsni", packageVersion: "1.0.0", citationStyle: null },
+    font: "Izmisljeni Font",
+    size: 11,
+    // the spacing rule and the citation style are unverified: listed, never applied
+    spacing: null,
+    facultyRules: {
+      profileId: PROFILE,
+      packageVersion: "3.2.1",
+      citationStyle: null,
+      rules: INVENTED.pravila.map((r) => ({
+        ruleId: r.ruleId,
+        label: r.label,
+        category: r.category,
+        value: r.vrijednost,
+        status: r.status === "potvrdeno" ? "verified" : "unverified",
+      })),
+    },
   });
-  expect(body.facultyRules.rules).toContainEqual({
-    ruleId: "efzg-zavrsni--citation-style",
-    label: "Stil citiranja (harvardski)",
-    category: "citation",
-    value: "harvard",
-    status: "unverified",
+});
+
+it("serves the bundled catalogue by default", async () => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [],
+    settings: profile("efzg-zavrsni"),
   });
-  expect(body.facultyRules.rules.find((r) => r.ruleId === "efzg-zavrsni--font")?.status).toBe(
-    "verified",
-  );
+  const body = (await (await send(PATH)).json()) as { facultyRules?: { profileId: string } };
+  expect(body.facultyRules?.profileId).toBe("efzg-zavrsni");
 });
 
 // A catalogue without any package: whatever paketi/ holds, the profile has none.
@@ -153,7 +196,7 @@ const NO_PACKAGES = () => null;
 
 it.each([
   ["no profile is set", [], undefined],
-  ["the profile has no package", profile("efzg-zavrsni"), NO_PACKAGES],
+  ["the profile has no package", profile(PROFILE), NO_PACKAGES],
   ["the stored profile is not in the catalogue", profile("izmisljeni-profil"), undefined],
 ])("keeps the answer as before when %s", async (_name, settings, packageOf) => {
   const { send } = await serve({
@@ -182,11 +225,12 @@ it("answers a foreign assignment of an institution with a package as 404, readin
   const { send, query } = await serve({
     requirements: NOT_ENROLLED,
     template: [FROZEN_ROW],
-    settings: profile("efzg-zavrsni"),
+    settings: profile(PROFILE),
+    packageOf: INVENTED_CATALOG,
   });
   const response = await send(PATH);
   expect(response.status).toBe(404);
-  expect(await response.text()).not.toContain("efzg");
+  expect(await response.text()).not.toContain("Izmisljen");
   expect(query).toHaveBeenCalledTimes(1);
 });
 

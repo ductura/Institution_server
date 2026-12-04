@@ -13,6 +13,7 @@
 import { LEKTA_PROFILE_IDS } from "../settings/index.ts";
 
 import aduProdukcijaDiplomski from "./paketi/adu-produkcija-diplomski.json" with { type: "json" };
+import agrDiplomski from "./paketi/agr-diplomski.json" with { type: "json" };
 import agrDoktorski from "./paketi/agr-doktorski.json" with { type: "json" };
 import agrZavrsni from "./paketi/agr-zavrsni.json" with { type: "json" };
 import aluDiplomski from "./paketi/alu-diplomski.json" with { type: "json" };
@@ -56,8 +57,34 @@ import efzgZavrsni from "./paketi/efzg-zavrsni.json" with { type: "json" };
 import erfDiplomski from "./paketi/erf-diplomski.json" with { type: "json" };
 import evtosDiplomski from "./paketi/evtos-diplomski.json" with { type: "json" };
 import evtosZavrsni from "./paketi/evtos-zavrsni.json" with { type: "json" };
+import fbfSpecijalisticki from "./paketi/fbf-specijalisticki.json" with { type: "json" };
+import ferDiplomski from "./paketi/fer-diplomski.json" with { type: "json" };
+import ferDoktorski from "./paketi/fer-doktorski.json" with { type: "json" };
 import ferZavrsni from "./paketi/fer-zavrsni.json" with { type: "json" };
+import ffrzBakalaureatski from "./paketi/ffrz-bakalaureatski.json" with { type: "json" };
+import ffrzDiplomski from "./paketi/ffrz-diplomski.json" with { type: "json" };
+import ffzgArheologijaGraduate from "./paketi/ffzg-arheologija-graduate.json" with { type: "json" };
+import ffzgEtnologijaGraduate from "./paketi/ffzg-etnologija-graduate.json" with { type: "json" };
+import ffzgFilozofijaDiplomski from "./paketi/ffzg-filozofija-diplomski.json" with { type: "json" };
+import ffzgInformacijskeZavrsni from "./paketi/ffzg-informacijske-zavrsni.json" with { type: "json" };
+import ffzgKroatistikaGraduate from "./paketi/ffzg-kroatistika-graduate.json" with { type: "json" };
+import ffzgLingvistikaDiplomski from "./paketi/ffzg-lingvistika-diplomski.json" with { type: "json" };
+import ffzgPedagogijaGraduate from "./paketi/ffzg-pedagogija-graduate.json" with { type: "json" };
+import ffzgPovijestUmjetnostiDiplomski from "./paketi/ffzg-povijest-umjetnosti-diplomski.json" with { type: "json" };
+import ffzgPsihologijaDiplomski from "./paketi/ffzg-psihologija-diplomski.json" with { type: "json" };
+import ffzgSociologijaDiplomski from "./paketi/ffzg-sociologija-diplomski.json" with { type: "json" };
+import ffzgSvedskiZavrsni from "./paketi/ffzg-svedski-zavrsni.json" with { type: "json" };
+import fhsDiplomski from "./paketi/fhs-diplomski.json" with { type: "json" };
+import fhsZavrsni from "./paketi/fhs-zavrsni.json" with { type: "json" };
+import fkitDiplomski from "./paketi/fkit-diplomski.json" with { type: "json" };
+import fkitZavrsni from "./paketi/fkit-zavrsni.json" with { type: "json" };
+import foiDiplomski from "./paketi/foi-diplomski.json" with { type: "json" };
+import foiZavrsni from "./paketi/foi-zavrsni.json" with { type: "json" };
+import fpzDiplomski from "./paketi/fpz-diplomski.json" with { type: "json" };
 import fpzZavrsni from "./paketi/fpz-zavrsni.json" with { type: "json" };
+import fsbDiplomski from "./paketi/fsb-diplomski.json" with { type: "json" };
+import fsbOpciAkademskiRad from "./paketi/fsb-opci-akademski-rad.json" with { type: "json" };
+import fsbZavrsni from "./paketi/fsb-zavrsni.json" with { type: "json" };
 import geofDiplomski from "./paketi/geof-diplomski.json" with { type: "json" };
 import geofDoktorski from "./paketi/geof-doktorski.json" with { type: "json" };
 import gradDiplomski from "./paketi/grad-diplomski.json" with { type: "json" };
@@ -78,11 +105,25 @@ import pravoSocijalneDjelatnostiSpecijalisticki from "./paketi/pravo-socijalne-d
 import pravoSocijalniOpciAkademskiRad from "./paketi/pravo-socijalni-opci-akademski-rad.json" with { type: "json" };
 import pravoSocijalniRadDiplomski from "./paketi/pravo-socijalni-rad-diplomski.json" with { type: "json" };
 import pravoSocijalniRadZavrsni from "./paketi/pravo-socijalni-rad-zavrsni.json" with { type: "json" };
+import rgnfDiplomski from "./paketi/rgnf-diplomski.json" with { type: "json" };
+import rgnfZavrsni from "./paketi/rgnf-zavrsni.json" with { type: "json" };
+import sfzgDiplomski from "./paketi/sfzg-diplomski.json" with { type: "json" };
+import simetZavrsni from "./paketi/simet-zavrsni.json" with { type: "json" };
+import sumfakDiplomski from "./paketi/sumfak-diplomski.json" with { type: "json" };
+import sumfakZavrsni from "./paketi/sumfak-zavrsni.json" with { type: "json" };
+import ttfDiplomski from "./paketi/ttf-diplomski.json" with { type: "json" };
+import ttfDizajnDiplomski from "./paketi/ttf-dizajn-diplomski.json" with { type: "json" };
+import ttfDizajnZavrsni from "./paketi/ttf-dizajn-zavrsni.json" with { type: "json" };
+import ttfZavrsni from "./paketi/ttf-zavrsni.json" with { type: "json" };
+import ufzgDiplomski from "./paketi/ufzg-diplomski.json" with { type: "json" };
+import ufzgZavrsni from "./paketi/ufzg-zavrsni.json" with { type: "json" };
+import vefDiplomski from "./paketi/vef-diplomski.json" with { type: "json" };
 import { parseLektaCatalog, type LektaCatalog, type LektaPackage } from "./package.ts";
 
 /** The raw packages, by profile id; one line for each file in paketi/. */
 export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.freeze({
   "adu-produkcija-diplomski": aduProdukcijaDiplomski,
+  "agr-diplomski": agrDiplomski,
   "agr-doktorski": agrDoktorski,
   "agr-zavrsni": agrZavrsni,
   "alu-diplomski": aluDiplomski,
@@ -126,8 +167,34 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "erf-diplomski": erfDiplomski,
   "evtos-diplomski": evtosDiplomski,
   "evtos-zavrsni": evtosZavrsni,
+  "fbf-specijalisticki": fbfSpecijalisticki,
+  "fer-diplomski": ferDiplomski,
+  "fer-doktorski": ferDoktorski,
   "fer-zavrsni": ferZavrsni,
+  "ffrz-bakalaureatski": ffrzBakalaureatski,
+  "ffrz-diplomski": ffrzDiplomski,
+  "ffzg-arheologija-graduate": ffzgArheologijaGraduate,
+  "ffzg-etnologija-graduate": ffzgEtnologijaGraduate,
+  "ffzg-filozofija-diplomski": ffzgFilozofijaDiplomski,
+  "ffzg-informacijske-zavrsni": ffzgInformacijskeZavrsni,
+  "ffzg-kroatistika-graduate": ffzgKroatistikaGraduate,
+  "ffzg-lingvistika-diplomski": ffzgLingvistikaDiplomski,
+  "ffzg-pedagogija-graduate": ffzgPedagogijaGraduate,
+  "ffzg-povijest-umjetnosti-diplomski": ffzgPovijestUmjetnostiDiplomski,
+  "ffzg-psihologija-diplomski": ffzgPsihologijaDiplomski,
+  "ffzg-sociologija-diplomski": ffzgSociologijaDiplomski,
+  "ffzg-svedski-zavrsni": ffzgSvedskiZavrsni,
+  "fhs-diplomski": fhsDiplomski,
+  "fhs-zavrsni": fhsZavrsni,
+  "fkit-diplomski": fkitDiplomski,
+  "fkit-zavrsni": fkitZavrsni,
+  "foi-diplomski": foiDiplomski,
+  "foi-zavrsni": foiZavrsni,
+  "fpz-diplomski": fpzDiplomski,
   "fpz-zavrsni": fpzZavrsni,
+  "fsb-diplomski": fsbDiplomski,
+  "fsb-opci-akademski-rad": fsbOpciAkademskiRad,
+  "fsb-zavrsni": fsbZavrsni,
   "geof-diplomski": geofDiplomski,
   "geof-doktorski": geofDoktorski,
   "grad-diplomski": gradDiplomski,
@@ -148,6 +215,19 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "pravo-socijalni-opci-akademski-rad": pravoSocijalniOpciAkademskiRad,
   "pravo-socijalni-rad-diplomski": pravoSocijalniRadDiplomski,
   "pravo-socijalni-rad-zavrsni": pravoSocijalniRadZavrsni,
+  "rgnf-diplomski": rgnfDiplomski,
+  "rgnf-zavrsni": rgnfZavrsni,
+  "sfzg-diplomski": sfzgDiplomski,
+  "simet-zavrsni": simetZavrsni,
+  "sumfak-diplomski": sumfakDiplomski,
+  "sumfak-zavrsni": sumfakZavrsni,
+  "ttf-diplomski": ttfDiplomski,
+  "ttf-dizajn-diplomski": ttfDizajnDiplomski,
+  "ttf-dizajn-zavrsni": ttfDizajnZavrsni,
+  "ttf-zavrsni": ttfZavrsni,
+  "ufzg-diplomski": ufzgDiplomski,
+  "ufzg-zavrsni": ufzgZavrsni,
+  "vef-diplomski": vefDiplomski,
 });
 
 export type LektaSkipReason = "unknown_profile" | "invalid_package";
