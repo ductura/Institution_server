@@ -58,3 +58,5 @@ export {
 } from "./data-url.ts";
 export { TEST_ONLY_RE } from "./fake-server-boundary.ts";
 export { COPIED_LINT_RULES, COPIED_LINT_TRANSITIONAL } from "./copied-transitional.ts";
+// SRV-LEKTA-VEZA: the JSON import list, for tests/unit/lekta/catalog.test.ts.
+export { JSON_IMPORTS } from "./import-boundary.ts";

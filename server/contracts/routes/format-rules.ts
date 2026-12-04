@@ -12,11 +12,55 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // Fields no source gives yet are explicit: minSources is 0 (the assignment has no such field,
 // so no minimum), and font, size and spacing are null until the Lekta package is available
 // (Q-11). No new table and no migration.
+//
+// SRV-LEKTA-VEZA (additive): when the institution has set a Lekta profile
+// (lekta.profile, SRV-7E) and the catalogue has a package for it
+// (SRV-LEKTA-SVI-GEN), font, size and spacing are the verified rules of that
+// package and `facultyRules` lists every rule of it with its status, so the
+// editor can show the faculty's requirements (C-31). Without a profile or a
+// package the answer is as before and has no `facultyRules`. citationStyle
+// keeps its one value (a wider enum would break clients); the package's style
+// is facultyRules.citationStyle.
 
 /** The longest skeleton a template carries (the same bound as the work template). */
 export const FORMAT_RULES_MAX_SECTIONS = 30;
 
 const Count = Type.Integer({ minimum: 1, maximum: 1_000_000 });
+
+/** The bounds of the faculty rules; server/domain/lekta/format.ts keeps the same. */
+const FACULTY_RULES_MAX = 200;
+
+const FacultyRule = closed({
+  /** The id of the rule in the Lekta package. */
+  ruleId: Type.String({ minLength: 1, maxLength: 120 }),
+  /** The name of the rule as the package gives it. */
+  label: Type.String({ minLength: 1, maxLength: 200 }),
+  /** The area of the rule (format, structure, scope, citation, ...). */
+  category: Type.String({ minLength: 1, maxLength: 40 }),
+  /**
+   * The required value as the package gives it: JSON (a text, number or flag, null where
+   * the source states none, a list of allowed values with the preferred first, sections with
+   * their terms, rules by level), at most 5 levels deep, 50 items in a list, 30 fields in an object, 500 characters
+   * in a text and 8000 characters as JSON text (server/domain/lekta/format.ts).
+   */
+  value: Type.Unknown(),
+  /** verified: confirmed in the faculty's source; unverified: not yet, shown as such. */
+  status: Type.Union([Type.Literal("verified"), Type.Literal("unverified")]),
+});
+
+const FacultyRules = closed({
+  /** The Lekta profile of the institution whose package this is. */
+  profileId: Type.String({ minLength: 1, maxLength: 120, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
+  /** The version of the package. */
+  packageVersion: Type.String({ pattern: "^\\d+\\.\\d+\\.\\d+$", maxLength: 40 }),
+  /** The citation style of a verified rule of the package; null without one. */
+  citationStyle: Type.Union([
+    Type.String({ minLength: 1, maxLength: 40, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
+    Type.Null(),
+  ]),
+  /** Every rule of the package, verified or not, in the package's order. */
+  rules: Type.Array(FacultyRule, { maxItems: FACULTY_RULES_MAX }),
+});
 
 export const FormatRules = closed({
   /** The lower word bound of the assignment; null leaves the end open. */
@@ -30,12 +74,14 @@ export const FormatRules = closed({
     maxItems: FORMAT_RULES_MAX_SECTIONS,
   }),
   citationStyle: Type.Literal("fpzg"),
-  /** The font family of the rules package; null while it is not available (Q-11). */
+  /** The font family of a verified rule of the package; null without one (Q-11). */
   font: Type.Union([Type.String({ minLength: 1, maxLength: 80 }), Type.Null()]),
-  /** The font size in points; null while the rules package is not available (Q-11). */
+  /** The font size in points of a verified rule of the package; null without one (Q-11). */
   size: Type.Union([Type.Number({ minimum: 6, maximum: 72 }), Type.Null()]),
-  /** The line spacing as a multiple of the line; null while the rules package is not available. */
+  /** The line spacing as a multiple of the line of a verified rule of the package; null without one. */
   spacing: Type.Union([Type.Number({ minimum: 1, maximum: 3 }), Type.Null()]),
+  /** The rules package of the institution's Lekta profile; absent without a profile or package (SRV-LEKTA-VEZA). */
+  facultyRules: Type.Optional(FacultyRules),
 });
 export type FormatRules = Static<typeof FormatRules>;
 
