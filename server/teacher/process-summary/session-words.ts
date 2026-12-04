@@ -72,7 +72,13 @@ export function wordsOf(text: string): string[] {
 /** The ProseMirror node every text replayer's document is or holds. */
 type BlockNode = {
   readonly content: { readonly size: number };
-  textBetween(from: number, to: number, blockSeparator: string, leafText: string): string;
+  readonly attrs?: Readonly<Record<string, unknown>>;
+  textBetween(
+    from: number,
+    to: number,
+    blockSeparator: string,
+    leafText: (leaf: BlockNode) => string,
+  ): string;
 };
 type RootNode = {
   readonly childCount: number;
@@ -91,8 +97,23 @@ function blocksOf(document: unknown): BlockNode[] {
   return blocks;
 }
 
+/**
+ * The text of a node. A table of document v4 is a leaf that keeps its cells in
+ * `attrs.rows`, so its words are read from there; any other leaf is a space.
+ */
+function textOf(node: BlockNode): string {
+  const rows = node.attrs?.["rows"];
+  if (Array.isArray(rows)) {
+    return rows
+      .flat()
+      .filter((cell): cell is string => typeof cell === "string")
+      .join(" ");
+  }
+  return node.textBetween(0, node.content.size, " ", textOf);
+}
+
 function blockWords(block: BlockNode): string[] {
-  return wordsOf(block.textBetween(0, block.content.size, " ", " "));
+  return wordsOf(textOf(block));
 }
 
 /**
@@ -103,7 +124,8 @@ function blockWords(block: BlockNode): string[] {
 export function wordChange(before: unknown, after: unknown): { added: number; deleted: number } {
   const old = blocksOf(before);
   const next = blocksOf(after);
-  const kept = new Set(old.filter((block) => next.includes(block)));
+  const nextBlocks = new Set(next);
+  const kept = new Set(old.filter((block) => nextBlocks.has(block)));
   const counts = new Map<string, number>();
   for (const block of old)
     if (!kept.has(block))

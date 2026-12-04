@@ -3,14 +3,19 @@
 import { describe, expect, it } from "vitest";
 
 import { buildV2Work } from "../../../test-support/v2-work/index.ts";
+import { buildV4ReviewWork, buildV4Work } from "../../../test-support/v4-work/index.ts";
 import {
   canonicalizeJcs,
   type EvidenceSegment,
   type JcsJsonValue,
+  REVISION_ZERO_JCS,
   REVISION_ZERO_V2_JCS,
   sha256WebCrypto,
 } from "../../domain/index.ts";
-import { createEditStepsV1OnV2Replayer } from "../../external/storage/index.ts";
+import {
+  createEditStepsV1OnV2Replayer,
+  createEditStepsV1Replayer,
+} from "../../external/storage/index.ts";
 
 import {
   countSessionWords,
@@ -166,5 +171,50 @@ describe("countSessionWords", () => {
   it("gives a session without segments only its span", async () => {
     const empty = { from: AT(500), to: AT(500) };
     expect(await countSessionWords(await work(), [...EACH_ITS_OWN, empty])).toContainEqual(empty);
+  });
+});
+
+describe("other document versions", () => {
+  it("reads the words of a document of the first version, a bare node", () => {
+    const replayer = createEditStepsV1Replayer();
+    const empty = replayer.load(JSON.parse(REVISION_ZERO_JCS) as JcsJsonValue);
+    const typed = replayer.apply(empty, {
+      sequence: 1,
+      source: "editor",
+      steps: [
+        {
+          stepType: "replace",
+          from: 1,
+          to: 1,
+          slice: { content: [{ type: "text", text: "Lorem ipsum" }] },
+        },
+      ],
+    } as never);
+    expect(wordChange(empty, typed)).toStrictEqual({ added: 2, deleted: 0 });
+  });
+
+  it("counts a work of document v4 replayed from its revision 0", async () => {
+    const segments = (await buildV4Work()).segments.map(
+      (payload) => JSON.parse(payload) as EvidenceSegment,
+    );
+    const session = { from: "2026-11-30T10:00:00.000Z", to: "2026-11-30T10:00:00.000Z" };
+    // "Izmisljeni " | "odlomak " | "v4.": three words.
+    expect(await countSessionWords(segments, [session])).toStrictEqual([
+      { ...session, wordsAdded: 3, wordsDeleted: 0 },
+    ]);
+  });
+
+  it("counts the words of several blocks of document v4: a table and code", async () => {
+    const built = buildV4ReviewWork("dokument-izmisljeni-v4-pregled");
+    const segments = (await built).segments.map(
+      (payload) => JSON.parse(payload) as EvidenceSegment,
+    );
+    const session = { from: segments[0]!.observedStartedAt, to: segments.at(-1)!.observedEndedAt };
+    // " Predano." three times and " SAMO_NACRT" (two words) four times: 11; the code
+    // "def rezultat(): return 12" and its "# Izmjena": 5; the table's cells "Grad Broj
+    // Izmišljeni grad 12": 5; its cell edited from 12 to 13: one added, one deleted.
+    expect(await countSessionWords(segments, [session])).toStrictEqual([
+      { ...session, wordsAdded: 22, wordsDeleted: 1 },
+    ]);
   });
 });
