@@ -1,0 +1,163 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "rgnf",
+  "profil": "rgnf-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/rgnf/drafts/rgnf-diplomski.json",
+      "sha256": "b9a8b76b625e988266932e106ff533ccf4ac6a0dc47c591132fc415a90d87b4f"
+    },
+    {
+      "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+      "sha256": "1773255a260cb9605b38b69acbc64296411f95d298b11cc1adb957b01984bd35",
+      "sourceId": "rgnf-predlozak-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "rgnf-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+      },
+      "ruleId": "rgnf-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za pisanje teksta koristi se font Times New Roman, veličine slova 12 pt i proreda 1,5.",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+      },
+      "ruleId": "rgnf-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za pisanje teksta koristi se font Times New Roman, veličine slova 12 pt i proreda 1,5.",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+      },
+      "ruleId": "rgnf-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za pisanje teksta koristi se font Times New Roman, veličine slova 12 pt i proreda 1,5.",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+      },
+      "ruleId": "rgnf-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Margine stranica kroz cijeli rad moraju biti iduće: lijeva 3 cm, ostale 2,5 cm (postavljeno u predlošku).",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+      },
+      "ruleId": "rgnf-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Popis poglavlja s numeracijom stranica (sadržaj) te popis slika i tablica, mogu se upisivati ručno ili automatski.",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski, autor-godina)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+      },
+      "ruleId": "rgnf-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski, autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pri izradi diplomskog/završnog rada treba slijediti harvardski sustav citiranja.",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": ["naslovnica", "sazetak", "sadrzaj", "uvod", "razrada", "popis literature"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+      },
+      "ruleId": "rgnf-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "quote": "Na kraju rada obavezan je popis literature. Stavke popisa moraju odgovarati citatima iz teksta rada (sve što se nalazi u popisu literature mora imati referencu u tekstu i obratno).",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+    }
+  ]
+}

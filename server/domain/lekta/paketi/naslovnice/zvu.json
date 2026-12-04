@@ -1,0 +1,69 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "zvu",
+  "fakultet": "zvu",
+  "naziv": "Zdravstveno veleučilište: naslovnica završnog rada",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.zvu.hr/wp-content/uploads/Pravilnik-o-zavrsnim-radovima1.pdf",
+  "sourcePage": 11,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Naziv veleučilišta"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Naznaka da se radi o završnom radu"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Zagreb i godina izrade"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+      "sha256": "4f171b8ed92a9f80fe5400ba81e1f5797aa494317fd635f25ce611243c29dcea",
+      "sourceId": "zvu-pravilnik-zavrsni-2015"
+    }
+  ],
+  "lokator": "zvu"
+}

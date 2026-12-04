@@ -1,0 +1,224 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ttf",
+  "profil": "ttf-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ttf/drafts/ttf.json",
+      "sha256": "2985b1f3332c47327d8ab8b55ff7d6a095ee7ba8182f44f7b4c000264dd82a0d"
+    },
+    {
+      "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+      "sha256": "a56354fe4ac7435f101d47bd4259a5ea3a6d81a0e7d180b8032c6c774c6e3500",
+      "sourceId": "ttf-upute-zavrsni-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ttf-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Postavke stranice"
+      },
+      "ruleId": "ttf-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Postavke stranice"
+      },
+      "ruleId": "ttf-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Postavke stranice"
+      },
+      "ruleId": "ttf-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Postavke stranice"
+      },
+      "ruleId": "ttf-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Postavke stranice"
+      },
+      "ruleId": "ttf-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje (Alignment): Obostrano (Justified)",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Opce upute o oblikovanju"
+      },
+      "ruleId": "ttf-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice moraju biti numerirane.",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Opce upute o oblikovanju",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Struktura zavrsnog/diplomskog rada"
+      },
+      "ruleId": "ttf-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "rad mora imati sadrzaj sa cjelokupnom strukturom poglavlja i potpoglavlja",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Struktura zavrsnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "sadrzaj",
+          "terms": ["sadrzaj", "contents", "table of contents"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zakljucak",
+          "terms": ["zakljucak", "conclusion"]
+        },
+        {
+          "key": "refs",
+          "label": "popis literature",
+          "terms": ["literatura", "popis literature", "references", "bibliography"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Struktura zavrsnog/diplomskog rada"
+      },
+      "ruleId": "ttf-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "tekst rada mora zapoceti s poglavljem ,,UVOD\"",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Struktura zavrsnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ttf-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver za tehnicko podrucje, APA 7 za drustveno/humanisticko/umjetnicko)",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Citiranje i referenciranje"
+      },
+      "ruleId": "ttf-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver za tehnicko podrucje, APA 7 za drustveno/humanisticko/umjetnicko)",
+      "category": "citation",
+      "quote": "U podrucju tehnickih znanosti treba koristiti Vancouver stil referenciranja, a u drustvenom,",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Citiranje i referenciranje"
+    }
+  ]
+}

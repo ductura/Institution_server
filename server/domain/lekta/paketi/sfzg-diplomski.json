@@ -1,0 +1,226 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "sfzg",
+  "profil": "sfzg-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/sfzg/drafts/sfzg.json",
+      "sha256": "a3c8637eea7d0569738ad29a1eb9038a7e4ad836e94dc9d0b30b8b61b1a401cd"
+    },
+    {
+      "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+      "sha256": "830c7620b5aa595225f90ee90a18df64455bf39ff840824bba423d68d7f5bd6f",
+      "sourceId": "sfzg-naputak-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "sfzg-diplomski--font",
+      "podrucje": "format",
+      "opis": "Tip pisma",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Postavke stranice i pisma"
+      },
+      "ruleId": "sfzg-diplomski--font",
+      "checkId": "font",
+      "label": "Tip pisma",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Postavke stranice i pisma",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Postavke stranice i pisma"
+      },
+      "ruleId": "sfzg-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina pisma (Font size):   12",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Postavke stranice i pisma",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Postavke stranice i pisma"
+      },
+      "ruleId": "sfzg-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored (Line spacing):        1,5 redak (1,5 lines)",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Postavke stranice i pisma",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Postavke stranice i pisma"
+      },
+      "ruleId": "sfzg-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje (Alignment):       obostrano (Justified)",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Postavke stranice i pisma",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Postavke stranice i pisma"
+      },
+      "ruleId": "sfzg-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "2.5 cm (do teksta, zaglavlje unutar 2,5 cm)",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Postavke stranice i pisma",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Numeriranje stranica"
+      },
+      "ruleId": "sfzg-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U radu se broje (numeriraju) sve stranice pocevsi od Uvoda do kraja rada. Broj stranice pise se u donjem desnom",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Numeriranje stranica",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Uvodne stranice, tocka VI."
+      },
+      "ruleId": "sfzg-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sesta stranica je Sadrzaj.",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Uvodne stranice, tocka VI.",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 25,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Postavke stranice i pisma"
+      },
+      "ruleId": "sfzg-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "permission",
+      "quote": "Diplomski rad moze imati najmanje 25, a najvise 50 stranica.",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Postavke stranice i pisma",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (ICMJE / Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Citiranje i literatura"
+      },
+      "ruleId": "sfzg-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (ICMJE / Vancouver)",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Obvezna je primjena pravila citiranja",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Citiranje i literatura",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada (ovise o vrsti rada)",
+      "vrijednost": ["uvod", "rasprava", "zakljucak", "literatura", "zivotopis autora"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak Tijelo rada"
+      },
+      "ruleId": "sfzg-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada (ovise o vrsti rada)",
+      "category": "structure",
+      "quote": "mora imati sljedea poglavlja",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "odjeljak Tijelo rada"
+    }
+  ]
+}

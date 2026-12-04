@@ -1,0 +1,82 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "rrif",
+  "fakultet": "rrif",
+  "naziv": "Veleučilište RRiF: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://rvs.hr/content/uploads/2014/07/UPUTE-NOVE1.pdf",
+  "sourcePage": 12,
+  "polja": [
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "uppercase": true,
+      "label": "Naziv ustanove",
+      "fixedText": "RRiF VISOKA ŠKOLA ZA FINANCIJSKI MENADŽMENT"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "uppercase": true,
+      "label": "Naziv studija (npr. PREDDIPLOMSKI STRUČNI STUDIJ RAČUNOVODSTVO I FINANCIJE)"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "uppercase": true,
+      "label": "Vrsta rada",
+      "fixedText": "ZAVRŠNI RAD"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "uppercase": true,
+      "label": "Naslov završnog rada"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Mentor: ime i prezime mentora"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Zagreb, mjesec, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+      "sha256": "c09e329fb42dcac3f135c625e472a6ded506c62fa5b73f85a3d46abeb1e5088f",
+      "sourceId": "rrif-upute-zavrsni"
+    }
+  ],
+  "lokator": "rrif"
+}

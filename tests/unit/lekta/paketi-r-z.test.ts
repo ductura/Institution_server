@@ -1,0 +1,46 @@
+import { readdirSync, readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { parseLektaCatalog } from "../../../server/domain/lekta/index.ts";
+import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/index.ts";
+
+const PAKETI = new URL("../../../server/domain/lekta/paketi/", import.meta.url);
+// Profiles of institution folders r..z that are in LEKTA_PROFILE_IDS and whose sources resolve.
+const EXPECTED =
+  `agr-diplomski rgnf-diplomski rgnf-zavrsni sfzg-diplomski simet-zavrsni sumfak-diplomski
+sumfak-zavrsni ttf-diplomski ttf-dizajn-diplomski ttf-dizajn-zavrsni ttf-zavrsni ufzg-diplomski
+ufzg-zavrsni vef-diplomski`.split(/\s+/);
+// Their drafts cite a source id that has no file in Lekta (d340aca91352); never guessed.
+const NO_SOURCE_FILE = [
+  "sfzg-doktorski",
+  "ttf-doktorski",
+  "ufzg-doktorski",
+  "vef-doktorski",
+  "vef-specijalisticki",
+];
+
+describe("rule packages of institutions r..z", () => {
+  const files = readdirSync(PAKETI).filter((f) => f.endsWith(".json"));
+  const raw = Object.fromEntries(
+    files.map((f) => [
+      f.replace(/\.json$/, ""),
+      JSON.parse(readFileSync(new URL(f, PAKETI), "utf8")),
+    ]),
+  );
+
+  it("are present, valid and pinned to one commit", () => {
+    const catalog = parseLektaCatalog(raw, LEKTA_PROFILE_IDS);
+    expect(catalog.ok).toBe(true);
+    if (!catalog.ok) return;
+    for (const id of EXPECTED) {
+      expect(catalog.value[id], id).toBeDefined();
+      expect(catalog.value[id]?.lektaCommit).toBe("d340aca91352");
+      expect(catalog.value[id]?.pravila.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it("leave out profiles whose cited source file does not exist", () => {
+    for (const id of NO_SOURCE_FILE) expect(raw[id], id).toBeUndefined();
+  });
+});
