@@ -1,7 +1,8 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all three here: the receipt signing worker, the
-// reconstruction checkpoint worker and the submission verdict worker. Every
+// server/worker-main.ts builds all four here: the receipt signing worker, the
+// reconstruction checkpoint worker, the submission verdict worker and the
+// nightly chain check (EVID-ULOGE-BAZE). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
@@ -90,7 +91,7 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The three workers of the process and the one call that ends them and the pool. */
+/** The four workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
@@ -119,7 +120,7 @@ export type WorkerProcessOptions = {
 };
 
 /**
- * Builds the three workers over one pool, one signer and one storage. Throws
+ * Builds the four workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
