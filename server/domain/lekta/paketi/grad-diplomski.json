@@ -1,0 +1,207 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "grad",
+  "profil": "grad-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/grad/drafts/grad.json",
+      "sha256": "555cc7d740e3bb48e9af9c1451b849de230007e3bdd336833c850e166f77bee2"
+    },
+    {
+      "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+      "sha256": "6a9db283e1b68d00783f503268532ed98a05ec9ccae4fe9fe11fc3aec822127c",
+      "sourceId": "grad-predlozak-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "grad-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (tip pisma)",
+      "vrijednost": ["Titillium"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice"
+      },
+      "ruleId": "grad-diplomski--font",
+      "checkId": "font",
+      "label": "Font (tip pisma)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova – Titillium",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina pisma",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina pisma",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U pisanju teksta koristite font Titillium 12 pt, s proredom 1,15 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje 4.1. Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U pisanju teksta koristite font Titillium 12 pt, s proredom 1,15 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje 4.1. Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice"
+      },
+      "ruleId": "grad-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj stranice treba pozicionirati desno na dnu stranice prema predlošku, font Titillium 9.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje Rad mora sadrzavati"
+      },
+      "ruleId": "grad-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje Rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "kljucne rijeci",
+        "sadrzaj",
+        "uvod",
+        "zakljucak",
+        "popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje Rad mora sadrzavati"
+      },
+      "ruleId": "grad-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad mora sadržavati: Naslovnicu. ... Sažetak na hrvatskom i engleskom jeziku ... Ključne riječi ... Sadržaj ... Tekst rada (počevši s Uvodom) ... Zaključak ... Popis literature",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje Rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice"
+      },
+      "ruleId": "grad-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "Lijeva i desna margina: 2,5 cm",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice"
+    },
+    {
+      "id": "grad-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice"
+      },
+      "ruleId": "grad-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "Veličina i oblik papira je A4",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje 4.1. Upute za oblikovanje izgleda rada, Postavke stranice"
+    },
+    {
+      "id": "grad-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numericki, odabrani stil)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "poglavlje Popis literature / Tehnicke upute"
+      },
+      "ruleId": "grad-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numericki, odabrani stil)",
+      "category": "citation",
+      "quote": "Popis literature treba izraditi u skladu s odabranim stilom navođenja prema [1].",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "poglavlje Popis literature / Tehnicke upute"
+    }
+  ]
+}

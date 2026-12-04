@@ -1,0 +1,211 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "pbf",
+  "profil": "pbf-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pbf/drafts/pbf.json",
+      "sha256": "1d00817b4266ce03a9f65ab73aba21d4ad901f4d87d7ef5c9199b1edebfc086f"
+    },
+    {
+      "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+      "sha256": "86cfde9d825c1f68330a1a24c213b74e24f408e3d2d845329ef7433582510860",
+      "sourceId": "pbf-upute-diplomski-2018"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pbf-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (pismo)",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+      },
+      "ruleId": "pbf-diplomski--font",
+      "checkId": "font",
+      "label": "Font (pismo)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+      },
+      "ruleId": "pbf-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+      },
+      "ruleId": "pbf-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+      },
+      "ruleId": "pbf-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.3. Numeracija stranica i oznacavanje poglavlja"
+      },
+      "ruleId": "pbf-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeracija diplomskog rada zapocinje tekstom u poglavlju Uvod, a zavrsava zadnjom stranicom",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.3. Numeracija stranica i oznacavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.2. Uvodne stranice"
+      },
+      "ruleId": "pbf-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora sadrzavati uvodne stranice napisane i navedene redom",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.2. Uvodne stranice",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "temeljna dokumentacijska kartica (sazetak)",
+        "sadrzaj",
+        "uvod",
+        "teorijski dio",
+        "eksperimentalni dio",
+        "rezultati i rasprava",
+        "zakljucci",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.4. Glavni dijelovi diplomskog rada"
+      },
+      "ruleId": "pbf-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora sadržavati sljedeća poglavlja ili dijelove",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.4. Glavni dijelovi diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (stranice, bez Priloga)",
+      "vrijednost": {
+        "min": 40,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+      },
+      "ruleId": "pbf-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg teksta (stranice, bez Priloga)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad ima najmanje 40 stranica, a ne vise od 80 stranica teksta bez Priloga",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski ili numericki)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.7. Citiranje literaturnih navoda"
+      },
+      "ruleId": "pbf-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski ili numericki)",
+      "category": "citation",
+      "quote": "Literaturni navodi svrstavaju se prema harvardskom sustavu ili numerickom sustavu u poglavlju",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.7. Citiranje literaturnih navoda"
+    }
+  ]
+}
