@@ -87,9 +87,13 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     proof: "db/main/tests/089-replay-source.sql",
     // F4S-08: the commit reads the owner's own current document; only the
     // owner's session passes the commit context, and an owner's read is not logged.
+    // SRV-MOJI-ZADACI-NAPREDAK: the word count reads only the documents
+    // app.student_own_work_heads names, the caller's own works; only the
+    // number leaves the server.
     callers: [
       "server/database/commit-history.ts",
       "server/database/replay-source.ts",
+      "server/database/student-assignments-progress.ts",
       "server/http/time-machine/store.ts",
     ],
   },
