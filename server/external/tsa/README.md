@@ -27,6 +27,8 @@ Testovi: `daily.integration.test.ts` (stamper s lažnim TSA-om i lažnim posluž
 
 Sastavljač radnika predaje `createDailyTimeStamper` poslu dnevne kontrolne točke (`server/evidence/daily-root`, port `DailyTimeStamper`) zajedno s popisom id-eva iste konfiguracije (`tsaIds: PILOT_TSA_CONFIG.tsas.map((t) => t.id)`), po kojem posao prepoznaje već žigosan dan; on jedini zove stvarne TSA-ove i CRL poslužitelje, u okolini s mrežom. Ulazna točka radnika koja registrira taj posao još ne postoji (VS-1b), pa ga zasad zovu samo testovi.
 
+EVID-ZIG-PREDAJE: web proces (`server/http/submission.ts`, `submissionTimeStampingFor`) istim `createDailyTimeStamper` i `PILOT_TSA_CONFIG` žigosa otisak potvrde svake predaje (`server/evidence/submission-timestamp.ts`). Stvarne TSA-ove zove samo kad okolina procesa ima vlastitu vrijednost `DUCTURA_SUBMISSION_TSA` točno `"1"`; inače svaka predaja dobiva zapis praznine s razlogom `TSA_DISABLED`. `fetch` ubacuje `server.ts`.
+
 ## Koje podatke dira
 
 Ništa trajno. Otisak, jednokratni broj i odgovor postoje samo tijekom poziva; bajtove odgovora vraća pozivatelju točno kako su primljeni.
