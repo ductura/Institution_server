@@ -1,0 +1,229 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-psihologija-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-psihologija-diplomski.json",
+      "sha256": "334d53a59be664a49ac3efb705d64bdc715cac5b3207c9e0234fc4cbef741e2c"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+      "sha256": "ad885d20070f3349adae2f27ef0d08ea1223e7cf1322521e25a41f8b2d02fac4",
+      "sourceId": "ffzg-psihologija-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-psihologija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Formatiranje stranice teksta"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font: velicina 12, Times New Roman",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Formatiranje stranice teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Formatiranje stranice teksta"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font: velicina 12, Times New Roman",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Formatiranje stranice teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Formatiranje stranice teksta"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: 1,5",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Formatiranje stranice teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.54,
+        "bottom": 2.54,
+        "left": 2.54,
+        "right": 2.54
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Formatiranje stranice teksta"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: sve 2,54 cm (lijevo, desno, gore, dolje)",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Formatiranje stranice teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Formatiranje stranice teksta"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "stranice moraju biti oznacene rednim brojem, na dnu po sredini stranice pocevsi od Uvoda",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Formatiranje stranice teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Izgled prve, naslovne stranice (3. stranica)"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Treca stranica je Sadrzaj, takoder bez broja stranice.",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Izgled prve, naslovne stranice (3. stranica)",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (20 do 30 stranica teksta)",
+      "vrijednost": {
+        "min": 20,
+        "max": 30
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "uvodni odjeljak: Opseg rada"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (20 do 30 stranica teksta)",
+      "category": "scope",
+      "quote": "Opseg rada je minimalno 20 i maksimalno 30 stranica teksta.",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "uvodni odjeljak: Opseg rada"
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Specificne upute za oblikovanje teksta (APA standardi)"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "quote": "Uredenje teksta rada treba biti sukladno APA standardima",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Specificne upute za oblikovanje teksta (APA standardi)"
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje teksta (lijevo poravnato)",
+      "vrijednost": false,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Formatiranje stranice teksta"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje teksta (lijevo poravnato)",
+      "category": "format",
+      "quote": "tekst se pise lijevo poravnato",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Formatiranje stranice teksta"
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Osnovni elementi rada",
+      "vrijednost": [
+        "uvod",
+        "cilj",
+        "problem",
+        "metoda",
+        "rezultati",
+        "rasprava",
+        "zakljucak",
+        "literatura"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "odjeljak Forma teksta"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Osnovni elementi rada",
+      "category": "structure",
+      "quote": "Forma teksta uobicajena je za pisanje znanstvenog rada, a sadrzi sljedece osnovne elemente: Uvod, Cilj, Problem, Metoda, Rezultati, Rasprava, Zakljucak, Literatura",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "odjeljak Forma teksta"
+    }
+  ]
+}

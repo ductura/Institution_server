@@ -1,0 +1,209 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fer",
+  "profil": "fer-doktorski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fer/drafts/fer-doktorski.json",
+      "sha256": "0386886a0c7baf3300c590d3f65a670e1b7d6e0433adc987cda9145276ff5b63"
+    },
+    {
+      "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+      "sha256": "490c4db42fa5b93ffbdf6d9167e585de73f9f646aeef602d6209586bbba58a28",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fer-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "fer-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "fer-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "fer-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "fer-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine (tijelo rada)",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "fer-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine (tijelo rada)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "fer-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Upute za oblikovanje doktorskoga rada"
+      },
+      "ruleId": "fer-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210 mm x 297 mm).",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Upute za oblikovanje doktorskoga rada",
+      "scored": true
+    },
+    {
+      "id": "fer-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Upute za oblikovanje doktorskoga rada"
+      },
+      "ruleId": "fer-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane. Broje se sve stranice od Uvoda do",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Upute za oblikovanje doktorskoga rada",
+      "scored": true
+    },
+    {
+      "id": "fer-doktorski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj (obvezan dio)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Rad mora sadržavati"
+      },
+      "ruleId": "fer-doktorski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj (obvezan dio)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Rad mora sadržavati",
+      "scored": true
+    },
+    {
+      "id": "fer-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font (samo primjer, fiksna je potpora hrvatskih znakova)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "fer-doktorski--font",
+      "checkId": "font",
+      "label": "Font (samo primjer, fiksna je potpora hrvatskih znakova)",
+      "category": "format",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova (npr. Times",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Postavke stranice"
+    },
+    {
+      "id": "fer-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (delegiran na dominantni stil struke)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Ilustracije (tablice i slike)"
+      },
+      "ruleId": "fer-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (delegiran na dominantni stil struke)",
+      "category": "citation",
+      "quote": "dominantna u pojedinoj struci (harvardski stil,",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Ilustracije (tablice i slike)"
+    },
+    {
+      "id": "fer-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline doktorskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sadrzaj",
+        "stranica o mentoru",
+        "sazetak i kljucne rijeci (HR i EN)",
+        "uvod",
+        "tekst rada",
+        "zakljucak",
+        "popis literature",
+        "zivotopis autora"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "lokator": "odjeljak Rad mora sadržavati"
+      },
+      "ruleId": "fer-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline doktorskog rada",
+      "category": "structure",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "fer-formalno-oblikovanje-doktorski-2012",
+      "sourcePage": "odjeljak Rad mora sadržavati"
+    }
+  ]
+}

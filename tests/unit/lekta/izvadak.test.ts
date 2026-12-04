@@ -176,8 +176,10 @@ describe("shipped per-profile packages", () => {
     ]),
   );
 
-  it("is the sample of three profiles and parses as a catalogue", () => {
-    expect(Object.keys(raw).sort()).toEqual(["efzg-zavrsni", "fer-zavrsni", "fpz-zavrsni"]);
+  it("holds the sample profiles and parses as a catalogue", () => {
+    expect(Object.keys(raw)).toEqual(
+      expect.arrayContaining(["efzg-zavrsni", "fer-zavrsni", "fpz-zavrsni"]),
+    );
     const catalog = parseLektaCatalog(raw, LEKTA_PROFILE_IDS);
     expect(catalog.ok).toBe(true);
     if (!catalog.ok) return;

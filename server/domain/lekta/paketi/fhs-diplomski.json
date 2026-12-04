@@ -1,0 +1,232 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fhs",
+  "profil": "fhs-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fhs/drafts/fhs.json",
+      "sha256": "5955b1aff9977581694b4a00735a7a22f5df34afcef54c4d38c1310e90eb3b17"
+    },
+    {
+      "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+      "sha256": "8807628d8863819448f91e61efff4d58e41747bc3d2d5db98e0a5521b748e2a6",
+      "sourceId": "fhs-upute-diplomski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fhs-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (pismo)",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--font",
+      "checkId": "font",
+      "label": "Font (pismo)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova – Times New Roman (osim naslovnih stranica)",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina pisma",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina pisma",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina pisma: 12 tipografskih tocaka",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak (sazetak ima jednostruki prored)",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica (pocinje od sadrzaja): centrirano, dolje",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst je obostrano poravnat",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskoga rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "kljucne rijeci",
+        "sadrzaj",
+        "tekst rada",
+        "zakljucak",
+        "popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskoga rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (kartice)",
+      "vrijednost": {
+        "min": 15000,
+        "max": 18000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg teksta (kartice)",
+      "category": "scope",
+      "quote": "Po svom opsegu diplomski rad treba imati od 50 do 60 kartica teksta",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE"
+    },
+    {
+      "id": "fhs-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE (APA standardi)"
+      },
+      "ruleId": "fhs-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "quote": "u skladu s APA standardima",
+      "sourceId": "fhs-upute-diplomski-2026",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE (APA standardi)"
+    }
+  ]
+}

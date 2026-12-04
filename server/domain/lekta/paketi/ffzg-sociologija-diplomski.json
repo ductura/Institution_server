@@ -1,0 +1,280 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-sociologija-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-sociologija-diplomski.json",
+      "sha256": "82f602ddfce816fbc32d5cc1cf088718a83d9d97861434728bc8a773d0e83852"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+      "sha256": "59f3b59efebfface20a08fa63c380afc52834d0946c982d018720f96db614eb2",
+      "sourceId": "ffzg-socio-diplomski-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-sociologija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "za tijelo teksta koristiti pismo (\"font\") Times New Roman velicine 12 tocaka",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak GRAFICKO FORMATIRANJE RADA",
+      "scored": true
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "za tijelo teksta koristiti pismo (\"font\") Times New Roman velicine 12 tocaka",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak GRAFICKO FORMATIRANJE RADA",
+      "scored": true
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: 1,5",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak GRAFICKO FORMATIRANJE RADA",
+      "scored": true
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: desno: 3,5 cm, lijevo, gore i dolje: 2,5 cm",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak GRAFICKO FORMATIRANJE RADA",
+      "scored": true
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "za numeraciju stranica koristiti arapske brojeve smjestene u donji desni kut",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak GRAFICKO FORMATIRANJE RADA",
+      "scored": true
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst poravnati po obje margine (\"justified\")",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak GRAFICKO FORMATIRANJE RADA",
+      "scored": true
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (45 do 60 kartica, jednopredmetni studij)",
+      "vrijednost": {
+        "min": 13500
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak OPSEG RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg teksta (45 do 60 kartica, jednopredmetni studij)",
+      "category": "scope",
+      "quote": "obaseze od 45 do 60 kartica",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak OPSEG RADA"
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina, popis literature abecednim redom)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak POPIS LITERATURE"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina, popis literature abecednim redom)",
+      "category": "citation",
+      "quote": "Knjige se u popisu literature navode na sljedei nacin",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak POPIS LITERATURE"
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Pozeljne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "sadrzaj",
+        "uvod",
+        "ciljevi i svrha",
+        "polazista i hipoteze",
+        "razrada teme i rasprava",
+        "zakljucak",
+        "literatura",
+        "sazetak"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak STRUKTURA RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Pozeljne cjeline diplomskog rada",
+      "category": "structure",
+      "quote": "pozeljna struktura diplomskog rada",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak STRUKTURA RADA"
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "odjeljak STRUKTURA RADA (Sadrzaj)"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "quote": "Sadrzi naslove i podnaslove pojedinih poglavlja diplomskog rada s brojevima stranica",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "odjeljak STRUKTURA RADA (Sadrzaj)"
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Prilozi prije sažetaka (poželjna struktura)",
+      "vrijednost": {
+        "order": ["appendices", "summary-hr"],
+        "labels": {
+          "appendices": "Prilozi",
+          "summary-hr": "Sažetak"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "str. 4, odjeljak STRUKTURA RADA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Prilozi prije sažetaka (poželjna struktura)",
+      "category": "structure",
+      "quote": "Teorijsko–empirijski radovi: (naslovna stranica), uvod, ciljevi i svrha, teorijski koncept rada, hipoteze, metodologija, rezultati, rasprava, zaključak, prilozi, literatura, sažeci.",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "str. 4, odjeljak STRUKTURA RADA",
+      "scored": false
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--table-figure-rescue-rules",
+      "podrucje": "format",
+      "opis": "Horizontalno centriranje tablica i grafickih prikaza",
+      "vrijednost": {
+        "table": {
+          "align": "center"
+        },
+        "figure": {
+          "align": "center"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "str. 7-8, odjeljak UPUTE ZA IZRADU TABLIČNIH I GRAFIČKIH PRIKAZA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--table-figure-rescue-rules",
+      "checkId": "table-figure-rescue-rules",
+      "label": "Horizontalno centriranje tablica i grafickih prikaza",
+      "category": "format",
+      "quote": "Tablica i njezin naslov trebaju biti horizontalno centrirani na stranici... Grafički prikaz i naslov trebaju biti horizontalno centrirani na stranici.",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "str. 7-8, odjeljak UPUTE ZA IZRADU TABLIČNIH I GRAFIČKIH PRIKAZA",
+      "scored": false
+    }
+  ]
+}
