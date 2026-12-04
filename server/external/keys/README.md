@@ -12,6 +12,10 @@ Preneseno iz Ductusa `src/adapters/crypto` i porta `src/application/ports/signin
 - `aws-kms-sdk-transport.ts`: `AwsSdkKmsEd25519Transport` nad službenim SDK-om (`@aws-sdk/client-kms`), rok za svaki poziv i zatvoren skup grešaka `KmsTransportError` (poruka bez ID-a i ARN-a ključa). Transport je interni i baca; potpisnik na granici porta pretvara klasificirane kvarove u rezultat, a neklasificirane ne guta. Ne čita okolinu.
 - `development-ed25519-signer.ts`: `DevelopmentEd25519SigningKeyProvider`, kratkotrajni ključ u memoriji procesa.
 - `persistent-development-ed25519-signer.ts`: `PersistentDevelopmentEd25519SigningKeyProvider`, razvojni ključ iz datoteke sjemena (`DUCTUS_DEV_SIGNING_KEY_FILE`, apsolutna putanja izvan repozitorija, prava `0600`); nikad ga ne stvara.
+- `pq-signing-key-provider.ts` (PQ-POTPISI): port `PqSigningKeyProvider` za ML-DSA-65 (FIPS 204), drugi dio hibridnog potpisa; ista pravila `Result` kao `SigningKeyProvider`.
+- `development-ml-dsa-signer.ts`: `DevelopmentMlDsaSigningKeyProvider`, kratkotrajni ML-DSA-65 ključ u memoriji; ista zaštita `NODE_ENV` (`assertDevelopmentSigner` iz `development-ed25519-signer.ts`).
+- `aws-kms-ml-dsa-signer.ts`: `AwsKmsMlDsaSigningKeyProvider` i `AwsSdkKmsMlDsaTransport`, ključ `ML_DSA_65`, algoritam `ML_DSA_SHAKE_256`, poruka `RAW` (prazan FIPS 204 kontekst); popis povjerenja verzija ključa kao kod Ed25519. Rok i razvrstavanje grešaka dijeli s Ed25519 transportom (`AwsSdkKmsSender`).
+- `hybrid-signer.ts`: `createHybridSigner({ classical, pq })` daje stari Ed25519 `signature` i `hybridSignature` (`algorithm: ["Ed25519", "ML-DSA-65"]`), a prije predaje oba dijela provjerava provjeriteljem iz `server/domain`; neuspjela provjera je `SIGNING_HYBRID_INVALID`. Ugovor: [docs/contracts/hybrid-signature-v1.md](../../../docs/contracts/hybrid-signature-v1.md). Još nije montiran: pohrana hibrida traži migraciju (zaseban zadatak).
 - `index.ts`: javno sučelje mape.
 
 Programske pogreške i dalje bacaju (§8): zaštita `NODE_ENV`, prazan ključ ili popis povjerenja u konstruktoru i poruka izvan granice KMS `RAW` (pretpostavka pozivatelja).

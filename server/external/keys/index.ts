@@ -21,6 +21,7 @@ export {
 } from "./aws-kms-ed25519-signer.ts";
 export {
   AwsSdkKmsEd25519Transport,
+  AwsSdkKmsSender,
   KmsTransportError,
   type KmsCommandSender,
   type KmsTransportErrorKind,
@@ -33,6 +34,7 @@ export {
   kmsTransportError,
   SIGNING_ERRORS,
   SIGNING_KEY_INCOMPATIBLE,
+  SIGNING_HYBRID_INVALID,
   SIGNING_KEY_NOT_TRUSTED,
   type DevelopmentSigningKeyResultFault,
 } from "./signing-errors.ts";
@@ -45,3 +47,23 @@ export {
   PersistentDevelopmentEd25519SigningKeyProvider,
   type DevelopmentSigningKeyFault,
 } from "./persistent-development-ed25519-signer.ts";
+export type {
+  MlDsaSignatureEnvelope,
+  MlDsaVerificationKey,
+  PqSigningKeyProvider,
+} from "./pq-signing-key-provider.ts";
+export { DevelopmentMlDsaSigningKeyProvider } from "./development-ml-dsa-signer.ts";
+export {
+  AWS_KMS_ML_DSA_65_KEY_SPEC,
+  AWS_KMS_ML_DSA_ALGORITHM,
+  AwsKmsMlDsaSigningKeyProvider,
+  AwsSdkKmsMlDsaTransport,
+  type AwsKmsMlDsaPublicKeyResult,
+  type AwsKmsMlDsaSignResult,
+  type AwsKmsMlDsaTransport,
+} from "./aws-kms-ml-dsa-signer.ts";
+export {
+  createHybridSigner,
+  type HybridSignatures,
+  type HybridSigningKeyProvider,
+} from "./hybrid-signer.ts";
