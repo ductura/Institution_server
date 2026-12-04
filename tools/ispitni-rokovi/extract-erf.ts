@@ -11,6 +11,9 @@ const SEMESTER_NOTE = new Map([
   ["zimskom", "zimskog"],
   ["ljetnom", "ljetnog"],
 ]);
+// The only scope restrictions the rules understand; any other wording goes to a person.
+const SEMESTER_QUALIFIER = /^odnosi se na kolegije koji se izvode u (zimskom|ljetnom) semestru$/;
+const ALL_PROGRAMS = /^svi studiji$/i;
 
 const HEADING = /^Ispitni (predrok|rok)(?: \((.*?)\))? u ak\. god\. (\d{4})\.\/(\d{4})\.?$/i;
 const TERM_LINE =
@@ -28,12 +31,24 @@ export function extractErf(html: string, pageUrl: string): Extraction {
   const problems: string[] = [];
   let academicYear = "";
   let allPrograms = false;
+  let headingSeen = false;
 
   for (const line of lines) {
     const heading = HEADING.exec(line);
     if (heading) {
-      academicYear = `${heading[3]}/${heading[4]}`;
-      allPrograms = /svi studiji/i.test(heading[2] ?? "");
+      const year = `${heading[3]}/${heading[4]}`;
+      if (Number(heading[4]) !== Number(heading[3]) + 1) {
+        problems.push(`ERF: akademska godina nije valjana u naslovu „${line}”`);
+      } else if (academicYear !== "" && academicYear !== year) {
+        problems.push(`ERF: naslovi navode različite akademske godine (${academicYear}, ${year})`);
+      }
+      if (academicYear === "") academicYear = year;
+      const qualifier = heading[2];
+      allPrograms = qualifier !== undefined && ALL_PROGRAMS.test(qualifier.trim());
+      if (qualifier !== undefined && !allPrograms) {
+        problems.push(`ERF: ograničenje u naslovu nije prepoznato: „${line}”`);
+      }
+      headingSeen = true;
       continue;
     }
     const match = TERM_LINE.exec(line);
@@ -45,7 +60,18 @@ export function extractErf(html: string, pageUrl: string): Extraction {
         problems.push(`ERF: datum nije prepoznat u retku „${line}”`);
         continue;
       }
-      const semester = /u (zimskom|ljetnom) semestru/.exec(match[4] ?? "");
+      if (!headingSeen) {
+        problems.push(`ERF: rok bez naslova akademske godine: „${line}”`);
+        continue;
+      }
+      // A nonempty qualifier that is not understood must not be dropped: it would publish
+      // a broader applicability than the source states.
+      const qualifier = match[4]?.trim();
+      const semester = qualifier === undefined ? null : SEMESTER_QUALIFIER.exec(qualifier);
+      if (qualifier !== undefined && semester === null) {
+        problems.push(`ERF: ograničenje roka nije prepoznato: „${line}”`);
+        continue;
+      }
       const scope = [
         semester ? `Kolegiji ${SEMESTER_NOTE.get(semester[1] ?? "")} semestra` : "",
         allPrograms ? "svi studiji" : "",

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -6,7 +6,7 @@ import { createFetcher } from "./fetcher.ts";
 import { writeOutputs } from "./output.ts";
 import { runCollector } from "./run.ts";
 import { loadSources } from "./sources.ts";
-import type { RunState } from "./types.ts";
+import { readState } from "./state.ts";
 
 const { values } = parseArgs({
   options: {
@@ -18,12 +18,7 @@ const { values } = parseArgs({
 
 const outDir = values.out ?? "rokovi-izlaz";
 const statePath = values.state ?? join(outDir, "state.json");
-let previous: RunState | null = null;
-try {
-  previous = JSON.parse(readFileSync(statePath, "utf8")) as RunState;
-} catch {
-  previous = null;
-}
+const previous = readState(statePath);
 
 const fetcher = createFetcher({
   fetchFn: (url, init) => fetch(url, init),

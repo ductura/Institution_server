@@ -110,16 +110,23 @@ export async function runCollector(input: RunInput): Promise<RunOutput> {
     }
     report.manualReasons.push(...extraction.problems);
     const window = academicWindow(extraction.academicYear, extraction.startOfClasses);
+    // Fail closed: without a valid academic window the date-scope checks cannot run.
+    if (window === null) {
+      report.manualReasons.push(
+        `akademska godina nije valjana („${extraction.academicYear}”), provjera datuma nije moguća`,
+      );
+    }
     const checked = checkTerms(extraction.terms, window);
     report.checks = [...(extraction.findings ?? []), ...checked.findings];
+    // Every final-check finding needs a person, whether the term was kept or dropped:
+    // a dropped duplicate or malformed date means the source contradicts itself.
+    // Only omissions the extractor itself vetted (`extraction.findings`) are informational.
     for (const finding of checked.findings) {
-      if (finding.action === "kept") {
-        report.manualReasons.push(
-          `provjera traži osobu: ${finding.code} (${finding.termId}: ${finding.detail})`,
-        );
-      }
+      report.manualReasons.push(
+        `provjera traži osobu: ${finding.code} (${finding.termId}: ${finding.detail})`,
+      );
     }
-    if (checked.terms.length === 0 || extraction.academicYear === "") {
+    if (checked.terms.length === 0) {
       report.manualReasons.push("pravila nisu dala upotrebljiv kalendar");
     }
     // Incomplete or doubtful results are not written and do not replace the baseline.

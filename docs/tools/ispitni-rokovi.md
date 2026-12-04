@@ -22,9 +22,11 @@ Samo HTTPS, uz `robots.txt` (404 znači dopušteno, 5xx ili nedostupno znači za
 
 Pravila po izvoru (`extract-erf.ts`, `extract-fpz.ts`) i zajedničko prepoznavanje hrvatskih datuma (`croatian-dates.ts`). PDF se čita iz tekstnog sloja (`unpdf`). Nema AI-ja ni vanjskih API ključeva. Kad pravila ne prepoznaju očekivano, izvor ide u izvještaj kao „ručno” i za njega se ne piše prijedlog.
 
+Načelo je „zatvoreno pri sumnji” (fail closed): svaki neprepoznat, dvosmislen ili proturječan ulaz šalje fakultet na ručnu obradu, nikad tiho u „ok”. Primjeri: ograničenje roka ili naslova u zagradi koje pravila ne razumiju (ne odbacuje se), rok prije naslova s akademskom godinom, naslovi s različitim ili nevaljanim godinama (npr. `2026./2028.`), kalendar s više akademskih godina, rok naveden izvan mjesečnih odjeljaka kalendara, više najava prijave ispita. Pokvarena datoteka stanja prošlog pokretanja zaustavlja alat umjesto da se tiho smatra prvim pokretanjem.
+
 ## Provjere
 
-Datum izvan akademske godine (cijeli rok izvan godine se izostavlja i prijavljuje, djelomično se zadržava i prijavljuje), kraj prije početka, podtermin izvan roditelja, podtermin bez roditelja, ponovljen id i nevaljan datum.
+Datum izvan akademske godine, kraj prije početka, podtermin izvan roditelja, podtermin bez roditelja, ponovljen id i nevaljan datum. Svaki nalaz provjere šalje fakultet na ručnu obradu, i kad je rok izostavljen (npr. isti id s različitim datumima). Akademska godina koja ne daje valjan raspon također ide na ručnu obradu. Jedina izostavljena stavka koja ne traži osobu je prethodni jesenski rok na početku FPZ kalendara, prije početka nastave; svako drugo razdoblje izvan godine je problem.
 
 ## Testovi
 

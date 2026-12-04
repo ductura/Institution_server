@@ -11,4 +11,5 @@ export {
 export { buildProposal, diffProposals, sortTerms } from "./proposal.ts";
 export { runCollector } from "./run.ts";
 export { loadSources, parseSources } from "./sources.ts";
+export { parseState, readState } from "./state.ts";
 export type * from "./types.ts";

@@ -340,3 +340,137 @@ describe("runCollector with the saved ERF and FPZ snapshots", () => {
     expect(first && first.startsOn >= (direct.startOfClasses ?? "")).toBe(true);
   });
 });
+
+describe("fail closed: unrecognized, ambiguous or contradictory input goes to manual", () => {
+  const ERF = "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti";
+  const FPZ_PAGE = "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/";
+  const PDF = "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf";
+  const erf = () => fixture("erf-ispiti.html").toString("utf8");
+  const runErf = (html: string) =>
+    runCollector({
+      sources,
+      fetcher: fakeNetwork({ [ERF]: Buffer.from(html) }).fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+  const expectManual = async (html: string, reason: string) => {
+    expect(html).not.toBe(erf());
+    const out = await runErf(html);
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.report.faculties[0]?.manualReasons.join(" ")).toContain(reason);
+    expect(out.proposals).toEqual([]);
+    expect(out.state.proposals["erf"]).toBeUndefined();
+  };
+
+  it("withholds ERF when one period is listed twice with different dates", async () => {
+    await expectManual(
+      erf().replace(
+        "Jesenski ispitni rok: 23.8. – 10.9.2027.",
+        "Jesenski ispitni rok: 23.8. – 10.9.2027.<br />\nZimski ispitni rok: 25.1. – 12.2.2027.",
+      ),
+      "DUPLICATE_ID (erf-winter",
+    );
+  });
+
+  it("withholds ERF when the heading years are not consecutive", async () => {
+    await expectManual(
+      erf().replaceAll("2026./2027.", "2026./2028."),
+      "akademska godina nije valjana",
+    );
+  });
+
+  it("withholds ERF when the headings name different academic years", async () => {
+    await expectManual(
+      erf().replace(
+        "Ispitni <u>rok</u> (svi studiji) u ak. god. 2026./2027.",
+        "Ispitni <u>rok</u> (svi studiji) u ak. god. 2027./2028.",
+      ),
+      "različite akademske godine",
+    );
+  });
+
+  it("withholds ERF instead of dropping an unknown restriction of a term", async () => {
+    await expectManual(
+      erf().replace(
+        "(odnosi se na kolegije koji se izvode u zimskom semestru)",
+        "(samo za studente završne godine)",
+      ),
+      "ograničenje roka nije prepoznato",
+    );
+  });
+
+  it("withholds ERF instead of dropping an unknown restriction in a heading", async () => {
+    await expectManual(
+      erf().replace(
+        "Ispitni <u>rok</u> (svi studiji)",
+        "Ispitni <u>rok</u> (samo preddiplomski studiji)",
+      ),
+      "ograničenje u naslovu nije prepoznato",
+    );
+  });
+
+  it("withholds ERF when a term appears before any academic-year heading", async () => {
+    await expectManual(
+      erf().replace(
+        "<h5><strong>Ispitni <u>predrok</u>",
+        "<p>Zimski ispitni rok: 25.1. – 19.2.2027.</p>\n<h5><strong>Ispitni <u>predrok</u>",
+      ),
+      "rok bez naslova akademske godine",
+    );
+  });
+
+  const fpz = async (calendar: (t: string) => string, page: (h: string) => string = (h) => h) => {
+    const text = (await pdfToText(new Uint8Array(fixture("fpz-akademski-kalendar.pdf")))) ?? "";
+    const html = fixture("fpz-ispitni-rokovi.html").toString("utf8");
+    expect(calendar(text) !== text || page(html) !== html).toBe(true);
+    return extractFpz({
+      pageHtml: page(html),
+      pageUrl: FPZ_PAGE,
+      calendarText: calendar(text),
+      calendarUrl: PDF,
+    });
+  };
+
+  it("reports an FPZ period outside the year instead of omitting it, unless it is the previous autumn", async () => {
+    const out = await fpz((t) => t.replace("KOLOVOZ 2027.", "KOLOVOZ 2028."));
+    expect(out.problems.join(" ")).toContain("izvan akademske godine");
+    const clean = await fpz(
+      (t) => t,
+      (h) => `${h} `,
+    );
+    expect(clean.problems).toEqual([]);
+    expect(clean.findings?.map((f) => f.termId)).toEqual([
+      "fpz-autumn",
+      "fpz-autumn-written-1",
+      "fpz-autumn-written-2",
+    ]);
+  });
+
+  it("reports an FPZ calendar that names two academic years", async () => {
+    const out = await fpz((t) => `${t}\nZA AKADEMSKU GODINU 2027./2028.`);
+    expect(out.problems.join(" ")).toContain("više akademskih godina");
+  });
+
+  it("reports an FPZ period named before the first month heading", async () => {
+    const out = await fpz((t) =>
+      t.replace(
+        "ZA AKADEMSKU GODINU 2026./2027.",
+        "ZA AKADEMSKU GODINU 2026./2027.\nZIMSKI ISPITNI ROK",
+      ),
+    );
+    expect(out.problems.join(" ")).toContain("izvan mjesečnih odjeljaka");
+  });
+
+  it("reports a second FPZ registration announcement instead of reading only the first", async () => {
+    const out = await fpz(
+      (t) => t,
+      (h) =>
+        h.replace(
+          "</body>",
+          "<p>Ispiti za kolegije ljetnog semestra moći će se prijavljivat od 1. lipnja 2027.</p></body>",
+        ),
+    );
+    expect(out.problems.join(" ")).toContain("više najava prijave");
+  });
+});

@@ -33,7 +33,7 @@ export type FpzInput = {
   calendarUrl: string;
 };
 
-type Section = { year: number; text: string };
+type Section = { year: number; start: number; text: string };
 
 /** Month headings of the calendar (`LISTOPAD 2026.`, `KOLOVOZ/RUJAN 2026.`) with the year they carry. */
 function splitMonthSections(text: string): Section[] {
@@ -41,6 +41,7 @@ function splitMonthSections(text: string): Section[] {
   const found = [...text.matchAll(heading)];
   return found.map((match, index) => ({
     year: Number(match[1]),
+    start: match.index ?? 0,
     text: text.slice((match.index ?? 0) + match[0].length, found[index + 1]?.index ?? text.length),
   }));
 }
@@ -65,6 +66,10 @@ const PERIOD =
 // `(drugi termin)` is the second line of a period that is already read from its first line.
 const PERIOD_HEADING = /(?:ZIMSKI|LJETNI|JESENSKI) ISPITNI ROK(?! \(drugi termin\))/g;
 const EXTRA_HEADING = /IZVANREDNI ISPITNI ROK/g;
+const PERIOD_HEADING_TEST = /(?:ZIMSKI|LJETNI|JESENSKI) ISPITNI ROK/;
+const EXTRA_HEADING_TEST = /IZVANREDNI ISPITNI ROK/;
+/** The only period the calendar may list before the academic year: the previous autumn. */
+const PREVIOUS_AUTUMN = "fpz-autumn";
 const EXTRA =
   /(\d{1,2})\.(\d{1,2})\. IZVANREDNI ISPITNI ROK \((\d{1,2}):(\d{2}) - (\d{1,2}):(\d{2}) sati\)/g;
 
@@ -74,15 +79,32 @@ function fromCalendar(
   problems: string[],
 ): { academicYear: string; start: string | null } {
   const text = normalizeText(input.calendarText.replace(/\n/g, " "));
-  const year = /ZA AKADEMSKU GODINU (\d{4})\.\/(\d{4})\./.exec(text);
-  const academicYear = year ? `${year[1]}/${year[2]}` : "";
+  const years = [
+    ...new Set(
+      [...text.matchAll(/ZA AKADEMSKU GODINU (\d{4})\.\/(\d{4})\./g)].map((y) => `${y[1]}/${y[2]}`),
+    ),
+  ];
+  if (years.length > 1) {
+    problems.push(`FPZ PDF: kalendar navodi više akademskih godina (${years.join(", ")})`);
+  }
+  const academicYear = years.length === 1 ? (years[0] ?? "") : "";
   const startMatch =
     /Početak nastave u zimskom semestru[^:]*: (\d{1,2})\. (\d{1,2})\. (\d{4})\./.exec(text);
   const start = startMatch
     ? isoDate(Number(startMatch[3]), Number(startMatch[2]), Number(startMatch[1]))
     : null;
 
-  for (const section of splitMonthSections(input.calendarText)) {
+  const sections = splitMonthSections(input.calendarText);
+  // Text before the first month heading has no year: a period named there cannot be dated.
+  const preface = normalizeText(
+    input.calendarText
+      .slice(0, sections[0]?.start ?? input.calendarText.length)
+      .replace(/\n/g, " "),
+  );
+  if (PERIOD_HEADING_TEST.test(preface) || EXTRA_HEADING_TEST.test(preface)) {
+    problems.push("FPZ PDF: ispitni rok naveden izvan mjesečnih odjeljaka kalendara");
+  }
+  for (const section of sections) {
     const body = normalizeText(section.text.replace(/\n/g, " "));
     for (const m of body.matchAll(PERIOD)) {
       const season = m[5] ?? "";
@@ -259,6 +281,10 @@ function fromPage(
     `Ispiti za kolegije (zimskog|ljetnog) semestra moći će se prijavljivat od (\\d{1,2})\\. (${MONTH_NAME_PATTERN}) (\\d{4})\\. u (\\d{1,2})\\.(\\d{2}) sati.*?status od ?slušano.*?najkasnije tri \\(3\\) dana prije zakazanog ispitnog termina`,
     "i",
   );
+  const announcements = (text.match(/moći će se prijavljivat/gi) ?? []).length;
+  if (announcements > 1) {
+    problems.push(`FPZ: više najava prijave ispita (${announcements}), čita se samo jedna`);
+  }
   const r = reg.exec(text);
   if (r && monthFromName(r[3] ?? "") !== null) {
     const semester = SEMESTER_PLURAL.get(r[1] ?? "");
@@ -286,7 +312,18 @@ export function extractFpz(input: FpzInput): Extraction {
   const window = academicWindow(academicYear, start ?? undefined);
   const findings: CheckFinding[] = [];
   for (const term of all) {
-    if (window !== null && (term.endsOn < window.startsOn || term.startsOn > window.endsOn)) {
+    const outside =
+      window !== null && (term.endsOn < window.startsOn || term.startsOn > window.endsOn);
+    const previousAutumn =
+      (term.id === PREVIOUS_AUTUMN || term.parentId === PREVIOUS_AUTUMN) &&
+      window !== null &&
+      term.endsOn < window.startsOn;
+    if (outside && !previousAutumn) {
+      // Anything else outside the year contradicts the calendar's own heading.
+      problems.push(
+        `FPZ PDF: ${term.id} ${term.startsOn}–${term.endsOn} izvan akademske godine ${academicYear}`,
+      );
+    } else if (outside) {
       findings.push({
         code: "OUTSIDE_ACADEMIC_YEAR",
         termId: term.id,

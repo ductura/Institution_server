@@ -17,7 +17,9 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * Checks of the proposal: date outside the academic year, end before start,
  * sub-term outside its parent, missing parent, duplicate id. Terms that lie
- * completely outside the academic year are omitted; the rest are kept and flagged.
+ * completely outside the academic year (or repeat an id, or carry a malformed date)
+ * are omitted, the rest are kept; every finding sends the faculty to manual
+ * handling in `runCollector` (fail closed).
  */
 export function checkTerms(
   terms: Term[],
