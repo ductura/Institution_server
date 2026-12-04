@@ -1,0 +1,92 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "geof",
+  "profil": "geof-doktorski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/geof/drafts/geof.json",
+      "sha256": "f1bd32aec37f1fdd688a1ea316f0ea4b833cd263eeaf447fb1a0a2cd4df83b9f"
+    },
+    {
+      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
+      "sha256": "c68ba17ed2595d7b6686e66d9be59d4c576d01c9012f41bf1316df398c4f0be6",
+      "sourceId": "geof-naputak-ocjenski-2000"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "geof-doktorski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
+        "lokator": "odjeljak 1. Ustroj (kompozicija)"
+      },
+      "ruleId": "geof-doktorski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Obvezatni dijelovi oznaceni su zvjezdicom ( * )",
+      "sourceId": "geof-naputak-ocjenski-2000",
+      "sourcePage": "odjeljak 1. Ustroj (kompozicija)",
+      "scored": true
+    },
+    {
+      "id": "geof-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
+        "lokator": "odjeljak 1. Ustroj (kompozicija), Literatura"
+      },
+      "ruleId": "geof-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se u tekstu citira navodenjem u zagradi prezimena autora i godine",
+      "sourceId": "geof-naputak-ocjenski-2000",
+      "sourcePage": "odjeljak 1. Ustroj (kompozicija), Literatura",
+      "scored": true
+    },
+    {
+      "id": "geof-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezatne cjeline ocjenskog rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "predgovor",
+        "sadrzaj",
+        "sazetak",
+        "abstract",
+        "prosireni sazetak",
+        "uvod",
+        "pregled dosadasnjih radova",
+        "rezultati",
+        "rasprava",
+        "zakljucak",
+        "literatura",
+        "zivotopis"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
+        "lokator": "odjeljak 1. Ustroj (kompozicija)"
+      },
+      "ruleId": "geof-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezatne cjeline ocjenskog rada",
+      "category": "structure",
+      "quote": "Rad ne mora nuzno",
+      "sourceId": "geof-naputak-ocjenski-2000",
+      "sourcePage": "odjeljak 1. Ustroj (kompozicija)"
+    }
+  ]
+}

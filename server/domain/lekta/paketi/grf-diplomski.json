@@ -1,0 +1,212 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "grf",
+  "profil": "grf-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/grf/drafts/grf-diplomski.json",
+      "sha256": "fa893c1303983513a3c39e665b9edf43be540ff300c4b75ad529a14ed8b7ee87"
+    },
+    {
+      "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+      "sha256": "275351f46e96ad1ae5190a43cf12c6a06f6dc4f5f106ab3cea847a5bad456caa",
+      "sourceId": "grf-uputa-diplomski-prilog3"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "grf-diplomski--font",
+      "podrucje": "format",
+      "opis": "Pismo (font)",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "grf-diplomski--font",
+      "checkId": "font",
+      "label": "Pismo (font)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Pismo: obavezna je upotreba svih hrvatskih znakova – Times New Roman ili Arial",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "grf-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "grf-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "grf-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "grf-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "grf-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 3.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "grf-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva bjelina (margina) 3,5 cm; desna bjelina (margina) 2,5 cm; gornja",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "grf-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "uvodni odjeljak Uputa"
+      },
+      "ruleId": "grf-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan na papiru formata A4 (210 x 297)",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "uvodni odjeljak Uputa",
+      "scored": true
+    },
+    {
+      "id": "grf-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "uvodni odjeljak Uputa"
+      },
+      "ruleId": "grf-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice trebaju biti numerirane. Broje se sve",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "uvodni odjeljak Uputa",
+      "scored": true
+    },
+    {
+      "id": "grf-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "odjeljak Rad mora sadržavati"
+      },
+      "ruleId": "grf-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "odjeljak Rad mora sadržavati",
+      "scored": true
+    },
+    {
+      "id": "grf-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "teorijski dio",
+        "eksperimentalni dio",
+        "rezultati i rasprava",
+        "zakljucci",
+        "literatura",
+        "prilozi"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "odjeljak Rad mora sadržavati"
+      },
+      "ruleId": "grf-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "odjeljak Rad mora sadržavati"
+    },
+    {
+      "id": "grf-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numeriranje po redoslijedu citiranja)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-uputa-diplomski-prilog3.doc",
+        "lokator": "odjeljak Literatura"
+      },
+      "ruleId": "grf-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numeriranje po redoslijedu citiranja)",
+      "category": "citation",
+      "quote": "Literatura se obilježava rednim brojem po redoslijedu citiranja",
+      "sourceId": "grf-uputa-diplomski-prilog3",
+      "sourcePage": "odjeljak Literatura"
+    }
+  ]
+}

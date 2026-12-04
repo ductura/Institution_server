@@ -1,0 +1,180 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "pravo-socijalni-opci-akademski-rad",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+      "sha256": "f23d811384c5e80415aaf498c023488527d8d93eb6b9b13dc9bc07323535706e",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravo-socijalni-opci-akademski-rad--font",
+      "podrucje": "format",
+      "opis": "Font glavnog teksta",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+      },
+      "ruleId": "pravo-socijalni-opci-akademski-rad--font",
+      "checkId": "font",
+      "label": "Font glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "oblik i velicina slova treba biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman)",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+    },
+    {
+      "id": "pravo-socijalni-opci-akademski-rad--font-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta glavnog teksta",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+      },
+      "ruleId": "pravo-socijalni-opci-akademski-rad--font-size",
+      "checkId": "font-size",
+      "label": "Velicina fonta glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "oblik i velicina slova treba biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman)",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
+    },
+    {
+      "id": "pravo-socijalni-opci-akademski-rad--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnog teksta",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
+      },
+      "ruleId": "pravo-socijalni-opci-akademski-rad--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored treba biti: 1,5",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1"
+    },
+    {
+      "id": "pravo-socijalni-opci-akademski-rad--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
+      },
+      "ruleId": "pravo-socijalni-opci-akademski-rad--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine trebaju biti slijedece: 3,5 cm s lijeve strane te 3 cm s desne strane, gore i dolje",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 8, Upute za oblikovanje teksta, t.1"
+    },
+    {
+      "id": "pravo-socijalni-opci-akademski-rad--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "pravo-social-author",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 13, Navodjenje autora u tekstu"
+      },
+      "ruleId": "pravo-socijalni-opci-akademski-rad--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Referenca u tekstu se stavlja u zagrade, a sadrzi prezime autora i godinu izdanja. Ako je rijec o preciznijem navodu ili citatu u referencu treba ukljuciti i broj stranice.",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 13, Navodjenje autora u tekstu"
+    },
+    {
+      "id": "pravo-socijalni-opci-akademski-rad--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "abstract",
+          "label": "sazetak",
+          "terms": ["sazetak", "abstract"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "body",
+          "label": "razrada teme po poglavljima",
+          "terms": ["razrada", "poglavlje", "glava", "chapter"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zakljucak",
+          "terms": ["zakljucak", "conclusion"]
+        },
+        {
+          "key": "refs",
+          "label": "literatura",
+          "terms": ["literatura", "popis literature", "bibliografija", "references"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "str. 2-3, Struktura zavrsnog rada"
+      },
+      "ruleId": "pravo-socijalni-opci-akademski-rad--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Struktura zavrsnog rada: Sazetak, Uvod, Razrada teme po poglavljima, Zakljucak, Literatura, Prilog.",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "str. 2-3, Struktura zavrsnog rada"
+    },
+    {
+      "id": "pravo-socijalni-opci-akademski-rad--paper-size",
+      "podrucje": "format",
+      "opis": "A4 format",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+        "lokator": "paper-size"
+      },
+      "ruleId": "pravo-socijalni-opci-akademski-rad--paper-size",
+      "checkId": "paper-size",
+      "label": "A4 format",
+      "category": "format"
+    }
+  ]
+}

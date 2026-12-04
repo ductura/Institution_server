@@ -1,0 +1,248 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "mef",
+  "profil": "mef-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mef/drafts/mef.json",
+      "sha256": "e58259ab65b5951d441c6975c94a87f8df7b439a45be218b2494e94497e4a41f"
+    },
+    {
+      "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+      "sha256": "2f1e177187c7871d78abba9d73b7827f92641587702269f83b44fea0d4792ec0",
+      "sourceId": "mef-pravilnik-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mef-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada"
+      },
+      "ruleId": "mef-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tiskan na papiru formata A4, pisan fontom Times New Roman ili Arial (velic ina fonta: 11 ili 12; prored: 1.5 ili 2, to jest 1,5 redaka ili dvostruki prored)",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [11, 12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada"
+      },
+      "ruleId": "mef-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "ili Arial (velic ina fonta: 11 ili 12; prored: 1.5 ili 2, to jest 1,5 redaka ili dvostruki prored)",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada"
+      },
+      "ruleId": "mef-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "quote": "prored: 1.5 ili 2, to jest 1,5 redaka ili dvostruki prored",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada"
+    },
+    {
+      "id": "mef-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik uvezanog rada"
+      },
+      "ruleId": "mef-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "margine su najmanje 2,5 cm gore, dolje, lijevo i desno",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik uvezanog rada"
+    },
+    {
+      "id": "mef-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada"
+      },
+      "ruleId": "mef-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tiskan na papiru formata A4, pisan fontom Times New Roman ili Arial",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Oblik neuvezanog primjerka rada",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Numeriranje stranica"
+      },
+      "ruleId": "mef-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica zapoc inje s poglavljem Uvod, tako da je prva stranica Uvoda ujedno i prva numerirana stranica rada.",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Numeriranje stranica",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Struktura rada"
+      },
+      "ruleId": "mef-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Na c etvrtoj stranici se upisuje Sadrzaj.",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Citiranje literature u tekstu i nacin pisanja u popisu literature"
+      },
+      "ruleId": "mef-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Publikacije se u tekstu citiraju tako da se navede autor-godina (za rad jednog autora) ili autor-autor-godina (za rad dva autora) ili autor et al.-godina (za rad tri i vise autora).",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Citiranje literature u tekstu i nacin pisanja u popisu literature",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sazetak",
+          "terms": ["sazetak"]
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "terms": ["summary"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura"]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Zivotopis",
+          "terms": ["zivotopis"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Sadrzaj (podnaslovi)"
+      },
+      "ruleId": "mef-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "neki elementi ostaju zajednic ki (nac in uveza, naslovna stranica, napomena o mjestu izrade rada i mentoru, sadrzaj, popis skra enica, sazetak i kljuc ne rijec i na hrvatskom jeziku, title, summary & key words na engleskom jeziku, zivotopis)",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Sadrzaj (podnaslovi)",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg sazetka (rijeci)",
+      "vrijednost": {
+        "min": 200,
+        "max": 400
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Napomena o sazetku"
+      },
+      "ruleId": "mef-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg sazetka (rijeci)",
+      "category": "scope",
+      "quote": "Sazetak ima 200 do 400 rijec i",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Napomena o sazetku"
+    }
+  ]
+}

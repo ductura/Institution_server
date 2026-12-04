@@ -101,8 +101,8 @@ export function buildPackage({
       label: e.label,
       category: e.category,
       modality: e.modality,
-      quote: e.quote,
-      sourceId: e.sourceId,
+      quote: e.quote ?? undefined,
+      sourceId: e.sourceId ?? undefined,
       sourcePage: e.sourceId ? (e.sourcePage ?? null) : undefined,
       scored: typeof e.scored === "boolean" ? e.scored : undefined,
     };

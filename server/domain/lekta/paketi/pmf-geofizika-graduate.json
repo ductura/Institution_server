@@ -1,0 +1,133 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-geofizika-graduate",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf-geofizika-graduate.json",
+      "sha256": "6479ec60cc5a8bdac6c1b9ffa1ed356168b6849d2770a1a8cc1d20a99d9e8211"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-geofizika-template-2020.docx",
+      "sha256": "0ee2f1625aaf2eb8f65c1c28b439d06fc0cb011d048cdbbeaf628877759431e2",
+      "sourceId": "pmf-geofizika-template-2020"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-geofizika-graduate--font",
+      "podrucje": "format",
+      "opis": "Font (predlozak, preporuka)",
+      "vrijednost": ["Cambria"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geofizika-template-2020.docx",
+        "lokator": "font"
+      },
+      "ruleId": "pmf-geofizika-graduate--font",
+      "checkId": "font",
+      "label": "Font (predlozak, preporuka)",
+      "category": "format",
+      "quote": "Predlozak (docx) sadrzi: w:pgMar top/right/bottom=1418 twips (2,5cm), left=1701 twips (3,0cm); Normal stil rFonts=Cambria, sz=24 (12pt); w:spacing line=360 auto (prored 1,5); w:jc=both. Stranica (predlozak) potvrdjuje se PERMISIVNIM jezikom na stranici odsjeka (\"Mozete preuzeti i predlozak...\"), nema imperativa u tekstu pravilnika.",
+      "sourceId": "pmf-geofizika-template-2020",
+      "sourcePage": null
+    },
+    {
+      "id": "pmf-geofizika-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (predlozak, preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geofizika-template-2020.docx",
+        "lokator": "font-size"
+      },
+      "ruleId": "pmf-geofizika-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (predlozak, preporuka)",
+      "category": "format",
+      "quote": "Predlozak (docx) sadrzi: w:pgMar top/right/bottom=1418 twips (2,5cm), left=1701 twips (3,0cm); Normal stil rFonts=Cambria, sz=24 (12pt); w:spacing line=360 auto (prored 1,5); w:jc=both. Stranica (predlozak) potvrdjuje se PERMISIVNIM jezikom na stranici odsjeka (\"Mozete preuzeti i predlozak...\"), nema imperativa u tekstu pravilnika.",
+      "sourceId": "pmf-geofizika-template-2020",
+      "sourcePage": null
+    },
+    {
+      "id": "pmf-geofizika-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (predlozak, preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geofizika-template-2020.docx",
+        "lokator": "line-spacing"
+      },
+      "ruleId": "pmf-geofizika-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (predlozak, preporuka)",
+      "category": "format",
+      "quote": "Predlozak (docx) sadrzi: w:pgMar top/right/bottom=1418 twips (2,5cm), left=1701 twips (3,0cm); Normal stil rFonts=Cambria, sz=24 (12pt); w:spacing line=360 auto (prored 1,5); w:jc=both. Stranica (predlozak) potvrdjuje se PERMISIVNIM jezikom na stranici odsjeka (\"Mozete preuzeti i predlozak...\"), nema imperativa u tekstu pravilnika.",
+      "sourceId": "pmf-geofizika-template-2020",
+      "sourcePage": null
+    },
+    {
+      "id": "pmf-geofizika-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3cm za uvez) (predlozak, preporuka)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geofizika-template-2020.docx",
+        "lokator": "margins"
+      },
+      "ruleId": "pmf-geofizika-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3cm za uvez) (predlozak, preporuka)",
+      "category": "format",
+      "quote": "Predlozak (docx) sadrzi: w:pgMar top/right/bottom=1418 twips (2,5cm), left=1701 twips (3,0cm); Normal stil rFonts=Cambria, sz=24 (12pt); w:spacing line=360 auto (prored 1,5); w:jc=both. Stranica (predlozak) potvrdjuje se PERMISIVNIM jezikom na stranici odsjeka (\"Mozete preuzeti i predlozak...\"), nema imperativa u tekstu pravilnika.",
+      "sourceId": "pmf-geofizika-template-2020",
+      "sourcePage": null
+    },
+    {
+      "id": "pmf-geofizika-graduate--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje (predlozak, preporuka)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geofizika-template-2020.docx",
+        "lokator": "justify"
+      },
+      "ruleId": "pmf-geofizika-graduate--justify",
+      "checkId": "justify",
+      "label": "Poravnanje (predlozak, preporuka)",
+      "category": "format",
+      "quote": "Predlozak (docx) sadrzi: w:pgMar top/right/bottom=1418 twips (2,5cm), left=1701 twips (3,0cm); Normal stil rFonts=Cambria, sz=24 (12pt); w:spacing line=360 auto (prored 1,5); w:jc=both. Stranica (predlozak) potvrdjuje se PERMISIVNIM jezikom na stranici odsjeka (\"Mozete preuzeti i predlozak...\"), nema imperativa u tekstu pravilnika.",
+      "sourceId": "pmf-geofizika-template-2020",
+      "sourcePage": null
+    },
+    {
+      "id": "pmf-geofizika-graduate--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4 (predlozak, preporuka)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geofizika-template-2020.docx",
+        "lokator": "paper-size"
+      },
+      "ruleId": "pmf-geofizika-graduate--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4 (predlozak, preporuka)",
+      "category": "format",
+      "quote": "Predlozak (docx) sadrzi: w:pgMar top/right/bottom=1418 twips (2,5cm), left=1701 twips (3,0cm); Normal stil rFonts=Cambria, sz=24 (12pt); w:spacing line=360 auto (prored 1,5); w:jc=both. Stranica (predlozak) potvrdjuje se PERMISIVNIM jezikom na stranici odsjeka (\"Mozete preuzeti i predlozak...\"), nema imperativa u tekstu pravilnika.",
+      "sourceId": "pmf-geofizika-template-2020",
+      "sourcePage": null
+    }
+  ]
+}
