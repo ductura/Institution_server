@@ -22,7 +22,7 @@ Obje na `/api/v1/me/pins`, pristup `signed_in`.
 Oblik: `{pins: [{href, label}]}`, najviše 5 mjesta.
 
 - `href`: relativna putanja unutar aplikacije, od 1 do 256 znakova. Počinje s `/`, nigdje nema `//`, nema sheme ni hosta, razmaka ni obrnute kose crte. Dopušteni su samo znakovi putanje, upita i fragmenta URL-a, a `%` samo ispred dvije heksadekadske znamenke.
-- `label`: običan tekst od 1 do 60 znakova, brojeno u Unicode kodnim točkama (znak izvan BMP-a je jedan znak, kombinirani naglasak je zaseban znak). Nije samo razmak i nema kontrolnih znakova, prijeloma retka ni ijednog znaka iz klase `Bidi_Control` (U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069). Arapska i hebrejska slova su dopuštena.
+- `label`: običan tekst od 1 do 60 znakova, brojeno u Unicode kodnim točkama (znak izvan BMP-a je jedan znak, kombinirani naglasak je zaseban znak). Nije samo razmak i nema kontrolnih znakova, prijeloma retka ni ijednog znaka iz klase `Bidi_Control` (U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069) ni osamljenog UTF-16 surogata (`invalid_pin_label`). Arapska i hebrejska slova su dopuštena.
 - Tijelo `PUT` je do 4096 bajtova.
 
 ## Kodovi grešaka

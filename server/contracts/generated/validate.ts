@@ -1592,7 +1592,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }),
   "me.pins.put:body": (() => {
   const local0 = /^\/([A-Za-z0-9._~!$&'()*+,;=:@/?#-]|%[0-9A-Fa-f]{2})*$/;
-  const local1 = /^(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF])){1,60}(?![\s\S])/;
+  const local1 = /^(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF])){1,60}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

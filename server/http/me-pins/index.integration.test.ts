@@ -195,6 +195,18 @@ describe("me.pins.put", () => {
     expect([tooLong.status, await problem(tooLong)]).toEqual([422, "invalid_pin_label"]);
   });
 
+  // A lone surrogate would fail in PostgreSQL (22P02) and answer 503; the route
+  // refuses it first, 422 invalid_pin_label, wherever it stands in the label.
+  it.each(["Kolegiji\ud800", "\udc00Kolegiji", "Kole\ud800\ud800giji"])(
+    "answers the lone surrogate in %j 422 before the database",
+    async (label) => {
+      const v = PUT.find((x) => x.name === "written")!;
+      const got = await put(await start(), v, { pins: [{ href: "/kolegiji", label }] });
+      expect([got.status, await problem(got)]).toEqual([422, "invalid_pin_label"]);
+      expect(queries).toEqual([]);
+    },
+  );
+
   it("answers no cookie 401, a wrong type 415 and broken JSON 400, before the database", async () => {
     const base = await start();
     for (const name of ["unauthorized", "unsupported-media-type", "invalid-json"]) {

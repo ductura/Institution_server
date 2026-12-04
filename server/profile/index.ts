@@ -10,6 +10,7 @@ export {
 export {
   isPinHref,
   isPinLabel,
+  LABEL_VISIBLE,
   PIN_HREF_MAX,
   PIN_HREF_SOURCE,
   PIN_LABEL_MAX,

@@ -42,6 +42,7 @@ describe("me.pins on the dev fake server", () => {
       [{ pins: [place(1), { href: "/x", label: ASTRAL.repeat(61) }] }, "invalid_pin_label"],
       [{ pins: [{ href: "/x", label: "‏Kolegiji" }] }, "invalid_pin_label"],
       [{ pins: [{ href: "/x", label: "؜" }] }, "invalid_pin_label"],
+      [{ pins: [{ href: "/x", label: "Kolegiji\ud800" }] }, "invalid_pin_label"],
       [{ pins: [{ ...place(1), icon: "x" }] }, "invalid_input"],
     ] as const) {
       const refused = await put(state, student, body);

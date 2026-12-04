@@ -22,7 +22,7 @@
 -- ductus_app has no table privilege at all. Errors carry no input: ZD401 no
 -- session, ZD422 invalid input.
 --
--- href (the same rule as server/me/pins.ts and the contract pattern): 1 to
+-- href (the same rule as server/profile/pins.ts and the contract pattern): 1 to
 -- 256 characters, starts with '/', no '//' anywhere, and only the characters
 -- of a URL path, query and fragment (RFC 3986 unreserved, sub-delims, ':',
 -- '@', '/', '?', '#') with '%' only before two hex digits. So no scheme, no

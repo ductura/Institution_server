@@ -16,6 +16,7 @@ import {
 import {
   isPinHref,
   isPinLabel,
+  LABEL_VISIBLE,
   PIN_HREF_MAX,
   PIN_HREF_SOURCE,
   PIN_LABEL_MAX,
@@ -54,6 +55,20 @@ describe("one rule in three places", () => {
       "p_label !~ '[\\u0001-\\u001F\\u007F-\\u009F\\u061C\\u200E\\u200F\\u2028\\u2029\\u202A-\\u202E\\u2066-\\u2069]'",
     );
   });
+
+  it("holds the label's white space list of the migration", () => {
+    expect(migration).toContain(`p_label ~ '${LABEL_VISIBLE.source}'`);
+  });
+
+  // A lone surrogate cannot reach PostgreSQL (22P02, a 503): domain and
+  // contract both refuse it, so the answer is 422 invalid_pin_label.
+  it.each(["Kolegiji\ud800", "\udc00Kolegiji", "Kole\ud800\ud800giji", "\udc00\ud800"])(
+    "domain and contract refuse the lone surrogate in %j",
+    (label) => {
+      expect(isPinLabel(label)).toBe(false);
+      expect(Value.Check(MePins, { pins: [{ href: "/kolegiji", label }] })).toBe(false);
+    },
+  );
 
   // U-01..U-03: the contract counts the label in code points, as the domain.
   const astral = "\u{1D49C}";

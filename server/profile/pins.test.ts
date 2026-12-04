@@ -21,6 +21,9 @@ describe("isPinLabel", () => {
     ["\u202EKolegiji", false],
     ["Kole\u2028giji", false],
     ["Kolegiji\u0085", false],
+    ["Kolegiji\ud800", false],
+    ["\udc00Kolegiji", false],
+    ["\u{1D49C}Kolegiji", true],
   ])("%j is %s", (label, ok) => {
     expect(isPinLabel(label)).toBe(ok);
   });
