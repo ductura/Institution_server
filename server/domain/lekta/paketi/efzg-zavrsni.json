@@ -1,0 +1,252 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efzg",
+  "profil": "efzg-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efzg/drafts/efzg.json",
+      "sha256": "5b5e691c12c7bceccc2e802aabdf274a0afb8e37fdfd04184c406404c33a4489"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+      "sha256": "0807863ff289516855c37afbc35be192a003cda41a641d633c0379b756533549",
+      "sourceId": "efzg-postupak-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efzg-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve margine stranica postaviti na 2,5 cm.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristiti font Times New Roman ili Arial, velicina slova 12.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristiti font Times New Roman ili Arial, velicina slova 12.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "redaka postaviti na 1,5. Numerirati stranice rada. Naslovna stranica se ne numerira.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "redaka postaviti na 1,5. Numerirati stranice rada. Naslovna stranica se ne numerira.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline zavrsnog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sadrzaj",
+        "uvod",
+        "sredisnji dio rada",
+        "zakljucak",
+        "popis literature",
+        "popis slika",
+        "popis tablica",
+        "prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline zavrsnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Zavrsni rad se sastoji od sljedeih dijelova: naslovnica, sadrzaj, uvod, sredisnji dio rada, zakljucak,",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Zavrsni rad se sastoji od sljedeih dijelova: naslovnica, sadrzaj, uvod, sredisnji dio rada, zakljucak,",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (stranice)",
+      "vrijednost": {
+        "min": 30,
+        "max": 40
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg teksta (stranice)",
+      "category": "scope",
+      "quote": "u pravilu iznosi od 30 do 40 stranica teksta A4 formata",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+    },
+    {
+      "id": "efzg-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "u pravilu iznosi od 30 do 40 stranica teksta A4 formata",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+    },
+    {
+      "id": "efzg-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski)",
+      "category": "citation",
+      "quote": "Preporucuje se na tue radove upuivati harvardskim stilom navoenja literature.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+    },
+    {
+      "id": "efzg-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst obostrano poravnati.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    }
+  ]
+}
