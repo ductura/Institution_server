@@ -11,6 +11,8 @@ export {
 export * from "./forensics/index.ts";
 export * from "./evidence/index.ts";
 export * from "./settings/index.ts";
+// SRV-LEKTA-VEZA: the Lekta rule packages and what format-rules takes from them.
+export * from "./lekta/index.ts";
 export * from "./jobs/index.ts";
 export * from "./assignment/index.ts";
 export * from "./profile/index.ts";

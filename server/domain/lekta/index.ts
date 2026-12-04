@@ -9,3 +9,22 @@ export {
   type LektaRule,
   type LektaSource,
 } from "./package.ts";
+// SRV-LEKTA-VEZA: the catalogue of per-profile packages and what format-rules takes from one.
+export { LEKTA_CATALOG, LEKTA_PACKAGE_DATA, lektaPackageOf } from "./catalog.ts";
+export {
+  FACULTY_CITATION_STYLE,
+  FACULTY_CITATION_STYLE_MAX,
+  FACULTY_FONT_MAX,
+  FACULTY_RULE_CATEGORY_MAX,
+  FACULTY_RULE_FIELDS_MAX,
+  FACULTY_RULE_ID_MAX,
+  FACULTY_RULE_LABEL_MAX,
+  FACULTY_RULE_LIST_MAX,
+  FACULTY_RULE_TEXT_MAX,
+  FACULTY_RULES_MAX,
+  facultyFormatOf,
+  type FacultyFormat,
+  type FacultyRule,
+  type FacultyRuleStatus,
+  type FacultyRuleValue,
+} from "./format.ts";

@@ -26,13 +26,24 @@ afterEach(async () => {
   running = undefined;
 });
 
-type Answer = { requirements: object[] | Error; template: object[] | Error };
+type Answer = {
+  requirements: object[] | Error;
+  template: object[] | Error;
+  /** settings.read_institution_values() rows (SRV-LEKTA-VEZA); none stored by default. */
+  settings?: object[] | Error;
+};
 
 /** The word range comes from app.my_assignment_requirements, the skeleton from the template. */
 async function serve(answer: Answer) {
   await running?.close();
   const query = vi.fn(async (sql: string) => {
-    const rows = sql.includes("my_assignment_requirements") ? answer.requirements : answer.template;
+    const rows = sql.includes("my_assignment_requirements")
+      ? answer.requirements
+      : sql.includes("student_workspace")
+        ? [{}]
+        : sql.includes("read_institution_values")
+          ? (answer.settings ?? [])
+          : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
   });
@@ -98,6 +109,75 @@ it("keeps the open ends of the word range null and has no sections without a tem
     requiredSections: [],
     citationStyle: "fpzg",
   });
+});
+
+// SRV-LEKTA-VEZA: the rules package of the institution's Lekta profile.
+const profile = (value: unknown) => [{ key: "lekta.profile", value }];
+
+it("fills font, size and spacing from the verified rules of the institution's package", async () => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [FROZEN_ROW],
+    settings: profile("efzg-zavrsni"),
+  });
+  const response = await send(PATH);
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as Record<string, unknown> & {
+    facultyRules: { rules: { ruleId: string; status: string }[] };
+  };
+  expect(body).toMatchObject({
+    wordMin: 800,
+    requiredSections: ["Uvod", "Zaključak"],
+    citationStyle: "fpzg",
+    font: "Times New Roman",
+    size: 12,
+    spacing: 1.5,
+    facultyRules: { profileId: "efzg-zavrsni", packageVersion: "1.0.0", citationStyle: null },
+  });
+  expect(body.facultyRules.rules).toContainEqual({
+    ruleId: "efzg-zavrsni--citation-style",
+    label: "Stil citiranja (harvardski)",
+    category: "citation",
+    value: "harvard",
+    status: "unverified",
+  });
+  expect(body.facultyRules.rules.find((r) => r.ruleId === "efzg-zavrsni--font")?.status).toBe(
+    "verified",
+  );
+});
+
+it.each([
+  ["no profile is set", []],
+  ["the profile has no package", profile("agr-diplomski")],
+  ["the stored profile is not in the catalogue", profile("nepostojeci-profil")],
+])("keeps the answer as before when %s", async (_name, settings) => {
+  const { send } = await serve({ requirements: RANGE, template: [FROZEN_ROW], settings });
+  const body = (await (await send(PATH)).json()) as Record<string, unknown>;
+  expect(body).toMatchObject({ font: null, size: null, spacing: null });
+  expect(body).not.toHaveProperty("facultyRules");
+});
+
+it("answers 503 when the profile read fails, without its detail", async () => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [],
+    settings: new Error("secret detail"),
+  });
+  const response = await send(PATH);
+  expect(response.status).toBe(503);
+  expect(await response.text()).not.toContain("secret detail");
+});
+
+it("answers a foreign assignment of an institution with a package as 404, reading nothing else", async () => {
+  const { send, query } = await serve({
+    requirements: NOT_ENROLLED,
+    template: [FROZEN_ROW],
+    settings: profile("efzg-zavrsni"),
+  });
+  const response = await send(PATH);
+  expect(response.status).toBe(404);
+  expect(await response.text()).not.toContain("efzg");
+  expect(query).toHaveBeenCalledTimes(1);
 });
 
 it("answers a foreign assignment as 404 and never reads its template", async () => {

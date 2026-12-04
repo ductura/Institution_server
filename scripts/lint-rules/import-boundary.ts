@@ -23,22 +23,30 @@ function staticText(source: Source | null | undefined): string | null {
  * The JSON imports: data that @ductura/contracts publishes and the server
  * reads, the error catalogue (DAN-928) and where a failed login ends
  * (DAN-1081), each imported only by its file, with this exact specifier and the single attribute `type: "json"`. A named pair, never a
- * pattern; no-dynamic-load (DAN-770) still checks the same import on its own.
+ * pattern (a file may name a closed list of exact specifiers); no-dynamic-load (DAN-770) still checks the same import on its own.
  */
-export const JSON_IMPORTS: Readonly<Record<string, string>> = Object.freeze({
+export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> = Object.freeze({
   "server/contracts/routes/platform.ts": "./error-catalog.json",
   // DAN-1081: where a failed login ends, published as auth/sign-in-failure.json.
   "server/contracts/routes/auth.ts": "./sign-in-failure.json",
   // SRV-V22-ISVU-PORT: the invented courses and people of the synthetic ISVU source,
   // kept in JSON because server code may not hold text with non-ASCII letters.
   "server/external/isvu/synthetic-isvu.ts": "./synthetic-isvu-data.json",
+  // SRV-LEKTA-VEZA: the per-profile Lekta rule packages, one named file each
+  // (tests/unit/lekta/catalog.test.ts keeps this list equal to paketi/).
+  "server/domain/lekta/catalog.ts": Object.freeze([
+    "./paketi/efzg-zavrsni.json",
+    "./paketi/fer-zavrsni.json",
+    "./paketi/fpz-zavrsni.json",
+  ]),
 });
 
 type Attribute = { key?: { name?: string; value?: unknown }; value?: { value?: unknown } };
 
 function isJsonImport(node: Node, file: string, spec: string): boolean {
   if (node.type !== "ImportDeclaration" || !Object.hasOwn(JSON_IMPORTS, file)) return false;
-  if (JSON_IMPORTS[file] !== spec) return false;
+  const allowed = JSON_IMPORTS[file];
+  if (typeof allowed === "string" ? allowed !== spec : !allowed?.includes(spec)) return false;
   const attributes = (node as { attributes?: Attribute[] }).attributes ?? [];
   const [only] = attributes;
   const key = only?.key?.name ?? only?.key?.value;
