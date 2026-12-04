@@ -53771,7 +53771,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.240.0",
+        "apiVersion": "1.241.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -53787,7 +53787,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.240.0",
+        "apiVersion": "1.241.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -58459,7 +58459,9 @@
           "recordState": "complete"
         },
         "activeEditingMinutes": 75,
-        "keyEvents": []
+        "keyEvents": [],
+        "largestPasteCharacters": 0,
+        "deletionCount": 0
       }
     }
   },
@@ -163149,6 +163151,31 @@
       "body": {
         "revision": 2,
         "document": "{\"nodes\":[],\"schemaVersion\":1}"
+      }
+    }
+  },
+  {
+    "route": "work.version.get",
+    "name": "submitted-snapshot",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1",
+        "revision": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "revision": 1,
+        "document": "{\"nodes\":[],\"schemaVersion\":1}",
+        "sameAsSubmitted": false
       }
     }
   },

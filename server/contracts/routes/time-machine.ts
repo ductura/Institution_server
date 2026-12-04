@@ -57,6 +57,9 @@ export const workVersionGet = defineRoute({
           // SRV-V13-UGOVOR-VRSTA: the kind of the work; absent means text.
           documentKind: Type.Optional(DocumentKind),
           workKind: Type.Optional(WorkKind),
+          // PRIKAZ-RADA-SRV-POLJA: whether this revision has the same canonical
+          // text as the submitted one; absent while the work is not submitted.
+          sameAsSubmitted: Type.Optional(Type.Boolean()),
         }),
         closed({
           from: Revision,

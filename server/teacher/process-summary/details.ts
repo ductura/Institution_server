@@ -1,5 +1,5 @@
 import type { Operations } from "../../contracts/generated/index.ts";
-import type { EvidenceSegment } from "../../domain/index.ts";
+import { pasteAndDeletionCounts, type EvidenceSegment } from "../../domain/index.ts";
 
 const MINUTE_MS = 60_000;
 export type ProcessSummaryV1 = Operations["projection.process-summary.post"]["success"]["body"];
@@ -43,5 +43,6 @@ export function processSummaryDetails(
           : [],
       ),
     ),
+    ...pasteAndDeletionCounts(segments),
   };
 }

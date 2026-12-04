@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 
+import type { EvidenceSegment } from "../../domain/index.ts";
+
 import { processSummaryDetails, type ProcessSummaryV1 } from "./details.ts";
 
 const minute = (hm: string) => `2026-11-20T${hm}:00.000Z`;
@@ -37,6 +39,8 @@ it("uses the session spans and excludes the union of overlapping gaps inside the
     summary: observed,
     activeEditingMinutes: 10,
     keyEvents: [],
+    largestPasteCharacters: 0,
+    deletionCount: 0,
   });
 });
 
@@ -45,5 +49,48 @@ it("reports zero when the accepted package has no edits", () => {
     summary: empty,
     activeEditingMinutes: 0,
     keyEvents: [],
+    largestPasteCharacters: 0,
+    deletionCount: 0,
+  });
+});
+
+// PRIKAZ-RADA-SRV-POLJA: invented events, only the fields the counts read.
+const text = (value: string) => ({ type: "text", text: value });
+const replace = (from: number, to: number, inserted = "") => ({
+  stepType: "replace",
+  from,
+  to,
+  ...(inserted === "" ? {} : { slice: { content: [text(inserted)] } }),
+});
+const segmentOf = (events: { source: string; steps: unknown[] }[]) =>
+  ({ events }) as unknown as EvidenceSegment;
+
+it("gives the largest single paste whatever the threshold, and counts edits that remove text", () => {
+  const segments = [
+    segmentOf([
+      { source: "paste", steps: [replace(1, 1, "Izmišljeno")] },
+      { source: "keyboard", steps: [replace(3, 5)] },
+      { source: "keyboard", steps: [replace(2, 2, "č😀")] },
+    ]),
+    segmentOf([
+      { source: "paste", steps: [replace(4, 4, "abc"), replace(7, 7, "de")] },
+      // Typing over a selection is one deletion, with however many steps.
+      { source: "keyboard", steps: [replace(1, 4, "x"), replace(1, 2)] },
+      { source: "drop", steps: [replace(1, 1, "Izmišljeni dulji tekst")] },
+      { source: "keyboard", steps: [{ stepType: "replace", from: 1, to: 3, structure: true }] },
+      { source: "keyboard", steps: [{ stepType: "addMark", from: 1, to: 3 }] },
+    ]),
+  ];
+  expect(processSummaryDetails(empty, segments)).toMatchObject({
+    largestPasteCharacters: 10,
+    deletionCount: 2,
+  });
+});
+
+it("reports zero for both when nothing was pasted or removed", () => {
+  const segments = [segmentOf([{ source: "keyboard", steps: [replace(1, 1, "a")] }])];
+  expect(processSummaryDetails(empty, segments)).toMatchObject({
+    largestPasteCharacters: 0,
+    deletionCount: 0,
   });
 });

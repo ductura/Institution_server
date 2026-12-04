@@ -83,10 +83,10 @@ it("reads an exact checkpoint for the owner and only a submitted revision for th
     const store = createTimeMachineStore(withActor, STORAGE_NOT_CONFIGURED);
     const list = createWorkVersionsReader(withActor);
     expect(await store.read("anon", "doc-m1", [1])).toEqual({ status: "unauthenticated" });
-    expect(await store.read("ana", "doc-m1", [1])).toMatchObject({
-      status: "found",
-      snapshots: [{ body: document }],
-    });
+    const draft = await store.read("ana", "doc-m1", [1]);
+    expect(draft).toMatchObject({ status: "found", snapshots: [{ body: document }] });
+    // Not submitted yet: no submitted hash, so the route gives no sameAsSubmitted.
+    expect(draft).not.toHaveProperty("submittedHash");
     expect(await store.read("marko", "doc-m1", [1])).toEqual({ status: "not_found" });
     expect(await store.read("ana", "doc-m1", [1, 2])).toEqual({ status: "not_found" });
     // Someone else's work, for the one version (work.version.get) and for the
@@ -124,10 +124,15 @@ it("reads an exact checkpoint for the owner and only a submitted revision for th
       nextBeforeRevision: null,
     });
     expect(await list("marko", "doc-m1", null)).toEqual(ownerList);
-    expect(await store.read("marko", "doc-m1", [1])).toMatchObject({
-      status: "found",
-      snapshots: [{ body: document }],
-    });
+    // PRIKAZ-RADA-SRV-POLJA: the submitted version carries its own hash as the
+    // submitted one, for the mentor and for the owner alike.
+    const mentorRead = await store.read("marko", "doc-m1", [1]);
+    expect(mentorRead).toMatchObject({ status: "found", snapshots: [{ body: document }] });
+    const ownerRead = await store.read("ana", "doc-m1", [1]);
+    for (const read of [mentorRead, ownerRead]) {
+      if (read.status !== "found") throw new Error("expected found");
+      expect(read.submittedHash).toBe(read.snapshots[0]!.hash);
+    }
     await db.exec(
       "UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1')",
     );

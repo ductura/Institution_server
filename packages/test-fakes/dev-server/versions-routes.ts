@@ -179,7 +179,17 @@ export const VERSIONS_HANDLERS: Handlers = {
     const snapshot = work.versionSnapshots.get(revision);
     if (snapshot === undefined) return { error: "not_found" };
     const document = Buffer.from(snapshot, "base64").toString("utf8");
-    if (from === null) return { status: 200, body: { revision, document } };
+    if (from === null) {
+      // PRIKAZ-RADA-SRV-POLJA: only a submitted work says whether this is its submitted text.
+      const submitted = work.submittedAt === null ? null : work.submittedDocument;
+      return {
+        status: 200,
+        body:
+          submitted === null
+            ? { revision, document }
+            : { revision, document, sameAsSubmitted: document === submitted },
+      };
+    }
     const earlier = work.versionSnapshots.get(from);
     if (earlier === undefined || !isSent(state, work, from)) return { error: "not_found" };
     const before = blocksOf(Buffer.from(earlier, "base64").toString("utf8"));

@@ -93,3 +93,55 @@ it("rechecks active mentorship after reading a submitted snapshot", async () => 
   expect(query.mock.calls[2]?.[0]).toContain("outcome = 'submitted'");
   expect(query.mock.calls[3]).toEqual(query.mock.calls[0]);
 });
+
+// PRIKAZ-RADA-SRV-POLJA: one version of a submitted work carries the hash of
+// the submitted one, read with the query this viewer already uses for it.
+it("gives the submitted hash with the submitted version itself, without another read", async () => {
+  const submitted = { body: "Izmišljena predaja.", hash: "a".repeat(64) };
+  const { store, query } = storeWith(
+    [{ viewer: "mentor" }],
+    [SUBMISSION, CHECKPOINT],
+    [submitted],
+    [{ viewer: "mentor" }],
+  );
+  expect(await store.read("synthetic-mentor", "doc-demo", [2])).toStrictEqual({
+    status: "found",
+    snapshots: [submitted],
+    submittedHash: submitted.hash,
+  });
+  expect(query).toHaveBeenCalledTimes(4);
+});
+
+it("reads the submitted hash for an earlier owner version through the owner's own query", async () => {
+  const earlier = { body: "Izmišljena ranija verzija.", hash: "b".repeat(64) };
+  const { store, query } = storeWith(
+    [{ viewer: "owner" }],
+    [SUBMISSION, CHECKPOINT],
+    [earlier],
+    [{ body: null, hash: "a".repeat(64) }],
+    [{ viewer: "owner" }],
+  );
+  expect(await store.read("synthetic-owner", "doc-demo", [1])).toStrictEqual({
+    status: "found",
+    snapshots: [earlier],
+    submittedHash: "a".repeat(64),
+  });
+  expect(query.mock.calls[3]?.[0]).toContain("app.read_own_reconstruction_checkpoint");
+});
+
+it("gives no submitted hash while the work is not submitted", async () => {
+  const saved = { body: "Izmišljena spremljena verzija.", hash: "c".repeat(64) };
+  const { store } = storeWith([{ viewer: "owner" }], [CHECKPOINT], [saved], [{ viewer: "owner" }]);
+  expect(await store.read("synthetic-owner", "doc-demo", [1])).toStrictEqual({
+    status: "found",
+    snapshots: [saved],
+  });
+});
+
+it("is unavailable when the submitted hash cannot be read", async () => {
+  const earlier = { body: "Izmišljena ranija verzija.", hash: "b".repeat(64) };
+  const { store } = storeWith([{ viewer: "owner" }], [SUBMISSION, CHECKPOINT], [earlier], []);
+  expect(await store.read("synthetic-owner", "doc-demo", [1])).toStrictEqual({
+    status: "unavailable",
+  });
+});
