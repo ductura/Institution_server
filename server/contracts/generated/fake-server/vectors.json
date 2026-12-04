@@ -47002,6 +47002,23 @@
   },
   {
     "route": "notifications.archive.post",
+    "name": "mentorship-notice",
+    "request": {
+      "params": {
+        "id": "00000000-0000-4000-8000-00000000a705"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-student-000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "notifications.archive.post",
     "name": "unauthorized",
     "request": {
       "params": {
@@ -47418,7 +47435,44 @@
               "familyName": "Mentorica"
             },
             "createdAt": "2026-11-23T09:00:00.000Z",
-            "readAt": null
+            "readAt": null,
+            "archivedAt": null,
+            "snoozedUntil": null
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "notifications.mentorship-opened.list.get",
+    "name": "archived-and-snoozed",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-student-000000002"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "notifications": [
+          {
+            "id": "00000000-0000-4000-8000-00000000a707",
+            "targetId": "00000000-0000-4000-8000-00000000a708",
+            "workType": "master_thesis",
+            "topic": "Izmišljena tema: lokalne zajednice i voda",
+            "mentorName": {
+              "givenName": "Izmišljena",
+              "familyName": "Mentorica"
+            },
+            "createdAt": "2026-11-23T09:00:00.000Z",
+            "readAt": "2026-11-23T10:00:00.000Z",
+            "archivedAt": "2026-12-04T09:00:00.000Z",
+            "snoozedUntil": "2026-12-05T07:00:00.000Z"
           }
         ],
         "nextBefore": null
@@ -48648,6 +48702,23 @@
   },
   {
     "route": "notifications.restore.post",
+    "name": "mentorship-notice",
+    "request": {
+      "params": {
+        "id": "00000000-0000-4000-8000-00000000a705"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-student-000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "notifications.restore.post",
     "name": "repeat",
     "request": {
       "params": {
@@ -49072,6 +49143,27 @@
       },
       "body": {
         "until": "2026-12-04T08:00:00+01:00"
+      }
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "notifications.snooze.post",
+    "name": "mentorship-notice",
+    "request": {
+      "params": {
+        "id": "00000000-0000-4000-8000-00000000a705"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-student-000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "until": "2026-12-05T08:00:00+01:00"
       }
     },
     "response": {
@@ -52464,7 +52556,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.235.0",
+        "apiVersion": "1.236.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -52480,7 +52572,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.235.0",
+        "apiVersion": "1.236.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

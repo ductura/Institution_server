@@ -12,6 +12,7 @@
 // - only the teacher of the work adds and marks agreed tasks; the student reads.
 import type { Operations } from "../../contracts/index.ts";
 import { slotTime, workRole } from "./consultation-slots.ts";
+import { stateOf } from "./notification-archive-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type Account, type Mentorship, type State } from "./state.ts";
 
@@ -131,7 +132,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       .reverse();
     return { status: 200, body: { mentorships } };
   },
-  "notifications.mentorship-opened.list.get": ({ state, account, query }) => {
+  "notifications.mentorship-opened.list.get": ({ state, account, query, now }) => {
     if (account === null) return { error: "unauthorized" };
     const own = state.mentorshipOpenings
       .map((opening) => ({
@@ -156,6 +157,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       mentorName: nameOf(state, mentorship.mentorId),
       createdAt: opening.openedAt,
       readAt: opening.readAt,
+      ...stateOf(state, opening.notificationId, now),
     }));
     const notifications = rows.slice(0, 50);
     return {

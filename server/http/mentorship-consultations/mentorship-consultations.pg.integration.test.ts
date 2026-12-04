@@ -129,6 +129,9 @@ it("opens a mentorship, moves its slots and keeps its agreed tasks only along re
             mentorName: { givenName: "Vesna", familyName: "Izmišljena" },
             createdAt: expect.stringMatching(/Z$/u),
             readAt: null,
+            // SRV-OBAV-ARHIVA-MENTOR: always sent, null while in the inbox.
+            archivedAt: null,
+            snoozedUntil: null,
           },
         ],
         nextBefore: null,

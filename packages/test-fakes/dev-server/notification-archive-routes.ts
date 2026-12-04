@@ -1,6 +1,7 @@
 // SRV-OBAV-ARHIVA: the archive, the snooze and the muted kinds of notifications in the dev fake
-// server. Only the student, the recipient of the demo notifications, changes their state; anybody
-// else and an unknown id read 404. A snooze must lie in the next 30 days (422 otherwise). The lists
+// server. Only the recipient changes the state: the student of the demo notifications, and the
+// student of an opened mentorship its notice (SRV-OBAV-ARHIVA-MENTOR); anybody else and an unknown
+// id read 404. A snooze must lie in the next 30 days (422 otherwise). The lists
 // in notification-routes.ts give each notification's state with stateOf.
 import type { Handlers } from "./server.ts";
 import { IDS, type State } from "./state.ts";
@@ -56,14 +57,24 @@ export function setKnownNotificationIds(ids: readonly string[]): void {
   knownIds = new Set(ids);
 }
 
-const own = (account: { id: string } | null, id: string) =>
-  account !== null && account.id === IDS.student && knownIds.has(id.toLowerCase());
+/**
+ * The caller's own notification: a demo one of the student, or (SRV-OBAV-ARHIVA-MENTOR) the notice
+ * of a mentorship opened for the caller, as notifications.mentorship-opened.list.get gives it.
+ */
+const own = (account: { id: string } | null, id: string, state: State) =>
+  account !== null &&
+  ((account.id === IDS.student && knownIds.has(id)) ||
+    state.mentorshipOpenings.some(
+      (opening) =>
+        opening.notificationId === id &&
+        state.mentorships.some((m) => m.id === opening.mentorshipId && m.studentId === account.id),
+    ));
 
 export const NOTIFICATION_ARCHIVE_HANDLERS: Handlers = {
   "notifications.archive.post": ({ account, params, state, now }) => {
     if (account === null) return { error: "unauthorized" };
     const id = params.id.toLowerCase();
-    if (!own(account, id)) return { error: "not_found" };
+    if (!own(account, id, state)) return { error: "not_found" };
     const current = statesOf(state).get(id) ?? { archivedAt: null, snoozedUntil: null };
     if (current.archivedAt === null)
       statesOf(state).set(id, { ...current, archivedAt: now.toISOString() });
@@ -72,14 +83,14 @@ export const NOTIFICATION_ARCHIVE_HANDLERS: Handlers = {
   "notifications.restore.post": ({ account, params, state }) => {
     if (account === null) return { error: "unauthorized" };
     const id = params.id.toLowerCase();
-    if (!own(account, id)) return { error: "not_found" };
+    if (!own(account, id, state)) return { error: "not_found" };
     statesOf(state).delete(id);
     return { status: 204 };
   },
   "notifications.snooze.post": ({ account, params, body, state, now }) => {
     if (account === null) return { error: "unauthorized" };
     const id = params.id.toLowerCase();
-    if (!own(account, id)) return { error: "not_found" };
+    if (!own(account, id, state)) return { error: "not_found" };
     const until = new Date(body.until);
     const ahead = until.getTime() - now.getTime();
     if (!Number.isFinite(ahead) || ahead <= 0 || ahead > SNOOZE_MAX_MS)
