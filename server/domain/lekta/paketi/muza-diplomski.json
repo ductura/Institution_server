@@ -1,0 +1,74 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "muza",
+  "profil": "muza-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/muza/drafts/muza.json",
+      "sha256": "9b0493a806fcbacb769fc80caf36cd6db2c0d3c18772a1a97d1b1ec5e051b3cb"
+    },
+    {
+      "datoteka": "data/sources/muza/muza-pravilnik-zavrsetak-2025.pdf",
+      "sha256": "bb9b2dbbf90e2c4d8d1127c3b05e1d5ab1288a180d2d505193cf8d9b1a04d433",
+      "sourceId": "muza-pravilnik-zavrsetak-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "muza-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/muza/muza-pravilnik-zavrsetak-2025.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada (zajednicke za sve studije)"
+      },
+      "ruleId": "muza-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "Format stranice diplomskoga rada u pravilu je A4 (210 x 297 mm)",
+      "sourceId": "muza-pravilnik-zavrsetak-2025",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada (zajednicke za sve studije)"
+    },
+    {
+      "id": "muza-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg glavnog teksta (kartice)",
+      "vrijednost": "min. 10 do 60 kartica ovisno o odsjeku (1 kartica = 1800 znakova s razmacima)",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/muza/muza-pravilnik-zavrsetak-2025.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada (zajednicke za sve studije)"
+      },
+      "ruleId": "muza-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg glavnog teksta (kartice)",
+      "category": "scope",
+      "quote": "Opseg teksta diplomskog rada racuna se u karticama, pri cemu jedna kartica teksta obuhvaa",
+      "sourceId": "muza-pravilnik-zavrsetak-2025",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada (zajednicke za sve studije)"
+    },
+    {
+      "id": "muza-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (odreuje mentor)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/muza/muza-pravilnik-zavrsetak-2025.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada (zajednicke za sve studije)"
+      },
+      "ruleId": "muza-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (odreuje mentor)",
+      "category": "citation",
+      "quote": "Specificne znacajke rada poput nacina navoenja izvora i sl. odreuje mentor u skladu s pravilima",
+      "sourceId": "muza-pravilnik-zavrsetak-2025",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada (zajednicke za sve studije)"
+    }
+  ]
+}

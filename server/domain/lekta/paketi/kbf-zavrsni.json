@@ -1,0 +1,234 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "kbf",
+  "profil": "kbf-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kbf/drafts/kbf.json",
+      "sha256": "4bd9f4507f99db423ddd068abe56a38381de06390a056dab4545dd182570b9f3"
+    },
+    {
+      "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+      "sha256": "be1213970cdbb242734dce46e9402e90c4ca24218a60730db004ce23201e5173",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kbf-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
+      },
+      "ruleId": "kbf-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblik slova treba biti jednak u cijelome tekstu (Times New Roman).",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
+      },
+      "ruleId": "kbf-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina slova u glavnome tekst je 12, prored 1,5.",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
+      },
+      "ruleId": "kbf-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina slova u glavnome tekst je 12, prored 1,5.",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
+      },
+      "ruleId": "kbf-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine trebaju biti sljedee: 3,5 cm s lijeve strane te 2,5 cm s desne strane, gore",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
+      },
+      "ruleId": "kbf-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti oznacene rednim brojem (dolje desno), pri cemu se prva",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
+      },
+      "ruleId": "kbf-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst je potrebno pisati s obostranim poravnanjem.",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.4. Formalni izgled zavrsnoga/diplomskoga rada"
+      },
+      "ruleId": "kbf-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadrzaj donosi sve naslove i podnaslove rada te brojeve stranica na kojima se nalaze",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.4. Formalni izgled zavrsnoga/diplomskoga rada",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "razrada",
+        "zakljucak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.3. Struktura rada"
+      },
+      "ruleId": "kbf-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Osnovni dio zavrsnog/diplomskog rada cine uvod, razrada teme po poglavljima i",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.3. Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (biljeske na dnu stranice)",
+      "vrijednost": "chicago-notes",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta, 3. Upute za navoenje literature"
+      },
+      "ruleId": "kbf-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (biljeske na dnu stranice)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Prilikom navođenje literature potrebno je dosljedno se pridržavati pravila o navođenju literature prema uputama znanstvenoga časopisa Bogoslovska smotra",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta, 3. Upute za navoenje literature",
+      "scored": true
+    },
+    {
+      "id": "kbf-zavrsni--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg (kartice)",
+      "vrijednost": {
+        "min": 25,
+        "unit": "kartica"
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "odjeljak 3.1. Prijava, predaja i obrana zavrsnoga rada"
+      },
+      "ruleId": "kbf-zavrsni--word-count",
+      "checkId": "word-count",
+      "label": "Opseg (kartice)",
+      "category": "scope",
+      "quote": "Po svom opsegu zavrsni rad mora imati najmanje 25 kartica (kartica = 1800 slovnih",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "odjeljak 3.1. Prijava, predaja i obrana zavrsnoga rada"
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "pravo-socijalni-rad-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+      "sha256": "278bacc828637eec754614afa9bd51c66bdca22539ae1540d9f6a827dcb15c70",
+      "sourceId": "pravo-scsr-upute-diplomski-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravo-socijalni-rad-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font glavnog teksta",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--font",
+      "checkId": "font",
+      "label": "Font glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "oblik i velicina slova treba biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman)",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, Upute za oblikovanje teksta rada, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta glavnog teksta",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina fonta glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "oblik i velicina slova treba biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman)",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, Upute za oblikovanje teksta rada, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnog teksta",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored treba biti: 1,5",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, Upute za oblikovanje teksta rada, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "left": 3.5,
+        "right": 3,
+        "top": 3,
+        "bottom": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine trebaju biti slijedee: 3,5cm s lijeve strane te 3cm s desne strane, gore i dolje",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)",
+      "scored": true
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "pravo-social-author",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 13 i 17, Upute za navodjenje literature / Navodjenje citata i referenci u tekstu"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Referenca u tekstu se stavlja u zagrade, a sadrzi prezime autora i godinu izdanja; prema uputama iz Revije za socijalnu politiku ili iz Ljetopisa socijalnog rada",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 13 i 17, Upute za navodjenje literature / Navodjenje citata i referenci u tekstu"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "declaration",
+          "label": "izjava o izvornosti",
+          "terms": ["izjava o izvornosti"]
+        },
+        {
+          "key": "toc",
+          "label": "sadržaj",
+          "terms": ["sadržaj", "contents"]
+        },
+        {
+          "key": "abstractHr",
+          "label": "sažetak na hrvatskom",
+          "terms": ["sažetak"]
+        },
+        {
+          "key": "abstractEn",
+          "label": "abstract na engleskom",
+          "terms": ["abstract"]
+        },
+        {
+          "key": "keywordsHr",
+          "label": "ključne riječi",
+          "terms": ["ključne riječi"]
+        },
+        {
+          "key": "keywordsEn",
+          "label": "keywords",
+          "terms": ["keywords", "key words"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "refs",
+          "label": "literatura",
+          "terms": ["literatura", "references"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 3-10, struktura rada i naslovni listovi"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Treca stranica sadrzava naslov, sazetak, kljucne rijeci na hrvatskom i engleskom jeziku; Cetvrta stranica sadrzi izjavu o izvornosti",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 3-10, struktura rada i naslovni listovi"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 7-9, Drugi list (Sadrzaj)"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Na drugoj stranici se nalazi sadrzaj rada i ona se ne numerira",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 7-9, Drugi list (Sadrzaj)"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice trebaju biti oznacene rednim brojem (dolje desno), pri cemu se prva brojcana oznaka stavlja na prvu stranicu uvoda",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, Upute za oblikovanje teksta rada, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "A4 format",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+        "lokator": "paper-size"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "A4 format",
+      "category": "format"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "size": 12,
+        "align": "left",
+        "numberRequired": true,
+        "trailingDot": true,
+        "romanLevelOneAllowed": false,
+        "maxLevel": 5,
+        "levels": {
+          "1": {
+            "bold": true
+          },
+          "2": {
+            "italic": true
+          },
+          "3": {
+            "italic": true
+          },
+          "4": {
+            "italic": true
+          },
+          "5": {
+            "italic": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "glavni naslovi trebaju biti oznaceni masnim slovima (bold), a podnaslovi kosim slovima (italic) s brojcanim oznacavanjem arapskim brojkama, pri cemu je iza zadnjeg broja potrebno staviti tocku (najvise 5 u nizu)",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, Upute za oblikovanje teksta rada, t.1"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (broj stranica)",
+      "vrijednost": {
+        "min": 30,
+        "max": 60
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+        "lokator": "page-count"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (broj stranica)",
+      "category": "scope"
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst je potrebno pisati s obostranim poravnanjem",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)",
+      "scored": true
+    },
+    {
+      "id": "pravo-socijalni-rad-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "lokator": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)"
+      },
+      "ruleId": "pravo-socijalni-rad-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fonta fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "biljeske (fusnote) se ispisuju na dnu svake stranice - oznacavaju se od rednog broja 1 i nadalje, velicina slova je 10",
+      "sourceId": "pravo-scsr-upute-diplomski-2021",
+      "sourcePage": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)",
+      "scored": true
+    }
+  ]
+}
