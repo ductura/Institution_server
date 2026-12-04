@@ -213,8 +213,10 @@ function wellFormed(outcome: unknown): outcome is DailyTimeStampOutcome {
 }
 
 class StoreProblem extends Error {
-  constructor(readonly code: SubmissionTimeStampProblem) {
+  readonly code: SubmissionTimeStampProblem;
+  constructor(code: SubmissionTimeStampProblem) {
     super(code);
+    this.code = code;
   }
 }
 
