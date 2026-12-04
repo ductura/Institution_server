@@ -1,0 +1,235 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efzg",
+  "profil": "efzg-specijalisticki",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efzg/drafts/efzg.json",
+      "sha256": "5b5e691c12c7bceccc2e802aabdf274a0afb8e37fdfd04184c406404c33a4489"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+      "sha256": "41b9dc41a63ecedd982c152060d699862cac08d1b1a0349737ab5580454d5055",
+      "sourceId": "efzg-upute-specijalisticki-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efzg-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)"
+      },
+      "ruleId": "efzg-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "opsega od 70 do 90 stranica teksta formata A4, velicine fonta 12, vrste fonta Calibri ili Times New Roman, margina 2,5 cm sa svih strana, poravnanje s obje strane te proreda 1,5.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Calibri"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)"
+      },
+      "ruleId": "efzg-specijalisticki--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "opsega od 70 do 90 stranica teksta formata A4, velicine fonta 12, vrste fonta Calibri ili Times New Roman, margina 2,5 cm sa svih strana, poravnanje s obje strane te proreda 1,5.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)"
+      },
+      "ruleId": "efzg-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "opsega od 70 do 90 stranica teksta formata A4, velicine fonta 12, vrste fonta Calibri ili Times New Roman, margina 2,5 cm sa svih strana, poravnanje s obje strane te proreda 1,5.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)"
+      },
+      "ruleId": "efzg-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "opsega od 70 do 90 stranica teksta formata A4, velicine fonta 12, vrste fonta Calibri ili Times New Roman, margina 2,5 cm sa svih strana, poravnanje s obje strane te proreda 1,5.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)"
+      },
+      "ruleId": "efzg-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "opsega od 70 do 90 stranica teksta formata A4, velicine fonta 12, vrste fonta Calibri ili Times New Roman, margina 2,5 cm sa svih strana, poravnanje s obje strane te proreda 1,5.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline specijalistickog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "zakljucak",
+        "popis literature",
+        "popis slika",
+        "popis tablica",
+        "zivotopis",
+        "prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2. Izrada i struktura sveucilisnog specijalistickog rada"
+      },
+      "ruleId": "efzg-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline specijalistickog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sveucilisni specijalisticki rad se sastoji od sljedecih dijelova: korice, naslovna stranica, sazetak i kljucne rijeci, izjava o akademskoj cestitosti, sadrzaj, poglavlja, zakljucak, popis literature, popis slika, popis tablica, zivotopis, prilozi.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2. Izrada i struktura sveucilisnog specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2. Izrada i struktura sveucilisnog specijalistickog rada"
+      },
+      "ruleId": "efzg-specijalisticki--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sveucilisni specijalisticki rad se sastoji od sljedecih dijelova: korice, naslovna stranica, sazetak i kljucne rijeci, izjava o akademskoj cestitosti, sadrzaj, poglavlja, zakljucak, popis literature, popis slika, popis tablica, zivotopis, prilozi.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2. Izrada i struktura sveucilisnog specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (stranice)",
+      "vrijednost": {
+        "min": 70,
+        "max": 90
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)"
+      },
+      "ruleId": "efzg-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg teksta (stranice)",
+      "category": "scope",
+      "quote": "opsega od 70 do 90 stranica teksta formata A4, velicine fonta 12, vrste fonta Calibri ili Times New Roman, margina 2,5 cm sa svih strana, poravnanje s obje strane te proreda 1,5.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak o tehnickom oblikovanju (format, font, margine, prored)"
+    },
+    {
+      "id": "efzg-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "str. 13 (poglavlje \"3. PRAVILA I UPUTE ZA PISANJE RADOVA\")"
+      },
+      "ruleId": "efzg-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Radovi se pišu na papiru formata A4 (210 mm x 297 mm), vrsta fonta Calibri ili Times New Roman, veličina fonta 12, margine 2,5 cm sa svih strana, poravnanje na obje strane i prored 1,5.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "str. 13 (poglavlje \"3. PRAVILA I UPUTE ZA PISANJE RADOVA\")",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina; APA ili harvardski)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak o navodjenju izvora"
+      },
+      "ruleId": "efzg-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina; APA ili harvardski)",
+      "category": "citation",
+      "quote": "Izvori se navode abecednim redom prema prezimenu prvog autora rada koristeci APA ili Harvardski stil.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak o navodjenju izvora"
+    }
+  ]
+}

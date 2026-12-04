@@ -1,0 +1,194 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "agr-zavrsni",
+  "profil": "agr-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/agr-zavrsni/drafts/agr-zavrsni.json",
+      "sha256": "cb3b0e91c4682549da179ab46dfca39d33d916a4791967fa5590540ee3e21b32"
+    },
+    {
+      "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+      "sha256": "b3ec76035faeedb729c41a046bb522e2b86dbe9f7ebdebee3ecfe7640a323781",
+      "sourceId": "agr-upute-zavrsni-2017"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "agr-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "5. Tehnicko oblikovanje rada (Preporuke)"
+      },
+      "ruleId": "agr-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "quote": "rad se pise velicinom slova 12 pt, prored 1,15",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "5. Tehnicko oblikovanje rada (Preporuke)"
+    },
+    {
+      "id": "agr-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "5. Tehnicko oblikovanje rada (Preporuke)"
+      },
+      "ruleId": "agr-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "quote": "rad se pise velicinom slova 12 pt, prored 1,15",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "5. Tehnicko oblikovanje rada (Preporuke)"
+    },
+    {
+      "id": "agr-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "5. Tehnicko oblikovanje rada (Preporuke)"
+      },
+      "ruleId": "agr-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "margine rada trebaju iznositi 2,5 cm",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "5. Tehnicko oblikovanje rada (Preporuke)"
+    },
+    {
+      "id": "agr-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "1. Uvodne odrednice"
+      },
+      "ruleId": "agr-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "Zavrsni rad je pisani tekst opsega 20 - 30 stranica osnovnog teksta na papiru A4 formata",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "1. Uvodne odrednice"
+    },
+    {
+      "id": "agr-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "5. Tehnicko oblikovanje rada (Preporuke)"
+      },
+      "ruleId": "agr-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice se numeriraju od sazetka do kraja teksta, a numeracija se postavlja u donji desni kut",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "5. Tehnicko oblikovanje rada (Preporuke)",
+      "scored": true
+    },
+    {
+      "id": "agr-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "2. Struktura i sadrzaj zavrsnog rada"
+      },
+      "ruleId": "agr-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadrzaj je popis naslova poglavlja i potpoglavlja s brojem stranice na kojoj zapocinju",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "2. Struktura i sadrzaj zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "agr-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg osnovnog teksta (stranice)",
+      "vrijednost": {
+        "min": 20,
+        "max": 30
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "1. Uvodne odrednice"
+      },
+      "ruleId": "agr-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg osnovnog teksta (stranice)",
+      "category": "scope",
+      "quote": "Zavrsni rad je pisani tekst opsega 20 - 30 stranica osnovnog teksta na papiru A4 formata",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "1. Uvodne odrednice"
+    },
+    {
+      "id": "agr-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "4. Pravila citiranja i izrada popisa literature"
+      },
+      "ruleId": "agr-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina)",
+      "category": "citation",
+      "quote": "Citiranje izvora - jedan autor / dva autora / vise autora (autor, godina)",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "4. Pravila citiranja i izrada popisa literature"
+    },
+    {
+      "id": "agr-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline zavrsnog rada",
+      "vrijednost": ["naslov", "sazetak", "sadrzaj", "uvod", "zakljucak", "popis literature"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+        "lokator": "odjeljak 2. Struktura i sadrzaj zavrsnog rada (str. 4)"
+      },
+      "ruleId": "agr-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline zavrsnog rada",
+      "category": "structure",
+      "quote": "naslov / sazetak (do 1000 znakova, 3-5 kljucnih rijeci) / sadrzaj / uvod / ... / zakljucak / popis literature",
+      "sourceId": "agr-upute-zavrsni-2017",
+      "sourcePage": "odjeljak 2. Struktura i sadrzaj zavrsnog rada (str. 4)"
+    }
+  ]
+}
