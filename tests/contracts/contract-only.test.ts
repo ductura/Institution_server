@@ -1073,8 +1073,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createAcknowledgmentRouteFor(NO_ACTOR).contract.id],
   },
   {
-    // SRV-18: a student's submission over the process's signer and storage.
-    call: "createSubmissionRouteFor(databases.main, evidenceDeps)",
+    // SRV-18: a student's submission over the process's signer and storage;
+    // EVID-ZIG-PREDAJE: with the time stamping of its receipt (submissionDeps).
+    call: "createSubmissionRouteFor(databases.main, submissionDeps)",
     ids: ["submission.submit.post"],
     routes: () => [
       createSubmissionRouteFor(
