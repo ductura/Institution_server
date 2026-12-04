@@ -108,3 +108,29 @@ it.each([
     expect(await response.text()).not.toContain("Izmišljeno.");
   },
 );
+
+it("says whether one version has the submitted text, and only for a submitted work", async () => {
+  const earlier = snapshot("Izmišljeni nacrt.");
+  const submitted = snapshot("Izmišljena predaja.");
+  const read = vi
+    .fn<TimeMachineStore["read"]>()
+    .mockResolvedValueOnce({
+      status: "found",
+      snapshots: [submitted],
+      submittedHash: submitted.hash,
+    })
+    .mockResolvedValueOnce({ status: "found", snapshots: [earlier], submittedHash: submitted.hash })
+    .mockResolvedValueOnce({ status: "found", snapshots: [earlier] });
+  const get = await serve(read);
+  expect(await (await get("2")).json()).toStrictEqual({
+    revision: 2,
+    document: submitted.body,
+    sameAsSubmitted: true,
+  });
+  expect(await (await get("1")).json()).toStrictEqual({
+    revision: 1,
+    document: earlier.body,
+    sameAsSubmitted: false,
+  });
+  expect(await (await get("1")).json()).toStrictEqual({ revision: 1, document: earlier.body });
+});

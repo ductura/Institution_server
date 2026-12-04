@@ -191,7 +191,17 @@ export const COLLABORATION_HANDLERS: Handlers = {
         total + Math.max(0, Math.floor((Date.parse(to) - Date.parse(from)) / 60_000)),
       0,
     );
-    return { status: 200, body: { summary, activeEditingMinutes, keyEvents: [] } };
+    return {
+      status: 200,
+      body: {
+        summary,
+        activeEditingMinutes,
+        keyEvents: [],
+        // The fake records no pastes or deletions.
+        largestPasteCharacters: 0,
+        deletionCount: 0,
+      },
+    };
   },
   "collaboration.comments.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
