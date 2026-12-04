@@ -24,18 +24,33 @@ describe("robots.txt", () => {
     const rules = parseRobots(
       "User-agent: *\nDisallow: /\n\nUser-agent: DucturaRokovi\nDisallow: /privatno/\nAllow: /privatno/javno\n",
     );
-    expect(robotsAllows(rules, "/ispiti")).toBe(true);
-    expect(robotsAllows(rules, "/privatno/x")).toBe(false);
-    expect(robotsAllows(rules, "/privatno/javno")).toBe(true);
+    expect(rules).not.toBeNull();
+    expect(robotsAllows(rules ?? [], "/ispiti")).toBe(true);
+    expect(robotsAllows(rules ?? [], "/privatno/x")).toBe(false);
+    expect(robotsAllows(rules ?? [], "/privatno/javno")).toBe(true);
   });
   it("applies * rules, wildcards and end anchors", () => {
-    const rules = parseRobots("User-agent: *\nDisallow: /*.pdf$\nDisallow: /tajno\n");
+    const rules = parseRobots("User-agent: *\nDisallow: /*.pdf$\nDisallow: /tajno\n") ?? [];
     expect(robotsAllows(rules, "/a/b.pdf")).toBe(false);
     expect(robotsAllows(rules, "/a/b.pdf?x=1")).toBe(true);
     expect(robotsAllows(rules, "/tajno/a")).toBe(false);
   });
   it("allows everything when the file has no matching group", () => {
-    expect(robotsAllows(parseRobots("User-agent: Googlebot\nDisallow: /\n"), "/x")).toBe(true);
+    expect(robotsAllows(parseRobots("User-agent: Googlebot\nDisallow: /\n") ?? [], "/x")).toBe(
+      true,
+    );
+  });
+  it("ignores comments, blank lines and known records that do not limit paths", () => {
+    const rules = parseRobots(
+      "# x\n\nUser-agent: *\nCrawl-delay: 10\nDisallow: /a\nSitemap: https://a.test/s.xml\n",
+    );
+    expect(rules).toEqual([{ allow: false, path: "/a" }]);
+  });
+  it("does not read a file with a line it does not understand (fail closed)", () => {
+    // A misspelt rule, a line without a field, a rule outside any group.
+    expect(parseRobots("User-agent: *\nDisalow: /\n")).toBeNull();
+    expect(parseRobots("User-agent: *\nDisallow /\n")).toBeNull();
+    expect(parseRobots("Disallow: /\nUser-agent: *\n")).toBeNull();
   });
 });
 
@@ -62,6 +77,19 @@ describe("createFetcher", () => {
     expect(await fetcher.get("https://a.test/zabranjeno")).toMatchObject({
       ok: false,
       code: "ROBOTS_DISALLOW",
+    });
+    expect(log.map((r) => r.url)).toEqual(["https://a.test/robots.txt"]);
+  });
+
+  it("refuses every path of a host whose robots.txt cannot be read", async () => {
+    const { fetcher, log } = setup({
+      "https://a.test/robots.txt": { status: 200, body: "User-agent: *\nDisalow: /\n" },
+      "https://a.test/x": { status: 200, body: "x" },
+    });
+    expect(await fetcher.get("https://a.test/x")).toMatchObject({
+      ok: false,
+      code: "ROBOTS_DISALLOW",
+      detail: "robots.txt nije čitljiv: https://a.test/x",
     });
     expect(log.map((r) => r.url)).toEqual(["https://a.test/robots.txt"]);
   });

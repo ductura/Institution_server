@@ -5,10 +5,10 @@ Alat `tools/ispitni-rokovi` (ALAT-ROK-SKUPLJAC, odluka Daniela 4. 12. 2026.) sku
 ## Pokretanje
 
 ```text
-pnpm rokovi:skupi -- --out rokovi-izlaz --only erf,fpz
+pnpm rokovi:skupi --out rokovi-izlaz --only erf,fpz
 ```
 
-Izlaz u mapi `--out`: `<ključ>.json` po fakultetu (oblik `ductura-local-calendar-proposal/1`), `izvjestaj.json` i `state.json`. `state.json` čuva sha256 izvora i prošle prijedloge; sljedeće pokretanje s istim `--state` javlja koji su se izvori promijenili i koji su se rokovi dodali, uklonili ili promijenili.
+Naredba prihvaća i oblik s `--` iza imena skripte (`pnpm rokovi:skupi -- --out …`). Nepoznata opcija, suvišan argument ili nepoznat ključ u `--only` zaustavljaju alat. Izlaz u mapi `--out`: `<ključ>.json` po fakultetu (oblik `ductura-local-calendar-proposal/1`), `izvjestaj.json` i `state.json`. `state.json` čuva sha256 izvora i prošle prijedloge; sljedeće pokretanje s istim `--state` javlja koji su se izvori promijenili i koji su se rokovi dodali, uklonili ili promijenili.
 
 ## Izvori
 
@@ -16,13 +16,19 @@ Izlaz u mapi `--out`: `<ključ>.json` po fakultetu (oblik `ductura-local-calenda
 
 ## Dohvat
 
-Samo HTTPS, uz `robots.txt` (404 znači dopušteno, 5xx ili nedostupno znači zabranjeno), najviše jedan zahtjev u 5 s po domeni, `User-Agent: DucturaRokovi/1`, bez kolačića i preusmjeravanja. Promjena se otkriva po sha256 odgovora.
+Samo HTTPS, uz `robots.txt` (404 znači dopušteno; 5xx, nedostupno ili nečitljivo znači zabranjeno: redak bez oblika `polje: vrijednost`, nepoznato polje ili pravilo prije `User-agent`), najviše jedan zahtjev u 5 s po domeni, `User-Agent: DucturaRokovi/1`, bez kolačića i preusmjeravanja. Promjena se otkriva po sha256 odgovora.
 
 ## Izvlačenje
 
 Pravila po izvoru (`extract-erf.ts`, `extract-fpz.ts`) i zajedničko prepoznavanje hrvatskih datuma (`croatian-dates.ts`). PDF se čita iz tekstnog sloja (`unpdf`). Nema AI-ja ni vanjskih API ključeva. Kad pravila ne prepoznaju očekivano, izvor ide u izvještaj kao „ručno” i za njega se ne piše prijedlog.
 
-Načelo je „zatvoreno pri sumnji” (fail closed): svaki neprepoznat, dvosmislen ili proturječan ulaz šalje fakultet na ručnu obradu, nikad tiho u „ok”. Primjeri: ograničenje roka ili naslova u zagradi koje pravila ne razumiju (ne odbacuje se), rok prije naslova s akademskom godinom, naslovi s različitim ili nevaljanim godinama (npr. `2026./2028.`), kalendar s više akademskih godina, rok naveden izvan mjesečnih odjeljaka kalendara, više najava prijave ispita. Pokvarena datoteka stanja prošlog pokretanja zaustavlja alat umjesto da se tiho smatra prvim pokretanjem.
+Načelo je „zatvoreno pri sumnji” (fail closed): svaki neprepoznat, dvosmislen ili proturječan ulaz šalje fakultet na ručnu obradu, nikad tiho u „ok”. Primjeri: ograničenje roka ili naslova u zagradi koje pravila ne razumiju (ne odbacuje se), rok prije naslova s akademskom godinom, naslovi s različitim ili nevaljanim godinama (npr. `2026./2028.`), kalendar s više akademskih godina, rok naveden izvan mjesečnih odjeljaka kalendara, više najava prijave ispita. Za svako pravilo vrijedi isto i za tekst koji pravilo ne pročita:
+
+- ERF se čita redak po redak. Redak je naslov roka, redak roka, cijela rečenica pravila prijave ili neutralan tekst. Naslov u drugom obliku ne ostavlja opseg prethodnog naslova na snazi: rokovi ispod njega idu na ručnu obradu. Vrsta roka (predrok, rok) mora odgovarati naslovu. Neprepoznat redak s riječju roka, akademskom godinom, brojčanim datumom, satom prijave ili semestrom šalje fakultet na ručnu obradu. Pravilo prijave čita se kao cijela rečenica, pa svaka promjena teksta ide osobi.
+- FPZ PDF: nakon razdoblja, izvanrednih rokova i ponovljenog retka drugog termina, ostatak mjesečnog odjeljka i uvoda ne smije sadržavati riječi o ispitima (ispit, termin, rok, pisani); dopuštena je samo legenda na kraju, bez datuma. Dvotočka iza razdoblja bez pročitanih pisanih termina, naslov odjeljka koji nije mjesec, datum koji ne počinje u mjesecu svog odjeljka i redak drugog termina koji se ne slaže s pročitanim terminom idu na ručnu obradu.
+- FPZ stranica: najava pisanih termina i najava prijave čitaju se cijele; ostatak stranice ne smije sadržavati riječi pisani, termin, prijava, odjava, rok ili predrok. Naziv datoteke izvanrednog roka samo veže stranicu kao dodatni izvor; naziv s datumom kojeg nema u kalendaru ide na ručnu obradu.
+
+Pokvarena datoteka stanja prošlog pokretanja zaustavlja alat umjesto da se tiho smatra prvim pokretanjem.
 
 ## Provjere
 

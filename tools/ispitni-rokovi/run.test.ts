@@ -473,4 +473,174 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
     );
     expect(out.problems.join(" ")).toContain("više najava prijave");
   });
+
+  // Systematic pass: for every rule, text the rule does not consume and text between the
+  // parts it recognises must give a problem. One case per rule, on the saved snapshots.
+  describe("text no rule consumes", () => {
+    it("ERF: a heading in another shape does not keep the previous heading's scope", async () => {
+      await expectManual(
+        erf().replace(
+          "Ispitni <u>rok</u> (svi studiji) u ak. god. 2026./2027.",
+          "Ispitni rok u ak. god. 2026./2027. (samo diplomski studij)",
+        ),
+        "naslov roka nije prepoznat",
+      );
+      const out = await runErf(
+        erf().replace(
+          "Ispitni <u>rok</u> (svi studiji) u ak. god. 2026./2027.",
+          "Ispitni rok u ak. god. 2026./2027. (samo diplomski studij)",
+        ),
+      );
+      expect(out.report.faculties[0]?.manualReasons.join(" ")).toContain(
+        "rok ispod neprepoznatog naslova: „Zimski ispitni rok",
+      );
+    });
+
+    it("ERF: a term whose kind contradicts its heading", async () => {
+      await expectManual(
+        erf().replace("Zimski ispitni rok: 25.1.", "Zimski ispitni predrok: 25.1."),
+        "vrsta roka ne odgovara naslovu",
+      );
+    });
+
+    it("ERF: an unread line that carries a date", async () => {
+      await expectManual(
+        erf().replace("</body>", "<p>Napomena: dodatni termin 3.3.2027. za ponavljače</p></body>"),
+        "redak s podacima o rokovima nije prepoznat: „Napomena: dodatni termin 3.3.2027.",
+      );
+    });
+
+    it("ERF: the registration rule with changed wording is not read as the old rule", async () => {
+      await expectManual(
+        erf().replace("do 12 sati zadnjeg", "do 10 sati zadnjeg"),
+        "redak s podacima o rokovima nije prepoznat: „Ispiti se mogu prijaviti",
+      );
+      await expectManual(
+        erf().replace(
+          "neposredno nakon neradnog dana.",
+          "neposredno nakon neradnog dana, osim za ponavljače.",
+        ),
+        "napomena o prijavi nije pronađena",
+      );
+    });
+
+    it("ERF: the registration rule stated twice", async () => {
+      const line =
+        "<p>Ispiti se mogu prijaviti i odjaviti putem Studomata najkasnije do 12 sati zadnjeg radnog dana prije ispitnog roka, stoga vikendom i/ili blagdanima nije moguće izvršiti prijavu/odjavu ispita ukoliko je riječ o ispitnom roku koji se održava neposredno nakon neradnog dana.</p>";
+      await expectManual(
+        erf().replace("</body>", `${line}</body>`),
+        "pravilo prijave navedeno više puta",
+      );
+    });
+
+    const PERIOD_LINE = "1. – 26.2. ZIMSKI ISPITNI ROK (DVA TERMINA)";
+
+    it("FPZ PDF: written windows in words after a period are reported, not dropped", async () => {
+      const out = await fpz((t) =>
+        t.replace(
+          PERIOD_LINE,
+          `${PERIOD_LINE}: od 8. do 12. veljače prvi termin i 15.–19.2. drugi termin`,
+        ),
+      );
+      const problems = out.problems.join(" ");
+      expect(problems).toContain(
+        "pisani termini uz „1.–26.2. ZIMSKI ISPITNI ROK (DVA TERMINA)” nisu prepoznati",
+      );
+      expect(problems).toContain("tekst o ispitima nije prepoznat (2027.)");
+    });
+
+    it("FPZ PDF: written windows without the word termin after a colon", async () => {
+      const out = await fpz((t) => t.replace(PERIOD_LINE, `${PERIOD_LINE}: 8.–12.2. i 15.–19.2.`));
+      expect(out.problems.join(" ")).toContain("nisu prepoznati");
+    });
+
+    it("FPZ PDF: exam text in an unknown shape between recognised entries", async () => {
+      const out = await fpz((t) =>
+        t.replace("17.4. IZVANREDNI", "16.4. dodatni ispitni dan\n17.4. IZVANREDNI"),
+      );
+      expect(out.problems.join(" ")).toMatch(
+        /tekst o ispitima nije prepoznat \(2027\.\): „[^”]*16\.4\. dodatni ispitni dan”/,
+      );
+    });
+
+    it("FPZ PDF: a section heading that is not a month", async () => {
+      const out = await fpz((t) => t.replace("OŽUJAK 2027.", "OZUJAK 2027."));
+      expect(out.problems.join(" ")).toContain("naslov mjesečnog odjeljka nije prepoznat (2027.)");
+    });
+
+    it("FPZ PDF: a date that does not start in its section's month", async () => {
+      const out = await fpz((t) => t.replace("17.4. IZVANREDNI", "17.5. IZVANREDNI"));
+      expect(out.problems.join(" ")).toContain("ne počinje u mjesecu odjeljka");
+    });
+
+    it("FPZ PDF: a repeated second-window line that contradicts the period", async () => {
+      const out = await fpz((t) =>
+        t.replace(
+          "2. – 8.9. JESENSKI ISPITNI ROK (drugi termin)",
+          "3. – 8.9. JESENSKI ISPITNI ROK (drugi termin)",
+        ),
+      );
+      expect(out.problems.join(" ")).toContain("ne odgovara drugom pisanom terminu");
+    });
+
+    it("FPZ PDF: a legend that carries a date is not skipped as a legend", async () => {
+      const out = await fpz((t) => t.replace("Legenda:", "Legenda: 1.9."));
+      expect(out.problems.join(" ")).toContain("tekst o ispitima nije prepoznat");
+    });
+
+    it("FPZ page: a changed clause inside the registration announcement", async () => {
+      const out = await fpz(
+        (t) => t,
+        (h) => h.replace("slu&scaron;ano.", "slu&scaron;ano, osim za izvanredne studente."),
+      );
+      const problems = out.problems.join(" ");
+      expect(problems).toContain("napomena o prijavi ispita nije pronađena");
+      expect(problems).toContain("FPZ stranica: tekst o ispitima nije prepoznat");
+    });
+
+    it("FPZ page: an extraordinary-period file dated on a day the calendar does not list", async () => {
+      const out = await fpz(
+        (t) => t,
+        (h) =>
+          h.replace(
+            "Izvanredni ispitni rok - diplomski studiji_07112026.pdf",
+            "Izvanredni ispitni rok - diplomski studiji_15012027.pdf",
+          ),
+      );
+      expect(out.problems.join(" ")).toContain("izvanredni rok 2027-01-15 nije u kalendaru");
+    });
+
+    it("FPZ page: an exam announcement in an unknown shape", async () => {
+      const out = await fpz(
+        (t) => t,
+        (h) => h.replace("</body>", "<p>Dodatni ispitni rok: 22. veljače 2027.</p></body>"),
+      );
+      expect(out.problems.join(" ")).toMatch(
+        /FPZ stranica: tekst o ispitima nije prepoznat: „[^”]*Dodatni ispitni rok: 22\. veljače 2027\.”/,
+      );
+    });
+
+    it("FPZ PDF: a start of classes limited to some programmes is not the year's start", async () => {
+      const limited = await fpz((t) =>
+        t.replace("za prijediplomske\ni diplomske studije", "za diplomske studije"),
+      );
+      expect(limited.problems.join(" ")).toContain("početak nastave nije pronađen");
+      const twice = await fpz((t) =>
+        t.replace(
+          "Legenda:",
+          "Početak nastave u zimskom semestru za izvanredne: 8. 10. 2026.\nLegenda:",
+        ),
+      );
+      expect(twice.problems.join(" ")).toContain("naveden 2 puta");
+    });
+
+    it("the saved snapshots leave no unread exam text", async () => {
+      const out = await fpz(
+        (t) => t,
+        (h) => `${h} `,
+      );
+      expect(out.problems).toEqual([]);
+      expect((await runErf(`${erf()} `)).report.faculties[0]?.status).toBe("ok");
+    });
+  });
 });

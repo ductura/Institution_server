@@ -18,7 +18,19 @@ const ALL_PROGRAMS = /^svi studiji$/i;
 const HEADING = /^Ispitni (predrok|rok)(?: \((.*?)\))? u ak\. god\. (\d{4})\.\/(\d{4})\.?$/i;
 const TERM_LINE =
   /^(Zimski|Ljetni|Jesenski) ispitni (predrok|rok): ([\d.\s–]+\d{4})\.?(?: \((.*)\))?$/;
-const REGISTRATION = /do 12 sati zadnjeg radnog dana prije ispitnog roka/i;
+// The registration rule is read only as the whole sentence: any change in its wording
+// (another hour, another channel, an added exception) goes to a person.
+const REGISTRATION =
+  /^Ispiti se mogu prijaviti i odjaviti putem Studomata najkasnije do 12 sati zadnjeg radnog dana prije ispitnog roka, stoga vikendom i\/ili blagdanima nije moguće izvršiti prijavu\/odjavu ispita ukoliko je riječ o ispitnom roku koji se održava neposredno nakon neradnog dana\.$/;
+/**
+ * A line none of the rules above read must not carry calendar data: an exam-period
+ * word, an academic year, a numeric date or a registration hour sends it to a person.
+ * Plain prose (titles, consequences of not deregistering) passes.
+ */
+const CALENDAR_WORDS =
+  /predrok|\brok\b|\brokovi\b.*\d|ak\. ?god|\d{1,2}\.\s?\d{1,2}\.|\bdo \d{1,2}(?:[:.]\d{2})? sat/i;
+/** Quoted source text in a problem is cut, so a report stays readable. */
+const quote = (text: string) => (text.length > 160 ? `${text.slice(0, 157)}…` : text);
 
 /** Rules for the exam page of ERF (`examPageUrl`), HTML only. */
 export function extractErf(html: string, pageUrl: string): Extraction {
@@ -31,6 +43,8 @@ export function extractErf(html: string, pageUrl: string): Extraction {
   const problems: string[] = [];
   let academicYear = "";
   let allPrograms = false;
+  /** Kind of the current heading; null before any heading or after one that was not read. */
+  let headingKind: "predrok" | "rok" | null = null;
   let headingSeen = false;
 
   for (const line of lines) {
@@ -49,6 +63,15 @@ export function extractErf(html: string, pageUrl: string): Extraction {
         problems.push(`ERF: ograničenje u naslovu nije prepoznato: „${line}”`);
       }
       headingSeen = true;
+      headingKind = (heading[1] ?? "").toLowerCase() === "predrok" ? "predrok" : "rok";
+      continue;
+    }
+    if (/^Ispitni (predrok|rok)\b/i.test(line)) {
+      // A heading in another shape must not leave the previous heading's scope in force
+      // for the terms below it.
+      problems.push(`ERF: naslov roka nije prepoznat: „${line}”`);
+      headingSeen = true;
+      headingKind = null;
       continue;
     }
     const match = TERM_LINE.exec(line);
@@ -62,6 +85,14 @@ export function extractErf(html: string, pageUrl: string): Extraction {
       }
       if (!headingSeen) {
         problems.push(`ERF: rok bez naslova akademske godine: „${line}”`);
+        continue;
+      }
+      if (headingKind === null) {
+        problems.push(`ERF: rok ispod neprepoznatog naslova: „${line}”`);
+        continue;
+      }
+      if (headingKind !== match[2]) {
+        problems.push(`ERF: vrsta roka ne odgovara naslovu „Ispitni ${headingKind}”: „${line}”`);
         continue;
       }
       // A nonempty qualifier that is not understood must not be dropped: it would publish
@@ -93,12 +124,20 @@ export function extractErf(html: string, pageUrl: string): Extraction {
       problems.push(`ERF: redak s rokom nije prepoznat: „${line}”`);
       continue;
     }
-    if (REGISTRATION.test(line) && registrationNotes.length === 0) {
+    if (REGISTRATION.test(line)) {
+      if (registrationNotes.length > 0) {
+        problems.push("ERF: pravilo prijave navedeno više puta");
+        continue;
+      }
       registrationNotes.push({
         faculty: "erf",
         sourceUrl: pageUrl,
         note: "Prijava/odjava putem Studomata do 12:00 posljednjeg radnog dana prije konkretnog ispitnog roka.",
       });
+      continue;
+    }
+    if (CALENDAR_WORDS.test(line)) {
+      problems.push(`ERF: redak s podacima o rokovima nije prepoznat: „${quote(line)}”`);
     }
   }
 

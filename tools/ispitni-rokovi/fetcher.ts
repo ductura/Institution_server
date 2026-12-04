@@ -68,15 +68,23 @@ export type FetchResult =
 
 type Rule = { allow: boolean; path: string };
 
-/** Rules of the group for our agent, else for `*` (RFC 9309, longest match wins, allow on a tie). */
-export function parseRobots(text: string): Rule[] {
+/** Records robots.txt may carry that do not affect which paths we may fetch. */
+const OTHER_RECORDS = new Set(["crawl-delay", "sitemap", "host", "clean-param", "request-rate"]);
+
+/**
+ * Rules of the group for our agent, else for `*` (RFC 9309, longest match wins, allow on
+ * a tie). Null when a line cannot be read (no `field: value`, an unknown field, a rule
+ * before any user-agent): a misspelt `Disallow` must not silently allow everything.
+ */
+export function parseRobots(text: string): Rule[] | null {
   const groups: { agents: string[]; rules: Rule[] }[] = [];
   let current: { agents: string[]; rules: Rule[] } | null = null;
   let lastWasAgent = false;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, "").trim();
+    if (line === "") continue;
     const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
-    if (!m) continue;
+    if (!m) return null;
     const field = (m[1] ?? "").toLowerCase();
     const value = (m[2] ?? "").trim();
     if (field === "user-agent") {
@@ -89,8 +97,11 @@ export function parseRobots(text: string): Rule[] {
       continue;
     }
     lastWasAgent = false;
-    if (current !== null && (field === "allow" || field === "disallow") && value !== "") {
-      current.rules.push({ allow: field === "allow", path: value });
+    if (field === "allow" || field === "disallow") {
+      if (current === null) return null;
+      if (value !== "") current.rules.push({ allow: field === "allow", path: value });
+    } else if (!OTHER_RECORDS.has(field)) {
+      return null;
     }
   }
   const mine = groups.filter((g) =>
@@ -163,7 +174,9 @@ export function createFetcher(deps: FetcherDeps) {
     try {
       const response = await request(`${origin}/robots.txt`, host);
       if (response.status === 200) {
-        result = parseRobots(new TextDecoder().decode(response.bytes));
+        result = parseRobots(new TextDecoder().decode(response.bytes)) ?? {
+          deny: "robots.txt nije čitljiv",
+        };
       } else if (response.status >= 400 && response.status < 500) {
         result = [];
       } else {

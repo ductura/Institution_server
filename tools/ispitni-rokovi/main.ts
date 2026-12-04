@@ -1,20 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { parseArgs } from "node:util";
 
+import { parseCliArgs } from "./cli.ts";
 import { createFetcher } from "./fetcher.ts";
 import { writeOutputs } from "./output.ts";
 import { runCollector } from "./run.ts";
 import { loadSources } from "./sources.ts";
 import { readState } from "./state.ts";
 
-const { values } = parseArgs({
-  options: {
-    out: { type: "string", default: "rokovi-izlaz" },
-    state: { type: "string" },
-    only: { type: "string", default: "" },
-  },
-});
+const values = parseCliArgs(process.argv.slice(2));
 
 const outDir = values.out ?? "rokovi-izlaz";
 const statePath = values.state ?? join(outDir, "state.json");

@@ -52,6 +52,9 @@ async function extract(
 
 /** Fetch every wanted source, apply the rules, check, diff against the previous run. */
 export async function runCollector(input: RunInput): Promise<RunOutput> {
+  // A misspelt `--only` key must not turn into a run that quietly collects nothing.
+  const unknown = input.only.filter((key) => !input.sources.some((s) => s.key === key));
+  if (unknown.length > 0) throw new Error(`--only: nepoznat izvor (${unknown.join(", ")})`);
   const state: RunState = {
     hashes: { ...(input.previous?.hashes ?? {}) },
     proposals: { ...(input.previous?.proposals ?? {}) },
