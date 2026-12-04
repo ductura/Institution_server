@@ -55,7 +55,7 @@ SELECT is_empty(
 SELECT bag_eq(
   $$ SELECT t.tgname || ' ' || t.tgtype::text || ' ' || t.tgenabled::text FROM pg_trigger t
       WHERE t.tgrelid = 'evidence.event_dispute'::regclass AND NOT t.tgisinternal $$,
-  ARRAY['event_dispute_append_only 27 O', 'event_dispute_no_truncate 34 O'],
+  ARRAY['event_dispute_append_only 27 A', 'event_dispute_no_truncate 34 A'],
   'the append-only triggers: before update or delete of a row, before truncate'
 );
 SELECT is_empty(

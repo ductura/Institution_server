@@ -7,10 +7,12 @@
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
 // the environment itself.
 import {
+  createEvidenceChainCheck,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
   closePools,
+  logsChainCheck,
   readReceiptKeys,
   workerDatabase,
 } from "../database/index.ts";
@@ -27,9 +29,12 @@ import {
 } from "../external/storage/index.ts";
 import { logEvent, type LogEvent } from "../log/index.ts";
 import {
+  createChainCheckWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createSubmissionVerdictWorker,
+  type ChainCheckWorker,
+  type LogsChainCheckPort,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
   type SubmissionVerdictWorker,
@@ -90,6 +95,8 @@ export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
   readonly verdict: SubmissionVerdictWorker;
+  /** The nightly check of the evidence and log chains (EVID-ULOGE-BAZE). */
+  readonly chainCheck: ChainCheckWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -104,6 +111,11 @@ export type WorkerProcessOptions = {
   readonly closeDatabase?: () => Promise<void>;
   /** The worker's database; absent is the registry's `worker` pool. */
   readonly database?: ReturnType<typeof workerDatabase>;
+  /**
+   * The logs database's chain check; absent is the reader login's
+   * (LOGS_READER_DATABASE_URL) when the variable is set, otherwise none.
+   */
+  readonly logsChainCheck?: LogsChainCheckPort | null;
 };
 
 /**
@@ -171,12 +183,25 @@ export function createWorkerProcess(
     log,
   });
 
-  const workers = [signing, reconstruction, verdict] as const;
+  const logsReaderSet = (env.LOGS_READER_DATABASE_URL ?? "").trim() !== "";
+  const chainCheck = createChainCheckWorker({
+    evidence: createEvidenceChainCheck(db),
+    logs:
+      options.logsChainCheck !== undefined
+        ? options.logsChainCheck
+        : logsReaderSet
+          ? logsChainCheck
+          : null,
+    log,
+  });
+
+  const workers = [signing, reconstruction, verdict, chainCheck] as const;
   let stopping: Promise<void> | null = null;
   return {
     signing,
     reconstruction,
     verdict,
+    chainCheck,
     start() {
       for (const worker of workers) worker.start();
     },

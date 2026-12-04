@@ -62,7 +62,7 @@ SELECT ok(NOT has_function_privilege('ductus_app', 'evidence.revision_zero_docum
 SELECT is(
   (SELECT format('%s %s', tgenabled, tgfoid::regprocedure) FROM pg_trigger
     WHERE tgrelid = 'evidence.document_checkpoint'::regclass AND tgname = 'evidence_checkpoint_same_version'),
-  'O evidence.keep_document_schema_version()', 'the version trigger is on the checkpoints and enabled');
+  'A evidence.keep_document_schema_version()', 'the version trigger is on the checkpoints and enabled');
 
 -- 3. document_object: a JSON object, or null for every other text.
 SELECT is(evidence.document_object(pg_temp.val('v2')) -> 'schemaVersion', '2'::jsonb, 'a document is read as an object');

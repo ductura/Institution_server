@@ -143,7 +143,7 @@ SELECT is(
      FROM pg_trigger t
     WHERE t.tgname IN ('evidence_submission_withdrawal_sets_rhythm_due', 'evidence_submission_return_sets_rhythm_due')
       AND t.tgfoid = 'evidence.input_rhythm_due_on_uncount()'::regprocedure),
-  'evidence.submission_return 5 O false, evidence.submission_withdrawal 5 O false',
+  'evidence.submission_return 5 A false, evidence.submission_withdrawal 5 A false',
   'after each inserted withdrawal or return row; enabled, not deferrable');
 SELECT ok(pg_get_functiondef('evidence.input_rhythm_due_on_uncount()'::regprocedure)
             LIKE '%evidence.input_rhythm_lock(NEW.institution_id, NEW.assignment_id, NEW.principal_id)%',
