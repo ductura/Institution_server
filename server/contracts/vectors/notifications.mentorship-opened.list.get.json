@@ -27,7 +27,44 @@
                 "familyName": "Mentorica"
               },
               "createdAt": "2026-11-23T09:00:00.000Z",
-              "readAt": null
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "archived-and-snoozed",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-student-000000002"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-00000000a707",
+              "targetId": "00000000-0000-4000-8000-00000000a708",
+              "workType": "master_thesis",
+              "topic": "Izmišljena tema: lokalne zajednice i voda",
+              "mentorName": {
+                "givenName": "Izmišljena",
+                "familyName": "Mentorica"
+              },
+              "createdAt": "2026-11-23T09:00:00.000Z",
+              "readAt": "2026-11-23T10:00:00.000Z",
+              "archivedAt": "2026-12-04T09:00:00.000Z",
+              "snoozedUntil": "2026-12-05T07:00:00.000Z"
             }
           ],
           "nextBefore": null
