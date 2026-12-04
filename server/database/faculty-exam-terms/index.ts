@@ -135,6 +135,245 @@ export function examTermOf(row: unknown): ExamTerm {
   return { termId, name, startsOn, sourceUrl, addedAt };
 }
 
+// SRV-ROK-V2 (20261221590000_rok_fakulteta_v2.sql): a term with an end, a kind
+// and written windows under a period, and the student's view on today's day in
+// Zagreb. The same rows as v1; a v1 term has a null end and kind.
+
+/** The longest public note, in characters (code points), as institution.is_exam_term_note. */
+export const EXAM_TERM_NOTE_LIMIT = 500;
+
+export const EXAM_TERM_KINDS = ["regular", "preterm", "extraordinary"] as const;
+export type ExamTermKind = (typeof EXAM_TERM_KINDS)[number];
+export const EXAM_TERM_GRANULARITIES = ["period", "written_window"] as const;
+export type ExamTermGranularity = (typeof EXAM_TERM_GRANULARITIES)[number];
+export type ExamTermState = "current" | "upcoming";
+
+export type ExamTermV2Input = {
+  readonly name: string;
+  readonly startsOn: string;
+  readonly endsOn: string;
+  readonly kind: ExamTermKind;
+  readonly granularity: ExamTermGranularity;
+  readonly parentTermId: string | null;
+  readonly scopeNote: string | null;
+  readonly sourceUrl: string;
+};
+
+export type ExamTermV2 = {
+  readonly termId: string;
+  readonly parentTermId: string | null;
+  readonly name: string;
+  readonly startsOn: string;
+  readonly endsOn: string | null;
+  readonly kind: ExamTermKind | null;
+  readonly granularity: ExamTermGranularity;
+  readonly sourceUrl: string;
+  readonly scopeNote: string | null;
+  readonly addedAt: string;
+};
+
+export type StudentExamTermWindow = {
+  readonly name: string;
+  readonly startsOn: string;
+  readonly endsOn: string;
+  readonly state: ExamTermState;
+  readonly sourceUrl: string;
+  readonly scopeNote: string | null;
+};
+
+export type StudentExamTermPeriod = {
+  readonly name: string;
+  readonly startsOn: string;
+  readonly endsOn: string | null;
+  readonly kind: ExamTermKind | null;
+  readonly state: ExamTermState;
+  readonly sourceUrl: string;
+  readonly scopeNote: string | null;
+  readonly writtenWindows: StudentExamTermWindow[];
+};
+
+export type StudentExamTerms = {
+  readonly primary: StudentExamTermPeriod | null;
+  readonly alsoCurrent: StudentExamTermPeriod[];
+};
+
+/** The note as institution.is_exam_term_note accepts it: the characters of a name, 1 to 500. */
+export function isExamTermNote(note: unknown): note is string {
+  if (
+    typeof note !== "string" ||
+    note.trim() !== note ||
+    /[\uD800-\uDFFF]/u.test(note) ||
+    note.normalize("NFC") !== note
+  )
+    return false;
+  const points = [...note];
+  if (points.length < 1 || points.length > EXAM_TERM_NOTE_LIMIT) return false;
+  return points.every((point) => !isRefused(point.codePointAt(0) as number));
+}
+
+const isKind = (value: unknown): value is ExamTermKind =>
+  (EXAM_TERM_KINDS as readonly unknown[]).includes(value);
+const isGranularity = (value: unknown): value is ExamTermGranularity =>
+  (EXAM_TERM_GRANULARITIES as readonly unknown[]).includes(value);
+const isState = (value: unknown): value is ExamTermState =>
+  value === "current" || value === "upcoming";
+
+/** Everything the table checks of a v2 input that needs no other row; the parent's days are the database's. */
+export function isExamTermV2Input(input: ExamTermV2Input): boolean {
+  return (
+    isExamTermName(input.name) &&
+    isExamTermDay(input.startsOn) &&
+    isExamTermDay(input.endsOn) &&
+    input.endsOn >= input.startsOn &&
+    isKind(input.kind) &&
+    isGranularity(input.granularity) &&
+    (input.parentTermId === null) === (input.granularity === "period") &&
+    (input.scopeNote === null || isExamTermNote(input.scopeNote)) &&
+    isExamTermSource(input.sourceUrl)
+  );
+}
+
+const LIST_V2_SQL = `SELECT id::text AS term_id, parent_id::text AS parent_id, name,
+       to_char(starts_on, 'YYYY-MM-DD') AS starts_on, to_char(ends_on, 'YYYY-MM-DD') AS ends_on,
+       kind, granularity, source_url, scope_note,
+       to_char(added_at AT TIME ZONE 'UTC', ${ISO}) AS added_at
+  FROM institution.faculty_exam_terms_v2()`;
+const ADD_V2_SQL =
+  "SELECT institution.add_faculty_exam_term_v2($1, $2::date, $3::date, $4, $5, $6::uuid, $7, $8)::text AS term_id";
+const STUDENT_V2_SQL = `SELECT term_id::text AS term_id, parent_id::text AS parent_id, name,
+       to_char(starts_on, 'YYYY-MM-DD') AS starts_on, to_char(ends_on, 'YYYY-MM-DD') AS ends_on,
+       kind, granularity, source_url, scope_note, state, rank_no
+  FROM institution.student_faculty_exam_terms_v2()`;
+
+const valueOf = (row: unknown, key: string): unknown =>
+  typeof row === "object" && row !== null && Object.hasOwn(row, key)
+    ? (row as Record<string, unknown>)[key]
+    : undefined;
+const nullOr = <T>(value: unknown, check: (value: unknown) => value is T): value is T | null =>
+  value === null || check(value);
+const isUuid = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
+
+/** One row of the v2 list in the shape of the contract, or a throw. */
+export function examTermV2Of(row: unknown): ExamTermV2 {
+  const termId = valueOf(row, "term_id");
+  const parentTermId = valueOf(row, "parent_id");
+  const name = valueOf(row, "name");
+  const startsOn = valueOf(row, "starts_on");
+  const endsOn = valueOf(row, "ends_on");
+  const kind = valueOf(row, "kind");
+  const granularity = valueOf(row, "granularity");
+  const sourceUrl = valueOf(row, "source_url");
+  const scopeNote = valueOf(row, "scope_note");
+  const addedAt = valueOf(row, "added_at");
+  if (
+    !isUuid(termId) ||
+    !nullOr(parentTermId, isUuid) ||
+    !isExamTermName(name) ||
+    !isExamTermDay(startsOn) ||
+    !nullOr(endsOn, isExamTermDay) ||
+    !nullOr(kind, isKind) ||
+    (endsOn === null) !== (kind === null) ||
+    !isGranularity(granularity) ||
+    !isExamTermSource(sourceUrl) ||
+    !nullOr(scopeNote, isExamTermNote) ||
+    typeof addedAt !== "string" ||
+    !INSTANT.test(addedAt)
+  ) {
+    throw new Error("exam term v2 row outside its shape");
+  }
+  return {
+    termId,
+    parentTermId,
+    name,
+    startsOn,
+    endsOn,
+    kind,
+    granularity,
+    sourceUrl,
+    scopeNote,
+    addedAt,
+  };
+}
+
+type ViewRow = {
+  readonly termId: string;
+  readonly parentId: string | null;
+  readonly rank: number;
+  readonly period: StudentExamTermPeriod;
+};
+
+/**
+ * The student's view from the rows of institution.student_faculty_exam_terms_v2:
+ * periods (no parent) ranked from 1, the first is primary and the others are
+ * current; windows under a listed period, ranked within it. Anything else (a
+ * second rank 1, a window without its period, an ended or unknown state, a
+ * window with no end) is a throw, never a partial answer.
+ */
+export function studentExamTermsOf(rows: readonly unknown[]): StudentExamTerms {
+  const periods: ViewRow[] = [];
+  const windows: { parentId: string; rank: number; window: StudentExamTermWindow }[] = [];
+  const fail = (): never => {
+    throw new Error("exam term view row outside its shape");
+  };
+  for (const row of rows) {
+    const termId = valueOf(row, "term_id");
+    const parentId = valueOf(row, "parent_id");
+    const name = valueOf(row, "name");
+    const startsOn = valueOf(row, "starts_on");
+    const endsOn = valueOf(row, "ends_on");
+    const kind = valueOf(row, "kind");
+    const granularity = valueOf(row, "granularity");
+    const sourceUrl = valueOf(row, "source_url");
+    const scopeNote = valueOf(row, "scope_note");
+    const state = valueOf(row, "state");
+    const rank = valueOf(row, "rank_no");
+    if (
+      !isUuid(termId) ||
+      !nullOr(parentId, isUuid) ||
+      !isExamTermName(name) ||
+      !isExamTermDay(startsOn) ||
+      !nullOr(endsOn, isExamTermDay) ||
+      !nullOr(kind, isKind) ||
+      (endsOn === null) !== (kind === null) ||
+      !isExamTermSource(sourceUrl) ||
+      !nullOr(scopeNote, isExamTermNote) ||
+      !isState(state) ||
+      typeof rank !== "number" ||
+      !Number.isSafeInteger(rank) ||
+      rank < 1
+    ) {
+      return fail();
+    }
+    if (parentId === null) {
+      if (granularity !== "period") return fail();
+      periods.push({
+        termId,
+        parentId,
+        rank,
+        period: { name, startsOn, endsOn, kind, state, sourceUrl, scopeNote, writtenWindows: [] },
+      });
+    } else {
+      if (granularity !== "written_window" || endsOn === null) return fail();
+      windows.push({
+        parentId,
+        rank,
+        window: { name, startsOn, endsOn, state, sourceUrl, scopeNote },
+      });
+    }
+  }
+  periods.sort((a, b) => a.rank - b.rank);
+  if (periods.some((entry, at) => entry.rank !== at + 1)) return fail();
+  const byId = new Map(periods.map((entry) => [entry.termId, entry.period]));
+  windows.sort((a, b) => a.rank - b.rank);
+  for (const entry of windows) {
+    const period = byId.get(entry.parentId) ?? fail();
+    period.writtenWindows.push(entry.window);
+  }
+  const [first, ...rest] = periods;
+  if (rest.some((entry) => entry.period.state !== "current")) return fail();
+  return { primary: first?.period ?? null, alsoCurrent: rest.map((entry) => entry.period) };
+}
+
 export function createFacultyExamTerms(withActor: WithActor) {
   return {
     /** The standing terms of the own institution, by day, then name, then id. */
@@ -182,6 +421,54 @@ export function createFacultyExamTerms(withActor: WithActor) {
         }),
       );
     },
+
+    /** v2: every standing term of the own institution with its end, kind, granularity, parent and note. */
+    listV2: (token: string): Promise<ExamTermResult<ExamTermV2[]>> =>
+      outcomeOf(() =>
+        withActor(token, async (tx) =>
+          (await tx.query<Record<string, unknown>>(LIST_V2_SQL, [])).rows.map(examTermV2Of),
+        ),
+      ),
+
+    /**
+     * v2: adds a term, or answers the standing term of the same day and name
+     * when everything else is the same; a malformed parent id is not_found.
+     */
+    addV2: async (token: string, input: ExamTermV2Input): Promise<ExamTermResult<string>> => {
+      if (!isExamTermV2Input(input)) return { status: "invalid" };
+      if (input.parentTermId !== null && !UUID.test(input.parentTermId)) {
+        return { status: "not_found" };
+      }
+      return outcomeOf(() =>
+        withActor(token, async (tx) => {
+          const rows = (
+            await tx.query<Record<string, unknown>>(ADD_V2_SQL, [
+              input.name,
+              input.startsOn,
+              input.endsOn,
+              input.kind,
+              input.granularity,
+              input.parentTermId,
+              input.scopeNote,
+              input.sourceUrl,
+            ])
+          ).rows;
+          const termId = rows.length === 1 ? rows[0]?.term_id : undefined;
+          if (typeof termId !== "string" || !UUID.test(termId)) {
+            throw new Error("exam term id outside its shape");
+          }
+          return termId;
+        }),
+      );
+    },
+
+    /** v2: the student's view of today in Zagreb; no student of the institution is not_found. */
+    studentV2: (token: string): Promise<ExamTermResult<StudentExamTerms>> =>
+      outcomeOf(() =>
+        withActor(token, async (tx) =>
+          studentExamTermsOf((await tx.query<Record<string, unknown>>(STUDENT_V2_SQL, [])).rows),
+        ),
+      ),
   };
 }
 

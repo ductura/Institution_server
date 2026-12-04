@@ -142,6 +142,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createFacultyExamTermV2RoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -3163,6 +3164,30 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-ROK-V2: exam terms v2; not an administrator (403) and no student of the institution (404).
+  "institution.faculty-exam-terms.second.get": {
+    method: "GET",
+    path: "/api/v1/institution/faculty-exam-terms-v2",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.faculty-exam-terms.second.post": {
+    path: "/api/v1/institution/faculty-exam-terms-v2",
+    body: () => ({
+      name: "Zimski ispitni rok",
+      startsOn: "2027-01-25",
+      endsOn: "2027-02-19",
+      kind: "regular",
+      sourceUrl: "https://fakultet.example.invalid/rokovi",
+    }),
+    live: 403,
+  },
+  "institution.faculty-exam-terms.second.student.get": {
+    method: "GET",
+    path: "/api/v1/institution/faculty-exam-terms-v2/student",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-ADMIN-3: the faculty's assistant setting; not an administrator, so 403.
   "institution.assistant-setting.get": {
     method: "GET",
@@ -3441,6 +3466,7 @@ const FACTORIES = [
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
+  "createFacultyExamTermV2RoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
   "createInstitutionBrandingRoutesFor",
@@ -3636,6 +3662,7 @@ const MOUNTED = [
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
+  ...createFacultyExamTermV2RoutesFor(databases.main),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
   ...createInstitutionBrandingRoutesFor(databases.main),

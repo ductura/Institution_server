@@ -900,6 +900,45 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.faculty-exam-terms.second.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "institution.faculty-exam-terms.second.post:body": (() => {
+  const local0 = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  const local1 = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  const local2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local3 = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][!-~]*)?$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['name'] === 'string') &&
+      value['name'].length <= 120 &&
+      value['name'].length >= 1 &&
+      (typeof value['startsOn'] === 'string') &&
+      local0.test(value['startsOn']) &&
+      (typeof value['endsOn'] === 'string') &&
+      local1.test(value['endsOn']) &&
+      (((value['kind'] === 'regular')) || ((value['kind'] === 'preterm')) || ((value['kind'] === 'extraordinary'))) &&
+      (value['granularity'] !== undefined ? ((((value['granularity'] === 'period')) || ((value['granularity'] === 'written_window')))) : true) &&
+      (value['parentTermId'] !== undefined ? ((typeof value['parentTermId'] === 'string') && local2.test(value['parentTermId'])) : true) &&
+      (value['scopeNote'] !== undefined ? ((typeof value['scopeNote'] === 'string') && value['scopeNote'].length <= 500 && value['scopeNote'].length >= 1) : true) &&
+      (typeof value['sourceUrl'] === 'string') &&
+      value['sourceUrl'].length <= 2048 &&
+      value['sourceUrl'].length >= 9 &&
+      local3.test(value['sourceUrl']) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'startsOn', 'endsOn', 'kind', 'granularity', 'parentTermId', 'scopeNote', 'sourceUrl'].includes(key))
+    )
+  }
+  })(),
+  "institution.faculty-exam-terms.second.student.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "institution.faculty-rules.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
