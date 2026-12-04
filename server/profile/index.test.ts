@@ -7,6 +7,7 @@ describe("server/profile public interface", () => {
     expect(Object.keys(area).sort()).toEqual([
       "INTERFACE_LOCALE_INVALID_BODY",
       "INTERFACE_LOCALE_INVALID_JSON",
+      "LABEL_VISIBLE",
       "PINS_MAX",
       "PIN_HREF_MAX",
       "PIN_HREF_SOURCE",
