@@ -215,7 +215,9 @@ export const FACULTY_EXAM_TERM_PROPOSAL_HANDLERS: Handlers = {
           t.name === name &&
           t.startsOn === startsOn &&
           t.parentTermId === null &&
-          t.endsOn !== null,
+          t.endsOn !== null &&
+          t.startsOn <= found.startsOn &&
+          t.endsOn >= found.endsOn,
       );
       if (period === undefined) return { error: "conflict" };
       parentTermId = period.termId;

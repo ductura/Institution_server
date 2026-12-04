@@ -118,7 +118,8 @@ export const FacultyExamTermProposal = closed({
 
 const NOT_ADMIN =
   "A teacher, a student and an account without a confirmed administrator role are 403.";
-const NOT_FOUND = "An unknown proposal, another institution's and a malformed id are the same 404.";
+const NOT_FOUND =
+  "An unknown proposal, another institution's and a malformed id are the same 404, checked after the role (403 first).";
 
 export const facultyExamTermProposalsGet = defineRoute({
   id: "institution.faculty-exam-term-proposals.get",
@@ -196,7 +197,7 @@ export const facultyExamTermProposalConfirmPost = defineRoute({
   path: "/api/v1/institution/faculty-exam-term-proposals/{proposalId}/confirm",
   inventory: "app/api/institution/faculty-exam-term-proposals/[proposalId]/confirm/route.ts",
   access: "institution_admin",
-  summary: `An administrator of the institution confirms a pending proposal with one click; no body. The term is entered as a normal v2 term (the checks, role, limit and trail of institution.faculty-exam-terms.second.post) and its termId answered. A standing term of the same day and name with the same end, kind, granularity and period is the same term: its termId is answered and nothing is written to it (its source and note stay as they are). Any other standing term of that day and name (another end or kind, a window under another period, or a v1 term) is 409 conflict: a proposal never rewrites a confirmed term. A written window is confirmed only under a standing v2 period of its period's day and name, else 409 (confirm the period first). A confirmed proposal answers its termId again (a retry); a rejected or superseded one is 409. ${NOT_FOUND} ${NOT_ADMIN}`,
+  summary: `An administrator of the institution confirms a pending proposal with one click; no body. The term is entered as a normal v2 term (the checks, role, limit and trail of institution.faculty-exam-terms.second.post) and its termId answered. A standing term of the same day and name with the same end, kind, granularity and period is the same term: its termId is answered and nothing is written to it (its source and note stay as they are). Any other standing term of that day and name (another end or kind, a window under another period, or a v1 term) is 409 conflict: a proposal never rewrites a confirmed term. A written window is confirmed only under a standing v2 period of its period's day and name whose days include the window's, else 409 (confirm the period first; a period standing with an earlier end keeps a window past it a conflict). A confirmed proposal answers its termId again (a retry); a rejected or superseded one is 409. ${NOT_FOUND} ${NOT_ADMIN}`,
   request: { params: closed({ proposalId: Type.String({ minLength: 1 }) }), maxBodyBytes: 0 },
   responses: [
     {

@@ -79,14 +79,33 @@ describe("a listed row", () => {
 });
 
 describe("the store", () => {
-  it("refuses invalid input and a malformed id without the database", async () => {
+  it("refuses invalid input without the database", async () => {
     const withActor = vi.fn() as unknown as WithActor;
     const store = createFacultyExamTermProposals(withActor);
     expect(await store.load("t", "alat rok", [TERM])).toEqual({ status: "invalid" });
     expect(await store.load("t", "alat/1", [])).toEqual({ status: "invalid" });
     expect(await store.load("t", "alat/1", Array(201).fill(TERM))).toEqual({ status: "invalid" });
-    expect(await store.confirm("t", "ne-postoji")).toEqual({ status: "not_found" });
-    expect(await store.reject("t", "ne-postoji")).toEqual({ status: "not_found" });
     expect(withActor).not.toHaveBeenCalled();
+  });
+
+  it("asks the database about a malformed id as the nil UUID, so the role is checked first", async () => {
+    const args: unknown[] = [];
+    const withActor = (async (_token, run) =>
+      run({
+        query: async (_sql: string, values?: readonly unknown[]) => {
+          args.push(values?.[0]);
+          throw Object.assign(new Error("forbidden"), { code: "ZD403" });
+        },
+      } as never)) as WithActor;
+    const store = createFacultyExamTermProposals(withActor);
+    expect(await store.confirm("t", "ne-postoji")).toEqual({ status: "forbidden" });
+    expect(await store.reject("t", "ne-postoji")).toEqual({ status: "forbidden" });
+    const id = "0b5c1e2a-7d4f-4a3b-9c8d-1e2f3a4b5c6d";
+    await store.confirm("t", id);
+    expect(args).toEqual([
+      "00000000-0000-0000-0000-000000000000",
+      "00000000-0000-0000-0000-000000000000",
+      id,
+    ]);
   });
 });

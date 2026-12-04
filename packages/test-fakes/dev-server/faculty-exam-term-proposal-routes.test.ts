@@ -175,6 +175,30 @@ describe("the dev fake exam term proposals", () => {
     expect(confirm(other, FIRST)).toEqual({ error: "conflict" });
   });
 
+  it("confirm a window only inside its standing period's days, as the database does", () => {
+    const state = {} as State;
+    run(FACULTY_EXAM_TERM_HANDLERS, state, "institution.faculty-exam-terms.second.post", ADMIN, {
+      body: {
+        name: period.name,
+        startsOn: period.startsOn,
+        endsOn: "2027-02-20",
+        kind: "regular",
+        sourceUrl: SOURCE,
+      },
+    });
+    const late = { ...windowTerm, id: "fak-winter-w2", name: "Kasni termin" };
+    load(
+      state,
+      doc([period, windowTerm, { ...late, startsOn: "2027-02-22", endsOn: "2027-02-24" }]),
+    );
+    const listed = call(state, "get", ADMIN).body as unknown as {
+      proposals: { proposalId: string; name: string }[];
+    };
+    const idOf = (name: string) => listed.proposals.find((p) => p.name === name)!.proposalId;
+    expect(confirm(state, idOf("Kasni termin"))).toEqual({ error: "conflict" });
+    expect(confirm(state, idOf(windowTerm.name)).status).toBe(200);
+  });
+
   it("link a standing term that differs only in its source and note, as the database does", () => {
     const state = {} as State;
     const made = run(

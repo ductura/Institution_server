@@ -7,4 +7,4 @@ Port baze prijedloga ispitnih rokova (SRV-ROK-PRIJEDLOZI, migracija `20261221600
 - `confirm(token, proposalId)`: prijedlog postaje rok kroz `institution.add_faculty_exam_term_v2` (`institution.confirm_faculty_exam_term_proposal`); isti rok koji već stoji se veže, drukčiji je `conflict` i nikad se ne prepisuje.
 - `reject(token, proposalId)`: administrator odbacuje prijedlog (`institution.reject_faculty_exam_term_proposal`).
 
-Provjere su iste kao provjere tablice, pa neispravan ulaz ne ide u bazu. ZD401, ZD403, ZD404, ZD409 i ZD422 su ishodi; sve drugo i redak izvan oblika bacaju. Poslužitelj ništa ne dohvaća izvana.
+Provjere su iste kao provjere tablice, pa neispravan ulaz ne ide u bazu. Iznimka je neispravan `proposalId`: ide u bazu kao nil UUID, koji nijedan prijedlog nema, pa se uloga provjerava prvo (403), a tek onda 404. ZD401, ZD403, ZD404, ZD409 i ZD422 su ishodi; sve drugo i redak izvan oblika bacaju. Poslužitelj ništa ne dohvaća izvana.

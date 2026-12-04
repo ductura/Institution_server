@@ -181,6 +181,13 @@ export function examTermProposalOf(row: unknown): ExamTermProposal {
   return proposal;
 }
 
+// A malformed id goes to the database as the nil UUID, which no proposal has
+// (gen_random_uuid never makes it): the role is checked first, as for any id,
+// so a non-administrator is 403 and an administrator 404 (review c.7398641278 #2).
+const NO_PROPOSAL = "00000000-0000-0000-0000-000000000000";
+const idOrNoProposal = (proposalId: string): string =>
+  UUID.test(proposalId) ? proposalId : NO_PROPOSAL;
+
 const isCount = (value: unknown): value is number =>
   typeof value === "number" &&
   Number.isSafeInteger(value) &&
@@ -238,31 +245,29 @@ export function createFacultyExamTermProposals(withActor: WithActor) {
       );
     },
 
-    /** Confirms a proposal and answers its term; a malformed id is not_found. */
-    confirm: async (token: string, proposalId: string): Promise<ExamTermResult<string>> => {
-      if (!UUID.test(proposalId)) return { status: "not_found" };
-      return outcomeOf(() =>
+    /** Confirms a proposal and answers its term; a malformed id is not_found after the role. */
+    confirm: (token: string, proposalId: string): Promise<ExamTermResult<string>> =>
+      outcomeOf(() =>
         withActor(token, async (tx) => {
-          const rows = (await tx.query<Record<string, unknown>>(CONFIRM_SQL, [proposalId])).rows;
+          const rows = (
+            await tx.query<Record<string, unknown>>(CONFIRM_SQL, [idOrNoProposal(proposalId)])
+          ).rows;
           const termId = rows.length === 1 ? rows[0]?.term_id : undefined;
           if (typeof termId !== "string" || !UUID.test(termId)) {
             throw new Error("exam term id outside its shape");
           }
           return termId;
         }),
-      );
-    },
+      ),
 
-    /** Rejects a proposal; a malformed id is not_found. */
-    reject: async (token: string, proposalId: string): Promise<ExamTermResult<null>> => {
-      if (!UUID.test(proposalId)) return { status: "not_found" };
-      return outcomeOf(() =>
+    /** Rejects a proposal; a malformed id is not_found after the role. */
+    reject: (token: string, proposalId: string): Promise<ExamTermResult<null>> =>
+      outcomeOf(() =>
         withActor(token, async (tx) => {
-          await tx.query(REJECT_SQL, [proposalId]);
+          await tx.query(REJECT_SQL, [idOrNoProposal(proposalId)]);
           return null;
         }),
-      );
-    },
+      ),
   };
 }
 

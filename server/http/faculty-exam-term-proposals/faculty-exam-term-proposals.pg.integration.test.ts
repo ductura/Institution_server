@@ -135,6 +135,9 @@ it("an administrator loads a document, confirms with one click and rejects; nobo
       const confirmPath = (id: string) => `/faculty-exam-term-proposals/${id}/confirm`;
       expect((await call("H", confirmPath(period!.proposalId))).status).toBe(404);
       expect((await call("C", confirmPath("ne-postoji"))).status).toBe(404);
+      // The role comes first: a teacher is 403 with a malformed id as with any other.
+      expect((await call("A", confirmPath("ne-postoji"))).status).toBe(403);
+      expect((await call("A", `/faculty-exam-term-proposals/ne-postoji/reject`)).status).toBe(403);
 
       // The window waits for its period; the period becomes a normal v2 term.
       expect((await call("C", confirmPath(window!.proposalId))).status).toBe(409);
@@ -167,6 +170,28 @@ it("an administrator loads a document, confirms with one click and rejects; nobo
       expect(await pending("C")).toEqual([]);
       const after = (await get("C", "/faculty-exam-terms-v2")).body.terms as { endsOn: string }[];
       expect(after.map((term) => term.endsOn)).toEqual(["2027-02-26", "2027-02-05"]);
+
+      // A window past the end of the standing period is 409, never 422 (review c.7398641278 #1).
+      const longer = calendar("2027-03-05");
+      longer.terms.push({
+        faculty: "fak",
+        id: "fak-winter-written-2",
+        name: "Zimski ispitni rok – pisani dio, 2. termin",
+        startsOn: "2027-03-01",
+        endsOn: "2027-03-03",
+        kind: "regular",
+        granularity: "written_window",
+        parentId: "fak-winter",
+        sourceUrl: PAGE,
+      });
+      expect(await call("C", "/faculty-exam-term-proposals", longer)).toEqual({
+        status: 200,
+        body: { added: 2, unchanged: 1, superseded: 0 },
+      });
+      const late = (await pending("C")).find((proposal) => proposal.name.endsWith("2. termin"));
+      expect((await call("C", confirmPath(late!.proposalId))).status).toBe(409);
+      const still = (await get("C", "/faculty-exam-terms-v2")).body.terms as { endsOn: string }[];
+      expect(still.map((term) => term.endsOn)).toEqual(["2027-02-26", "2027-02-05"]);
     } finally {
       await server.close();
     }

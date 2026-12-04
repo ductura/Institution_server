@@ -236,6 +236,31 @@ INSERT INTO ref SELECT 'june_term', pg_temp.confirm('iva', pg_temp.pid('Lipanjsk
 SELECT is(pg_temp.ask('iva', $q$SELECT kind FROM institution.faculty_exam_terms_v2() WHERE id = {june_term}::uuid$q$),
           'preterm', 'a preterm keeps its kind');
 
+-- 9a. A window lies inside its period as it stands: a period entered with an earlier end than the
+-- document's keeps a window past that end a conflict (never the ZD422 of the parent guard).
+SELECT ok(pg_temp.ask('iva', $q$SELECT institution.add_faculty_exam_term_v2('Rujanski ispitni rok', '2027-09-13', '2027-09-17', 'regular',
+                                  'period', NULL, NULL, 'https://fak-a.example/rucno')::text$q$) ~ '^[0-9a-f-]{36}$',
+          'Iva enters the September term by hand, ending on the 17th');
+SELECT is(pg_temp.load('iva', jsonb_build_array(
+            pg_temp.t('Rujanski ispitni rok', '2027-09-13', '2027-09-24', 'regular', 'period', NULL, NULL, NULL),
+            pg_temp.t('Rujanski ispitni rok – pisani dio, 1. termin', '2027-09-14', '2027-09-16', 'regular', 'written_window',
+                      'Rujanski ispitni rok', '2027-09-13', NULL),
+            pg_temp.t('Rujanski ispitni rok – pisani dio, 2. termin', '2027-09-16', '2027-09-22', 'regular', 'written_window',
+                      'Rujanski ispitni rok', '2027-09-13', NULL))), '3|0|0',
+          'a document with a longer September term and two windows loads');
+SELECT is(pg_temp.confirm('iva', pg_temp.pid('Rujanski ispitni rok – pisani dio, 2. termin', '2027-09-16')), 'ZD409: conflict',
+          'a window past the end of the standing period is a conflict');
+SELECT is(pg_temp.confirm('iva', pg_temp.pid('Rujanski ispitni rok', '2027-09-13')), 'ZD409: conflict',
+          'and the longer period never rewrites the standing one');
+INSERT INTO ref SELECT 'september_w1', pg_temp.confirm('iva', pg_temp.pid('Rujanski ispitni rok – pisani dio, 1. termin', '2027-09-14'));
+SELECT is(pg_temp.ask('iva', $q$SELECT (t.parent_id = p.id)::text FROM institution.faculty_exam_terms_v2() t,
+                                  institution.faculty_exam_terms_v2() p
+                                 WHERE t.id = {september_w1}::uuid AND p.name = 'Rujanski ispitni rok'$q$), 'true',
+          'a window inside the standing period is confirmed under it');
+SELECT is(pg_temp.ask('iva', $q$SELECT string_agg(starts_on || '|' || ends_on, ',' ORDER BY starts_on)
+                                 FROM institution.faculty_exam_terms_v2() WHERE name LIKE 'Rujanski%'$q$),
+          '2027-09-13|2027-09-17,2027-09-14|2027-09-16', 'the September term keeps its end and only the window inside it');
+
 -- 9b. The latest proposal is the last one loaded, also within one transaction (loaded_at ties):
 -- a term rejected and then loaded with another source is pending, and loading that again is a retry.
 CREATE TEMP TABLE batch AS SELECT

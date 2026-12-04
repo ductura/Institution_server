@@ -7,7 +7,7 @@
 // faculty, a term without its fetched source, a window without its period, a
 // day that does not exist) and any query on the list are 422; a confirmation
 // against another standing term is 409; an unknown, another institution's and a
-// malformed proposal are the same 404. An answer outside the contract or a throw
+// malformed proposal are the same 404 (after the role). An answer outside the contract or a throw
 // is 503 and reported, never a partial answer. The server never fetches
 // anything. The origin layer checks the POSTs before they get here.
 import { Value } from "@sinclair/typebox/value";

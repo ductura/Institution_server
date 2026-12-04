@@ -26,7 +26,7 @@ Kod:
 | `POST /api/v1/institution/faculty-exam-term-proposals/{proposalId}/confirm` | `institution.faculty-exam-term-proposals.confirm.post` | —                                          | 200 `{ termId }`                       |
 | `POST /api/v1/institution/faculty-exam-term-proposals/{proposalId}/reject`  | `institution.faculty-exam-term-proposals.reject.post`  | —                                          | 204                                    |
 
-Sve četiri smije samo potvrđeni administrator ustanove koji nije opozvan (inače 403), bez sesije 401. Ustanova, autor i vrijeme dolaze iz sesije i sata baze. Tuđ, nepoznat i neispravan `proposalId` su isti 404.
+Sve četiri smije samo potvrđeni administrator ustanove koji nije opozvan (inače 403), bez sesije 401. Ustanova, autor i vrijeme dolaze iz sesije i sata baze. Tuđ, nepoznat i neispravan `proposalId` su isti 404, i to tek nakon provjere uloge (onaj tko nije administrator dobiva 403 za svaki `proposalId`).
 
 ### Učitavanje
 
@@ -42,7 +42,7 @@ Sve četiri smije samo potvrđeni administrator ustanove koji nije opozvan (ina�
 
 - Rok koji već stoji istog dana i naziva, s istim krajem, vrstom, granularnošću i razdobljem, isti je rok: potvrda vraća njegov `termId` i ništa mu ne piše (izvor i napomena ostaju).
 - Svaki drugi rok koji stoji istog dana i naziva (drugi kraj ili vrsta, termin pod drugim razdobljem, v1 rok bez kraja) je 409. **Prijedlog nikad ne prepisuje, ne povlači i ne skriva potvrđeni rok.**
-- Pisani termin potvrđuje se samo pod razdobljem v2 koje stoji s danom i nazivom njegova razdoblja (prvo se potvrdi razdoblje ili ga administrator unese ručno), inače 409.
+- Pisani termin potvrđuje se samo pod razdobljem v2 koje stoji s danom i nazivom njegova razdoblja i čiji dani obuhvaćaju dane termina (prvo se potvrdi razdoblje ili ga administrator unese ručno), inače 409. Ako razdoblje stoji s ranijim krajem nego u dokumentu, termin iza tog kraja je 409, a ne 422.
 - Potvrđen prijedlog ponovno vraća isti `termId` (ponavljanje); odbijen ili zamijenjen je 409.
 
 ### Odbacivanje

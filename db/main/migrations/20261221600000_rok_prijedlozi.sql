@@ -297,11 +297,15 @@ BEGIN
   -- see the same standing terms.
   PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
     'faculty_exam_term:' || actor.institution_id::text, 0));
+  -- A window needs its standing period, and lies inside the period's days as
+  -- they stand: a period entered or confirmed with an earlier end than the
+  -- document's is a conflict, never the ZD422 of guard_exam_term_parent.
   IF v_proposal.granularity = 'written_window' THEN
     SELECT t.id INTO v_parent_id FROM institution.faculty_exam_term t
      WHERE t.institution_id = actor.institution_id AND t.withdrawn_at IS NULL
        AND t.starts_on = v_proposal.parent_starts_on AND t.name = v_proposal.parent_name
-       AND t.parent_id IS NULL AND t.ends_on IS NOT NULL;
+       AND t.parent_id IS NULL AND t.ends_on IS NOT NULL
+       AND t.starts_on <= v_proposal.starts_on AND t.ends_on >= v_proposal.ends_on;
     IF NOT FOUND THEN
       RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
     END IF;
