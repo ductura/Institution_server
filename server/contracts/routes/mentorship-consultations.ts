@@ -22,7 +22,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { NotificationId, NOTIFICATIONS_PAGE_SIZE } from "./notifications.ts";
+import { NotificationId, NotificationState, NOTIFICATIONS_PAGE_SIZE } from "./notifications.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name } from "./teacher.ts";
 
@@ -97,6 +97,9 @@ const MentorshipNotification = closed({
   mentorName: MentorName,
   createdAt: Instant,
   readAt: Type.Union([Instant, Type.Null()]),
+  // SRV-OBAV-ARHIVA-MENTOR: the archive and the snooze, as in the other lists; optional only for
+  // contracts:breaking, the server always sends both. An archived or snoozed notice stays in the page.
+  ...NotificationState,
 });
 export const MentorshipNotificationsPage = closed({
   notifications: Type.Array(MentorshipNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
@@ -165,6 +168,8 @@ export const mentorshipNotificationsGet = defineRoute({
   access: "signed_in",
   summary:
     "The signed-in student's notifications that a teacher opened a mentorship for them, newest first, each with the kind of work, the topic and the mentor. Only the student of the mentorship sees one. Start without a cursor; pass nextBefore as before to continue. Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  description:
+    "Since 1.236.0 each notification carries archivedAt and snoozedUntil (null when none; a snooze that has passed reads as null), as the other lists do. Archive, snooze and restore one with notifications.archive.post, notifications.snooze.post and notifications.restore.post; an archived or snoozed notification stays in the page and the cursor, the client decides.",
   request: { query: closed({ before: Type.Optional(NotificationId) }) },
   responses: [
     {

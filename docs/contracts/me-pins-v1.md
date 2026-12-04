@@ -1,6 +1,6 @@
 # Prikvačena mjesta v1
 
-Zadatak: SRV-ME-PINS (nalog orkestratora na Ductus#2063). Status: **aditivno, unatrag kompatibilno** (API 1.232.0). Baza je `20261221610000_me_pins.sql` (tablica `identity.user_pins`, RPC `identity.my_pins`, `identity.set_my_pins`); rute su montirane iz `server/http/me-pins/` (`createMePinsRoutesFor(databases.main)`), pravilo popisa je u `server/profile/pins.ts`. Lažni dev server ih odgovara iz memorije.
+Zadatak: SRV-ME-PINS (nalog orkestratora na Ductus#2063). Status: **aditivno, unatrag kompatibilno** (API 1.232.0). Baza je `20261221620000_me_pins.sql` (tablica `identity.user_pins`, RPC `identity.my_pins`, `identity.set_my_pins`); rute su montirane iz `server/http/me-pins/` (`createMePinsRoutesFor(databases.main)`), pravilo popisa je u `server/profile/pins.ts`. Lažni dev server ih odgovara iz memorije.
 
 ## Načela
 

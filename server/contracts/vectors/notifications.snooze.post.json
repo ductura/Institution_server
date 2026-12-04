@@ -23,6 +23,27 @@
       }
     },
     {
+      "name": "mentorship-notice",
+      "kind": "success",
+      "request": {
+        "params": {
+          "id": "00000000-0000-4000-8000-00000000a705"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-student-000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "until": "2026-12-05T08:00:00+01:00"
+        }
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",

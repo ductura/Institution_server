@@ -15,7 +15,9 @@ const Instant = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{
 // only because a new required field in a response is a breaking change (contracts:breaking); the
 // server always sends both. A snooze that has passed reads as null. A list never leaves an archived
 // or snoozed notification out: the page and its cursor stay as they were, the client decides.
-const NotificationState = {
+// SRV-OBAV-ARHIVA-MENTOR: the mentorship list (notifications.mentorship-opened.list.get) uses the same
+// fragment.
+export const NotificationState = {
   /** When the recipient put it in the archive; null: in the inbox. */
   archivedAt: Type.Optional(Type.Union([Instant, Type.Null()])),
   /** Until when the recipient put it away; null: not snoozed (or the time has passed). */
@@ -247,6 +249,11 @@ export const MutedNotificationKinds = closed({
 });
 const ownOnly =
   "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. A notice of an opened mentorship is 404 too: its list (notifications.mentorship-opened.list.get) gives no archive or snooze, so it stays in the inbox.";
+// SRV-OBAV-ARHIVA-MENTOR (Ductus#2063, Daniel 4. 12.): the notice of an opened mentorship now has its
+// archive and snooze too. contracts:breaking counts a changed summary as breaking, so the summary
+// above stays as published and the description, an annotation, states the rule in force.
+const ownOnlyNow =
+  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. Since 1.236.0 every kind is accepted, the notice of an opened mentorship too (this replaces the summary's sentence about it): each list gives archivedAt and snoozedUntil, notifications.mentorship-opened.list.get included. A kind added later is refused with the same 404 until its list gives the state.";
 
 export const notificationArchivePost = defineRoute({
   id: "notifications.archive.post",
@@ -255,6 +262,7 @@ export const notificationArchivePost = defineRoute({
   inventory: "app/api/notifications/[id]/archive/route.ts",
   access: "signed_in",
   summary: `Puts the caller's own notification in the archive, on every device of the account; the lists then give its archivedAt. A retry keeps the first time. ${ownOnly}`,
+  description: ownOnlyNow,
   request: { params: closed({ id: NotificationId }), maxBodyBytes: 0 },
   responses: [{ status: 204, description: "notification archived" }],
   errors: [unauthorized, notFound, unavailable, ...MUTATION_GUARD],
@@ -267,6 +275,7 @@ export const notificationRestorePost = defineRoute({
   inventory: "app/api/notifications/[id]/restore/route.ts",
   access: "signed_in",
   summary: `Takes the caller's own notification back into the inbox: out of the archive and no longer snoozed. One that is neither stays as it is. ${ownOnly}`,
+  description: ownOnlyNow,
   request: { params: closed({ id: NotificationId }), maxBodyBytes: 0 },
   responses: [{ status: 204, description: "notification back in the inbox" }],
   errors: [unauthorized, notFound, unavailable, ...MUTATION_GUARD],
@@ -279,6 +288,7 @@ export const notificationSnoozePost = defineRoute({
   inventory: "app/api/notifications/[id]/snooze/route.ts",
   access: "signed_in",
   summary: `Puts the caller's own notification away until a time: exactly {until}, an instant with its offset, later than now and at most ${NOTIFICATION_SNOOZE_MAX_DAYS} days ahead (422 otherwise), sent as application/json. Another time replaces the one in force; the lists give snoozedUntil until it passes. Snoozing hides nothing from anybody else, sends nothing and never blocks writing or submitting. ${ownOnly}`,
+  description: ownOnlyNow,
   request: {
     params: closed({ id: NotificationId }),
     contentType: "application/json",

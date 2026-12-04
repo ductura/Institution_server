@@ -1,49 +1,22 @@
 import type { WithActor } from "../index.ts";
 
+import { withStates } from "./states.ts";
+
 // SRV-OBAV-ARHIVA (Ductus#2063; migration 20261221580000): the archive, the snooze and the muted
 // kinds of the caller's own notifications, kept per account so they follow it on every device.
-// Each list adds the state of its rows from institution.notification_states in the same
+// Each list adds the state of its rows with withStates (./states.ts) in the same
 // transaction (an id that is not the caller's own is left out there, so it reads as none). The
 // changes are institution.archive_notification, snooze_notification, restore_notification and
 // set_muted_notification_kinds; each checks the recipient itself (C-23) and writes the audit trail
 // in the same call. ZD401 unauthorized, ZD403 not_found, ZD422 invalid_input are outcomes, never
 // thrown; anything else is.
-type Queryable = Parameters<Parameters<WithActor>[1]>[0];
-type StateRow = { id: string; archivedAt: Date | null; snoozedUntil: Date | null };
-export type NotificationState = { archivedAt: string | null; snoozedUntil: string | null };
+export type { NotificationState } from "./states.ts";
+// Internal to the adapters (the mentorship list): not exported from server/database/index.ts.
+export { withStates } from "./states.ts";
 export type NotificationStateChange = "changed" | "unauthorized" | "not_found" | "invalid_input";
 export type MutedKindsAnswer =
   | { readonly status: "read"; readonly kinds: string[] }
   | { readonly status: "unauthorized" | "invalid_input" };
-
-const iso = (value: Date | null): string | null => {
-  if (value === null) return null;
-  if (!(value instanceof Date) || !Number.isFinite(value.getTime()))
-    throw new Error("unexpected notification state");
-  return value.toISOString();
-};
-
-/** The rows with the archive and snooze of each; up to 51 rows, one query. */
-async function withStates<T extends { id: string }>(
-  tx: Queryable,
-  rows: T[],
-): Promise<(T & NotificationState)[]> {
-  if (rows.length === 0) return [];
-  const result = await tx.query<StateRow>(
-    `SELECT id, archived_at AS "archivedAt", snoozed_until AS "snoozedUntil"
-       FROM institution.notification_states($1::uuid[])`,
-    [rows.map((row) => row.id)],
-  );
-  const states = new Map(result.rows.map((row) => [row.id, row]));
-  return rows.map((row) => {
-    const state = states.get(row.id);
-    return {
-      ...row,
-      archivedAt: iso(state?.archivedAt ?? null),
-      snoozedUntil: iso(state?.snoozedUntil ?? null),
-    };
-  });
-}
 
 function refusalOf(error: unknown): Exclude<NotificationStateChange, "changed"> | undefined {
   const code = (error as { code?: unknown } | null)?.code;
