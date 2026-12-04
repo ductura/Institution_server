@@ -193,6 +193,7 @@ import {
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
   createSubmissionRouteFor,
+  submissionTimeStampingFor,
   createDeclarationRequiredRoutesFor,
   createProfileToolsRoutesFor,
   createDeclarationQuestionRoutesFor,
@@ -414,6 +415,13 @@ async function main(): Promise<void> {
   );
   // One signer and one storage per process, shared by commit and replay.
   const evidenceDeps = evidenceIngestDependencies(process.env, process.cwd());
+  // EVID-ZIG-PREDAJE: one time stamping of submission receipts for both majors of the route.
+  const submissionDeps = {
+    ...evidenceDeps,
+    timeStamping: submissionTimeStampingFor(process.env, evidenceDeps.payloads, (url, init) =>
+      fetch(url, init),
+    ),
+  };
   const checkReadiness = readinessCheckFor(databases.main, evidenceDeps);
   const shutdown = createShutdownCoordinator({ graceMs: shutdownGraceMs(process.env) });
   const draining = () => shutdown.state() !== "running";
@@ -621,9 +629,10 @@ async function main(): Promise<void> {
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and
       // storage as commit; the time is the database's, never the client's.
-      createSubmissionRouteFor(databases.main, evidenceDeps),
+      // EVID-ZIG-PREDAJE: each receipt is then time stamped (RFC 3161) in the background.
+      createSubmissionRouteFor(databases.main, submissionDeps),
       // PIL-K-IZJAVA-SRV: the second major, with 409 declaration_required, and the teacher's switch.
-      createSubmissionRouteFor(databases.main, evidenceDeps, 2),
+      createSubmissionRouteFor(databases.main, submissionDeps, 2),
       ...createDeclarationRequiredRoutesFor(databases.main),
       // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
       ...createProfileToolsRoutesFor(databases.main),
