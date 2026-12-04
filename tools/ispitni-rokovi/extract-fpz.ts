@@ -297,5 +297,12 @@ export function extractFpz(input: FpzInput): Extraction {
       problems.push(`FPZ: pisani termini nisu pronađeni uz ${term.id}`);
     }
   }
-  return { academicYear, terms, registrationNotes, problems, findings };
+  return {
+    academicYear,
+    ...(start !== null ? { startOfClasses: start } : {}),
+    terms,
+    registrationNotes,
+    problems,
+    findings,
+  };
 }

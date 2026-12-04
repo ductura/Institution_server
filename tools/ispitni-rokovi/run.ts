@@ -109,7 +109,7 @@ export async function runCollector(input: RunInput): Promise<RunOutput> {
       continue;
     }
     report.manualReasons.push(...extraction.problems);
-    const window = academicWindow(extraction.academicYear, undefined);
+    const window = academicWindow(extraction.academicYear, extraction.startOfClasses);
     const checked = checkTerms(extraction.terms, window);
     report.checks = [...(extraction.findings ?? []), ...checked.findings];
     for (const finding of checked.findings) {

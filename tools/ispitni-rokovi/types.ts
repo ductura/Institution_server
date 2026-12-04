@@ -35,6 +35,8 @@ export type FetchedSource = { url: string; sha256: string; bytes: Uint8Array };
 
 export type Extraction = {
   academicYear: string;
+  /** ISO start of classes when the source states it; the academic window starts there. */
+  startOfClasses?: string;
   terms: Term[];
   registrationNotes: RegistrationNote[];
   /** Rules that did not match something expected: goes to the "manual" report. */

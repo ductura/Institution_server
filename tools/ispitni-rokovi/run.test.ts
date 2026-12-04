@@ -299,4 +299,25 @@ describe("runCollector with the saved ERF and FPZ snapshots", () => {
     });
     expect(clean.problems.join(" ")).not.toContain("nije prepoznato");
   });
+
+  it("keeps the extracted start of classes as the academic window start in final validation", async () => {
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork().fetcher,
+      previous: null,
+      only: ["fpz"],
+      now: NOW,
+    });
+    const text = await pdfToText(new Uint8Array(fixture("fpz-akademski-kalendar.pdf")));
+    const direct = extractFpz({
+      pageHtml: fixture("fpz-ispitni-rokovi.html").toString("utf8"),
+      pageUrl: "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+      calendarText: text ?? "",
+      calendarUrl: FPZ_PDF,
+    });
+    expect(direct.startOfClasses).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(out.report.faculties[0]?.status).toBe("ok");
+    const first = out.proposals[0]?.terms[0];
+    expect(first && first.startsOn >= (direct.startOfClasses ?? "")).toBe(true);
+  });
 });
