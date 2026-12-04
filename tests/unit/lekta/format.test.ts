@@ -98,26 +98,38 @@ describe("facultyFormatOf", () => {
     expect(format).toMatchObject({ font: "Arial", size: 11, spacing: 2, citationStyle: "apa" });
   });
 
-  it("leaves out a value outside the bounds and a rule of a shape the contract does not carry", () => {
+  it("leaves out a value outside the bounds and a rule value the contract does not carry", () => {
+    let deep: unknown = 1;
+    for (let i = 0; i < 6; i += 1) deep = [deep];
     const format = facultyFormatOf(
       "izmisljen-profil",
       invented([
         rule("font-size", 200),
         rule("line-spacing", 0.5),
         rule("citation-style", "Neki Stil"),
-        rule("nested", { a: { b: 1 } }),
-        rule("empty-list", []),
+        rule("sections", [{ key: "uvod", label: "Uvod", terms: ["uvod"] }]),
+        rule("headings", { size: 12, levels: { "1": { bold: true } } }),
+        rule("too-deep", deep),
         rule("null-value", null),
+        rule("null-inside", { a: null }),
+        rule("too-long", "x".repeat(501)),
+        rule(
+          "too-large",
+          Array.from({ length: 50 }, () => "x".repeat(200)),
+        ),
         rule("font", 12),
       ]),
     );
     expect(format).toMatchObject({ font: null, size: null, spacing: null, citationStyle: null });
-    expect(format.rules.map((r) => r.ruleId)).toEqual([
-      "izmisljen-profil--font-size",
-      "izmisljen-profil--line-spacing",
-      "izmisljen-profil--citation-style",
-      "izmisljen-profil--font",
+    expect(format.rules.map((r) => r.ruleId.slice("izmisljen-profil--".length))).toEqual([
+      "font-size",
+      "line-spacing",
+      "citation-style",
+      "sections",
+      "headings",
+      "font",
     ]);
+    expect(format.rules[3]?.value).toEqual([{ key: "uvod", label: "Uvod", terms: ["uvod"] }]);
   });
 
   it("gives an answer the contract accepts for every bundled package", () => {

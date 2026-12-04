@@ -29,7 +29,6 @@ const Count = Type.Integer({ minimum: 1, maximum: 1_000_000 });
 
 /** The bounds of the faculty rules; server/domain/lekta/format.ts keeps the same. */
 const FACULTY_RULES_MAX = 200;
-const RuleScalar = Type.Union([Type.String({ minLength: 1, maxLength: 500 }), Type.Number()]);
 
 const FacultyRule = closed({
   /** The id of the rule in the Lekta package. */
@@ -38,16 +37,13 @@ const FacultyRule = closed({
   label: Type.String({ minLength: 1, maxLength: 200 }),
   /** The area of the rule (format, structure, scope, citation, ...). */
   category: Type.String({ minLength: 1, maxLength: 40 }),
-  /** The required value: a text, number or flag, a list of allowed values (first preferred) or named numbers. */
-  value: Type.Union([
-    RuleScalar,
-    Type.Boolean(),
-    Type.Array(RuleScalar, { minItems: 1, maxItems: 50 }),
-    Type.Record(Type.String({ minLength: 1, maxLength: 40 }), RuleScalar, {
-      minProperties: 1,
-      maxProperties: 20,
-    }),
-  ]),
+  /**
+   * The required value as the package gives it: JSON without null (a text, number or flag, a
+   * list of allowed values with the preferred first, sections with their terms, rules by
+   * level), at most 5 levels deep, 50 items in a list, 30 fields in an object, 500 characters
+   * in a text and 8000 characters as JSON text (server/domain/lekta/format.ts).
+   */
+  value: Type.Unknown(),
   /** verified: confirmed in the faculty's source; unverified: not yet, shown as such. */
   status: Type.Union([Type.Literal("verified"), Type.Literal("unverified")]),
 });

@@ -5,8 +5,10 @@
 // (status potvrdeno): an unverified value is never presented as the faculty's
 // requirement. Every rule of the package, verified or not, is in `rules` with
 // its status, so the editor can show the faculty's requirements and mark the
-// unverified ones. A rule whose value has a shape the contract does not carry
-// is left out of the list rather than sent in part.
+// unverified ones. The value is the package's JSON as it is (a list of
+// sections with their terms, heading rules by level); a value that is null,
+// nests deeper or is larger than the bounds below is left out of the list
+// rather than sent in part.
 import type { LektaPackage, LektaRule } from "./package.ts";
 
 /** The bounds of the list; the contract (server/contracts/routes/format-rules.ts) has the same. */
@@ -16,13 +18,18 @@ export const FACULTY_RULE_LABEL_MAX = 200;
 export const FACULTY_RULE_CATEGORY_MAX = 40;
 export const FACULTY_RULE_TEXT_MAX = 500;
 export const FACULTY_RULE_LIST_MAX = 50;
-export const FACULTY_RULE_FIELDS_MAX = 20;
+export const FACULTY_RULE_FIELDS_MAX = 30;
+/** How deep a value nests (a list of sections with their terms is 3). */
+export const FACULTY_RULE_DEPTH_MAX = 5;
+/** The longest value as JSON text. */
+export const FACULTY_RULE_VALUE_MAX = 8000;
 export const FACULTY_FONT_MAX = 80;
 export const FACULTY_CITATION_STYLE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const FACULTY_CITATION_STYLE_MAX = 40;
 
-type Scalar = string | number;
-export type FacultyRuleValue = Scalar | boolean | Scalar[] | Record<string, Scalar>;
+/** JSON without null: a text, number, flag, list or object of them. */
+export type FacultyRuleValue =
+  string | number | boolean | FacultyRuleValue[] | { [key: string]: FacultyRuleValue };
 export type FacultyRuleStatus = "verified" | "unverified";
 export type FacultyRule = {
   ruleId: string;
@@ -44,24 +51,31 @@ export type FacultyFormat = {
 const isText = (v: unknown, max: number): v is string =>
   typeof v === "string" && v.trim() !== "" && v.length <= max;
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const isScalar = (v: unknown): v is Scalar => isText(v, FACULTY_RULE_TEXT_MAX) || isNumber(v);
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** The value in a shape the contract carries, or undefined. */
+/** True for JSON without null within the bounds; the depth counts lists and objects. */
+function isValue(v: unknown, depth: number): v is FacultyRuleValue {
+  if (typeof v === "string") return v.length <= FACULTY_RULE_TEXT_MAX;
+  if (isNumber(v) || typeof v === "boolean") return true;
+  if (depth >= FACULTY_RULE_DEPTH_MAX) return false;
+  if (Array.isArray(v))
+    return v.length <= FACULTY_RULE_LIST_MAX && v.every((item) => isValue(item, depth + 1));
+  if (!isRecord(v) || Object.getPrototypeOf(v) !== Object.prototype) return false;
+  const entries = Object.entries(v);
+  return (
+    entries.length <= FACULTY_RULE_FIELDS_MAX &&
+    entries.every(
+      ([key, item]) => isText(key, FACULTY_RULE_CATEGORY_MAX) && isValue(item, depth + 1),
+    )
+  );
+}
+
+/** The value as the contract carries it, or undefined (null, too deep, too large, not JSON). */
 function valueOf(raw: unknown): FacultyRuleValue | undefined {
-  if (isScalar(raw) || typeof raw === "boolean") return raw;
-  if (Array.isArray(raw)) {
-    if (raw.length === 0 || raw.length > FACULTY_RULE_LIST_MAX || !raw.every(isScalar)) return;
-    return [...raw];
-  }
-  if (isRecord(raw)) {
-    const entries = Object.entries(raw);
-    if (entries.length === 0 || entries.length > FACULTY_RULE_FIELDS_MAX) return;
-    if (!entries.every(([key, v]) => isText(key, FACULTY_RULE_CATEGORY_MAX) && isScalar(v))) return;
-    return Object.fromEntries(entries) as Record<string, Scalar>;
-  }
-  return undefined;
+  if (!isValue(raw, 0)) return undefined;
+  if (JSON.stringify(raw).length > FACULTY_RULE_VALUE_MAX) return undefined;
+  return structuredClone(raw);
 }
 
 function ruleOf(rule: LektaRule): FacultyRule | null {

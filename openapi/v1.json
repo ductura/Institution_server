@@ -88794,61 +88794,7 @@
                                 "maxLength": 40,
                                 "type": "string"
                               },
-                              "value": {
-                                "anyOf": [
-                                  {
-                                    "anyOf": [
-                                      {
-                                        "minLength": 1,
-                                        "maxLength": 500,
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "number"
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "type": "boolean"
-                                  },
-                                  {
-                                    "minItems": 1,
-                                    "maxItems": 50,
-                                    "type": "array",
-                                    "items": {
-                                      "anyOf": [
-                                        {
-                                          "minLength": 1,
-                                          "maxLength": 500,
-                                          "type": "string"
-                                        },
-                                        {
-                                          "type": "number"
-                                        }
-                                      ]
-                                    }
-                                  },
-                                  {
-                                    "minProperties": 1,
-                                    "maxProperties": 20,
-                                    "type": "object",
-                                    "patternProperties": {
-                                      "^(.*)$": {
-                                        "anyOf": [
-                                          {
-                                            "minLength": 1,
-                                            "maxLength": 500,
-                                            "type": "string"
-                                          },
-                                          {
-                                            "type": "number"
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  }
-                                ]
-                              },
+                              "value": {},
                               "status": {
                                 "anyOf": [
                                   {
