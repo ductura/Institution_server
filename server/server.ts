@@ -119,6 +119,7 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createMePinsRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -709,6 +710,7 @@ async function main(): Promise<void> {
       ...createFacultyExamTermV2RoutesFor(databases.main),
       // SRV-ROK-PRIJEDLOZI: exam term proposals loaded from a calendar document, confirmed with one click or rejected.
       ...createFacultyExamTermProposalRoutesFor(databases.main),
+      ...createMePinsRoutesFor(databases.main),
       // SRV-ADMIN-3 (NF-7 OA-9): the faculty's assistant setting, read only, for its administrator.
       createAssistantSettingRouteFor(databases.main),
       ...createInstitutionConfigRoutesFor(databases.main),

@@ -91,6 +91,8 @@ describe("route inventory", () => {
       "auth.webauthn-registration.post: app/api/auth/webauthn/registration/route.ts is not in the inventory",
       "auth.webauthn-assertion.post: app/api/auth/webauthn/assertion/route.ts is not in the inventory",
       "profile.me.get: app/api/me/route.ts is not in the inventory",
+      "me.pins.get: app/api/me/pins/route.ts is not in the inventory",
+      "me.pins.put: app/api/me/pins/route.ts is not in the inventory",
       "profile.staff-affiliation.get: app/api/me/staff-affiliation/route.ts is not in the inventory",
       "profile.isvu-sync.get: app/api/me/isvu-sync/route.ts is not in the inventory",
       "submission.submit-second.post: app/api/submission/v2/route.ts is not in the inventory",
