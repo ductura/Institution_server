@@ -649,6 +649,119 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       expect(twice.problems.join(" ")).toContain("naveden 2 puta");
     });
 
+    // Fail closed, the same way for every extractor (shared `findUnread`): a restriction
+    // after a recognised entry, before it or on its own line is never dropped.
+    const RESTRICTION = "(samo za diplomske studije)";
+    const REST = `ostatak retka uz prepoznati unos nije prepoznat: „${RESTRICTION}”`;
+
+    it("ERF: a restriction after, before or under a recognised line goes to a person", async () => {
+      const term = "Zimski ispitni rok: 25.1. – 19.2.2027.";
+      const pre =
+        "Zimski ispitni predrok: 18. – 22.1.2027. (odnosi se na kolegije koji se izvode u zimskom semestru)";
+      const heading = "Ispitni <u>rok</u> (svi studiji) u ak. god. 2026./2027.";
+      const registration = "neposredno nakon neradnog dana.";
+      // In brackets right after a term the restriction is the term's qualifier (own check).
+      await expectManual(
+        erf().replace(term, `${term} ${RESTRICTION}`),
+        `ERF: ograničenje roka nije prepoznato`,
+      );
+      for (const [from, to] of [
+        [term, `${term} samo za diplomske studije`],
+        [pre, `${pre} ${RESTRICTION}`],
+        [heading, `${heading} ${RESTRICTION}`],
+        [registration, `${registration} ${RESTRICTION}`],
+        [term, `${RESTRICTION} ${term}`],
+        [pre, `${RESTRICTION} ${pre}`],
+      ] as const) {
+        await expectManual(
+          erf().replace(from, to),
+          `ERF: ostatak retka uz prepoznati unos nije prepoznat: „${to.includes("(samo") ? RESTRICTION : "samo za diplomske studije"}”`,
+        );
+      }
+      await expectManual(
+        erf().replace(term, `${term}<br />\n${RESTRICTION}`),
+        `ERF: redak s ograničenjem nije prepoznat: „${RESTRICTION}”`,
+      );
+    });
+
+    it("FPZ PDF: a restriction after or before any recognised entry goes to a person", async () => {
+      for (const line of [
+        "ZA AKADEMSKU GODINU 2026./2027.",
+        "i diplomske studije: 1. 10. 2026.",
+        PERIOD_LINE,
+        "termin i 6.-10.7. drugi termin pisanog dijela ispita",
+        "7.11. IZVANREDNI ISPITNI ROK (8:00 - 20:00 sati)",
+        "2. – 8.9. JESENSKI ISPITNI ROK (drugi termin)",
+      ]) {
+        const after = await fpz((t) => t.replace(line, `${line} ${RESTRICTION}`));
+        expect(after.problems, line).toContain(`FPZ PDF: ${REST}`);
+      }
+      for (const line of [
+        "Početak nastave u zimskom semestru",
+        PERIOD_LINE,
+        "23.6.-16.7. LJETNI",
+        "17.4. IZVANREDNI",
+        "2. – 8.9. JESENSKI",
+      ]) {
+        const before = await fpz((t) => t.replace(line, `${RESTRICTION} ${line}`));
+        expect(before.problems, line).toContain(`FPZ PDF: ${REST}`);
+      }
+    });
+
+    it("FPZ PDF: a restriction on its own line under an entry goes to a person", async () => {
+      for (const restriction of [RESTRICTION, "(diplomski studij)"]) {
+        const out = await fpz((t) => t.replace(PERIOD_LINE, `${PERIOD_LINE}\n${restriction}`));
+        expect(out.problems).toContain(
+          `FPZ PDF: redak ispod prepoznatog unosa nije prepoznat: „${restriction}”`,
+        );
+      }
+      const apart = await fpz((t) =>
+        t.replace("10. Dan Fakulteta", "10. Dan Fakulteta\nVrijedi samo za redovite studente."),
+      );
+      expect(apart.problems).toEqual([
+        "FPZ PDF: redak s ograničenjem nije prepoznat: „Vrijedi samo za redovite studente.”",
+      ]);
+    });
+
+    it("FPZ page: a restriction after, before or under a recognised entry goes to a person", async () => {
+      const cases: [string, string, string][] = [
+        [
+          "do 19. veljače 2027.</b>",
+          `do 19. veljače 2027.</b> ${RESTRICTION}`,
+          `FPZ stranica: ${REST}`,
+        ],
+        [
+          "putem ISVU Studomata.&nbsp;",
+          `putem ISVU Studomata. ${RESTRICTION}`,
+          `FPZ stranica: ${REST}`,
+        ],
+        [
+          "<span>Zimski ispitni rok:",
+          `<span>${RESTRICTION} Zimski ispitni rok:`,
+          `FPZ stranica: ${REST}`,
+        ],
+        [
+          "</ul>",
+          `</ul><p>${RESTRICTION}</p>`,
+          `FPZ stranica: redak s ograničenjem nije prepoznat: „${RESTRICTION}”`,
+        ],
+      ];
+      for (const [from, to, problem] of cases) {
+        const out = await fpz(
+          (t) => t,
+          (h) => h.replace(from, to),
+        );
+        expect(out.problems, to).toContain(problem);
+      }
+    });
+
+    it("FPZ: the reviewer's case, a restriction after the written windows, is withheld", async () => {
+      // SRV#1270 r4795129348: this extraction gave no problem and unrestricted terms.
+      const line = "drugi termin pisanog dijela ispita";
+      const out = await fpz((t) => t.replace(line, `${line} ${RESTRICTION}`));
+      expect(out.problems).toEqual([`FPZ PDF: ${REST}`]);
+    });
+
     it("the saved snapshots leave no unread exam text", async () => {
       const out = await fpz(
         (t) => t,

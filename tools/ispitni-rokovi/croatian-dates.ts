@@ -24,15 +24,57 @@ export function monthFromName(name: string): number | null {
   return null;
 }
 
+/** Normalised text and, for each of its characters, the index in the raw text it comes from. */
+export type MappedText = { text: string; from: readonly number[] };
+
+function mappedReplace(
+  input: MappedText,
+  pattern: RegExp,
+  replacement: (match: RegExpExecArray) => string,
+): MappedText {
+  let text = "";
+  const from: number[] = [];
+  let at = 0;
+  const keep = (end: number) => {
+    text += input.text.slice(at, end);
+    for (let i = at; i < end; i += 1) from.push(input.from[i] ?? 0);
+  };
+  for (const match of input.text.matchAll(pattern)) {
+    const start = match.index;
+    keep(start);
+    const out = replacement(match);
+    for (let i = 0; i < out.length; i += 1) {
+      from.push(input.from[start + Math.min(i, match[0].length - 1)] ?? 0);
+    }
+    text += out;
+    at = start + match[0].length;
+  }
+  keep(input.text.length);
+  return { text, from };
+}
+
+/**
+ * `normalizeText` that also says where each character of the result comes from, so a
+ * rule matched on the normalised text can be traced back to the source lines it covers.
+ */
+export function normalizeMapped(raw: string): MappedText {
+  const steps: [RegExp, (m: RegExpExecArray) => string][] = [
+    [/[\u00a0\u2007\u202f]/g, () => " "],
+    [/[\u2010-\u2015\u2212]/g, () => "–"],
+    [/\s+/g, () => " "],
+    [/ \./g, () => "."],
+    [/(\d\.)\s*[-–]\s*(?=\d)/g, (m) => `${m[1]}–`],
+    [/^ | $/g, () => ""],
+  ];
+  return steps.reduce<MappedText>(
+    (mapped, [pattern, replacement]) => mappedReplace(mapped, pattern, replacement),
+    { text: raw, from: Array.from({ length: raw.length }, (_, i) => i) },
+  );
+}
+
 /** Collapse spaces, normalise dashes and remove spaces before a full stop. */
 export function normalizeText(raw: string): string {
-  return raw
-    .replace(/[   ]/g, " ")
-    .replace(/[‐-―−]/g, "–")
-    .replace(/\s+/g, " ")
-    .replace(/ \./g, ".")
-    .replace(/(\d\.)\s*[-–]\s*(?=\d)/g, "$1–")
-    .trim();
+  return normalizeMapped(raw).text;
 }
 
 /** `YYYY-MM-DD`, or null when the day does not exist (e.g. 31 June). */

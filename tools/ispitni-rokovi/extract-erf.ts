@@ -1,6 +1,7 @@
 import { normalizeText, parseNumericRange } from "./croatian-dates.ts";
 import { htmlToText } from "./html-text.ts";
 import type { Extraction, RegistrationNote, Term } from "./types.ts";
+import { describeUnread, findUnread, flatten, type Unread } from "./unread-rest.ts";
 
 const SEASON_ID = new Map([
   ["Zimski", "winter"],
@@ -15,13 +16,15 @@ const SEMESTER_NOTE = new Map([
 const SEMESTER_QUALIFIER = /^odnosi se na kolegije koji se izvode u (zimskom|ljetnom) semestru$/;
 const ALL_PROGRAMS = /^svi studiji$/i;
 
-const HEADING = /^Ispitni (predrok|rok)(?: \((.*?)\))? u ak\. god\. (\d{4})\.\/(\d{4})\.?$/i;
+// The line rules are not anchored: what stands before or after the recognised part of a
+// line is checked by `unreadOf` and sends the line to a person (fail closed).
+const HEADING = /Ispitni (predrok|rok)(?: \(([^()]*)\))? u ak\. god\. (\d{4})\.\/(\d{4})\.?/i;
 const TERM_LINE =
-  /^(Zimski|Ljetni|Jesenski) ispitni (predrok|rok): ([\d.\s–]+\d{4})\.?(?: \((.*)\))?$/;
+  /(Zimski|Ljetni|Jesenski) ispitni (predrok|rok): ([\d.\s–]+\d{4})\.?(?: \(([^()]*)\))?/;
 // The registration rule is read only as the whole sentence: any change in its wording
 // (another hour, another channel, an added exception) goes to a person.
 const REGISTRATION =
-  /^Ispiti se mogu prijaviti i odjaviti putem Studomata najkasnije do 12 sati zadnjeg radnog dana prije ispitnog roka, stoga vikendom i\/ili blagdanima nije moguće izvršiti prijavu\/odjavu ispita ukoliko je riječ o ispitnom roku koji se održava neposredno nakon neradnog dana\.$/;
+  /Ispiti se mogu prijaviti i odjaviti putem Studomata najkasnije do 12 sati zadnjeg radnog dana prije ispitnog roka, stoga vikendom i\/ili blagdanima nije moguće izvršiti prijavu\/odjavu ispita ukoliko je riječ o ispitnom roku koji se održava neposredno nakon neradnog dana\./;
 /**
  * A line none of the rules above read must not carry calendar data: an exam-period
  * word, an academic year, a numeric date or a registration hour sends it to a person.
@@ -38,6 +41,9 @@ const SCOPE_WORDS =
   /semest|studij|godin|godišt|\bsamo\b|vrijed|\bva[žz][ie]\b|\bosim\b|\bizuzev|odnos[ie] se na/i;
 /** Quoted source text in a problem is cut, so a report stays readable. */
 const quote = (text: string) => (text.length > 160 ? `${text.slice(0, 157)}…` : text);
+/** What a line rule left unread on its line, through the rule shared by all extractors. */
+const unreadOf = (line: string, rule: RegExp): Unread | undefined =>
+  findUnread(flatten(line), [rule])[0];
 
 /** Rules for the exam page of ERF (`examPageUrl`), HTML only. */
 export function extractErf(html: string, pageUrl: string): Extraction {
@@ -56,6 +62,15 @@ export function extractErf(html: string, pageUrl: string): Extraction {
 
   for (const line of lines) {
     const heading = HEADING.exec(line);
+    const headingRest = heading ? unreadOf(line, HEADING) : undefined;
+    if (heading && headingRest !== undefined) {
+      // A heading with more text than the rule reads is a heading in another shape.
+      problems.push(`ERF: naslov roka nije prepoznat: „${quote(line)}”`);
+      problems.push(describeUnread("ERF", headingRest));
+      headingSeen = true;
+      headingKind = null;
+      continue;
+    }
     if (heading) {
       const year = `${heading[3]}/${heading[4]}`;
       if (Number(heading[4]) !== Number(heading[3]) + 1) {
@@ -82,6 +97,11 @@ export function extractErf(html: string, pageUrl: string): Extraction {
       continue;
     }
     const match = TERM_LINE.exec(line);
+    const termRest = match ? unreadOf(line, TERM_LINE) : undefined;
+    if (termRest !== undefined) {
+      problems.push(describeUnread("ERF", termRest));
+      continue;
+    }
     if (match) {
       const season = match[1] ?? "";
       const pre = match[2] === "predrok";
@@ -132,6 +152,11 @@ export function extractErf(html: string, pageUrl: string): Extraction {
       continue;
     }
     if (REGISTRATION.test(line)) {
+      const rest = unreadOf(line, REGISTRATION);
+      if (rest !== undefined) {
+        problems.push(describeUnread("ERF", rest));
+        continue;
+      }
       if (registrationNotes.length > 0) {
         problems.push("ERF: pravilo prijave navedeno više puta");
         continue;

@@ -8,6 +8,7 @@ import {
 import { academicWindow } from "./checks.ts";
 import { htmlToText } from "./html-text.ts";
 import type { CheckFinding, Extraction, RegistrationNote, Term } from "./types.ts";
+import { describeUnread, findUnread, flatten, RESTRICTION_WORDS } from "./unread-rest.ts";
 
 const SEASON_ID = new Map([
   ["ZIMSKI", "winter"],
@@ -101,6 +102,17 @@ const PERIOD_HEADING = /(?:ZIMSKI|LJETNI|JESENSKI) ISPITNI ROK(?! \(drugi termin
 const EXTRA_HEADING = /IZVANREDNI ISPITNI ROK/g;
 const PERIOD_HEADING_TEST = /(?:ZIMSKI|LJETNI|JESENSKI) ISPITNI ROK/;
 const EXTRA_HEADING_TEST = /IZVANREDNI ISPITNI ROK/;
+/** The year heading of the calendar. */
+const YEAR_HEADING = /ZA AKADEMSKU GODINU (\d{4})\.\/(\d{4})\./g;
+/** The start of classes, read word for word (see `fromCalendar`). */
+const START =
+  /Početak nastave u zimskom semestru za prijediplomske i diplomske studije: (\d{1,2})\. (\d{1,2})\. (\d{4})\./;
+/**
+ * How a calendar line that starts a new item begins: a day, a month heading or the
+ * legend. Any other line right under a recognised entry continues that entry (a PDF
+ * wraps long lines), so it is text the rule did not read.
+ */
+const ITEM_START = /^(?:\d{1,2}\.|[A-ZČĆŠŽĐ]+(?:\/[A-ZČĆŠŽĐ]+)? \d{4}\.$|Legenda:)/;
 /** The only period the calendar may list before the academic year: the previous autumn. */
 const PREVIOUS_AUTUMN = "fpz-autumn";
 const EXTRA =
@@ -121,22 +133,16 @@ function fromCalendar(
   terms: Term[],
   problems: string[],
 ): { academicYear: string; start: string | null } {
-  const text = normalizeText(input.calendarText.replace(/\n/g, " "));
-  const years = [
-    ...new Set(
-      [...text.matchAll(/ZA AKADEMSKU GODINU (\d{4})\.\/(\d{4})\./g)].map((y) => `${y[1]}/${y[2]}`),
-    ),
-  ];
+  const flat = flatten(input.calendarText);
+  const text = flat.text;
+  const years = [...new Set([...text.matchAll(YEAR_HEADING)].map((y) => `${y[1]}/${y[2]}`))];
   if (years.length > 1) {
     problems.push(`FPZ PDF: kalendar navodi više akademskih godina (${years.join(", ")})`);
   }
   const academicYear = years.length === 1 ? (years[0] ?? "") : "";
   // Read word for word: a start that applies only to some programmes must not become
   // the start of the whole year.
-  const startMatch =
-    /Početak nastave u zimskom semestru za prijediplomske i diplomske studije: (\d{1,2})\. (\d{1,2})\. (\d{4})\./.exec(
-      text,
-    );
+  const startMatch = START.exec(text);
   const startMentions = (text.match(/Početak nastave u zimskom semestru/gi) ?? []).length;
   if (startMentions > 1) {
     problems.push(`FPZ PDF: početak nastave u zimskom semestru naveden ${startMentions} puta`);
@@ -144,6 +150,16 @@ function fromCalendar(
   const start = startMatch
     ? isoDate(Number(startMatch[3]), Number(startMatch[2]), Number(startMatch[1]))
     : null;
+
+  // A rule reads its entry only as a whole: anything else on the entry's lines (before or
+  // after it) and a line under it that does not start a new item go to a person, as does
+  // a restriction anywhere in the calendar.
+  for (const unread of findUnread(flat, [YEAR_HEADING, START, PERIOD, SECOND_WINDOW, EXTRA], {
+    nextLineStarts: ITEM_START,
+    restriction: RESTRICTION_WORDS,
+  })) {
+    problems.push(describeUnread("FPZ PDF", unread));
+  }
 
   const sections = splitMonthSections(input.calendarText);
   // Text before the first month heading has no year: a period named there cannot be dated.
@@ -307,7 +323,8 @@ function fromPage(
   notes: RegistrationNote[],
   problems: string[],
 ): void {
-  const text = normalizeText(htmlToText(input.pageHtml));
+  const flat = flatten(htmlToText(input.pageHtml));
+  const text = flat.text;
   const written = new RegExp(
     `(Zimski|Ljetni|Jesenski) ispitni rok: prvi ispitni termin, pisani dio ispita: (od [^ ]+(?: (?:${MONTH_NAME_PATTERN}))? do \\d{1,2}\\. (?:${MONTH_NAME_PATTERN}) \\d{4}\\.) i drugi ispitni termin, pisani dio ispita: (od [^ ]+(?: (?:${MONTH_NAME_PATTERN}))? do \\d{1,2}\\. (?:${MONTH_NAME_PATTERN}) \\d{4}\\.)`,
     "gi",
@@ -397,6 +414,11 @@ function fromPage(
     problems.push(`FPZ: više najava prijave ispita (${announcements}), čita se samo jedna`);
   }
   const r = reg.exec(text);
+  for (const unread of findUnread(flat, [written, EXTRA_FILE, reg], {
+    restriction: RESTRICTION_WORDS,
+  })) {
+    problems.push(describeUnread("FPZ stranica", unread));
+  }
   // What none of the page rules consumed must not speak about exams or registration.
   const rest = [written, EXTRA_FILE, new RegExp(reg.source, "gi")]
     .reduce((t, pattern) => t.replace(pattern, " | "), text)
