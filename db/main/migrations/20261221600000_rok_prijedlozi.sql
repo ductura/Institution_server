@@ -60,6 +60,10 @@ CREATE TABLE institution.faculty_exam_term_proposal (
   tool text NOT NULL CHECK (institution.is_exam_term_tool(tool)),
   loaded_by uuid NOT NULL,
   loaded_at timestamptz NOT NULL DEFAULT now(),
+  -- The order of loads: taken at the insert, under the institution's load
+  -- lock, so it follows the serialized order (loaded_at is the start of the
+  -- transaction and ties within one).
+  load_seq bigint GENERATED ALWAYS AS IDENTITY,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'rejected', 'superseded')),
   decided_by uuid,
   decided_at timestamptz,
@@ -81,7 +85,7 @@ CREATE TABLE institution.faculty_exam_term_proposal (
 CREATE UNIQUE INDEX faculty_exam_term_proposal_pending_idx
   ON institution.faculty_exam_term_proposal (institution_id, starts_on, name) WHERE status = 'pending';
 CREATE INDEX faculty_exam_term_proposal_day_idx
-  ON institution.faculty_exam_term_proposal (institution_id, starts_on, name, loaded_at);
+  ON institution.faculty_exam_term_proposal (institution_id, starts_on, name, load_seq);
 CREATE INDEX faculty_exam_term_proposal_loaded_by_idx ON institution.faculty_exam_term_proposal (loaded_by);
 CREATE INDEX faculty_exam_term_proposal_decided_by_idx ON institution.faculty_exam_term_proposal (decided_by);
 
@@ -100,7 +104,8 @@ BEGIN
      AND NEW.scope_note IS NOT DISTINCT FROM OLD.scope_note
      AND NEW.source_url = OLD.source_url AND NEW.source_sha256 = OLD.source_sha256
      AND NEW.fetched_at = OLD.fetched_at AND NEW.tool = OLD.tool
-     AND NEW.loaded_by = OLD.loaded_by AND NEW.loaded_at = OLD.loaded_at THEN
+     AND NEW.loaded_by = OLD.loaded_by AND NEW.loaded_at = OLD.loaded_at
+     AND NEW.load_seq = OLD.load_seq THEN
     RETURN NEW;
   END IF;
   RAISE EXCEPTION 'exam term proposal is immutable' USING ERRCODE = 'ZD403';
@@ -202,7 +207,7 @@ BEGIN
     SELECT * INTO v_latest FROM institution.faculty_exam_term_proposal p
      WHERE p.institution_id = actor.institution_id AND p.starts_on = v_term.starts_on
        AND p.name = v_term.name AND p.status <> 'superseded'
-     ORDER BY p.loaded_at DESC, p.id DESC LIMIT 1;
+     ORDER BY p.load_seq DESC LIMIT 1;
     IF FOUND AND v_latest.ends_on = v_term.ends_on AND v_latest.kind = v_term.kind
        AND v_latest.granularity = v_term.granularity
        AND v_latest.parent_name IS NOT DISTINCT FROM v_term.parent_name

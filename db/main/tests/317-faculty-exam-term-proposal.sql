@@ -236,6 +236,23 @@ INSERT INTO ref SELECT 'june_term', pg_temp.confirm('iva', pg_temp.pid('Lipanjsk
 SELECT is(pg_temp.ask('iva', $q$SELECT kind FROM institution.faculty_exam_terms_v2() WHERE id = {june_term}::uuid$q$),
           'preterm', 'a preterm keeps its kind');
 
+-- 9b. The latest proposal is the last one loaded, also within one transaction (loaded_at ties):
+-- a term rejected and then loaded with another source is pending, and loading that again is a retry.
+CREATE TEMP TABLE batch AS SELECT
+  (SELECT jsonb_agg(pg_temp.t('Rok ' || n, '2028-01-' || lpad(n::text, 2, '0'), '2028-01-' || lpad(n::text, 2, '0'),
+                              'regular', 'period', NULL, NULL, NULL)) FROM generate_series(1, 8) n) AS first,
+  (SELECT jsonb_agg(pg_temp.t('Rok ' || n, '2028-01-' || lpad(n::text, 2, '0'), '2028-01-' || lpad(n::text, 2, '0'),
+                              'regular', 'period', NULL, NULL, NULL, 'https://fak-a.example/ispitni-rokovi', repeat('c3', 32)))
+     FROM generate_series(1, 8) n) AS second;
+SELECT is(pg_temp.load('iva', (SELECT first FROM batch)), '8|0|0', 'eight terms load');
+SELECT is(string_agg(pg_temp.reject('iva', p.id::text), ''), '', 'and are rejected')
+  FROM institution.faculty_exam_term_proposal p WHERE p.starts_on >= '2028-01-01' AND p.status = 'pending';
+SELECT is(pg_temp.load('iva', (SELECT second FROM batch)), '8|0|0', 'a new source proposes them again');
+SELECT is(pg_temp.load('iva', (SELECT second FROM batch)), '0|8|0', 'loading the new source again is a retry, never a supersession');
+SELECT is((SELECT count(*)::text FROM institution.faculty_exam_term_proposal WHERE starts_on >= '2028-01-01' AND status = 'pending'),
+          '8', 'eight pending proposals, none superseded');
+SELECT is(pg_temp.load('iva', (SELECT first FROM batch)), '8|0|8', 'the rejected source again supersedes them, as a change');
+
 -- 10. A proposal never changes except by its decision and is never deleted, not even by the owner.
 SELECT throws_ok($$UPDATE institution.faculty_exam_term_proposal SET ends_on = '2027-12-31' WHERE status = 'pending'$$,
                  'ZD403', 'exam term proposal is immutable', 'an end never changes');

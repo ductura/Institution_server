@@ -175,6 +175,28 @@ describe("the dev fake exam term proposals", () => {
     expect(confirm(other, FIRST)).toEqual({ error: "conflict" });
   });
 
+  it("link a standing term that differs only in its source and note, as the database does", () => {
+    const state = {} as State;
+    const made = run(
+      FACULTY_EXAM_TERM_HANDLERS,
+      state,
+      "institution.faculty-exam-terms.second.post",
+      ADMIN,
+      {
+        body: {
+          name: period.name,
+          startsOn: period.startsOn,
+          endsOn: period.endsOn,
+          kind: "regular",
+          scopeNote: "Uneseno ručno.",
+          sourceUrl: "https://drugi-izvor.example.invalid/rokovi",
+        },
+      },
+    );
+    load(state, doc([period]));
+    expect(confirm(state, FIRST).body?.termId).toBe(made.body?.termId);
+  });
+
   it("reject once, again as a retry, and refuse a confirmed one", () => {
     const state = {} as State;
     load(state, doc([period, windowTerm]));

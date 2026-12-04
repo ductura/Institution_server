@@ -94,6 +94,8 @@ const standing = (ctx: { state: State; account: Account | null; now: Date }) => 
         startsOn: string;
         parentTermId: string | null;
         endsOn: string | null;
+        kind: string | null;
+        granularity: string;
       }[];
     };
   };
@@ -209,12 +211,29 @@ export const FACULTY_EXAM_TERM_PROPOSAL_HANDLERS: Handlers = {
     if (found.parent !== null) {
       const { name, startsOn } = found.parent;
       const period = standing(ctx).find(
-        (t) => t.name === name && t.startsOn === startsOn && t.parentTermId === null,
+        (t) =>
+          t.name === name &&
+          t.startsOn === startsOn &&
+          t.parentTermId === null &&
+          t.endsOn !== null,
       );
       if (period === undefined) return { error: "conflict" };
       parentTermId = period.termId;
     }
-    // The v2 entry links an identical standing term and refuses any other of the day and name.
+    // A standing term of the day and name is the same term when its end, kind,
+    // granularity and period match (its source and note stay); any other is a conflict.
+    const same = standing(ctx).find((t) => t.name === found.name && t.startsOn === found.startsOn);
+    if (same !== undefined) {
+      const equal =
+        same.endsOn === found.endsOn &&
+        same.kind === found.kind &&
+        same.granularity === found.granularity &&
+        same.parentTermId === parentTermId;
+      if (!equal) return { error: "conflict" };
+      found.status = "confirmed";
+      found.termId = same.termId;
+      return { status: 200, body: { termId: same.termId } };
+    }
     const enter = FACULTY_EXAM_TERM_HANDLERS["institution.faculty-exam-terms.second.post"] as (
       c: unknown,
     ) => { status?: number; body?: { termId: string }; error?: string };
