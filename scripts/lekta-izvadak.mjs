@@ -120,6 +120,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (!/^[0-9a-f]{12,40}$/.test(commit)) throw new Error("--commit <sha> is required");
   const head = execFileSync("git", ["-C", lekta, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   if (!head.startsWith(commit)) throw new Error(`Lekta HEAD ${head} is not ${commit}`);
+  const dirty = execFileSync("git", ["-C", lekta, "status", "--porcelain", "--", "data"], {
+    encoding: "utf8",
+  }).trim();
+  if (dirty) throw new Error(`Lekta data/ has local changes, refusing to pin ${commit}:\n${dirty}`);
   const profiles = (arg("profil", "") || SAMPLE_PROFILES.join(",")).split(",");
   const out = resolve(
     arg("out", join(dirname(fileURLToPath(import.meta.url)), "..", "server/domain/lekta/paketi")),
