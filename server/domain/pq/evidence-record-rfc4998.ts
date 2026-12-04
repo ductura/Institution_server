@@ -677,11 +677,19 @@ export function addHashTreeRenewal(
 /**
  * The time-stamp port: checks the DER ContentInfo `tokenDer` over `expectedDigest`
  * (hashed with `alg`) and returns the time it attests. The domain never parses CMS.
+ *
+ * `validAt` is the instant at which the stamp must be valid (RFC 4998 section
+ * 5.3): the genTime of the next Archive Time Stamp, or the verification time
+ * for the last one. The port judges the TSA certificate path, its revocation
+ * and the algorithms at that instant, never at the clock of the call, so a
+ * stamp whose certificate expired after a later stamp covered it stays valid,
+ * and a stamp made after its key or algorithm stopped being trusted does not.
  */
 export type EvidenceRecordTimeStampVerifier = (
   tokenDer: Uint8Array,
   expectedDigest: Uint8Array,
   alg: HashAlgorithm,
+  validAt: string,
 ) =>
   | { ok: true; value: { genTime: string } }
   | { ok: false; error: { code: string; messageKey: string } };
@@ -696,28 +704,66 @@ export type EvidenceRecordVerified = {
   lastGenTime: string;
 };
 
-const GEN_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
+const GEN_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?Z$/;
+
+/**
+ * Milliseconds of a UTC instant in the form above, or null. The form alone
+ * lets through days that do not exist (month 13, February 31), which
+ * Date.parse turns into NaN or moves to another day; here every field must
+ * come back unchanged from the calendar (no rollover), and nothing is NaN.
+ */
+export function evidenceRecordInstantMs(text: unknown): number | null {
+  if (typeof text !== "string") return null;
+  const match = GEN_TIME.exec(text);
+  if (match === null) return null;
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const ms = Date.UTC(year, month - 1, day, hour, minute, second);
+  const back = new Date(ms);
+  if (
+    Number.isNaN(ms) ||
+    back.getUTCFullYear() !== year ||
+    back.getUTCMonth() !== month - 1 ||
+    back.getUTCDate() !== day ||
+    back.getUTCHours() !== hour ||
+    back.getUTCMinutes() !== minute ||
+    back.getUTCSeconds() !== second
+  ) {
+    return null;
+  }
+  return ms + Number(`0.${match[7] ?? "0"}`) * 1000;
+}
 
 /**
  * RFC 4998 section 5.3 over a decoded record: every ATS covers what it must
  * (the data object for the first, the previous ATS for timestamp renewal, the
  * data object and the earlier sequence for hash-tree renewal), its reduced
  * hash tree leads to the digest the time stamp covers, the port accepts the
- * stamp, and the times never go back. Never throws.
+ * stamp at the instant it must be valid, and the times never go back. The
+ * stamps are judged from the last to the first: the last at `now`, each
+ * earlier one at the genTime of the one after it, so trust flows back from
+ * the present as section 5.3 requires. Never throws.
  */
 export function verifyEvidenceRecord(
   record: EvidenceRecord,
   dataObjectHashes: DataObjectHashes,
   verifyTimeStamp: EvidenceRecordTimeStampVerifier,
+  now: string,
 ): EvidenceRecordResult<EvidenceRecordVerified> {
   try {
+    const nowMs = evidenceRecordInstantMs(now);
+    if (nowMs === null) return fail("GEN_TIME_INVALID");
     const checked = checkRecord(record);
     if (!checked.ok) return checked;
     const chains = record.archiveTimeStampSequence;
-    let previousTime: number | null = null;
-    let firstGenTime = "";
-    let lastGenTime = "";
-    let timeStamps = 0;
+    // Forward: what each stamp must cover. Pure hashing, no port call yet.
+    const covered: { stamp: ArchiveTimeStamp; root: Uint8Array; alg: HashAlgorithm }[] = [];
     for (const [chainIndex, chain] of chains.entries()) {
       const alg = chain[0]!.digestAlgorithm;
       const dataHash = dataObjectHashes[alg];
@@ -736,20 +782,28 @@ export function verifyEvidenceRecord(
         }
         const root = rootOfReducedHashtree(leaf, stamp.reducedHashtree, alg);
         if (!root.ok) return root;
-        const attested = verifyTimeStamp(stamp.timeStamp, root.value, alg);
-        if (!attested.ok) return fail("TIME_STAMP_REJECTED");
-        const genTime = attested.value.genTime;
-        const time =
-          typeof genTime === "string" && GEN_TIME.test(genTime) ? Date.parse(genTime) : Number.NaN;
-        if (Number.isNaN(time)) return fail("GEN_TIME_INVALID");
-        if (previousTime !== null && time < previousTime) return fail("TIME_NOT_MONOTONIC");
-        previousTime = time;
-        if (timeStamps === 0) firstGenTime = genTime;
-        lastGenTime = genTime;
-        timeStamps += 1;
+        covered.push({ stamp, root: root.value, alg });
       }
     }
-    return ok({ chains: chains.length, timeStamps, firstGenTime, lastGenTime });
+    // Backward: each stamp valid at the time of the next, the last at `now`.
+    let validAt = now;
+    let validAtMs = nowMs;
+    let firstGenTime = "";
+    let lastGenTime = "";
+    for (let i = covered.length - 1; i >= 0; i -= 1) {
+      const { stamp, root, alg } = covered[i]!;
+      const attested = verifyTimeStamp(stamp.timeStamp, root, alg, validAt);
+      if (!attested.ok) return fail("TIME_STAMP_REJECTED");
+      const genTime = attested.value.genTime;
+      const time = evidenceRecordInstantMs(genTime);
+      if (time === null) return fail("GEN_TIME_INVALID");
+      if (time > validAtMs) return fail("TIME_NOT_MONOTONIC");
+      if (i === covered.length - 1) lastGenTime = genTime;
+      firstGenTime = genTime;
+      validAt = genTime;
+      validAtMs = time;
+    }
+    return ok({ chains: chains.length, timeStamps: covered.length, firstGenTime, lastGenTime });
   } catch {
     return fail("RECORD_INVALID");
   }

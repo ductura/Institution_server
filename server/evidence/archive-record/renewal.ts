@@ -258,7 +258,13 @@ export function createEvidenceRecordRenewal(
       if (!decoded.ok) return failed(day, "stored_record_invalid");
       const algs = decoded.value.digestAlgorithms;
       if (!hashesValid(hashes, algs)) return failed(day, "input_invalid");
-      const checked = verifyEvidenceRecord(decoded.value, hashes, verifyTimeStamp);
+      // The last stamp must be valid now; each earlier one at the time of the next.
+      const checked = verifyEvidenceRecord(
+        decoded.value,
+        hashes,
+        verifyTimeStamp,
+        deps.now().toISOString(),
+      );
       if (!checked.ok) return failed(day, "stored_record_unverifiable");
       const plan = planEvidenceRecordRenewal(
         decoded.value,
@@ -306,7 +312,11 @@ export function createEvidenceRecordRenewal(
     const encoded = encodeEvidenceRecord(record);
     if (!encoded.ok) return failed(day, "renewal_unverifiable");
     const reread = decodeEvidenceRecord(encoded.value);
-    if (!reread.ok || !verifyEvidenceRecord(reread.value, hashes, verifyTimeStamp).ok)
+    // The clock is read again after the new stamp, which must not be in the future.
+    if (
+      !reread.ok ||
+      !verifyEvidenceRecord(reread.value, hashes, verifyTimeStamp, deps.now().toISOString()).ok
+    )
       return failed(day, "renewal_unverifiable");
     if (signal.aborted) return failed(day, "aborted");
 

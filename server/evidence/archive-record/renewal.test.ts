@@ -42,6 +42,9 @@ function fakeToken(digest: Uint8Array, genTime: string): Uint8Array {
   const body = [0x04, digest.length, ...digest, 0x0c, time.length, ...time];
   return Uint8Array.of(0x30, body.length, ...body);
 }
+/** The verification time of the direct checks below: after every genTime used here. */
+const NOW = "2030-01-01T00:00:00Z";
+
 const verifyTimeStamp: EvidenceRecordTimeStampVerifier = (token, expected) => {
   const length = token[3]!;
   const digest = token.subarray(4, 4 + length);
@@ -219,7 +222,9 @@ describe("createEvidenceRecordRenewal", () => {
     expect(Buffer.from(versions[0]!).equals(Buffer.from(first))).toBe(true); // never overwritten
     const second = decodeEvidenceRecord(versions[1]!);
     expect(second.ok && second.value.archiveTimeStampSequence[0]).toHaveLength(2);
-    expect(second.ok && verifyEvidenceRecord(second.value, HASHES, verifyTimeStamp).ok).toBe(true);
+    expect(second.ok && verifyEvidenceRecord(second.value, HASHES, verifyTimeStamp, NOW).ok).toBe(
+      true,
+    );
     expect(h.alarms).toEqual([]);
   });
 
@@ -236,7 +241,9 @@ describe("createEvidenceRecordRenewal", () => {
     expect(h.stamped).toEqual(["sha-256", "sha-512"]);
     const record = decodeEvidenceRecord(h.store.versions.get(DAY)![1]!);
     expect(record.ok && record.value.digestAlgorithms).toEqual(["sha-256", "sha-512"]);
-    expect(record.ok && verifyEvidenceRecord(record.value, HASHES, verifyTimeStamp).ok).toBe(true);
+    expect(record.ok && verifyEvidenceRecord(record.value, HASHES, verifyTimeStamp, NOW).ok).toBe(
+      true,
+    );
     // Under the new policy the record is now current.
     expect(await h.job().renewDay(DAY, HASHES, signal)).toEqual({
       status: "unchanged",

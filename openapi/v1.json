@@ -14286,6 +14286,8 @@
                                 "algorithm": {
                                   "minItems": 2,
                                   "maxItems": 2,
+                                  "uniqueItems": true,
+                                  "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
                                   "type": "array",
                                   "items": {
                                     "anyOf": [
@@ -14303,6 +14305,7 @@
                                 "components": {
                                   "minItems": 2,
                                   "maxItems": 2,
+                                  "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
                                   "type": "array",
                                   "items": {
                                     "anyOf": [
@@ -117372,6 +117375,8 @@
                                           "algorithm": {
                                             "minItems": 2,
                                             "maxItems": 2,
+                                            "uniqueItems": true,
+                                            "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
                                             "type": "array",
                                             "items": {
                                               "anyOf": [
@@ -117389,6 +117394,7 @@
                                           "components": {
                                             "minItems": 2,
                                             "maxItems": 2,
+                                            "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
                                             "type": "array",
                                             "items": {
                                               "anyOf": [
@@ -120682,6 +120688,8 @@
                                 "algorithm": {
                                   "minItems": 2,
                                   "maxItems": 2,
+                                  "uniqueItems": true,
+                                  "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
                                   "type": "array",
                                   "items": {
                                     "anyOf": [
@@ -120699,6 +120707,7 @@
                                 "components": {
                                   "minItems": 2,
                                   "maxItems": 2,
+                                  "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
                                   "type": "array",
                                   "items": {
                                     "anyOf": [
@@ -125269,6 +125278,8 @@
                             "algorithm": {
                               "minItems": 2,
                               "maxItems": 2,
+                              "uniqueItems": true,
+                              "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
                               "type": "array",
                               "items": {
                                 "anyOf": [
@@ -125286,6 +125297,7 @@
                             "components": {
                               "minItems": 2,
                               "maxItems": 2,
+                              "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
                               "type": "array",
                               "items": {
                                 "anyOf": [
@@ -126034,6 +126046,8 @@
                             "algorithm": {
                               "minItems": 2,
                               "maxItems": 2,
+                              "uniqueItems": true,
+                              "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
                               "type": "array",
                               "items": {
                                 "anyOf": [
@@ -126051,6 +126065,7 @@
                             "components": {
                               "minItems": 2,
                               "maxItems": 2,
+                              "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
                               "type": "array",
                               "items": {
                                 "anyOf": [
@@ -168102,6 +168117,8 @@
                                           "algorithm": {
                                             "minItems": 2,
                                             "maxItems": 2,
+                                            "uniqueItems": true,
+                                            "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
                                             "type": "array",
                                             "items": {
                                               "anyOf": [
@@ -168119,6 +168136,7 @@
                                           "components": {
                                             "minItems": 2,
                                             "maxItems": 2,
+                                            "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
                                             "type": "array",
                                             "items": {
                                               "anyOf": [
@@ -169003,6 +169021,8 @@
                                 "algorithm": {
                                   "minItems": 2,
                                   "maxItems": 2,
+                                  "uniqueItems": true,
+                                  "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
                                   "type": "array",
                                   "items": {
                                     "anyOf": [
@@ -169020,6 +169040,7 @@
                                 "components": {
                                   "minItems": 2,
                                   "maxItems": 2,
+                                  "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
                                   "type": "array",
                                   "items": {
                                     "anyOf": [

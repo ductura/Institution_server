@@ -266,4 +266,33 @@ describe("receipt signatures under the policy", () => {
       problem: "policy_invalid",
     });
   });
+
+  it("never lets an impossible instant open the policy", async () => {
+    // Month 13 and February 31 pass the form; Date.parse gives NaN or another day.
+    const legacy = legacyOf(hybridOf(MESSAGE));
+    const policy = { requireHybridFrom: "2027-01-01T00:00:00Z" };
+    for (const signedAt of [
+      "2027-13-01T00:00:00.000000Z",
+      "2027-02-31T00:00:00.000000Z",
+      "2027-01-01T25:00:00.000000Z",
+      "2027-01-01T00:00:00.0000001Z",
+    ]) {
+      expect(
+        await verifyReceiptSignatures(
+          { message: MESSAGE, signature: legacy, signedAt },
+          lookup,
+          policy,
+        ),
+      ).toEqual({ ok: false, problem: "malformed" });
+    }
+    for (const requireHybridFrom of ["2027-13-01T00:00:00Z", "2027-02-31T00:00:00Z"]) {
+      expect(
+        await verifyReceiptSignatures(
+          { message: MESSAGE, signature: legacy, signedAt: SIGNED_AT },
+          lookup,
+          { requireHybridFrom },
+        ),
+      ).toEqual({ ok: false, problem: "policy_invalid" });
+    }
+  });
 });

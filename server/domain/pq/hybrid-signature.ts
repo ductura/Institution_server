@@ -35,6 +35,8 @@ import {
   type SignatureEnvelope,
 } from "../forensics/index.ts";
 
+import { evidenceRecordInstantMs } from "./evidence-record-rfc4998.ts";
+
 export const HYBRID_SIGNATURE_SCHEMA = "ductura-hybrid-signature-v1";
 /** The one list of v1, in this order: the classical part first. */
 export const HYBRID_SIGNATURE_ALGORITHMS = Object.freeze(["Ed25519", "ML-DSA-65"] as const);
@@ -335,7 +337,14 @@ export type ReceiptSignatureVerification =
   | { ok: true; algorithms: readonly HybridSignatureAlgorithm[] }
   | { ok: false; problem: ReceiptSignatureProblem };
 
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/;
+/**
+ * A UTC instant that names a real moment, in milliseconds, or null. The form
+ * alone is not enough: Date.parse gives NaN for month 13, and every
+ * comparison with NaN is false, which would open the policy (an impossible
+ * `signedAt` or `requireHybridFrom` must never count as "before").
+ */
+const instantMs = (text: unknown): number | null =>
+  typeof text === "string" && /\.\d{7,}Z$/.test(text) ? null : evidenceRecordInstantMs(text);
 
 /**
  * The signatures of one receipt: the legacy Ed25519 `signature` and, when
@@ -355,15 +364,17 @@ export async function verifyReceiptSignatures(
   policy: ReceiptSignaturePolicy,
 ): Promise<ReceiptSignatureVerification> {
   const { requireHybridFrom } = policy;
-  if (requireHybridFrom !== null && !INSTANT.test(requireHybridFrom)) {
+  const requiredFromMs = requireHybridFrom === null ? null : instantMs(requireHybridFrom);
+  if (requireHybridFrom !== null && requiredFromMs === null) {
     return { ok: false, problem: "policy_invalid" };
   }
-  if (!INSTANT.test(input.signedAt) || !isEd25519Envelope(input.signature)) {
+  const signedAtMs = instantMs(input.signedAt);
+  if (signedAtMs === null || !isEd25519Envelope(input.signature)) {
     return { ok: false, problem: "malformed" };
   }
   const legacy = input.signature;
   if (input.hybridSignature === undefined) {
-    if (requireHybridFrom !== null && Date.parse(input.signedAt) >= Date.parse(requireHybridFrom)) {
+    if (requiredFromMs !== null && signedAtMs >= requiredFromMs) {
       return { ok: false, problem: "hybrid_required" };
     }
     const key = keys.ed25519(legacy.keyId, legacy.keyVersion);

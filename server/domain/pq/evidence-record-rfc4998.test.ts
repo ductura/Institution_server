@@ -22,6 +22,7 @@ import {
   type EvidenceRecord,
   type EvidenceRecordTimeStampVerifier,
   type HashAlgorithm,
+  evidenceRecordInstantMs,
 } from "./evidence-record-rfc4998.ts";
 
 const hex = (bytes: Uint8Array): string => Buffer.from(bytes).toString("hex");
@@ -35,6 +36,9 @@ function fakeToken(digest: Uint8Array, genTime: string): Uint8Array {
   const body = [0x04, digest.length, ...digest, 0x0c, time.length, ...time];
   return Uint8Array.of(0x30, body.length, ...body);
 }
+/** The verification time of the tests: after every genTime used here. */
+const NOW = "2030-01-01T00:00:00Z";
+
 const fakeVerifier: EvidenceRecordTimeStampVerifier = (token, expected) => {
   const length = token[3]!;
   const digest = token.subarray(4, 4 + length);
@@ -205,7 +209,7 @@ describe("evidence record verification (RFC 4998 section 5.3)", () => {
         stamp("sha-256", tree.root, "2026-01-01T00:00:00Z", mine.reducedHashtree),
       ),
     );
-    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier)).toEqual({
+    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier, NOW)).toEqual({
       ok: true,
       value: {
         chains: 1,
@@ -218,12 +222,12 @@ describe("evidence record verification (RFC 4998 section 5.3)", () => {
 
   it("verifies a single-leaf record and fails when the data object hash is wrong", () => {
     const record = firstRecord();
-    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier).ok).toBe(true);
+    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier, NOW).ok).toBe(true);
     const wrong = { "sha-256": sha256("another document") };
-    expect(verifyEvidenceRecord(record, wrong, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(record, wrong, fakeVerifier, NOW)).toMatchObject({
       error: { code: "TIME_STAMP_REJECTED" },
     });
-    expect(verifyEvidenceRecord(record, {}, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(record, {}, fakeVerifier, NOW)).toMatchObject({
       error: { code: "DATA_OBJECT_HASH_MISSING" },
     });
   });
@@ -236,7 +240,7 @@ describe("evidence record verification (RFC 4998 section 5.3)", () => {
       ),
     );
     const wrong = { "sha-256": sha256("tampered") };
-    expect(verifyEvidenceRecord(record, wrong, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(record, wrong, fakeVerifier, NOW)).toMatchObject({
       error: { code: "LEAF_NOT_IN_FIRST_LIST" },
     });
   });
@@ -248,7 +252,7 @@ describe("evidence record verification (RFC 4998 section 5.3)", () => {
     );
     expect(record.archiveTimeStampSequence).toHaveLength(1);
     expect(record.archiveTimeStampSequence[0]).toHaveLength(3);
-    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier, NOW)).toMatchObject({
       ok: true,
       value: { chains: 1, timeStamps: 3, lastGenTime: "2028-01-01T00:00:00Z" },
     });
@@ -257,7 +261,7 @@ describe("evidence record verification (RFC 4998 section 5.3)", () => {
       sha256("not the previous stamp"),
       "2027-01-01T00:00:00Z",
     );
-    expect(verifyEvidenceRecord(broken, HASHES, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(broken, HASHES, fakeVerifier, NOW)).toMatchObject({
       error: { code: "TIME_STAMP_REJECTED" },
     });
   });
@@ -269,7 +273,7 @@ describe("evidence record verification (RFC 4998 section 5.3)", () => {
     record = hashtreeRenewed(record, "sha3-256", "2030-01-01T00:00:00Z");
     expect(record.digestAlgorithms).toEqual(["sha-256", "sha-512", "sha3-256"]);
     expect(record.archiveTimeStampSequence.map((chain) => chain.length)).toEqual([2, 2, 1]);
-    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(record, HASHES, fakeVerifier, NOW)).toMatchObject({
       ok: true,
       value: {
         chains: 3,
@@ -284,38 +288,38 @@ describe("evidence record verification (RFC 4998 section 5.3)", () => {
       sha256("x"),
       "2027-01-01T00:00:00Z",
     );
-    expect(verifyEvidenceRecord(tampered, HASHES, fakeVerifier).ok).toBe(false);
+    expect(verifyEvidenceRecord(tampered, HASHES, fakeVerifier, NOW).ok).toBe(false);
     // A new chain that skipped H(ATSSeq) is refused.
     const skipped = structuredClone(firstRecord());
     skipped.archiveTimeStampSequence.push([
       stamp("sha-512", HASHES["sha-512"]!, "2028-01-01T00:00:00Z"),
     ]);
     skipped.digestAlgorithms = ["sha-256", "sha-512"];
-    expect(verifyEvidenceRecord(skipped, HASHES, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(skipped, HASHES, fakeVerifier, NOW)).toMatchObject({
       error: { code: "TIME_STAMP_REJECTED" },
     });
   });
 
   it("refuses times that go back, unreadable times and a rejecting port", () => {
     const back = timestampRenewed(firstRecord(), "2025-01-01T00:00:00Z");
-    expect(verifyEvidenceRecord(back, HASHES, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(back, HASHES, fakeVerifier, NOW)).toMatchObject({
       error: { code: "TIME_NOT_MONOTONIC" },
     });
     const odd = must(startEvidenceRecord(stamp("sha-256", HASHES["sha-256"]!, "yesterday")));
-    expect(verifyEvidenceRecord(odd, HASHES, fakeVerifier)).toMatchObject({
+    expect(verifyEvidenceRecord(odd, HASHES, fakeVerifier, NOW)).toMatchObject({
       error: { code: "GEN_TIME_INVALID" },
     });
     const reject: EvidenceRecordTimeStampVerifier = () => ({
       ok: false,
       error: { code: "NO", messageKey: "no" },
     });
-    expect(verifyEvidenceRecord(firstRecord(), HASHES, reject)).toMatchObject({
+    expect(verifyEvidenceRecord(firstRecord(), HASHES, reject, NOW)).toMatchObject({
       error: { code: "TIME_STAMP_REJECTED" },
     });
     const throwing: EvidenceRecordTimeStampVerifier = () => {
       throw new Error("boom");
     };
-    expect(verifyEvidenceRecord(firstRecord(), HASHES, throwing)).toMatchObject({ ok: false });
+    expect(verifyEvidenceRecord(firstRecord(), HASHES, throwing, NOW)).toMatchObject({ ok: false });
   });
 });
 
@@ -376,7 +380,7 @@ describe("DER form", () => {
     expect(hex(must(encodeEvidenceRecord(decoded)))).toBe(hex(der));
     const sequence = must(encodeArchiveTimeStampSequence(record.archiveTimeStampSequence));
     expect(must(decodeArchiveTimeStampSequence(sequence))).toEqual(record.archiveTimeStampSequence);
-    expect(verifyEvidenceRecord(decoded, HASHES, fakeVerifier).ok).toBe(true);
+    expect(verifyEvidenceRecord(decoded, HASHES, fakeVerifier, NOW).ok).toBe(true);
   });
 
   it("refuses indefinite length, trailing bytes, non-minimal length and a wrong tag", () => {
@@ -441,5 +445,77 @@ describe("DER form", () => {
     expect(encodeEvidenceRecord({ ...known, archiveTimeStampSequence: [] })).toMatchObject({
       ok: false,
     });
+  });
+});
+
+describe("the instant each stamp must be valid at (RFC 4998 section 5.3)", () => {
+  /** Like fakeVerifier, but a stamp of 2026 is from a TSA whose certificate ends on 2027-06-01. */
+  const expiring: EvidenceRecordTimeStampVerifier = (token, expected, alg, validAt) => {
+    const answer = fakeVerifier(token, expected, alg, validAt);
+    if (!answer.ok) return answer;
+    const expired =
+      answer.value.genTime.startsWith("2026-") &&
+      Date.parse(validAt) >= Date.parse("2027-06-01T00:00:00Z");
+    return expired ? { ok: false, error: { code: "TSA_EXPIRED", messageKey: "x" } } : answer;
+  };
+
+  it("asks for each stamp at the genTime of the next and for the last at now", () => {
+    const seen: string[] = [];
+    const spy: EvidenceRecordTimeStampVerifier = (token, expected, alg, validAt) => {
+      const answer = fakeVerifier(token, expected, alg, validAt);
+      seen.push(`${answer.ok ? answer.value.genTime : "?"}@${validAt}`);
+      return answer;
+    };
+    const record = timestampRenewed(
+      timestampRenewed(firstRecord(), "2027-01-01T00:00:00Z"),
+      "2028-01-01T00:00:00Z",
+    );
+    expect(verifyEvidenceRecord(record, HASHES, spy, NOW).ok).toBe(true);
+    expect(seen).toEqual([
+      `2028-01-01T00:00:00Z@${NOW}`,
+      "2027-01-01T00:00:00Z@2028-01-01T00:00:00Z",
+      "2026-01-01T00:00:00Z@2027-01-01T00:00:00Z",
+    ]);
+  });
+
+  it("keeps a stamp valid after its certificate expired when a renewal covered it in time", () => {
+    const renewed = timestampRenewed(firstRecord(), "2027-01-01T00:00:00Z");
+    expect(verifyEvidenceRecord(renewed, HASHES, expiring, NOW).ok).toBe(true);
+  });
+
+  it("refuses a stamp whose certificate expired before any renewal covered it", () => {
+    expect(verifyEvidenceRecord(firstRecord(), HASHES, expiring, NOW)).toMatchObject({
+      ok: false,
+      error: { code: "TIME_STAMP_REJECTED" },
+    });
+    const late = timestampRenewed(firstRecord(), "2027-07-01T00:00:00Z");
+    expect(verifyEvidenceRecord(late, HASHES, expiring, NOW)).toMatchObject({
+      ok: false,
+      error: { code: "TIME_STAMP_REJECTED" },
+    });
+  });
+
+  it("refuses a genTime after the verification time", () => {
+    expect(
+      verifyEvidenceRecord(firstRecord(), HASHES, fakeVerifier, "2025-12-31T23:59:59Z"),
+    ).toMatchObject({ ok: false, error: { code: "TIME_NOT_MONOTONIC" } });
+  });
+
+  it("refuses days that do not exist, in now and in a genTime", () => {
+    for (const now of ["2027-13-01T00:00:00Z", "2027-02-31T00:00:00Z", "2027-01-01T24:00:00Z"]) {
+      expect(verifyEvidenceRecord(firstRecord(), HASHES, fakeVerifier, now)).toMatchObject({
+        ok: false,
+        error: { code: "GEN_TIME_INVALID" },
+      });
+    }
+    const impossible = must(
+      startEvidenceRecord(stamp("sha-256", HASHES["sha-256"]!, "2026-02-30T00:00:00Z")),
+    );
+    expect(verifyEvidenceRecord(impossible, HASHES, fakeVerifier, NOW)).toMatchObject({
+      ok: false,
+      error: { code: "GEN_TIME_INVALID" },
+    });
+    expect(evidenceRecordInstantMs("2028-02-29T12:00:00.5Z")).toBe(Date.UTC(2028, 1, 29, 12) + 500);
+    expect(evidenceRecordInstantMs("2027-02-29T12:00:00Z")).toBeNull();
   });
 });

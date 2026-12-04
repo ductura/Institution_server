@@ -33,3 +33,7 @@ Samo verzije dokaznog zapisa po danu u pohrani, kroz port `store` (planirano `Da
 ## Što ne smije uvoziti
 
 Kao područje `evidence`: samo `domain` (i `settings`, `log`, `metrics`, `database`, `external/storage` kroz njihov `index.ts`; ovdje se koristi samo `domain`). Ne uvozi `external/tsa` ni `external/keys`: portovi su tipovi u `renewal.ts`.
+
+## Vrijeme provjere žiga (RFC 4998 §5.3)
+
+Port `verifyTimeStamp` dobiva i trenutak `validAt` u kojem žig mora vrijediti: za zadnji arhivski žig to je sadašnji trenutak (`now` servisa), a za svaki raniji genTime sljedećeg. Lanac certifikata TSA-a, opoziv i algoritme port provjerava u tom trenutku, ne prema satu poziva. Zato žig kojem je certifikat istekao nakon što ga je obnova pokrila ostaje valjan, a obnova koja je zakasnila ne prolazi. Adapter porta (CMS, `external/tsa`) mora poštovati `validAt`.

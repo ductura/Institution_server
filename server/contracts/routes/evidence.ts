@@ -79,13 +79,19 @@ const MlDsaEnvelope = closed({
 });
 export const HybridSignature = closed({
   hybridSchema: Type.Literal("ductura-hybrid-signature-v1"),
+  // Exactly ["Ed25519", "ML-DSA-65"] in this order, and one envelope per entry in the
+  // same order (isHybridSignatureV1). The contract generator has no tuples, so the
+  // order is in `description`; a reader must refuse any other list.
   algorithm: Type.Array(Type.Union([Type.Literal("Ed25519"), Type.Literal("ML-DSA-65")]), {
     minItems: 2,
     maxItems: 2,
+    uniqueItems: true,
+    description: 'Exactly ["Ed25519", "ML-DSA-65"], in this order.',
   }),
   components: Type.Array(Type.Union([Ed25519Envelope, MlDsaEnvelope]), {
     minItems: 2,
     maxItems: 2,
+    description: "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
   }),
 });
 
