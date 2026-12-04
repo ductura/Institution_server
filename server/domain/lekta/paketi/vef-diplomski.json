@@ -1,0 +1,228 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "vef",
+  "profil": "vef-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vef/drafts/vef.json",
+      "sha256": "8e7c77a050ce4ea34d9cefe8f1d39d26422926c0580c0a83943dd7ba58d625d6"
+    },
+    {
+      "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+      "sha256": "de34916f3ddac1bb5b6140b957a8ad9ca27662650d6498c0c1e2bfbf3a8f4ece",
+      "sourceId": "vef-naputak-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vef-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "potrebno koristiti font Times New Roman, velicine 12",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 4. Tehnicke upute za izradu diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "potrebno koristiti font Times New Roman, velicine 12",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 4. Tehnicke upute za izradu diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "A4, 210 x 297 mm), s marginama od 2,5 cm (lijevo i desno) i proredom 1,5",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 4. Tehnicke upute za izradu diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "A4, 210 x 297 mm), s marginama od 2,5 cm (lijevo i desno) i proredom 1,5",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 4. Tehnicke upute za izradu diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve stranice teksta (pocevsi od Uvoda) trebaju biti numerirane u",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 4. Tehnicke upute za izradu diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 10. Sadrzaj / odjeljak 11. Poglavlja diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Na sljedeoj stranici slijedi sadrzaj, prema primjeru",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 10. Sadrzaj / odjeljak 11. Poglavlja diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijevo i desno)",
+      "vrijednost": {
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (lijevo i desno)",
+      "category": "format",
+      "quote": "A4, 210 x 297 mm), s marginama od 2,5 cm (lijevo i desno) i proredom 1,5",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+    },
+    {
+      "id": "vef-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (stranice)",
+      "vrijednost": {
+        "min": 25
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+      },
+      "ruleId": "vef-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (stranice)",
+      "category": "scope",
+      "quote": "minimalno 25 stranica",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 4. Tehnicke upute za izradu diplomskog rada"
+    },
+    {
+      "id": "vef-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina, prema Veterinarskom arhivu)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 20. Nacin pisanja literature"
+      },
+      "ruleId": "vef-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina, prema Veterinarskom arhivu)",
+      "category": "citation",
+      "quote": "Opazeno je da s porastom tjelesne mase raste i rizik za pojavu bolesti krvozilnog sustava (BLACK,",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 20. Nacin pisanja literature"
+    },
+    {
+      "id": "vef-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline znanstvenog diplomskog rada",
+      "vrijednost": [
+        "uvod",
+        "pregled rezultata dosadasnjih istrazivanja",
+        "materijal i metode",
+        "rezultati",
+        "rasprava",
+        "zakljucci",
+        "literatura",
+        "sazetak",
+        "summary",
+        "zivotopis"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "odjeljak 11. Poglavlja diplomskog rada / odjeljak 12. Znanstveni diplomski rad"
+      },
+      "ruleId": "vef-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline znanstvenog diplomskog rada",
+      "category": "structure",
+      "quote": "Znanstveni diplomski rad treba sadrzavati:",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "odjeljak 11. Poglavlja diplomskog rada / odjeljak 12. Znanstveni diplomski rad"
+    }
+  ]
+}

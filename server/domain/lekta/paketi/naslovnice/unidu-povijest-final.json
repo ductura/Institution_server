@@ -1,0 +1,111 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "unidu-povijest-final",
+  "fakultet": "unidu",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Sveuciliste u Dubrovniku: zavrsni rad (Odjel za humanisticke studije)",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.unidu.hr/wp-content/plugins/quarascope/download.php?file=7709",
+  "sourcePage": 2,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 18,
+      "uppercase": true,
+      "label": "Naziv sveucilista",
+      "fixedText": "Sveuciliste u Dubrovniku"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "sizePt": 16,
+      "label": "Naziv odjela",
+      "fixedText": "Odjel za humanisticke studije"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "sizePt": 16,
+      "label": "Naziv studija",
+      "fixedText": "Preddiplomski studij \"Povijest Jadrana i Mediterana\""
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "sizePt": 14,
+      "label": "Vrsta rada",
+      "fixedText": "Zavrsni rad"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "sizePt": 16,
+      "label": "Student"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "sizePt": 16,
+      "label": "Mentor"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "sizePt": 16,
+      "label": "Komentor"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Mjesto i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+      "sha256": "be4bc778e16ba824881220957514f48b3566b7b90c9f9a2c0adc149b5c786a5a",
+      "sourceId": "unidu-povijest-upute"
+    }
+  ],
+  "lokator": "unidu-povijest-final"
+}

@@ -1,0 +1,85 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "zsem-graduate",
+  "fakultet": "zsem",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Zagrebačka škola ekonomije i managementa: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://zsem.hr/wp-content/uploads/2024/11/PRAVILNIK-O-DIPLOMSKOM-RADU-svibanj-2023-1.pdf",
+  "sourcePage": 10,
+  "margineCm": {
+    "top": 0,
+    "right": 0,
+    "bottom": 0,
+    "left": 0
+  },
+  "polja": [
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "uppercase": true,
+      "fixedText": "ZAGREBAČKA ŠKOLA EKONOMIJE I MANAGEMENTA\nZAGREB"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "align": "center",
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "align": "center",
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "align": "center",
+      "uppercase": true,
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "align": "center",
+      "fixedText": "Strucnog diplomskog studija, MBA programa"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Zagreb, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+      "sha256": "14cbc4cdbbffae19d900bb8cc806a69bb20c8615b005b9e29ec040554108e7f0",
+      "sourceId": "zsem-pravilnik-diplomski-2023"
+    }
+  ],
+  "lokator": "zsem-graduate"
+}

@@ -1,0 +1,193 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "simet",
+  "profil": "simet-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/simet/drafts/simet-zavrsni.json",
+      "sha256": "bfbc60c51e2b5df3d9855752b6b8a31ee6a3e476ba5550d37aa80c852b281dab"
+    },
+    {
+      "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+      "sha256": "5350853e639a4f66d09c5ea6664eee96e317bbe8569b053632050ed52c16ec3d",
+      "sourceId": "simet-pravilnik-studiranje"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "simet-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, t.6 Izgled teksta (str. 45)"
+      },
+      "ruleId": "simet-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše u Times New Roman 12, jednostruki prored, osim dijelova označenih sa * koji se pišu veličinom slova 14.",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, t.6 Izgled teksta (str. 45)",
+      "scored": true
+    },
+    {
+      "id": "simet-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, t.6 Izgled teksta (str. 45)"
+      },
+      "ruleId": "simet-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše u Times New Roman 12, jednostruki prored, osim dijelova označenih sa * koji se pišu veličinom slova 14.",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, t.6 Izgled teksta (str. 45)",
+      "scored": true
+    },
+    {
+      "id": "simet-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (jednostruki)",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, t.6 Izgled teksta (str. 45)"
+      },
+      "ruleId": "simet-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (jednostruki)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše u Times New Roman 12, jednostruki prored, osim dijelova označenih sa * koji se pišu veličinom slova 14.",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, t.6 Izgled teksta (str. 45)",
+      "scored": true
+    },
+    {
+      "id": "simet-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "A4 format",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, Shema izgleda zavrsnog rada, t.1 (str. 44)"
+      },
+      "ruleId": "simet-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "A4 format",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Format rada A4. Spiralni uvez. Svi prilozi manji od formata A4 moraju se lijepiti na listove formata A4, a veći presaviti na format A4.",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, Shema izgleda zavrsnog rada, t.1 (str. 44)",
+      "scored": true
+    },
+    {
+      "id": "simet-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, Shema, t.3 (str. 44)"
+      },
+      "ruleId": "simet-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Sve stranice i prilozi moraju biti numerirani.",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, Shema, t.3 (str. 44)",
+      "scored": true
+    },
+    {
+      "id": "simet-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najvise 30 str.)",
+      "vrijednost": {
+        "max": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, cl. XI (str. 40)"
+      },
+      "ruleId": "simet-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najvise 30 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad, obima maksimalno 30 stranica pisanih u Times New Roman 12 na hrvatskom jeziku, jednostruki prored, ovjeren potpisom voditelja (i suvoditelja ako je imenovan) predaje se u Studentsku referadu.",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, cl. XI (str. 40)",
+      "scored": true
+    },
+    {
+      "id": "simet-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "abstractHr",
+          "label": "sazetak na hrvatskom",
+          "terms": ["sažetak", "sazetak"]
+        },
+        {
+          "key": "abstractEn",
+          "label": "abstract na engleskom",
+          "terms": ["abstract", "summary"]
+        },
+        {
+          "key": "keywordsHr",
+          "label": "kljucne rijeci",
+          "terms": ["ključne riječi", "kljucne rijeci"]
+        },
+        {
+          "key": "keywordsEn",
+          "label": "keywords",
+          "terms": ["keywords", "key words"]
+        },
+        {
+          "key": "cv",
+          "label": "zivotopis",
+          "terms": ["životopis", "zivotopis", "curriculum"]
+        },
+        {
+          "key": "refs",
+          "label": "popis literature",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, t.8 Sadrzaj zavrsnog rada (str. 45)"
+      },
+      "ruleId": "simet-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Završni rad mora sadržavati naslov završnog rada na hrvatskom i engleskom jeziku, te sažetak i ključne riječi na hrvatskom i engleskom jeziku, kao i životopis studenta i popis literature.",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, t.8 Sadrzaj zavrsnog rada (str. 45)",
+      "scored": true
+    }
+  ]
+}

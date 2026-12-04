@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "unidu-umjetnost-graduate",
+  "fakultet": "unidu",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Sveuciliste u Dubrovniku: diplomski rad (Odjel za umjetnost i restauraciju)",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.unidu.hr/wp-content/plugins/quarascope/download.php?file=2333",
+  "sourcePage": 3,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 18,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv sveucilista",
+      "fixedText": "Sveuciliste u Dubrovniku"
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "confidence": 1
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "sizePt": 16,
+      "label": "Naziv odjela",
+      "fixedText": "Odjel za umjetnost i restauraciju"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Ime i prezime kandidata"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Vrsta rada",
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "align": "center",
+      "sizePt": 16,
+      "label": "Mentor"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "align": "center",
+      "sizePt": 16,
+      "label": "Komentor"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Mjesto i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+      "sha256": "b32d0ccdbeee0feee481322968511f37442c5a1caec3df968cb568ffbf1ef138",
+      "sourceId": "unidu-umjetnost-naputak"
+    }
+  ],
+  "lokator": "unidu-umjetnost-graduate"
+}
