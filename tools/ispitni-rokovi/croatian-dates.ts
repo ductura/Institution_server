@@ -126,3 +126,49 @@ export function parseNamedRange(text: string): DateRange | null {
   const endsOn = isoDate(year, endMonth, Number(m[3]));
   return startsOn !== null && endsOn !== null ? { startsOn, endsOn } : null;
 }
+
+/** `HH:MM`, or null unless the hour is 0-23 and the minute 0-59. */
+export function isoTime(hour: number, minute: number): string | null {
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return null;
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+/** A leap year, so a day without a year (`29.2.`) is judged only by its month. */
+const ANY_YEAR = 2028;
+
+/**
+ * The one check every date and time of a source passes, whichever rule reads it: each
+ * date or time written in the text must exist (31 February, 31 June, `25.99 sati` do
+ * not). A date without a year is judged by its month alone; its year is checked where
+ * a rule gives it one. Returns one problem line per impossible value.
+ */
+export function impossibleDatesAndTimes(text: string): string[] {
+  const flat = normalizeText(text.replace(/\n/g, " "));
+  const found: string[] = [];
+  const date = (year: number, month: number, day: number, what: string) => {
+    if (isoDate(year, month, day) === null) found.push(`nemoguć datum „${what}”`);
+  };
+  // `1. 10. 2026.`, `22.1.2027.`; `28.12.2026.`
+  for (const m of flat.matchAll(/(?<![\d.])(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})(?!\d)/g)) {
+    date(Number(m[3]), Number(m[2]), Number(m[1]), m[0]);
+  }
+  // `25.1.`, `1.–26.2.` without a year (and not followed by one).
+  for (const m of flat.matchAll(/(?<![\d.])(\d{1,2})\.(\d{1,2})\.(?! ?\d)/g)) {
+    date(ANY_YEAR, Number(m[2]), Number(m[1]), m[0]);
+  }
+  // `5. veljače 2027.`, `31. veljače` (a named month, with or without a year).
+  const named = new RegExp(`(?<![\\d.])(\\d{1,2})\\. (${MONTH_NAME_PATTERN})(?: (\\d{4}))?`, "gi");
+  for (const m of flat.matchAll(named)) {
+    const month = monthFromName(m[2] ?? "") ?? 0;
+    date(m[3] !== undefined ? Number(m[3]) : ANY_YEAR, month, Number(m[1]), m[0]);
+  }
+  // `23.59 sati`, `8:00`, `20:00 sati`, `do 12 sati`.
+  for (const m of flat.matchAll(/(?<![\d.:])(\d{1,2})[.:](\d{2})(?: ?sati|(?<=:\d{2}))/g)) {
+    if (isoTime(Number(m[1]), Number(m[2])) === null) found.push(`nemoguće vrijeme „${m[0]}”`);
+  }
+  for (const m of flat.matchAll(/(?<![\d.:])(\d{1,2}) sati/g)) {
+    if (isoTime(Number(m[1]), 0) === null) found.push(`nemoguće vrijeme „${m[0]}”`);
+  }
+  return found;
+}

@@ -5,11 +5,12 @@ import { describe, expect, it } from "vitest";
 import { normalizeText } from "./croatian-dates.ts";
 import { htmlToText } from "./html-text.ts";
 import { pdfToText } from "./pdf-text.ts";
-import { describeUnread, findUnread, flatten, RESTRICTION_WORDS } from "./unread-rest.ts";
+import { describeUnread, findUnread, flatten } from "./unread-rest.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
 const ENTRY = /\d{1,2}\.–\d{1,2}\.\d{1,2}\. ZIMSKI ISPITNI ROK/g;
-const ITEM = /^(?:\d{1,2}\.|[A-Z]+ \d{4}\.$)/;
+const KNOWN = /\d{1,2}\. blagdan/g;
+const MONTH = /[A-Z]+ \d{4}\./;
 
 describe("flatten", () => {
   it("gives exactly the normalised text the rules match on, for every saved snapshot", async () => {
@@ -18,7 +19,7 @@ describe("flatten", () => {
       pdf,
       htmlToText(fixture("fpz-ispitni-rokovi.html").toString("utf8")),
       htmlToText(fixture("erf-ispiti.html").toString("utf8")),
-      "  a  b .\n24.-\n28.8. – x−y  ",
+      "  a  b .\n24.-\n28.8. – x−y  ",
     ]) {
       const flat = flatten(raw);
       expect(flat.text).toBe(normalizeText(raw));
@@ -36,16 +37,15 @@ describe("flatten", () => {
   });
 });
 
-describe("findUnread: text a rule did not consume never vanishes", () => {
-  const run = (raw: string) =>
-    findUnread(flatten(raw), [ENTRY], { nextLineStarts: ITEM, restriction: RESTRICTION_WORDS });
+describe("findUnread: a whitelist, every line is read in full or goes to a person", () => {
+  const run = (raw: string) => findUnread(raw, { entries: [ENTRY, KNOWN], lines: [MONTH] });
 
-  it("accepts an entry whose lines hold nothing else, or only punctuation", () => {
-    expect(run("1.–26.2. ZIMSKI ISPITNI ROK\nOZUJAK 2027.")).toEqual([]);
-    expect(run("(1.–26.2. ZIMSKI ISPITNI ROK).\n3. blagdan")).toEqual([]);
+  it("accepts lines read in full by an entry or a known line, with only separators left", () => {
+    expect(run("1.–26.2. ZIMSKI ISPITNI ROK\nOZUJAK 2027.\n\n3. blagdan")).toEqual([]);
+    expect(run("1.–26.2. ZIMSKI\nISPITNI ROK.\n3. blagdan;")).toEqual([]);
   });
 
-  it("reports text after, before and inside a wrapped entry", () => {
+  it("reports text after, before and inside a wrapped entry, brackets included", () => {
     expect(run("1.–26.2. ZIMSKI ISPITNI ROK (samo za diplomske studije)")).toEqual([
       { kind: "rest", text: "(samo za diplomske studije)" },
     ]);
@@ -55,30 +55,36 @@ describe("findUnread: text a rule did not consume never vanishes", () => {
     expect(run("1.–26.2. ZIMSKI\nISPITNI ROK 2. god.")).toEqual([
       { kind: "rest", text: "2. god." },
     ]);
+    expect(run("(1.–26.2. ZIMSKI ISPITNI ROK)")).toEqual([{ kind: "rest", text: "( )" }]);
   });
 
-  it("reports a line under an entry that does not start a new item", () => {
-    expect(run("1.–26.2. ZIMSKI ISPITNI ROK\n(diplomski studij)\n3. blagdan")).toEqual([
-      { kind: "continuation", text: "(diplomski studij)" },
-    ]);
+  it("reports every line no rule reads, whatever its words, wherever it is", () => {
+    for (const line of [
+      "Isključivo za redovite studente.",
+      "(diplomski studij)",
+      "nema nastave",
+      "Rokovi vrijede samo za ponavljače.",
+      "7",
+    ]) {
+      expect(run(`1.–26.2. ZIMSKI ISPITNI ROK\n${line}\n3. blagdan`), line).toEqual([
+        { kind: "unknown", text: line },
+      ]);
+      expect(run(`${line}\n\nOZUJAK 2027.`), line).toEqual([{ kind: "unknown", text: line }]);
+    }
   });
 
-  it("reports a restriction on a line no rule read, wherever it is", () => {
-    expect(run("Rokovi vrijede samo za ponavljače.\n\n1.–26.2. ZIMSKI ISPITNI ROK")).toEqual([
-      { kind: "restriction", text: "Rokovi vrijede samo za ponavljače." },
+  it("matches a known line only in full", () => {
+    expect(run("OZUJAK 2027. samo za ponavljače")).toEqual([
+      { kind: "unknown", text: "OZUJAK 2027. samo za ponavljače" },
     ]);
-    expect(run("3. blagdan\nnema nastave")).toEqual([]);
   });
 
   it("describes each kind in the same words for every source", () => {
     expect(describeUnread("X", { kind: "rest", text: "a" })).toBe(
       "X: ostatak retka uz prepoznati unos nije prepoznat: „a”",
     );
-    expect(describeUnread("X", { kind: "continuation", text: "b".repeat(200) })).toMatch(
-      /^X: redak ispod prepoznatog unosa nije prepoznat: „b{157}…”$/,
-    );
-    expect(describeUnread("X", { kind: "restriction", text: "c" })).toContain(
-      "redak s ograničenjem nije prepoznat",
+    expect(describeUnread("X", { kind: "unknown", text: "b".repeat(200) })).toMatch(
+      /^X: redak nije prepoznat: „b{157}…”$/,
     );
   });
 });

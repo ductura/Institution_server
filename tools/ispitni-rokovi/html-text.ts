@@ -39,6 +39,50 @@ export function htmlToText(html: string): string {
   const withoutCode = html
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ");
-  const withBreaks = withoutCode.replace(BLOCK, "\n").replace(/<[^>]*>/g, "");
+  // Line breaks in the HTML source are blanks like any other; only block tags break lines,
+  // so a paragraph wrapped in the source is still one line of text.
+  const withBreaks = withoutCode
+    .replace(/\s+/g, " ")
+    .replace(BLOCK, "\n")
+    .replace(/<[^>]*>/g, "");
   return decodeEntities(withBreaks);
+}
+
+const DIV = /<div\b[^>]*>|<\/div\s*>/gi;
+const CLASS = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+
+/**
+ * HTML of the one `<div>` with the class `classToken` whose text starts with the line
+ * `heading`: the content element of a page. What lies outside it is the site's header,
+ * menus and footer. An element that is never closed runs to the end of the page. Null
+ * when no such element exists or when there is more than one (the page changed shape).
+ */
+export function contentElement(html: string, classToken: string, heading: string): string | null {
+  const source = html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ");
+  const tags = [...source.matchAll(DIV)];
+  const found: string[] = [];
+  tags.forEach((tag, index) => {
+    if (tag[0].startsWith("</")) return;
+    const cls = CLASS.exec(tag[0]);
+    const tokens = (cls?.[1] ?? cls?.[2] ?? cls?.[3] ?? "").split(/\s+/);
+    if (!tokens.includes(classToken)) return;
+    let depth = 0;
+    let end = source.length;
+    for (const next of tags.slice(index)) {
+      depth += next[0].startsWith("</") ? -1 : 1;
+      if (depth === 0) {
+        end = next.index;
+        break;
+      }
+    }
+    const inner = source.slice(tag.index + tag[0].length, end);
+    const first = htmlToText(inner)
+      .split("\n")
+      .map((line) => line.replace(/\s+/g, " ").trim())
+      .find((line) => line !== "");
+    if (first === heading) found.push(inner);
+  });
+  return found.length === 1 ? (found[0] ?? null) : null;
 }

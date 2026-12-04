@@ -83,6 +83,29 @@ describe("checkTerms", () => {
     expect(out.findings.map((f) => f.code)).toEqual(["DUPLICATE_ID", "INVALID_DATE"]);
   });
 
+  it("drops a day or a time that does not exist, whatever rule produced it", () => {
+    const out = checkTerms(
+      [
+        term("feb", "2027-02-01", "2027-02-29"),
+        term("jun", "2027-06-31", "2027-07-02"),
+        term("ok", "2027-04-17", "2027-04-17"),
+        { ...term("late", "2027-04-17", "2027-04-17"), localTimeNote: "08:00–24:00" },
+        { ...term("minute", "2027-04-17", "2027-04-17"), localTimeNote: "08:60–20:00" },
+        { ...term("back", "2027-04-17", "2027-04-17"), localTimeNote: "20:00–08:00" },
+        { ...term("time", "2027-04-17", "2027-04-17"), localTimeNote: "08:00–20:00" },
+      ],
+      WINDOW,
+    );
+    expect(out.terms.map((t) => t.id)).toEqual(["ok", "time"]);
+    expect(out.findings.map((f) => [f.code, f.termId])).toEqual([
+      ["INVALID_DATE", "feb"],
+      ["INVALID_DATE", "jun"],
+      ["INVALID_DATE", "late"],
+      ["INVALID_DATE", "minute"],
+      ["INVALID_DATE", "back"],
+    ]);
+  });
+
   it("skips the year check when the academic year is unknown", () => {
     expect(checkTerms([term("a", "1999-01-01", "1999-01-02")], null).findings).toEqual([]);
   });

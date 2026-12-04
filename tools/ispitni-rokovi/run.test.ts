@@ -346,6 +346,11 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
   const FPZ_PAGE = "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/";
   const PDF = "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf";
   const erf = () => fixture("erf-ispiti.html").toString("utf8");
+  /** ERF page with `html` added at the end of its content element. */
+  const erfWith = (html: string) => erf().replace("</div>\n</body>", `${html}</div>\n</body>`);
+  /** FPZ page with `html` added inside its content element, before the file table. */
+  const inFpzContent = (html: string) => (page: string) =>
+    page.replace("<p><table", `${html}<p><table`);
   const runErf = (html: string) =>
     runCollector({
       sources,
@@ -465,11 +470,9 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
   it("reports a second FPZ registration announcement instead of reading only the first", async () => {
     const out = await fpz(
       (t) => t,
-      (h) =>
-        h.replace(
-          "</body>",
-          "<p>Ispiti za kolegije ljetnog semestra moći će se prijavljivat od 1. lipnja 2027.</p></body>",
-        ),
+      inFpzContent(
+        "<p>Ispiti za kolegije ljetnog semestra moći će se prijavljivat od 1. lipnja 2027.</p>",
+      ),
     );
     expect(out.problems.join(" ")).toContain("više najava prijave");
   });
@@ -505,8 +508,8 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
 
     it("ERF: an unread line that carries a date", async () => {
       await expectManual(
-        erf().replace("</body>", "<p>Napomena: dodatni termin 3.3.2027. za ponavljače</p></body>"),
-        "redak s podacima o rokovima nije prepoznat: „Napomena: dodatni termin 3.3.2027.",
+        erfWith("<p>Napomena: dodatni termin 3.3.2027. za ponavljače</p>"),
+        "ERF: redak nije prepoznat: „Napomena: dodatni termin 3.3.2027. za ponavljače”",
       );
     });
 
@@ -520,7 +523,7 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       ]) {
         await expectManual(
           erf().replace("<p>Zimski ispitni rok:", `<p>${restriction}</p><p>Zimski ispitni rok:`),
-          `redak s ograničenjem nije prepoznat: „${restriction}`,
+          `ERF: redak nije prepoznat: „${restriction}”`,
         );
       }
     });
@@ -528,7 +531,7 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
     it("ERF: the registration rule with changed wording is not read as the old rule", async () => {
       await expectManual(
         erf().replace("do 12 sati zadnjeg", "do 10 sati zadnjeg"),
-        "redak s podacima o rokovima nije prepoznat: „Ispiti se mogu prijaviti",
+        "ERF: redak nije prepoznat: „Ispiti se mogu prijaviti",
       );
       await expectManual(
         erf().replace(
@@ -542,10 +545,7 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
     it("ERF: the registration rule stated twice", async () => {
       const line =
         "<p>Ispiti se mogu prijaviti i odjaviti putem Studomata najkasnije do 12 sati zadnjeg radnog dana prije ispitnog roka, stoga vikendom i/ili blagdanima nije moguće izvršiti prijavu/odjavu ispita ukoliko je riječ o ispitnom roku koji se održava neposredno nakon neradnog dana.</p>";
-      await expectManual(
-        erf().replace("</body>", `${line}</body>`),
-        "pravilo prijave navedeno više puta",
-      );
+      await expectManual(erfWith(line), "pravilo prijave navedeno više puta");
     });
 
     const PERIOD_LINE = "1. – 26.2. ZIMSKI ISPITNI ROK (DVA TERMINA)";
@@ -561,7 +561,9 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       expect(problems).toContain(
         "pisani termini uz „1.–26.2. ZIMSKI ISPITNI ROK (DVA TERMINA)” nisu prepoznati",
       );
-      expect(problems).toContain("tekst o ispitima nije prepoznat (2027.)");
+      expect(problems).toContain(
+        "FPZ PDF: ostatak retka uz prepoznati unos nije prepoznat: „: od 8. do 12. veljače prvi termin i 15.–19.2. drugi termin”",
+      );
     });
 
     it("FPZ PDF: written windows without the word termin after a colon", async () => {
@@ -573,9 +575,7 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       const out = await fpz((t) =>
         t.replace("17.4. IZVANREDNI", "16.4. dodatni ispitni dan\n17.4. IZVANREDNI"),
       );
-      expect(out.problems.join(" ")).toMatch(
-        /tekst o ispitima nije prepoznat \(2027\.\): „[^”]*16\.4\. dodatni ispitni dan”/,
-      );
+      expect(out.problems).toEqual(["FPZ PDF: redak nije prepoznat: „16.4. dodatni ispitni dan”"]);
     });
 
     it("FPZ PDF: a section heading that is not a month", async () => {
@@ -600,7 +600,7 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
 
     it("FPZ PDF: a legend that carries a date is not skipped as a legend", async () => {
       const out = await fpz((t) => t.replace("Legenda:", "Legenda: 1.9."));
-      expect(out.problems.join(" ")).toContain("tekst o ispitima nije prepoznat");
+      expect(out.problems).toEqual(["FPZ PDF: redak nije prepoznat: „Legenda: 1.9.”"]);
     });
 
     it("FPZ page: a changed clause inside the registration announcement", async () => {
@@ -610,7 +610,7 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       );
       const problems = out.problems.join(" ");
       expect(problems).toContain("napomena o prijavi ispita nije pronađena");
-      expect(problems).toContain("FPZ stranica: tekst o ispitima nije prepoznat");
+      expect(problems).toContain("FPZ stranica: redak nije prepoznat: „Ispiti za kolegije zimskog");
     });
 
     it("FPZ page: an extraordinary-period file dated on a day the calendar does not list", async () => {
@@ -628,11 +628,11 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
     it("FPZ page: an exam announcement in an unknown shape", async () => {
       const out = await fpz(
         (t) => t,
-        (h) => h.replace("</body>", "<p>Dodatni ispitni rok: 22. veljače 2027.</p></body>"),
+        inFpzContent("<p>Dodatni ispitni rok: 22. veljače 2027.</p>"),
       );
-      expect(out.problems.join(" ")).toMatch(
-        /FPZ stranica: tekst o ispitima nije prepoznat: „[^”]*Dodatni ispitni rok: 22\. veljače 2027\.”/,
-      );
+      expect(out.problems).toEqual([
+        "FPZ stranica: redak nije prepoznat: „Dodatni ispitni rok: 22. veljače 2027.”",
+      ]);
     });
 
     it("FPZ PDF: a start of classes limited to some programmes is not the year's start", async () => {
@@ -665,22 +665,45 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
         erf().replace(term, `${term} ${RESTRICTION}`),
         `ERF: ograničenje roka nije prepoznato`,
       );
-      for (const [from, to] of [
-        [term, `${term} samo za diplomske studije`],
-        [pre, `${pre} ${RESTRICTION}`],
-        [heading, `${heading} ${RESTRICTION}`],
-        [registration, `${registration} ${RESTRICTION}`],
-        [term, `${RESTRICTION} ${term}`],
-        [pre, `${RESTRICTION} ${pre}`],
+      // A line is read only in full: anything before or after a recognised entry makes the
+      // whole line unknown, and its entry is not read.
+      for (const [from, to, problem] of [
+        [
+          term,
+          `${term} samo za diplomske studije`,
+          "ERF: redak s rokom nije prepoznat: „Zimski ispitni rok",
+        ],
+        [
+          pre,
+          `${pre} ${RESTRICTION}`,
+          "ERF: redak s rokom nije prepoznat: „Zimski ispitni predrok",
+        ],
+        [
+          heading,
+          `${heading} ${RESTRICTION}`,
+          "ERF: naslov roka nije prepoznat: „Ispitni rok (svi studiji)",
+        ],
+        [
+          registration,
+          `${registration} ${RESTRICTION}`,
+          "ERF: redak nije prepoznat: „Ispiti se mogu",
+        ],
+        [
+          term,
+          `${RESTRICTION} ${term}`,
+          `ERF: redak nije prepoznat: „${RESTRICTION} Zimski ispitni rok`,
+        ],
+        [
+          pre,
+          `${RESTRICTION} ${pre}`,
+          `ERF: redak nije prepoznat: „${RESTRICTION} Zimski ispitni predrok`,
+        ],
       ] as const) {
-        await expectManual(
-          erf().replace(from, to),
-          `ERF: ostatak retka uz prepoznati unos nije prepoznat: „${to.includes("(samo") ? RESTRICTION : "samo za diplomske studije"}”`,
-        );
+        await expectManual(erf().replace(from, to), problem);
       }
       await expectManual(
         erf().replace(term, `${term}<br />\n${RESTRICTION}`),
-        `ERF: redak s ograničenjem nije prepoznat: „${RESTRICTION}”`,
+        `ERF: redak nije prepoznat: „${RESTRICTION}”`,
       );
     });
 
@@ -711,15 +734,13 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
     it("FPZ PDF: a restriction on its own line under an entry goes to a person", async () => {
       for (const restriction of [RESTRICTION, "(diplomski studij)"]) {
         const out = await fpz((t) => t.replace(PERIOD_LINE, `${PERIOD_LINE}\n${restriction}`));
-        expect(out.problems).toContain(
-          `FPZ PDF: redak ispod prepoznatog unosa nije prepoznat: „${restriction}”`,
-        );
+        expect(out.problems).toContain(`FPZ PDF: redak nije prepoznat: „${restriction}”`);
       }
       const apart = await fpz((t) =>
         t.replace("10. Dan Fakulteta", "10. Dan Fakulteta\nVrijedi samo za redovite studente."),
       );
       expect(apart.problems).toEqual([
-        "FPZ PDF: redak s ograničenjem nije prepoznat: „Vrijedi samo za redovite studente.”",
+        "FPZ PDF: redak nije prepoznat: „Vrijedi samo za redovite studente.”",
       ]);
     });
 
@@ -743,7 +764,7 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
         [
           "</ul>",
           `</ul><p>${RESTRICTION}</p>`,
-          `FPZ stranica: redak s ograničenjem nije prepoznat: „${RESTRICTION}”`,
+          `FPZ stranica: redak nije prepoznat: „${RESTRICTION}”`,
         ],
       ];
       for (const [from, to, problem] of cases) {
@@ -760,6 +781,157 @@ describe("fail closed: unrecognized, ambiguous or contradictory input goes to ma
       const line = "drugi termin pisanog dijela ispita";
       const out = await fpz((t) => t.replace(line, `${line} ${RESTRICTION}`));
       expect(out.problems).toEqual([`FPZ PDF: ${REST}`]);
+    });
+
+    // SRV#1271 r4795335746: a separate paragraph under a recognised period was dropped.
+    it("ERF: any paragraph no rule reads goes to a person, whatever its words", async () => {
+      for (const paragraph of [
+        "Isključivo za redovite studente.",
+        "Za studente upisane prije 2020. ovo se ne primjenjuje.",
+        "Ponavljači polažu kod predmetnog nastavnika.",
+      ]) {
+        await expectManual(
+          erf().replace(
+            "Ljetni ispitni rok: 7.6. – 9.7.2027.<br />",
+            `Ljetni ispitni rok: 7.6. – 9.7.2027.</p><p>${paragraph}</p><p>`,
+          ),
+          `ERF: redak nije prepoznat: „${paragraph}”`,
+        );
+        await expectManual(
+          erfWith(`<p>${paragraph}</p>`),
+          `ERF: redak nije prepoznat: „${paragraph}”`,
+        );
+      }
+    });
+
+    it("ERF: a known paragraph with a changed word is unknown text", async () => {
+      await expectManual(
+        erf().replace("najviše 4 puta", "najviše 3 puta"),
+        "ERF: redak nije prepoznat: „Ispit iz istog kolegija može se polagati najviše 3 puta.",
+      );
+    });
+
+    it("ERF: only the content element is read, the site around it is not", async () => {
+      const chrome = (inner: string) =>
+        `<html><body><div class="menu"><p>Studiji</p><p>Upisi samo za ponavljače</p></div>${inner}` +
+        `<div class="cms_module"><h3>Ispitni rokovi</h3><p>Ispitni rokovi u ak. god. 2025./2026. (redoviti studiji)</p></div></body></html>`;
+      const element = /<div class="text" >[\s\S]*<\/div>/.exec(erf())?.[0] ?? "";
+      expect(element).toContain("Ispitni rokovi");
+      const out = await runErf(chrome(element));
+      expect(out.report.faculties[0]?.manualReasons).toEqual([]);
+      expect(out.proposals[0]?.terms).toEqual(expected("erf").terms);
+      await expectManual(chrome(""), "ERF: sadržaj stranice („Ispitni rokovi”) nije pronađen");
+      await expectManual(
+        chrome(`${element}${element}`),
+        "ERF: sadržaj stranice („Ispitni rokovi”) nije pronađen ili nije jednoznačan",
+      );
+    });
+
+    it("ERF: an impossible day is never published", async () => {
+      await expectManual(
+        erf().replace("25.1. – 19.2.2027.", "25.1. – 29.2.2027."),
+        "ERF: nemoguć datum „29.2.2027”",
+      );
+      await expectManual(
+        erf().replace("31.5. – 4.6.2027.", "31.6. – 4.7.2027."),
+        "ERF: nemoguć datum „31.6.”",
+      );
+    });
+
+    // SRV#1271 r4795335749: an impossible registration date or time passed unchecked.
+    it("FPZ page: an impossible registration date or time goes to a person", async () => {
+      for (const [from, to, value] of [
+        [". siječnja 2027", ". veljače 2027", ""],
+        ["u 23.59 sati", "u 25.99 sati", "nemoguće vrijeme „25.99 sati”"],
+        ["u 23.59 sati", "u 23.60 sati", "nemoguće vrijeme „23.60 sati”"],
+      ] as const) {
+        const out = await fpz(
+          (t) => t,
+          (h) => h.replace(from, to),
+        );
+        if (value === "") {
+          // 25 February 2027 exists: the note is read with that date.
+          expect(out.problems).toEqual([]);
+          expect(out.registrationNotes[0]?.note).toContain("od 25. veljače 2027. u 23:59");
+          continue;
+        }
+        expect(out.problems, to).toContain(`FPZ stranica: ${value}`);
+        expect(out.problems.join(" "), to).toContain("nemoguć datum ili vrijeme početka prijava");
+        expect(out.registrationNotes, to).toEqual([]);
+      }
+      const february = await fpz(
+        (t) => t,
+        (h) =>
+          h.replace("od 25</span>", "od 31</span>").replace(". siječnja 2027", ". veljače 2027"),
+      );
+      expect(february.problems).toContain("FPZ stranica: nemoguć datum „31. veljače 2027”");
+    });
+
+    it("FPZ: every other date and time of the sources passes the same check", async () => {
+      const cases: [(t: string) => string, (h: string) => string, string][] = [
+        [
+          (t) => t.replace("(8:00 - 20:00 sati)", "(8:00 - 24:00 sati)"),
+          (h) => h,
+          "FPZ PDF: nemoguće vrijeme „24:00 sati”",
+        ],
+        [
+          (t) => t.replace("(8:00 - 20:00 sati)", "(20:00 - 8:00 sati)"),
+          (h) => h,
+          "FPZ PDF: nemoguće vrijeme u „7.11. IZVANREDNI",
+        ],
+        [
+          (t) => t.replace("1. DRŽAVNI BLAGDAN – SVI SVETI", "31. DRŽAVNI BLAGDAN – SVI SVETI"),
+          (h) => h,
+          "FPZ PDF: nemoguć dan „31.” u odjeljku 2026.",
+        ],
+        [
+          (t) => t.replace("studije: 1. 10. 2026.", "studije: 31. 9. 2026."),
+          (h) => h,
+          "FPZ PDF: nemoguć datum „31. 9. 2026”",
+        ],
+        [
+          (t) => t,
+          (h) =>
+            h.replace(
+              '<td class="text-nowrap text-end">2. studenog 2026.',
+              '<td class="text-nowrap text-end">31. studenog 2026.',
+            ),
+          "FPZ stranica: nemoguć datum „31. studenog 2026”",
+        ],
+        [
+          (t) => t,
+          (h) => h.replace("diplomski studiji_07112026.pdf", "diplomski studiji_31112026.pdf"),
+          "FPZ stranica: nemoguć datum u nazivu datoteke",
+        ],
+        [
+          (t) => t,
+          (h) => h.replace("od 15.</b>", "od 30.</b>").replace("do 19. veljače", "do 30. veljače"),
+          "FPZ stranica: nemoguć datum „30. veljače 2027”",
+        ],
+      ];
+      for (const [calendar, page, problem] of cases) {
+        const out = await fpz(calendar, page);
+        expect(out.problems.join(" | "), problem).toContain(problem);
+      }
+    });
+
+    it("FPZ: only the content element of the page is read", async () => {
+      const out = await fpz(
+        (t) => t,
+        (h) =>
+          h.replace(
+            "</body>",
+            "<footer><p>Rokovi vrijede samo za izvanredne studente.</p></footer></body>",
+          ),
+      );
+      expect(out.problems).toEqual([]);
+      const missing = await fpz(
+        (t) => t,
+        (h) => h.replace("cnt-content", "cnt-other"),
+      );
+      expect(missing.problems.join(" ")).toContain(
+        "FPZ stranica: sadržaj („Ispitni rokovi”) nije pronađen",
+      );
     });
 
     it("the saved snapshots leave no unread exam text", async () => {

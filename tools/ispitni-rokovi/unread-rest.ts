@@ -1,10 +1,11 @@
-import { normalizeMapped } from "./croatian-dates.ts";
+import { normalizeMapped, normalizeText } from "./croatian-dates.ts";
 
 /**
- * Fail closed after a rule recognised an entry: what the rule did not consume must never
- * vanish. Shared by every extractor so that a restriction written before, after or under
- * a recognised entry (`(samo za diplomske studije)`) sends the source to a person instead
- * of publishing a broader applicability than the source states.
+ * Whitelist reading, shared by every extractor: a source is accepted only when each of its
+ * lines is read completely, either by a rule that extracts an entry or by a rule for text
+ * known to carry no calendar data. Anything else, wherever it is and whatever it says,
+ * goes to a person. Nothing is judged by keywords, so a restriction in words no rule
+ * foresaw (`Isključivo za redovite studente.`) can never vanish silently.
  */
 
 /** Normalised text (as `normalizeText`) and the source line of each of its characters. */
@@ -21,47 +22,50 @@ export function flatten(raw: string): FlatText {
   return { text, line: from.map((index) => lineAt[index] ?? line) };
 }
 
-/**
- * Words that narrow or widen who an entry applies to. Common to all sources; a source
- * whose surrounding text never uses them may add its own (semester, programme, year).
- */
-export const RESTRICTION_WORDS =
-  /\bsamo\b|isključivo|vrijed|\bva[žz][ie]\b|\bosim\b|\bizuzev|odnos[ie] se na|\bne odnosi/i;
-
-/** Anything but blanks and punctuation is source text that a person must read. */
-const MEANINGFUL = /[\p{L}\p{N}]/u;
+/** What may stay of a line around a read entry: blanks and plain separators only. */
+const SEPARATORS = /^[\s.,;:]*$/;
 
 export type Unread = {
   /**
-   * `rest`: on a line of a recognised entry, before or after it.
-   * `continuation`: the line right under an entry does not start a new item.
-   * `restriction`: a line no rule read names a restriction.
+   * `rest`: on a line of a read entry, before, after or between what the rules read.
+   * `unknown`: a line that no rule reads at all.
    */
-  kind: "rest" | "continuation" | "restriction";
+  kind: "rest" | "unknown";
   text: string;
 };
 
-export type UnreadOptions = {
-  /** How a line that starts a new item begins; any other line under an entry continues it. */
-  nextLineStarts?: RegExp;
-  /** Restriction vocabulary for lines no rule read. */
-  restriction?: RegExp;
+export type Whitelist = {
+  /**
+   * Entries read on the normalised text, where a line break is a blank, so an entry may
+   * wrap over several source lines (a PDF wraps long lines). They must be exact: a rule
+   * that skips over arbitrary text would accept that text unread.
+   */
+  entries?: readonly RegExp[];
+  /** Whole source lines (normalised) known to carry no calendar data, matched in full. */
+  lines?: readonly RegExp[];
 };
 
 const global = (pattern: RegExp) =>
   pattern.global ? pattern : new RegExp(pattern.source, `${pattern.flags}g`);
 
+const whole = (pattern: RegExp) =>
+  new RegExp(`^(?:${pattern.source})$`, pattern.flags.replace(/[gy]/g, ""));
+
 const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
 
-/** Text of `flat` that the `patterns` leave unread, where it may change what they read. */
-export function findUnread(
-  flat: FlatText,
-  patterns: readonly RegExp[],
-  options: UnreadOptions = {},
-): Unread[] {
+/** Every piece of `raw` that the whitelist does not read completely. */
+export function findUnread(raw: string, whitelist: Whitelist): Unread[] {
+  const flat = flatten(raw);
+  const known = new Set<number>();
+  const lineTexts = raw.split("\n").map(normalizeText);
+  const linePatterns = (whitelist.lines ?? []).map(whole);
+  lineTexts.forEach((text, l) => {
+    if (text !== "" && linePatterns.some((pattern) => pattern.test(text))) known.add(l);
+  });
+
   const consumed = new Uint8Array(flat.text.length);
   const touched = new Set<number>();
-  for (const pattern of patterns) {
+  for (const pattern of whitelist.entries ?? []) {
     for (const match of flat.text.matchAll(global(pattern))) {
       if (match[0] === "") continue;
       const start = match.index;
@@ -77,26 +81,12 @@ export function findUnread(
     lines.set(l, (lines.get(l) ?? "") + (consumed[i] ? " " : (flat.text[i] ?? "")));
   }
   const found: Unread[] = [];
-  const order = [...lines.keys()].sort((a, b) => a - b);
-  order.forEach((l, index) => {
+  for (const l of [...lines.keys()].sort((a, b) => a - b)) {
+    if (known.has(l)) continue;
     const text = tidy(lines.get(l) ?? "");
-    if (touched.has(l)) {
-      if (MEANINGFUL.test(text)) found.push({ kind: "rest", text });
-      return;
-    }
-    if (text === "") return;
-    const previous = order[index - 1];
-    if (
-      options.nextLineStarts !== undefined &&
-      previous !== undefined &&
-      touched.has(previous) &&
-      !options.nextLineStarts.test(text)
-    ) {
-      found.push({ kind: "continuation", text });
-    } else if (options.restriction?.test(text) === true) {
-      found.push({ kind: "restriction", text });
-    }
-  });
+    if (SEPARATORS.test(text)) continue;
+    found.push({ kind: touched.has(l) ? "rest" : "unknown", text });
+  }
   return found;
 }
 
@@ -107,8 +97,7 @@ const quote = (text: string) => (text.length > 160 ? `${text.slice(0, 157)}…` 
 export function describeUnread(label: string, unread: Unread): string {
   const what = {
     rest: "ostatak retka uz prepoznati unos nije prepoznat",
-    continuation: "redak ispod prepoznatog unosa nije prepoznat",
-    restriction: "redak s ograničenjem nije prepoznat",
+    unknown: "redak nije prepoznat",
   }[unread.kind];
   return `${label}: ${what}: „${quote(unread.text)}”`;
 }

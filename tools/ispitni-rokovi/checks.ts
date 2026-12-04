@@ -1,3 +1,4 @@
+import { isoDate, isoTime } from "./croatian-dates.ts";
 import type { CheckFinding, Term } from "./types.ts";
 
 export type AcademicWindow = { startsOn: string; endsOn: string };
@@ -12,12 +13,31 @@ export function academicWindow(
   return { startsOn: startOfClasses ?? `${m[1]}-10-01`, endsOn: `${m[2]}-09-30` };
 }
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar day in `YYYY-MM-DD` (the shared check of `isoDate`, not only the shape). */
+const realDay = (value: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return m !== null && isoDate(Number(m[1]), Number(m[2]), Number(m[3])) === value;
+};
+/** `HH:MM–HH:MM` of real times, the end after the start. */
+const realTimes = (value: string) => {
+  const m = /^(\d{2}):(\d{2})–(\d{2}):(\d{2})$/.exec(value);
+  if (m === null) return false;
+  const from = isoTime(Number(m[1]), Number(m[2]));
+  const to = isoTime(Number(m[3]), Number(m[4]));
+  return (
+    from !== null &&
+    to !== null &&
+    from === `${m[1]}:${m[2]}` &&
+    to === `${m[3]}:${m[4]}` &&
+    from < to
+  );
+};
 
 /**
  * Checks of the proposal: date outside the academic year, end before start,
  * sub-term outside its parent, missing parent, duplicate id. Terms that lie
- * completely outside the academic year (or repeat an id, or carry a malformed date)
+ * completely outside the academic year (or repeat an id, or carry a day or time that
+ * does not exist, such as 2027-02-29 or 24:00)
  * are omitted, the rest are kept; every finding sends the faculty to manual
  * handling in `runCollector` (fail closed).
  */
@@ -39,11 +59,16 @@ export function checkTerms(
       continue;
     }
     seen.add(term.id);
-    if (!ISO.test(term.startsOn) || !ISO.test(term.endsOn)) {
+    // Whatever rule produced it, a term reaches a proposal only with real days and times.
+    if (
+      !realDay(term.startsOn) ||
+      !realDay(term.endsOn) ||
+      (term.localTimeNote !== undefined && !realTimes(term.localTimeNote))
+    ) {
       findings.push({
         code: "INVALID_DATE",
         termId: term.id,
-        detail: `${term.startsOn}–${term.endsOn}`,
+        detail: `${term.startsOn}–${term.endsOn}${term.localTimeNote === undefined ? "" : ` ${term.localTimeNote}`}`,
         action: "omitted",
       });
       continue;
