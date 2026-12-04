@@ -331,7 +331,6 @@ describe("engineering-gate.yml", () => {
   it("triggers only on default-branch events and never checks out PR code", () => {
     const triggers = /^on:.*\n((?: {2}.*\n)+)/m.exec(GATE)?.[1] ?? "";
     expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((match) => match[1])).toEqual([
-      "pull_request_target",
       "issue_comment",
     ]);
     // One checkout, of the default branch; no other ref, repository or fetch.
