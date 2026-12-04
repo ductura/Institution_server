@@ -103,6 +103,8 @@ export {
   notificationsRoutes,
 } from "./notifications.ts";
 export { commentsRoutes } from "./comments.ts";
+// ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
+export { teacherNotesRoutes } from "./teacher-notes.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";

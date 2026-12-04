@@ -523,6 +523,7 @@ export {
   createCommentRoutesFor,
   createWorkReviewRoutes,
 } from "./comments/index.ts";
+export { createTeacherNotesRoutes, createTeacherNotesRoutesFor } from "./teacher-notes/index.ts";
 export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,
