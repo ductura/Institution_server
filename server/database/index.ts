@@ -750,6 +750,13 @@ export {
   type StudentExamTerms,
 } from "./faculty-exam-terms/index.ts";
 export {
+  createFacultyExamTermProposals,
+  isExamTermProposalInput,
+  type ExamTermProposal,
+  type ExamTermProposalInput,
+  type FacultyExamTermProposals,
+} from "./faculty-exam-term-proposals/index.ts";
+export {
   createAssistantMatch,
   type AssistantMatch,
   type AssistantMatchCheckOutcome,
