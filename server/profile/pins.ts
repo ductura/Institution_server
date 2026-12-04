@@ -12,8 +12,10 @@ export const PIN_LABEL_MAX = 60;
 export const PIN_HREF_SOURCE = "^/([A-Za-z0-9._~!$&'()*+,;=:@/?#-]|%[0-9A-Fa-f]{2})*$";
 
 const HREF = new RegExp(PIN_HREF_SOURCE);
-// Control (C0, DEL, C1), line and paragraph separators, bidirectional controls.
-const LABEL_REFUSED = /[\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]/u;
+// Control (C0, DEL, C1), line and paragraph separators, and every bidirectional
+// control (Bidi_Control: U+061C, U+200E, U+200F, U+202A-U+202E, U+2066-U+2069;
+// the migration lists the same twelve). Arabic and Hebrew letters stay allowed.
+const LABEL_REFUSED = /[\u0000-\u001F\u007F-\u009F\u2028\u2029\p{Bidi_Control}]/u;
 // At least one character that is not white space (as PostgreSQL's list in the migration).
 const LABEL_VISIBLE =
   /[^\u0009-\u000D \u0085\u00A0\u1680\u2000-\u200D\u2028\u2029\u202F\u205F\u2060\u3000\uFEFF]/u;

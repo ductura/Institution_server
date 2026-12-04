@@ -175,6 +175,26 @@ describe("me.pins.put", () => {
     expect(await problem(got)).toBe(code);
   });
 
+  // U-04: a label of 60 code points outside the BMP (120 UTF-16 units) is kept and read back.
+  it("writes and reads a label of 60 supplementary characters", async () => {
+    const pins = [{ href: "/kolegiji", label: "\u{1D49C}".repeat(60) }];
+    const v = PUT.find((x) => x.name === "written")!;
+    answer = echo;
+    const base = await start();
+    const written = await put(base, v, { pins });
+    expect([written.status, await written.json()]).toEqual([200, { pins }]);
+    answer = () => ({ rows: [{ pins }] });
+    const read = await send(
+      base,
+      GET.find((x) => x.name === "nothing-pinned")!,
+    );
+    expect([read.status, await read.json()]).toEqual([200, { pins }]);
+    const tooLong = await put(base, v, {
+      pins: [{ href: "/kolegiji", label: "\u{1D49C}".repeat(61) }],
+    });
+    expect([tooLong.status, await problem(tooLong)]).toEqual([422, "invalid_pin_label"]);
+  });
+
   it("answers no cookie 401, a wrong type 415 and broken JSON 400, before the database", async () => {
     const base = await start();
     for (const name of ["unauthorized", "unsupported-media-type", "invalid-json"]) {

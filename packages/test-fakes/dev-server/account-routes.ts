@@ -152,7 +152,9 @@ export const ACCOUNT_HANDLERS: Handlers = {
       : { status: 200, body: { pins: PINS.get(account) ?? [] } },
   "me.pins.put": ({ account, body }) => {
     if (account === null) return { error: "unauthorized" };
-    PINS.set(account, body.pins);
-    return { status: 200, body: { pins: body.pins } };
+    // A copy: the kept list never shares objects with a request body.
+    const pins = body.pins.map(({ href, label }) => ({ href, label }));
+    PINS.set(account, pins);
+    return { status: 200, body: { pins: pins.map((p) => ({ ...p })) } };
   },
 };

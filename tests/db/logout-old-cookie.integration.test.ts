@@ -94,6 +94,7 @@ import {
   createWorkCompareRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
+  createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
   createStudentSubmissionRoutesFor,
@@ -1421,6 +1422,12 @@ const SESSION_ROUTES = {
   "student.my-assignments.get": {
     method: "GET",
     path: "/api/v1/student/my-assignments",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.assignment-progress.get": {
+    method: "GET",
+    path: "/api/v1/student/assignment-progress",
     body: () => undefined,
     live: 200,
   },
@@ -3389,6 +3396,7 @@ const FACTORIES = [
   "createEvidenceOpenRoute",
   "createStudentAssignmentWorkRouteFor",
   "createStudentMyAssignmentsRouteFor",
+  "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
   "createWorkSourceRoutesFor",
@@ -3582,6 +3590,7 @@ const MOUNTED = [
   createEvidenceOpenRoute(databases.main),
   createStudentAssignmentWorkRouteFor(databases.main),
   createStudentMyAssignmentsRouteFor(databases.main),
+  createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
   ...createWorkSourceRoutesFor(databases.main),
@@ -3932,9 +3941,10 @@ afterAll(async () => {
   ]);
   // The live session of student.qual-codes.post made a code of its own: it refers to user_account too.
   await admin.query("DELETE FROM institution.qual_code WHERE institution_id = $1", [institution]);
-  // user_preference and problem_report refer to user_account, so they go first.
+  // user_preference, problem_report and user_pins refer to user_account, so they go first.
   for (const table of [
     "user_preference",
+    "user_pins",
     "problem_report",
     "person_name",
     "teacher_eligibility",
@@ -4028,7 +4038,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("mentorship.") ||
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||
-        id.startsWith("auth.webauthn-")
+        id.startsWith("auth.webauthn-") ||
+        id.startsWith("me.pins.")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })

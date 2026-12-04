@@ -51,7 +51,7 @@ LANGUAGE sql IMMUTABLE SET search_path = ''
 AS $$
   SELECT p_label IS NOT NULL
      AND char_length(p_label) BETWEEN 1 AND 60
-     AND p_label !~ '[\u0001-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]'
+     AND p_label !~ '[\u0001-\u001F\u007F-\u009F\u061C\u200E\u200F\u2028\u2029\u202A-\u202E\u2066-\u2069]'
      AND p_label ~ '[^\u0009-\u000D \u0085\u00A0\u1680\u2000-\u200D\u2028\u2029\u202F\u205F\u2060\u3000\uFEFF]'
 $$;
 

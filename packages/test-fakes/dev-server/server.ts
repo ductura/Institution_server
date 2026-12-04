@@ -17,6 +17,7 @@ import {
   type Answer,
   type RouteId,
 } from "./contract.ts";
+import { pinsRefusal } from "../../../server/profile/index.ts";
 import { multipartFields } from "../fake-server/index.ts";
 import { ACCOUNT_KEYS, createState, type Account, type AccountKey, type State } from "./state.ts";
 
@@ -250,6 +251,13 @@ export async function answerDev(
     return firstError(route, QUERY_ERRORS) ?? NOT_FOUND;
   const body = readBody(route, req);
   if (!body.ok) return body.answer;
+  // SRV-ME-PINS: the list's own 422 codes, in the domain's order (shape, count,
+  // then href before label), as the real route answers them; a refused list is
+  // never kept.
+  if (route === "me.pins.put") {
+    const refusal = pinsRefusal(body.value);
+    if (refusal !== null) return errorAnswer(route, refusal) ?? NOT_FOUND;
+  }
   if (bodyType(route) !== null && !validPart(route, "body", body.value))
     return firstError(route, BODY_ERRORS) ?? NOT_FOUND;
   const handler = handlers[route] as ((ctx: Context<RouteId>) => Reply<RouteId>) | undefined;

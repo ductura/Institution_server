@@ -309,6 +309,12 @@ export {
   type MyAssignmentsRead,
 } from "./my-assignments.ts";
 export {
+  createStudentAssignmentsProgressReader,
+  type StudentAssignmentProgress,
+  type StudentAssignmentsProgressRead,
+  type StudentAssignmentsProgressReader,
+} from "./student-assignments-progress.ts";
+export {
   readStudentEnrollments,
   type StudentEnrollment,
   type StudentEnrollmentsRead,

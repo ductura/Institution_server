@@ -3,12 +3,21 @@ import { describe, expect, it } from "vitest";
 import * as area from "./index.ts";
 
 describe("server/profile public interface", () => {
-  it("exports the service factory and its errors", () => {
+  it("exports the service factory, its errors and the pinned places (SRV-ME-PINS)", () => {
     expect(Object.keys(area).sort()).toEqual([
       "INTERFACE_LOCALE_INVALID_BODY",
       "INTERFACE_LOCALE_INVALID_JSON",
+      "PINS_MAX",
+      "PIN_HREF_MAX",
+      "PIN_HREF_SOURCE",
+      "PIN_LABEL_MAX",
       "PROFILE_ERRORS",
       "createProfileService",
+      "isPinHref",
+      "isPinLabel",
+      "pinsRefusal",
+      "readPins",
+      "writePins",
     ]);
   });
 });

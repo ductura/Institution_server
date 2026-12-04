@@ -23,9 +23,20 @@ export const PIN_LABEL_MAX_LENGTH = 60;
  */
 export const PIN_HREF_PATTERN = "^/([A-Za-z0-9._~!$&'()*+,;=:@/?#-]|%[0-9A-Fa-f]{2})*$";
 
+/**
+ * One code point as Array.from counts it (as institution.ts): a surrogate
+ * pair, a lone surrogate or any other unit. minLength and maxLength would count
+ * UTF-16 units, so 60 letters outside the BMP would be refused as 120.
+ */
+const CODE_POINT =
+  "(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF])";
+const END = "(?![\\s\\S])";
+/** 1 to 60 code points; which ones are allowed is the domain's rule on top. */
+export const PIN_LABEL_PATTERN = `^(?:${CODE_POINT}){1,${PIN_LABEL_MAX_LENGTH}}${END}`;
+
 const Pin = closed({
   href: Type.String({ minLength: 1, maxLength: PIN_HREF_MAX_LENGTH, pattern: PIN_HREF_PATTERN }),
-  label: Type.String({ minLength: 1, maxLength: PIN_LABEL_MAX_LENGTH }),
+  label: Type.String({ pattern: PIN_LABEL_PATTERN }),
 });
 
 /** The list, in its order. */

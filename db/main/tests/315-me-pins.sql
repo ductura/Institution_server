@@ -29,9 +29,9 @@ SELECT is(
 SELECT is(
   (SELECT pg_get_expr(pol.polqual, pol.polrelid) || ' | ' || pg_get_expr(pol.polwithcheck, pol.polrelid)
    FROM pg_policy pol WHERE pol.polrelid = 'identity.user_pins'::regclass),
-  '((user_id = ( SELECT app.current_user_id() AS current_user_id)) AND (institution_id = ( SELECT app.current_institution_id() AS current_institution_id)))'
+  '((user_id = ( SELECT (app.current_actor()).user_id AS user_id)) AND (institution_id = ( SELECT (app.current_actor()).institution_id AS institution_id)))'
   || ' | '
-  || '((user_id = ( SELECT app.current_user_id() AS current_user_id)) AND (institution_id = ( SELECT app.current_institution_id() AS current_institution_id)))',
+  || '((user_id = ( SELECT (app.current_actor()).user_id AS user_id)) AND (institution_id = ( SELECT (app.current_actor()).institution_id AS institution_id)))',
   'the policy reads and writes only the session''s account and institution'
 );
 SELECT is(
@@ -171,11 +171,25 @@ FROM (VALUES
   ('label with a control', '[{"href":"/a","label":"A\u0007"}]'),
   ('label with a bidi control', '[{"href":"/a","label":"A' || chr(8238) || 'B"}]'),
   ('label too long', '[{"href":"/a","label":"' || repeat('ž', 61) || '"}]'),
+  ('label of 61 supplementary characters', '[{"href":"/a","label":"' || repeat(chr(119964), 61) || '"}]'),
+  ('label of 31 letter and accent pairs', '[{"href":"/a","label":"' || repeat('e' || chr(769), 31) || '"}]'),
   ('JSON null', 'null')
 ) AS v (what, pins);
 SELECT is(pg_temp.ask('dora', 'SELECT identity.set_my_pins(NULL)'), 'ZD422: invalid input', 'ZD422: SQL NULL');
 SELECT is(pg_temp.ask('dora', format('SELECT identity.set_my_pins(%L::jsonb)::text', '[{"href":"/' || repeat('a', 255) || '","label":"' || repeat('ž', 60) || '"}]')),
   '[{"href": "/' || repeat('a', 255) || '", "label": "' || repeat('ž', 60) || '"}]', 'the longest href and label pass');
+-- U-05: the label is counted in code points; right-to-left letters pass, every
+-- Bidi_Control character (D-01) is refused.
+SELECT is(pg_temp.ask('dora', format('SELECT identity.set_my_pins(%L::jsonb)::text', '[{"href":"/a","label":"' || repeat(chr(119964), 60) || '"}]')),
+  '[{"href": "/a", "label": "' || repeat(chr(119964), 60) || '"}]', 'a label of 60 supplementary characters passes');
+SELECT ok(identity.is_pin_label(repeat('e' || chr(769), 30)), '30 letter and accent pairs are 60 code points');
+SELECT ok(identity.is_pin_label(repeat('a', 59) || chr(119964)), '59 BMP and one supplementary character pass');
+SELECT ok(NOT identity.is_pin_label(repeat('a', 60) || chr(119964)), '60 BMP and one supplementary character are too long');
+SELECT ok(identity.is_pin_label(chr(1605) || chr(1603) || chr(1575) || chr(1606)), 'Arabic letters pass');
+SELECT ok(identity.is_pin_label(chr(1502) || chr(1511) || chr(1493) || chr(1501)), 'Hebrew letters pass');
+SELECT is(pg_temp.ask('dora', format('SELECT identity.set_my_pins(%L::jsonb)', '[{"href":"/a","label":"A' || chr(c) || 'B"}]')),
+  'ZD422: invalid input', format('ZD422: the bidirectional control U+%s', upper(lpad(to_hex(c), 4, '0'))))
+FROM unnest(ARRAY[1564, 8206, 8207, 8234, 8235, 8236, 8237, 8238, 8294, 8295, 8296, 8297]) AS c;
 SELECT is(pg_temp.ask('dora', 'SELECT identity.set_my_pins(''[]'')::text'), '[]', 'Dora empties her list');
 SELECT is(pg_temp.ask('ana', $$SELECT identity.set_my_pins('[{"href": "//x", "label": "X"}]')$$), 'ZD422: invalid input',
   'a refused list on an existing row');

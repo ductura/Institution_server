@@ -1638,6 +1638,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.my-assignments.get": {
     request: { path: "/api/v1/student/my-assignments", as: "student" },
   },
+  "student.assignment-progress.get": {
+    request: { path: "/api/v1/student/assignment-progress", as: "student" },
+  },
   "student.assignment-work.get": {
     request: { path: "/api/v1/student/assignment-work", as: "student" },
   },

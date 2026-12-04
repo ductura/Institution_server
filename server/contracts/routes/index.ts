@@ -30,6 +30,7 @@ export {
   mePinsRoutes,
   PIN_HREF_MAX_LENGTH,
   PIN_HREF_PATTERN,
+  PIN_LABEL_PATTERN,
   PIN_LABEL_MAX_LENGTH,
   PINS_MAX_ITEMS,
 } from "./me-pins.ts";

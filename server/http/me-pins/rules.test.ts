@@ -15,6 +15,7 @@ import {
 } from "../../contracts/index.ts";
 import {
   isPinHref,
+  isPinLabel,
   PIN_HREF_MAX,
   PIN_HREF_SOURCE,
   PIN_LABEL_MAX,
@@ -46,6 +47,32 @@ describe("one rule in three places", () => {
     expect(migration).toContain(`char_length(p_label) BETWEEN 1 AND ${PIN_LABEL_MAX}`);
     expect(migration).toContain(`jsonb_array_length(p_value) > ${PINS_MAX}`);
     expect(migration).toContain("'//'");
+  });
+
+  it("holds the label's refused characters of the migration", () => {
+    expect(migration).toContain(
+      "p_label !~ '[\\u0001-\\u001F\\u007F-\\u009F\\u061C\\u200E\\u200F\\u2028\\u2029\\u202A-\\u202E\\u2066-\\u2069]'",
+    );
+  });
+
+  // U-01..U-03: the contract counts the label in code points, as the domain.
+  const astral = "\u{1D49C}";
+  it.each([
+    "a".repeat(59),
+    "a".repeat(60),
+    "a".repeat(61),
+    astral.repeat(59),
+    astral.repeat(60),
+    astral.repeat(61),
+    (astral + "ž").repeat(30),
+    (astral + "ž").repeat(30) + astral,
+    "é".repeat(30),
+    "é".repeat(31),
+    "مكان",
+    "",
+  ])("domain and contract agree on the length of label %#", (label) => {
+    const body = { pins: [{ href: "/kolegiji", label }] };
+    expect(Value.Check(MePins, body)).toBe(isPinLabel(label));
   });
 
   it.each([
