@@ -1,0 +1,69 @@
+{
+  "schema": "ductura-local-v1-demo-projection/1",
+  "targetApi": "1.232.0",
+  "demoOnly": true,
+  "warning": "Namjerno nepotpuna projekcija: startsOn je samo početak stvarnog razdoblja. Naziv uključuje raspon radi konteksta, ali v1 rok prestaje biti aktualan dan nakon početka. Ne uvoziti u staging/produkciju. Učitavati odvojeno u dvije lokalne sintetičke ustanove.",
+  "postPath": "/api/v1/institution/faculty-exam-terms",
+  "institutions": [
+    {
+      "localFixtureKey": "erf",
+      "posts": [
+        {
+          "name": "Zimski ispitni predrok (18.01.2027.–22.01.2027.; početak)",
+          "startsOn": "2027-01-18",
+          "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti"
+        },
+        {
+          "name": "Zimski ispitni rok (25.01.2027.–19.02.2027.; početak)",
+          "startsOn": "2027-01-25",
+          "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti"
+        },
+        {
+          "name": "Ljetni ispitni predrok (31.05.2027.–04.06.2027.; početak)",
+          "startsOn": "2027-05-31",
+          "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti"
+        },
+        {
+          "name": "Ljetni ispitni rok (07.06.2027.–09.07.2027.; početak)",
+          "startsOn": "2027-06-07",
+          "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti"
+        },
+        {
+          "name": "Jesenski ispitni rok (23.08.2027.–10.09.2027.; početak)",
+          "startsOn": "2027-08-23",
+          "sourceUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti"
+        }
+      ]
+    },
+    {
+      "localFixtureKey": "fpz",
+      "posts": [
+        {
+          "name": "Izvanredni ispitni rok",
+          "startsOn": "2026-11-07",
+          "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf"
+        },
+        {
+          "name": "Zimski ispitni rok (01.02.2027.–26.02.2027.; početak)",
+          "startsOn": "2027-02-01",
+          "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf"
+        },
+        {
+          "name": "Izvanredni ispitni rok",
+          "startsOn": "2027-04-17",
+          "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf"
+        },
+        {
+          "name": "Ljetni ispitni rok (23.06.2027.–16.07.2027.; početak)",
+          "startsOn": "2027-06-23",
+          "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf"
+        },
+        {
+          "name": "Jesenski ispitni rok (23.08.2027.–10.09.2027.; početak)",
+          "startsOn": "2027-08-23",
+          "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf"
+        }
+      ]
+    }
+  ]
+}
