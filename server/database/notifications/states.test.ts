@@ -1,0 +1,117 @@
+// SRV-OBAV-ARHIVA: each list adds the archive and the snooze of its rows from
+// institution.notification_states, in the same transaction, and the changes turn the database's
+// refusals into outcomes. A fake transaction; every value is invented.
+import { describe, expect, it, vi } from "vitest";
+
+import type { ActorTransaction, WithActor } from "../index.ts";
+
+import { createNotifications } from "./index.ts";
+
+const A = "00000000-0000-4000-8000-000000002301";
+const B = "00000000-0000-4000-8000-000000002302";
+const AT = new Date("2026-12-03T08:00:00.000Z");
+
+function fake(...answers: (unknown[] | Error)[]) {
+  const query = vi.fn<ActorTransaction["query"]>();
+  for (const answer of answers)
+    if (answer instanceof Error) query.mockRejectedValueOnce(answer);
+    else query.mockResolvedValueOnce({ rows: answer as never[], rowCount: answer.length });
+  const tokens: unknown[] = [];
+  const withActor: WithActor = (token, run) => (
+    tokens.push(token),
+    run({ query: query as ActorTransaction["query"] })
+  );
+  return { notifications: createNotifications(withActor), query, tokens };
+}
+const refusal = (code: string) => Object.assign(new Error("odbijeno"), { code });
+
+describe("the lists give the state of each row", () => {
+  it("reads the states of the page's ids and adds them; a row without one reads as none", async () => {
+    const { notifications, query } = fake(
+      [
+        { id: A, kind: "comment_posted", targetId: B, createdAt: AT, readAt: null },
+        { id: B, kind: "comment_posted", targetId: A, createdAt: AT, readAt: null },
+      ],
+      [{ id: B, archivedAt: AT, snoozedUntil: new Date("2026-12-04T07:00:00.000Z") }],
+    );
+    const rows = await notifications.list("token", null, 300);
+    expect(rows.map(({ id, archivedAt, snoozedUntil }) => [id, archivedAt, snoozedUntil])).toEqual([
+      [A, null, null],
+      [B, AT.toISOString(), "2026-12-04T07:00:00.000Z"],
+    ]);
+    expect(query.mock.calls[1]?.[0]).toContain("institution.notification_states($1::uuid[])");
+    expect(query.mock.calls[1]?.[1]).toEqual([[A, B]]);
+  });
+
+  it("an empty page asks for no states", async () => {
+    const { notifications, query } = fake([]);
+    expect(await notifications.listQuestionnaires("token", null)).toEqual([]);
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it("a state that is not an instant is thrown, never sent", async () => {
+    const { notifications } = fake(
+      [
+        {
+          id: A,
+          kind: "message_posted",
+          targetId: B,
+          documentId: "d",
+          slotId: null,
+          createdAt: AT,
+          readAt: null,
+        },
+      ],
+      [{ id: A, archivedAt: "jučer", snoozedUntil: null }],
+    );
+    await expect(notifications.listMessagesAndSlots("token", null)).rejects.toThrow();
+  });
+});
+
+describe("the changes", () => {
+  it.each([
+    ["ZD401", "unauthorized"],
+    ["ZD403", "not_found"],
+    ["ZD422", "invalid_input"],
+  ])("%s is the outcome %s", async (code, outcome) => {
+    expect(await fake(refusal(code)).notifications.archive("token", A)).toBe(outcome);
+    expect(await fake(refusal(code)).notifications.restore("token", A)).toBe(outcome);
+    expect(await fake(refusal(code)).notifications.snooze("token", A, AT)).toBe(outcome);
+  });
+
+  it("any other failure is thrown", async () => {
+    await expect(fake(new Error("veza")).notifications.archive("token", A)).rejects.toThrow("veza");
+  });
+
+  it("the snooze passes the id and the instant", async () => {
+    const { notifications, query, tokens } = fake([{}]);
+    expect(await notifications.snooze("token", A, AT)).toBe("changed");
+    expect(tokens).toEqual(["token"]);
+    expect(query.mock.calls[0]).toEqual([
+      "SELECT institution.snooze_notification($1::uuid, $2::timestamptz)",
+      [A, AT.toISOString()],
+    ]);
+  });
+
+  it("the muted kinds come back in the kept order; another answer is thrown", async () => {
+    const kinds = ["deadline_reminder", "questionnaire_opened"];
+    expect(
+      await fake([{ kinds }]).notifications.setMutedKinds("token", [
+        "questionnaire_opened",
+        "deadline_reminder",
+      ]),
+    ).toEqual({ status: "read", kinds });
+    await expect(
+      fake([{ kinds: ["deadline_reminder"] }]).notifications.setMutedKinds("token", kinds),
+    ).rejects.toThrow("unconfirmed");
+    await expect(
+      fake([{ kinds: ["email_digest"] }]).notifications.mutedKinds("token"),
+    ).rejects.toThrow();
+    expect(await fake(refusal("ZD422")).notifications.setMutedKinds("token", ["x"])).toEqual({
+      status: "invalid_input",
+    });
+    expect(await fake(refusal("ZD401")).notifications.mutedKinds("token")).toEqual({
+      status: "unauthorized",
+    });
+  });
+});

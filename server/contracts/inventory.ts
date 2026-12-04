@@ -224,6 +224,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063562265",
   },
+  // SRV-OBAV-ARHIVA (Ductus#2063): archive, snooze and muted kinds per account; Ductus has no such route.
+  "app/api/notifications/[id]/archive/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
+  "app/api/notifications/[id]/restore/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
+  "app/api/notifications/[id]/snooze/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
+  "app/api/notifications/muted-kinds/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
   "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063084126",

@@ -75,6 +75,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
   createCloudImportRoutesFor,
@@ -594,6 +595,35 @@ const SESSION_ROUTES = {
     path: `/api/v1/notifications/${randomUUID()}/read`,
     body: () => undefined,
     live: 404,
+  },
+  // SRV-OBAV-ARHIVA: a notification that is not the session's own is 404 and changes nothing; the
+  // account's own muted kinds are read and set again unchanged.
+  "notifications.archive.post": {
+    path: `/api/v1/notifications/${randomUUID()}/archive`,
+    body: () => undefined,
+    live: 404,
+  },
+  "notifications.restore.post": {
+    path: `/api/v1/notifications/${randomUUID()}/restore`,
+    body: () => undefined,
+    live: 404,
+  },
+  "notifications.snooze.post": {
+    path: `/api/v1/notifications/${randomUUID()}/snooze`,
+    body: () => ({ until: new Date(Date.now() + 3_600_000).toISOString() }),
+    live: 404,
+  },
+  "notifications.muted-kinds.get": {
+    method: "GET",
+    path: "/api/v1/notifications/muted-kinds",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds.put": {
+    method: "PUT",
+    path: "/api/v1/notifications/muted-kinds",
+    body: () => ({ kinds: [] }),
+    live: 200,
   },
   // SRV-1703: a work it may not teach, a draft or an entry that is not its own, and a student asking for a bank are all 404.
   "work.comment-drafts.get": {
@@ -3315,6 +3345,7 @@ const FACTORIES = [
   "createWorkPlanRoutesFor",
   "createSelfNoteSealedRoutesFor",
   "createNotificationsRoutesFor",
+  "createNotificationsArchiveRoutesFor",
   "createCommentRoutesFor",
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
@@ -3502,6 +3533,7 @@ const MOUNTED = [
   ...createWorkPlanRoutesFor(databases.main),
   ...createSelfNoteSealedRoutesFor(databases.main),
   ...createNotificationsRoutesFor(databases.main),
+  ...createNotificationsArchiveRoutesFor(databases.main),
   ...createCommentRoutesFor(databases.main, evidenceDeps),
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),

@@ -24,7 +24,9 @@
               "documentId": "izmisljeni-rad-1",
               "slotId": null,
               "createdAt": "2026-11-26T09:00:00.000Z",
-              "readAt": null
+              "readAt": null,
+              "archivedAt": "2026-12-03T09:00:00.000Z",
+              "snoozedUntil": null
             },
             {
               "id": "00000000-0000-4000-8000-00000000b706",
@@ -33,7 +35,9 @@
               "documentId": "izmisljeni-rad-1",
               "slotId": "00000000-0000-4000-8000-00000000b707",
               "createdAt": "2026-11-26T08:00:00.000Z",
-              "readAt": "2026-11-26T08:30:00.000Z"
+              "readAt": "2026-11-26T08:30:00.000Z",
+              "archivedAt": null,
+              "snoozedUntil": "2026-12-04T07:00:00.000Z"
             }
           ],
           "nextBefore": null
