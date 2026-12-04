@@ -245,6 +245,55 @@ export const studentMyAssignmentsGet = defineRoute({
   errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
 });
 
+// SRV-MOJI-ZADACI-NAPREDAK (Ductus#2063 c.7411124023; owner through Design
+// Studio, 4 Dec 2026): how far the caller's own work on each assignment is,
+// for the card "Moji zadaci". A route of its own beside student.assignments.get
+// and student.my-assignments.get (same rows, joined by assignmentId), so the
+// lists keep their shape and the word count, which reads the work's
+// checkpoint, is paid only by the client that asks for it. No text of the
+// work, no comment and no other person is in the answer.
+export const studentAssignmentProgressGet = defineRoute({
+  id: "student.assignment-progress.get",
+  method: "GET",
+  path: "/api/v1/student/assignment-progress",
+  inventory: "app/api/student/assignment-progress/route.ts",
+  access: "signed_in",
+  summary:
+    "For every assignment of the caller's open student course memberships (the rows of student.assignments.get), the progress of the caller's own work: its word count, when it was last changed and whether a teacher's feedback on it exists and is unread by the caller. Ordered by assignment id. Only the caller's own work is read; the session alone sets the caller and institution. A row the read cannot vouch for makes the whole answer 503, never a partial list.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "the caller's assignments, possibly empty",
+      headers: ["cache-control"],
+      body: closed({
+        assignments: Type.Array(
+          closed({
+            assignmentId: LowerUuid,
+            wordCount: Type.Union([Type.Integer({ minimum: 0 }), Type.Null()], {
+              description:
+                "Words of the latest saved version of the caller's own text work, counted on the server as the editor counts them (a reading aid, never evidence). Null when there is no work yet, the assignment is not a text (slides, spreadsheet), or the saved version cannot be read (for example after a submission).",
+            }),
+            lastEditedAt: Type.Union([Instant, Type.Null()], {
+              description:
+                "When the latest saved revision of the caller's own work was written (the work's opening for a work with no edit yet); null when there is no work.",
+            }),
+            hasFeedback: Type.Boolean({
+              description:
+                "A teacher's feedback on the caller's own work exists: a published comment of a teacher, a revision request that is not withdrawn, or a milestone revision request. False when there is no work.",
+            }),
+            feedbackUnread: Type.Boolean({
+              description:
+                "At least one of those items has not been opened by the caller (collaboration seen marks). Never true when hasFeedback is false.",
+            }),
+          }),
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
+});
+
 // INT-31 (Ductus#2055): the assignments of the caller's open mentorships (a
 // thesis has no course, so student.assignments.get never lists it). A route of
 // its own, because a new member of student.assignments.get is a major release
@@ -631,6 +680,7 @@ export const studentRoutes = [
   studentAccessLogGet,
   studentAssignmentWorkGet,
   studentMyAssignmentsGet,
+  studentAssignmentProgressGet,
   studentMentoredAssignmentsGet,
   studentNoticeReadPost,
   studentNoticeGet,

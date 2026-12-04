@@ -1289,6 +1289,13 @@ export type Operations = {
     success: { status: 200; body: { "tools": ("formula" | "code" | "chem")[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.assignment-progress.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "assignments": ({ "assignmentId": string; "wordCount": number | null; "lastEditedAt": string | null; "hasFeedback": boolean; "feedbackUnread": boolean })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
   "student.assignment-requirements.get": {
     params: { "assignmentId": string };
     query: undefined;

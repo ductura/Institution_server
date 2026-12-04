@@ -52556,7 +52556,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.236.0",
+        "apiVersion": "1.237.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -52572,7 +52572,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.236.0",
+        "apiVersion": "1.237.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -62816,6 +62816,116 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000001905"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-progress.get",
+    "name": "ready",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-napretka-radova-0000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "assignments": [
+          {
+            "assignmentId": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e01",
+            "wordCount": 1240,
+            "lastEditedAt": "2026-10-20T18:42:00.000Z",
+            "hasFeedback": true,
+            "feedbackUnread": true
+          },
+          {
+            "assignmentId": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e02",
+            "wordCount": null,
+            "lastEditedAt": null,
+            "hasFeedback": false,
+            "feedbackUnread": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.assignment-progress.get",
+    "name": "ready-empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-napretka-radova-0000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "assignments": []
+      }
+    }
+  },
+  {
+    "route": "student.assignment-progress.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-progress.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-napretka-radova-0000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-progress.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-napretka-radova-0000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000001"
       }
     }
   },
