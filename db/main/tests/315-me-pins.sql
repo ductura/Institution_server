@@ -34,6 +34,11 @@ SELECT is(
   || '((user_id = ( SELECT app.current_user_id() AS current_user_id)) AND (institution_id = ( SELECT app.current_institution_id() AS current_institution_id)))',
   'the policy reads and writes only the session''s account and institution'
 );
+SELECT ok(
+  has_function_privilege('ductus_identity', 'app.current_user_id()', 'EXECUTE')
+  AND has_function_privilege('ductus_identity', 'app.current_institution_id()', 'EXECUTE'),
+  'the owner role may run the two session helpers its policy calls'
+);
 SELECT is(
   (SELECT string_agg(p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ') ' || pg_get_function_result(p.oid)
           || ' ' || p.provolatile::text || CASE WHEN p.prosecdef THEN ' definer' ELSE '' END

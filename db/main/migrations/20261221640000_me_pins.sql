@@ -173,9 +173,14 @@ GRANT EXECUTE ON FUNCTION identity.my_pins(), identity.set_my_pins(jsonb) TO duc
 
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA identity FROM ductus_identity;
+-- The policy of identity.user_pins runs these two for the owner role. They
+-- are invoker wrappers over app.current_actor(), which ductus_identity owns,
+-- so they read nothing more than it already can.
+GRANT EXECUTE ON FUNCTION app.current_user_id(), app.current_institution_id() TO ductus_identity;
 
 -- migrate:down
 -- Local only: staging and production migrate forward (docs/BACKEND.md 6).
+REVOKE EXECUTE ON FUNCTION app.current_user_id(), app.current_institution_id() FROM ductus_identity;
 GRANT CREATE ON SCHEMA identity TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
