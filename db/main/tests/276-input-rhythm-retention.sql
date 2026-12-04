@@ -106,7 +106,7 @@ SELECT is_empty(
 SELECT is(
   (SELECT t.tgtype::text || ' ' || t.tgenabled::text || ' ' || t.tgdeferrable::text FROM pg_trigger t
     WHERE t.tgrelid = 'evidence.submission'::regclass AND t.tgname = 'evidence_submission_sets_rhythm_due'),
-  '5 A false', 'after each inserted submission row; enabled, not deferrable');
+  '5 O false', 'after each inserted submission row; enabled, not deferrable');
 SELECT ok(NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE')
           AND NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'),
   'after the migration the evidence role keeps no CREATE on the schemas');

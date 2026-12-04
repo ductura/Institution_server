@@ -51,7 +51,7 @@ SELECT is_empty(
 SELECT bag_eq(
   $$ SELECT t.tgname || ' ' || t.tgtype::text || ' ' || t.tgenabled::text FROM pg_trigger t
       WHERE t.tgrelid = 'evidence.submission_note'::regclass AND NOT t.tgisinternal $$,
-  ARRAY['submission_note_append_only 27 A', 'submission_note_no_truncate 34 A'],
+  ARRAY['submission_note_append_only 27 O', 'submission_note_no_truncate 34 O'],
   'the append-only triggers: before update or delete of a row, before truncate'
 );
 SELECT is_empty(

@@ -1,5 +1,5 @@
 -- EVID-ULOGE-BAZE (migration 20261221650000): the evidence owner stays apart
--- from the process logins, every evidence trigger fires ALWAYS, and the
+-- from the process logins, and the
 -- nightly check (app.worker_record_chain_check) finds a broken separation and
 -- a broken segment chain. Synthetic fixtures only; the file rolls back.
 BEGIN;
@@ -11,8 +11,12 @@ SELECT no_plan();
 SELECT is_empty(
   $$ SELECT c.relname || '.' || g.tgname FROM pg_trigger g
        JOIN pg_class c ON c.oid = g.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = 'evidence' AND NOT g.tgisinternal AND g.tgenabled <> 'A' $$,
-  'every trigger on an evidence table fires ALWAYS, also in replica mode');
+      WHERE n.nspname = 'evidence' AND NOT g.tgisinternal AND g.tgenabled = 'D' $$,
+  'no trigger on an evidence table is disabled');
+SELECT is_empty(
+  $$ SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth']) r
+      WHERE has_parameter_privilege(r, 'session_replication_role', 'SET') $$,
+  'no process group may set session_replication_role, so none can skip the append-only triggers');
 SELECT is_empty($$ SELECT * FROM evidence.owner_separation_problems() $$,
   'the separation holds on a migrated database');
 SELECT results_eq(
@@ -50,7 +54,7 @@ SELECT results_eq(
   $$ VALUES ('evidence_chain_check_owner', 'ALL', ARRAY['ductus_evidence']) $$,
   'chain_check has the owner policy only');
 
--- 2. The append-only guard holds in replica mode (it would not with ORIGIN triggers).
+-- 2. Fixtures.
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.domain (id, institution_id, region)
@@ -126,14 +130,6 @@ RESET ROLE;
 SELECT is_empty($$ SELECT * FROM pg_temp.chain_added() $$,
   'a whole chain and an empty package give no problem');
 
-SET LOCAL session_replication_role = replica;
-SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ UPDATE evidence.segment
-  SET storage_ref = 'synthetic://rewritten' WHERE evidence_package_id = 'pkg-whole' $$),
-  '^ZD403:', 'a segment cannot be rewritten even in replica mode');
-SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ DELETE FROM evidence.receipt
-  WHERE evidence_package_id = 'pkg-whole' $$),
-  '^ZD403:', 'a receipt cannot be deleted even in replica mode');
-SET LOCAL session_replication_role = origin;
 
 -- 3. Breaks of the chain, one kind per package.
 SET CONSTRAINTS ALL DEFERRED;
@@ -145,11 +141,9 @@ SELECT pg_temp.chained_package('pkg-hash', 1);
 SELECT pg_temp.chained_package('pkg-norcpt', 0);
 SET CONSTRAINTS ALL IMMEDIATE;
 RESET ROLE;
--- Fixtures written past the guards, as only a superuser or the owner with the
--- triggers off could: what the nightly check is there to notice.
+-- Fixtures written past the guards, as only a superuser in replica mode or the
+-- owner with the triggers off could: what the nightly check is there to notice.
 SET LOCAL session_replication_role = replica;
-ALTER TABLE evidence.segment DISABLE TRIGGER evidence_segment_immutable;
-ALTER TABLE evidence.receipt DISABLE TRIGGER evidence_receipt_immutable;
 UPDATE evidence.segment SET sequence_from = 4, sequence_to = 5, event_count = 2
  WHERE evidence_package_id = 'pkg-gap' AND id = 'segment-2';
 UPDATE evidence.package SET last_sequence_to = 5 WHERE id = 'pkg-gap';
@@ -157,8 +151,6 @@ UPDATE evidence.receipt SET previous_receipt_id = NULL
  WHERE evidence_package_id = 'pkg-link' AND segment_id = 'segment-3';
 UPDATE evidence.receipt SET payload_sha256 = repeat('f', 64)
  WHERE evidence_package_id = 'pkg-hash' AND segment_id = 'segment-1';
-ALTER TABLE evidence.segment ENABLE ALWAYS TRIGGER evidence_segment_immutable;
-ALTER TABLE evidence.receipt ENABLE ALWAYS TRIGGER evidence_receipt_immutable;
 SET LOCAL session_replication_role = origin;
 SET LOCAL ROLE ductus_evidence;
 UPDATE evidence.package SET last_sequence_to = 3, head_segment_hash = repeat('1', 64) WHERE id = 'pkg-head';
@@ -214,11 +206,11 @@ SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
   'a web login that is a superuser is found');
 ALTER ROLE ductus_test_app_login NOSUPERUSER;
 
-ALTER TABLE evidence.segment ENABLE TRIGGER evidence_segment_immutable;
+ALTER TABLE evidence.segment DISABLE TRIGGER evidence_segment_immutable;
 SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
-  $$ VALUES ('trigger_not_always'::text, 'segment.evidence_segment_immutable'::text) $$,
-  'a trigger back on ORIGIN is found');
-ALTER TABLE evidence.segment ENABLE ALWAYS TRIGGER evidence_segment_immutable;
+  $$ VALUES ('trigger_disabled'::text, 'segment.evidence_segment_immutable'::text) $$,
+  'a disabled append-only trigger is found');
+ALTER TABLE evidence.segment ENABLE TRIGGER evidence_segment_immutable;
 
 GRANT TRIGGER ON evidence.receipt TO ductus_app;
 GRANT TRUNCATE ON evidence.segment TO ductus_retention;

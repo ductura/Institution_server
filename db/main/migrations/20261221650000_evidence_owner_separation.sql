@@ -6,19 +6,21 @@
 -- their functions belong to ductus_evidence, a NOLOGIN role; the web, worker,
 -- retention and login-callback logins are members of their own group role
 -- only, with SET off. Only the owner (or a superuser) can switch a trigger of
--- an evidence table off. This migration adds three things:
+-- an evidence table off, and only a superuser, or a role granted SET on the
+-- parameter (PostgreSQL 15 and later), can set session_replication_role =
+-- replica, in which the ORIGIN triggers do not fire. The triggers stay ORIGIN:
+-- the integration tests clean their committed fixtures up in replica mode as
+-- the superuser. This migration adds two things:
 --
--- 1. Every trigger on an evidence table fires ALWAYS, so a session that may
---    set session_replication_role = replica (granted by parameter ACL since
---    PostgreSQL 15) no longer skips the append-only guards.
--- 2. evidence.owner_separation_problems(): what is wrong with that separation
+-- 1. evidence.owner_separation_problems(): what is wrong with that separation
 --    now, read from the catalogue: an evidence relation not owned by
---    ductus_evidence, a trigger that is not ALWAYS, a role that acts as a
---    process (USAGE or SET of a group role) and is a member of an owner role,
---    owns the database, is a superuser or bypasses RLS, a process group with
---    TRIGGER or TRUNCATE on an evidence table, or one that may set
---    session_replication_role. The subject is a catalogue name, never a row.
--- 3. evidence.segment_chain_problems(): every break of the chain of segments
+--    ductus_evidence, a disabled trigger on one, a role that acts as a
+--    process (a group role, or one that holds it with INHERIT or SET) and is
+--    a member of an owner role, owns the database, is a superuser or bypasses
+--    RLS, a process group with TRIGGER or TRUNCATE on an evidence table, or
+--    one that may set session_replication_role. The subject is a catalogue
+--    name, never a row.
+-- 2. evidence.segment_chain_problems(): every break of the chain of segments
 --    and receipts the acceptance functions build (sequence from 1 without a
 --    gap, one receipt per segment with the segment's hash, each receipt
 --    naming the one before, the package head on the last), counted per kind.
@@ -37,23 +39,6 @@ SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA evidence, app TO ductus_evidence;
 SET LOCAL ROLE ductus_evidence;
-
-DO $$
-DECLARE
-  t record;
-BEGIN
-  FOR t IN
-    SELECT c.relname, g.tgname
-      FROM pg_catalog.pg_trigger g
-      JOIN pg_catalog.pg_class c ON c.oid = g.tgrelid
-      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-     WHERE n.nspname = 'evidence' AND NOT g.tgisinternal AND g.tgenabled <> 'A'
-     ORDER BY c.relname, g.tgname
-  LOOP
-    EXECUTE pg_catalog.format('ALTER TABLE evidence.%I ENABLE ALWAYS TRIGGER %I', t.relname, t.tgname);
-  END LOOP;
-END
-$$;
 
 CREATE FUNCTION evidence.owner_separation_problems() RETURNS TABLE (problem text, subject text)
 LANGUAGE sql STABLE SET search_path = ''
@@ -91,10 +76,10 @@ AS $$
       FROM evidence_relation e
      WHERE e.relowner <> 'ductus_evidence'::regrole
     UNION ALL
-    SELECT 'trigger_not_always', e.relname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) g.tgname
+    SELECT 'trigger_disabled', e.relname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) g.tgname
       FROM evidence_relation e
       JOIN pg_catalog.pg_trigger g ON g.tgrelid = e.oid
-     WHERE NOT g.tgisinternal AND g.tgenabled <> 'A'
+     WHERE NOT g.tgisinternal AND g.tgenabled = 'D'
     UNION ALL
     SELECT 'process_reaches_owner', p.rolname::text
       FROM process_role p
@@ -191,8 +176,6 @@ CREATE TRIGGER chain_check_append_only BEFORE UPDATE OR DELETE ON evidence.chain
   FOR EACH ROW EXECUTE FUNCTION evidence.reject_append_only_change();
 CREATE TRIGGER chain_check_no_truncate BEFORE TRUNCATE ON evidence.chain_check
   FOR EACH STATEMENT EXECUTE FUNCTION evidence.reject_append_only_change();
-ALTER TABLE evidence.chain_check ENABLE ALWAYS TRIGGER chain_check_append_only;
-ALTER TABLE evidence.chain_check ENABLE ALWAYS TRIGGER chain_check_no_truncate;
 REVOKE ALL ON evidence.chain_check FROM PUBLIC;
 
 -- Runs both checks for the slot that starts at p_slot, stores the counts and
@@ -262,7 +245,6 @@ $$;
 
 -- migrate:down
 -- Local only: staging and production migrate forward (docs/BACKEND.md 8).
--- The triggers stay ALWAYS: an ORIGIN guard is the weaker one.
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_evidence;
 DROP FUNCTION app.worker_record_chain_check(timestamptz);

@@ -85,8 +85,8 @@ SELECT bag_eq(
   $$ SELECT c.relname || ': ' || t.tgname || ' ' || t.tgtype::text || ' ' || t.tgenabled::text || ' ' || t.tgdeferrable::text
        FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
       WHERE t.tgname IN ('evidence_submission_closes_package', 'evidence_package_stays_closed') $$,
-  ARRAY['submission: evidence_submission_closes_package 5 A false',
-        'package: evidence_package_stays_closed 23 A false'],
+  ARRAY['submission: evidence_submission_closes_package 5 O false',
+        'package: evidence_package_stays_closed 23 O false'],
   'after each inserted submission row, and before each package insert or accepts_evidence update; enabled, not deferrable');
 
 -- Ana commits revision 1 and requests it; then commits revision 2 before the
