@@ -407,6 +407,34 @@ export type Operations = {
     success: { status: 200; body: { "courseId": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "refused" | "too_many_attempts" | "forbidden" | "unavailable";
   };
+  "institution.faculty-exam-term-proposals.confirm.post": {
+    params: { "proposalId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "termId": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
+  "institution.faculty-exam-term-proposals.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "proposals": ({ "proposalId": string; "name": string; "startsOn": string; "endsOn": string; "kind": "regular" | "preterm" | "extraordinary"; "granularity": "period" | "written_window"; "parent": { "name": string; "startsOn": string } | null; "scopeNote": string | null; "sourceUrl": string; "sourceSha256": string; "fetchedAt": string; "tool": string; "loadedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.faculty-exam-term-proposals.post": {
+    params: undefined;
+    query: undefined;
+    body: { "schema": "ductura-local-calendar-proposal/1"; "academicYear"?: string; "verifiedOn"?: string; "timezone": "Europe/Zagreb"; "dateSemantics"?: string; "demoOnly"?: boolean; "notApiPayload"?: boolean; "faculties": ({ "key": string; "name": string; "sourceUrl": string; "academicCalendarUrl"?: string; "calendarAnnouncementUrl"?: string })[]; "terms": ({ "faculty": string; "id": string; "name": string; "startsOn": string; "endsOn": string; "kind": "regular" | "preterm" | "extraordinary"; "granularity": "period" | "written_window"; "parentId"?: string; "sourceUrl": string; "scopeNote"?: string; "localTimeNote"?: string; "additionalSourceUrl"?: string })[]; "registrationNotes"?: ({ "faculty": string; "sourceUrl": string; "note": string })[]; "limitations"?: (string)[]; "facultyKey": string; "tool": string; "sources": ({ "url": string; "sha256": string; "fetchedAt": string })[] };
+    success: { status: 200; body: { "added": number; "unchanged": number; "superseded": number }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "conflict" | "unavailable";
+  };
+  "institution.faculty-exam-term-proposals.reject.post": {
+    params: { "proposalId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "institution.faculty-exam-terms.delete": {
     params: { "termId": string };
     query: undefined;

@@ -143,6 +143,7 @@ import {
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
+  createFacultyExamTermProposalRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -3188,6 +3189,59 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SRV-ROK-PRIJEDLOZI: exam term proposals; not an administrator, so 403.
+  "institution.faculty-exam-term-proposals.get": {
+    method: "GET",
+    path: "/api/v1/institution/faculty-exam-term-proposals",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.faculty-exam-term-proposals.post": {
+    path: "/api/v1/institution/faculty-exam-term-proposals",
+    body: () => ({
+      schema: "ductura-local-calendar-proposal/1",
+      timezone: "Europe/Zagreb",
+      faculties: [
+        {
+          key: "fak",
+          name: "Izmišljeni fakultet",
+          sourceUrl: "https://fakultet.example.invalid/rokovi",
+        },
+      ],
+      terms: [
+        {
+          faculty: "fak",
+          id: "fak-winter",
+          name: "Zimski ispitni rok",
+          startsOn: "2027-01-25",
+          endsOn: "2027-02-19",
+          kind: "regular",
+          granularity: "period",
+          sourceUrl: "https://fakultet.example.invalid/rokovi",
+        },
+      ],
+      facultyKey: "fak",
+      tool: "alat-rok-skupljac/1",
+      sources: [
+        {
+          url: "https://fakultet.example.invalid/rokovi",
+          sha256: "a1".repeat(32),
+          fetchedAt: "2026-12-01T08:00:00.000Z",
+        },
+      ],
+    }),
+    live: 403,
+  },
+  "institution.faculty-exam-term-proposals.confirm.post": {
+    path: "/api/v1/institution/faculty-exam-term-proposals/00000000-0000-4000-8000-0000000e7501/confirm",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.faculty-exam-term-proposals.reject.post": {
+    path: "/api/v1/institution/faculty-exam-term-proposals/00000000-0000-4000-8000-0000000e7501/reject",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-ADMIN-3: the faculty's assistant setting; not an administrator, so 403.
   "institution.assistant-setting.get": {
     method: "GET",
@@ -3467,6 +3521,7 @@ const FACTORIES = [
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
   "createFacultyExamTermV2RoutesFor",
+  "createFacultyExamTermProposalRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
   "createInstitutionBrandingRoutesFor",
@@ -3663,6 +3718,7 @@ const MOUNTED = [
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
   ...createFacultyExamTermV2RoutesFor(databases.main),
+  ...createFacultyExamTermProposalRoutesFor(databases.main),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
   ...createInstitutionBrandingRoutesFor(databases.main),

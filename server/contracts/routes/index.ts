@@ -244,6 +244,7 @@ export {
   EXAM_TERMS_MAX,
   facultyExamTermsRoutes,
 } from "./faculty-exam-terms.ts";
+export { facultyExamTermProposalsRoutes } from "./faculty-exam-term-proposals.ts";
 export {
   AssistantSetting,
   assistantSettingGet,
