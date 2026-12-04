@@ -1,0 +1,97 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "ufri-graduate",
+  "fakultet": "ufri",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Učiteljski fakultet u Rijeci: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.ufri.uniri.hr/files/nastava/Upute_za_izradu_rada/240417_Upute_za_izradu_dipl_rada.pdf",
+  "sourcePage": 6,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Sveuciliste",
+      "fixedText": "SVEUČILIŠTE U RIJECI"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Fakultet",
+      "fixedText": "UČITELJSKI FAKULTET U RIJECI"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Studij"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Vrsta rada",
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Mentor"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Student"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Mjesto i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    }
+  ],
+  "nedostajuciIzvori": ["ufri-upute-diplomski-2024"],
+  "lokator": "ufri-graduate"
+}

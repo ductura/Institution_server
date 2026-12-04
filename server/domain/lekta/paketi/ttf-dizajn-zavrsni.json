@@ -1,0 +1,183 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ttf",
+  "profil": "ttf-dizajn-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ttf/drafts/ttf-dizajn-zavrsni.json",
+      "sha256": "de36e9ff7b7045622393facd41f525afe1de46ff880d436cfe7661870b2fdca2"
+    },
+    {
+      "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+      "sha256": "a56354fe4ac7435f101d47bd4259a5ea3a6d81a0e7d180b8032c6c774c6e3500",
+      "sourceId": "ttf-upute-zavrsni-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ttf-dizajn-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font: Arial (obavezna potpora svih hrvatskih znakova), velicina 12 pt, poravnanje Justified, prored 1,5, margine 2,5 cm sa svih strana. Rad mora imati sadrzaj. Stranice moraju biti numerirane.",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Postavke stranice: Tip pisma (Font): obavezna potpora svih hrvatskih znakova – Arial Veličina slova (Font size): 12 tipografskih točaka Poravnanje (Alignment): Obostrano (Justified) Prored (Line spacing): 1,5 redak Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Obavezan sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Obavezan sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Font: Arial (obavezna potpora svih hrvatskih znakova), velicina 12 pt, poravnanje Justified, prored 1,5, margine 2,5 cm sa svih strana. Rad mora imati sadrzaj. Stranice moraju biti numerirane.",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--page-numbers",
+      "podrucje": "structure",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Font: Arial (obavezna potpora svih hrvatskih znakova), velicina 12 pt, poravnanje Justified, prored 1,5, margine 2,5 cm sa svih strana. Rad mora imati sadrzaj. Stranice moraju biti numerirane.",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA 7 za umjetnicko/drustveno podrucje) (preporuka)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "str. 1, \"Postavke stranice\""
+      },
+      "ruleId": "ttf-dizajn-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA 7 za umjetnicko/drustveno podrucje) (preporuka)",
+      "category": "citation",
+      "quote": "Font: Arial (obavezna potpora svih hrvatskih znakova), velicina 12 pt, poravnanje Justified, prored 1,5, margine 2,5 cm sa svih strana. Rad mora imati sadrzaj. Stranice moraju biti numerirane.",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "str. 1, \"Postavke stranice\""
+    }
+  ]
+}

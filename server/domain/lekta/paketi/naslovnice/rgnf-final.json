@@ -1,0 +1,109 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "rgnf-final",
+  "fakultet": "rgnf",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Rudarsko-geološko-naftni fakultet: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.rgn.unizg.hr/images/studentska_referada/2022/Predlo%C5%BEak_zavr%C5%A1nog_ili_diplomskog_rada.docx",
+  "margineCm": {
+    "top": 2.5,
+    "right": 2.5,
+    "bottom": 2.5,
+    "left": 3
+  },
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "RUDARSKO-GEOLOŠKO-NAFTNI FAKULTET"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Prijediplomski studij (npr. Prijediplomski studij naftnog rudarstva)"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Zagreb, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+      "sha256": "1773255a260cb9605b38b69acbc64296411f95d298b11cc1adb957b01984bd35",
+      "sourceId": "rgnf-predlozak-2022"
+    }
+  ],
+  "lokator": "rgnf-final"
+}

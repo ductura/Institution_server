@@ -1,0 +1,252 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-arheologija-graduate",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-arheologija-graduate.json",
+      "sha256": "5a38740a865270576905be99a644239fce3c1b06b2a486285d718a0a6a15adb6"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+      "sha256": "007ac625ba065042ecbb3b1f2c1b40b0f20a00b9f23e139f6340e1eb9ddef32e",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-arheologija-graduate--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "odjeljak 1. Izgled sloga"
+      },
+      "ruleId": "ffzg-arheologija-graduate--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pismeni rad pise se racunalnim slogom Times New Roman 12 za tekst i 10 za biljeske.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "odjeljak 1. Izgled sloga",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "odjeljak 1. Izgled sloga"
+      },
+      "ruleId": "ffzg-arheologija-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pismeni rad pise se racunalnim slogom Times New Roman 12 za tekst i 10 za biljeske.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "odjeljak 1. Izgled sloga",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "odjeljak 1. Izgled sloga"
+      },
+      "ruleId": "ffzg-arheologija-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta i biljeski treba biti 1.5, a rub na svim stranama 3 cm.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "odjeljak 1. Izgled sloga",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "bottom": 3,
+        "left": 3,
+        "right": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "odjeljak 1. Izgled sloga"
+      },
+      "ruleId": "ffzg-arheologija-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta i biljeski treba biti 1.5, a rub na svim stranama 3 cm.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "odjeljak 1. Izgled sloga",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-graduate--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "odjeljak 3. Sadrzaj"
+      },
+      "ruleId": "ffzg-arheologija-graduate--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "sadrzaj mora sadrzavati naslove svih poglavlja u seminarskom radu i stranice na kojima",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "odjeljak 3. Sadrzaj",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Obavezni dijelovi rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "sadrzaj",
+        "uvod",
+        "poglavlja vezana uz temu rada",
+        "zakljucak",
+        "popis slika",
+        "popis kratica",
+        "popis izvora",
+        "popis literature",
+        "sazetak i kljucne rijeci",
+        "abstract i key words"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "odjeljak Obavezni dijelovi svakog pisanog rada"
+      },
+      "ruleId": "ffzg-arheologija-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Obavezni dijelovi rada",
+      "category": "structure",
+      "quote": "Obavezni dijelovi svakog pisanog rada",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "odjeljak Obavezni dijelovi svakog pisanog rada"
+    },
+    {
+      "id": "ffzg-arheologija-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (fusnote)",
+      "vrijednost": "chicago-notes",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "odjeljak 4. Biljeske"
+      },
+      "ruleId": "ffzg-arheologija-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (fusnote)",
+      "category": "citation",
+      "quote": "Biljeske se pisu kao fusnote na dnu stranice na kojoj se javljaju i oznacene su rednim",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "odjeljak 4. Biljeske"
+    },
+    {
+      "id": "ffzg-arheologija-graduate--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (preporuceno 70-100 stranica)",
+      "vrijednost": {
+        "min": 70,
+        "max": 100
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "opseg magistarskog rada"
+      },
+      "ruleId": "ffzg-arheologija-graduate--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (preporuceno 70-100 stranica)",
+      "category": "scope",
+      "quote": "Preporuca se da opseg magistarskog rada iznosi 70-100 stranica teksta",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "opseg magistarskog rada"
+    },
+    {
+      "id": "ffzg-arheologija-graduate--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Uskladjivanje biljezaka autor-godina-stranica s popisom literature",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "str. 2 (a. Izravno navođenje) i str. 8 (4. Bilješke, f. Uzastopno citiranje istoga teksta)"
+      },
+      "ruleId": "ffzg-arheologija-graduate--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Uskladjivanje biljezaka autor-godina-stranica s popisom literature",
+      "category": "citation",
+      "quote": "Doslovno preneseni tekst uvijek morate odvojiti navodnim znakovima te načiniti bilješku / fusnotu u kojoj citirate autora, njegovo djelo, mjesto i godinu izdanja te stranicu s koje ste preuzeli taj tekst. ... Skraćenica se sastoji od prezimena autora, godine izdanja teksta i stranice koju citirate.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "str. 2 (a. Izravno navođenje) i str. 8 (4. Bilješke, f. Uzastopno citiranje istoga teksta)",
+      "scored": false
+    },
+    {
+      "id": "ffzg-arheologija-graduate--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Redoslijed obaveznih dijelova pisanog rada",
+      "vrijednost": {
+        "order": [
+          "figure-list",
+          "abbreviation-list",
+          "summary-hr",
+          "keywords-hr",
+          "abstract",
+          "keywords-en"
+        ],
+        "labels": {
+          "figure-list": "Popis slika",
+          "abbreviation-list": "Popis kratica",
+          "summary-hr": "Sažetak",
+          "keywords-hr": "ključne riječi",
+          "abstract": "Abstract",
+          "keywords-en": "key words"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "str. 4, odjeljak 1. Obavezni dijelovi svakog pisanog rada"
+      },
+      "ruleId": "ffzg-arheologija-graduate--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Redoslijed obaveznih dijelova pisanog rada",
+      "category": "structure",
+      "quote": "Naslovna stranica Sadržaj Uvod Naslovi i podnaslovi odnosno poglavlja vezana uz temu rada Zaključak Popis slika Popis kratica (ako ste koristili kratice u tekstu rada) Popis izvora (ako ste koristili antičke izvore) Popis literature Sažetak i ključne riječi Abstract, key words (sažetak i ključne riječi prevedene na engleski jezik)",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "str. 4, odjeljak 1. Obavezni dijelovi svakog pisanog rada",
+      "scored": false
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-povijest-umjetnosti-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-povijest-umjetnosti-diplomski.json",
+      "sha256": "2d3525b5df5ac5ca58c07cdd0493e2a3a772b16bef427826e2ec46bc8cd380b3"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+      "sha256": "aa59df02973b7a79000ab2c19f0720ab26dbc463990b57cd54c0d7cdc52c2382",
+      "sourceId": "ffzg-povum-diplomski-2016"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "fontu Times New Roman velicine slova 12",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "fontu Times New Roman velicine slova 12",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "proredom 1,5",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (2,5 cm gore, dolje, lijevo; 2 cm desno)",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (2,5 cm gore, dolje, lijevo; 2 cm desno)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "ima margine 2,5 cm (gore, dolje,",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se poravnava po oba ruba (Justified)",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice teksta numeriraju se arapskim brojkama u donjem desnom kutu",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se otiskuje jednostrano, na papiru A4 formata te uvezuje",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (oko 50 kartica teksta, 1 kartica = 1800 znakova)",
+      "vrijednost": {
+        "kartice": 50,
+        "znakovaPoKartici": 1800
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (oko 50 kartica teksta, 1 kartica = 1800 znakova)",
+      "category": "scope",
+      "quote": "Diplomski rad treba sadrzavati oko 50 kartica teksta",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.2. Opseg i graficko oblikovanje"
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (biljeske na dnu stranice; puni bibliografski podaci ili autor-godina-stranica)",
+      "vrijednost": "chicago-notes",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.3. Navoenje i citiranje literature"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (biljeske na dnu stranice; puni bibliografski podaci ili autor-godina-stranica)",
+      "category": "citation",
+      "quote": "u radu se koristi jedan od dva nacina citiranja u biljeskama",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.3. Navoenje i citiranje literature"
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "temeljna dokumentacijska kartica",
+        "izjava o autenticnosti rada",
+        "sadrzaj",
+        "uvod",
+        "teorijski dio rada",
+        "zakljucak",
+        "prilozi",
+        "popis arhivskih izvora i literature",
+        "popis slikovnih priloga",
+        "summary"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.1. Struktura rada"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "quote": "nacelno sadrzi sljedee dijelove",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.1. Struktura rada"
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj (popis poglavlja i potpoglavlja sa stranicama)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "odjeljak 7.1. Struktura rada"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj (popis poglavlja i potpoglavlja sa stranicama)",
+      "category": "structure",
+      "quote": "SADRZAJ obuhvaa popis poglavlja i potpoglavlja",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "odjeljak 7.1. Struktura rada"
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis arhivskih izvora i literature, abecedni red, oznake a/b/c",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "str. 6 (Popis arhivskih izvora i literature) i str. 9-10 (7.3.2. Citiranje/navođenje autora, godine izdanja i stranice)"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis arhivskih izvora i literature, abecedni red, oznake a/b/c",
+      "category": "citation",
+      "quote": "POPIS ARHIVSKIH IZVORA I LITERATURE mora biti numeriran i naveden abecednim redom prema prezimenu autora... Ukoliko postoji više publikacija istoga autora u jednoj godini, u bilješkama se koriste dodatne oznake uz godinu, npr. Tomić, 2012.a, 218, Tomić, 2012.b, 359. Iste oznake moraju biti naznačene uz pune bibliografske jedinice u cjelovitom popisu literature na kraju rada.",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "str. 6 (Popis arhivskih izvora i literature) i str. 9-10 (7.3.2. Citiranje/navođenje autora, godine izdanja i stranice)",
+      "scored": false
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Redoslijed dijelova strukture diplomskog rada",
+      "vrijednost": {
+        "order": ["originality-statement", "appendices", "figure-list", "abstract", "keywords-en"],
+        "labels": {
+          "originality-statement": "Izjava o autentičnosti rada",
+          "appendices": "Prilozi",
+          "figure-list": "Popis slikovnih priloga",
+          "abstract": "Summary",
+          "keywords-en": "Key words"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "str. 5-6, odjeljak 7.1. Struktura rada"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Redoslijed dijelova strukture diplomskog rada",
+      "category": "structure",
+      "quote": "IZJAVA O AUTENTIČNOSTI RADA sadrži tekst kojim student vlastoručnim potpisom potvrđuje da niti jedan dio diplomskog rada nije izravno preuzet iz literature bez navođenja korištenih izvora... PRILOZI podrazumijevaju sav materijal koji je potrebno priložiti u svrhu cjelovitosti diplomskoga rada... POPIS SLIKOVNIH PRILOGA je numerirani popis svih reprodukcija, ilustracija i shema korištenih u diplomskome radu... Na kraju rada donosi se SUMMARY (sažetak na engleskom jeziku) ispod kojega se navode KEY WORDS (ključne riječi na engleskom jeziku).",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "str. 5-6, odjeljak 7.1. Struktura rada",
+      "scored": false
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica: prednji dio nenumeriran, glavni dio arapski od 1",
+      "vrijednost": {
+        "frontMatter": {
+          "numbering": "none",
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "str. 6, odjeljak 7.1. Struktura rada"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica: prednji dio nenumeriran, glavni dio arapski od 1",
+      "category": "format",
+      "quote": "Stranica s temeljnom dokumentacijskom karticom ostaje nenumerirana... Izjava o autentičnosti rada piše se na nenumeriranoj stranici... Stranica sa sadržajem rada ostaje nenumerirana... Numeracija rada započinje od prve stranice uvoda i navodi se arapskim brojkama (1, 2, 3 itd.).",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "str. 6, odjeljak 7.1. Struktura rada",
+      "scored": false
+    },
+    {
+      "id": "ffzg-povijest-umjetnosti-diplomski--table-figure-rescue-rules",
+      "podrucje": "format",
+      "opis": "Centriranje reprodukcija, tablica i grafova",
+      "vrijednost": {
+        "table": {
+          "align": "center"
+        },
+        "figure": {
+          "align": "center"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "lokator": "str. 8, odjeljak 7.2. Opseg i grafičko oblikovanje"
+      },
+      "ruleId": "ffzg-povijest-umjetnosti-diplomski--table-figure-rescue-rules",
+      "checkId": "table-figure-rescue-rules",
+      "label": "Centriranje reprodukcija, tablica i grafova",
+      "category": "format",
+      "quote": "Reprodukcije, tablice, grafovi i razne nacrtne sheme umetnute u tekst diplomskog rada ili navedene iza teksta moraju biti kvalitetne rezolucije i tiska, centrirane, numerirane i s legendama (Times New Roman, veličina 10, bold, centrirane).",
+      "sourceId": "ffzg-povum-diplomski-2016",
+      "sourcePage": "str. 8, odjeljak 7.2. Opseg i grafičko oblikovanje",
+      "scored": false
+    }
+  ]
+}

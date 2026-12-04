@@ -19,3 +19,4 @@ export {
   sha256Of,
   status as lektaStatus,
 } from "./lekta-izvadak.ts";
+export { buildNaslovnica, inRange, readTemplates } from "./lekta-naslovnice.ts";

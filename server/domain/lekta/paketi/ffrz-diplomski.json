@@ -1,0 +1,235 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffrz",
+  "profil": "ffrz-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffrz/drafts/ffrz.json",
+      "sha256": "33cda21a9b7119c94b8602d0fd04568bff0d8b7e09bfc1d1187e26346956c685"
+    },
+    {
+      "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+      "sha256": "224b21163df97c8c9c5a11f9c39a3131f6809ffac2104c9014200bd6aa70d00d",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffrz-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman.",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina slova: 12 tipografskih tocaka.",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak.",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm.",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "uvodni odlomak: papir A4 i opseg"
+      },
+      "ruleId": "ffrz-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210x297)",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "uvodni odlomak: papir A4 i opseg",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "uvodni odlomak: numeracija stranica"
+      },
+      "ruleId": "ffrz-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriraju se sve stranice od uvoda od kraja rada.",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "uvodni odlomak: numeracija stranica",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (najmanje 50 stranica)",
+      "vrijednost": {
+        "min": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "uvodni odlomak: papir A4 i opseg"
+      },
+      "ruleId": "ffrz-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg teksta (najmanje 50 stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210x297) te sadrzavati najmanje 50 stranica teksta.",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "uvodni odlomak: papir A4 i opseg",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "popis: Rad mora sadrzavati"
+      },
+      "ruleId": "ffrz-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "popis: Rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "zakljucak",
+        "popis literature",
+        "zivotopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "popis: Rad mora sadrzavati"
+      },
+      "ruleId": "ffrz-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "popis: Rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "ffrz-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Obnovljeni zivot, harvardski / APA)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
+        "lokator": "odjeljak Pravila navoenja unutartekstnih citatnica i bibliografskih jedinica"
+      },
+      "ruleId": "ffrz-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Obnovljeni zivot, harvardski / APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Obnovljeni zivot za citiranje i referiranje koristi sustav unutartekstnih citatnica (In-Text",
+      "sourceId": "ffrz-oblikovanje-diplomski-2021",
+      "sourcePage": "odjeljak Pravila navoenja unutartekstnih citatnica i bibliografskih jedinica",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "vhzk-final",
+  "fakultet": "vhzk",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Veleuciliste Hrvatsko zagorje Krapina: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.vhzk.hr/Uploads/Documents/Privremeni%20pravilnik%20o%20zavr%C5%A1nom%20radu%202022%20web.pdf",
+  "sourcePage": 4,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "fixedText": "Veleuciliste Hrvatsko zagorje Krapina"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Mentor"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Komentor (ako postoji)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Krapina, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    }
+  ],
+  "nedostajuciIzvori": ["vhzk-pravilnik-zavrsni-2022"],
+  "lokator": "vhzk-final"
+}

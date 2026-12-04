@@ -1,0 +1,69 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "tfpu-graduate",
+  "fakultet": "tfpu",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Tehnicki fakultet u Puli: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "derived",
+  "polja": [
+    {
+      "role": "university",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Arial",
+      "confidence": 1
+    },
+    {
+      "role": "faculty",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Arial",
+      "confidence": 1
+    },
+    {
+      "role": "author",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1
+    },
+    {
+      "role": "title",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Arial",
+      "bold": true,
+      "confidence": 1
+    },
+    {
+      "role": "worktype",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Arial",
+      "confidence": 1
+    },
+    {
+      "role": "placeyear",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 2,
+      "font": "Arial",
+      "confidence": 1
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    }
+  ],
+  "lokator": "tfpu-graduate"
+}

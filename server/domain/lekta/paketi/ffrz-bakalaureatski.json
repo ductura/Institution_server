@@ -1,0 +1,235 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffrz",
+  "profil": "ffrz-bakalaureatski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffrz/drafts/ffrz.json",
+      "sha256": "33cda21a9b7119c94b8602d0fd04568bff0d8b7e09bfc1d1187e26346956c685"
+    },
+    {
+      "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+      "sha256": "4e0e81a72bdadd5bb0e216c423e3183f98c1b3c7b1fed921f85ed84d669786ea",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffrz-bakalaureatski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-bakalaureatski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-bakalaureatski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina slova: 12 tipografskih tocaka.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-bakalaureatski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "ffrz-bakalaureatski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "uvodni odlomak: papir A4 i opseg"
+      },
+      "ruleId": "ffrz-bakalaureatski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210x297)",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "uvodni odlomak: papir A4 i opseg",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "uvodni odlomak: numeracija stranica"
+      },
+      "ruleId": "ffrz-bakalaureatski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi stranica stavljaju se u donji desni ugao stranice.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "uvodni odlomak: numeracija stranica",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (najmanje 30 stranica)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "uvodni odlomak: papir A4 i opseg"
+      },
+      "ruleId": "ffrz-bakalaureatski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg teksta (najmanje 30 stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210x297) te sadrzavati najmanje 30",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "uvodni odlomak: papir A4 i opseg",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "popis: Rad mora sadrzavati"
+      },
+      "ruleId": "ffrz-bakalaureatski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "popis: Rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline bakalaureatskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "zakljucak",
+        "popis literature",
+        "zivotopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "popis: Rad mora sadrzavati"
+      },
+      "ruleId": "ffrz-bakalaureatski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline bakalaureatskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "popis: Rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Obnovljeni zivot, harvardski / APA)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "odjeljak Pravila navoenja unutartekstnih citatnica i bibliografskih jedinica"
+      },
+      "ruleId": "ffrz-bakalaureatski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Obnovljeni zivot, harvardski / APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Obnovljeni zivot za citiranje i referiranje koristi sustav unutartekstnih citatnica (In-Text",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "odjeljak Pravila navoenja unutartekstnih citatnica i bibliografskih jedinica",
+      "scored": true
+    }
+  ]
+}

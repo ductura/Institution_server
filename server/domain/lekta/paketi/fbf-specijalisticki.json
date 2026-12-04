@@ -1,0 +1,217 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fbf",
+  "profil": "fbf-specijalisticki",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fbf/drafts/fbf.json",
+      "sha256": "c06b2ad3501b728aa82c891ae0067cf2220f1ef409e9bacb51c1c6b70768dce5"
+    },
+    {
+      "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+      "sha256": "f9442b886142e2ea476ec4588e87ae6ce47c14659bc9c0d4632eb0b0874a4f93",
+      "sourceId": "fbf-upute-spec-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fbf-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "fbf-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "fbf-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 2,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "fbf-specijalisticki--lines-per-page",
+      "podrucje": "format",
+      "opis": "Redaka po stranici (kapacitet)",
+      "vrijednost": {
+        "min": 28,
+        "max": 32
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--lines-per-page",
+      "checkId": "lines-per-page",
+      "label": "Redaka po stranici (kapacitet)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(28-32 retka po stranici; pismo velicine 10 do 12 tipografskih tocaka citljive vrste s",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada",
+      "scored": false
+    },
+    {
+      "id": "fbf-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": {
+        "min": 10,
+        "max": 12
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(28-32 retka po stranici; pismo velicine 10 do 12 tipografskih tocaka citljive vrste s",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "fbf-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "obvezatnom potporom svih hrvatskih znakova). Sve stranice moraju biti numerirane, tj.",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "fbf-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak 6. Referencije/literatura"
+      },
+      "ruleId": "fbf-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se navodi Vancouverskim stilom",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak 6. Referencije/literatura",
+      "scored": true
+    },
+    {
+      "id": "fbf-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "uvod",
+        "cilj istrazivanja",
+        "materijal i metode",
+        "rasprava",
+        "zakljucak",
+        "literatura",
+        "zivotopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B.4. Sadrzaj specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Obvezatni dijelovi rada koji slijede su:",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B.4. Sadrzaj specijalistickog rada",
+      "scored": true
+    },
+    {
+      "id": "fbf-specijalisticki--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B.4. Sadrzaj specijalistickog rada"
+      },
+      "ruleId": "fbf-specijalisticki--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "quote": "Sadrzaj specijalistickog rada navodi poglavlja i brojeve stranica na kojima poglavlja",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B.4. Sadrzaj specijalistickog rada"
+    }
+  ]
+}

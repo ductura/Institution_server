@@ -1,0 +1,169 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fer",
+  "profil": "fer-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fer/drafts/fer.json",
+      "sha256": "d3a94328bbd6e7fcbe910f290ec238d1b020cec18bac136d7d94ded7863c0f73"
+    },
+    {
+      "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+      "sha256": "853f096a6496ccb2a838f46bbf26a78bd57c0ca841cc7702261f2e4acfa4a188",
+      "sourceId": "fer-upute-diplomski-zemris"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fer-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "odjeljak 3.1. Format stranice"
+      },
+      "ruleId": "fer-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "Stranica treba biti A4 formata.",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "odjeljak 3.1. Format stranice"
+    },
+    {
+      "id": "fer-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "odjeljak 3.1. Format stranice"
+      },
+      "ruleId": "fer-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "sve ostale stranice trebaju biti numerirane. Pocetak rada, tj. stranica s uvodom treba poceti s brojem 1.",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "odjeljak 3.1. Format stranice"
+    },
+    {
+      "id": "fer-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "odjeljak 3.3. Tekst poglavlja"
+      },
+      "ruleId": "fer-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "quote": "Preporuceni font ,,Times New Roman\" (ili slican) velicine 12.",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "odjeljak 3.3. Tekst poglavlja"
+    },
+    {
+      "id": "fer-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "odjeljak 3.3. Tekst poglavlja"
+      },
+      "ruleId": "fer-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "quote": "Preporuceni font ,,Times New Roman\" (ili slican) velicine 12.",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "odjeljak 3.3. Tekst poglavlja"
+    },
+    {
+      "id": "fer-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.2,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "odjeljak 3.3. Tekst poglavlja"
+      },
+      "ruleId": "fer-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "quote": "Razmak meu recima neka bude od 1 do 1,4 (1,2 je koristeno u ovom tekstu).",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "odjeljak 3.3. Tekst poglavlja"
+    },
+    {
+      "id": "fer-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 3,
+        "right": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "odjeljak 3.1. Format stranice"
+      },
+      "ruleId": "fer-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "Tekst treba od ruba biti udaljen barem 2.5 cm (do 3 cm). S lijeve strane treba predvidjeti dodatni prostor zbog uveza (npr. 3 cm ili vise s lijeve strane).",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "odjeljak 3.1. Format stranice"
+    },
+    {
+      "id": "fer-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (prema posebnim uputama)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "odjeljak 3.8. Pozivanje na literaturu"
+      },
+      "ruleId": "fer-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (prema posebnim uputama)",
+      "category": "citation",
+      "quote": "Ako je jako bitno, u tekst se moze izravno staviti referenca na neku literaturu (ne samo preko broja u literaturi, kao ,,[x]\"",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "odjeljak 3.8. Pozivanje na literaturu"
+    },
+    {
+      "id": "fer-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Uobicajene cjeline rada",
+      "vrijednost": ["uvod", "poglavlja rada", "zakljucak", "literatura", "sazetak", "summary"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "SADRZAJ"
+      },
+      "ruleId": "fer-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Uobicajene cjeline rada",
+      "category": "structure",
+      "quote": "1. Uvod / 2. Poglavlja rada / 3. Naputci o Oblikovanju rada / 4. Zakljucak / Literatura / Sazetak / Summary",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": "SADRZAJ"
+    }
+  ]
+}

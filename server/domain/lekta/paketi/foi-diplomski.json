@@ -1,0 +1,209 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "foi",
+  "profil": "foi-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/foi/drafts/foi-diplomski.json",
+      "sha256": "5479b76541585b84a86119702182228daf711012817a47bd097480bcdc7b92d4"
+    },
+    {
+      "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+      "sha256": "57551d6b28d3af1046aaad67a04b54001ccaa92a9ac5f509d9b8bc806ec38358",
+      "sourceId": "foi-predlozak-zavrsni-diplomski"
+    },
+    {
+      "datoteka": "data/sources/foi/foi-pravilnik-zavrsni-diplomski-2021.pdf",
+      "sha256": "cc2a40c2abc829dea5dbcedac0f2df30da9ec8d2554dc4f369468dd6d3b64b98",
+      "sourceId": "foi-pravilnik-zavrsni-diplomski-2021"
+    },
+    {
+      "datoteka": "data/sources/foi/foi-preporuke-citiranja-apa.pdf",
+      "sha256": "9c293fbbdda869dec80831a92d2330270a4d0ebaa61b93c5f17df07cc210bedd",
+      "sourceId": "foi-preporuke-citiranja-apa"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "foi-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "word/styles.xml, stil Normal"
+      },
+      "ruleId": "foi-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "word/styles.xml, stil Normal",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "word/styles.xml, stil Normal"
+      },
+      "ruleId": "foi-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "word/styles.xml, stil Normal",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "A4 format",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "word/document.xml, sectPr"
+      },
+      "ruleId": "foi-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "A4 format",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgSz w:w=11906 w:h=16838 (210x297 mm = A4 format).",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "word/document.xml, sectPr",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "word/document.xml, sectPr"
+      },
+      "ruleId": "foi-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgNumType (predtekst rimski, tijelo arapski od 1) - stranice se numeriraju.",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "word/document.xml, sectPr",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "declaration",
+          "label": "izjava o izvornosti",
+          "terms": ["izjava o izvornosti"]
+        },
+        {
+          "key": "abstract",
+          "label": "sazetak",
+          "terms": ["sažetak", "sazetak"]
+        },
+        {
+          "key": "keywords",
+          "label": "kljucne rijeci",
+          "terms": ["ključne riječi", "kljucne rijeci"]
+        },
+        {
+          "key": "toc",
+          "label": "sadrzaj",
+          "terms": ["sadržaj", "sadrzaj"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zakljucak",
+          "terms": ["zaključak", "zakljucak"]
+        },
+        {
+          "key": "refs",
+          "label": "popis literature",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-pravilnik-zavrsni-diplomski-2021.pdf",
+        "lokator": "Clanak 10. stavak 1."
+      },
+      "ruleId": "foi-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Zavrsni/diplomski rad sastoji se od naslovne stranice, izjave o izvornosti rada, sazetka, kljucnih rijeci, sadrzaja, uvoda, obrade teme, zakljucka, popisa literature i drugih izvora podataka koji su koristeni u izradi zavrsnog/diplomskog rada te priloga (ako postoje).",
+      "sourceId": "foi-pravilnik-zavrsni-diplomski-2021",
+      "sourcePage": "Clanak 10. stavak 1.",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "word/document.xml, sectPr (tijelo)"
+      },
+      "ruleId": "foi-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "Obavezni predlozak, word/document.xml sectPr (tijelo): w:pgMar left/top/right/bottom=1417 twips (2,5 cm); predtekst ima lijevu marginu 1701 (3,0 cm) pa margine ostaju advisory.",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "word/document.xml, sectPr (tijelo)",
+      "scored": false
+    },
+    {
+      "id": "foi-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-preporuke-citiranja-apa.pdf",
+        "lokator": "Preporuke citiranja (APA/IEEE)"
+      },
+      "ruleId": "foi-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "FOI dopusta APA ili IEEE stil (student bira uz mentora); Preporuke citiranja objavljene na FOI-radovi. Stil nije jedinstveno propisan pa ostaje advisory.",
+      "sourceId": "foi-preporuke-citiranja-apa",
+      "sourcePage": "Preporuke citiranja (APA/IEEE)",
+      "scored": false
+    }
+  ]
+}
