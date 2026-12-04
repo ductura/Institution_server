@@ -107,8 +107,13 @@ export type StampSubmissionInput = {
   readonly receiptSha256: string;
   readonly store: Pick<DayAddressedObjectStore, "putDayAddressed" | "readDayAddressed">;
   readonly timeStamps: SubmissionTimeStamps;
-  /** Bounds the TSA and CRL requests of the run; the records are written after it either way. */
+  /** Ends the TSA and CRL requests of the run (shutdown); the records are written after it either way. */
   readonly signal: AbortSignal;
+  /**
+   * The TSA and CRL requests' budget, counted from the call to the TSAs (after
+   * the storage reads), on top of `signal`. Absent: `signal` alone.
+   */
+  readonly budgetMs?: number;
 };
 
 const TSA_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
@@ -309,7 +314,11 @@ async function run(
   let outcomes: readonly unknown[] = [];
   if (typeof stamper === "function" && earlier.size < tsaIds.length) {
     try {
-      const result: unknown = await stamper(Buffer.from(receiptSha256, "hex"), input.signal);
+      const signal =
+        input.budgetMs === undefined
+          ? input.signal
+          : AbortSignal.any([input.signal, AbortSignal.timeout(input.budgetMs)]);
+      const result: unknown = await stamper(Buffer.from(receiptSha256, "hex"), signal);
       outcomes = Array.isArray(result) ? result : [];
     } catch {
       outcomes = [];
@@ -357,20 +366,34 @@ async function run(
     }
   }
 
-  const stamped = tsaIds.filter((id) => earlier.has(id) || stampedNow.has(id));
-  const missing: SubmissionTimeStampGapEntry[] = tsaIds
-    .filter((id) => !stamped.includes(id))
-    .map(
-      (id) =>
-        failure.get(id) ?? {
-          tsaId: id,
-          attempts: 0,
-          code: off ?? (seen.size === 0 ? "STAMPER_FAILED" : "STAMPER_OUTCOME_MISSING"),
-        },
-    );
-  missing.push(...unexpected);
+  const isStamped = (id: string) => earlier.has(id) || stampedNow.has(id);
+  /**
+   * What is missing by the store, not by this run alone: another process may
+   * have stored a stamp of the same submission meanwhile (two servers, two
+   * requests), so every TSA without a stamp here is read again.
+   */
+  const missingNow = async (): Promise<SubmissionTimeStampGapEntry[]> => {
+    for (const id of tsaIds) if (!isStamped(id) && (await hasStamp(id))) earlier.add(id);
+    const list = tsaIds
+      .filter((id) => !isStamped(id))
+      .map(
+        (id) =>
+          failure.get(id) ?? {
+            tsaId: id,
+            attempts: 0,
+            code: off ?? (seen.size === 0 ? "STAMPER_FAILED" : "STAMPER_OUTCOME_MISSING"),
+          },
+      );
+    return [...list, ...unexpected];
+  };
 
-  await recordGap(missing);
+  // Until the last gap record agrees with the stamps the store holds: after a
+  // record this run appended, or one another run appended first, the stamps
+  // are read again, since a concurrent run may have stored one in between.
+  // Every round but the last grows the sequence, so it ends at the limit.
+  let missing = await missingNow();
+  while ((await recordGap(missing)) === "appended") missing = await missingNow();
+  const stamped = tsaIds.filter(isStamped);
 
   if (missing.length > 0)
     raise({
@@ -386,8 +409,12 @@ async function run(
     });
   return { status: "recorded", stamped, missing: missing.map((m) => m.tsaId) };
 
-  /** Appends a gap record when the set of missing TSAs differs from the last one. */
-  async function recordGap(now: SubmissionTimeStampGapEntry[]): Promise<void> {
+  /**
+   * Appends a gap record when the set of missing TSAs differs from the last
+   * one: "appended" when this run or a concurrent one appended a record,
+   * "settled" when the last record already says the same or no place is left.
+   */
+  async function recordGap(now: SubmissionTimeStampGapEntry[]): Promise<"appended" | "settled"> {
     let latest: SubmissionTimeStampGap | null = null;
     let next = 0;
     for (; next < MAX_SUBMISSION_TIMESTAMP_GAP_RUNS; next++) {
@@ -398,8 +425,8 @@ async function run(
     const same =
       latest !== null &&
       latest.missing.map((m) => m.tsaId).join() === now.map((m) => m.tsaId).join();
-    if (latest === null ? now.length === 0 : same) return;
-    if (next === MAX_SUBMISSION_TIMESTAMP_GAP_RUNS) return;
+    if (latest === null ? now.length === 0 : same) return "settled";
+    if (next === MAX_SUBMISSION_TIMESTAMP_GAP_RUNS) return "settled";
     const gap: SubmissionTimeStampGap = {
       format: SUBMISSION_TIMESTAMP_GAP_FORMAT,
       submissionId,
@@ -408,8 +435,9 @@ async function run(
       missing: now,
     };
     const key = submissionTimeStampGapObjectHash(submissionId, next);
-    // Another run wrote this place first: its record stands.
+    // Another run wrote this place first: its record stands, and the next round reconciles.
     if (!(await put(key, gap))) ownGap((await read(key)) ?? new Uint8Array(), next);
+    return "appended";
   }
 
   function ownGap(bytes: Uint8Array, runNumber: number): SubmissionTimeStampGap {
@@ -439,11 +467,20 @@ export type SubmissionTimeStampRequest = {
 export type SubmissionTimeStamping = {
   /** Starts a run in the background and returns at once; never throws. */
   readonly schedule: (request: SubmissionTimeStampRequest) => void;
-  /** Resolves when every run started so far has ended (tests, shutdown). */
+  /** Resolves when every run started so far has ended (tests). */
   readonly settled: () => Promise<void>;
+  /**
+   * Shutdown: ends the TSA and CRL requests of every run (and of any later
+   * one), then resolves once each has written its stamps or its gap record.
+   */
+  readonly drain: () => Promise<void>;
 };
 
-/** Longest a run may wait for the TSAs and CRL servers; its records are written after it. */
+/**
+ * Longest a run may wait for the TSAs and CRL servers, from its call to the
+ * TSAs; its records are written after it. SUBMISSION_TSA_CONFIG of
+ * external/tsa keeps the attempts within half of it, the rest is for CRLs.
+ */
 export const SUBMISSION_TIMESTAMP_BUDGET_MS = 60_000;
 
 /**
@@ -458,6 +495,10 @@ export function createSubmissionTimeStamping(deps: {
 }): SubmissionTimeStamping {
   const running = new Map<string, Promise<void>>();
   const budget = deps.budgetMs ?? SUBMISSION_TIMESTAMP_BUDGET_MS;
+  const stop = new AbortController();
+  const settled = async () => {
+    while (running.size > 0) await Promise.all([...running.values()]);
+  };
   return {
     schedule(request) {
       try {
@@ -469,7 +510,8 @@ export function createSubmissionTimeStamping(deps: {
           receiptSha256: request.receiptSha256,
           store: deps.store,
           timeStamps: deps.timeStamps,
-          signal: AbortSignal.timeout(budget),
+          signal: stop.signal,
+          budgetMs: budget,
         }).then(
           () => undefined,
           () => undefined,
@@ -480,8 +522,10 @@ export function createSubmissionTimeStamping(deps: {
         // A request that cannot even start never reaches the submission.
       }
     },
-    async settled() {
-      while (running.size > 0) await Promise.all([...running.values()]);
+    settled,
+    async drain() {
+      stop.abort();
+      await settled();
     },
   };
 }

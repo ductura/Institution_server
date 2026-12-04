@@ -194,6 +194,7 @@ import {
   createEvidenceReplayRouteFor,
   createSubmissionRouteFor,
   submissionTimeStampingFor,
+  submissionTimeStampingShutdownHooks,
   createDeclarationRequiredRoutesFor,
   createProfileToolsRoutesFor,
   createDeclarationQuestionRoutesFor,
@@ -798,7 +799,8 @@ async function main(): Promise<void> {
   metrics.start();
 
   // 5. Shutdown (S-1B-c). The first SIGTERM or SIGINT: stop accepting, finish
-  //    the started requests, stop metrics (waiting for the round in progress),
+  //    the started requests, end the receipt time stamps (writing their stamps
+  //    or gaps), stop metrics (waiting for the round in progress),
   //    flush the logs, close the databases, exit 0;
   //    whatever is left at the deadline exits 1 (server/http/shutdown.ts).
   type Signal = "SIGTERM" | "SIGINT";
@@ -809,7 +811,11 @@ async function main(): Promise<void> {
   installShutdown(signals, {
     coordinator: shutdown,
     listener: running,
-    hooks: serverShutdownHooks({ metrics, databases }),
+    // EVID-ZIG-PREDAJE: the receipt time stamps still running are written first.
+    hooks: [
+      ...submissionTimeStampingShutdownHooks(submissionDeps.timeStamping),
+      ...serverShutdownHooks({ metrics, databases }),
+    ],
     exit: (code) => process.exit(code),
   });
   // Announced only once the signals are handled: a SIGTERM sent on this line

@@ -297,3 +297,124 @@ describe("createSubmissionTimeStamping", () => {
     await stamping.settled();
   });
 });
+
+describe("concurrent runs of one submission (two processes)", () => {
+  it("a stamp another run stored meanwhile is not missing: the gap closes", async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const first = setup(async () => {
+      await gate;
+      return [ok("digicert"), failed("sectigo")];
+    });
+    // The second process shares the store and stamps only sectigo, while the first waits.
+    const second = stampSubmissionReceipt({
+      institutionId: INSTITUTION,
+      submissionId: SUBMISSION,
+      receiptSha256: DIGEST,
+      store: first.store,
+      timeStamps: {
+        stamper: async () => [failed("digicert"), ok("sectigo", 5)],
+        tsaIds: TSAS,
+        alarm: () => {},
+      },
+      signal: SIGNAL,
+    });
+    const running = first.stamp();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await second).toMatchObject({ stamped: ["sectigo"], missing: ["digicert"] });
+    release();
+    expect(await running).toEqual({
+      status: "recorded",
+      stamped: ["digicert", "sectigo"],
+      missing: [],
+    });
+    expect((await first.gapOf(0))?.missing.map((m) => m.tsaId)).toEqual(["digicert"]);
+    expect((await first.gapOf(1))?.missing).toEqual([]);
+    expect(await first.gapOf(2)).toBeNull();
+    expect(first.alarms).toEqual([]);
+  });
+
+  it("a gap written from a stale read is followed by one that matches the stored stamps", async () => {
+    const { store, stamp, gapOf } = setup(async () => [ok("digicert"), failed("sectigo")]);
+    const put = store.putDayAddressed.bind(store);
+    let other: Promise<unknown> | null = null;
+    // Right before the first gap record lands, the other process stores sectigo's
+    // stamp and finishes, seeing no gap yet and nothing missing.
+    vi.spyOn(store, "putDayAddressed").mockImplementation(async (input) => {
+      if (other === null && input.dayKey === submissionTimeStampGapObjectHash(SUBMISSION, 0)) {
+        other = stampSubmissionReceipt({
+          institutionId: INSTITUTION,
+          submissionId: SUBMISSION,
+          receiptSha256: DIGEST,
+          store: { putDayAddressed: put, readDayAddressed: store.readDayAddressed.bind(store) },
+          timeStamps: {
+            stamper: async () => [ok("digicert"), ok("sectigo", 5)],
+            tsaIds: TSAS,
+            alarm: () => {},
+          },
+          signal: SIGNAL,
+        });
+        await other;
+      }
+      return put(input);
+    });
+    expect(await stamp()).toMatchObject({ stamped: ["digicert", "sectigo"], missing: [] });
+    expect((await gapOf(0))?.missing.map((m) => m.tsaId)).toEqual(["sectigo"]);
+    expect((await gapOf(1))?.missing).toEqual([]);
+  });
+});
+
+describe("the run's budget and the shutdown drain", () => {
+  it("the budget starts at the call to the TSAs, not before the storage reads", async () => {
+    const seen: boolean[] = [];
+    const stamper = vi.fn<DailyTimeStamper>(async (_digest, signal) => {
+      seen.push(signal.aborted);
+      return [ok("digicert"), ok("sectigo")];
+    });
+    const { store } = setup(stamper);
+    const readDayAddressed = store.readDayAddressed.bind(store);
+    vi.spyOn(store, "readDayAddressed").mockImplementation(async (input) => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      return readDayAddressed(input);
+    });
+    const stamping = createSubmissionTimeStamping({
+      store,
+      timeStamps: { stamper, tsaIds: TSAS, alarm: () => {} },
+      budgetMs: 20,
+    });
+    stamping.schedule({
+      institutionId: INSTITUTION,
+      submissionId: SUBMISSION,
+      receiptSha256: DIGEST,
+    });
+    await stamping.settled();
+    expect(seen).toEqual([false]);
+  });
+
+  it("drain ends the TSA requests of a running stamp and waits for its gap record", async () => {
+    const stamper = vi.fn<DailyTimeStamper>(
+      (_digest, signal) =>
+        new Promise((resolve) =>
+          signal.addEventListener(
+            "abort",
+            () => resolve([failed("digicert", "TSA_TIMEOUT"), failed("sectigo", "TSA_TIMEOUT")]),
+            { once: true },
+          ),
+        ),
+    );
+    const { store, gapOf } = setup(stamper);
+    const stamping = createSubmissionTimeStamping({
+      store,
+      timeStamps: { stamper, tsaIds: TSAS, alarm: () => {} },
+    });
+    stamping.schedule({
+      institutionId: INSTITUTION,
+      submissionId: SUBMISSION,
+      receiptSha256: DIGEST,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(stamper).toHaveBeenCalledTimes(1);
+    await stamping.drain();
+    expect((await gapOf(0))?.missing.map((m) => m.code)).toEqual(["TSA_TIMEOUT", "TSA_TIMEOUT"]);
+  });
+});

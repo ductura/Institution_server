@@ -16,6 +16,7 @@ import {
   createSubmissionTimeStamping,
   decodeSubmissionTimeStamp,
   decodeSubmissionTimeStampGap,
+  SUBMISSION_TIMESTAMP_BUDGET_MS,
   SUBMISSION_TIMESTAMP_GROUP,
   submissionTimeStampGapObjectHash,
   submissionTimeStampObjectHash,
@@ -24,13 +25,20 @@ import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
 import {
   createDailyTimeStamper,
   parseCertificates,
+  PILOT_TSA_CONFIG,
+  stampWorstCaseMs,
+  SUBMISSION_TSA_CONFIG,
   type TsaConfig,
   type TsaFetch,
   type TrustMaterial,
 } from "../external/tsa/index.ts";
 
 import { STORAGE_NOT_CONFIGURED } from "./evidence-deps.ts";
-import { SUBMISSION_TSA_FLAG, submissionTimeStampingFor } from "./submission.ts";
+import {
+  SUBMISSION_TSA_FLAG,
+  submissionTimeStampingFor,
+  submissionTimeStampingShutdownHooks,
+} from "./submission.ts";
 
 const START = "2026-12-04T10:00:00.000Z";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000a1";
@@ -178,6 +186,55 @@ describe("submissionTimeStampingFor", () => {
       // A DER TimeStampReq with a 32-byte imprint and a nonce: no id, text or name.
       expect(Buffer.from(init.body as Uint8Array).toString("hex")).toContain(RECEIPT_SHA256);
     }
+    const gap = await read(store, submissionTimeStampGapObjectHash(SUBMISSION, 0));
+    expect(
+      gap === null ? null : decodeSubmissionTimeStampGap(gap)?.missing.map((m) => m.tsaId),
+    ).toEqual(["digicert", "sectigo"]);
+    // Every attempt of SUBMISSION_TSA_CONFIG ran within the budget, none cut by it.
+    expect(fetch).toHaveBeenCalledTimes(2 * SUBMISSION_TSA_CONFIG.maxAttempts);
+    expect(
+      gap === null ? null : decodeSubmissionTimeStampGap(gap)?.missing.map((m) => m.attempts),
+    ).toEqual([SUBMISSION_TSA_CONFIG.maxAttempts, SUBMISSION_TSA_CONFIG.maxAttempts]);
+  });
+});
+
+describe("the retry policy of a submission's stamp", () => {
+  it("keeps every attempt and wait within half of the run's budget, the rest for CRLs", () => {
+    expect(SUBMISSION_TSA_CONFIG.tsas.map((t) => t.id)).toEqual(
+      PILOT_TSA_CONFIG.tsas.map((t) => t.id),
+    );
+    expect(SUBMISSION_TSA_CONFIG.maxAttempts).toBeGreaterThan(1);
+    expect(stampWorstCaseMs(SUBMISSION_TSA_CONFIG)).toBeLessThanOrEqual(
+      SUBMISSION_TIMESTAMP_BUDGET_MS / 2,
+    );
+    // The daily job's policy would end every retry at the budget: not used here.
+    expect(stampWorstCaseMs(PILOT_TSA_CONFIG)).toBeGreaterThan(SUBMISSION_TIMESTAMP_BUDGET_MS);
+  });
+});
+
+describe("submissionTimeStampingShutdownHooks", () => {
+  it("is empty without a time stamping", () => {
+    expect(submissionTimeStampingShutdownHooks(undefined)).toEqual([]);
+  });
+
+  it("on shutdown ends a stamp waiting for a TSA and writes its gap record", async () => {
+    // A TSA that never answers on its own: only the drain's abort ends the request.
+    const fetch = vi.fn<TsaFetch>(
+      (_url, init) =>
+        new Promise<Response>((_, reject) => {
+          if (init.signal?.aborted === true) reject(new Error("aborted"));
+          init.signal?.addEventListener("abort", () => reject(new Error("aborted")), {
+            once: true,
+          });
+        }),
+    );
+    const store = new InMemoryEvidencePayloadStore();
+    const stamping = submissionTimeStampingFor({ [SUBMISSION_TSA_FLAG]: "1" }, store, fetch);
+    const hooks = submissionTimeStampingShutdownHooks(stamping);
+    expect(hooks.map((h) => h.name)).toEqual(["submission_timestamps"]);
+    stamping?.schedule(REQUEST);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    await hooks[0]?.run();
     const gap = await read(store, submissionTimeStampGapObjectHash(SUBMISSION, 0));
     expect(
       gap === null ? null : decodeSubmissionTimeStampGap(gap)?.missing.map((m) => m.tsaId),

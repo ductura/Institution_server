@@ -280,6 +280,7 @@ export {
   submissionAnswer,
   SUBMISSION_TSA_FLAG,
   submissionTimeStampingFor,
+  submissionTimeStampingShutdownHooks,
   type SubmissionOutcome,
   type SubmissionMajor,
   type SubmissionRouteOptions,
