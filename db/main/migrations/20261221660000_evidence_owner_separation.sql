@@ -14,11 +14,14 @@
 --
 -- 1. evidence.owner_separation_problems(): what is wrong with that separation
 --    now, read from the catalogue: an evidence relation not owned by
---    ductus_evidence, a disabled trigger on one, a role that acts as a
+--    ductus_evidence, a trigger on one that does not fire for the processes
+--    (DISABLED or REPLICA), is gone or was made again otherwise than the
+--    migrations made it, a role that acts as a
 --    process (a group role, or one that holds it with INHERIT or SET) and is
 --    a member of an owner role, owns the database, is a superuser or bypasses
---    RLS, a process group with TRIGGER or TRUNCATE on an evidence table, or
---    one that may set session_replication_role. The subject is a catalogue
+--    RLS, a process role (a group role or a login through one) with TRIGGER or
+--    TRUNCATE on an evidence table, or one that may set
+--    session_replication_role. The subject is a catalogue
 --    name, never a row.
 -- 2. evidence.segment_chain_problems(): every break of the chain of segments
 --    and receipts the acceptance functions build (sequence from 1 without a
@@ -70,16 +73,119 @@ AS $$
       FROM pg_catalog.pg_class c
       JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'evidence' AND c.relkind IN ('r', 'p', 'S', 'v', 'm', 'f')
+  ), expected_trigger(relname, tgname, function, tgtype) AS (
+    -- Every trigger of the evidence schema as the migrations up to this one
+    -- made it: table, name, function and type (timing, row or statement,
+    -- events). A trigger that is gone, or was made again otherwise, is a
+    -- problem; a migration that changes one changes this list with it.
+    VALUES
+      ('assistant_match_attachment', 'assistant_match_attachment_guard', 'evidence.assistant_match_append_only', 27),
+      ('assistant_match_attachment', 'assistant_match_attachment_no_truncate', 'evidence.assistant_match_append_only', 34),
+      ('assistant_match_explanation', 'assistant_match_explanation_guard', 'evidence.assistant_match_append_only', 27),
+      ('assistant_match_explanation', 'assistant_match_explanation_no_truncate', 'evidence.assistant_match_append_only', 34),
+      ('assistant_match_finding', 'assistant_match_finding_guard', 'evidence.assistant_match_append_only', 27),
+      ('assistant_match_finding', 'assistant_match_finding_no_truncate', 'evidence.assistant_match_append_only', 34),
+      ('chain_check', 'chain_check_append_only', 'evidence.reject_append_only_change', 27),
+      ('chain_check', 'chain_check_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('document_checkpoint', 'evidence_checkpoint_immutable', 'evidence.reject_append_only_change', 19),
+      ('document_checkpoint', 'evidence_checkpoint_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('document_checkpoint', 'evidence_checkpoint_same_version', 'evidence.keep_document_schema_version', 7),
+      ('document_checkpoint', 'evidence_checkpoint_seal', 'evidence.seal_document_checkpoint', 7),
+      ('document_revision', 'evidence_revision_immutable', 'evidence.reject_append_only_change', 27),
+      ('document_revision', 'evidence_revision_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('docx_v4_import_revision_link', 'docx_v4_import_link_append_only', 'evidence.reject_append_only_change', 26),
+      ('docx_v4_import_revision_link', 'docx_v4_import_link_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('erasure', 'erasure_append_only', 'evidence.reject_append_only_change', 26),
+      ('erasure', 'erasure_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('event_dispute', 'event_dispute_append_only', 'evidence.reject_append_only_change', 27),
+      ('event_dispute', 'event_dispute_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('legal_hold', 'legal_hold_no_delete', 'evidence.reject_append_only_change', 10),
+      ('legal_hold', 'legal_hold_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('legal_hold', 'legal_hold_release_only', 'evidence.legal_hold_release_only', 19),
+      ('origin_change', 'origin_change_guard', 'evidence.origin_change_guard', 27),
+      ('origin_change', 'origin_change_no_truncate', 'evidence.origin_change_guard', 34),
+      ('origin_segment', 'origin_segment_guard', 'evidence.origin_segment_guard', 27),
+      ('origin_segment', 'origin_segment_no_truncate', 'evidence.origin_segment_guard', 34),
+      ('package', 'evidence_package_stays_closed', 'evidence.keep_submitted_package_closed', 23),
+      ('receipt', 'evidence_receipt_immutable', 'evidence.guard_receipt_transition', 27),
+      ('receipt', 'evidence_receipt_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('reconstruction_checkpoint', 'reconstruction_checkpoint_immutable', 'evidence.reject_append_only_change', 27),
+      ('reconstruction_checkpoint', 'reconstruction_checkpoint_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('reconstruction_checkpoint', 'reconstruction_checkpoint_seal', 'evidence.seal_reconstruction_checkpoint', 7),
+      ('revision_point', 'revision_point_immutable', 'evidence.reject_append_only_change', 27),
+      ('revision_point', 'revision_point_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('revision_resolution', 'revision_resolution_append_only', 'evidence.reject_append_only_change', 27),
+      ('revision_resolution', 'revision_resolution_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('revision_restore', 'revision_restore_immutable', 'evidence.reject_append_only_change', 27),
+      ('revision_restore', 'revision_restore_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('segment', 'evidence_segment_immutable', 'evidence.reject_append_only_change', 27),
+      ('segment', 'evidence_segment_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('segment_ai_transfer', 'segment_ai_transfer_append_only', 'evidence.reject_append_only_change', 27),
+      ('segment_ai_transfer', 'segment_ai_transfer_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('signing_key', 'evidence_signing_key_immutable', 'evidence.guard_signing_key_change', 27),
+      ('signing_key', 'evidence_signing_key_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission', 'evidence_submission_closes_package', 'evidence.close_submitted_packages', 5),
+      ('submission', 'evidence_submission_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission', 'evidence_submission_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission', 'evidence_submission_sets_rhythm_due', 'evidence.input_rhythm_due_on_submission', 5),
+      ('submission', 'require_pinned_declaration', 'declaration.require_pinned_submission', 7),
+      ('submission_confirmation_code', 'submission_confirmation_code_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_confirmation_code', 'submission_confirmation_code_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_note', 'submission_note_append_only', 'evidence.reject_append_only_change', 27),
+      ('submission_note', 'submission_note_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_receipt', 'submission_receipt_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_receipt', 'submission_receipt_issue_confirmation_code', 'evidence.issue_confirmation_code', 5),
+      ('submission_receipt', 'submission_receipt_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_receipt', 'submission_receipt_notify', 'app.notify_bound_receipt', 5),
+      ('submission_receipt_issuance', 'submission_receipt_issuance_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_receipt_issuance', 'submission_receipt_issuance_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_reconstruction', 'submission_reconstruction_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_reconstruction', 'submission_reconstruction_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_request', 'evidence_submission_request_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_request', 'evidence_submission_request_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_request', 'pin_declaration', 'declaration.pin_request', 7),
+      ('submission_return', 'evidence_submission_return_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_return', 'evidence_submission_return_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_return', 'evidence_submission_return_sets_rhythm_due', 'evidence.input_rhythm_due_on_uncount', 5),
+      ('submission_return', 'submission_return_notify', 'app.notify_submission_return', 5),
+      ('submission_withdrawal', 'evidence_submission_withdrawal_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_withdrawal', 'evidence_submission_withdrawal_no_truncate', 'evidence.reject_append_only_change', 34),
+      ('submission_withdrawal', 'evidence_submission_withdrawal_sets_rhythm_due', 'evidence.input_rhythm_due_on_uncount', 5),
+      ('submission_withdrawal_receipt', 'evidence_submission_withdrawal_receipt_immutable', 'evidence.reject_append_only_change', 27),
+      ('submission_withdrawal_receipt', 'evidence_submission_withdrawal_receipt_no_truncate', 'evidence.reject_append_only_change', 34)
+  ), present_trigger AS (
+    SELECT e.relname::text COLLATE "default" AS relname, g.tgname::text COLLATE "default" AS tgname,
+           g.tgenabled,
+           (pn.nspname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) p.proname) COLLATE "default"
+             AS function,
+           g.tgtype::integer AS tgtype
+      FROM evidence_relation e
+      JOIN pg_catalog.pg_trigger g ON g.tgrelid = e.oid
+      JOIN pg_catalog.pg_proc p ON p.oid = g.tgfoid
+      JOIN pg_catalog.pg_namespace pn ON pn.oid = p.pronamespace
+     WHERE NOT g.tgisinternal
   )
   SELECT x.problem COLLATE "default", x.subject COLLATE "default" FROM (
     SELECT 'owner'::text AS problem, e.relname::text AS subject
       FROM evidence_relation e
      WHERE e.relowner <> 'ductus_evidence'::regrole
     UNION ALL
-    SELECT 'trigger_disabled', e.relname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) g.tgname
-      FROM evidence_relation e
-      JOIN pg_catalog.pg_trigger g ON g.tgrelid = e.oid
-     WHERE NOT g.tgisinternal AND g.tgenabled = 'D'
+    -- Only ORIGIN ('O') and ALWAYS ('A') fire in the sessions of the
+    -- processes; DISABLED ('D') and REPLICA ('R') do not.
+    SELECT 'trigger_disabled', t.relname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) t.tgname
+      FROM present_trigger t
+     WHERE t.tgenabled NOT IN ('O', 'A')
+    UNION ALL
+    SELECT 'trigger_missing', x.relname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) x.tgname
+      FROM expected_trigger x
+     WHERE NOT EXISTS (
+       SELECT 1 FROM present_trigger t WHERE t.relname = x.relname AND t.tgname = x.tgname
+     )
+    UNION ALL
+    SELECT 'trigger_changed', x.relname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) x.tgname
+      FROM expected_trigger x
+      JOIN present_trigger t ON t.relname = x.relname AND t.tgname = x.tgname
+     WHERE t.function <> x.function OR t.tgtype <> x.tgtype
     UNION ALL
     SELECT 'process_reaches_owner', p.rolname::text
       FROM process_role p
@@ -89,15 +195,19 @@ AS $$
            WHERE p.oid = o.oid OR pg_catalog.pg_has_role(p.oid, o.oid, 'MEMBER')
         )
     UNION ALL
-    SELECT 'process_table_privilege', g.rolname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) e.relname
-      FROM process_group g, evidence_relation e
-     WHERE e.relkind IN ('r', 'p')
-       AND (pg_catalog.has_table_privilege(g.rolname, e.oid, 'TRIGGER')
-            OR pg_catalog.has_table_privilege(g.rolname, e.oid, 'TRUNCATE'))
+    -- Every role that acts as a process, the group roles and each login
+    -- through them alike: a right granted to a login directly counts. A
+    -- superuser holds every right and is reported above already.
+    SELECT 'process_table_privilege', p.rolname OPERATOR(pg_catalog.||) '.' OPERATOR(pg_catalog.||) e.relname
+      FROM process_role p, evidence_relation e
+     WHERE NOT p.rolsuper AND e.relkind IN ('r', 'p')
+       AND (pg_catalog.has_table_privilege(p.oid, e.oid, 'TRIGGER')
+            OR pg_catalog.has_table_privilege(p.oid, e.oid, 'TRUNCATE'))
     UNION ALL
-    SELECT 'process_replication_role', g.rolname
-      FROM process_group g
-     WHERE pg_catalog.has_parameter_privilege(g.rolname, 'session_replication_role', 'SET')
+    SELECT 'process_replication_role', p.rolname::text
+      FROM process_role p
+     WHERE NOT p.rolsuper
+       AND pg_catalog.has_parameter_privilege(p.oid, 'session_replication_role', 'SET')
   ) x
   ORDER BY x.problem, x.subject
 $$;

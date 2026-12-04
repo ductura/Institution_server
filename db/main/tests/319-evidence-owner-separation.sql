@@ -1,4 +1,4 @@
--- EVID-ULOGE-BAZE (migration 20261221650000): the evidence owner stays apart
+-- EVID-ULOGE-BAZE (migration 20261221660000): the evidence owner stays apart
 -- from the process logins, and the
 -- nightly check (app.worker_record_chain_check) finds a broken separation and
 -- a broken segment chain. Synthetic fixtures only; the file rolls back.
@@ -169,13 +169,21 @@ SELECT results_eq($$ SELECT * FROM pg_temp.chain_added() $$,
             ('receipt_link', 1), ('sequence_gap', 1) $$,
   'each break is counted once by kind; the head of the rewritten and of the receipt-less package is off');
 
--- 4. Breaks of the separation, each made and taken back.
+-- 4. Breaks of the separation, each made and taken back. The logins the local
+-- stack provisions (db/main/local/*-login.sql) inherit what their group gets,
+-- and are left out here so the expected rows do not depend on the stack.
+CREATE FUNCTION pg_temp.problems() RETURNS TABLE (problem text, subject text)
+LANGUAGE sql AS $f$
+  SELECT o.problem, o.subject FROM evidence.owner_separation_problems() o
+   WHERE split_part(o.subject, '.', 1) NOT IN ('ductus_app_local', 'ductus_worker_local', 'ductus_auth_local')
+   ORDER BY 1, 2
+$f$;
 CREATE ROLE ductus_test_app_login LOGIN;
 GRANT ductus_app TO ductus_test_app_login WITH INHERIT TRUE, SET FALSE;
-SELECT is_empty($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT is_empty($$ SELECT * FROM pg_temp.problems() $$,
   'a login of the web group alone is no problem');
 GRANT ductus_evidence TO ductus_test_app_login WITH INHERIT FALSE, SET TRUE;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('process_reaches_owner'::text, 'ductus_test_app_login'::text) $$,
   'a web login that may become the evidence owner is found');
 REVOKE ductus_evidence FROM ductus_test_app_login;
@@ -185,7 +193,7 @@ CREATE ROLE ductus_test_worker_login LOGIN;
 GRANT ductus_worker TO ductus_test_middle WITH INHERIT FALSE, SET TRUE;
 GRANT ductus_test_middle TO ductus_test_worker_login WITH INHERIT TRUE, SET FALSE;
 GRANT ductus_migrator TO ductus_test_worker_login WITH INHERIT FALSE, SET FALSE;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('process_reaches_owner'::text, 'ductus_test_worker_login'::text) $$,
   'a worker login through a middle role that is a member of the migrator is found');
 REVOKE ductus_migrator FROM ductus_test_worker_login;
@@ -193,46 +201,77 @@ REVOKE ductus_migrator FROM ductus_test_worker_login;
 CREATE ROLE ductus_test_admin_only LOGIN;
 GRANT ductus_auth TO ductus_test_admin_only WITH ADMIN TRUE, INHERIT FALSE, SET FALSE;
 GRANT ductus_identity TO ductus_test_admin_only WITH INHERIT TRUE, SET FALSE;
-SELECT is_empty($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT is_empty($$ SELECT * FROM pg_temp.problems() $$,
   'an ADMIN-only membership of a group role (as the migrator holds) does not make a process');
 
 ALTER ROLE ductus_test_app_login BYPASSRLS;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('process_reaches_owner'::text, 'ductus_test_app_login'::text) $$,
   'a web login that bypasses RLS is found');
 ALTER ROLE ductus_test_app_login NOBYPASSRLS SUPERUSER;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('process_reaches_owner'::text, 'ductus_test_app_login'::text) $$,
   'a web login that is a superuser is found');
 ALTER ROLE ductus_test_app_login NOSUPERUSER;
 
 ALTER TABLE evidence.segment DISABLE TRIGGER evidence_segment_immutable;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('trigger_disabled'::text, 'segment.evidence_segment_immutable'::text) $$,
   'a disabled append-only trigger is found');
 ALTER TABLE evidence.segment ENABLE TRIGGER evidence_segment_immutable;
+ALTER TABLE evidence.receipt ENABLE REPLICA TRIGGER evidence_receipt_immutable;
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
+  $$ VALUES ('trigger_disabled'::text, 'receipt.evidence_receipt_immutable'::text) $$,
+  'a trigger moved to REPLICA, which the processes never fire, is found');
+ALTER TABLE evidence.receipt ENABLE TRIGGER evidence_receipt_immutable;
+
+DROP TRIGGER evidence_segment_immutable ON evidence.segment;
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
+  $$ VALUES ('trigger_missing'::text, 'segment.evidence_segment_immutable'::text) $$,
+  'a dropped append-only trigger is found');
+CREATE TRIGGER evidence_segment_immutable AFTER INSERT ON evidence.segment
+  FOR EACH ROW EXECUTE FUNCTION evidence.reject_append_only_change();
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
+  $$ VALUES ('trigger_changed'::text, 'segment.evidence_segment_immutable'::text) $$,
+  'an append-only trigger made again for other events is found');
+DROP TRIGGER evidence_segment_immutable ON evidence.segment;
+CREATE TRIGGER evidence_segment_immutable BEFORE UPDATE OR DELETE ON evidence.segment
+  FOR EACH ROW EXECUTE FUNCTION evidence.reject_append_only_change();
+SELECT is_empty($$ SELECT * FROM pg_temp.problems() $$,
+  'the trigger made again as the migrations made it is no problem');
 
 GRANT TRIGGER ON evidence.receipt TO ductus_app;
 GRANT TRUNCATE ON evidence.segment TO ductus_retention;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('process_table_privilege'::text, 'ductus_app.receipt'::text),
-            ('process_table_privilege', 'ductus_retention.segment') $$,
-  'TRIGGER or TRUNCATE of a process group on an evidence table is found');
+            ('process_table_privilege', 'ductus_retention.segment'),
+            ('process_table_privilege', 'ductus_test_app_login.receipt') $$,
+  'TRIGGER or TRUNCATE of a process group on an evidence table is found, on its login too');
 REVOKE TRIGGER ON evidence.receipt FROM ductus_app;
 REVOKE TRUNCATE ON evidence.segment FROM ductus_retention;
+GRANT TRUNCATE ON evidence.document_revision TO ductus_test_app_login;
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
+  $$ VALUES ('process_table_privilege'::text, 'ductus_test_app_login.document_revision'::text) $$,
+  'TRUNCATE granted to a web login directly is found');
+REVOKE TRUNCATE ON evidence.document_revision FROM ductus_test_app_login;
 
 GRANT SET ON PARAMETER session_replication_role TO ductus_worker;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('process_replication_role'::text, 'ductus_worker'::text) $$,
   'a process group that may set session_replication_role is found');
 REVOKE SET ON PARAMETER session_replication_role FROM ductus_worker;
+GRANT SET ON PARAMETER session_replication_role TO ductus_test_app_login;
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
+  $$ VALUES ('process_replication_role'::text, 'ductus_test_app_login'::text) $$,
+  'a web login that may set session_replication_role itself is found');
+REVOKE SET ON PARAMETER session_replication_role FROM ductus_test_app_login;
 
 ALTER TABLE evidence.chain_check OWNER TO ductus_identity;
-SELECT results_eq($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT results_eq($$ SELECT * FROM pg_temp.problems() $$,
   $$ VALUES ('owner'::text, 'chain_check'::text) $$,
   'an evidence table of another owner is found');
 ALTER TABLE evidence.chain_check OWNER TO ductus_evidence;
-SELECT is_empty($$ SELECT * FROM evidence.owner_separation_problems() $$,
+SELECT is_empty($$ SELECT * FROM pg_temp.problems() $$,
   'the separation holds again once every break is taken back');
 
 -- 5. The worker's record of a slot.

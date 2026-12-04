@@ -60,7 +60,7 @@ $$;
 
 
 
-SELECT plan(14);
+SELECT plan(19);
 
 SELECT is_empty($$ SELECT * FROM public.log_owner_separation_problems() $$,
   'the separation holds on a migrated database');
@@ -110,20 +110,49 @@ SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,
   'a trigger back on ORIGIN is found');
 ALTER TABLE public.log_entry ENABLE ALWAYS TRIGGER log_entry_no_change;
 
+DROP TRIGGER log_entry_no_change ON public.log_entry;
+SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,
+  $$ VALUES ('trigger_missing'::text, 'log_entry.log_entry_no_change'::text) $$,
+  'a dropped append-only trigger is found');
+CREATE TRIGGER log_entry_no_change AFTER INSERT ON public.log_entry
+  FOR EACH ROW EXECUTE FUNCTION public.log_entry_refuse_change();
+ALTER TABLE public.log_entry ENABLE ALWAYS TRIGGER log_entry_no_change;
+SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,
+  $$ VALUES ('trigger_changed'::text, 'log_entry.log_entry_no_change'::text) $$,
+  'an append-only trigger made again for other events is found');
+DROP TRIGGER log_entry_no_change ON public.log_entry;
+CREATE TRIGGER log_entry_no_change BEFORE UPDATE OR DELETE ON public.log_entry
+  FOR EACH ROW EXECUTE FUNCTION public.log_entry_refuse_change();
+ALTER TABLE public.log_entry ENABLE ALWAYS TRIGGER log_entry_no_change;
+SELECT is_empty($$ SELECT * FROM public.log_owner_separation_problems() $$,
+  'the trigger made again as the migrations made it is no problem');
+
 GRANT TRIGGER ON public.log_entry TO ductus_logs_writer;
 GRANT TRUNCATE ON public.metric_sample TO ductus_logs_retention;
 SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,
   $$ VALUES ('process_table_privilege'::text, 'ductus_logs_retention.metric_sample'::text),
-            ('process_table_privilege', 'ductus_logs_writer.log_entry') $$,
-  'TRIGGER or TRUNCATE of a process role is found');
+            ('process_table_privilege', 'ductus_logs_writer.log_entry'),
+            ('process_table_privilege', 'ductus_test_logs_login.log_entry') $$,
+  'TRIGGER or TRUNCATE of a process role is found, on its login too');
 REVOKE TRIGGER ON public.log_entry FROM ductus_logs_writer;
 REVOKE TRUNCATE ON public.metric_sample FROM ductus_logs_retention;
+GRANT TRIGGER ON public.log_chain_head TO ductus_test_logs_login;
+SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,
+  $$ VALUES ('process_table_privilege'::text, 'ductus_test_logs_login.log_chain_head'::text) $$,
+  'TRIGGER granted to a writer login directly is found');
+REVOKE TRIGGER ON public.log_chain_head FROM ductus_test_logs_login;
 
 GRANT SET ON PARAMETER session_replication_role TO ductus_logs_writer;
 SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,
-  $$ VALUES ('process_replication_role'::text, 'ductus_logs_writer'::text) $$,
-  'a process role that may set session_replication_role is found');
+  $$ VALUES ('process_replication_role'::text, 'ductus_logs_writer'::text),
+            ('process_replication_role', 'ductus_test_logs_login') $$,
+  'a process role that may set session_replication_role is found, with its login');
 REVOKE SET ON PARAMETER session_replication_role FROM ductus_logs_writer;
+GRANT SET ON PARAMETER session_replication_role TO ductus_test_logs_login;
+SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,
+  $$ VALUES ('process_replication_role'::text, 'ductus_test_logs_login'::text) $$,
+  'a writer login that may set session_replication_role itself is found');
+REVOKE SET ON PARAMETER session_replication_role FROM ductus_test_logs_login;
 
 ALTER TABLE public.metric_sample OWNER TO ductus_logs_reader;
 SELECT results_eq($$ SELECT * FROM public.log_owner_separation_problems() $$,

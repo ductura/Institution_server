@@ -1,7 +1,7 @@
 // EVID-ULOGE-BAZE: the database side of the worker's nightly chain check.
 //
 // - The main database: app.worker_record_chain_check(slot) under the worker's
-//   login (migration 20261221650000) checks that no process login reaches the
+//   login (migration 20261221660000) checks that no process login reaches the
 //   evidence owner and that the chain of every evidence package holds, stores
 //   the counts for the slot and returns how many problems it found. A second
 //   call for the same slot answers the stored count.

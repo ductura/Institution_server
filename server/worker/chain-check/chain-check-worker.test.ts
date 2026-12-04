@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   CHAIN_CHECK_ALARM_EVENT,
   CHAIN_CHECK_PASS_EVENT,
+  CHAIN_CHECK_STALLED_EVENT,
   CHAIN_CHECK_UNAVAILABLE_EVENT,
   chainCheckSlot,
   createChainCheckWorker,
@@ -187,5 +188,64 @@ describe("createChainCheckWorker", () => {
     await worker.stop();
     expect(timers.clearTimeout).toHaveBeenCalled();
     expect(await worker.runPass()).toBeNull();
+  });
+});
+
+describe("createChainCheckWorker, a check that keeps not answering", () => {
+  it("escalates to the stalled alarm after stallAfter wakes in a row, and again after the next", async () => {
+    const evidence: EvidenceChainCheckPort = {
+      record: vi.fn(async () => ({ status: "unavailable" as const, reason: "database_error" })),
+    };
+    const log = vi.fn();
+    const worker = createChainCheckWorker({
+      evidence,
+      logs: null,
+      log,
+      now: () => NOON,
+      stallAfter: 3,
+    });
+    const stalled = () => log.mock.calls.filter(([, event]) => event === CHAIN_CHECK_STALLED_EVENT);
+    await worker.runPass();
+    await worker.runPass();
+    expect(stalled()).toHaveLength(0);
+    await worker.runPass();
+    expect(stalled()).toEqual([
+      ["error", CHAIN_CHECK_STALLED_EVENT, expect.objectContaining({ unanswered: 3 })],
+    ]);
+    for (let i = 0; i < 3; i += 1) await worker.runPass();
+    expect(stalled()).toHaveLength(2);
+  });
+
+  it("starts counting again after an answer", async () => {
+    const record = vi
+      .fn()
+      .mockResolvedValueOnce({ status: "unavailable", reason: "database_error" })
+      .mockResolvedValueOnce({ status: "unavailable", reason: "database_error" })
+      .mockResolvedValueOnce({ status: "checked", problems: 0 })
+      .mockResolvedValue({ status: "unavailable", reason: "database_error" });
+    const log = vi.fn();
+    const clock = { at: NOON };
+    const worker = createChainCheckWorker({
+      evidence: { record },
+      logs: null,
+      log,
+      now: () => clock.at,
+      stallAfter: 3,
+    });
+    await worker.runPass();
+    await worker.runPass();
+    await worker.runPass();
+    clock.at = new Date("2026-12-05T01:00:00.000Z");
+    await worker.runPass();
+    await worker.runPass();
+    expect(log.mock.calls.some(([, event]) => event === CHAIN_CHECK_STALLED_EVENT)).toBe(false);
+  });
+
+  it("refuses a stallAfter out of range", () => {
+    for (const stallAfter of [0, 2.5, 1001]) {
+      expect(() =>
+        createChainCheckWorker({ evidence: evidenceOk(), logs: null, log: vi.fn(), stallAfter }),
+      ).toThrow(RangeError);
+    }
   });
 });

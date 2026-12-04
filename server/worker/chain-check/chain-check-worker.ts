@@ -14,15 +14,23 @@
 // One log line per checked slot, counts only: `worker.chain_check.pass` when
 // every count is 0, `worker.chain_check.alarm` at level error when any is not
 // (the alarm), `worker.chain_check.unavailable` when a check did not answer.
+// A check that keeps not answering (a table grown past the pool's statement
+// timeout, a login taken away) must not stay a warning for ever: after
+// `stallAfter` wakes in a row without an answer (a day at the default
+// interval), and again after every further `stallAfter`, the worker logs
+// `worker.chain_check.stalled` at level error.
 import type { LogEvent } from "../../log/index.ts";
 
 export const CHAIN_CHECK_PASS_EVENT = "worker.chain_check.pass";
 export const CHAIN_CHECK_ALARM_EVENT = "worker.chain_check.alarm";
 export const CHAIN_CHECK_UNAVAILABLE_EVENT = "worker.chain_check.unavailable";
+export const CHAIN_CHECK_STALLED_EVENT = "worker.chain_check.stalled";
 
 const DAY_MS = 86_400_000;
 export const MAX_CHAIN_CHECK_INTERVAL_MS = 6 * 3_600_000;
 export const DEFAULT_CHAIN_CHECK_INTERVAL_MS = 3_600_000;
+export const DEFAULT_CHAIN_CHECK_STALL_AFTER = 24;
+export const MAX_CHAIN_CHECK_STALL_AFTER = 1000;
 
 type Unavailable = { status: "unavailable"; reason: string };
 
@@ -49,6 +57,8 @@ export type ChainCheckWorkerDeps = {
   now?: () => Date;
   timers?: ChainCheckTimers;
   intervalMs?: number;
+  /** Wakes in a row without an answer before the stalled alarm. */
+  stallAfter?: number;
 };
 
 export type ChainCheckSummary = {
@@ -97,10 +107,19 @@ export function createChainCheckWorker(deps: ChainCheckWorkerDeps): ChainCheckWo
     intervalMs > MAX_CHAIN_CHECK_INTERVAL_MS
   )
     throw new RangeError("chainCheckWorker: invalid interval");
+  const stallAfter = deps.stallAfter ?? DEFAULT_CHAIN_CHECK_STALL_AFTER;
+  if (
+    !Number.isSafeInteger(stallAfter) ||
+    stallAfter < 1 ||
+    stallAfter > MAX_CHAIN_CHECK_STALL_AFTER
+  )
+    throw new RangeError("chainCheckWorker: invalid stallAfter");
   const now = deps.now ?? (() => new Date());
   const timers = deps.timers ?? DEFAULT_TIMERS;
 
   let done: number | null = null;
+  // Wakes in a row that checked a slot and got no answer from every check.
+  let unanswered = 0;
   let running: Promise<ChainCheckSummary | null> | null = null;
   let timer: unknown = null;
   let started = false;
@@ -132,8 +151,15 @@ export function createChainCheckWorker(deps: ChainCheckWorkerDeps): ChainCheckWo
     // A broken chain is an alarm even when another check did not answer.
     if (broken) log("error", CHAIN_CHECK_ALARM_EVENT, { ...summary });
     else if (answered) log("info", CHAIN_CHECK_PASS_EVENT, { ...summary });
-    if (!answered) log("warn", CHAIN_CHECK_UNAVAILABLE_EVENT, { ...summary });
-    if (answered) done = slot.getTime();
+    if (!answered) {
+      log("warn", CHAIN_CHECK_UNAVAILABLE_EVENT, { ...summary });
+      unanswered += 1;
+      if (unanswered % stallAfter === 0)
+        log("error", CHAIN_CHECK_STALLED_EVENT, { ...summary, unanswered });
+    } else {
+      unanswered = 0;
+      done = slot.getTime();
+    }
     return summary;
   }
 
