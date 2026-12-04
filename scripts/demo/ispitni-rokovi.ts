@@ -5,7 +5,9 @@
 // nearest term on a student's works. Local stack only (`pnpm lokalno`), never
 // staging or production; the terms are a deliberately partial projection.
 //
-//   pnpm demo:ispitni-rokovi [--direct] [--student=<account>]
+//   pnpm demo:ispitni-rokovi [--izravno] [--izvor=<origin>] [--student=<account>]
+//
+// --izravno and --izvor= are the `pnpm lokalno` flags (parseFlags).
 //
 // "Demo fakultet B" has no administrator in db/main/local/seed.sql: the script
 // signs its first teacher in once (the login creates the account) and appoints
@@ -104,6 +106,20 @@ export function zagrebToday(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zagreb" }).format(now);
 }
 
+const STUDENT_FLAG = "--student=";
+
+/** The `pnpm lokalno` flags (--izravno, --izvor=) plus --student=<account>. */
+export function parseArgs(argv: readonly string[]): {
+  direct: boolean;
+  origin?: string;
+  student: string;
+} {
+  const students = argv.filter((arg) => arg.startsWith(STUDENT_FLAG));
+  if (students.length > 1) throw new Error("--student given twice");
+  const flags = parseFlags(argv.filter((arg) => !arg.startsWith(STUDENT_FLAG)));
+  return { ...flags, student: students[0]?.slice(STUDENT_FLAG.length) || DEFAULT_STUDENT };
+}
+
 type Session = Awaited<ReturnType<typeof signInSession>>;
 
 async function call<T>(session: Session, path: string, body?: object): Promise<[number, T]> {
@@ -199,11 +215,8 @@ async function checkStudent(origin: string, account: string, listed: TermBody[])
 
 async function main() {
   assertLocal(process.env);
-  const args = process.argv.slice(2);
-  const { direct } = parseFlags(args.filter((arg) => !arg.startsWith("--student=")));
-  const student =
-    args.find((arg) => arg.startsWith("--student="))?.slice("--student=".length) ?? DEFAULT_STUDENT;
-  const { origin } = stackOptions(direct);
+  const { direct, origin: chosen, student } = parseArgs(process.argv.slice(2));
+  const { origin } = stackOptions(direct, undefined, chosen);
   const plan = parsePlan(JSON.parse(readFileSync(PLAN_FILE, "utf8")));
   const erf = await loadInstitution(origin, "erf", plan.erf);
   await checkStudent(origin, student, erf);

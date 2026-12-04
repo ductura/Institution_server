@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { missingTerms, nearestTerm, parsePlan, zagrebToday } from "./ispitni-rokovi.ts";
+import { missingTerms, nearestTerm, parseArgs, parsePlan, zagrebToday } from "./ispitni-rokovi.ts";
 
 const fixture = () =>
   JSON.parse(readFileSync(new URL("./ispitni-rokovi.json", import.meta.url), "utf8")) as {
@@ -62,6 +62,22 @@ describe("nearestTerm", () => {
     expect(nearestTerm(listed, "2026-12-04")).toEqual(term("2027-01-18"));
     expect(nearestTerm(listed, "2027-01-18")).toEqual(term("2027-01-18"));
     expect(nearestTerm(listed, "2027-01-26")).toBeNull();
+  });
+});
+
+describe("parseArgs", () => {
+  it("takes the pnpm lokalno flags and a student, defaulting to the seeded one", () => {
+    expect(parseArgs([])).toEqual({ direct: false, student: "demo-student" });
+    expect(parseArgs(["--izravno", "--student=demo-student-2"])).toEqual({
+      direct: true,
+      student: "demo-student-2",
+    });
+    expect(parseArgs(["--izvor=http://localhost:3000"]).origin).toBe("http://localhost:3000");
+  });
+
+  it("refuses an unknown flag, such as the English --direct, and a doubled student", () => {
+    expect(() => parseArgs(["--direct"])).toThrow(/--izravno/u);
+    expect(() => parseArgs(["--student=a", "--student=b"])).toThrow(/twice/u);
   });
 });
 
