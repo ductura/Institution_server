@@ -1,0 +1,118 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efzg",
+  "profil": "efzg-seminarski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efzg/drafts/efzg-seminarski.json",
+      "sha256": "b774406d18d7b4e19a82b38aff541ba97b76b061984c82df1e238089643d6f3e"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+      "sha256": "a9144962b6935e040a6138550d51e606917884f8f1b3c216bef6fc212e3f5eda",
+      "sourceId": "efzg-upute-diplomski-seminarski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efzg-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": 12,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "Metodologija izrade rada, Izgled rada"
+      },
+      "ruleId": "efzg-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporučuje se sljedeće: odabrati veličinu slova 12 i prored 1.5",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "Metodologija izrade rada, Izgled rada"
+    },
+    {
+      "id": "efzg-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "Metodologija izrade rada, Izgled rada"
+      },
+      "ruleId": "efzg-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporučuje se sljedeće: odabrati veličinu slova 12 i prored 1.5",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "Metodologija izrade rada, Izgled rada"
+    },
+    {
+      "id": "efzg-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine (preporuka)",
+      "vrijednost": {
+        "top": 2.54,
+        "right": 2.54,
+        "bottom": 2.54,
+        "left": 2.54
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "Metodologija izrade rada, Izgled rada"
+      },
+      "ruleId": "efzg-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine (preporuka)",
+      "category": "format",
+      "quote": "koristiti standardne margine – margine dolje, gore, lijevo i desno po 2,54 cm (1 inch)",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "Metodologija izrade rada, Izgled rada"
+    },
+    {
+      "id": "efzg-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnote (preporuka)",
+      "vrijednost": [10],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "Metodologija izrade rada, Izgled rada"
+      },
+      "ruleId": "efzg-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnote (preporuka)",
+      "category": "format",
+      "quote": "za bilješke (\"fusnote\" / \"endnote\") odabrati veličinu slova 10",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "Metodologija izrade rada, Izgled rada"
+    },
+    {
+      "id": "efzg-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (10-15 str., preporuka)",
+      "vrijednost": {
+        "min": 10,
+        "max": 15
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "str. 2, Svrha seminarskoga rada"
+      },
+      "ruleId": "efzg-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (10-15 str., preporuka)",
+      "category": "scope",
+      "quote": "Preporučljiv opseg seminarskoga rada je 10 - 15 stranica.",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "str. 2, Svrha seminarskoga rada"
+    }
+  ]
+}

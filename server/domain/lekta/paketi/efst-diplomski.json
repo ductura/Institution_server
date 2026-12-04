@@ -1,0 +1,148 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efst",
+  "profil": "efst-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efst/drafts/efst-diplomski.json",
+      "sha256": "11a43e156935926e686d4725f23b5e100001bfdd18a11c970f8ca1c25aa82e5f"
+    },
+    {
+      "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+      "sha256": "04a74df6eab084c41f547b6a46ed5b8e26dcac5df4aceb296e82610fed983fbe",
+      "sourceId": "efst-upute-studentski-radovi-2013"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efst-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "poglavlje 4. Oblikovanje teksta (str. 7-8)"
+      },
+      "ruleId": "efst-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za oblikovanje teksta koristi se font Times New Roman, veličina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "poglavlje 4. Oblikovanje teksta (str. 7-8)",
+      "scored": true
+    },
+    {
+      "id": "efst-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "poglavlje 4. Oblikovanje teksta (str. 7-8)"
+      },
+      "ruleId": "efst-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za oblikovanje teksta koristi se font Times New Roman, veličina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "poglavlje 4. Oblikovanje teksta (str. 7-8)",
+      "scored": true
+    },
+    {
+      "id": "efst-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "poglavlje 4. Oblikovanje teksta (str. 7-8)"
+      },
+      "ruleId": "efst-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za oblikovanje teksta koristi se font Times New Roman, veličina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "poglavlje 4. Oblikovanje teksta (str. 7-8)",
+      "scored": true
+    },
+    {
+      "id": "efst-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "poglavlje 4. Oblikovanje teksta (str. 7-8)"
+      },
+      "ruleId": "efst-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za oblikovanje teksta koristi se font Times New Roman, veličina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "poglavlje 4. Oblikovanje teksta (str. 7-8)",
+      "scored": true
+    },
+    {
+      "id": "efst-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "poglavlje 4. Oblikovanje teksta (str. 7-8)"
+      },
+      "ruleId": "efst-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za oblikovanje teksta koristi se font Times New Roman, veličina 12, uz prored od 1,5. Tekst treba biti poravnat uz lijevi i desni rub stranice. Margine trebaju biti udaljene 2,5 cm od gornjeg, donjeg, lijevog i desnog ruba stranice.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "poglavlje 4. Oblikovanje teksta (str. 7-8)",
+      "scored": true
+    },
+    {
+      "id": "efst-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (50-80 str.)",
+      "vrijednost": {
+        "min": 50,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "poglavlje 5. (opseg radova)"
+      },
+      "ruleId": "efst-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (50-80 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad ima opseg između 50 i 80 stranica.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "poglavlje 5. (opseg radova)",
+      "scored": true
+    }
+  ]
+}

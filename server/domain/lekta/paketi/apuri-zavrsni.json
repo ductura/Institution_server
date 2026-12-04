@@ -1,0 +1,185 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "apuri",
+  "profil": "apuri-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/apuri/drafts/apuri-zavrsni.json",
+      "sha256": "cf3107b0fde83a1710019e361fc29b151a2624e39c7fa393221ef4414ba96999"
+    },
+    {
+      "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+      "sha256": "dfefd549af2e812c56deccf2b4c3f9140384f7e8f3e69296f76e1a1ce4d4f213",
+      "sourceId": "apuri-pravilnik-zavrsni-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "apuri-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    },
+    {
+      "id": "apuri-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    },
+    {
+      "id": "apuri-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    },
+    {
+      "id": "apuri-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    },
+    {
+      "id": "apuri-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    },
+    {
+      "id": "apuri-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova u fusnotama",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova u fusnotama",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    },
+    {
+      "id": "apuri-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    },
+    {
+      "id": "apuri-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Obrojčavanje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
+      },
+      "ruleId": "apuri-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Obrojčavanje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata. Oblikovanje teksta mora biti kako slijedi: − Margine: 2,5 cm − Font: Times New Roman − Veličina: 12pt, za fusnote 10pt − Prored: 1,5 − Poravnanje: obostrano − Obrojčavanje stranica: u podnožju, desno",
+      "sourceId": "apuri-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 7. (glava III. Oblikovanje završnog rada)",
+      "scored": true
+    }
+  ]
+}

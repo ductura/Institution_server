@@ -1,0 +1,145 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "biolos",
+  "profil": "biolos-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/biolos/drafts/biolos-diplomski.json",
+      "sha256": "a5cf8cce8152cf697ab90435ff04ca8e37fa010aa0f0ebb19825c6f712237026"
+    },
+    {
+      "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+      "sha256": "859abb3cf02a8be7bc97f096ffec5cc2be71690eb72b361c00044e8ca42e02a1",
+      "sourceId": "biolos-pravilnik-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "biolos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
+      },
+      "ruleId": "biolos-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na stranici A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Tekst diplomskog rada treba pisati fontom Times New Roman ili Arial (odabrani font mora se koristiti kroz cijeli tekst diplomskog rada) velicine slova 12 pt i uz prored 1,5.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog \"Upute za izradu diplomskog rada\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
+      },
+      "ruleId": "biolos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na stranici A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Tekst diplomskog rada treba pisati fontom Times New Roman ili Arial (odabrani font mora se koristiti kroz cijeli tekst diplomskog rada) velicine slova 12 pt i uz prored 1,5.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog \"Upute za izradu diplomskog rada\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
+      },
+      "ruleId": "biolos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na stranici A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Tekst diplomskog rada treba pisati fontom Times New Roman ili Arial (odabrani font mora se koristiti kroz cijeli tekst diplomskog rada) velicine slova 12 pt i uz prored 1,5.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog \"Upute za izradu diplomskog rada\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
+      },
+      "ruleId": "biolos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na stranici A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Tekst diplomskog rada treba pisati fontom Times New Roman ili Arial (odabrani font mora se koristiti kroz cijeli tekst diplomskog rada) velicine slova 12 pt i uz prored 1,5.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog \"Upute za izradu diplomskog rada\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
+      },
+      "ruleId": "biolos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na stranici A4 formata, s rubnicama (marginama) 3 cm lijevo te 2,5 cm desno, gore i dolje, s poravnanjem po objema marginama. Tekst diplomskog rada treba pisati fontom Times New Roman ili Arial (odabrani font mora se koristiti kroz cijeli tekst diplomskog rada) velicine slova 12 pt i uz prored 1,5.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog \"Upute za izradu diplomskog rada\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (donji desni kut, od Uvoda)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog \"Upute za izradu diplomskog rada\", odjeljak 6. Sadrzaj rada (str. 7 PDF-a)"
+      },
+      "ruleId": "biolos-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica (donji desni kut, od Uvoda)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica započinje na prvoj stranici Uvoda diplomskog rada, a numeriraju se sve stranice s tekstom, slikama i tablicama. Brojevi stranica ispisuju se u donjem desnom kutu.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog \"Upute za izradu diplomskog rada\", odjeljak 6. Sadrzaj rada (str. 7 PDF-a)",
+      "scored": true
+    }
+  ]
+}

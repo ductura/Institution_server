@@ -1,0 +1,219 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "evtos",
+  "profil": "evtos-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/evtos/drafts/evtos-zavrsni.json",
+      "sha256": "303dc9c351a4db970a9368c834f3eb94d2106154fd5da09a3568b494b91c51a4"
+    },
+    {
+      "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+      "sha256": "0a5a726ed889907a5cd212498768ae2e1f5b5d2cd45c3d1714cbaa138e7fc8f1",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "evtos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)"
+      },
+      "ruleId": "evtos-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)"
+      },
+      "ruleId": "evtos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)"
+      },
+      "ruleId": "evtos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)"
+      },
+      "ruleId": "evtos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rubnice trebaju biti sljedeće veličine: lijeva 30 mm, desna 20 mm, gornja i donja po 25 mm.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)"
+      },
+      "ruleId": "evtos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210 x 297 mm).",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)"
+      },
+      "ruleId": "evtos-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice moraju biti numerirane.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 25,
+        "max": 35
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Članak 13. (str. 3); potvrđeno i u Uputama, II. Izgled završnog rada (str. 7)"
+      },
+      "ruleId": "evtos-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Stručni završni radovi opsega su 25 do 35 stranica ne računajući sažetak, sadržaj, popis literature i priloge kao što su prikazi slučaja iz prakse, fotografije, predgovor i slično.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Članak 13. (str. 3); potvrđeno i u Uputama, II. Izgled završnog rada (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak"]
+        },
+        {
+          "key": "kljucne-rijeci",
+          "label": "Ključne riječi",
+          "terms": ["ključne riječi"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "glavni-dio",
+          "label": "Glavni dio",
+          "terms": ["glavni dio", "razrada"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, I. Osnovne cjeline završnog rada (str. 7); Članak 14. (str. 3-4)"
+      },
+      "ruleId": "evtos-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad treba sadržavati sljedeće cjeline: sažetak i ključne riječi na jeziku na kojem je rad napisan, uvod, glavni dio i literaturu, i to navedenim redoslijedom. [...] Svaki završni i diplomski rad ima uvod, ... zaključak, literaturu i druge izvore ...",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, I. Osnovne cjeline završnog rada (str. 7); Članak 14. (str. 3-4)",
+      "scored": true
+    }
+  ]
+}
