@@ -111,3 +111,11 @@ export {
   type DailyTimeStampStoreProblem,
   type StampDailyCheckpointInput,
 } from "./timestamp.ts";
+export {
+  createWorkerEvidenceLogSource,
+  EvidenceLogSourceError,
+  type EvidenceDomainInstitution,
+  type EvidenceLogSourceFault,
+  type WorkerEvidenceLogQuery,
+  type WorkerEvidenceLogSource,
+} from "./log-source.ts";

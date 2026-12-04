@@ -75,6 +75,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     "external/assistant-tools",
     "external/isvu",
     "external/cloud-drive",
+    // EVID-DNEVNI-ZIG: the worker composition passes the TSA stamper to the daily checkpoint job.
+    "external/tsa",
     "identity",
     "import",
     // The composition of the worker process (F4-PM2-R01B, D-71, D-102); the web process builds no worker.

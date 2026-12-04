@@ -2,6 +2,8 @@
 // workers, each of which registers and takes up one record of its own queue.
 // The database is a fake that answers by the RPC a statement names; nothing
 // here is a real person, document or key.
+import { generateKeyPairSync, sign as signEd25519 } from "node:crypto";
+
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -16,6 +18,7 @@ import { buildV4Work, type V4Work } from "../../test-support/v4-work/index.ts";
 import {
   checkpointReplayerFor,
   createWorkerProcess,
+  WORKER_DAILY_ROOT_ORIGIN_VARIABLE,
   WORKER_EVIDENCE_DOMAIN_VARIABLE,
   workerEnvironmentProblems,
 } from "./worker-composition.ts";
@@ -92,6 +95,8 @@ describe("workerEnvironmentProblems", () => {
     [{}, 2],
     [{ ...ENV, WORKER_DATABASE_URL: "  " }, 1],
     [{ ...ENV, [WORKER_EVIDENCE_DOMAIN_VARIABLE]: "nije-uuid" }, 1],
+    [{ ...ENV, [WORKER_DAILY_ROOT_ORIGIN_VARIABLE]: "" }, 1],
+    [{ ...ENV, [WORKER_DAILY_ROOT_ORIGIN_VARIABLE]: "nije+uuid\nizmisljeno" }, 1],
   ])("names the variable and never its value (%#)", (env, count) => {
     const problems = workerEnvironmentProblems(env);
     expect(problems).toHaveLength(count);
@@ -355,5 +360,95 @@ describe("the reconstruction checkpoints of a work of document v4", () => {
     const { outcome, rows } = await recordV4(work);
     expect(outcome).toStrictEqual({ status: "skipped", reason: "not_reproducible" });
     expect(rows).toStrictEqual([]);
+  });
+});
+
+// EVID-DNEVNI-ZIG: the daily checkpoint worker is built with the others; its
+// TSAs are reached only through the injected fetch, and only once an origin
+// is configured.
+describe("daily checkpoint worker of the process", () => {
+  const CHECKPOINT_ENV = { ...ENV, [WORKER_DAILY_ROOT_ORIGIN_VARIABLE]: "ductus.example/log" };
+
+  function signer() {
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const envelope = { algorithm: "Ed25519", keyId: "izmisljeni-kljuc", keyVersion: "v1" } as const;
+    return {
+      sign: async (message: Uint8Array) => ({
+        ok: true as const,
+        value: {
+          ...envelope,
+          signatureEncoding: "raw" as const,
+          signatureBase64Url: signEd25519(null, message, privateKey).toString("base64url"),
+        },
+      }),
+      publicVerificationKey: async () => ({
+        ok: true as const,
+        value: {
+          ...envelope,
+          encoding: "spki-der" as const,
+          keyBase64Url: publicKey.export({ type: "spki", format: "der" }).toString("base64url"),
+        },
+      }),
+    };
+  }
+
+  function buildDaily(env: Record<string, string>) {
+    const { database, statements } = fakeDatabase();
+    const base = database.query.getMockImplementation()!;
+    database.query.mockImplementation(async (text: string, values: unknown[] = []) => {
+      if (text.includes("worker_evidence")) statements.push({ text, values });
+      if (text.includes("worker_evidence_domain_institution"))
+        return { rows: [{ institutionId: INSTITUTION }] };
+      if (text.includes("worker_evidence_log_entries"))
+        return {
+          rows: [
+            {
+              receiptId: SUBMISSION,
+              acceptedAt: "2026-11-20T08:00:00.000001Z",
+              digest: "a".repeat(64),
+            },
+          ],
+        };
+      return base(text, values);
+    });
+    const lines: { level: LogLevel; event: string; fields: Record<string, unknown> | undefined }[] =
+      [];
+    // Every TSA answers 503: no stamp, so the gap and the alarm are written.
+    const tsaFetch = vi.fn(async () => new Response(null, { status: 503 }));
+    const payloads = Object.assign(new InMemoryEvidencePayloadStore(), {
+      headImmutable: async () => ({ status: "unavailable", reason: "test" }) as const,
+    });
+    const process = createWorkerProcess(env, "/nonexistent", {
+      database: database as never,
+      evidence: { signer: signer() as never, payloads: payloads as never },
+      log: (level, event, fields) => lines.push({ level, event, fields }),
+      closeDatabase: async () => undefined,
+      tsaClient: { fetch: tsaFetch, sleep: async () => undefined },
+    });
+    return { process, statements, lines, tsaFetch };
+  }
+
+  it("reads the log of its own domain, stores the checkpoint and calls the TSAs through the injected fetch", async () => {
+    const { process, statements, lines, tsaFetch } = buildDaily(CHECKPOINT_ENV);
+    const summary = await process.dailyRoot.runPass();
+    expect(summary).toMatchObject({ job: "ran", treeSize: 1, stamped: false });
+    const read = statements.find((s) => s.text.includes("worker_evidence_log_entries"));
+    expect(read?.values[0]).toBe(DOMAIN);
+    expect(tsaFetch).toHaveBeenCalled();
+    expect(lines.some((l) => l.event === "worker.daily_root.time_stamp_alarm")).toBe(true);
+    await process.stop();
+  });
+
+  it("without an origin runs no job and no TSA, and says what is missing", async () => {
+    const { process, statements, lines, tsaFetch } = buildDaily({ ...ENV });
+    expect((await process.dailyRoot.runPass())?.job).toBe("not_configured");
+    expect(statements.some((s) => s.text.includes("worker_evidence_log_entries"))).toBe(false);
+    expect(tsaFetch).not.toHaveBeenCalled();
+    expect(lines.find((l) => l.event === "worker.daily_root.not_configured")?.fields).toMatchObject(
+      {
+        missing: ["origin"],
+      },
+    );
+    await process.stop();
   });
 });

@@ -1,7 +1,8 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all three here: the receipt signing worker, the
-// reconstruction checkpoint worker and the submission verdict worker. Every
+// server/worker-main.ts builds all four here: the receipt signing worker, the
+// reconstruction checkpoint worker, the submission verdict worker and the
+// daily checkpoint worker (EVID-DNEVNI-ZIG). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
@@ -17,19 +18,32 @@ import {
 import {
   createPackageCheckpointRecorder,
   createWorkerEvidenceChainSource,
+  createWorkerEvidenceLogSource,
   createWorkerReconstructionCheckpointStore,
+  isCheckpointOrigin,
+  type DailyRootSigner,
+  type DailyTimeStamper,
 } from "../evidence/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   createEditStepsV4Replayer,
+  type DayAddressedObjectStore,
 } from "../external/storage/index.ts";
+import {
+  createDailyTimeStamper,
+  pinnedTrustMaterial,
+  PILOT_TSA_CONFIG,
+  type TsaClientDeps,
+} from "../external/tsa/index.ts";
 import { logEvent, type LogEvent } from "../log/index.ts";
 import {
+  createDailyRootWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createSubmissionVerdictWorker,
+  type DailyRootWorker,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
   type SubmissionVerdictWorker,
@@ -46,6 +60,12 @@ const DOCUMENT_SCHEMA_V1 = 1;
 const DOCUMENT_SCHEMA_V2 = 2;
 const DOCUMENT_SCHEMA_V3 = 3;
 const DOCUMENT_SCHEMA_V4 = 4;
+/**
+ * The origin of the institution's evidence log (Ductus ADR 2026-11-02 §3 t. 3,
+ * EVID-DNEVNI-ZIG). Optional: until the operator sets it the daily checkpoint
+ * job does not run and every pass of its worker writes `not_configured`.
+ */
+export const WORKER_DAILY_ROOT_ORIGIN_VARIABLE = "WORKER_DAILY_ROOT_ORIGIN";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** What is wrong with the worker's configuration, without a value; empty for a good one. */
@@ -56,6 +76,9 @@ export function workerEnvironmentProblems(env: Env): string[] {
   const domain = env[WORKER_EVIDENCE_DOMAIN_VARIABLE];
   if (domain === undefined || !UUID.test(domain))
     problems.push(`${WORKER_EVIDENCE_DOMAIN_VARIABLE} is not a uuid`);
+  const origin = env[WORKER_DAILY_ROOT_ORIGIN_VARIABLE];
+  if (origin !== undefined && !isCheckpointOrigin(origin))
+    problems.push(`${WORKER_DAILY_ROOT_ORIGIN_VARIABLE} is not a checkpoint origin`);
   return problems;
 }
 
@@ -85,11 +108,12 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The three workers of the process and the one call that ends them and the pool. */
+/** The workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
   readonly verdict: SubmissionVerdictWorker;
+  readonly dailyRoot: DailyRootWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -104,7 +128,48 @@ export type WorkerProcessOptions = {
   readonly closeDatabase?: () => Promise<void>;
   /** The worker's database; absent is the registry's `worker` pool. */
   readonly database?: ReturnType<typeof workerDatabase>;
+  /**
+   * The network call, clock and wait of the TSA client; absent are the
+   * platform's. Only reached with an origin set; tests pass fakes.
+   */
+  readonly tsaClient?: Partial<Pick<TsaClientDeps, "fetch" | "now" | "sleep">>;
 };
+
+/** The signer, when it can also name its public key (the checkpoint is checked before it is stored). */
+function dailyRootSignerOf(signer: object): DailyRootSigner | null {
+  const candidate = signer as Partial<DailyRootSigner>;
+  return typeof candidate.sign === "function" &&
+    typeof candidate.publicVerificationKey === "function"
+    ? (candidate as DailyRootSigner)
+    : null;
+}
+
+/** The day-addressed side of the storage, when the configured storage has one. */
+function dayAddressedOf(
+  payloads: object,
+): Pick<DayAddressedObjectStore, "putDayAddressed" | "readDayAddressed"> | null {
+  const candidate = payloads as Partial<DayAddressedObjectStore>;
+  return typeof candidate.putDayAddressed === "function" &&
+    typeof candidate.readDayAddressed === "function"
+    ? {
+        putDayAddressed: (input) => candidate.putDayAddressed!(input),
+        readDayAddressed: (input) => candidate.readDayAddressed!(input),
+      }
+    : null;
+}
+
+/** The pilot TSAs over the pinned roots, or null when the roots do not load. */
+function dailyTimeStamperOf(
+  client: Partial<Pick<TsaClientDeps, "fetch" | "now" | "sleep">>,
+): DailyTimeStamper | null {
+  const trust = pinnedTrustMaterial();
+  if (!trust.ok) return null;
+  return createDailyTimeStamper(PILOT_TSA_CONFIG, trust.value, {
+    fetch: client.fetch ?? fetch,
+    now: client.now ?? (() => new Date()),
+    sleep: client.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
+  });
+}
 
 /**
  * Builds the three workers over one pool, one signer and one storage. Throws
@@ -171,12 +236,26 @@ export function createWorkerProcess(
     log,
   });
 
-  const workers = [signing, reconstruction, verdict] as const;
+  // EVID-DNEVNI-ZIG: the daily checkpoint and its time stamps, run by this process.
+  const logSource = createWorkerEvidenceLogSource({ query, evidenceDomainId });
+  const dailyRoot = createDailyRootWorker({
+    institution: logSource.institution,
+    readEntries: logSource.readEntries,
+    signer: dailyRootSignerOf(signer),
+    store: dayAddressedOf(payloads),
+    origin: env[WORKER_DAILY_ROOT_ORIGIN_VARIABLE] ?? null,
+    stamper: dailyTimeStamperOf(options.tsaClient ?? {}),
+    tsaIds: PILOT_TSA_CONFIG.tsas.map((tsa) => tsa.id),
+    log,
+  });
+
+  const workers = [signing, reconstruction, verdict, dailyRoot] as const;
   let stopping: Promise<void> | null = null;
   return {
     signing,
     reconstruction,
     verdict,
+    dailyRoot,
     start() {
       for (const worker of workers) worker.start();
     },

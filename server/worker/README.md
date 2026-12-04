@@ -7,11 +7,12 @@ Pozadinski proces Ducture (ARCHITECTURE §2: web i radnik dijele module, a svaki
 - `signing/`: radnik koji potpisuje potvrde u stanju `pending_signature` (protokol 2, odgovor `202 pending_signature`) i oporavlja one koje je ostavio radnik koji je pao usred potpisa. Prvi prolaz nakon pokretanja obuhvaća svaku takvu potvrdu, zatim prolaz svakih `intervalMs`. Svaki prolaz piše jedan strukturirani zapis s brojem potvrda koje još čekaju potpis.
 - Potpis iste potvrde uvijek su isti bajtovi (Ed25519 je deterministički, ulaz potpisa određuje spremljeni tekst), a spremište čuva prvi potpis (`already_signed` za svaki sljedeći), pa ponovljeni prolaz nakon pada nikad ne daje drugu potvrdu.
 - `reconstruction/`: radnik koji svakih `intervalMs` pita bazu koji paketi imaju lanac dug barem jedan interval (50 odsječaka) bez kontrolne točke na najnovijoj dospjeloj reviziji i za svaki poziva `createPackageCheckpointRecorder` (`server/evidence/reconstruction/`): čita lanac i objekte odsječaka, provjerava ih prema glavi paketa pa tek onda `recordDueCheckpoints`. Prolaz ide po ID-u paketa, najviše `maxPackages` po prolazu, i piše jedan zapis (`worker.reconstruction_checkpoints.pass`) samo s brojevima. Baza (RPC `app.worker_packages_due_checkpoints`, `app.worker_package_chain`, migracija `20261220370000`) vraća samo ID paketa, ustanovu, broj odsječaka, hasheve i početni tekst.
+- `daily-root/` (EVID-DNEVNI-ZIG): radnik koji svakih `intervalMs` (zadano sat) izvodi posao dnevne kontrolne točke (`server/evidence/daily-root`) za termin od zadnje ponoći UTC, koji zatvara dan prije. Posao je idempotentan: drugo izvođenje termina nalazi spremljenu bilješku i ranije žigove, pa zove samo TSA-ove koji još nemaju žig. Kad su bilješka i žig svakog TSA-a spremljeni, termin je gotov i kasniji prolazi istog termina posao ne izvode. Svaki prolaz zatim provjerava ima li dan koji je počeo prije 26 sati barem jedan spremljen i čitljiv žig; ako nema, piše zapis greške `worker.daily_root.time_stamp_overdue` (zapis kad žig izostane). Provjera čita pohranu, ne memoriju procesa, pa vrijedi i nakon ponovnog pokretanja i kad posao uopće nije radio. Bez ishodišta (`WORKER_DAILY_ROOT_ORIGIN`), potpisnika koji daje javni ključ, pohrane adresirane danom ili TSA-ova posao se ne izvodi i prolaz piše `worker.daily_root.not_configured` s imenima onoga što nedostaje.
 - `submission-verdict/`: radnik koji nakon predaje (ruta predaje ostaje sinkrona i nepromijenjena) još jednom rekonstruira predanu reviziju istim provjerama kao ruta i traži od baze da zabilježi presudu (`verified` ili `mismatch`); presudu daje baza usporedbom hasheva, nikad radnik. Prolaz piše jedan zapis samo s brojevima; nedostupna pohrana ili ključevi ne bilježe presudu pa se predaja pokušava u sljedećem prolazu (F4-PM2-R01). Student presudu čita na `GET /api/v1/student/assignments/{assignmentId}/submission-reconstruction`.
 
 ## Tko ga zove
 
-Proces radnika (F4-PM2-R01B): `server/worker-main.ts` (izlaz `dist/worker.js`, `pnpm build`) pokreće sastavljač `server/http/worker-composition.ts` (`createWorkerProcess`), koji gradi sva tri radnika nad jednim poolom, jednim potpisnikom i jednom pohranom. Web proces (`server/server.ts`) ne gradi i ne pokreće radnika (D-71, D-102).
+Proces radnika (F4-PM2-R01B): `server/worker-main.ts` (izlaz `dist/worker.js`, `pnpm build`) pokreće sastavljač `server/http/worker-composition.ts` (`createWorkerProcess`), koji gradi sva četiri radnika nad jednim poolom, jednim potpisnikom i jednom pohranom. Web proces (`server/server.ts`) ne gradi i ne pokreće radnika (D-71, D-102).
 
 ## Pokretanje procesa
 
@@ -19,6 +20,7 @@ Proces radnika (F4-PM2-R01B): `server/worker-main.ts` (izlaz `dist/worker.js`, `
 
 - `WORKER_DATABASE_URL`: prijava `ductus_worker` (uloga iz migracije `20261003210000_roles.sql`), pool `worker` u `server/database/registry.ts`; nikad prijava web procesa.
 - `WORKER_EVIDENCE_DOMAIN_ID`: UUID dokazne domene koju proces poslužuje (konfiguracija, nikad polje zahtjeva).
+- `WORKER_DAILY_ROOT_ORIGIN` (neobavezno): ishodište dnevnika ustanove (Ductus ADR 2026-11-02 §3 t. 3). Dok ga operater ne postavi, dnevna kontrolna točka se ne gradi, TSA-ovi se ne zovu, a radnik piše `not_configured` i zapis kad žig izostane. Neispravna vrijednost odbija pokretanje.
 - Potpisnik i pohrana kao u web procesu (`DUCTUS_KMS_*`, `EVIDENCE_STORAGE_DOMAINS`, razvojni potpisnik samo u razvoju i testu; `server/http/evidence-deps.ts`).
 
 Pogrešna konfiguracija: jedan zapis `startup.refused` po varijabli (bez vrijednosti) i izlaz 78 (EX_CONFIG). SIGTERM ili SIGINT: nijedan novi prolaz, svaki radnik čeka prolaz koji je u tijeku, pool se zatvara, izlaz 0; što ostane do `SHUTDOWN_GRACE_MS` izlazi s 1. Produkcijsku tajnu i okruženje postavlja vlasnik pri deployu; ovaj proces nije u `render.yaml`.
@@ -35,4 +37,4 @@ Ništa izravno. Čita i piše samo kroz portove `database` (red potvrda, ključe
 
 ## Što ne smije uvoziti
 
-Ništa osim `log`, `database`, `evidence` i `external/storage` (docs/server-map.md §2), i to samo tipove iz `external/storage`. Ključ potpisa ne čita iz okoline ni datoteke: dobiva ga kao port potpisa, u testovima uvijek lažni.
+Ništa osim `log`, `database`, `evidence` i `external/storage` (port žiga `external/tsa` predaje sastavljač) (docs/server-map.md §2), i to samo tipove iz `external/storage`. Ključ potpisa ne čita iz okoline ni datoteke: dobiva ga kao port potpisa, u testovima uvijek lažni.

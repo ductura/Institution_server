@@ -31,7 +31,11 @@ Potpisani dnevni korijen evidencije i njegov posao u rasporedu workera (SRV-1311
 
 ## Tko ga zove
 
-Ulazna točka workera (planirana, VS-1b) registrira posao s `registerDailyRoot(registerScheduledJob, deps)` i predaje mu čitač unosa iz baze, potpisni port, pohranu i `timeStamps` (`createDailyTimeStamper(PILOT_TSA_CONFIG, trust, …)` iz `server/external/tsa`, gdje je `trust` vrijednost uspješnog `pinnedTrustMaterial()`, i alarm), kao `registerPurgeEndedSessions` u `server/session/purge-ended`. Dok posao nije na popisu `EXECUTE_ALLOWED` rasporeda (`server/database/queue/schedule`), raspored ga izvodi kao probni prolaz. Provjeru izvan mreže i baze radi CLI `scripts/evidence-verify` (`--root` za v1, `--checkpoint … --origin` za v2).
+Radnik dnevne kontrolne točke (`server/worker/daily-root/`, EVID-DNEVNI-ZIG) koji gradi sastavljač radnika `server/http/worker-composition.ts`. Posao mu predaje čitač dnevnika (`createWorkerEvidenceLogSource`, `log-source.ts`), potpisni port procesa, pohranu adresiranu danom i `timeStamps` (`createDailyTimeStamper(PILOT_TSA_CONFIG, trust, …)` iz `server/external/tsa`, gdje je `trust` vrijednost uspješnog `pinnedTrustMaterial()`). Posao ne ide kroz raspored reda (`server/database/queue/schedule`, `EXECUTE_ALLOWED`): radnik sam računa termin od ponoći UTC kao raspored, a sve što posao piše su nepromjenjivi objekti adresirani danom. Provjeru izvan mreže i baze radi CLI `scripts/evidence-verify` (`--root` za v1, `--checkpoint … --origin` za v2).
+
+### Čitač dnevnika (`log-source.ts`)
+
+Dnevnik su potvrde predaje ustanove kojoj pripada dokazna domena radnika (D-92, D-93): unos je ID predaje, vrijeme potpisa skraćeno na milisekundu i SHA-256 sadržaja potvrde, isto kao `submissionLogEntry` prenosivog zapisa. Čita se kroz `app.worker_evidence_domain_institution` i `app.worker_evidence_log_entries` (migracija `20261221650000`, pgTAP `319-worker-evidence-log.sql`), koje izvodi samo prijava `ductus_worker`. Odgovor drugog oblika odbija se cijeli (`log_row_invalid`), neuspjeli upit je `log_unavailable`, a nijedna greška ne nosi tekst upravljačkog programa.
 
 ## Koje podatke dira
 
