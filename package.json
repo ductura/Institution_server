@@ -14,6 +14,7 @@
     "start": "node --disallow-code-generation-from-strings dist/server.js",
     "stack:vs1": "node scripts/stack/vs1.ts",
     "owner:board": "node scripts/owner-board/cli.ts",
+    "rokovi:skupi": "node tools/ispitni-rokovi/main.ts",
     "lokalno": "node scripts/lokalno/lokalno.ts",
     "stog:gore": "node scripts/lokalno/stog.ts gore",
     "stog:dolje": "node scripts/lokalno/stog.ts dolje",
