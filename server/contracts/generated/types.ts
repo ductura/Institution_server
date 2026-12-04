@@ -428,6 +428,27 @@ export type Operations = {
     success: { status: 201; body: { "termId": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "conflict" | "unavailable";
   };
+  "institution.faculty-exam-terms.second.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "terms": ({ "termId": string; "parentTermId": string | null; "name": string; "startsOn": string; "endsOn": string | null; "kind": "regular" | "preterm" | "extraordinary" | null; "granularity": "period" | "written_window"; "sourceUrl": string; "scopeNote": string | null; "addedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.faculty-exam-terms.second.post": {
+    params: undefined;
+    query: undefined;
+    body: { "name": string; "startsOn": string; "endsOn": string; "kind": "regular" | "preterm" | "extraordinary"; "granularity"?: "period" | "written_window"; "parentTermId"?: string; "scopeNote"?: string; "sourceUrl": string };
+    success: { status: 201; body: { "termId": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "not_found" | "invalid_input" | "conflict" | "unavailable";
+  };
+  "institution.faculty-exam-terms.second.student.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "primary": { "name": string; "startsOn": string; "endsOn": string | null; "kind": "regular" | "preterm" | "extraordinary" | null; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null; "writtenWindows": ({ "name": string; "startsOn": string; "endsOn": string; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null })[] } | null; "alsoCurrent": ({ "name": string; "startsOn": string; "endsOn": string | null; "kind": "regular" | "preterm" | "extraordinary" | null; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null; "writtenWindows": ({ "name": string; "startsOn": string; "endsOn": string; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null })[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "institution.faculty-rules.get": {
     params: undefined;
     query: { [key: string]: unknown };
