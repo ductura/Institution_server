@@ -1109,6 +1109,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058 (F4-EDI-R20-SRV, EDI-R20, Q-6)",
   },
+  // ED-CIJELI-SRV-PRIVATNE-BILJESKE (Ductus#2063 c.7424165640; D-130): the mentor's own notes on a work; Ductus has no such routes.
+  "app/api/works/[documentId]/teacher-notes/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7424165640",
+  },
+  "app/api/teacher-notes/[noteId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7424165640",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",

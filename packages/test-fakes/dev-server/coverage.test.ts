@@ -577,6 +577,15 @@ const BANK_STEP: Step = {
   body: { text: "Izmišljeno: navedite izvor.", kind: "must" },
 };
 
+// ED-CIJELI-SRV-PRIVATNE-BILJESKE: a teacher's own note; the fake's first id.
+const NOTE_STEP: Step = {
+  path: `/api/v1/works/${IDS.document}/teacher-notes`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { text: "Izmišljena bilješka: provjeriti izvor.", anchor: null },
+};
+const TEACHER_NOTE_ID = "d1300000-0000-4000-8000-000000000001";
+
 const MENTORSHIP_REQUESTS = "/api/v1/mentorship-requests";
 const MENTOR_NOTES = `/api/v1/mentorships/${IDS.mentorship}/notes`;
 const PRACTICE_PLACEMENT = `/api/v1/practice/placements/${FAKE_PLACEMENT_ID}`;
@@ -2874,6 +2883,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: { text: "Izmišljeno: dopunite izvor.", kind: "sugg", label: "Izvor" },
+    },
+  },
+  "work.teacher-notes.get": {
+    before: [NOTE_STEP],
+    request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
+  },
+  "work.teacher-notes.post": { request: NOTE_STEP },
+  "teacher.note.delete": {
+    before: [NOTE_STEP],
+    request: {
+      path: `/api/v1/teacher-notes/${TEACHER_NOTE_ID}`,
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
     },
   },
   "teacher.comment-bank.delete": {

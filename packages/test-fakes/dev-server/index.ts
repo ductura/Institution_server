@@ -28,6 +28,7 @@ import { STUDENT_WORK_HANDLERS } from "./student-work-routes.ts";
 import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
 import { COMMENTS_HANDLERS } from "./comments-routes.ts";
+import { TEACHER_NOTES_HANDLERS } from "./teacher-notes-routes.ts";
 import { MESSAGES_HANDLERS } from "./messages-routes.ts";
 import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
 import { WORK_PLAN_HANDLERS } from "./work-plan-routes.ts";
@@ -182,6 +183,7 @@ export const DEV_HANDLERS: Handlers = {
   ...NOTIFICATION_HANDLERS,
   ...NOTIFICATION_ARCHIVE_HANDLERS,
   ...COMMENTS_HANDLERS,
+  ...TEACHER_NOTES_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
   ...CLOUD_IMPORT_HANDLERS,

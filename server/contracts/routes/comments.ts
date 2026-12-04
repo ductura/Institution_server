@@ -26,24 +26,24 @@ import { MUTATION_GUARD } from "./shared.ts";
 const CODE_POINT = "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]";
 const END = "(?![\\s\\S])";
 /** isDocumentId: 1 to 256 code points, trimmed, no control character (as live.ts). */
-const WorkId = Type.String({
+export const WorkId = Type.String({
   pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)${END}`,
 });
-const Id = Type.String({
+export const Id = Type.String({
   pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
 });
 /**
  * A comment: 1 to 2000 code points with a non-space (as a comment). NFC, no
  * control character but newline and tab and no bidi control stay the server's (422).
  */
-const CommentText = Type.String({
+export const CommentText = Type.String({
   pattern: `^(?=[\\s\\S]*\\S)(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,2000}${END}`,
 });
 const anchorText = (max: number) =>
   Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,${max}}${END}` });
 const Hint = Type.Integer({ minimum: 0, maximum: 1_000_000 });
 /** isTextAnchorInput as collaboration.comments.post: exactly six fields; startHint < endHint is the server's (422). */
-const TextAnchor = closed({
+export const TextAnchor = closed({
   nodeId: Type.String({
     pattern:
       "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
@@ -54,7 +54,7 @@ const TextAnchor = closed({
   startHint: Hint,
   endHint: Hint,
 });
-const Instant = Type.String({
+export const Instant = Type.String({
   pattern: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z${END}`,
 });
 const Revision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
