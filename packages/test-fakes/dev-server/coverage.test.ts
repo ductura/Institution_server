@@ -3034,6 +3034,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "institution.faculty-exam-terms.second.get": {
+    // routeOf would take the v1 DELETE ({termId} = v2) for this path, so name the method.
+    request: {
+      path: "/api/v1/institution/faculty-exam-terms-v2",
+      as: "administrator",
+      method: "GET",
+    },
+  },
+  "institution.faculty-exam-terms.second.post": {
+    request: {
+      path: "/api/v1/institution/faculty-exam-terms-v2",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        name: "Zimski ispitni rok",
+        startsOn: "2027-02-01",
+        endsOn: "2027-02-14",
+        kind: "regular",
+        sourceUrl: "https://fakultet.example.invalid/rokovi",
+      },
+    },
+  },
+  "institution.faculty-exam-terms.second.student.get": {
+    request: { path: "/api/v1/institution/faculty-exam-terms-v2/student", as: "student" },
+  },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {

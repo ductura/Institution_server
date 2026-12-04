@@ -733,13 +733,21 @@ export {
 } from "./revision-point/index.ts";
 export {
   createFacultyExamTerms,
+  EXAM_TERM_GRANULARITIES,
+  EXAM_TERM_KINDS,
   isExamTermDay,
   isExamTermName,
+  isExamTermNote,
   isExamTermSource,
   type ExamTerm,
+  type ExamTermGranularity,
   type ExamTermInput,
+  type ExamTermKind,
   type ExamTermResult,
+  type ExamTermV2,
+  type ExamTermV2Input,
   type FacultyExamTerms,
+  type StudentExamTerms,
 } from "./faculty-exam-terms/index.ts";
 export {
   createAssistantMatch,

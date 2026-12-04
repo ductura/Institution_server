@@ -5,10 +5,19 @@
 // contract. Who may is the database's. All values are invented.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ExamTerm, ExamTermInput, ExamTermResult } from "../../database/index.ts";
+import {
+  createFacultyExamTerms,
+  type WithActor,
+  type ExamTerm,
+  type ExamTermInput,
+  type ExamTermResult,
+  type ExamTermV2,
+  type ExamTermV2Input,
+  type StudentExamTerms,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
-import { createFacultyExamTermRoutes } from "./index.ts";
+import { createFacultyExamTermRoutes, createFacultyExamTermV2Routes } from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const PATH = "/api/v1/institution/faculty-exam-terms";
@@ -197,6 +206,252 @@ describe("withdrawing a term", () => {
     expect((await remove(url, TERM, { ...writing, "sec-fetch-site": "cross-site" })).status).toBe(
       403,
     );
+    expect(touch).not.toHaveBeenCalled();
+  });
+});
+
+// SRV-ROK-V2: the three v2 routes over a fake store.
+const V2_PATH = `${PATH}-v2`;
+const STUDENT_PATH = `${PATH}-v2/student`;
+const PARENT = "00000000-0000-4000-8000-0000000e7002";
+const V2_BODY = {
+  name: "Zimski ispitni predrok",
+  startsOn: "2027-01-18",
+  endsOn: "2027-01-22",
+  kind: "preterm",
+  sourceUrl: BODY.sourceUrl,
+};
+const LISTED_V2: ExamTermV2 = {
+  termId: TERM,
+  parentTermId: null,
+  name: V2_BODY.name,
+  startsOn: V2_BODY.startsOn,
+  endsOn: V2_BODY.endsOn,
+  kind: "preterm",
+  granularity: "period",
+  sourceUrl: BODY.sourceUrl,
+  scopeNote: null,
+  addedAt: "2026-12-01T09:00:00.000Z",
+};
+const VIEW: StudentExamTerms = {
+  primary: {
+    name: V2_BODY.name,
+    startsOn: V2_BODY.startsOn,
+    endsOn: V2_BODY.endsOn,
+    kind: "preterm",
+    state: "current",
+    sourceUrl: BODY.sourceUrl,
+    scopeNote: "Svi studiji.",
+    writtenWindows: [
+      {
+        name: "Pisani dio",
+        startsOn: "2027-01-18",
+        endsOn: "2027-01-19",
+        state: "current",
+        sourceUrl: BODY.sourceUrl,
+        scopeNote: null,
+      },
+    ],
+  },
+  alsoCurrent: [],
+};
+
+const listV2 = vi.fn<(token: string) => Promise<ExamTermResult<ExamTermV2[]>>>();
+const addV2 = vi.fn<(token: string, input: ExamTermV2Input) => Promise<ExamTermResult<string>>>();
+const studentV2 = vi.fn<(token: string) => Promise<ExamTermResult<StudentExamTerms>>>();
+
+async function startV2(): Promise<string> {
+  running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    routes: createFacultyExamTermV2Routes({
+      store: { listV2, addV2, studentV2 },
+      recordActivity: touch,
+    }),
+  });
+  return `http://127.0.0.1:${running.port}`;
+}
+
+afterEach(() => {
+  listV2.mockReset();
+  addV2.mockReset();
+  studentV2.mockReset();
+});
+
+const read = (url: string, headers: Record<string, string> = { cookie: COOKIE }) =>
+  fetch(url, { headers });
+
+describe("v2: the administrator's list and the student's view", () => {
+  it("answers 200 with the shapes of the contract and no-store", async () => {
+    const base = await startV2();
+    listV2.mockResolvedValueOnce({ status: "ok", value: [LISTED_V2] });
+    const listed = await read(base + V2_PATH);
+    expect(listed.status).toBe(200);
+    expect(listed.headers.get("cache-control")).toBe("no-store");
+    expect(await listed.json()).toEqual({ terms: [LISTED_V2] });
+
+    studentV2.mockResolvedValueOnce({ status: "ok", value: VIEW });
+    const view = await read(base + STUDENT_PATH);
+    expect(view.status).toBe(200);
+    expect(view.headers.get("cache-control")).toBe("no-store");
+    expect(await view.json()).toEqual(VIEW);
+
+    studentV2.mockResolvedValueOnce({ status: "ok", value: { primary: null, alsoCurrent: [] } });
+    expect(await (await read(base + STUDENT_PATH)).json()).toEqual({
+      primary: null,
+      alsoCurrent: [],
+    });
+  });
+
+  it("is 401 without a session and 422 for any query, before the store", async () => {
+    const base = await startV2();
+    for (const path of [V2_PATH, STUDENT_PATH]) {
+      expect((await read(base + path, {})).status).toBe(401);
+      const query = await read(`${base}${path}?courseId=x`);
+      expect([query.status, await codeOf(query)]).toEqual([422, "invalid_input"]);
+    }
+    expect(listV2).not.toHaveBeenCalled();
+    expect(studentV2).not.toHaveBeenCalled();
+  });
+
+  it("maps every refusal of the store", async () => {
+    const base = await startV2();
+    const cases: [ExamTermResult<never>, number, string][] = [
+      [{ status: "unauthenticated" }, 401, "unauthorized"],
+      [{ status: "forbidden" }, 403, "forbidden"],
+      [{ status: "not_found" }, 404, "not_found"],
+      [{ status: "unavailable" }, 503, "unavailable"],
+    ];
+    for (const [result, status, code] of cases) {
+      listV2.mockResolvedValueOnce(result);
+      const listed = await read(base + V2_PATH);
+      expect([listed.status, await codeOf(listed)]).toEqual([status, code]);
+      studentV2.mockResolvedValueOnce(result);
+      const view = await read(base + STUDENT_PATH);
+      expect([view.status, await codeOf(view)]).toEqual([status, code]);
+    }
+  });
+
+  it("is 503 for a throw or an answer outside the contract", async () => {
+    const base = await startV2();
+    listV2.mockRejectedValueOnce(new Error("database down"));
+    expect((await read(base + V2_PATH)).status).toBe(503);
+    listV2.mockResolvedValueOnce({
+      status: "ok",
+      value: [{ ...LISTED_V2, kind: "weekly" as ExamTermV2["kind"] }],
+    });
+    expect((await read(base + V2_PATH)).status).toBe(503);
+    studentV2.mockRejectedValueOnce(new Error("database down"));
+    expect((await read(base + STUDENT_PATH)).status).toBe(503);
+    studentV2.mockResolvedValueOnce({
+      status: "ok",
+      value: { primary: { ...VIEW.primary!, state: "ended" as "current" }, alsoCurrent: [] },
+    });
+    expect((await read(base + STUDENT_PATH)).status).toBe(503);
+    studentV2.mockResolvedValueOnce({
+      status: "ok",
+      value: { primary: null, alsoCurrent: [], extra: 1 } as unknown as StudentExamTerms,
+    });
+    expect((await read(base + STUDENT_PATH)).status).toBe(503);
+  });
+});
+
+describe("v2: entering a term", () => {
+  it("answers 201, defaults the granularity and turns absent fields into null", async () => {
+    const base = await startV2();
+    addV2.mockResolvedValueOnce({ status: "ok", value: TERM });
+    const created = await post(base + V2_PATH, JSON.stringify(V2_BODY));
+    expect(created.status).toBe(201);
+    expect(await created.json()).toEqual({ termId: TERM });
+    expect(addV2).toHaveBeenLastCalledWith(expect.any(String), {
+      ...V2_BODY,
+      granularity: "period",
+      parentTermId: null,
+      scopeNote: null,
+    });
+    expect(touch).toHaveBeenCalledTimes(1);
+
+    addV2.mockResolvedValueOnce({ status: "ok", value: TERM });
+    const full = {
+      ...V2_BODY,
+      name: "Pisani dio",
+      endsOn: "2027-01-19",
+      granularity: "written_window",
+      parentTermId: PARENT,
+      scopeNote: "Svi studiji.",
+    };
+    expect((await post(base + V2_PATH, JSON.stringify(full))).status).toBe(201);
+    expect(addV2).toHaveBeenLastCalledWith(expect.any(String), full);
+  });
+
+  it("refuses a body outside the closed contract or with a day that does not exist", async () => {
+    const base = await startV2();
+    for (const body of [
+      { ...V2_BODY, extra: 1 },
+      { ...V2_BODY, endsOn: "2027-02-29", startsOn: "2027-02-01" },
+      { ...V2_BODY, startsOn: "2027-02-29", endsOn: "2027-03-01" },
+      { ...V2_BODY, kind: "weekly" },
+      { ...V2_BODY, granularity: "day" },
+      { ...V2_BODY, parentTermId: "not-a-uuid" },
+      { ...V2_BODY, scopeNote: "" },
+      { ...V2_BODY, scopeNote: "n".repeat(501) },
+      {
+        name: V2_BODY.name,
+        startsOn: V2_BODY.startsOn,
+        kind: "preterm",
+        sourceUrl: BODY.sourceUrl,
+      },
+    ]) {
+      const got = await post(base + V2_PATH, JSON.stringify(body));
+      expect([body, got.status, await codeOf(got)]).toEqual([body, 422, "invalid_input"]);
+    }
+    expect(addV2).not.toHaveBeenCalled();
+  });
+
+  it("answers 422 for a reversed interval before the database (the port's check)", async () => {
+    // The route hands the interval on; the port refuses it without a query.
+    const store = createFacultyExamTerms((async () => {
+      throw new Error("the database must not be reached");
+    }) as unknown as WithActor);
+    running = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      databases: createDatabases(),
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      routes: createFacultyExamTermV2Routes({ store, recordActivity: touch }),
+    });
+    const url = `http://127.0.0.1:${running.port}${V2_PATH}`;
+    const got = await post(url, JSON.stringify({ ...V2_BODY, startsOn: "2027-01-23" }));
+    expect([got.status, await codeOf(got)]).toEqual([422, "invalid_input"]);
+    expect(touch).not.toHaveBeenCalled();
+  });
+
+  it("maps the framing and the store's outcomes", async () => {
+    const base = await startV2();
+    const text = JSON.stringify(V2_BODY);
+    expect((await post(base + V2_PATH, "{")).status).toBe(400);
+    expect((await post(base + V2_PATH, text, { "content-type": "text/plain" })).status).toBe(415);
+    expect((await post(base + V2_PATH, text, { cookie: "" })).status).toBe(401);
+    expect((await post(base + V2_PATH, text, { "sec-fetch-site": "cross-site" })).status).toBe(403);
+    const cases: [ExamTermResult<string>, number, string][] = [
+      [{ status: "unauthenticated" }, 401, "unauthorized"],
+      [{ status: "forbidden" }, 403, "forbidden"],
+      [{ status: "not_found" }, 404, "not_found"],
+      [{ status: "conflict" }, 409, "conflict"],
+      [{ status: "invalid" }, 422, "invalid_input"],
+      [{ status: "unavailable" }, 503, "unavailable"],
+    ];
+    for (const [result, status, code] of cases) {
+      addV2.mockResolvedValueOnce(result);
+      const got = await post(base + V2_PATH, text);
+      expect([got.status, await codeOf(got)]).toEqual([status, code]);
+    }
+    addV2.mockResolvedValueOnce({ status: "ok", value: "not-a-uuid" });
+    expect((await post(base + V2_PATH, text)).status).toBe(503);
+    addV2.mockRejectedValueOnce(new Error("database down"));
+    expect((await post(base + V2_PATH, text)).status).toBe(503);
     expect(touch).not.toHaveBeenCalled();
   });
 });

@@ -98,7 +98,10 @@ export {
 } from "./admin-action-log/index.ts";
 export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
-export { createFacultyExamTermRoutesFor } from "./faculty-exam-terms/index.ts";
+export {
+  createFacultyExamTermRoutesFor,
+  createFacultyExamTermV2RoutesFor,
+} from "./faculty-exam-terms/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
 export { createInstitutionBrandingRoutesFor } from "./institution-branding/index.ts";
