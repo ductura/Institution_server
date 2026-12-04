@@ -1,6 +1,11 @@
 import { expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
+import {
+  InMemoryEvidencePayloadStore,
+  type InstitutionEvidencePayloadReader,
+} from "../../external/storage/index.ts";
+import { buildSegmentChain } from "../../../test-support/segment-chain/index.ts";
 import { STORAGE_NOT_CONFIGURED } from "../index.ts";
 
 import { createTimeMachineStore } from "./store.ts";
@@ -22,6 +27,13 @@ const CHECKPOINT = {
 };
 
 function storeWith(...answers: Record<string, unknown>[][]) {
+  return storeWithPayloads(STORAGE_NOT_CONFIGURED, ...answers);
+}
+
+function storeWithPayloads(
+  payloads: InstitutionEvidencePayloadReader,
+  ...answers: Record<string, unknown>[][]
+) {
   const query = vi.fn((_sql: string) => {
     const rows = answers.shift();
     if (rows === undefined) throw new Error("unexpected query");
@@ -34,7 +46,7 @@ function storeWith(...answers: Record<string, unknown>[][]) {
         return { rows, rowCount: rows.length };
       },
     });
-  return { store: createTimeMachineStore(withActor, STORAGE_NOT_CONFIGURED), query };
+  return { store: createTimeMachineStore(withActor, payloads), query };
 }
 
 it("denies draft snapshots to a mentor and rejects an unrelated reader before version reads", async () => {
@@ -144,4 +156,75 @@ it("is unavailable when the submitted hash cannot be read", async () => {
   expect(await store.read("synthetic-owner", "doc-demo", [1])).toStrictEqual({
     status: "unavailable",
   });
+});
+
+// The mentor's earlier version sent for review: the submitted hash comes from
+// the verified chain of immutable segments (`finalHashOf`), never from a read
+// of the submitted text. Synthetic only: invented ids and Lorem ipsum.
+const INSTITUTION = "11111111-1111-4111-8111-111111111111";
+const PACKAGE = "pkg-izmisljeni-z1";
+const DOCUMENT = "doc-demo";
+
+/** The submitted work's chain in the store, with only the first `keep` segments kept. */
+async function chainEndingAt(finals: [string, string], keep = 2) {
+  const store = new InMemoryEvidencePayloadStore();
+  const { payloads, hashes } = await buildSegmentChain(DOCUMENT, finals);
+  for (const [index, canonicalPayload] of payloads.slice(0, keep).entries()) {
+    await store.putImmutable({
+      institutionId: INSTITUTION,
+      evidencePackageId: PACKAGE,
+      segmentHash: hashes[index]!,
+      canonicalPayload,
+    });
+  }
+  return { store, hashes };
+}
+async function mentorReadsEarlierVersion(finals: [string, string], keep = 2) {
+  const { store: payloads, hashes } = await chainEndingAt(finals, keep);
+  const earlier = { body: "Izmišljena verzija za pregled.", hash: finals[0] };
+  const { store, query } = storeWithPayloads(
+    payloads,
+    [{ viewer: "mentor" }],
+    [SUBMISSION, CHECKPOINT],
+    [{ sent: true }],
+    [
+      // The database answers snake_case keys; built from pairs (naming-convention).
+      Object.fromEntries([
+        ["outcome", "found"],
+        ["institution_id", INSTITUTION],
+        ["evidence_package_id", PACKAGE],
+        ["segment_hashes", hashes],
+      ]),
+    ],
+    [{ content_hash: earlier.hash, body: earlier.body }],
+    [{ viewer: "mentor" }],
+  );
+  return { result: await store.read("synthetic-mentor", DOCUMENT, [1]), earlier, query };
+}
+
+it("gives the mentor's earlier version the submitted hash from the chain when the text is the same", async () => {
+  const same = "c".repeat(64);
+  const { result, earlier, query } = await mentorReadsEarlierVersion([same, same]);
+  expect(result).toStrictEqual({
+    status: "found",
+    snapshots: [earlier],
+    submittedHash: same,
+  });
+  // No read of the submitted text: only the source, the one checkpoint and the recheck.
+  expect(query.mock.calls.map(([sql]) => sql).join("\n")).not.toContain("outcome = 'submitted'");
+  expect(query).toHaveBeenCalledTimes(6);
+});
+
+it("gives the mentor's earlier version the submitted revision's own hash when the text differs", async () => {
+  const { result, earlier } = await mentorReadsEarlierVersion(["c".repeat(64), "d".repeat(64)]);
+  expect(result).toStrictEqual({
+    status: "found",
+    snapshots: [earlier],
+    submittedHash: "d".repeat(64),
+  });
+});
+
+it("is unavailable when the submitted revision's segment cannot be verified", async () => {
+  const { result } = await mentorReadsEarlierVersion(["c".repeat(64), "d".repeat(64)], 1);
+  expect(result).toStrictEqual({ status: "unavailable" });
 });

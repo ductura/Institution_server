@@ -124,6 +124,10 @@ async function reviewSnapshot(
   const body = checkpoints.status === "found" ? checkpoints.texts.get(hash) : undefined;
   if (body === undefined) return null;
   if (submission === undefined) return { snapshot: { body, hash } };
+  // Unavailable (503) on purpose when the submitted revision's segment cannot
+  // be read or verified: the same store just served this version's segment, so
+  // that is an outage, as for the owner's path below, never a silent "not the
+  // submitted text" or a version shown without the answer it was asked for.
   const submittedHash = await finalHashOf(payloads, source, documentId, submission);
   return submittedHash === null ? null : { snapshot: { body, hash }, submittedHash };
 }
