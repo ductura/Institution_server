@@ -3,3 +3,5 @@
 Adapter pretvara vrijeme iz PostgreSQL-a u ISO 8601. Dva RPC-a nad postojećom tablicom `institution.notification` primatelja i ustanovu uzimaju iz sesije. Tablica zadržava prisilni RLS i pristup samo za vlasničku ulogu. Pozivi aplikacijske uloge izvršavaju samo pripadajući RPC.
 
 Stvaranje podsjetnika zaključava primatelja do kraja transakcije. Ako je zaključavanje zauzeto, dohvat vraća postojeće zapise. Ako transakcija ne uspije, zapis podsjetnika se povlači s njom.
+
+Arhiva i odgoda (SRV-OBAV-ARHIVA, SRV-OBAV-ARHIVA-MENTOR): `states.ts` (`withStates`) svakoj listi dodaje stanje njezinih redaka jednim pozivom `institution.notification_states` u istoj transakciji. Koriste ga četiri liste ovdje i mentorska lista u `../mentorship-consultations`; `server/database/index.ts` ga ne izvozi. Arhivirati, odgoditi i vratiti smije se samo vrsta s popisa u `institution.own_notification_for_update` (od migracije 20261221610000 i `mentorship_opened`); nova vrsta je izvan popisa dok njezina lista ne daje stanje (test `server/contracts/notification-kinds.test.ts`).

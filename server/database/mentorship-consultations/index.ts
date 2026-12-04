@@ -1,4 +1,5 @@
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
+import { withStates } from "../notifications/index.ts";
 
 // SRV-MENTOR-1 (NF-6: MK-7, MK-3, MK-10, MK-5): each call is RPCs of the main
 // database in one transaction. The functions take the actor from the session
@@ -48,6 +49,10 @@ export type MentorshipNotificationRow = {
   readonly mentorName: Name;
   readonly createdAt: string;
   readonly readAt: string | null;
+  /** SRV-OBAV-ARHIVA-MENTOR: when the student archived it; null: in the inbox. */
+  readonly archivedAt: string | null;
+  /** Until when the student put it away; null: not snoozed, or the time has passed. */
+  readonly snoozedUntil: string | null;
 };
 
 export type SlotDetailRow = {
@@ -162,11 +167,15 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
           openedBy: row.opened_by as string,
         }));
       }),
-    /** The caller's own notices of an opening; up to 51 rows, one more than a page. */
+    /**
+     * The caller's own notices of an opening; up to 51 rows, one more than a page. SRV-OBAV-ARHIVA-
+     * MENTOR: each with its archive and snooze, read by notification id in one call in the same
+     * transaction (withStates); an archived or snoozed notice stays in the page, the client decides.
+     */
     notifications: (token: string, before: string | null) =>
-      withActor(token, async (tx) => {
+      withActor(token, async (tx): Promise<MentorshipNotificationRow[]> => {
         const { rows } = await tx.query<Row>(NOTIFICATIONS_SQL, [before]);
-        return rows.map((row): MentorshipNotificationRow => ({
+        const page = rows.map((row) => ({
           id: row.id as string,
           targetId: row.mentorship_id as string,
           workType: row.work_type as string,
@@ -175,6 +184,10 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
           createdAt: instant(row.created_at),
           readAt: maybeInstant(row.read_at),
         }));
+        // A failed state read is the server's (503), never a refusal and never an empty inbox.
+        return withStates(tx, page).catch((error: unknown) => {
+          throw new Error("notification states unavailable", { cause: error });
+        });
       }),
     /** MK-3, MK-10: every slot of the work with topic, closing and preparation. */
     slots: (token: string, documentId: string) =>

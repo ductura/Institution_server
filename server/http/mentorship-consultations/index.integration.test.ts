@@ -274,10 +274,66 @@ describe("notices of an opening", () => {
         readAt: null,
       }),
     );
-    query.mockReturnValueOnce(rows);
+    // The rows, then the states of all 51 in one call (SRV-OBAV-ARHIVA-MENTOR).
+    query.mockReturnValueOnce(rows).mockReturnValueOnce([]);
     const response = await send("notifications/mentorship-opened");
     const body = (await response.json()) as { notifications: unknown[]; nextBefore: string };
     expect(body.notifications).toHaveLength(50);
     expect(body.nextBefore).toBe(rows[49]?.id);
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(query.mock.calls[1]?.[1]).toEqual([rows.map((row) => row.id)]);
+  });
+
+  // SRV-OBAV-ARHIVA-MENTOR: each notice carries its archive and snooze, always sent.
+  const notice = (id: string) =>
+    dbRow({
+      id,
+      mentorshipId: "00000000-0000-4000-8000-00000000a701",
+      workType: "master_thesis",
+      topic: "Izmišljena tema",
+      givenName: "Izmišljena",
+      familyName: "Mentorica",
+      createdAt: AT,
+      readAt: null,
+    });
+  const N1 = "00000000-0000-4000-8000-00000000a705";
+  const N2 = "00000000-0000-4000-8000-00000000a706";
+
+  it("gives archivedAt and snoozedUntil of each notice, null when none", async () => {
+    query
+      .mockReturnValueOnce([notice(N1), notice(N2)])
+      .mockReturnValueOnce([
+        { id: N2, archivedAt: AT, snoozedUntil: new Date("2026-12-05T07:00:00.000Z") },
+      ]);
+    const response = await send("notifications/mentorship-opened");
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      notifications: { id: string; archivedAt: unknown; snoozedUntil: unknown }[];
+    };
+    expect(
+      body.notifications.map(({ id, archivedAt, snoozedUntil }) => [id, archivedAt, snoozedUntil]),
+    ).toEqual([
+      [N1, null, null],
+      [N2, AT.toISOString(), "2026-12-05T07:00:00.000Z"],
+    ]);
+    expect(query.mock.calls[1]?.[0]).toContain("institution.notification_states($1::uuid[])");
+  });
+
+  it.each([
+    ["a failed state read", new Error("veza")],
+    ["a refused state read", refusal("ZD403")],
+  ])("is 503 for %s, never an empty inbox or a 404", async (_, error) => {
+    query.mockReturnValueOnce([notice(N1)]).mockImplementationOnce(() => {
+      throw error;
+    });
+    const response = await send("notifications/mentorship-opened");
+    expect(response.status).toBe(503);
+  });
+
+  it("an empty page reads no states", async () => {
+    query.mockReturnValueOnce([]);
+    const response = await send("notifications/mentorship-opened");
+    expect(await response.json()).toEqual({ notifications: [], nextBefore: null });
+    expect(query).toHaveBeenCalledTimes(1);
   });
 });
