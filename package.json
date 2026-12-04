@@ -20,6 +20,7 @@
     "stog:dolje": "node scripts/lokalno/stog.ts dolje",
     "stog:zdravlje": "node scripts/lokalno/stog.ts zdravlje",
     "lokalno:predaje": "node scripts/lokalno/seed-predaja.ts",
+    "demo:ispitni-rokovi": "node scripts/demo/ispitni-rokovi.ts",
     "dev:lazni-server": "node packages/test-fakes/dev-server/main.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ductus-tests.json",
     "backup:create": "node scripts/operations/backup/backup.ts",
