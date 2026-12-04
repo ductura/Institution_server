@@ -88,7 +88,7 @@ describe("lekta-izvadak generator", () => {
 
   it("a rule without a source cites the draft file; sources are references only", () => {
     const pkg = buildForProfile(fakeLekta(), COMMIT, "zzz-zavrsni");
-    expect(pkg.pravila[2].izvor).toEqual({
+    expect((pkg.pravila[2] as { izvor: unknown }).izvor).toEqual({
       datoteka: "data/profiles/zzz/drafts/zzz.json",
       lokator: "no-source",
     });
