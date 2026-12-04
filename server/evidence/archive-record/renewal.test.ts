@@ -151,6 +151,23 @@ describe("planEvidenceRecordRenewal", () => {
     });
   });
 
+  it("never plans a chain under a deprecated or a shorter algorithm", () => {
+    // The target itself deprecated: no new chain (it would repeat on every run).
+    const selfDeprecated = {
+      ...POLICY,
+      hashAlgorithm: "sha3-256" as const,
+      deprecatedHashAlgorithms: ["sha3-256" as const],
+    };
+    expect(planEvidenceRecordRenewal(record, selfDeprecated, now, "2026-05-01T00:00:00Z")).toEqual({
+      kind: "none",
+    });
+    // A record under SHA-512 never moves down to SHA-256.
+    const strong = recordOf("2026-05-01T00:00:00Z", "sha-512");
+    expect(planEvidenceRecordRenewal(strong, POLICY, now, "2026-05-01T00:00:00Z")).toEqual({
+      kind: "none",
+    });
+  });
+
   it("renews the time stamp when it is too old, expiring or unreadable", () => {
     expect(
       planEvidenceRecordRenewal(
@@ -339,6 +356,17 @@ describe("createEvidenceRecordRenewal", () => {
       status: "failed",
       code: "policy_invalid",
     });
+    for (const policy of [
+      { ...POLICY, deprecatedHashAlgorithms: ["sha-256" as const] },
+      { ...POLICY, renewTimestampBefore: "2026-02-31T00:00:00Z" },
+      { ...POLICY, renewTimestampBefore: "2026-13-01T00:00:00Z" },
+    ]) {
+      h.state.policy = policy;
+      expect(await h.job().renewDay(DAY, HASHES, signal)).toEqual({
+        status: "failed",
+        code: "policy_invalid",
+      });
+    }
     h.state.policy = POLICY;
     const aborted = new AbortController();
     aborted.abort();

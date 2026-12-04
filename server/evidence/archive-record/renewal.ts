@@ -16,6 +16,9 @@ import {
   addTimeStampRenewal,
   decodeEvidenceRecord,
   encodeEvidenceRecord,
+  evidenceRecordInstantMs,
+  HASH_ALGORITHMS,
+  hashAlgorithmSize,
   hashTreeRenewalInput,
   startEvidenceRecord,
   timeStampRenewalInput,
@@ -57,8 +60,8 @@ export type EvidenceRecordRenewalPlan =
     };
 
 const GEN_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/u;
-const parseInstant = (text: string): number =>
-  GEN_TIME.test(text) ? Date.parse(text) : Number.NaN;
+/** Strict UTC instant (no day that does not exist), NaN when unreadable. */
+const parseInstant = (text: string): number => evidenceRecordInstantMs(text) ?? Number.NaN;
 
 /**
  * What a record needs now. `lastGenTime` is the genTime of its last Archive
@@ -75,15 +78,16 @@ export function planEvidenceRecordRenewal(
   lastGenTime: string,
 ): EvidenceRecordRenewalPlan {
   const lastAlg = record.archiveTimeStampSequence.at(-1)?.at(-1)?.digestAlgorithm;
-  if (lastAlg !== undefined) {
+  const target = policy.hashAlgorithm;
+  // Never a new chain under a deprecated algorithm (it would repeat on every
+  // run), and never a move to a shorter digest than the record already has.
+  const targetUsable =
+    !policy.deprecatedHashAlgorithms.includes(target) &&
+    (lastAlg === undefined || hashAlgorithmSize(target) >= hashAlgorithmSize(lastAlg));
+  if (lastAlg !== undefined && lastAlg !== target && targetUsable) {
     if (policy.deprecatedHashAlgorithms.includes(lastAlg))
-      return { kind: "hashtree", alg: policy.hashAlgorithm, reason: "algorithm_deprecated" };
-    if (lastAlg !== policy.hashAlgorithm)
-      return {
-        kind: "hashtree",
-        alg: policy.hashAlgorithm,
-        reason: "algorithm_differs_from_policy",
-      };
+      return { kind: "hashtree", alg: target, reason: "algorithm_deprecated" };
+    return { kind: "hashtree", alg: target, reason: "algorithm_differs_from_policy" };
   }
   const last = parseInstant(lastGenTime);
   const current = now.getTime();
@@ -92,7 +96,7 @@ export function planEvidenceRecordRenewal(
   if (current - last > policy.maxTimestampAgeDays * DAY_MS)
     return { kind: "timestamp", reason: "timestamp_too_old" };
   if (policy.renewTimestampBefore !== null) {
-    const before = Date.parse(policy.renewTimestampBefore);
+    const before = parseInstant(policy.renewTimestampBefore);
     if (Number.isNaN(before) || (current >= before && last < before))
       return { kind: "timestamp", reason: "tsa_certificate_expiring" };
   }
@@ -179,11 +183,19 @@ const ALARMING: ReadonlySet<EvidenceRecordFailure> = new Set([
   "renewal_unverifiable",
 ]);
 
+/**
+ * A policy the job can follow: a known target algorithm that is not itself
+ * deprecated (else every run would start another deprecated chain, up to the
+ * chain limit), a positive age and a real instant for renewTimestampBefore.
+ */
 function policyValid(policy: EvidenceRecordPolicy): boolean {
   return (
+    (HASH_ALGORITHMS as readonly string[]).includes(policy.hashAlgorithm) &&
+    !policy.deprecatedHashAlgorithms.includes(policy.hashAlgorithm) &&
     Number.isFinite(policy.maxTimestampAgeDays) &&
     policy.maxTimestampAgeDays > 0 &&
-    (policy.renewTimestampBefore === null || !Number.isNaN(Date.parse(policy.renewTimestampBefore)))
+    (policy.renewTimestampBefore === null ||
+      evidenceRecordInstantMs(policy.renewTimestampBefore) !== null)
   );
 }
 

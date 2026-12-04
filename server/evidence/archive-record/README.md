@@ -37,3 +37,7 @@ Kao područje `evidence`: samo `domain` (i `settings`, `log`, `metrics`, `databa
 ## Vrijeme provjere žiga (RFC 4998 §5.3)
 
 Port `verifyTimeStamp` dobiva i trenutak `validAt` u kojem žig mora vrijediti: za zadnji arhivski žig to je sadašnji trenutak (`now` servisa), a za svaki raniji genTime sljedećeg. Lanac certifikata TSA-a, opoziv i algoritme port provjerava u tom trenutku, ne prema satu poziva. Zato žig kojem je certifikat istekao nakon što ga je obnova pokrila ostaje valjan, a obnova koja je zakasnila ne prolazi. Adapter porta (CMS, `external/tsa`) mora poštovati `validAt`.
+
+## Valjana politika
+
+`policy_invalid` vraća se kad ciljni `hashAlgorithm` nije poznat ili je i sam na popisu `deprecatedHashAlgorithms` (inače bi svako pokretanje otvorilo novi zastarjeli lanac), kad dob žiga nije pozitivna i kad `renewTimestampBefore` nije stvaran trenutak (strogo, bez prelijevanja dana). Plan nikad ne prelazi na algoritam kraćeg sažetka od onog koji zapis već ima.
