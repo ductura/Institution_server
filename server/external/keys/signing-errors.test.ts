@@ -32,8 +32,7 @@ describe("signing port errors (docs/CODE_STYLE.md §8)", () => {
 
   it("lists every error once, with a stable UPPER_SNAKE code and a distinct key", () => {
     expect(SIGNING_ERRORS).toHaveLength(
-      // The two KMS key errors and SIGNING_HYBRID_INVALID (PQ-POTPISI).
-      KMS_TRANSPORT_ERROR_KINDS.length + 3 + DEVELOPMENT_KEY_RESULT_FAULTS.length,
+      KMS_TRANSPORT_ERROR_KINDS.length + 2 + DEVELOPMENT_KEY_RESULT_FAULTS.length,
     );
     for (const { code } of SIGNING_ERRORS) expect(code).toMatch(/^SIGNING_[A-Z]+(?:_[A-Z]+)*$/);
     expect(new Set(SIGNING_ERRORS.map((e) => e.code)).size).toBe(SIGNING_ERRORS.length);

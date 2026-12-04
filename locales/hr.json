@@ -14,7 +14,6 @@
     "service_error": "Usluga potpisivanja javila je grešku. Pokušaj ponovno kasnije.",
     "key_incompatible": "Ključ za potpisivanje zapisa nije odgovarajuće vrste.",
     "key_not_trusted": "Ključ za potpisivanje zapisa nije na popisu odobrenih ključeva.",
-    "hybrid_invalid": "Dvostruki potpis zapisa nije prošao provjeru. Pokušaj ponovno kasnije.",
     "key_not_configured": "Razvojni ključ za potpisivanje nije postavljen.",
     "key_path_not_absolute": "Putanja razvojnog ključa za potpisivanje mora biti apsolutna.",
     "key_in_repository": "Razvojni ključ za potpisivanje ne smije biti u repozitoriju.",

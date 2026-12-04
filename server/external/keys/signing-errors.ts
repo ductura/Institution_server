@@ -39,8 +39,6 @@ export const SIGNING_KEY_INCOMPATIBLE = error(
 );
 /** The alias now points at a key version outside the trusted list. */
 export const SIGNING_KEY_NOT_TRUSTED = error("SIGNING_KEY_NOT_TRUSTED", "signing.key_not_trusted");
-/** PQ-POTPISI: a hybrid whose parts did not verify together with the providers' own keys. */
-export const SIGNING_HYBRID_INVALID = error("SIGNING_HYBRID_INVALID", "signing.hybrid_invalid");
 
 /** DevelopmentSigningKeyFault, one to one: the code is the fault in upper case. */
 export function developmentKeyError(fault: DevelopmentSigningKeyResultFault): AppError {
@@ -89,6 +87,5 @@ export const SIGNING_ERRORS: readonly AppError[] = [
   ...KMS_TRANSPORT_ERROR_KINDS.map(kmsTransportError),
   SIGNING_KEY_INCOMPATIBLE,
   SIGNING_KEY_NOT_TRUSTED,
-  SIGNING_HYBRID_INVALID,
   ...DEVELOPMENT_KEY_RESULT_FAULTS.map(developmentKeyError),
 ];
