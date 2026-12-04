@@ -8,7 +8,7 @@ import { DUCTUS_LEGACY_DATABASE, PENDING_TESTS } from "./scripts/pending-tests/i
 // files belong to no project and do not run. There is no passWithNoTests, but
 // vitest fails on an empty project only when that project runs alone, so
 // `pnpm test` and CI run the projects one by one.
-const DIRS = "{server,packages,test-support,tests,scripts,infra,db,locales}";
+const DIRS = "{server,packages,test-support,tests,scripts,tools,infra,db,locales}";
 const PROPERTY = `${DIRS}/**/*.property.test.ts`;
 const INTEGRATION = `${DIRS}/**/*.integration.test.ts`;
 // Integration tests that need the migrated PostgreSQL of the CI job `database`

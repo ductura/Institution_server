@@ -11,7 +11,7 @@ SELECT plan(43);
 SELECT bag_eq(
   $$ SELECT attname::text FROM pg_attribute
      WHERE attrelid = 'institution.notification'::regclass AND attnum > 0 AND NOT attisdropped $$,
-  ARRAY['id', 'institution_id', 'recipient_id', 'kind', 'event_key', 'target_id', 'created_at', 'read_at'],
+  ARRAY['id', 'institution_id', 'recipient_id', 'kind', 'event_key', 'target_id', 'created_at', 'read_at', 'archived_at', 'snoozed_until'],
   'the store contains identifiers and state, not notification or work content'
 );
 

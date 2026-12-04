@@ -95,6 +95,10 @@ export {
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
+  MutedNotificationKinds,
+  NotificationSnoozeInput,
+  NOTIFICATION_KINDS,
+  NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
 export { commentsRoutes } from "./comments.ts";
@@ -251,6 +255,7 @@ export {
   EXAM_TERMS_MAX,
   facultyExamTermsRoutes,
 } from "./faculty-exam-terms.ts";
+export { facultyExamTermProposalsRoutes } from "./faculty-exam-term-proposals.ts";
 export {
   AssistantSetting,
   assistantSettingGet,

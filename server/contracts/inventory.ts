@@ -224,6 +224,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063562265",
   },
+  // SRV-OBAV-ARHIVA (Ductus#2063): archive, snooze and muted kinds per account; Ductus has no such route.
+  "app/api/notifications/[id]/archive/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
+  "app/api/notifications/[id]/restore/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
+  "app/api/notifications/[id]/snooze/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
+  "app/api/notifications/muted-kinds/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
+  },
   "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063084126",
@@ -1377,6 +1394,28 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/faculty-exam-terms/[termId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7393848661",
+  },
+  // SRV-ROK-V2 (Ductus#2063 c.7396688421): exam terms v2, periods with an end and written windows; the student's view. Ductus has no such route.
+  "app/api/institution/faculty-exam-terms-v2/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7396688421",
+  },
+  "app/api/institution/faculty-exam-terms-v2/student/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7396688421",
+  },
+  // SRV-ROK-PRIJEDLOZI (Ductus#2063 c.7397338662): exam term proposals loaded from a calendar document, confirmed or rejected. Ductus has no such route.
+  "app/api/institution/faculty-exam-term-proposals/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7397338662",
+  },
+  "app/api/institution/faculty-exam-term-proposals/[proposalId]/confirm/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7397338662",
+  },
+  "app/api/institution/faculty-exam-term-proposals/[proposalId]/reject/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7397338662",
   },
   // SRV-ADMIN-3 (Ductus#2055 c.7116134498; NF-7 OA-9, OC-1): the faculty's assistant setting, read only by its administrator; Ductus has no such route.
   "app/api/institution/assistant-setting/route.ts": {

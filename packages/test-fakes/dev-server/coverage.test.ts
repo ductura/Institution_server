@@ -52,6 +52,38 @@ type Scenario = {
 
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
+const PROPOSAL_SOURCE = "https://fakultet.example.invalid/akademski-kalendar.pdf";
+const PROPOSAL_LOAD = {
+  path: "/api/v1/institution/faculty-exam-term-proposals",
+  as: "administrator",
+  headers: ORIGIN,
+  body: {
+    schema: "ductura-local-calendar-proposal/1",
+    timezone: "Europe/Zagreb",
+    facultyKey: "fak",
+    tool: "alat-rok-skupljac/1",
+    sources: [
+      { url: PROPOSAL_SOURCE, sha256: "3b".repeat(32), fetchedAt: "2026-12-04T00:30:00.000Z" },
+    ],
+    faculties: [{ key: "fak", name: "Izmišljeni fakultet", sourceUrl: PROPOSAL_SOURCE }],
+    terms: [
+      {
+        faculty: "fak",
+        id: "fak-winter",
+        name: "Zimski ispitni rok",
+        startsOn: "2027-02-01",
+        endsOn: "2027-02-26",
+        kind: "regular",
+        granularity: "period",
+        sourceUrl: PROPOSAL_SOURCE,
+      },
+    ],
+  },
+} as const satisfies Step;
+// The first proposal of a fake state has this id.
+const FIRST_PROPOSAL =
+  "/api/v1/institution/faculty-exam-term-proposals/00000000-0000-4000-9000-000000000001";
+
 const EVIDENCE = { ...ORIGIN, "ductus-protocol": "1" };
 const SEGMENT = evidenceSegment(createState());
 // SRV-USTANOVA-ZNAK: an invented 1x1 PNG as the logo of the display mark.
@@ -2695,6 +2727,39 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  "notifications.archive.post": {
+    request: {
+      method: "POST",
+      path: "/api/v1/notifications/00000000-0000-4000-8000-000000001701/archive",
+      as: "student",
+    },
+  },
+  "notifications.restore.post": {
+    request: {
+      method: "POST",
+      path: "/api/v1/notifications/00000000-0000-4000-8000-000000001701/restore",
+      as: "student",
+    },
+  },
+  "notifications.snooze.post": {
+    request: {
+      method: "POST",
+      path: "/api/v1/notifications/00000000-0000-4000-8000-000000001701/snooze",
+      as: "student",
+      body: { until: new Date(Date.now() + 3_600_000).toISOString() },
+    },
+  },
+  "notifications.muted-kinds.get": {
+    request: { path: "/api/v1/notifications/muted-kinds", as: "student" },
+  },
+  "notifications.muted-kinds.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/notifications/muted-kinds",
+      as: "student",
+      body: { kinds: ["deadline_reminder"] },
+    },
+  },
   "work.direct-edit.get": {
     before: [
       {
@@ -3011,6 +3076,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "DELETE",
       headers: ORIGIN,
     },
+  },
+  "institution.faculty-exam-terms.second.get": {
+    // routeOf would take the v1 DELETE ({termId} = v2) for this path, so name the method.
+    request: {
+      path: "/api/v1/institution/faculty-exam-terms-v2",
+      as: "administrator",
+      method: "GET",
+    },
+  },
+  "institution.faculty-exam-terms.second.post": {
+    request: {
+      path: "/api/v1/institution/faculty-exam-terms-v2",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        name: "Zimski ispitni rok",
+        startsOn: "2027-02-01",
+        endsOn: "2027-02-14",
+        kind: "regular",
+        sourceUrl: "https://fakultet.example.invalid/rokovi",
+      },
+    },
+  },
+  "institution.faculty-exam-terms.second.student.get": {
+    request: { path: "/api/v1/institution/faculty-exam-terms-v2/student", as: "student" },
+  },
+  "institution.faculty-exam-term-proposals.get": {
+    request: { path: "/api/v1/institution/faculty-exam-term-proposals", as: "administrator" },
+  },
+  "institution.faculty-exam-term-proposals.post": { request: PROPOSAL_LOAD },
+  "institution.faculty-exam-term-proposals.confirm.post": {
+    before: [PROPOSAL_LOAD],
+    request: { path: `${FIRST_PROPOSAL}/confirm`, as: "administrator", headers: ORIGIN },
+  },
+  "institution.faculty-exam-term-proposals.reject.post": {
+    before: [PROPOSAL_LOAD],
+    request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },

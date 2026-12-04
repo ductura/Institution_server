@@ -1,0 +1,802 @@
+{
+  "route": "institution.faculty-exam-terms.second.post",
+  "vectors": [
+    {
+      "name": "created",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "termId": "00000000-0000-4000-8000-0000000e7001"
+        }
+      }
+    },
+    {
+      "name": "created-written-window",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni rok – pisani dio, 1. termin",
+          "startsOn": "2027-02-01",
+          "endsOn": "2027-02-05",
+          "kind": "regular",
+          "granularity": "written_window",
+          "parentTermId": "3f2c9a10-5b7e-4c21-9d3a-0a1b2c3d4e01",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "termId": "3f2c9a10-5b7e-4c21-9d3a-0a1b2c3d4e02"
+        }
+      }
+    },
+    {
+      "name": "created-one-day",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Izvanredni ispitni rok",
+          "startsOn": "2027-04-17",
+          "endsOn": "2027-04-17",
+          "kind": "extraordinary",
+          "granularity": "period",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "termId": "3f2c9a10-5b7e-4c21-9d3a-0a1b2c3d4e03"
+        }
+      }
+    },
+    {
+      "name": "origin-missing",
+      "kind": "error",
+      "code": "origin_missing",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_missing",
+          "code": "origin_missing",
+          "messageKey": "errors.originMissing",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7205"
+        }
+      }
+    },
+    {
+      "name": "origin-mismatch",
+      "kind": "error",
+      "code": "origin_mismatch",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://drugo.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_mismatch",
+          "code": "origin_mismatch",
+          "messageKey": "errors.originMismatch",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7206"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "cross_site",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "cross-site",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "cross_site",
+          "code": "cross_site",
+          "messageKey": "errors.crossSite",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7207"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "4097"
+        },
+        "rawBody": "{\"requestKey\":\"00000000-0000-4000-8000-000000140401\",\"courseId\":\"00000000-0000-4000-8000-0000000000b2\"}"
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large",
+          "code": "body_too_large",
+          "messageKey": "errors.bodyTooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-0000000e7208"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "15"
+        },
+        "rawBody": "{\"requestId\":"
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout",
+          "code": "body_timeout",
+          "messageKey": "errors.bodyTimeout",
+          "status": 408,
+          "requestId": "00000000-0000-4000-8000-0000000e7209"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "-1"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid",
+          "code": "content_length_invalid",
+          "messageKey": "errors.contentLengthInvalid",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e720a"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "1"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch",
+          "code": "content_length_mismatch",
+          "messageKey": "errors.contentLengthMismatch",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e720b"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "15"
+        },
+        "rawBody": "{\"req"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error",
+          "code": "body_stream_error",
+          "messageKey": "errors.bodyStreamError",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e720c"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000e720d"
+        }
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "text/plain"
+        },
+        "rawBody": "{\"requestKey\":\"00000000-0000-4000-8000-000000140401\",\"courseId\":\"00000000-0000-4000-8000-0000000000b2\"}"
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type",
+          "code": "unsupported_media_type",
+          "messageKey": "errors.unsupportedMediaType",
+          "status": 415,
+          "requestId": "00000000-0000-4000-8000-0000000e720e"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"requestKey\":\"00000000-0000-4000-8000-000000140401\",\"courseId\":\"00000000-0000-4000-8000-0000000000b2\""
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json",
+          "code": "invalid_json",
+          "messageKey": "errors.invalidJson",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e720f"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000e7210"
+        }
+      }
+    },
+    {
+      "name": "conflict",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-0000000e7211"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7212"
+        }
+      }
+    },
+    {
+      "name": "unknown-key",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+          "groupId": "demo"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7213"
+        }
+      }
+    },
+    {
+      "name": "day-that-does-not-exist",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-02-29",
+          "endsOn": "2027-03-01",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7214"
+        }
+      }
+    },
+    {
+      "name": "link-not-https",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "http://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7215"
+        }
+      }
+    },
+    {
+      "name": "name-with-space-at-end",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok ",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7216"
+        }
+      }
+    },
+    {
+      "name": "ends-before-start",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-22",
+          "endsOn": "2027-01-18",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7217"
+        }
+      }
+    },
+    {
+      "name": "unknown-kind",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "resit",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7218"
+        }
+      }
+    },
+    {
+      "name": "written-window-without-period",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "endsOn": "2027-01-22",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+          "granularity": "written_window"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7219"
+        }
+      }
+    },
+    {
+      "name": "ends-missing",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Zimski ispitni predrok",
+          "startsOn": "2027-01-18",
+          "kind": "preterm",
+          "scopeNote": "Kolegiji zimskog semestra; svi studiji.",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e721a"
+        }
+      }
+    },
+    {
+      "name": "parent-not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Pisani dio",
+          "startsOn": "2027-02-01",
+          "endsOn": "2027-02-05",
+          "kind": "regular",
+          "granularity": "written_window",
+          "parentTermId": "00000000-0000-4000-8000-0000000e7999",
+          "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000e721b"
+        }
+      }
+    }
+  ]
+}

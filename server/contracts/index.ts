@@ -144,6 +144,7 @@ import {
   eventDisputesRoutes,
   facultyRulesRoutes,
   facultyExamTermsRoutes,
+  facultyExamTermProposalsRoutes,
   assistantSettingRoutes,
   webauthnRoutes,
 } from "./routes/index.ts";
@@ -342,6 +343,10 @@ export {
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
+  MutedNotificationKinds,
+  NotificationSnoozeInput,
+  NOTIFICATION_KINDS,
+  NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./routes/index.ts";
 
@@ -538,6 +543,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...eventDisputesRoutes,
   ...facultyRulesRoutes,
   ...facultyExamTermsRoutes,
+  ...facultyExamTermProposalsRoutes,
   ...assistantSettingRoutes,
   ...workMilestonesRoutes,
   ...milestoneTemplateRoutes,

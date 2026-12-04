@@ -75,6 +75,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
   createCloudImportRoutesFor,
@@ -141,6 +142,8 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createFacultyExamTermV2RoutesFor,
+  createFacultyExamTermProposalRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -594,6 +597,35 @@ const SESSION_ROUTES = {
     path: `/api/v1/notifications/${randomUUID()}/read`,
     body: () => undefined,
     live: 404,
+  },
+  // SRV-OBAV-ARHIVA: a notification that is not the session's own is 404 and changes nothing; the
+  // account's own muted kinds are read and set again unchanged.
+  "notifications.archive.post": {
+    path: `/api/v1/notifications/${randomUUID()}/archive`,
+    body: () => undefined,
+    live: 404,
+  },
+  "notifications.restore.post": {
+    path: `/api/v1/notifications/${randomUUID()}/restore`,
+    body: () => undefined,
+    live: 404,
+  },
+  "notifications.snooze.post": {
+    path: `/api/v1/notifications/${randomUUID()}/snooze`,
+    body: () => ({ until: new Date(Date.now() + 3_600_000).toISOString() }),
+    live: 404,
+  },
+  "notifications.muted-kinds.get": {
+    method: "GET",
+    path: "/api/v1/notifications/muted-kinds",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds.put": {
+    method: "PUT",
+    path: "/api/v1/notifications/muted-kinds",
+    body: () => ({ kinds: [] }),
+    live: 200,
   },
   // SRV-1703: a work it may not teach, a draft or an entry that is not its own, and a student asking for a bank are all 404.
   "work.comment-drafts.get": {
@@ -3146,6 +3178,83 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-ROK-V2: exam terms v2; not an administrator (403) and no student of the institution (404).
+  "institution.faculty-exam-terms.second.get": {
+    method: "GET",
+    path: "/api/v1/institution/faculty-exam-terms-v2",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.faculty-exam-terms.second.post": {
+    path: "/api/v1/institution/faculty-exam-terms-v2",
+    body: () => ({
+      name: "Zimski ispitni rok",
+      startsOn: "2027-01-25",
+      endsOn: "2027-02-19",
+      kind: "regular",
+      sourceUrl: "https://fakultet.example.invalid/rokovi",
+    }),
+    live: 403,
+  },
+  "institution.faculty-exam-terms.second.student.get": {
+    method: "GET",
+    path: "/api/v1/institution/faculty-exam-terms-v2/student",
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-ROK-PRIJEDLOZI: exam term proposals; not an administrator, so 403.
+  "institution.faculty-exam-term-proposals.get": {
+    method: "GET",
+    path: "/api/v1/institution/faculty-exam-term-proposals",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.faculty-exam-term-proposals.post": {
+    path: "/api/v1/institution/faculty-exam-term-proposals",
+    body: () => ({
+      schema: "ductura-local-calendar-proposal/1",
+      timezone: "Europe/Zagreb",
+      faculties: [
+        {
+          key: "fak",
+          name: "Izmišljeni fakultet",
+          sourceUrl: "https://fakultet.example.invalid/rokovi",
+        },
+      ],
+      terms: [
+        {
+          faculty: "fak",
+          id: "fak-winter",
+          name: "Zimski ispitni rok",
+          startsOn: "2027-01-25",
+          endsOn: "2027-02-19",
+          kind: "regular",
+          granularity: "period",
+          sourceUrl: "https://fakultet.example.invalid/rokovi",
+        },
+      ],
+      facultyKey: "fak",
+      tool: "alat-rok-skupljac/1",
+      sources: [
+        {
+          url: "https://fakultet.example.invalid/rokovi",
+          sha256: "a1".repeat(32),
+          fetchedAt: "2026-12-01T08:00:00.000Z",
+        },
+      ],
+    }),
+    live: 403,
+  },
+  "institution.faculty-exam-term-proposals.confirm.post": {
+    path: "/api/v1/institution/faculty-exam-term-proposals/00000000-0000-4000-8000-0000000e7501/confirm",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.faculty-exam-term-proposals.reject.post": {
+    path: "/api/v1/institution/faculty-exam-term-proposals/00000000-0000-4000-8000-0000000e7501/reject",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-ADMIN-3: the faculty's assistant setting; not an administrator, so 403.
   "institution.assistant-setting.get": {
     method: "GET",
@@ -3328,6 +3437,7 @@ const FACTORIES = [
   "createWorkPlanRoutesFor",
   "createSelfNoteSealedRoutesFor",
   "createNotificationsRoutesFor",
+  "createNotificationsArchiveRoutesFor",
   "createCommentRoutesFor",
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
@@ -3423,6 +3533,8 @@ const FACTORIES = [
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
+  "createFacultyExamTermV2RoutesFor",
+  "createFacultyExamTermProposalRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
   "createInstitutionBrandingRoutesFor",
@@ -3515,6 +3627,7 @@ const MOUNTED = [
   ...createWorkPlanRoutesFor(databases.main),
   ...createSelfNoteSealedRoutesFor(databases.main),
   ...createNotificationsRoutesFor(databases.main),
+  ...createNotificationsArchiveRoutesFor(databases.main),
   ...createCommentRoutesFor(databases.main, evidenceDeps),
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
@@ -3617,6 +3730,8 @@ const MOUNTED = [
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
+  ...createFacultyExamTermV2RoutesFor(databases.main),
+  ...createFacultyExamTermProposalRoutesFor(databases.main),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
   ...createInstitutionBrandingRoutesFor(databases.main),

@@ -24,7 +24,9 @@
               "comment": "Doradi uvod i ispravi navode.",
               "revisionDueAt": "2026-12-15T12:00:00.000Z",
               "createdAt": "2026-11-21T09:00:00.000Z",
-              "readAt": null
+              "readAt": null,
+              "archivedAt": "2026-12-03T09:00:00.000Z",
+              "snoozedUntil": null
             }
           ],
           "nextBefore": null

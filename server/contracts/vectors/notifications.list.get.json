@@ -22,7 +22,9 @@
               "kind": "deadline_reminder",
               "targetId": "a5000000-0000-4000-8000-000000000001",
               "createdAt": "2026-11-21T08:00:00.000Z",
-              "readAt": null
+              "readAt": null,
+              "archivedAt": "2026-12-03T09:00:00.000Z",
+              "snoozedUntil": null
             }
           ],
           "nextBefore": null

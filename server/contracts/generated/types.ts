@@ -407,6 +407,34 @@ export type Operations = {
     success: { status: 200; body: { "courseId": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "refused" | "too_many_attempts" | "forbidden" | "unavailable";
   };
+  "institution.faculty-exam-term-proposals.confirm.post": {
+    params: { "proposalId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "termId": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
+  "institution.faculty-exam-term-proposals.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "proposals": ({ "proposalId": string; "name": string; "startsOn": string; "endsOn": string; "kind": "regular" | "preterm" | "extraordinary"; "granularity": "period" | "written_window"; "parent": { "name": string; "startsOn": string } | null; "scopeNote": string | null; "sourceUrl": string; "sourceSha256": string; "fetchedAt": string; "tool": string; "loadedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.faculty-exam-term-proposals.post": {
+    params: undefined;
+    query: undefined;
+    body: { "schema": "ductura-local-calendar-proposal/1"; "academicYear"?: string; "verifiedOn"?: string; "timezone": "Europe/Zagreb"; "dateSemantics"?: string; "demoOnly"?: boolean; "notApiPayload"?: boolean; "faculties": ({ "key": string; "name": string; "sourceUrl": string; "academicCalendarUrl"?: string; "calendarAnnouncementUrl"?: string })[]; "terms": ({ "faculty": string; "id": string; "name": string; "startsOn": string; "endsOn": string; "kind": "regular" | "preterm" | "extraordinary"; "granularity": "period" | "written_window"; "parentId"?: string; "sourceUrl": string; "scopeNote"?: string; "localTimeNote"?: string; "additionalSourceUrl"?: string })[]; "registrationNotes"?: ({ "faculty": string; "sourceUrl": string; "note": string })[]; "limitations"?: (string)[]; "facultyKey": string; "tool": string; "sources": ({ "url": string; "sha256": string; "fetchedAt": string })[] };
+    success: { status: 200; body: { "added": number; "unchanged": number; "superseded": number }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "conflict" | "unavailable";
+  };
+  "institution.faculty-exam-term-proposals.reject.post": {
+    params: { "proposalId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "institution.faculty-exam-terms.delete": {
     params: { "termId": string };
     query: undefined;
@@ -427,6 +455,27 @@ export type Operations = {
     body: { "name": string; "startsOn": string; "sourceUrl": string };
     success: { status: 201; body: { "termId": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "conflict" | "unavailable";
+  };
+  "institution.faculty-exam-terms.second.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "terms": ({ "termId": string; "parentTermId": string | null; "name": string; "startsOn": string; "endsOn": string | null; "kind": "regular" | "preterm" | "extraordinary" | null; "granularity": "period" | "written_window"; "sourceUrl": string; "scopeNote": string | null; "addedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.faculty-exam-terms.second.post": {
+    params: undefined;
+    query: undefined;
+    body: { "name": string; "startsOn": string; "endsOn": string; "kind": "regular" | "preterm" | "extraordinary"; "granularity"?: "period" | "written_window"; "parentTermId"?: string; "scopeNote"?: string; "sourceUrl": string };
+    success: { status: 201; body: { "termId": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "not_found" | "invalid_input" | "conflict" | "unavailable";
+  };
+  "institution.faculty-exam-terms.second.student.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "primary": { "name": string; "startsOn": string; "endsOn": string | null; "kind": "regular" | "preterm" | "extraordinary" | null; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null; "writtenWindows": ({ "name": string; "startsOn": string; "endsOn": string; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null })[] } | null; "alsoCurrent": ({ "name": string; "startsOn": string; "endsOn": string | null; "kind": "regular" | "preterm" | "extraordinary" | null; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null; "writtenWindows": ({ "name": string; "startsOn": string; "endsOn": string; "state": "current" | "upcoming"; "sourceUrl": string; "scopeNote": string | null })[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
   "institution.faculty-rules.get": {
     params: undefined;
@@ -848,11 +897,18 @@ export type Operations = {
     success: { status: 200; body: { "text": string; "updatedAt": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
+  "notifications.archive.post": {
+    params: { "id": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error";
+  };
   "notifications.list.get": {
     params: undefined;
     query: { "before"?: string };
     body: undefined;
-    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "assignment_version" | "course_handover" | "comment_posted" | "submission_recorded" | "deadline_reminder"; "targetId": string; "createdAt": string; "readAt": string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "assignment_version" | "course_handover" | "comment_posted" | "submission_recorded" | "deadline_reminder"; "targetId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
   "notifications.mentorship-opened.list.get": {
@@ -866,17 +922,38 @@ export type Operations = {
     params: undefined;
     query: { "before"?: string };
     body: undefined;
-    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "message_posted" | "slot_requested" | "slot_proposed"; "targetId": string; "documentId": string; "slotId": string | null; "createdAt": string; "readAt": string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "message_posted" | "slot_requested" | "slot_proposed"; "targetId": string; "documentId": string; "slotId": string | null; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "notifications.muted-kinds.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "kinds": ("comment_posted" | "assignment_version" | "submission_recorded" | "course_handover" | "deadline_reminder" | "returned_for_revision" | "mentorship_opened" | "message_posted" | "slot_requested" | "slot_proposed" | "questionnaire_opened")[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "notifications.muted-kinds.put": {
+    params: undefined;
+    query: undefined;
+    body: { "kinds": ("comment_posted" | "assignment_version" | "submission_recorded" | "course_handover" | "deadline_reminder" | "returned_for_revision" | "mentorship_opened" | "message_posted" | "slot_requested" | "slot_proposed" | "questionnaire_opened")[] };
+    success: { status: 200; body: { "kinds": ("comment_posted" | "assignment_version" | "submission_recorded" | "course_handover" | "deadline_reminder" | "returned_for_revision" | "mentorship_opened" | "message_posted" | "slot_requested" | "slot_proposed" | "questionnaire_opened")[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "notifications.questionnaires.list.get": {
     params: undefined;
     query: { "before"?: string };
     body: undefined;
-    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "questionnaire_opened"; "targetId": string; "courseId": string; "createdAt": string; "readAt": string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "questionnaire_opened"; "targetId": string; "courseId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
   "notifications.read.post": {
+    params: { "id": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error";
+  };
+  "notifications.restore.post": {
     params: { "id": string };
     query: undefined;
     body: undefined;
@@ -887,8 +964,15 @@ export type Operations = {
     params: undefined;
     query: { "before"?: string };
     body: undefined;
-    success: { status: 200; body: { "notifications": ({ "id": string; "targetId": string; "documentId": string; "comment": string; "revisionDueAt": string | null; "createdAt": string; "readAt": string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "notifications": ({ "id": string; "targetId": string; "documentId": string; "comment": string; "revisionDueAt": string | null; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "notifications.snooze.post": {
+    params: { "id": string };
+    query: undefined;
+    body: { "until": string };
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "ops.events.get": {
     params: undefined;

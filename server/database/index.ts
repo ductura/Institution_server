@@ -733,14 +733,29 @@ export {
 } from "./revision-point/index.ts";
 export {
   createFacultyExamTerms,
+  EXAM_TERM_GRANULARITIES,
+  EXAM_TERM_KINDS,
   isExamTermDay,
   isExamTermName,
+  isExamTermNote,
   isExamTermSource,
   type ExamTerm,
+  type ExamTermGranularity,
   type ExamTermInput,
+  type ExamTermKind,
   type ExamTermResult,
+  type ExamTermV2,
+  type ExamTermV2Input,
   type FacultyExamTerms,
+  type StudentExamTerms,
 } from "./faculty-exam-terms/index.ts";
+export {
+  createFacultyExamTermProposals,
+  isExamTermProposalInput,
+  type ExamTermProposal,
+  type ExamTermProposalInput,
+  type FacultyExamTermProposals,
+} from "./faculty-exam-term-proposals/index.ts";
 export {
   createAssistantMatch,
   type AssistantMatch,
@@ -1027,7 +1042,12 @@ export {
   type SelfNoteKeyWrite,
   type SelfNoteSealed,
 } from "./self-note-sealed/index.ts";
-export { createNotifications } from "./notifications/index.ts";
+export {
+  createNotifications,
+  type MutedKindsAnswer,
+  type NotificationState,
+  type NotificationStateChange,
+} from "./notifications/index.ts";
 export {
   ASSISTANT_REQUEST_STATES,
   createAssistantRequests,

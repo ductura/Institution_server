@@ -1,0 +1,139 @@
+{
+  "terms": [
+    {
+      "faculty": "fpz",
+      "id": "fpz-extra-nov",
+      "name": "Izvanredni ispitni rok",
+      "startsOn": "2026-11-07",
+      "endsOn": "2026-11-07",
+      "kind": "extraordinary",
+      "granularity": "period",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "localTimeNote": "08:00–20:00",
+      "additionalSourceUrl": "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/"
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-winter",
+      "name": "Zimski ispitni rok",
+      "startsOn": "2027-02-01",
+      "endsOn": "2027-02-26",
+      "kind": "regular",
+      "granularity": "period",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-winter-written-1",
+      "name": "Zimski ispitni rok – pisani dio, 1. termin",
+      "startsOn": "2027-02-01",
+      "endsOn": "2027-02-05",
+      "kind": "regular",
+      "granularity": "written_window",
+      "parentId": "fpz-winter",
+      "sourceUrl": "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+      "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-winter-written-2",
+      "name": "Zimski ispitni rok – pisani dio, 2. termin",
+      "startsOn": "2027-02-15",
+      "endsOn": "2027-02-19",
+      "kind": "regular",
+      "granularity": "written_window",
+      "parentId": "fpz-winter",
+      "sourceUrl": "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+      "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-extra-apr",
+      "name": "Izvanredni ispitni rok",
+      "startsOn": "2027-04-17",
+      "endsOn": "2027-04-17",
+      "kind": "extraordinary",
+      "granularity": "period",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "localTimeNote": "08:00–20:00"
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-summer",
+      "name": "Ljetni ispitni rok",
+      "startsOn": "2027-06-23",
+      "endsOn": "2027-07-16",
+      "kind": "regular",
+      "granularity": "period",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-summer-written-1",
+      "name": "Ljetni ispitni rok – pisani dio, 1. termin",
+      "startsOn": "2027-06-23",
+      "endsOn": "2027-06-29",
+      "kind": "regular",
+      "granularity": "written_window",
+      "parentId": "fpz-summer",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-summer-written-2",
+      "name": "Ljetni ispitni rok – pisani dio, 2. termin",
+      "startsOn": "2027-07-06",
+      "endsOn": "2027-07-10",
+      "kind": "regular",
+      "granularity": "written_window",
+      "parentId": "fpz-summer",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-autumn",
+      "name": "Jesenski ispitni rok",
+      "startsOn": "2027-08-23",
+      "endsOn": "2027-09-10",
+      "kind": "regular",
+      "granularity": "period",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-autumn-written-1",
+      "name": "Jesenski ispitni rok – pisani dio, 1. termin",
+      "startsOn": "2027-08-23",
+      "endsOn": "2027-08-27",
+      "kind": "regular",
+      "granularity": "written_window",
+      "parentId": "fpz-autumn",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+    },
+    {
+      "faculty": "fpz",
+      "id": "fpz-autumn-written-2",
+      "name": "Jesenski ispitni rok – pisani dio, 2. termin",
+      "startsOn": "2027-09-02",
+      "endsOn": "2027-09-08",
+      "kind": "regular",
+      "granularity": "written_window",
+      "parentId": "fpz-autumn",
+      "sourceUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+    }
+  ],
+  "registrationNotes": [
+    {
+      "faculty": "fpz",
+      "sourceUrl": "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+      "note": "Prijave zimskih ispita od 25. siječnja 2027. u 23:59, nakon statusa odslušano. Prijava i odjava najkasnije tri dana prije zakazanog ispitnog termina."
+    }
+  ]
+}

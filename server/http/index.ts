@@ -98,7 +98,11 @@ export {
 } from "./admin-action-log/index.ts";
 export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
-export { createFacultyExamTermRoutesFor } from "./faculty-exam-terms/index.ts";
+export {
+  createFacultyExamTermRoutesFor,
+  createFacultyExamTermV2RoutesFor,
+} from "./faculty-exam-terms/index.ts";
+export { createFacultyExamTermProposalRoutesFor } from "./faculty-exam-term-proposals/index.ts";
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
@@ -533,6 +537,10 @@ export {
   createSelfNoteSealedRoutesFor,
 } from "./self-note-sealed/index.ts";
 export { createNotificationsRoutesFor } from "./notifications/index.ts";
+export {
+  createNotificationsArchiveRoutes,
+  createNotificationsArchiveRoutesFor,
+} from "./notifications-archive.ts";
 export {
   createDirectEditGetRoute,
   createDirectEditPutRoute,

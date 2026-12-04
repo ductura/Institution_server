@@ -116,6 +116,8 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createFacultyExamTermV2RoutesFor,
+  createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
@@ -165,6 +167,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createSuggestionRoutesFor,
   createImportRoutesFor,
@@ -515,6 +518,8 @@ async function main(): Promise<void> {
       // SRV-NF6-SIFRA: the note to self sealed on the device and the wrapped note key (B2).
       ...createSelfNoteSealedRoutesFor(databases.main),
       ...createNotificationsRoutesFor(databases.main, reminderCooldown),
+      // SRV-OBAV-ARHIVA: archive, snooze and muted kinds per account.
+      ...createNotificationsArchiveRoutesFor(databases.main),
       // SRV-1703: delayed comments (D-51), the comment bank (N-03) and the changes since the last review (N-05).
       ...createCommentRoutesFor(databases.main, evidenceDeps),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
@@ -699,6 +704,10 @@ async function main(): Promise<void> {
       ...createFacultyRuleRoutesFor(databases.main),
       // SRV-ED-ROK-FAKULTETA: the faculty's exam terms, entered and withdrawn by its administrator.
       ...createFacultyExamTermRoutesFor(databases.main),
+      // SRV-ROK-V2: exam terms v2 (periods with an end, written windows) and the student's view.
+      ...createFacultyExamTermV2RoutesFor(databases.main),
+      // SRV-ROK-PRIJEDLOZI: exam term proposals loaded from a calendar document, confirmed with one click or rejected.
+      ...createFacultyExamTermProposalRoutesFor(databases.main),
       ...createMePinsRoutesFor(databases.main),
       // SRV-ADMIN-3 (NF-7 OA-9): the faculty's assistant setting, read only, for its administrator.
       createAssistantSettingRouteFor(databases.main),

@@ -1,0 +1,1761 @@
+{
+  "route": "institution.faculty-exam-term-proposals.post",
+  "vectors": [
+    {
+      "name": "loaded",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "added": 3,
+          "unchanged": 0,
+          "superseded": 0
+        }
+      }
+    },
+    {
+      "name": "loaded-again",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "added": 0,
+          "unchanged": 3,
+          "superseded": 0
+        }
+      }
+    },
+    {
+      "name": "origin-missing",
+      "kind": "error",
+      "code": "origin_missing",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_missing",
+          "code": "origin_missing",
+          "messageKey": "errors.originMissing",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7505"
+        }
+      }
+    },
+    {
+      "name": "origin-mismatch",
+      "kind": "error",
+      "code": "origin_mismatch",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://drugo.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_mismatch",
+          "code": "origin_mismatch",
+          "messageKey": "errors.originMismatch",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7506"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "cross_site",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "cross-site",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "cross_site",
+          "code": "cross_site",
+          "messageKey": "errors.crossSite",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7507"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "999999"
+        },
+        "rawBody": "{}"
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large",
+          "code": "body_too_large",
+          "messageKey": "errors.bodyTooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-0000000e7508"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "22"
+        },
+        "rawBody": "{}"
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout",
+          "code": "body_timeout",
+          "messageKey": "errors.bodyTimeout",
+          "status": 408,
+          "requestId": "00000000-0000-4000-8000-0000000e7509"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "-1"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid",
+          "code": "content_length_invalid",
+          "messageKey": "errors.contentLengthInvalid",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e750a"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "9999"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch",
+          "code": "content_length_mismatch",
+          "messageKey": "errors.contentLengthMismatch",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e750b"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "22"
+        },
+        "rawBody": "{}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error",
+          "code": "body_stream_error",
+          "messageKey": "errors.bodyStreamError",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e750c"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000e750d"
+        }
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "text/plain"
+        },
+        "rawBody": "{}"
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type",
+          "code": "unsupported_media_type",
+          "messageKey": "errors.unsupportedMediaType",
+          "status": 415,
+          "requestId": "00000000-0000-4000-8000-0000000e750e"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"facultyKey\": "
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json",
+          "code": "invalid_json",
+          "messageKey": "errors.invalidJson",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000e750f"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000e7510"
+        }
+      }
+    },
+    {
+      "name": "conflict",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-0000000e7511"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7512"
+        }
+      }
+    },
+    {
+      "name": "unknown-key",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."],
+          "institutionId": "00000000-0000-4000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7513"
+        }
+      }
+    },
+    {
+      "name": "other-schema",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/2",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7514"
+        }
+      }
+    },
+    {
+      "name": "faculty-not-in-document",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "drugi",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7515"
+        }
+      }
+    },
+    {
+      "name": "source-not-fetched",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7516"
+        }
+      }
+    },
+    {
+      "name": "day-that-does-not-exist",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-02-30",
+              "endsOn": "2027-02-30",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7517"
+        }
+      }
+    },
+    {
+      "name": "window-outside-period",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-03-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7518"
+        }
+      }
+    },
+    {
+      "name": "hash-not-lower-case-hex",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "facultyKey": "fak",
+          "tool": "alat-rok-skupljac/1",
+          "sources": [
+            {
+              "url": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sha256": "3B1F0C9E8D7A6B5C4D3E2F1A0B9C8D7E6F5A4B3C2D1E0F9A8B7C6D5E4F3A2B1C",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            },
+            {
+              "url": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z"
+            }
+          ],
+          "schema": "ductura-local-calendar-proposal/1",
+          "academicYear": "2026/2027",
+          "verifiedOn": "2026-12-04",
+          "timezone": "Europe/Zagreb",
+          "dateSemantics": "Oba kraja uključiva; datumi bez vremena osim napomena.",
+          "demoOnly": true,
+          "notApiPayload": true,
+          "faculties": [
+            {
+              "key": "fak",
+              "name": "Izmišljeni fakultet",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "academicCalendarUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf"
+            }
+          ],
+          "terms": [
+            {
+              "faculty": "fak",
+              "id": "fak-winter",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-winter-written-1",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parentId": "fak-winter",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija."
+            },
+            {
+              "faculty": "fak",
+              "id": "fak-extra-apr",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "localTimeNote": "08:00–20:00"
+            }
+          ],
+          "registrationNotes": [
+            {
+              "faculty": "fak",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "note": "Prijava najkasnije tri dana prije ispitnog termina."
+            }
+          ],
+          "limitations": ["Nije raspored ispita pojedinačnih kolegija."]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7519"
+        }
+      }
+    }
+  ]
+}
