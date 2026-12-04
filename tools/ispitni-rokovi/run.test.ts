@@ -198,4 +198,79 @@ describe("runCollector with the saved ERF and FPZ snapshots", () => {
     });
     expect(out.state.hashes).toEqual(state.hashes);
   });
+
+  const ERF_URL = "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti";
+  const FPZ_PDF = "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf";
+  const erfHtml = () => fixture("erf-ispiti.html").toString("utf8");
+
+  it("contains a corrupt PDF to its faculty: ERF is still written, FPZ goes to manual", async () => {
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [FPZ_PDF]: Buffer.from("%PDF-1.7 pokvareno") }).fetcher,
+      previous: null,
+      only: ["erf", "fpz"],
+      now: NOW,
+    });
+    expect(out.report.faculties.map((f) => [f.key, f.status])).toEqual([
+      ["erf", "ok"],
+      ["fpz", "manual"],
+    ]);
+    expect(out.proposals.map((p) => p.faculties[0]?.key)).toEqual(["erf"]);
+  });
+
+  it("marks a faculty manual when a check keeps a doubtful term, and writes no proposal", async () => {
+    const html = Buffer.from(erfHtml().replace("25.1. – 19.2.2027.", "25.2. – 19.2.2027."));
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [ERF_URL]: html }).fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.report.faculties[0]?.checks.map((c) => c.code)).toContain("END_BEFORE_START");
+    expect(out.proposals).toEqual([]);
+  });
+
+  it("withholds the proposal and keeps the baseline when the rules report a problem", async () => {
+    const first = await runCollector({
+      sources,
+      fetcher: fakeNetwork().fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    const html = Buffer.from(
+      erfHtml().replace("do 12 sati zadnjeg radnog dana prije ispitnog roka", "do kraja dana"),
+    );
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [ERF_URL]: html }).fetcher,
+      previous: first.state,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.proposals).toEqual([]);
+    expect(out.state.proposals).toEqual(first.state.proposals);
+  });
+
+  it("does not read a line with an unsupported date format as a removed period", async () => {
+    const html = Buffer.from(
+      erfHtml().replace(
+        "Ljetni ispitni rok: 7.6. – 9.7.2027.",
+        "Ljetni ispitni rok: od 7. lipnja do 9. srpnja 2027.",
+      ),
+    );
+    const out = await runCollector({
+      sources,
+      fetcher: fakeNetwork({ [ERF_URL]: html }).fetcher,
+      previous: null,
+      only: ["erf"],
+      now: NOW,
+    });
+    expect(out.report.faculties[0]?.status).toBe("manual");
+    expect(out.report.faculties[0]?.manualReasons.join(" ")).toContain("Ljetni ispitni rok");
+    expect(out.proposals).toEqual([]);
+  });
 });

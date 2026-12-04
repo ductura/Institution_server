@@ -63,6 +63,10 @@ export function extractErf(html: string, pageUrl: string): Extraction {
       });
       continue;
     }
+    if (/^(Zimski|Ljetni|Jesenski) ispitni (predrok|rok)\b/.test(line)) {
+      problems.push(`ERF: redak s rokom nije prepoznat: „${line}”`);
+      continue;
+    }
     if (REGISTRATION.test(line) && registrationNotes.length === 0) {
       registrationNotes.push({
         faculty: "erf",

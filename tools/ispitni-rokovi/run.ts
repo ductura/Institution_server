@@ -98,7 +98,12 @@ export async function runCollector(input: RunInput): Promise<RunOutput> {
     }
     if (report.manualReasons.length > 0) continue;
 
-    const extraction = await extract(source, fetched);
+    let extraction: Extraction | string;
+    try {
+      extraction = await extract(source, fetched);
+    } catch {
+      extraction = "izvor se ne može pročitati (neispravan ili zaštićen dokument)";
+    }
     if (typeof extraction === "string") {
       report.manualReasons.push(extraction);
       continue;
@@ -107,10 +112,18 @@ export async function runCollector(input: RunInput): Promise<RunOutput> {
     const window = academicWindow(extraction.academicYear, undefined);
     const checked = checkTerms(extraction.terms, window);
     report.checks = [...(extraction.findings ?? []), ...checked.findings];
+    for (const finding of checked.findings) {
+      if (finding.action === "kept") {
+        report.manualReasons.push(
+          `provjera traži osobu: ${finding.code} (${finding.termId}: ${finding.detail})`,
+        );
+      }
+    }
     if (checked.terms.length === 0 || extraction.academicYear === "") {
       report.manualReasons.push("pravila nisu dala upotrebljiv kalendar");
-      continue;
     }
+    // Incomplete or doubtful results are not written and do not replace the baseline.
+    if (report.manualReasons.length > 0) continue;
     const proposal = buildProposal({
       source,
       academicYear: extraction.academicYear,
@@ -119,7 +132,7 @@ export async function runCollector(input: RunInput): Promise<RunOutput> {
       registrationNotes: extraction.registrationNotes,
     });
     report.diff = diffProposals(input.previous?.proposals[source.key] ?? null, proposal);
-    report.status = report.manualReasons.length === 0 ? "ok" : "manual";
+    report.status = "ok";
     proposals.push(proposal);
     state.proposals[source.key] = proposal;
     for (const s of report.sources) state.hashes[s.url] = s.sha256;

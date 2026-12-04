@@ -89,7 +89,10 @@ export function createFetcher(deps: FetcherDeps) {
   const lastRequest = new Map<string, number>();
   const robots = new Map<string, Rule[] | { deny: string }>();
 
-  async function request(url: string, host: string) {
+  async function request(
+    url: string,
+    host: string,
+  ): Promise<{ status: number; bytes: Uint8Array }> {
     const last = lastRequest.get(host);
     if (last !== undefined) {
       const wait = last + MIN_INTERVAL_MS - deps.now();
@@ -99,11 +102,13 @@ export function createFetcher(deps: FetcherDeps) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      return await deps.fetchFn(url, {
+      const response = await deps.fetchFn(url, {
         headers: { "user-agent": USER_AGENT, accept: "text/html,application/pdf;q=0.9,*/*;q=0.1" },
         signal: controller.signal,
         redirect: "error",
       });
+      // The body is read before the timer is cleared, so a stalled download is aborted too.
+      return { status: response.status, bytes: new Uint8Array(await response.arrayBuffer()) };
     } finally {
       clearTimeout(timer);
     }
@@ -116,7 +121,7 @@ export function createFetcher(deps: FetcherDeps) {
     try {
       const response = await request(`${origin}/robots.txt`, host);
       if (response.status === 200) {
-        result = parseRobots(new TextDecoder().decode(await response.arrayBuffer()));
+        result = parseRobots(new TextDecoder().decode(response.bytes));
       } else if (response.status >= 400 && response.status < 500) {
         result = [];
       } else {
@@ -144,7 +149,7 @@ export function createFetcher(deps: FetcherDeps) {
       const response = await request(url, parsed.host);
       if (response.status !== 200)
         return { ok: false, code: "HTTP_STATUS", detail: `${response.status} ${url}` };
-      const bytes = new Uint8Array(await response.arrayBuffer());
+      const { bytes } = response;
       if (bytes.byteLength > MAX_BYTES) return { ok: false, code: "TOO_LARGE", detail: url };
       return {
         ok: true,

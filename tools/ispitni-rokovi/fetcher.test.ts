@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createFetcher, parseRobots, robotsAllows, type FetchFn } from "./fetcher.ts";
 
@@ -93,5 +93,30 @@ describe("createFetcher", () => {
       code: "HTTP_STATUS",
     });
     expect(await fetcher.get("http://a.test/x")).toMatchObject({ ok: false, code: "NOT_HTTPS" });
+  });
+
+  it("keeps the timeout running while the body is read", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchFn: FetchFn = async (url, init) => ({
+        status: url.endsWith("/robots.txt") ? 404 : 200,
+        arrayBuffer: () =>
+          url.endsWith("/robots.txt")
+            ? Promise.resolve(new ArrayBuffer(0))
+            : new Promise<ArrayBuffer>((_resolve, reject) => {
+                init.signal.addEventListener("abort", () => reject(new Error("aborted")));
+              }),
+      });
+      const fetcher = createFetcher({
+        fetchFn,
+        now: () => Date.now(),
+        sleep: async () => undefined,
+      });
+      const pending = fetcher.get("https://a.test/x");
+      await vi.advanceTimersByTimeAsync(31_000);
+      expect(await pending).toMatchObject({ ok: false, code: "NETWORK" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
