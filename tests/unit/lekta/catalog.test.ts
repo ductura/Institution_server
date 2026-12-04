@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { JSON_IMPORTS } from "../../../scripts/lint-rules/import-boundary.ts";
+import { JSON_IMPORTS } from "../../../scripts/lint-rules/index.ts";
 import {
   LEKTA_CATALOG,
   LEKTA_PACKAGE_DATA,
