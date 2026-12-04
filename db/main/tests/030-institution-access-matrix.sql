@@ -219,7 +219,7 @@ SELECT bag_eq(
   ARRAY['institution_settings', 'institution_role', 'course', 'course_enrollment_code', 'course_member', 'enrollment_attempt',
         'assignment', 'assignment_version', 'notice_acknowledgment', 'faculty_work_rule', 'mentorship', 'notification',
         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
-        'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term',
+        'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'work_attachment', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
@@ -363,6 +363,7 @@ SELECT bag_eq(
     'faculty_rule_version: faculty_rule_version_read SELECT to ductus_app',
     -- SRV-ED-ROK-FAKULTETA: no ductus_app policy; only definers read and write (314).
     'faculty_exam_term: faculty_exam_term_owner ALL to ductus_identity',
+    'faculty_exam_term_proposal: faculty_exam_term_proposal_owner ALL to ductus_identity',
     'origin_threshold: origin_threshold_owner ALL to ductus_identity',
     'work_language_override: work_language_override_owner ALL to ductus_identity',
     'work_language_override: work_language_override_read SELECT to ductus_app',
@@ -470,6 +471,8 @@ SELECT bag_eq(
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
         'faculty_exam_term: faculty_exam_term_immutable 27 O', 'faculty_exam_term: faculty_exam_term_no_truncate 34 O',
         'faculty_exam_term: faculty_exam_term_parent 7 O',
+        'faculty_exam_term_proposal: faculty_exam_term_proposal_immutable 27 O',
+        'faculty_exam_term_proposal: faculty_exam_term_proposal_no_truncate 34 O',
         'institution_role: institution_role_admin_appointed 5 O', 'institution_role: institution_role_admin_reappointed 17 O',
         'institution_role: institution_role_keeps_admin 17 O',
         'notice_acknowledgment: notice_acknowledgment_fingerprint_immutable 19 O',
@@ -680,6 +683,14 @@ SELECT bag_eq(
     'zagreb_day(p_at timestamp with time zone)',
     'exam_terms_on(p_day date)',
     'student_faculty_exam_terms_v2() definer app',
+    -- SRV-ROK-PRIJEDLOZI: proposals loaded from a calendar document and confirmed or rejected (317).
+    'is_exam_term_tool(p_tool text)',
+    'guard_exam_term_proposal_change()',
+    'exam_term_proposal_rows(p_terms jsonb)',
+    'load_faculty_exam_term_proposals(p_tool text, p_terms jsonb) definer app',
+    'faculty_exam_term_proposals() definer app',
+    'confirm_faculty_exam_term_proposal(p_proposal_id uuid) definer app',
+    'reject_faculty_exam_term_proposal(p_proposal_id uuid) definer app',
     'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
     -- NAS-KOLEGIJ-SRV (Ductus#2063): a teacher opens a course as a fallback; the administrator keeps or merges it.
     'course_label_key(p_name text)',
@@ -3810,6 +3821,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-ROK-V2: every role, relation, institution and day cell is in 315-faculty-exam-term.sql.
   ('institution.add_faculty_exam_term_v2(text,date,date,text,text,uuid,text,text)'),
   ('institution.faculty_exam_terms_v2()'), ('institution.student_faculty_exam_terms_v2()'),
+  -- SRV-ROK-PRIJEDLOZI: every role, relation and institution cell is in 317-faculty-exam-term-proposal.sql.
+  ('institution.load_faculty_exam_term_proposals(text,jsonb)'), ('institution.faculty_exam_term_proposals()'),
+  ('institution.confirm_faculty_exam_term_proposal(uuid)'), ('institution.reject_faculty_exam_term_proposal(uuid)'),
   ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),

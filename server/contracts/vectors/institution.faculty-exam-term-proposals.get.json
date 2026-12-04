@@ -1,0 +1,176 @@
+{
+  "route": "institution.faculty-exam-term-proposals.get",
+  "vectors": [
+    {
+      "name": "pending",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "proposals": [
+            {
+              "proposalId": "5a1e0c00-7b2d-4c3e-8f40-0000000e7501",
+              "name": "Zimski ispitni rok",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-26",
+              "kind": "regular",
+              "granularity": "period",
+              "parent": null,
+              "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara.",
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sourceSha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z",
+              "tool": "alat-rok-skupljac/1",
+              "loadedAt": "2026-12-04T00:45:12.345Z"
+            },
+            {
+              "proposalId": "5a1e0c00-7b2d-4c3e-8f40-0000000e7502",
+              "name": "Zimski ispitni rok – pisani dio, 1. termin",
+              "startsOn": "2027-02-01",
+              "endsOn": "2027-02-05",
+              "kind": "regular",
+              "granularity": "written_window",
+              "parent": {
+                "name": "Zimski ispitni rok",
+                "startsOn": "2027-02-01"
+              },
+              "scopeNote": "Razdoblje pisanog dijela, ne datum pojedinog kolegija.",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "sourceSha256": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+              "fetchedAt": "2026-12-04T00:30:00.000Z",
+              "tool": "alat-rok-skupljac/1",
+              "loadedAt": "2026-12-04T00:45:12.345Z"
+            },
+            {
+              "proposalId": "5a1e0c00-7b2d-4c3e-8f40-0000000e7503",
+              "name": "Izvanredni ispitni rok",
+              "startsOn": "2027-04-17",
+              "endsOn": "2027-04-17",
+              "kind": "extraordinary",
+              "granularity": "period",
+              "parent": null,
+              "scopeNote": null,
+              "sourceUrl": "https://fakultet.example.invalid/akademski-kalendar.pdf",
+              "sourceSha256": "3b1f0c9e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
+              "fetchedAt": "2026-12-04T00:30:00.000Z",
+              "tool": "alat-rok-skupljac/1",
+              "loadedAt": "2026-12-04T00:45:12.345Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "none-pending",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "proposals": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000e7501"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e7502"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "status": "rejected"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e7503"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000e7504"
+        }
+      }
+    }
+  ]
+}
