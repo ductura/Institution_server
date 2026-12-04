@@ -120,8 +120,6 @@ export { handleSubmissionRequest } from "./submission-route.ts";
 export {
   createEvidenceLogProofs,
   dailyCheckpointDayKey,
-  evidenceLogConsistencyProof,
-  verifyEvidenceLogConsistency,
   type EvidenceLogCheckpoint,
   type EvidenceLogConsistencyAnswer,
   type EvidenceLogInclusionAnswer,
