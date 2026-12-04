@@ -30,7 +30,11 @@ describe("rule packages of institutions r..z", () => {
   );
 
   it("are present, valid and pinned to one commit", () => {
-    const catalog = parseLektaCatalog(raw, LEKTA_PROFILE_IDS);
+    // Profiles outside LEKTA_PROFILE_IDS are checked as single packages elsewhere.
+    const known = Object.fromEntries(
+      Object.entries(raw).filter(([name]) => LEKTA_PROFILE_IDS.includes(name)),
+    );
+    const catalog = parseLektaCatalog(known, LEKTA_PROFILE_IDS);
     expect(catalog.ok).toBe(true);
     if (!catalog.ok) return;
     for (const id of EXPECTED) {
