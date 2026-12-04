@@ -1,0 +1,239 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "effectus",
+  "profil": "effectus-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/effectus/drafts/effectus-diplomski.json",
+      "sha256": "0bb0397ac171279792971b04c73f3d47cf7c6ddd99373cc47a87901583d41c10"
+    },
+    {
+      "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+      "sha256": "52db197d9244f792219b5e46dc1eb9a35e98d92302a72b74c7d8020dcc3dfd6b",
+      "sourceId": "effectus-pravilnik-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "effectus-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
+      },
+      "ruleId": "effectus-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na formatu papira A4 (210x297 mm) s marginama 2,5 cm sa svake strane.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
+      },
+      "ruleId": "effectus-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na formatu papira A4 (210x297 mm) s marginama 2,5 cm sa svake strane.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
+      },
+      "ruleId": "effectus-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Službeni Font EFFECTUS-a koji se mora koristiti je Times New Roman veličine slova 12pt.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
+      },
+      "ruleId": "effectus-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Službeni Font EFFECTUS-a koji se mora koristiti je Times New Roman veličine slova 12pt.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
+      },
+      "ruleId": "effectus-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst je potrebno poravnati s obje strane (General Alignement – Justify), razmak između redaka treba biti 1,15, a razmak iza svakog odlomka 6pt. Početak odlomka nije uvučen.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
+      },
+      "ruleId": "effectus-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst je potrebno poravnati s obje strane (General Alignement – Justify), razmak između redaka treba biti 1,15, a razmak iza svakog odlomka 6pt. Početak odlomka nije uvučen.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (50-80 str.)",
+      "vrijednost": {
+        "min": 50,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 3 (str. 5)"
+      },
+      "ruleId": "effectus-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (50-80 str.)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Opseg diplomskog rada mora iznositi 50-80 stranica (od uvoda do zaključka; u ovaj opseg ne uračunava se naslovna stranica, sadržaj i popis literature).",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 3 (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Nacin citiranja (brojcane fusnote)",
+      "vrijednost": "chicago-notes",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 5.8.1 Citiranje literature (str. 9-10)"
+      },
+      "ruleId": "effectus-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Nacin citiranja (brojcane fusnote)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Korišteni izvori podataka, tj. citati se pišu u „fusnoti“, odnosno u dnu stranice. U MS Word dokumentu to se radi na način da se u izborniku odabere segment „References“, zatim „Insert Footnote“, nakon čega se upisuju informacije o citatu. U tekstu rada “fusnote“ se označavaju brojčanim redoslijedom.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 5.8.1 Citiranje literature (str. 9-10)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada (Tablica 1: Korice, Sažetak, Abstract, Sadržaj, Uvodni dio, Zaključak, Popis literature su \"Obavezno\" za diplomski rad)",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "sažetak",
+          "terms": ["sažetak", "sazetak"]
+        },
+        {
+          "key": "abstract",
+          "label": "abstract",
+          "terms": ["abstract"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "sadržaj",
+          "terms": ["sadržaj", "sadrzaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "uvodni dio",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "zaključak",
+          "terms": ["zaključak", "zakljucak"]
+        },
+        {
+          "key": "literatura",
+          "label": "popis literature",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 5 Tablica 1 (str. 6)"
+      },
+      "ruleId": "effectus-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada (Tablica 1: Korice, Sažetak, Abstract, Sadržaj, Uvodni dio, Zaključak, Popis literature su \"Obavezno\" za diplomski rad)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Tablica 1: Sastavni dijelovi seminarskog, završnog i diplomskog rada ... Sažetak: Neobavezno / Obavezno / Obavezno. Abstract: Neobavezno / Obavezno / Obavezno. Sadržaj: Obavezno / Obavezno / Obavezno. Uvodni dio: Obavezno / Obavezno / Obavezno. Zaključak: Obavezno / Obavezno / Obavezno. Popis literature i drugih izvora podataka: Obavezno / Obavezno / Obavezno.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 5 Tablica 1 (str. 6)",
+      "scored": true
+    }
+  ]
+}

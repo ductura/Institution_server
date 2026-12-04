@@ -1,0 +1,187 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efri",
+  "profil": "efri-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efri/drafts/efri-diplomski.json",
+      "sha256": "199acd1b01a78763dea7153412c69a54ab7437d6bc10f2a0e479429489f2105e"
+    },
+    {
+      "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+      "sha256": "192ca2724fb11f1fd4778b27f1245883fc74ded0dae2e0887a35b921688f4825",
+      "sourceId": "efri-pravilnik-diplomski-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 40 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 40 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 40 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 40 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 40 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 40 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 40 str.)",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6. st. 1"
+      },
+      "ruleId": "efri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 40 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg rada je minimalno 40 stranica A4 formata (bez naslovnice, sadržaja, literature, priloga i privitaka), a tekst je pisan u Times New Roman CE fontu, veličine 12, s jednim i pol (1,5) redom razmaka, poravnan s obje strane, pisan od početka reda (bez uvlačenja prvog retka odlomka), s marginama od 3 cm.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6. st. 1",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvard, autor-godina)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 5."
+      },
+      "ruleId": "efri-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvard, autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za citiranje doslovno preuzetih dijelova i parafraziranih dijelova teksta koristi se Harvardski sustav citiranja.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 5.",
+      "scored": true
+    }
+  ]
+}

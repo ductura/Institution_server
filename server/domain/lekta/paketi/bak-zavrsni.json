@@ -1,0 +1,145 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "bak",
+  "profil": "bak-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/bak/drafts/bak-zavrsni.json",
+      "sha256": "bf5fad647df8a7c115b91874320cd9ad51e48c4c88fe93a222520a62eb47601f"
+    },
+    {
+      "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+      "sha256": "610d21961b9e402dd31d3fdf2e45ea84080cf97097429c7d277b50e70fec8b8d",
+      "sourceId": "bak-uputa-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "bak-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7"
+      },
+      "ruleId": "bak-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina papira: A4 (21x29,7). Margine: vrh 2,5 cm, dno 2,5 cm, lijevo 2,5 cm, desno 2,5 cm. Font: Times New Roman (TNR), velicina teksta (stil Normal) 12. Prored, poravnanje teksta: prored 1,5, Justify, bez uvlake teksta odlomka.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7",
+      "scored": true
+    },
+    {
+      "id": "bak-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7"
+      },
+      "ruleId": "bak-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina papira: A4 (21x29,7). Margine: vrh 2,5 cm, dno 2,5 cm, lijevo 2,5 cm, desno 2,5 cm. Font: Times New Roman (TNR), velicina teksta (stil Normal) 12. Prored, poravnanje teksta: prored 1,5, Justify, bez uvlake teksta odlomka.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7",
+      "scored": true
+    },
+    {
+      "id": "bak-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7"
+      },
+      "ruleId": "bak-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina papira: A4 (21x29,7). Margine: vrh 2,5 cm, dno 2,5 cm, lijevo 2,5 cm, desno 2,5 cm. Font: Times New Roman (TNR), velicina teksta (stil Normal) 12. Prored, poravnanje teksta: prored 1,5, Justify, bez uvlake teksta odlomka.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7",
+      "scored": true
+    },
+    {
+      "id": "bak-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7"
+      },
+      "ruleId": "bak-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina papira: A4 (21x29,7). Margine: vrh 2,5 cm, dno 2,5 cm, lijevo 2,5 cm, desno 2,5 cm. Font: Times New Roman (TNR), velicina teksta (stil Normal) 12. Prored, poravnanje teksta: prored 1,5, Justify, bez uvlake teksta odlomka.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7",
+      "scored": true
+    },
+    {
+      "id": "bak-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7"
+      },
+      "ruleId": "bak-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina papira: A4 (21x29,7). Margine: vrh 2,5 cm, dno 2,5 cm, lijevo 2,5 cm, desno 2,5 cm. Font: Times New Roman (TNR), velicina teksta (stil Normal) 12. Prored, poravnanje teksta: prored 1,5, Justify, bez uvlake teksta odlomka.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7",
+      "scored": true
+    },
+    {
+      "id": "bak-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7"
+      },
+      "ruleId": "bak-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina papira: A4 (21x29,7). Margine: vrh 2,5 cm, dno 2,5 cm, lijevo 2,5 cm, desno 2,5 cm. Font: Times New Roman (TNR), velicina teksta (stil Normal) 12. Prored, poravnanje teksta: prored 1,5, Justify, bez uvlake teksta odlomka.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7",
+      "scored": true
+    }
+  ]
+}

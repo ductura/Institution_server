@@ -1,0 +1,143 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efos",
+  "profil": "efos-opci-akademski-rad",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efos/drafts/efos-opci-akademski-rad.json",
+      "sha256": "d717241b08185b0aced932de52f75fbfa8f8037a1313b4f6969cb894fdac6d44"
+    },
+    {
+      "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+      "sha256": "1f107aa41b7ada99964f2163c486a0e455d15c3059ce4fbeb6b8392a5b2f4493",
+      "sourceId": "efos-upute-studentski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efos-opci-akademski-rad--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Upute, travanj 2023"
+      },
+      "ruleId": "efos-opci-akademski-rad--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4 (210x297 mm), a rubnice trebaju biti sljedece velicine: lijeva 25 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman velicine 12 tocaka uz prored 1,5.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Upute, travanj 2023",
+      "scored": true
+    },
+    {
+      "id": "efos-opci-akademski-rad--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Upute, travanj 2023"
+      },
+      "ruleId": "efos-opci-akademski-rad--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4 (210x297 mm), a rubnice trebaju biti sljedece velicine: lijeva 25 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman velicine 12 tocaka uz prored 1,5.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Upute, travanj 2023",
+      "scored": true
+    },
+    {
+      "id": "efos-opci-akademski-rad--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Upute, travanj 2023"
+      },
+      "ruleId": "efos-opci-akademski-rad--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4 (210x297 mm), a rubnice trebaju biti sljedece velicine: lijeva 25 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman velicine 12 tocaka uz prored 1,5.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Upute, travanj 2023",
+      "scored": true
+    },
+    {
+      "id": "efos-opci-akademski-rad--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Upute, travanj 2023"
+      },
+      "ruleId": "efos-opci-akademski-rad--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4 (210x297 mm), a rubnice trebaju biti sljedece velicine: lijeva 25 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman velicine 12 tocaka uz prored 1,5.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Upute, travanj 2023",
+      "scored": true
+    },
+    {
+      "id": "efos-opci-akademski-rad--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Upute, travanj 2023"
+      },
+      "ruleId": "efos-opci-akademski-rad--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4 (210x297 mm), a rubnice trebaju biti sljedece velicine: lijeva 25 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman velicine 12 tocaka uz prored 1,5.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Upute, travanj 2023",
+      "scored": true
+    },
+    {
+      "id": "efos-opci-akademski-rad--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski, preporucen) (preporuka)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Upute, travanj 2023"
+      },
+      "ruleId": "efos-opci-akademski-rad--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski, preporucen) (preporuka)",
+      "category": "citation",
+      "quote": "Velicina je stranice A4 (210x297 mm), a rubnice trebaju biti sljedece velicine: lijeva 25 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman velicine 12 tocaka uz prored 1,5.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Upute, travanj 2023"
+    }
+  ]
+}

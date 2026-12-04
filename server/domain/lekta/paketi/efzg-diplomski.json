@@ -1,0 +1,233 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "efzg",
+  "profil": "efzg-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efzg/drafts/efzg.json",
+      "sha256": "5b5e691c12c7bceccc2e802aabdf274a0afb8e37fdfd04184c406404c33a4489"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+      "sha256": "36fc3fbd25ce0f3c8a7abac5460eebeb47f7ed848cf07773459ef47c7b618509",
+      "sourceId": "efzg-pravilnik-diplomski-2012"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efzg-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
+      },
+      "ruleId": "efzg-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine stranica trebaju biti 2,5 cm sa svih strana (gore, dolje, lijevo, desno).",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
+      },
+      "ruleId": "efzg-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta treba biti 1,5, poravnanje na obje strane, tipografija Times New Roman ili Arial, velicina slova 12.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
+      },
+      "ruleId": "efzg-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta treba biti 1,5, poravnanje na obje strane, tipografija Times New Roman ili Arial, velicina slova 12.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
+      },
+      "ruleId": "efzg-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta treba biti 1,5, poravnanje na obje strane, tipografija Times New Roman ili Arial, velicina slova 12.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
+      },
+      "ruleId": "efzg-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta treba biti 1,5, poravnanje na obje strane, tipografija Times New Roman ili Arial, velicina slova 12.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "sredisnji dio rada",
+        "zakljucak",
+        "popis literature",
+        "popis slika",
+        "popis tablica",
+        "prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada"
+      },
+      "ruleId": "efzg-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad ... treba imati sljedece dijelove: Korice, Naslovnica, Naslov, Sazetak i kljucne rijeci, Sadrzaj, Uvod, Poglavlja sredisnjeg dijela, Zakljucak, Popis literature, Popis slika, Popis tablica, Prilozi, Zivotopis studenta.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada"
+      },
+      "ruleId": "efzg-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad ... treba imati sljedece dijelove: Korice, Naslovnica, Naslov, Sazetak i kljucne rijeci, Sadrzaj, Uvod, Poglavlja sredisnjeg dijela, Zakljucak, Popis literature, Popis slika, Popis tablica, Prilozi, Zivotopis studenta.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (stranice)",
+      "vrijednost": {
+        "min": 40,
+        "max": 60
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada"
+      },
+      "ruleId": "efzg-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg teksta (stranice)",
+      "category": "scope",
+      "quote": "u pravilu iznosi od 40 do 60 stranica teksta A4 formata",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada"
+    },
+    {
+      "id": "efzg-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada"
+      },
+      "ruleId": "efzg-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "u pravilu iznosi od 40 do 60 stranica teksta A4 formata",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada"
+    },
+    {
+      "id": "efzg-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina; harvardski ili APA)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak o navodjenju izvora"
+      },
+      "ruleId": "efzg-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina; harvardski ili APA)",
+      "category": "citation",
+      "quote": "Preporucuje se na tue radove upuivati prema sustavu autor-godina, harvardskim ili APA stilom.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak o navodjenju izvora"
+    }
+  ]
+}

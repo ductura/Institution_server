@@ -1,0 +1,160 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "aspira",
+  "profil": "aspira-diplomski-en",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/aspira/drafts/aspira-diplomski-en.json",
+      "sha256": "d574802bad26a6b3bb5c7fdc2cb89143c41acd8a8bda4b134a25c53486cb44bc"
+    },
+    {
+      "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+      "sha256": "cfda1be75091c18aed69322d2902ddf0943d48faacbe6073bc5b8dfaa0850f11",
+      "sourceId": "aspira-pravilnik-izgled-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "aspira-diplomski-en--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-diplomski-en--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski-en--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-diplomski-en--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski-en--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-diplomski-en--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski-en--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-diplomski-en--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski-en--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-diplomski-en--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski-en--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-diplomski-en--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fonta fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski-en--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-diplomski-en--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    }
+  ]
+}

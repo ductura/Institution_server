@@ -1,0 +1,159 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "erf",
+  "profil": "erf-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/erf/drafts/erf.json",
+      "sha256": "299b3e2cd9cb473a44968833b1e0cc30b43c3914411243e41b5d1a4b85b0fa59"
+    },
+    {
+      "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+      "sha256": "ba5b786114e83db3df96ae9994c4a00bce4ff2197f6ac43e1a68821d64402896",
+      "sourceId": "erf-upute-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "erf-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'"
+      },
+      "ruleId": "erf-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: 12 pt, Times New Roman, prored 1.5",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'"
+      },
+      "ruleId": "erf-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: 12 pt, Times New Roman, prored 1.5",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'"
+      },
+      "ruleId": "erf-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: 12 pt, Times New Roman, prored 1.5",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 1-2, A) Istrazivacki rad / B) Pregledni rad (poglavlje Sadrzaj)"
+      },
+      "ruleId": "erf-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "treba sadržavati sljedeća poglavlja",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 1-2, A) Istrazivacki rad / B) Pregledni rad (poglavlje Sadrzaj)",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": ["sazetak", "sadrzaj", "uvod", "zakljucak", "literatura", "prilozi"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 1-2, A) Istrazivacki rad / B) Pregledni rad"
+      },
+      "ruleId": "erf-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "treba sadržavati sljedeća poglavlja",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 1-2, A) Istrazivacki rad / B) Pregledni rad",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (stranice)",
+      "vrijednost": {
+        "min": 40,
+        "max": 50
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 3, redak 'Preporucen broj stranica: 40-50'"
+      },
+      "ruleId": "erf-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (stranice)",
+      "category": "scope",
+      "quote": "Preporucen broj stranica: 40-50",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 3, redak 'Preporucen broj stranica: 40-50'"
+    },
+    {
+      "id": "erf-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA 7, delegirano na propozicije casopisa HRRI)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 3, redak 'Citiranje literature'"
+      },
+      "ruleId": "erf-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA 7, delegirano na propozicije casopisa HRRI)",
+      "category": "citation",
+      "quote": "Citiranje literature: po propozicijama casopisa Hrvatska revija za rehabilitacijska istrazivanja ili",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 3, redak 'Citiranje literature'"
+    }
+  ]
+}
