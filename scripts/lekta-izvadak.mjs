@@ -123,7 +123,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const dirty = execFileSync("git", ["-C", lekta, "status", "--porcelain", "--", "data"], {
     encoding: "utf8",
   }).trim();
-  if (dirty) throw new Error(`Lekta checkout has modified or untracked inputs:\n${dirty}`);
+  if (dirty) throw new Error(`Lekta data/ has local changes, refusing to pin ${commit}:\n${dirty}`);
   const profiles = (arg("profil", "") || SAMPLE_PROFILES.join(",")).split(",");
   const out = resolve(
     arg("out", join(dirname(fileURLToPath(import.meta.url)), "..", "server/domain/lekta/paketi")),
