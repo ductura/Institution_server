@@ -9,7 +9,7 @@ import { DevelopmentEd25519SigningKeyProvider } from "./development-ed25519-sign
 import { DevelopmentMlDsaSigningKeyProvider } from "./development-ml-dsa-signer.ts";
 import { createHybridSigner } from "./hybrid-signer.ts";
 import type { PqSigningKeyProvider } from "./pq-signing-key-provider.ts";
-import { SIGNING_HYBRID_INVALID } from "./signing-errors.ts";
+import { kmsTransportError } from "./signing-errors.ts";
 
 const MESSAGE = new TextEncoder().encode("ductus-submission-receipt-v2\nizmisljeno");
 
@@ -49,7 +49,7 @@ describe("createHybridSigner", () => {
       classical: new DevelopmentEd25519SigningKeyProvider(),
       pq: wrong,
     }).sign(MESSAGE);
-    expect(signed).toEqual({ ok: false, error: SIGNING_HYBRID_INVALID });
+    expect(signed).toEqual({ ok: false, error: kmsTransportError("invalid_response") });
   });
 
   it("passes on the fault of a part, never a half signature", async () => {

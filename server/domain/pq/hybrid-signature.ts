@@ -25,17 +25,15 @@ import { webcrypto } from "node:crypto";
 import { hasOnlyKeys, isPlainObject } from "../json/index.ts";
 
 import {
+  canonicalizeJcs,
   ed25519KeyFromSpki,
   isCanonicalEd25519Signature,
-  isSoundEd25519Point,
-} from "./ed25519-encoding.ts";
-import { canonicalizeJcs } from "./jcs.ts";
-import {
   isPublicVerificationKey,
   isSignatureEnvelope,
+  isSoundEd25519Point,
   type PublicVerificationKey,
   type SignatureEnvelope,
-} from "./signature.ts";
+} from "../forensics/index.ts";
 
 export const HYBRID_SIGNATURE_SCHEMA = "ductura-hybrid-signature-v1";
 /** The one list of v1, in this order: the classical part first. */

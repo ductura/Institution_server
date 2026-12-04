@@ -35,7 +35,7 @@ Uz postojeće polje `signature` (Ed25519, nepromijenjeno) potvrda predaje (`Sign
 
 ## Provjera
 
-`verifyReceiptSignatures` u `server/domain/forensics/hybrid-signature.ts`:
+`verifyReceiptSignatures` u `server/domain/pq/hybrid-signature.ts`:
 
 1. Hibrid je valjan samo ako prođu oba dijela (I, nikad ILI), svaki s ključem koji imenuje (`keyId`, `keyVersion`).
 2. Ed25519 dio hibrida mora biti jednak polju `signature` (JCS); inače `legacy_mismatch`.

@@ -15,7 +15,7 @@ import {
   type MlDsaVerificationKey,
   type ReceiptSignatureKeyLookup,
 } from "./hybrid-signature.ts";
-import type { PublicVerificationKey } from "./signature.ts";
+import type { PublicVerificationKey } from "../forensics/index.ts";
 
 // Invented key pairs, made fresh for every run.
 const classicalPair = generateKeyPairSync("ed25519");

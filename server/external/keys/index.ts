@@ -34,7 +34,6 @@ export {
   kmsTransportError,
   SIGNING_ERRORS,
   SIGNING_KEY_INCOMPATIBLE,
-  SIGNING_HYBRID_INVALID,
   SIGNING_KEY_NOT_TRUSTED,
   type DevelopmentSigningKeyResultFault,
 } from "./signing-errors.ts";
