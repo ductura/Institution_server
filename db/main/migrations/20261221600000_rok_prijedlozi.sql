@@ -300,12 +300,17 @@ BEGIN
   -- A window needs its standing period, and lies inside the period's days as
   -- they stand: a period entered or confirmed with an earlier end than the
   -- document's is a conflict, never the ZD422 of guard_exam_term_parent.
+  -- The period row is locked FOR SHARE, as guard_exam_term_parent locks it: a
+  -- withdrawal that is under way (withdraw_faculty_exam_term takes no advisory
+  -- lock) is waited for, and the row it leaves withdrawn no longer matches, so
+  -- the answer is this ZD409, never the trigger's ZD404 after the fact.
   IF v_proposal.granularity = 'written_window' THEN
     SELECT t.id INTO v_parent_id FROM institution.faculty_exam_term t
      WHERE t.institution_id = actor.institution_id AND t.withdrawn_at IS NULL
        AND t.starts_on = v_proposal.parent_starts_on AND t.name = v_proposal.parent_name
        AND t.parent_id IS NULL AND t.ends_on IS NOT NULL
-       AND t.starts_on <= v_proposal.starts_on AND t.ends_on >= v_proposal.ends_on;
+       AND t.starts_on <= v_proposal.starts_on AND t.ends_on >= v_proposal.ends_on
+     FOR SHARE OF t;
     IF NOT FOUND THEN
       RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
     END IF;

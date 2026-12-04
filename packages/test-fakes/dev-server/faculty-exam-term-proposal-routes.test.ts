@@ -129,6 +129,30 @@ describe("the dev fake exam term proposals", () => {
     expect(call(state, "get", ADMIN).body?.proposals).toEqual([]);
   });
 
+  it("refuse a name or note the real adapter refuses (422), as isExamTermProposalInput", () => {
+    const state = {} as State;
+    const bad = [
+      doc([{ ...period, name: "Zimski rok " }]),
+      doc([{ ...period, name: " Zimski rok" }]),
+      doc([{ ...period, name: "Zimski rok\u0007" }]),
+      doc([{ ...period, name: "Zimski rok ‮" }]),
+      doc([{ ...period, name: "Zimski rok é" }]),
+      doc([{ ...period, name: "Z\uD800" }]),
+      doc([{ ...period, name: "" }]),
+      doc([{ ...period, name: "r".repeat(121) }]),
+      doc([{ ...period, scopeNote: "" }]),
+      doc([{ ...period, scopeNote: "Samo preddiplomski " }]),
+      doc([{ ...period, scopeNote: "Samo\u0000preddiplomski" }]),
+      doc([{ ...period, scopeNote: "n".repeat(501) }]),
+      doc([period, { ...windowTerm, name: "Pisani dio⁦" }]),
+    ];
+    for (const body of bad) expect(load(state, body)).toEqual({ error: "invalid_input" });
+    expect(call(state, "get", ADMIN).body?.proposals).toEqual([]);
+    const fine = doc([{ ...period, name: "r".repeat(120), scopeNote: `Samo ${"n".repeat(495)}` }]);
+    expect(load(state, fine).body?.added).toBe(1);
+    expect(confirm(state, FIRST).body?.termId).toEqual(expect.any(String));
+  });
+
   it("confirm into a v2 term, answer a retry with it, and refuse a window before its period", () => {
     const state = {} as State;
     load(state, doc([period, windowTerm]));

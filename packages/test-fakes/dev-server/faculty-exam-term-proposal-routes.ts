@@ -62,6 +62,28 @@ const dayExists = (day: string): boolean => {
   const parsed = new Date(`${day}T00:00:00.000Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day;
 };
+// A name or note as the real adapter's isExamTermProposalInput takes it
+// (isExamTermName and isExamTermNote of server/database/faculty-exam-terms):
+// no space at either end, NFC, no lone surrogate, 1 to `limit` code points and
+// none of the refused control or direction characters.
+const NAME_LIMIT = 120;
+const NOTE_LIMIT = 500;
+const isRefused = (point: number): boolean =>
+  point <= 0x1f ||
+  (point >= 0x7f && point <= 0x9f) ||
+  (point >= 0x202a && point <= 0x202e) ||
+  (point >= 0x2066 && point <= 0x2069);
+const validText = (text: string, limit: number): boolean => {
+  if (text.trim() !== text || /[\uD800-\uDFFF]/u.test(text) || text.normalize("NFC") !== text) {
+    return false;
+  }
+  const points = [...text];
+  return (
+    points.length >= 1 &&
+    points.length <= limit &&
+    points.every((point) => !isRefused(point.codePointAt(0)!))
+  );
+};
 const order = (a: Proposal, b: Proposal): number =>
   a.startsOn.localeCompare(b.startsOn) ||
   Number(a.granularity === "written_window") - Number(b.granularity === "written_window") ||
@@ -133,6 +155,12 @@ export const FACULTY_EXAM_TERM_PROPOSAL_HANDLERS: Handlers = {
         return { error: "invalid_input" };
       }
       if (!dayExists(t.startsOn) || !dayExists(t.endsOn) || t.endsOn < t.startsOn) {
+        return { error: "invalid_input" };
+      }
+      if (
+        !validText(t.name, NAME_LIMIT) ||
+        (t.scopeNote !== undefined && !validText(t.scopeNote, NOTE_LIMIT))
+      ) {
         return { error: "invalid_input" };
       }
       let parent: Parent | null = null;
