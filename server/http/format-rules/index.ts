@@ -15,6 +15,7 @@ import {
   readFacultyFormat,
   type AssignmentTemplate,
   type FacultyFormat,
+  type LektaPackageOf,
   type MySubmissionStateReader,
   type WithActor,
 } from "../../database/index.ts";
@@ -100,10 +101,15 @@ const PROBLEM = {
   503: "unavailable",
 } as const;
 
-export function createFormatRulesRoutesFor(main: { withActor: WithActor }): Route[] {
+/** `packageOf` is the bundled Lekta catalogue; tests may pass another. */
+export function createFormatRulesRoutesFor(
+  main: { withActor: WithActor },
+  packageOf?: LektaPackageOf,
+): Route[] {
   const requirements = createMySubmissionStateReader(main.withActor);
   const template = createAssignmentTemplate(main.withActor);
-  const faculty: FacultyFormatReader = (token, id) => readFacultyFormat(main.withActor, token, id);
+  const faculty: FacultyFormatReader = (token, id) =>
+    readFacultyFormat(main.withActor, token, id, packageOf);
   const contract = studentAssignmentFormatRulesGet;
   const success = contract.responses[0];
   return [

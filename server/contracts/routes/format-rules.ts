@@ -38,9 +38,9 @@ const FacultyRule = closed({
   /** The area of the rule (format, structure, scope, citation, ...). */
   category: Type.String({ minLength: 1, maxLength: 40 }),
   /**
-   * The required value as the package gives it: JSON without null (a text, number or flag, a
-   * list of allowed values with the preferred first, sections with their terms, rules by
-   * level), at most 5 levels deep, 50 items in a list, 30 fields in an object, 500 characters
+   * The required value as the package gives it: JSON (a text, number or flag, null where
+   * the source states none, a list of allowed values with the preferred first, sections with
+   * their terms, rules by level), at most 5 levels deep, 50 items in a list, 30 fields in an object, 500 characters
    * in a text and 8000 characters as JSON text (server/domain/lekta/format.ts).
    */
   value: Type.Unknown(),

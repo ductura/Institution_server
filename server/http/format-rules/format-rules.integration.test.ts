@@ -31,6 +31,8 @@ type Answer = {
   template: object[] | Error;
   /** settings.read_institution_values() rows (SRV-LEKTA-VEZA); none stored by default. */
   settings?: object[] | Error;
+  /** The Lekta catalogue; the bundled one by default. */
+  packageOf?: (profileId: string | null) => null;
 };
 
 /** The word range comes from app.my_assignment_requirements, the skeleton from the template. */
@@ -62,7 +64,7 @@ async function serve(answer: Answer) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createFormatRulesRoutesFor({ withActor }),
+    routes: createFormatRulesRoutesFor({ withActor }, answer.packageOf),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   const send = (path: string, headers: Record<string, string> = { cookie: COOKIE }) =>
@@ -146,12 +148,20 @@ it("fills font, size and spacing from the verified rules of the institution's pa
   );
 });
 
+// A catalogue without any package: whatever paketi/ holds, the profile has none.
+const NO_PACKAGES = () => null;
+
 it.each([
-  ["no profile is set", []],
-  ["the profile has no package", profile("agr-diplomski")],
-  ["the stored profile is not in the catalogue", profile("nepostojeci-profil")],
-])("keeps the answer as before when %s", async (_name, settings) => {
-  const { send } = await serve({ requirements: RANGE, template: [FROZEN_ROW], settings });
+  ["no profile is set", [], undefined],
+  ["the profile has no package", profile("efzg-zavrsni"), NO_PACKAGES],
+  ["the stored profile is not in the catalogue", profile("izmisljeni-profil"), undefined],
+])("keeps the answer as before when %s", async (_name, settings, packageOf) => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [FROZEN_ROW],
+    settings,
+    ...(packageOf === undefined ? {} : { packageOf }),
+  });
   const body = (await (await send(PATH)).json()) as Record<string, unknown>;
   expect(body).toMatchObject({ font: null, size: null, spacing: null });
   expect(body).not.toHaveProperty("facultyRules");

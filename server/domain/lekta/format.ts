@@ -6,9 +6,9 @@
 // requirement. Every rule of the package, verified or not, is in `rules` with
 // its status, so the editor can show the faculty's requirements and mark the
 // unverified ones. The value is the package's JSON as it is (a list of
-// sections with their terms, heading rules by level); a value that is null,
-// nests deeper or is larger than the bounds below is left out of the list
-// rather than sent in part.
+// sections with their terms, heading rules by level, null where the source
+// states no value); a value that nests deeper or is larger than the bounds
+// below is left out of the list rather than sent in part.
 import type { LektaPackage, LektaRule } from "./package.ts";
 
 /** The bounds of the list; the contract (server/contracts/routes/format-rules.ts) has the same. */
@@ -27,9 +27,9 @@ export const FACULTY_FONT_MAX = 80;
 export const FACULTY_CITATION_STYLE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const FACULTY_CITATION_STYLE_MAX = 40;
 
-/** JSON without null: a text, number, flag, list or object of them. */
+/** JSON: a text, number, flag, null (the source states no value), list or object of them. */
 export type FacultyRuleValue =
-  string | number | boolean | FacultyRuleValue[] | { [key: string]: FacultyRuleValue };
+  null | string | number | boolean | FacultyRuleValue[] | { [key: string]: FacultyRuleValue };
 export type FacultyRuleStatus = "verified" | "unverified";
 export type FacultyRule = {
   ruleId: string;
@@ -54,10 +54,10 @@ const isNumber = (v: unknown): v is number => typeof v === "number" && Number.is
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** True for JSON without null within the bounds; the depth counts lists and objects. */
+/** True for JSON within the bounds; the depth counts lists and objects. */
 function isValue(v: unknown, depth: number): v is FacultyRuleValue {
   if (typeof v === "string") return v.length <= FACULTY_RULE_TEXT_MAX;
-  if (isNumber(v) || typeof v === "boolean") return true;
+  if (v === null || isNumber(v) || typeof v === "boolean") return true;
   if (depth >= FACULTY_RULE_DEPTH_MAX) return false;
   if (Array.isArray(v))
     return v.length <= FACULTY_RULE_LIST_MAX && v.every((item) => isValue(item, depth + 1));
@@ -71,7 +71,7 @@ function isValue(v: unknown, depth: number): v is FacultyRuleValue {
   );
 }
 
-/** The value as the contract carries it, or undefined (null, too deep, too large, not JSON). */
+/** The value as the contract carries it, or undefined (too deep, too large, not JSON). */
 function valueOf(raw: unknown): FacultyRuleValue | undefined {
   if (!isValue(raw, 0)) return undefined;
   if (JSON.stringify(raw).length > FACULTY_RULE_VALUE_MAX) return undefined;

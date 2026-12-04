@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { FormatRules } from "../../../server/contracts/index.ts";
 import {
   LEKTA_CATALOG,
+  LEKTA_PACKAGE_DATA,
   facultyFormatOf,
   lektaPackageOf,
   parseLektaPackage,
@@ -110,8 +111,6 @@ describe("facultyFormatOf", () => {
         rule("sections", [{ key: "uvod", label: "Uvod", terms: ["uvod"] }]),
         rule("headings", { size: 12, levels: { "1": { bold: true } } }),
         rule("too-deep", deep),
-        rule("null-value", null),
-        rule("null-inside", { a: null }),
         rule("too-long", "x".repeat(501)),
         rule(
           "too-large",
@@ -132,8 +131,21 @@ describe("facultyFormatOf", () => {
     expect(format.rules[3]?.value).toEqual([{ key: "uvod", label: "Uvod", terms: ["uvod"] }]);
   });
 
-  it("gives an answer the contract accepts for every bundled package", () => {
-    for (const [profile, source] of Object.entries(LEKTA_CATALOG)) {
+  it("keeps a rule whose source states no value (null) and never takes it as the style", () => {
+    const format = facultyFormatOf(
+      "izmisljen-profil",
+      invented([rule("citation-style", null), rule("margins", { top: null, left: 2.5 })]),
+    );
+    expect(format.citationStyle).toBeNull();
+    expect(format.rules.map((r) => r.value)).toEqual([null, { top: null, left: 2.5 }]);
+  });
+
+  it("gives an answer the contract accepts for every package file, served or not yet", () => {
+    expect(Object.keys(LEKTA_CATALOG).length).toBeGreaterThan(0);
+    for (const [profile, raw] of Object.entries(LEKTA_PACKAGE_DATA)) {
+      const parsed = parseLektaPackage(raw);
+      if (!parsed.ok) throw new Error(`package ${profile} does not parse`);
+      const source = parsed.value;
       const format = facultyFormatOf(profile, source);
       const body = {
         wordMin: null,

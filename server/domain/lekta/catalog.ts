@@ -2,13 +2,60 @@
 // scripts/lekta-izvadak.ts writes into paketi/ (SRV-LEKTA-SVI-GEN), keyed by
 // the Lekta profile an institution sets (lekta.profile, SRV-7E). The packages
 // are bundled with the server: each file is one static JSON import, named in
-// JSON_IMPORTS (scripts/lint-rules/import-boundary.ts), and tests/unit/lekta/catalog.test.ts
-// fails while a file in paketi/ is missing here. A package that does not pass
-// parseLektaPackage, or whose profile is not in LEKTA_PROFILE_IDS, refuses the
-// load of the module, so the server never serves part of a package.
+// JSON_IMPORTS (scripts/lint-rules/import-boundary.ts), and
+// tests/unit/lekta/catalog.test.ts fails while a file in paketi/ is missing here.
+//
+// One package never stops the server: a package whose profile is not in
+// LEKTA_PROFILE_IDS, or that does not pass parseLektaPackage, is left out of
+// the catalogue whole (never served in part) and listed in
+// LEKTA_CATALOG_SKIPPED. The catalogue test fails for an invalid package; a
+// profile outside the list waits for the settings lane to add it.
 import { LEKTA_PROFILE_IDS } from "../settings/index.ts";
 
+import aduProdukcijaDiplomski from "./paketi/adu-produkcija-diplomski.json" with { type: "json" };
+import agrDoktorski from "./paketi/agr-doktorski.json" with { type: "json" };
+import agrZavrsni from "./paketi/agr-zavrsni.json" with { type: "json" };
+import aluDiplomski from "./paketi/alu-diplomski.json" with { type: "json" };
+import aluDoktorski from "./paketi/alu-doktorski.json" with { type: "json" };
+import aluGrafikaDiplomski from "./paketi/alu-grafika-diplomski.json" with { type: "json" };
+import aluKiparstvoDiplomski from "./paketi/alu-kiparstvo-diplomski.json" with { type: "json" };
+import aluKonzerviranjeDiplomski from "./paketi/alu-konzerviranje-diplomski.json" with { type: "json" };
+import aluSlikarstvoDiplomski from "./paketi/alu-slikarstvo-diplomski.json" with { type: "json" };
+import apuriDiplomski from "./paketi/apuri-diplomski.json" with { type: "json" };
+import apuriZavrsni from "./paketi/apuri-zavrsni.json" with { type: "json" };
+import arcaZavrsni from "./paketi/arca-zavrsni.json" with { type: "json" };
+import arhDiplomski from "./paketi/arh-diplomski.json" with { type: "json" };
+import aspiraDiplomski from "./paketi/aspira-diplomski.json" with { type: "json" };
+import aspiraDiplomskiEn from "./paketi/aspira-diplomski-en.json" with { type: "json" };
+import aspiraZavrsni from "./paketi/aspira-zavrsni.json" with { type: "json" };
+import aspiraZavrsniEn from "./paketi/aspira-zavrsni-en.json" with { type: "json" };
+import bakDiplomski from "./paketi/bak-diplomski.json" with { type: "json" };
+import bakZavrsni from "./paketi/bak-zavrsni.json" with { type: "json" };
+import biolosDiplomski from "./paketi/biolos-diplomski.json" with { type: "json" };
+import biolosZavrsni from "./paketi/biolos-zavrsni.json" with { type: "json" };
+import dizajnDiplomski from "./paketi/dizajn-diplomski.json" with { type: "json" };
+import effectusDiplomski from "./paketi/effectus-diplomski.json" with { type: "json" };
+import effectusSeminarski from "./paketi/effectus-seminarski.json" with { type: "json" };
+import effectusZavrsni from "./paketi/effectus-zavrsni.json" with { type: "json" };
+import efosDiplomski from "./paketi/efos-diplomski.json" with { type: "json" };
+import efosDoktorski from "./paketi/efos-doktorski.json" with { type: "json" };
+import efosOpciAkademskiRad from "./paketi/efos-opci-akademski-rad.json" with { type: "json" };
+import efosSpecijalisticki from "./paketi/efos-specijalisticki.json" with { type: "json" };
+import efosZavrsni from "./paketi/efos-zavrsni.json" with { type: "json" };
+import efriDiplomski from "./paketi/efri-diplomski.json" with { type: "json" };
+import efriSpecijalisticki from "./paketi/efri-specijalisticki.json" with { type: "json" };
+import efriZavrsni from "./paketi/efri-zavrsni.json" with { type: "json" };
+import efstDiplomski from "./paketi/efst-diplomski.json" with { type: "json" };
+import efstOpciAkademskiRad from "./paketi/efst-opci-akademski-rad.json" with { type: "json" };
+import efstZavrsni from "./paketi/efst-zavrsni.json" with { type: "json" };
+import efzgDiplomski from "./paketi/efzg-diplomski.json" with { type: "json" };
+import efzgSeminarski from "./paketi/efzg-seminarski.json" with { type: "json" };
+import efzgSpecijalisticki from "./paketi/efzg-specijalisticki.json" with { type: "json" };
+import efzgStrucniRacunovodstvo from "./paketi/efzg-strucni-racunovodstvo.json" with { type: "json" };
 import efzgZavrsni from "./paketi/efzg-zavrsni.json" with { type: "json" };
+import erfDiplomski from "./paketi/erf-diplomski.json" with { type: "json" };
+import evtosDiplomski from "./paketi/evtos-diplomski.json" with { type: "json" };
+import evtosZavrsni from "./paketi/evtos-zavrsni.json" with { type: "json" };
 import ferZavrsni from "./paketi/fer-zavrsni.json" with { type: "json" };
 import fpzZavrsni from "./paketi/fpz-zavrsni.json" with { type: "json" };
 import geofDiplomski from "./paketi/geof-diplomski.json" with { type: "json" };
@@ -35,7 +82,50 @@ import { parseLektaCatalog, type LektaCatalog, type LektaPackage } from "./packa
 
 /** The raw packages, by profile id; one line for each file in paketi/. */
 export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.freeze({
+  "adu-produkcija-diplomski": aduProdukcijaDiplomski,
+  "agr-doktorski": agrDoktorski,
+  "agr-zavrsni": agrZavrsni,
+  "alu-diplomski": aluDiplomski,
+  "alu-doktorski": aluDoktorski,
+  "alu-grafika-diplomski": aluGrafikaDiplomski,
+  "alu-kiparstvo-diplomski": aluKiparstvoDiplomski,
+  "alu-konzerviranje-diplomski": aluKonzerviranjeDiplomski,
+  "alu-slikarstvo-diplomski": aluSlikarstvoDiplomski,
+  "apuri-diplomski": apuriDiplomski,
+  "apuri-zavrsni": apuriZavrsni,
+  "arca-zavrsni": arcaZavrsni,
+  "arh-diplomski": arhDiplomski,
+  "aspira-diplomski": aspiraDiplomski,
+  "aspira-diplomski-en": aspiraDiplomskiEn,
+  "aspira-zavrsni": aspiraZavrsni,
+  "aspira-zavrsni-en": aspiraZavrsniEn,
+  "bak-diplomski": bakDiplomski,
+  "bak-zavrsni": bakZavrsni,
+  "biolos-diplomski": biolosDiplomski,
+  "biolos-zavrsni": biolosZavrsni,
+  "dizajn-diplomski": dizajnDiplomski,
+  "effectus-diplomski": effectusDiplomski,
+  "effectus-seminarski": effectusSeminarski,
+  "effectus-zavrsni": effectusZavrsni,
+  "efos-diplomski": efosDiplomski,
+  "efos-doktorski": efosDoktorski,
+  "efos-opci-akademski-rad": efosOpciAkademskiRad,
+  "efos-specijalisticki": efosSpecijalisticki,
+  "efos-zavrsni": efosZavrsni,
+  "efri-diplomski": efriDiplomski,
+  "efri-specijalisticki": efriSpecijalisticki,
+  "efri-zavrsni": efriZavrsni,
+  "efst-diplomski": efstDiplomski,
+  "efst-opci-akademski-rad": efstOpciAkademskiRad,
+  "efst-zavrsni": efstZavrsni,
+  "efzg-diplomski": efzgDiplomski,
+  "efzg-seminarski": efzgSeminarski,
+  "efzg-specijalisticki": efzgSpecijalisticki,
+  "efzg-strucni-racunovodstvo": efzgStrucniRacunovodstvo,
   "efzg-zavrsni": efzgZavrsni,
+  "erf-diplomski": erfDiplomski,
+  "evtos-diplomski": evtosDiplomski,
+  "evtos-zavrsni": evtosZavrsni,
   "fer-zavrsni": ferZavrsni,
   "fpz-zavrsni": fpzZavrsni,
   "geof-diplomski": geofDiplomski,
@@ -60,14 +150,36 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "pravo-socijalni-rad-zavrsni": pravoSocijalniRadZavrsni,
 });
 
-function load(): LektaCatalog {
-  const parsed = parseLektaCatalog(LEKTA_PACKAGE_DATA, LEKTA_PROFILE_IDS);
-  if (parsed.ok) return parsed.value;
-  const reason = (parsed.error as { reason?: unknown }).reason;
-  throw new Error(`the Lekta package catalogue is invalid: ${String(reason)}`);
+export type LektaSkipReason = "unknown_profile" | "invalid_package";
+export type LektaSkipped = { readonly profileId: string; readonly reason: LektaSkipReason };
+
+/** The catalogue of `data` for the allowed `profileIds`, and what it leaves out. */
+export function buildLektaCatalog(
+  data: Readonly<Record<string, unknown>>,
+  profileIds: readonly string[],
+): { catalog: LektaCatalog; skipped: readonly LektaSkipped[] } {
+  const profiles = new Set(profileIds);
+  const catalog: Record<string, LektaPackage> = {};
+  const skipped: LektaSkipped[] = [];
+  for (const [profileId, raw] of Object.entries(data)) {
+    if (!profiles.has(profileId)) {
+      skipped.push({ profileId, reason: "unknown_profile" });
+      continue;
+    }
+    const parsed = parseLektaCatalog({ [profileId]: raw }, profileIds);
+    const pkg = parsed.ok ? parsed.value[profileId] : undefined;
+    if (pkg === undefined) skipped.push({ profileId, reason: "invalid_package" });
+    else catalog[profileId] = pkg;
+  }
+  return { catalog: Object.freeze(catalog), skipped: Object.freeze(skipped) };
 }
 
-export const LEKTA_CATALOG: LektaCatalog = load();
+const LOADED = buildLektaCatalog(LEKTA_PACKAGE_DATA, LEKTA_PROFILE_IDS);
+
+/** The packages the server serves, by profile id. */
+export const LEKTA_CATALOG: LektaCatalog = LOADED.catalog;
+/** The package files left out of the catalogue, and why. */
+export const LEKTA_CATALOG_SKIPPED: readonly LektaSkipped[] = LOADED.skipped;
 
 /** The package of a profile, or null when no profile is set or the catalogue has none for it. */
 export function lektaPackageOf(profileId: string | null): LektaPackage | null {

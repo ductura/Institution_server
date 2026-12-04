@@ -381,6 +381,8 @@ export {
   readTextCheckConfig,
   settingsCatalogue,
   type FacultyFormat,
+  type LektaPackage,
+  type LektaPackageOf,
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
