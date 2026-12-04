@@ -1,0 +1,297 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ufzg",
+  "profil": "ufzg-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ufzg/drafts/ufzg.json",
+      "sha256": "f03dd3e69d64a18490c234172dc9f46961f1bbe002ffdbd876999723ac52c80d"
+    },
+    {
+      "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+      "sha256": "83f5b025467e448db1ec530edb224a29cfed924f4241a5c2f5fd79b28d69e26d",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ufzg-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font slova: Times New Roman, velicine 12 tocaka",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font slova: Times New Roman, velicine 12 tocaka",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Razmak među redovima: 1,5",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine: 2,5 cm",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina stranice: A4 (210 x 297 mm)",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst: obostrano poravnano",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje: redni broj na dnu po sredini stranice, prva stranica uvoda nosi broj 1",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 1.1. Struktura strucnog rada"
+      },
+      "ruleId": "ufzg-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "sadrzaj (popis svih poglavlja i potpoglavlja s pripadajuim rednim brojevima stranica)",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 1.1. Struktura strucnog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        {
+          "key": "naslovnica",
+          "label": "Naslovna stranica",
+          "terms": ["naslovna", "naslovnica"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sazetak s kljucnim rijecima",
+          "terms": ["sazetak", "sažetak"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadrzaj",
+          "terms": ["sadrzaj", "sadržaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zakljucak",
+          "terms": ["zakljucak", "zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 1.1. Struktura strucnog rada"
+      },
+      "ruleId": "ufzg-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Stručni rad treba sadržavati sljedeće dijelove",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 1.1. Struktura strucnog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (stranice)",
+      "vrijednost": {
+        "min": 20,
+        "max": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (stranice)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba imati izmeu 20 i 40 stranica, a diplomski rad izmeu 25 i 50 stranica",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "usklaeno s APA stilom. Detaljnije upute za citiranje literature",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora u literaturi",
+      "vrijednost": 20,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 1.1. Struktura strucnog rada"
+      },
+      "ruleId": "ufzg-zavrsni--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora u literaturi",
+      "category": "scope",
+      "quote": "Literatura treba sadrzavati minimalno 20 izvora.",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 1.1. Struktura strucnog rada"
+    }
+  ]
+}

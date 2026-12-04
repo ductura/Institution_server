@@ -1,0 +1,221 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-kroatistika-graduate",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-kroatistika-graduate.json",
+      "sha256": "672ab78ec1507e3be8d1b4c3770b9346386eb5c870b0be5f4906a649ad57fb52"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+      "sha256": "9f91ec3e005f5a5d0965bc06114a8d23b246e1b3028900b798cf51c68e11888d",
+      "sourceId": "ffzg-kroatistika-diplomski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-kroatistika-graduate--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 6. Oblikovanje teksta"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Osnovni tekst: Times New Roman, 12 p, sve margine 2,5 cm, prored 1,5.",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 6. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 6. Oblikovanje teksta"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Osnovni tekst: Times New Roman, 12 p, sve margine 2,5 cm, prored 1,5.",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 6. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 6. Oblikovanje teksta"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Osnovni tekst: Times New Roman, 12 p, sve margine 2,5 cm, prored 1,5.",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 6. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 6. Oblikovanje teksta"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Osnovni tekst: Times New Roman, 12 p, sve margine 2,5 cm, prored 1,5.",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 6. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 6. Oblikovanje teksta"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Desni je rub teksta poravnat.",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 6. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 6. Oblikovanje teksta"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice se numeriraju arapskim brojkama pocevsi od Uvoda.",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 6. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 2. Metodologija i kompozicija (Obavezni dijelovi rada)"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Obavezni dijelovi rada jesu Naslovnica (v. uzorak u Prilogu), Sadrzaj",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 2. Metodologija i kompozicija (Obavezni dijelovi rada)",
+      "scored": true
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": ["naslovnica", "sadrzaj", "literatura", "sazetak", "kljucne rijeci"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 2. Metodologija i kompozicija (Obavezni dijelovi rada)"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "quote": "Obavezni dijelovi rada jesu Naslovnica (v. uzorak u Prilogu), Sadrzaj",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 2. Metodologija i kompozicija (Obavezni dijelovi rada)"
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--page-count",
+      "podrucje": "scope",
+      "opis": "Preporuceni opseg (40 kartica za odsjecni rad)",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 3. Diskurz i opseg"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--page-count",
+      "checkId": "page-count",
+      "label": "Preporuceni opseg (40 kartica za odsjecni rad)",
+      "category": "scope",
+      "quote": "preporuceni je opseg 40 kartica teksta za odsjecni, odnosno 80 kartica teksta za meduodsjecni rad",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 3. Diskurz i opseg"
+    },
+    {
+      "id": "ffzg-kroatistika-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina: stranica)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-kroatistika-diplomski-2026.html",
+        "lokator": "odjeljak 4. Sluzenje literaturom i njezino navodenje"
+      },
+      "ruleId": "ffzg-kroatistika-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina: stranica)",
+      "category": "citation",
+      "quote": "Podatak o izvoru ima oblik Prezime godina: stranica",
+      "sourceId": "ffzg-kroatistika-diplomski-2026",
+      "sourcePage": "odjeljak 4. Sluzenje literaturom i njezino navodenje"
+    }
+  ]
+}

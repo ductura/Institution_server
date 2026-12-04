@@ -1,0 +1,133 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fsb",
+  "profil": "fsb-opci-akademski-rad",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fsb/drafts/fsb-opci-akademski-rad.json",
+      "sha256": "39a2fa62250c515ceaec984c8d2f5ed4caf8f563137136ad2987e3024fa6638d"
+    },
+    {
+      "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+      "sha256": "4f819abbde5b58cb7d1bec3dc7bded339c406ee93bb83bdbf8aafb2a4937f31e",
+      "sourceId": "fsb-upute-radovi-2020"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fsb-opci-akademski-rad--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "fsb-opci-akademski-rad--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "Upute, opci dio"
+    },
+    {
+      "id": "fsb-opci-akademski-rad--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "fsb-opci-akademski-rad--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "Upute, opci dio"
+    },
+    {
+      "id": "fsb-opci-akademski-rad--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "fsb-opci-akademski-rad--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "Upute, opci dio"
+    },
+    {
+      "id": "fsb-opci-akademski-rad--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje (preporuka)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "fsb-opci-akademski-rad--justify",
+      "checkId": "justify",
+      "label": "Poravnanje (preporuka)",
+      "category": "format",
+      "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "Upute, opci dio"
+    },
+    {
+      "id": "fsb-opci-akademski-rad--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 2,5cm) (preporuka)",
+      "vrijednost": {
+        "top": 2,
+        "right": 2,
+        "bottom": 2,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "fsb-opci-akademski-rad--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 2,5cm) (preporuka)",
+      "category": "format",
+      "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "Upute, opci dio"
+    },
+    {
+      "id": "fsb-opci-akademski-rad--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (IEEE) (preporuka)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "fsb-opci-akademski-rad--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (IEEE) (preporuka)",
+      "category": "citation",
+      "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "Upute, opci dio"
+    }
+  ]
+}

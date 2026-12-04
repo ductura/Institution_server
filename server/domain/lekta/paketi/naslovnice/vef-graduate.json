@@ -1,0 +1,102 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "vef-graduate",
+  "fakultet": "vef",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Veterinarski fakultet: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.vef.unizg.hr/wp-content/uploads/2024/01/N-A-P-U-T-A-K-za-prijavu-pisanje-i-oblikovanje-diplomskig-rada-odobren-Fakultetsko-vijece-24.1.2024.pdf",
+  "sourcePage": 6,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "fixedText": "VETERINARSKI FAKULTET"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠNI INTEGRIRANI PRIJEDIPLOMSKI I DIPLOMSKI STUDIJ VETERINARSKA MEDICINA"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Naziv diplomskog rada"
+    },
+    {
+      "role": "worktype",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "confidence": 1
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Zagreb, godina."
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+      "sha256": "de34916f3ddac1bb5b6140b957a8ad9ca27662650d6498c0c1e2bfbf3a8f4ece",
+      "sourceId": "vef-naputak-diplomski-2024"
+    }
+  ],
+  "lokator": "vef-graduate"
+}

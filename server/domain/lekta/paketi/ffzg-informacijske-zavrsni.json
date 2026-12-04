@@ -1,0 +1,146 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-informacijske-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg.json",
+      "sha256": "db3df857d29461f6da16e643d0748f6cb401b739f40df19b1797c712775dd7e1"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+      "sha256": "569ef74171db53273efeada5532f0d0b0a520335f725f66f2136c0aad190486e",
+      "sourceId": "ffzg-inf-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-informacijske-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        "naslovnica",
+        "izjava o akademskoj cestitosti",
+        "sadrzaj",
+        "uvod",
+        "glavni dio",
+        "zakljucak",
+        "literatura",
+        "sazetak",
+        "summary"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+        "lokator": "odjeljak 3.1. Struktura rada"
+      },
+      "ruleId": "ffzg-informacijske-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad se sastoji od sljedeih cjelina: Naslovnica, Izjava o akademskoj cestitosti, Sadrzaj, Uvod,",
+      "sourceId": "ffzg-inf-diplomski-2024",
+      "sourcePage": "odjeljak 3.1. Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "ffzg-informacijske-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+        "lokator": "odjeljak 3.1. Struktura rada"
+      },
+      "ruleId": "ffzg-informacijske-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad se sastoji od sljedeih cjelina: Naslovnica, Izjava o akademskoj cestitosti, Sadrzaj, Uvod,",
+      "sourceId": "ffzg-inf-diplomski-2024",
+      "sourcePage": "odjeljak 3.1. Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "ffzg-informacijske-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+        "lokator": "odjeljak 3.1. Struktura rada"
+      },
+      "ruleId": "ffzg-informacijske-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "poglavlje od kojeg pocinje numeracija poglavlja i numeracija stranica",
+      "sourceId": "ffzg-inf-diplomski-2024",
+      "sourcePage": "odjeljak 3.1. Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "ffzg-informacijske-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Arial", "Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+        "lokator": "odjeljak 3.8. Izgled i stilovi"
+      },
+      "ruleId": "ffzg-informacijske-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "quote": "Font moze biti Arial ili Times New Roman, a predlosci su dostupni na web stranicama Odsjeka.",
+      "sourceId": "ffzg-inf-diplomski-2024",
+      "sourcePage": "odjeljak 3.8. Izgled i stilovi"
+    },
+    {
+      "id": "ffzg-informacijske-zavrsni--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (najmanje 25 kartica)",
+      "vrijednost": {
+        "min": 7500
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+        "lokator": "odjeljak 3.2. Opseg rada"
+      },
+      "ruleId": "ffzg-informacijske-zavrsni--word-count",
+      "checkId": "word-count",
+      "label": "Opseg teksta (najmanje 25 kartica)",
+      "category": "scope",
+      "quote": "Zavrsni rad mora imati najmanje 25 kartica teksta (45.000 znakova s razmacima), a diplomski",
+      "sourceId": "ffzg-inf-diplomski-2024",
+      "sourcePage": "odjeljak 3.2. Opseg rada"
+    },
+    {
+      "id": "ffzg-informacijske-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvard/APA, odreuje mentor)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+        "lokator": "odjeljak 3.6. Literatura"
+      },
+      "ruleId": "ffzg-informacijske-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvard/APA, odreuje mentor)",
+      "category": "citation",
+      "quote": "U radu je potrebno koristiti Harvardski, APA ili neki drugi stil citiranja, a odreuje ga mentor.",
+      "sourceId": "ffzg-inf-diplomski-2024",
+      "sourcePage": "odjeljak 3.6. Literatura"
+    }
+  ]
+}

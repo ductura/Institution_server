@@ -1,0 +1,232 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fhs",
+  "profil": "fhs-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fhs/drafts/fhs.json",
+      "sha256": "5955b1aff9977581694b4a00735a7a22f5df34afcef54c4d38c1310e90eb3b17"
+    },
+    {
+      "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+      "sha256": "91726744ca26a6363a89cb6c18057a63fb3677ccbc4ca1d95d3ace4bea0cf5bc",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fhs-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font (pismo)",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--font",
+      "checkId": "font",
+      "label": "Font (pismo)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova – Times New Roman (osim naslovnih stranica)",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina pisma",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina pisma",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina pisma: 12 tipografskih tocaka",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak (sazetak ima jednostruki prored)",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica (pocinje od sadrzaja): centrirano, dolje",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst je obostrano poravnat",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline zavrsnoga rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "kljucne rijeci",
+        "sadrzaj",
+        "tekst rada",
+        "zakljucak",
+        "popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak OPE TEHNICKE UPUTE"
+      },
+      "ruleId": "fhs-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline zavrsnoga rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadrzavati:",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak OPE TEHNICKE UPUTE",
+      "scored": true
+    },
+    {
+      "id": "fhs-zavrsni--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (kartice)",
+      "vrijednost": {
+        "min": 4800,
+        "max": 6000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak 7. Mentor i tema zavrsnoga rada"
+      },
+      "ruleId": "fhs-zavrsni--word-count",
+      "checkId": "word-count",
+      "label": "Opseg teksta (kartice)",
+      "category": "scope",
+      "quote": "Zavrsni rad moze imati od 28.000 do 45.000 znakova s",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak 7. Mentor i tema zavrsnoga rada"
+    },
+    {
+      "id": "fhs-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (odsjecke upute)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "lokator": "odjeljak Literatura (OPE TEHNICKE UPUTE)"
+      },
+      "ruleId": "fhs-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (odsjecke upute)",
+      "category": "citation",
+      "quote": "pogledati zasebne upute koje se nalaze u folderima",
+      "sourceId": "fhs-upute-zavrsni-diplomski-2023",
+      "sourcePage": "odjeljak Literatura (OPE TEHNICKE UPUTE)"
+    }
+  ]
+}

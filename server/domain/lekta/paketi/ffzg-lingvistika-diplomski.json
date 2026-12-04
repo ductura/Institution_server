@@ -1,0 +1,205 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-lingvistika-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-lingvistika-diplomski.json",
+      "sha256": "227a50e60fa165c9fefb1800a72c3e24e38262d4d381d9da8525f6209a9d3f22"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+      "sha256": "9c6e95ab738afce19518872a512c3a45565e3f64657ab41e5cd90c98fc51cd87",
+      "sourceId": "ffzg-lingvistika-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-lingvistika-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Oblikovanje teksta, tocka 1"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font Times New Roman; velicina fonta 12; poravnato s obje strane.",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Oblikovanje teksta, tocka 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Oblikovanje teksta, tocka 1"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicina fonta 12; poravnato s obje strane.",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Oblikovanje teksta, tocka 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Oblikovanje teksta, tocka 1"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored 1,5;",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Oblikovanje teksta, tocka 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Oblikovanje teksta, tocka 1"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "poravnato s obje strane.",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Oblikovanje teksta, tocka 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Oblikovanje teksta, tocka 2"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine treba postaviti na 25 mm sa sve cetiri strane",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Oblikovanje teksta, tocka 2",
+      "scored": true
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Oblikovanje teksta, tocka 4"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve stranice trebaju biti numerirane pri dnu stranice desno.",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Oblikovanje teksta, tocka 4",
+      "scored": true
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (preporuceno najmanje 40 kartica)",
+      "vrijednost": {
+        "min": 12000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Smjernice za oblikovanje rada i citiranje"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg teksta (preporuceno najmanje 40 kartica)",
+      "category": "scope",
+      "quote": "Preporuceni je minimalni opseg rada 40 kartica teksta",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Smjernice za oblikovanje rada i citiranje"
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina, smjernice Suvremene lingvistike)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "odjeljak Navoenje izvora u tekstu, tocka 1"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina, smjernice Suvremene lingvistike)",
+      "category": "citation",
+      "quote": "Navodi izvora u tekstu sastoje se od prezimena autora i godine objavljivanja rada",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "odjeljak Navoenje izvora u tekstu, tocka 1"
+    },
+    {
+      "id": "ffzg-lingvistika-diplomski--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Autor-godina citat, stranica za izdvojene navode",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",
+        "lokator": "str. 2-3, odjeljci Oblikovanje teksta (točka 7) i Navođenje izvora u tekstu (točka 1)"
+      },
+      "ruleId": "ffzg-lingvistika-diplomski--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Autor-godina citat, stranica za izdvojene navode",
+      "category": "citation",
+      "quote": "Navodi izvora u tekstu sastoje se od prezimena autora i godine objavljivanja rada te, ako je relevantno, broja stranice nakon dvotočke (sve u zagradama)... Na kraju citata iza interpunkcijskog znaka navodi se izvor citata, npr. (Labov 1973: 30).",
+      "sourceId": "ffzg-lingvistika-diplomski-2024",
+      "sourcePage": "str. 2-3, odjeljci Oblikovanje teksta (točka 7) i Navođenje izvora u tekstu (točka 1)",
+      "scored": false
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-pedagogija-graduate",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-pedagogija-graduate.json",
+      "sha256": "95d2111af95e3030607d41c4af9d2448164c20386f558f472262caf26a77eadd"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+      "sha256": "114a1c5c742c686e23a24f1c5029bad79a598f8cccacb37f98037bbd9b853543",
+      "sourceId": "ffzg-pedagogija-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-pedagogija-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "bottom": 3,
+        "left": 3,
+        "right": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: 3 cm (lijevo, desno, gore, dolje), obostrano poravnanje;",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: 3 cm (lijevo, desno, gore, dolje), obostrano poravnanje;",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font: Times New Roman velicine 12 tocaka za naslove i tekst, a 10 tocaka za fusnote;",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font: Times New Roman velicine 12 tocaka za naslove i tekst, a 10 tocaka za fusnote;",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: 1,5;",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice numerirane (na dnu, centrirano);",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (40 do 80 stranica)",
+      "vrijednost": {
+        "min": 40,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "uvodni odjeljak: Opseg rada"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (40 do 80 stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg rada ogranicen je na minimalno 40 i maksimalno 80 stranica",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "uvodni odjeljak: Opseg rada",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "uvodni odjeljak: prve cetiri stranice"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "naslovnica, sadrzaj, stranica sa sazecima i Izjava o akademskoj cestitosti",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "uvodni odjeljak: prve cetiri stranice",
+      "scored": true
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "odjeljak Navoenje literature (APA stil)"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "quote": "Navoenje literature i oblikovanje tablicnoga i grafickoga prikazivanja potrebno je uskladiti s",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "odjeljak Navoenje literature (APA stil)"
+    },
+    {
+      "id": "ffzg-pedagogija-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sadrzaj",
+        "stranica sa sazecima",
+        "izjava o akademskoj cestitosti",
+        "popis literature"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "lokator": "uvodni odjeljak: prve cetiri stranice"
+      },
+      "ruleId": "ffzg-pedagogija-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "quote": "naslovnica, sadrzaj, stranica sa sazecima i Izjava o akademskoj cestitosti",
+      "sourceId": "ffzg-pedagogija-diplomski-2024",
+      "sourcePage": "uvodni odjeljak: prve cetiri stranice"
+    }
+  ]
+}

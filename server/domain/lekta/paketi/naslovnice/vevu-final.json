@@ -1,0 +1,108 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "vevu-final",
+  "fakultet": "vevu",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Veleuciliste Lavoslav Ruzicka u Vukovaru: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "http://www.vevu.hr/uploads/50Prilog-4-Upute-za-izradu-zavrsnog-rada.pdf",
+  "sourcePage": 2,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv veleucilista",
+      "fixedText": "VELEUCILISTE LAVOSLAV RUZICKA U VUKOVARU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Odjel za studij (naziv studija)"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 26,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov teme"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 18,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "ZAVRSNI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Mentor:"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "right",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Student:"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Mjesto, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    }
+  ],
+  "nedostajuciIzvori": ["vevu-upute-zavrsni"],
+  "lokator": "vevu-final"
+}

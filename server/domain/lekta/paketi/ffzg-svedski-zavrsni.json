@@ -1,0 +1,130 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-svedski-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-svedski-zavrsni.json",
+      "sha256": "ade9041f0bab7803e5aed771ca72a84ce8015293a2b963259c636e2bac070eab"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+      "sha256": "6f559e2705b7ea57b410f99641355a68b68137f0bbe8e19e4dd95106974e6a58",
+      "sourceId": "ffzg-skandi-general-writing-2023"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-skandi-final-work-2025-26.pdf",
+      "sha256": "edcf94bf223c36e253b3d7588d58c10e0eb8c41e7bcb03d590056e01cfab1c18",
+      "sourceId": "ffzg-skandi-final-work-2025-26"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-svedski-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial", "Calibri", "Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "lokator": "PDF str. 18, Formatiranje rada"
+      },
+      "ruleId": "ffzg-svedski-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "font: preporučuju se npr. Arial, Calibri ili Times New Roman",
+      "sourceId": "ffzg-skandi-general-writing-2023",
+      "sourcePage": "PDF str. 18, Formatiranje rada",
+      "scored": false
+    },
+    {
+      "id": "ffzg-svedski-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "lokator": "PDF str. 18, Formatiranje rada"
+      },
+      "ruleId": "ffzg-svedski-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "veličina fonta: 12",
+      "sourceId": "ffzg-skandi-general-writing-2023",
+      "sourcePage": "PDF str. 18, Formatiranje rada",
+      "scored": false
+    },
+    {
+      "id": "ffzg-svedski-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "lokator": "PDF str. 18, Formatiranje rada"
+      },
+      "ruleId": "ffzg-svedski-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored među redovima treba biti 1,5",
+      "sourceId": "ffzg-skandi-general-writing-2023",
+      "sourcePage": "PDF str. 18, Formatiranje rada",
+      "scored": false
+    },
+    {
+      "id": "ffzg-svedski-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "lokator": "PDF str. 18, Formatiranje rada"
+      },
+      "ruleId": "ffzg-svedski-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "širina svih margina: 2,5 cm",
+      "sourceId": "ffzg-skandi-general-writing-2023",
+      "sourcePage": "PDF str. 18, Formatiranje rada",
+      "scored": false
+    },
+    {
+      "id": "ffzg-svedski-zavrsni--required-abstracts",
+      "podrucje": "structure",
+      "opis": "Sažeci na hrvatskom i engleskom jeziku",
+      "vrijednost": ["sažetak na hrvatskom", "sažetak na engleskom"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-skandi-final-work-2025-26.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ffzg-svedski-zavrsni--required-abstracts",
+      "checkId": "required-sections",
+      "label": "Sažeci na hrvatskom i engleskom jeziku",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Na kraju dokumenta s radom, nakon popisa literature, treba priložiti sažetak na hrvatskom i engleskom (oko 1000 znakova svaki, s naslovom rada na odgovarajućem jeziku). Sažeci se ne ubrajaju u opseg rada.",
+      "sourceId": "ffzg-skandi-final-work-2025-26",
+      "sourcePage": "PDF str. 1",
+      "scored": false
+    }
+  ]
+}

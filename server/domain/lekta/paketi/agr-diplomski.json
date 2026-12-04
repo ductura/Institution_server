@@ -1,0 +1,194 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "unizg-agr",
+  "profil": "agr-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizg-agr/drafts/unizg-agr.json",
+      "sha256": "7d6639fc6da7f509648d3a26cc77e4c3fee1c6dafe41a69a1905fb296c049220"
+    },
+    {
+      "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+      "sha256": "1d09e18e819b157f83479f5a035c1c3868fecc04a0144aa36c4dec091600c778",
+      "sourceId": "agr-upute-diplomski-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "agr-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
+      },
+      "ruleId": "agr-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "quote": "Preporuke za tehnicko oblikovanje rada: rad se pise velicinom slova 12 pt, prored 1,15",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 6. Tehnicko oblikovanje rada"
+    },
+    {
+      "id": "agr-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
+      },
+      "ruleId": "agr-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "quote": "Preporuke za tehnicko oblikovanje rada: rad se pise velicinom slova 12 pt, prored 1,15",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 6. Tehnicko oblikovanje rada"
+    },
+    {
+      "id": "agr-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
+      },
+      "ruleId": "agr-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "margine rada trebaju iznositi 2,5 cm",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 6. Tehnicko oblikovanje rada"
+    },
+    {
+      "id": "agr-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 1. Diplomski rad"
+      },
+      "ruleId": "agr-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "Preporuka je da diplomski rad bude opsega 20 - 50 stranica osnovnog teksta na papiru A4 formata",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 1. Diplomski rad"
+    },
+    {
+      "id": "agr-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
+      },
+      "ruleId": "agr-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice se numeriraju od sazetka do kraja teksta, a numeracija se postavlja u donji desni kut",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 6. Tehnicko oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "agr-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 2. Struktura i sadrzaj diplomskog rada"
+      },
+      "ruleId": "agr-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadrzaj je popis naslova poglavlja i potpoglavlja s brojem stranice na kojoj zapocinju",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 2. Struktura i sadrzaj diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "agr-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg osnovnog teksta (stranice)",
+      "vrijednost": {
+        "min": 20,
+        "max": 50
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 1. Diplomski rad"
+      },
+      "ruleId": "agr-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg osnovnog teksta (stranice)",
+      "category": "scope",
+      "quote": "Preporuka je da diplomski rad bude opsega 20 - 50 stranica osnovnog teksta na papiru A4 formata - bez naslovnice, sadrzaja, popisa literature i priloga",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 1. Diplomski rad"
+    },
+    {
+      "id": "agr-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 5. Pravila citiranja, a) Citiranje izvora u tekstu"
+      },
+      "ruleId": "agr-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina)",
+      "category": "citation",
+      "quote": "prema Husnjaku (2014.) morfogenetska grada tla ... / prema morfogenetskoj gradi tla (Husnjak 2014.)",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 5. Pravila citiranja, a) Citiranje izvora u tekstu"
+    },
+    {
+      "id": "agr-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": ["naslov", "sazetak", "sadrzaj", "uvod", "zakljucak", "popis literature"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "lokator": "odjeljak 2. Struktura i sadrzaj diplomskog rada (str. 4)"
+      },
+      "ruleId": "agr-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "quote": "sazetak s kljucnim rijecima (na HR i ENGL.) / sadrzaj / uvod / sredisnji dio rada / zakljucak ili zakljucna razmatranja / literatura",
+      "sourceId": "agr-upute-diplomski-2019",
+      "sourcePage": "odjeljak 2. Struktura i sadrzaj diplomskog rada (str. 4)"
+    }
+  ]
+}

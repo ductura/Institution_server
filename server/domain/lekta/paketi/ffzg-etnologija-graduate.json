@@ -1,0 +1,230 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-etnologija-graduate",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-etnologija-graduate.json",
+      "sha256": "607a301e7763f88593512b36ddbd96a9fd09142c28b6cf1ff96f7cd48127e013"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+      "sha256": "4091f84371e8e6b7587280917c1b9069bbecc11d039d8547e5553e8e59708808",
+      "sourceId": "ffzg-etnologija-diplomski-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-etnologija-graduate--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Graficko oblikovanje teksta"
+      },
+      "ruleId": "ffzg-etnologija-graduate--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst rada treba biti u fontu Times New Roman",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Graficko oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Graficko oblikovanje teksta"
+      },
+      "ruleId": "ffzg-etnologija-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst rada treba biti u fontu Times New Roman, veličine 12 točaka",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Graficko oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Graficko oblikovanje teksta"
+      },
+      "ruleId": "ffzg-etnologija-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "1,5 linija",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Graficko oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Graficko oblikovanje teksta"
+      },
+      "ruleId": "ffzg-etnologija-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine 2,5 cm",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Graficko oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-graduate--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Graficko oblikovanje teksta"
+      },
+      "ruleId": "ffzg-etnologija-graduate--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "obostrano poravnatim tekstualnim blokom",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Graficko oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-graduate--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Graficko oblikovanje teksta"
+      },
+      "ruleId": "ffzg-etnologija-graduate--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "paginiranim stranicama",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Graficko oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-graduate--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg teksta (predvieno 25 do 40 kartica)",
+      "vrijednost": {
+        "min": 7500,
+        "max": 12000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Opseg rada"
+      },
+      "ruleId": "ffzg-etnologija-graduate--word-count",
+      "checkId": "word-count",
+      "label": "Opseg teksta (predvieno 25 do 40 kartica)",
+      "category": "scope",
+      "quote": "od 25 do 40 kartica teksta",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Opseg rada"
+    },
+    {
+      "id": "ffzg-etnologija-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Chicago author-date)",
+      "vrijednost": "chicago-author",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Citiranje / Pravila o oblikovanju popisa literature"
+      },
+      "ruleId": "ffzg-etnologija-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Chicago author-date)",
+      "category": "citation",
+      "quote": "Ostalo navoditi prema The Chicago Manual of Style",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Citiranje / Pravila o oblikovanju popisa literature"
+    },
+    {
+      "id": "ffzg-etnologija-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi diplomskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "izjava o autorstvu",
+        "sadrzaj",
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "popis priloga",
+        "popis literature",
+        "sazetak i kljucne rijeci"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Elementi diplomskog rada"
+      },
+      "ruleId": "ffzg-etnologija-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi diplomskog rada",
+      "category": "structure",
+      "quote": "Elementi diplomskog rada",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Elementi diplomskog rada"
+    },
+    {
+      "id": "ffzg-etnologija-graduate--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",
+        "lokator": "odjeljak Sadrzaj"
+      },
+      "ruleId": "ffzg-etnologija-graduate--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "quote": "Sadrzaj diplomskog rada sastoji se od",
+      "sourceId": "ffzg-etnologija-diplomski-2019",
+      "sourcePage": "odjeljak Sadrzaj"
+    }
+  ]
+}

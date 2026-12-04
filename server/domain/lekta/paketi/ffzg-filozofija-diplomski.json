@@ -1,0 +1,233 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-filozofija-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg.json",
+      "sha256": "db3df857d29461f6da16e643d0748f6cb401b739f40df19b1797c712775dd7e1"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+      "sha256": "ba222ed21e3a1a4685dbd507e47c822583826cac6a0f6ce53cae669ec149a80f",
+      "sourceId": "ffzg-filoz-diplomski-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-filozofija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "sadrzaj",
+        "sazetak i kljucne rijeci",
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "uvodni popis: Diplomski rad mora sadrzavati"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Diplomski rad koji se prijavljuje i brani na Odsjeku za filozofiju mora sadrzavati:",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "uvodni popis: Diplomski rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "uvodni popis: Diplomski rad mora sadrzavati"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Diplomski rad koji se prijavljuje i brani na Odsjeku za filozofiju mora sadrzavati:",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "uvodni popis: Diplomski rad mora sadrzavati",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo (font): Times New Roman, velicina 12",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Tekst treba oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo (font): Times New Roman, velicina 12",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Tekst treba oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: 1,5;",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Tekst treba oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: lijevo i desno 2,5 cm, gore i dolje 2,5 cm;",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Tekst treba oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice numerirati arapskim brojkama u donjem desnom kutu;",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Tekst treba oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst pisati s obostranim poravnanjem;",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Tekst treba oblikovati na sljedei nacin",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (fusnote)",
+      "vrijednost": "chicago-notes",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Upute o navoenju literature i citiranju"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (fusnote)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Izvori za citirane, sazete ili parafrazirane misli nekog drugog autora navode se u fusnotama na",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Upute o navoenju literature i citiranju",
+      "scored": true
+    },
+    {
+      "id": "ffzg-filozofija-diplomski--page-number-title-suppression",
+      "podrucje": "format",
+      "opis": "Naslovnica i sazeci bez broja stranice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "lokator": "odjeljak Tekst treba oblikovati na sljedeci nacin"
+      },
+      "ruleId": "ffzg-filozofija-diplomski--page-number-title-suppression",
+      "checkId": "page-number-title-suppression",
+      "label": "Naslovnica i sazeci bez broja stranice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "naslovnu stranicu i stranice sa sadržajem i sažecima ne numerirati;",
+      "sourceId": "ffzg-filoz-diplomski-2019",
+      "sourcePage": "odjeljak Tekst treba oblikovati na sljedeci nacin",
+      "scored": true
+    }
+  ]
+}
