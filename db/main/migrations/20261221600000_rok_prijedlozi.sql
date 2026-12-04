@@ -63,10 +63,13 @@ CREATE TABLE institution.faculty_exam_term_proposal (
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'rejected', 'superseded')),
   decided_by uuid,
   decided_at timestamptz,
+  -- The term a confirmation answered, written only by
+  -- confirm_faculty_exam_term_proposal with a standing term of the same
+  -- institution. No foreign key: the terms table refuses TRUNCATE with its own
+  -- error (ZD403), which a reference to it would replace.
   term_id uuid,
   FOREIGN KEY (loaded_by, institution_id) REFERENCES identity.user_account (id, institution_id),
   FOREIGN KEY (decided_by, institution_id) REFERENCES identity.user_account (id, institution_id),
-  FOREIGN KEY (term_id, institution_id) REFERENCES institution.faculty_exam_term (id, institution_id),
   CHECK (ends_on >= starts_on),
   CHECK ((parent_name IS NULL) = (granularity = 'period')),
   CHECK ((parent_name IS NULL) = (parent_starts_on IS NULL)),
@@ -81,7 +84,6 @@ CREATE INDEX faculty_exam_term_proposal_day_idx
   ON institution.faculty_exam_term_proposal (institution_id, starts_on, name, loaded_at);
 CREATE INDEX faculty_exam_term_proposal_loaded_by_idx ON institution.faculty_exam_term_proposal (loaded_by);
 CREATE INDEX faculty_exam_term_proposal_decided_by_idx ON institution.faculty_exam_term_proposal (decided_by);
-CREATE INDEX faculty_exam_term_proposal_term_idx ON institution.faculty_exam_term_proposal (term_id);
 
 -- Only the decision changes a row, once, and nothing else of it.
 CREATE FUNCTION institution.guard_exam_term_proposal_change() RETURNS trigger
