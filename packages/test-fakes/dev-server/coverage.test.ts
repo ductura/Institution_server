@@ -19,6 +19,7 @@ import {
 } from "./index.ts";
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
+import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
@@ -1662,6 +1663,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
+  // EVID-KLIJENT-PROVJERA-SRV: the invented log of evidence-log-routes.ts.
+  "evidence.log-inclusion.get": {
+    request: {
+      path: `/api/v1/evidence/log/inclusion?digest=${DEV_LOG[4]!.digest}`,
+      as: "student",
+    },
+  },
+  "evidence.log-consistency.get": {
+    request: { path: "/api/v1/evidence/log/consistency?firstSize=4", as: "student" },
+  },
+  "evidence.log-keys.get": {
+    request: { path: "/api/v1/evidence/log/keys", as: "student" },
   },
   "student-work.start.post": {
     request: {
