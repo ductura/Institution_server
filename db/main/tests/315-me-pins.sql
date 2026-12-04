@@ -194,5 +194,10 @@ FROM unnest(ARRAY['anon', 'expired', 'closed', 'unknown']) AS t (name)
 CROSS JOIN unnest(ARRAY[$$SELECT identity.set_my_pins('[{"href": "/a", "label": "A"}]')::text$$, 'SELECT identity.my_pins()::text']) AS f (sql);
 SELECT is((SELECT count(*)::text FROM identity.user_pins), '1', 'no call without a session wrote a row');
 
+-- 7. The application role has no privilege on the table; it reaches it only
+-- through the two functions.
+SELECT ok(NOT has_table_privilege('ductus_app', 'identity.user_pins', 'SELECT, INSERT, UPDATE, DELETE'),
+  'ductus_app has no privilege on identity.user_pins');
+
 SELECT * FROM finish();
 ROLLBACK;

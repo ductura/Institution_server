@@ -15,7 +15,7 @@
 --
 -- The guard is the row policy, not the functions: the policy compares the
 -- row with the account and institution of the live session
--- (app.current_user_id, app.current_institution_id), so even the owner role
+-- (app.current_actor()), so even the owner role
 -- that runs the functions sees, changes and adds only the rows of the session
 -- (db/main/tests/*-me-pins.sql tries the others directly on the table).
 -- ductus_app has no table privilege at all. Errors carry no input: ZD401 no
@@ -101,8 +101,8 @@ ALTER TABLE identity.user_pins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE identity.user_pins FORCE ROW LEVEL SECURITY;
 -- Only the rows of the session's account, for every command of the owner role.
 CREATE POLICY user_pins_session_owner ON identity.user_pins TO ductus_identity
-  USING (user_id = (SELECT app.current_user_id()) AND institution_id = (SELECT app.current_institution_id()))
-  WITH CHECK (user_id = (SELECT app.current_user_id()) AND institution_id = (SELECT app.current_institution_id()));
+  USING (user_id = (SELECT (app.current_actor()).user_id) AND institution_id = (SELECT (app.current_actor()).institution_id))
+  WITH CHECK (user_id = (SELECT (app.current_actor()).user_id) AND institution_id = (SELECT (app.current_actor()).institution_id));
 REVOKE ALL ON identity.user_pins FROM PUBLIC, ductus_app;
 
 -- The caller's pinned places in their order, [] when there are none. ZD401
