@@ -130,7 +130,8 @@ class Report {
     this.out.push(visible(`${where}${pointer ? ` ${pointer}` : ""}: ${what}`));
   }
   same(where: string, ptr: readonly string[], a: unknown, b: unknown): void {
-    if (canonical(a) !== canonical(b)) this.add(where, ptr, "changed");
+    // One value compared with itself never differs; skips the text of a shared subtree.
+    if (a !== b && canonical(a) !== canonical(b)) this.add(where, ptr, "changed");
   }
 }
 
@@ -273,6 +274,9 @@ function node(
   dir: Direction,
   named = false,
 ): void {
+  // The same object on both sides has no difference to report (an edited copy
+  // that shares its untouched routes with the original).
+  if (a === b) return;
   if (!isObj(a) || !isObj(b)) return r.same(where, ptr, a, b);
   for (const k of keysOf(a, b)) {
     if (!named && ANNOTATIONS.has(k)) continue;
