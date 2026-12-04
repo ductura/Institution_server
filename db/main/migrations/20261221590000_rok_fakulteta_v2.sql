@@ -284,13 +284,14 @@ AS $$
   SELECT (p_at AT TIME ZONE 'Europe/Zagreb')::date
 $$;
 
--- The v2 view of an institution's standing terms on day p_day: the first
--- period (rank 1) and every other current period, then the current and
+-- The v2 view of the standing terms of the session's institution
+-- (app.current_actor; never an institution as input, 033) on day p_day: the
+-- first period (rank 1) and every other current period, then the current and
 -- upcoming subterms of those periods (ranked under their parent). Ended terms,
 -- a legacy term after its first day and withdrawn terms never appear. No
--- access check: only the definer below calls it, with the caller's
--- institution and today in Zagreb.
-CREATE FUNCTION institution.exam_terms_on(p_institution_id uuid, p_day date)
+-- relation check and no grant to the web process: only the definer below
+-- calls it, after the check, with today in Zagreb.
+CREATE FUNCTION institution.exam_terms_on(p_day date)
 RETURNS TABLE (term_id uuid, parent_id uuid, name text, starts_on date, ends_on date, kind text,
                granularity text, source_url text, scope_note text, state text, rank_no integer)
 LANGUAGE sql STABLE SET search_path = ''
@@ -302,7 +303,7 @@ AS $$
                 WHEN t.ends_on IS NULL AND t.starts_on = p_day THEN 'current'
                 WHEN t.ends_on >= p_day THEN 'current' END AS state
       FROM institution.faculty_exam_term t
-     WHERE t.institution_id = p_institution_id AND t.withdrawn_at IS NULL
+     WHERE t.institution_id = (SELECT a.institution_id FROM app.current_actor() a) AND t.withdrawn_at IS NULL
   ), period AS (
     SELECT s.*, (row_number() OVER (ORDER BY s.state = 'upcoming', s.starts_on, s.ends_on NULLS LAST, s.id))::integer AS rank_no
       FROM standing s
@@ -338,13 +339,13 @@ BEGIN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
   RETURN QUERY
-    SELECT * FROM institution.exam_terms_on(actor.institution_id, institution.zagreb_day(pg_catalog.now()));
+    SELECT * FROM institution.exam_terms_on(institution.zagreb_day(pg_catalog.now()));
 END
 $$;
 
 REVOKE ALL ON FUNCTION institution.is_exam_term_note(text), institution.guard_exam_term_parent(),
   institution.faculty_exam_terms_v2(), institution.add_faculty_exam_term_v2(text, date, date, text, text, uuid, text, text),
-  institution.zagreb_day(timestamptz), institution.exam_terms_on(uuid, date),
+  institution.zagreb_day(timestamptz), institution.exam_terms_on(date),
   institution.student_faculty_exam_terms_v2()
   FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION institution.faculty_exam_terms_v2(),
@@ -374,7 +375,7 @@ END
 $$;
 
 DROP FUNCTION institution.student_faculty_exam_terms_v2();
-DROP FUNCTION institution.exam_terms_on(uuid, date);
+DROP FUNCTION institution.exam_terms_on(date);
 DROP FUNCTION institution.zagreb_day(timestamptz);
 DROP FUNCTION institution.add_faculty_exam_term_v2(text, date, date, text, text, uuid, text, text);
 DROP FUNCTION institution.faculty_exam_terms_v2();

@@ -678,7 +678,7 @@ SELECT bag_eq(
     'faculty_exam_terms_v2() definer app',
     'add_faculty_exam_term_v2(p_name text, p_starts_on date, p_ends_on date, p_kind text, p_granularity text, p_parent_id uuid, p_scope_note text, p_source_url text) definer app',
     'zagreb_day(p_at timestamp with time zone)',
-    'exam_terms_on(p_institution_id uuid, p_day date)',
+    'exam_terms_on(p_day date)',
     'student_faculty_exam_terms_v2() definer app',
     'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
     -- NAS-KOLEGIJ-SRV (Ductus#2063): a teacher opens a course as a fallback; the administrator keeps or merges it.

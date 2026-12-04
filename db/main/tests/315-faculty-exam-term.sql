@@ -194,19 +194,32 @@ LANGUAGE sql AS $$
 $$;
 -- The whole view of an institution on a day, in its order: "state name from..to",
 -- a subterm after its period with "> ".
+-- The view is the session's institution (033: never an institution as input),
+-- so it is read as the owner role with the session of that institution's
+-- administrator: Iva for fak-a, Lea for fak-b.
+CREATE FUNCTION pg_temp.of(p_faculty text) RETURNS text
+LANGUAGE sql AS $$ SELECT CASE p_faculty WHEN 'fak_a' THEN 'iva' WHEN 'fak_b' THEN 'lea' END $$;
 CREATE FUNCTION pg_temp.view(p_faculty text, p_day text) RETURNS text
 LANGUAGE sql AS $$
-  SELECT coalesce(string_agg(CASE WHEN v.parent_id IS NULL THEN '' ELSE '> ' END || v.state || ' ' || v.name
-                             || ' ' || to_char(v.starts_on, 'MM-DD') || '..' || coalesce(to_char(v.ends_on, 'MM-DD'), '?'),
-                             ' | ' ORDER BY v.o), 'none')
-    FROM institution.exam_terms_on(pg_temp.id(p_faculty), p_day::date) WITH ORDINALITY AS v (term_id, parent_id, name, starts_on, ends_on, kind, granularity, source_url, scope_note, state, rank_no, o)
+  SELECT pg_temp.ask_as('ductus_identity', pg_temp.of(p_faculty), format($q$
+    SELECT coalesce(string_agg(CASE WHEN v.parent_id IS NULL THEN '' ELSE '> ' END || v.state || ' ' || v.name
+                               || ' ' || to_char(v.starts_on, 'MM-DD') || '..' || coalesce(to_char(v.ends_on, 'MM-DD'), '?'),
+                               ' | ' ORDER BY v.o), 'none')
+      FROM institution.exam_terms_on(%L::date) WITH ORDINALITY AS v (term_id, parent_id, name, starts_on, ends_on, kind, granularity, source_url, scope_note, state, rank_no, o)$q$, p_day))
 $$;
 -- The first period only: "state name from".
 CREATE FUNCTION pg_temp.first(p_faculty text, p_day text) RETURNS text
 LANGUAGE sql AS $$
-  SELECT coalesce((SELECT v.state || ' ' || v.name || ' ' || to_char(v.starts_on, 'MM-DD')
-                     FROM institution.exam_terms_on(pg_temp.id(p_faculty), p_day::date) v
-                    WHERE v.parent_id IS NULL AND v.rank_no = 1), 'none')
+  SELECT pg_temp.ask_as('ductus_identity', pg_temp.of(p_faculty), format($q$
+    SELECT coalesce((SELECT v.state || ' ' || v.name || ' ' || to_char(v.starts_on, 'MM-DD')
+                       FROM institution.exam_terms_on(%L::date) v
+                      WHERE v.parent_id IS NULL AND v.rank_no = 1), 'none')$q$, p_day))
+$$;
+-- Any aggregate over the view of a faculty on a day ({day} in p_sql).
+CREATE FUNCTION pg_temp.over(p_faculty text, p_day text, p_sql text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask_as('ductus_identity', pg_temp.of(p_faculty),
+                        replace(p_sql, '{day}', format('institution.exam_terms_on(%L::date)', p_day)))
 $$;
 
 -- v2.2 fak-a enters its periods (the preterm calendar).
@@ -281,10 +294,9 @@ SELECT is(pg_temp.view('fak_b', v.d), v.expected, 'v2 fak-b view on ' || v.d)
     ('2027-01-10', 'upcoming Zimski ispitni rok 02-01..02-26 | > upcoming Pisani dio, 1. termin 02-01..02-05 | > upcoming Pisani dio, 2. termin 02-15..02-19'),
     ('2027-09-11', 'none')
   ) AS v (d, expected);
-SELECT is((SELECT count(*)::text FROM institution.exam_terms_on(pg_temp.id('fak_a'), '2027-01-19')), '1',
+SELECT is(pg_temp.over('fak_a', '2027-01-19', 'SELECT count(*)::text FROM {day}'), '1',
           'v2: an upcoming period after the current one is not listed');
-SELECT is((SELECT string_agg(v.kind || '/' || v.granularity || '/' || coalesce(v.scope_note, '-'), ' | ')
-             FROM institution.exam_terms_on(pg_temp.id('fak_a'), '2027-01-19') v),
+SELECT is(pg_temp.over('fak_a', '2027-01-19', $$SELECT string_agg(v.kind || '/' || v.granularity || '/' || coalesce(v.scope_note, '-'), ' | ') FROM {day} v$$),
           'preterm/period/Kolegiji zimskog semestra; svi studiji.', 'v2: the view carries the kind, the granularity and the note');
 
 -- v2.6 The day in Zagreb: midnight in winter (CET) and summer (CEST), and both clock changes.
@@ -401,16 +413,16 @@ SELECT is(pg_temp.add2(v.actor, 'Rok', '2027-01-18', '2027-01-19', 'regular', 'p
 
 -- v2.13 The student's read: the relation only (C-23), the own institution only.
 SELECT is(pg_temp.ask('ana', 'SELECT count(*)::text FROM institution.student_faculty_exam_terms_v2()'),
-          (SELECT count(*)::text FROM institution.exam_terms_on(pg_temp.id('fak_a'), institution.zagreb_day(now()))),
+          pg_temp.over('fak_a', (institution.zagreb_day(now()))::text, 'SELECT count(*)::text FROM {day}'),
           'v2: Ana reads the view of fak-a for today in Zagreb');
 SELECT is(pg_temp.ask('tomo', $$SELECT coalesce(string_agg(term_id::text, ',' ORDER BY term_id), '-') FROM institution.student_faculty_exam_terms_v2()$$),
-          (SELECT coalesce(string_agg(term_id::text, ',' ORDER BY term_id), '-') FROM institution.exam_terms_on(pg_temp.id('fak_b'), institution.zagreb_day(now()))),
+          pg_temp.over('fak_b', (institution.zagreb_day(now()))::text, $$SELECT coalesce(string_agg(term_id::text, ',' ORDER BY term_id), '-') FROM {day}$$),
           'v2: Tomo reads the view of fak-b, nothing of fak-a');
 SELECT is(pg_temp.ask(v.actor, 'SELECT count(*)::text FROM institution.student_faculty_exam_terms_v2()'), v.expected, 'v2 student read: ' || v.actor)
   FROM (VALUES ('anon', 'ZD401: not authenticated'), ('unknown', 'ZD401: not authenticated'),
                ('boris', 'ZD404: not found'), ('vesna', 'ZD404: not found'), ('iva', 'ZD404: not found'),
                ('nina', 'ZD404: not found'), ('lea', 'ZD404: not found'), ('dora', 'ZD404: not found')) AS v (actor, expected);
-SELECT is(pg_temp.ask('ana', 'SELECT count(*) FROM institution.exam_terms_on({fak_a}, ''2027-02-10'')'),
+SELECT is(pg_temp.ask('ana', 'SELECT count(*) FROM institution.exam_terms_on(''2027-02-10'')'),
           '42501: permission denied for function exam_terms_on', 'v2: the web process never calls the view with a day of its choice');
 
 -- v2.14 Withdrawal: a written window alone, then a period with its windows, atomically.

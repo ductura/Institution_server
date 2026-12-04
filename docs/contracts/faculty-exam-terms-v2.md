@@ -60,7 +60,7 @@ v1 i v2 su dvije projekcije istih redaka u `institution.faculty_exam_term`; niš
 
 Nova migracija dodaje stupce `ends_on`, `kind`, `granularity` (zadano `period`), `parent_id` i `scope_note` u `institution.faculty_exam_term`. Postojeći redci dobivaju `NULL` (v1, kraj nepoznat). Ograničenja: kraj i vrsta zajedno, kraj nije prije početka, pisani termin točno uz roditelja, roditelj iste ustanove (složeni strani ključ `(parent_id, institution_id)`), nije sam sebi roditelj. Okidač `faculty_exam_term_parent` (prije unosa) zaključava roditelja `FOR SHARE` i provjerava da stoji, da je v2 razdoblje i da uključuje dane termina; okidač nepromjenjivosti sada čuva i nove stupce.
 
-RLS ostaje FORCE s politikom vlasnika; `ductus_app` nema prava na tablici. Nove `SECURITY DEFINER` funkcije s praznim `search_path`: `faculty_exam_terms_v2`, `add_faculty_exam_term_v2`, `student_faculty_exam_terms_v2`. `exam_terms_on(institution, day)` i `zagreb_day` nisu dostupne web procesu (dan bira samo baza). `add_faculty_exam_term` i `withdraw_faculty_exam_term` su zamijenjene (`CREATE OR REPLACE`) uz isti potpis i prava.
+RLS ostaje FORCE s politikom vlasnika; `ductus_app` nema prava na tablici. Nove `SECURITY DEFINER` funkcije s praznim `search_path`: `faculty_exam_terms_v2`, `add_faculty_exam_term_v2`, `student_faculty_exam_terms_v2`. `exam_terms_on(day)` (ustanova iz sesije, nikad kao ulaz; test 033) i `zagreb_day` nisu dostupne web procesu (dan bira samo baza). `add_faculty_exam_term` i `withdraw_faculty_exam_term` su zamijenjene (`CREATE OR REPLACE`) uz isti potpis i prava.
 
 `migrate:down` je samo lokalni: odbija se dok postoji ijedan v2 redak (i povučen), jer bi brisanje stupaca bez traga izgubilo kraj, vrstu i pisane termine. Takva baza ide samo naprijed.
 
