@@ -47,7 +47,15 @@
           "activeEditingMinutes": 75,
           "keyEvents": [],
           "largestPasteCharacters": 0,
-          "deletionCount": 0
+          "deletionCount": 0,
+          "sessionWords": [
+            {
+              "from": "2026-11-02T09:00:00.000Z",
+              "to": "2026-11-02T10:15:00.000Z",
+              "wordsAdded": 412,
+              "wordsDeleted": 37
+            }
+          ]
         }
       }
     },

@@ -3,6 +3,7 @@ import type { InstitutionEvidencePayloadReader } from "../../external/storage/in
 import type { ReadProcessSummary } from "../../http/index.ts";
 
 import { processSummaryDetails, type ProcessSummaryV1 } from "./details.ts";
+import { countSessionWords } from "./session-words.ts";
 
 type ReadResult = Awaited<ReturnType<NonNullable<ReadProcessSummary>>>;
 
@@ -27,6 +28,10 @@ export async function readProcessSummaryDetails(
   const summary = JSON.parse(result.body) as ProcessSummaryV1;
   return {
     status: "ok",
-    body: canonicalizeJcs(processSummaryDetails(summary, segments)),
+    body: canonicalizeJcs({
+      ...processSummaryDetails(summary, segments),
+      // D-317: outside the signed summary, one item per session in its order.
+      sessionWords: await countSessionWords(segments, summary.sessions.items),
+    }),
   };
 }

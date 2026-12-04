@@ -67,6 +67,25 @@ const processSummaryDetailsPost = defineRoute({
         deletionCount: Type.Optional(
           Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
         ),
+        // PRIKAZ-RADA-SRV-RIJECI-SESIJE (D-317): one item per session, in the order
+        // of `summary.sessions.items`, with the same span. Words added and deleted,
+        // counted per recorded change from revision 0; raw counts only, the client
+        // derives anything else. A session whose start is not known, or that the
+        // bounded replay does not reach, carries only its span, never a guess.
+        sessionWords: Type.Optional(
+          Type.Array(
+            closed({
+              from: Minute,
+              to: Minute,
+              wordsAdded: Type.Optional(
+                Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+              ),
+              wordsDeleted: Type.Optional(
+                Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+              ),
+            }),
+          ),
+        ),
       }),
     },
   ],
