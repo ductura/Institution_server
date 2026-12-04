@@ -4,13 +4,19 @@ name: Engineering review gate
 # head, from independent review and QA on that exact head, by risk (Ductus
 # docs/ENGINEERING_SYSTEM.md §5, §6). The check itself is shared and lives in
 # ductura/.github (decision B2); this repository gives only its path floor.
-# Privileged but metadata-only: pull_request_target and issue_comment run this
-# file and scripts/engineering from the default branch, PR code is never
-# fetched or executed, no secret is used, and only statuses can be written.
+# Privileged but metadata-only: issue_comment runs this file and
+# scripts/engineering from the default branch, PR code is never fetched or
+# executed, no secret is used, and only statuses can be written.
 # The status is not required until the owner changes branch protection (V-2).
-on: # zizmor: ignore[dangerous-triggers] default-branch metadata gate; PR code is never fetched or executed
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+# The pull_request_target trigger is removed (owner, 4 Dec 2026): since
+# 2 Dec 2026 GitHub enforces a default Actions policy that blocks
+# pull_request_target in public repositories, and every such run ended in
+# startup_failure. The status is now written when a comment is posted, edited
+# or deleted on the PR. The owner can restore the trigger after adding an
+# Actions policy (workflow execution protections) that allows it. zizmor
+# flags no trigger here, so the dangerous-triggers ignore is gone with it;
+# restoring pull_request_target means restoring that reviewed ignore too.
+on:
   issue_comment:
     types: [created, edited, deleted]
 

@@ -1,0 +1,229 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "grf",
+  "profil": "grf-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/grf/drafts/grf.json",
+      "sha256": "768b061afa44fce9eaf90f5bb795cb0e217347625946fd911c32761ab4f9ba0a"
+    },
+    {
+      "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+      "sha256": "fb5934de22d9f912d0c57fbc3de5fb589a4514eba2bec3bdbd46e70e2186d551",
+      "sourceId": "grf-upute-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "grf-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Pismo (font)",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
+      },
+      "ruleId": "grf-zavrsni--font",
+      "checkId": "font",
+      "label": "Pismo (font)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pismo: Times New Roman",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 1. Oblikovanje zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (prijelom teksta)"
+      },
+      "ruleId": "grf-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U prijelomu teksta osnovno pismo je Times New Roman 12 pt",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 2. Sastavljanje zavrsnog rada (prijelom teksta)",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
+      },
+      "ruleId": "grf-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 1. Oblikovanje zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2,
+        "right": 2.5,
+        "bottom": 2,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
+      },
+      "ruleId": "grf-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine: vez 3,5 cm, vanjski rub 2,5 cm, glava i noge 2 cm",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 1. Oblikovanje zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
+      },
+      "ruleId": "grf-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format zavrsnog rada: A-4 (21 x 29,7 cm), tvrdi uvez",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 1. Oblikovanje zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (numeriranje stranica)"
+      },
+      "ruleId": "grf-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica ide od prve stranice uvoda do zadnje u tekuem nizu.",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 2. Sastavljanje zavrsnog rada (numeriranje stranica)",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje (puni format)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (prijelom teksta)"
+      },
+      "ruleId": "grf-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje (puni format)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Iskljucivanje na puni format s",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 2. Sastavljanje zavrsnog rada (prijelom teksta)",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (Sadrzaj)"
+      },
+      "ruleId": "grf-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadrzaj zavrsnog rada dolazi na pocetak rada, odmah iza sazetka.",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 2. Sastavljanje zavrsnog rada (Sadrzaj)",
+      "scored": true
+    },
+    {
+      "id": "grf-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline zavrsnog rada",
+      "vrijednost": [
+        "uvod",
+        "teorijski dio",
+        "prakticni dio",
+        "rezultati i rasprava",
+        "zakljucci",
+        "literatura",
+        "prilozi"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (SADRZAJ)"
+      },
+      "ruleId": "grf-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline zavrsnog rada",
+      "category": "structure",
+      "quote": "Sadrzaj obuhvaa (po mogunosti)",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 2. Sastavljanje zavrsnog rada (SADRZAJ)"
+    },
+    {
+      "id": "grf-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numeriranje po redoslijedu citiranja)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (6. Literatura)"
+      },
+      "ruleId": "grf-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numeriranje po redoslijedu citiranja)",
+      "category": "citation",
+      "quote": "Literatura se obiljezava rednim brojem",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "odjeljak 2. Sastavljanje zavrsnog rada (6. Literatura)"
+    }
+  ]
+}
