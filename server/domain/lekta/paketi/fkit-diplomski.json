@@ -1,0 +1,80 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fkit",
+  "profil": "fkit-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fkit/drafts/fkit.json",
+      "sha256": "00caffef4c743a8f5caf3eb79e026569c554c59b34130a9aed413d8e8a7314c4"
+    },
+    {
+      "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
+      "sha256": "9b26902c83bfa669b3cb723dc93fcd42a71ea08d4c9c3ef1eea859ed532d097b",
+      "sourceId": "fkit-pravilnik-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fkit-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
+        "lokator": "Članak 9. (str. 3)"
+      },
+      "ruleId": "fkit-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti napisan na računalu, tiskan na papiru formata A4 (veličina slova 12 pt), prored 1,5, tiskan obostrano i uvezan.",
+      "sourceId": "fkit-pravilnik-2023",
+      "sourcePage": "Članak 9. (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "fkit-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
+        "lokator": "Članak 9. (str. 3)"
+      },
+      "ruleId": "fkit-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti napisan na računalu, tiskan na papiru formata A4 (veličina slova 12 pt), prored 1,5, tiskan obostrano i uvezan.",
+      "sourceId": "fkit-pravilnik-2023",
+      "sourcePage": "Članak 9. (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "fkit-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
+        "lokator": "Članak 9. (str. 3)"
+      },
+      "ruleId": "fkit-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti napisan na računalu, tiskan na papiru formata A4 (veličina slova 12 pt), prored 1,5, tiskan obostrano i uvezan.",
+      "sourceId": "fkit-pravilnik-2023",
+      "sourcePage": "Članak 9. (str. 3)",
+      "scored": true
+    }
+  ]
+}

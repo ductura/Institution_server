@@ -1,0 +1,151 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "fsb",
+  "profil": "fsb-zavrsni",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fsb/drafts/fsb.json",
+      "sha256": "91f0c5cb061abf5c07ca2fd946d564248fa56fb65d24364756c3267f3bf670ba"
+    },
+    {
+      "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+      "sha256": "4f819abbde5b58cb7d1bec3dc7bded339c406ee93bb83bdbf8aafb2a4937f31e",
+      "sourceId": "fsb-upute-radovi-2020"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fsb-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "odjeljak Fontovi"
+      },
+      "ruleId": "fsb-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "quote": "Veličina fonta: 12 pt",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "odjeljak Fontovi"
+    },
+    {
+      "id": "fsb-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "odjeljak Fontovi"
+      },
+      "ruleId": "fsb-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "odjeljak Fontovi"
+    },
+    {
+      "id": "fsb-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "odjeljak Fontovi"
+      },
+      "ruleId": "fsb-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "quote": "Prored (Line spacing): 1,5 lines",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "odjeljak Fontovi"
+    },
+    {
+      "id": "fsb-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2,
+        "bottom": 2,
+        "left": 2.5,
+        "right": 2
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "odjeljak Obrojcavanje stranica, margine"
+      },
+      "ruleId": "fsb-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "odjeljak Obrojcavanje stranica, margine"
+    },
+    {
+      "id": "fsb-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "odjeljak Obrojcavanje stranica, margine"
+      },
+      "ruleId": "fsb-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "Stranice se mogu obrojčavati prema želji, a uobičajeno je na  dnu  stranice,",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "odjeljak Obrojcavanje stranica, margine"
+    },
+    {
+      "id": "fsb-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numericki, uglata zagrada)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "odjeljak Literatura"
+      },
+      "ruleId": "fsb-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numericki, uglata zagrada)",
+      "category": "citation",
+      "quote": "Svaki literaturni navod treba označiti brojem [1], koji se poziva na  izvor.",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "odjeljak Literatura"
+    },
+    {
+      "id": "fsb-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": ["sazetak", "kljucne rijeci", "uvod", "zakljucak", "popis literature"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "lokator": "odjeljak Vezano uz zavrsne i diplomske radove / Nacin pisanja"
+      },
+      "ruleId": "fsb-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "quote": "Obavezno treba napisati  sažetak  rada,  ključne  riječi,  popis  kratica  i",
+      "sourceId": "fsb-upute-radovi-2020",
+      "sourcePage": "odjeljak Vezano uz zavrsne i diplomske radove / Nacin pisanja"
+    }
+  ]
+}
