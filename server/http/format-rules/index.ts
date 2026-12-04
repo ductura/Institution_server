@@ -4,14 +4,18 @@
 // (SRV-V17-TEMPLATE-ASSIGN). Who may read is the database's (a student of the course); the
 // caller comes from the session, the assignment from the path. A malformed, foreign or unknown
 // id is the same 404 (C-23); a query is 422; an answer outside the contract, or a throw, is 503
-// and the throw is reported.
+// and the throw is reported. SRV-LEKTA-VEZA: font, size, spacing and facultyRules come from the
+// rules package of the institution's Lekta profile, read after the word range.
 import { Value } from "@sinclair/typebox/value";
 
 import { studentAssignmentFormatRulesGet, type FormatRules } from "../../contracts/index.ts";
 import {
   createAssignmentTemplate,
   createMySubmissionStateReader,
+  readFacultyFormat,
   type AssignmentTemplate,
+  type FacultyFormat,
+  type LektaPackageOf,
   type MySubmissionStateReader,
   type WithActor,
 } from "../../database/index.ts";
@@ -24,12 +28,21 @@ const NOT_FOUND = "MY_SUBMISSION_STATE_NOT_FOUND";
 
 type Answer = { status: 200; body: FormatRules } | { status: 401 | 404 | 422 | 503 };
 
+/** The rules package of the institution's Lekta profile (SRV-LEKTA-VEZA), or null without one. */
+export type FacultyFormatReader = (
+  token: string,
+  assignmentId: string,
+) => Promise<FacultyFormat | null>;
+
+const NO_PACKAGE: FacultyFormatReader = async () => null;
+
 /** The rules of `assignmentId` for the session behind `token`. */
 export async function readFormatRules(
   requirements: MySubmissionStateReader,
   template: AssignmentTemplate,
   token: string,
   assignmentId: string,
+  faculty: FacultyFormatReader = NO_PACKAGE,
 ): Promise<Answer> {
   // The word range is read first: it is the one read that tells a student of the course from
   // anyone else, so a foreign assignment never reaches the template.
@@ -54,6 +67,8 @@ export async function readFormatRules(
       // skeleton, the other rules still stand.
       break;
   }
+  // SRV-LEKTA-VEZA: read only after the word range has shown a student of the course (C-23).
+  const format = await faculty(token, assignmentId);
   return {
     status: 200,
     body: {
@@ -62,9 +77,19 @@ export async function readFormatRules(
       minSources: 0,
       requiredSections,
       citationStyle: frozen.status === "found" ? frozen.template.citationStyle : "fpzg",
-      font: null,
-      size: null,
-      spacing: null,
+      font: format?.font ?? null,
+      size: format?.size ?? null,
+      spacing: format?.spacing ?? null,
+      ...(format === null
+        ? {}
+        : {
+            facultyRules: {
+              profileId: format.profileId,
+              packageVersion: format.packageVersion,
+              citationStyle: format.citationStyle,
+              rules: format.rules,
+            },
+          }),
     },
   };
 }
@@ -76,9 +101,15 @@ const PROBLEM = {
   503: "unavailable",
 } as const;
 
-export function createFormatRulesRoutesFor(main: { withActor: WithActor }): Route[] {
+/** `packageOf` is the bundled Lekta catalogue; tests may pass another. */
+export function createFormatRulesRoutesFor(
+  main: { withActor: WithActor },
+  packageOf?: LektaPackageOf,
+): Route[] {
   const requirements = createMySubmissionStateReader(main.withActor);
   const template = createAssignmentTemplate(main.withActor);
+  const faculty: FacultyFormatReader = (token, id) =>
+    readFacultyFormat(main.withActor, token, id, packageOf);
   const contract = studentAssignmentFormatRulesGet;
   const success = contract.responses[0];
   return [
@@ -95,7 +126,13 @@ export function createFormatRulesRoutesFor(main: { withActor: WithActor }): Rout
         const sent = params?.assignmentId ?? "";
         if (!UUID.test(sent)) return sendProblem(response, 404, "not_found");
         try {
-          const answer = await readFormatRules(requirements, template, token, sent.toLowerCase());
+          const answer = await readFormatRules(
+            requirements,
+            template,
+            token,
+            sent.toLowerCase(),
+            faculty,
+          );
           if (answer.status !== 200) {
             return sendProblem(response, answer.status, PROBLEM[answer.status]);
           }

@@ -8,6 +8,12 @@ export {
   IDLE_MINUTES_CACHE_MS,
 } from "./session-idle.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
+export {
+  readFacultyFormat,
+  type FacultyFormat,
+  type LektaPackage,
+  type LektaPackageOf,
+} from "./faculty-format.ts";
 
 export const settingsCatalogue = { keys: SETTINGS_CATALOGUE };
 
