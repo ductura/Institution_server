@@ -5,7 +5,10 @@
 - `GET /api/v1/student/assignments/{assignmentId}/format-rules`: `{wordMin, wordMax, minSources, requiredSections, citationStyle, font, size, spacing}`.
   - `wordMin`/`wordMax`: raspon riječi trenutačne verzije zadatka (`null` = otvoren kraj), iz čitača zahtjeva (SRV-22).
   - `requiredSections` i `citationStyle`: kostur zamrznut na zadatku (SRV-V17-TEMPLATE-ASSIGN); bez predloška `[]` i `fpzg`.
-  - `minSources` je 0 (zadatak nema to polje); `font`, `size`, `spacing` su `null` dok paket Lekte nije dostupan (Q-11).
+  - `minSources` je 0 (zadatak nema to polje).
+  - `font`, `size`, `spacing` (SRV-LEKTA-VEZA): iz potvrđenih pravila paketa Lekte za profil ustanove (`lekta.profile`, SRV-7E; katalog `server/domain/lekta/paketi/`). Bez profila, bez paketa za profil ili bez potvrđenog pravila su `null`.
+  - `facultyRules` (neobavezno, SRV-LEKTA-VEZA): `{profileId, packageVersion, citationStyle, rules}`; `rules` su sva pravila paketa `{ruleId, label, category, value, status}`, a `status` je `verified` ili `unverified`. Nepotvrđeno pravilo nikad ne puni `font`, `size`, `spacing` ni `citationStyle`. Bez profila ili paketa polja nema. Gornji `citationStyle` ostaje `fpzg` (širi enum bi slomio klijente).
+  - Profil se čita tek nakon raspona riječi, pa tuđi zadatak ne doznaje ništa o paketu ustanove.
   - Tuđi zadatak, mentorski, nepoznat i neispravan id su isti 404 (C-23); upit je 422.
 
 Test: `format-rules.integration.test.ts`.

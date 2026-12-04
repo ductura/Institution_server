@@ -32,6 +32,8 @@ const imp = (spec: string): string => `import { x } from "${spec}";\n`;
 const BOUNDARY = "local/import-boundary";
 const PLATFORM = "server/contracts/routes/platform.ts";
 const CATALOG_IMPORT = 'import data from "./error-catalog.json" with { type: "json" };\n';
+const LEKTA_CATALOG = "server/domain/lekta/catalog.ts";
+const PACKAGE_IMPORT = 'import p from "./paketi/fpz-zavrsni.json" with { type: "json" };\n';
 const NAMING = "@typescript-eslint/naming-convention";
 const RENAMED = "local/renamed-import-name";
 
@@ -141,6 +143,11 @@ const failing: Case[] = [
       code: 'const m = await import("./error-catalog.json", { with: { type: "json" } });\n',
     },
     { file: PLATFORM, code: 'const m = require("./error-catalog.json");\n' },
+    // SRV-LEKTA-VEZA: the Lekta catalogue names each package; another file or folder fails
+    { file: LEKTA_CATALOG, code: PACKAGE_IMPORT.replace("fpz-zavrsni", "nepoznat-zavrsni") },
+    { file: LEKTA_CATALOG, code: PACKAGE_IMPORT.replace("./paketi/", "./") },
+    { file: "server/domain/lekta/format.ts", code: PACKAGE_IMPORT },
+    { file: PLATFORM, code: PACKAGE_IMPORT },
   ].map((fixture) => ({ ...fixture, rule: BOUNDARY, messageId: "extension" })),
   // no-dynamic-load (DAN-770) is unchanged: a JSON outside server/ still fails
   {
@@ -245,6 +252,7 @@ const failing: Case[] = [
 
 const passing: Fixture[] = [
   { file: PLATFORM, code: `${CATALOG_IMPORT}export const d = data;\n` },
+  { file: LEKTA_CATALOG, code: `${PACKAGE_IMPORT}export const d = p;\n` },
   {
     file: "server/database/b.ts",
     code: "export const row = { user_id: 1, statement_timeout: 0 };\n",

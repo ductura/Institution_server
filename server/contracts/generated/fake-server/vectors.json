@@ -53771,7 +53771,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.238.0",
+        "apiVersion": "1.239.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -53787,7 +53787,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.238.0",
+        "apiVersion": "1.239.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -63716,6 +63716,74 @@
         "font": null,
         "size": null,
         "spacing": null
+      }
+    }
+  },
+  {
+    "route": "student.assignment-format-rules.get",
+    "name": "faculty-package",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4c"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "wordMin": 800,
+        "wordMax": 1200,
+        "minSources": 0,
+        "requiredSections": [
+          "Uvod",
+          "Zaključak"
+        ],
+        "citationStyle": "fpzg",
+        "font": "Times New Roman",
+        "size": 12,
+        "spacing": 1.5,
+        "facultyRules": {
+          "profileId": "efzg-zavrsni",
+          "packageVersion": "1.0.0",
+          "citationStyle": null,
+          "rules": [
+            {
+              "ruleId": "efzg-zavrsni--font",
+              "label": "Font",
+              "category": "format",
+              "value": [
+                "Times New Roman",
+                "Arial"
+              ],
+              "status": "verified"
+            },
+            {
+              "ruleId": "efzg-zavrsni--margins",
+              "label": "Margine",
+              "category": "format",
+              "value": {
+                "top": 2.5,
+                "bottom": 2.5,
+                "left": 2.5,
+                "right": 2.5
+              },
+              "status": "verified"
+            },
+            {
+              "ruleId": "efzg-zavrsni--citation-style",
+              "label": "Stil citiranja (harvardski)",
+              "category": "citation",
+              "value": "harvard",
+              "status": "unverified"
+            }
+          ]
+        }
       }
     }
   },
