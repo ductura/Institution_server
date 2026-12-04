@@ -116,6 +116,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createFacultyExamTermV2RoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -701,6 +702,8 @@ async function main(): Promise<void> {
       ...createFacultyRuleRoutesFor(databases.main),
       // SRV-ED-ROK-FAKULTETA: the faculty's exam terms, entered and withdrawn by its administrator.
       ...createFacultyExamTermRoutesFor(databases.main),
+      // SRV-ROK-V2: exam terms v2 (periods with an end, written windows) and the student's view.
+      ...createFacultyExamTermV2RoutesFor(databases.main),
       // SRV-ADMIN-3 (NF-7 OA-9): the faculty's assistant setting, read only, for its administrator.
       createAssistantSettingRouteFor(databases.main),
       ...createInstitutionConfigRoutesFor(databases.main),

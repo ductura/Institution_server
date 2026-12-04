@@ -42,6 +42,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createFacultyExamTermV2RoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionConfigRoutesFor,
   createWorkAccessRouteFor,
@@ -548,6 +549,15 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.faculty-exam-terms.delete",
     ],
     routes: () => createFacultyExamTermRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createFacultyExamTermV2RoutesFor(databases.main)",
+    ids: [
+      "institution.faculty-exam-terms.second.get",
+      "institution.faculty-exam-terms.second.post",
+      "institution.faculty-exam-terms.second.student.get",
+    ],
+    routes: () => createFacultyExamTermV2RoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "createAssistantSettingRouteFor(databases.main)",
@@ -1323,6 +1333,9 @@ describe("routes the entry point mounts itself", () => {
       "institution.faculty-exam-terms.get",
       "institution.faculty-exam-terms.post",
       "institution.faculty-exam-terms.delete",
+      "institution.faculty-exam-terms.second.get",
+      "institution.faculty-exam-terms.second.post",
+      "institution.faculty-exam-terms.second.student.get",
       "institution.assistant-setting.get",
       "institution.config.get",
       "institution.config-versions.post",

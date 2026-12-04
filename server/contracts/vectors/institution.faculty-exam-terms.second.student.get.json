@@ -1,0 +1,186 @@
+{
+  "route": "institution.faculty-exam-terms.second.student.get",
+  "vectors": [
+    {
+      "name": "ready",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "primary": {
+            "name": "Zimski ispitni rok",
+            "startsOn": "2027-02-01",
+            "endsOn": "2027-02-26",
+            "kind": "regular",
+            "state": "current",
+            "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+            "scopeNote": "Dva termina; cijelo razdoblje iz akademskog kalendara.",
+            "writtenWindows": [
+              {
+                "name": "Zimski ispitni rok – pisani dio, 2. termin",
+                "startsOn": "2027-02-15",
+                "endsOn": "2027-02-19",
+                "state": "upcoming",
+                "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+                "scopeNote": null
+              }
+            ]
+          },
+          "alsoCurrent": [
+            {
+              "name": "Dodatni ispitni rok",
+              "startsOn": "2027-02-08",
+              "endsOn": "2027-02-12",
+              "kind": "extraordinary",
+              "state": "current",
+              "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+              "scopeNote": null,
+              "writtenWindows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "none-shown",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "primary": null,
+          "alsoCurrent": []
+        }
+      }
+    },
+    {
+      "name": "legacy-term",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "primary": {
+            "name": "Stari ispitni rok",
+            "startsOn": "2027-02-01",
+            "endsOn": null,
+            "kind": null,
+            "state": "upcoming",
+            "sourceUrl": "https://fakultet.example.invalid/ispitni-rokovi",
+            "scopeNote": null,
+            "writtenWindows": []
+          },
+          "alsoCurrent": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000e721c"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000e721d"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "groupId": "demo"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e721e"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000e721f"
+        }
+      }
+    }
+  ]
+}
