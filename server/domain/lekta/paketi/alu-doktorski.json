@@ -1,0 +1,83 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "alu",
+  "profil": "alu-doktorski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/alu/drafts/alu-doktorski.json",
+      "sha256": "654ba107d0cf881e15a688de42d1d50afc0aae158e0ac1c0e90bf46a029f5fc2"
+    },
+    {
+      "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.pdf",
+      "sha256": "7633072e3d6f875a0e35f6ee0a95be3388aeb92eefd952e3cd56f2103e3274d9",
+      "sourceId": "alu-vodic-doktorski-2026"
+    },
+    {
+      "datoteka": "data/sources/alu/alu-pravila-smjernice-doktorandi.pdf",
+      "sha256": "ace48ae2a9a29e243d78703232fc48a1fa0ae150a1083ece44793958dd1cc79b",
+      "sourceId": "alu-pravila-smjernice-doktorandi"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "alu-doktorski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg disertacije (kartice, minimum)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.pdf",
+        "lokator": "5. Doktorski rad (model A, teorijski rad manjeg opsega)"
+      },
+      "ruleId": "alu-doktorski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg disertacije (kartice, minimum)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "teorijskog rada (disertacije) manjeg opsega u pisanom obliku od minimalno 30 kartica",
+      "sourceId": "alu-vodic-doktorski-2026",
+      "sourcePage": "5. Doktorski rad (model A, teorijski rad manjeg opsega)",
+      "scored": true
+    },
+    {
+      "id": "alu-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi doktorskog rada",
+      "vrijednost": ["prakticni rad (umjetnicko ostvarenje)", "teorijski rad (disertacija)"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.pdf",
+        "lokator": "5. Doktorski rad"
+      },
+      "ruleId": "alu-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi doktorskog rada",
+      "category": "structure",
+      "quote": "prakticnog rad (umjetnicko ostvarenje) i teorijskog rada",
+      "sourceId": "alu-vodic-doktorski-2026",
+      "sourcePage": "5. Doktorski rad"
+    },
+    {
+      "id": "alu-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (delegiran na sveucilisne smjernice)",
+      "vrijednost": null,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravila-smjernice-doktorandi.pdf",
+        "lokator": "Smjernice - disertacija"
+      },
+      "ruleId": "alu-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (delegiran na sveucilisne smjernice)",
+      "category": "citation",
+      "quote": "korektna upotreba citata",
+      "sourceId": "alu-pravila-smjernice-doktorandi",
+      "sourcePage": "Smjernice - disertacija"
+    }
+  ]
+}

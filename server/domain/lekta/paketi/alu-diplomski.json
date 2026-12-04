@@ -1,0 +1,113 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "alu",
+  "profil": "alu-diplomski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/alu/drafts/alu.json",
+      "sha256": "59ca440a58e23e9b54e7179a482634c0a07de122a6808c119e76dba60326a9ed"
+    },
+    {
+      "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+      "sha256": "add03721e40b03cc2d3b688a5dd7fb4f7b714a0eff47d786396bd891a550892b",
+      "sourceId": "alu-pravilnik-diplomski-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "alu-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (pisano obrazlozenje)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 32. (Slikarski odsjek)"
+      },
+      "ruleId": "alu-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (pisano obrazlozenje)",
+      "category": "format",
+      "quote": "najmanje 5 a najvise 15 kartica pisanog teksta pisanih velicinom slova od 12 tocaka, klasicnim proredom",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 32. (Slikarski odsjek)"
+    },
+    {
+      "id": "alu-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (pisano obrazlozenje)",
+      "vrijednost": "klasicni prored",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 32. (Slikarski odsjek)"
+      },
+      "ruleId": "alu-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (pisano obrazlozenje)",
+      "category": "format",
+      "quote": "najmanje 5 a najvise 15 kartica pisanog teksta pisanih velicinom slova od 12 tocaka, klasicnim proredom",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 32. (Slikarski odsjek)"
+    },
+    {
+      "id": "alu-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira (pisano obrazlozenje)",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 39. (Kiparski odsjek)"
+      },
+      "ruleId": "alu-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira (pisano obrazlozenje)",
+      "category": "format",
+      "quote": "Pisano obrazlozenje ispisuje se u polozenom formatu A4, tvrdi uvez.",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 39. (Kiparski odsjek)"
+    },
+    {
+      "id": "alu-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog obrazlozenja (kartice)",
+      "vrijednost": {
+        "min": 5,
+        "max": 25
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 32. (Slikarski odsjek)"
+      },
+      "ruleId": "alu-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg pisanog obrazlozenja (kartice)",
+      "category": "scope",
+      "quote": "najmanje 5 a najvise 15 kartica pisanog teksta pisanih velicinom slova od 12 tocaka, klasicnim proredom",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 32. (Slikarski odsjek)"
+    },
+    {
+      "id": "alu-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada",
+      "vrijednost": ["likovni dio", "pisano obrazlozenje"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Clanak 3."
+      },
+      "ruleId": "alu-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi diplomskog rada",
+      "category": "structure",
+      "quote": "koji se sastoji od likovnog dijela i pisanog obrazlozenja",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Clanak 3."
+    }
+  ]
+}

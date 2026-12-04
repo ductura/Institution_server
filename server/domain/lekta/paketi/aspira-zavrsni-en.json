@@ -1,0 +1,160 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "aspira",
+  "profil": "aspira-zavrsni-en",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/aspira/drafts/aspira-zavrsni-en.json",
+      "sha256": "98251a04acdf501cf439c4d38bb7a4c846626b38c56731c099e79ab1c9b2525e"
+    },
+    {
+      "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+      "sha256": "cfda1be75091c18aed69322d2902ddf0943d48faacbe6073bc5b8dfaa0850f11",
+      "sourceId": "aspira-pravilnik-izgled-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "aspira-zavrsni-en--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-zavrsni-en--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-zavrsni-en--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-zavrsni-en--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-zavrsni-en--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-zavrsni-en--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-zavrsni-en--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fonta fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
+      },
+      "ruleId": "aspira-zavrsni-en--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    }
+  ]
+}
