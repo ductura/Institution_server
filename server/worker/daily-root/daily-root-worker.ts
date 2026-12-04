@@ -19,7 +19,7 @@
 //   signer, a database that does not answer).
 // - Log lines carry the day, counts and closed codes only, never an entry.
 //
-// The job asks nothing of the schedule (server/database/queue/schedule): its
+// The job asks nothing of the job queue's schedule (SRV-1303): its
 // slot is computed here the way the schedule computes it, and every write it
 // makes is to immutable, day-addressed objects, so two workers that run the
 // same slot store the same bytes once.
