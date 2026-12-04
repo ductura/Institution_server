@@ -21,6 +21,7 @@
     "server/**/*.ts",
     "locales/**/*.ts",
     "scripts/**/*.ts",
+    "tools/**/*.ts",
     "packages/**/*.ts",
     "test-support/**/*.ts",
     "tests/**/*.ts",

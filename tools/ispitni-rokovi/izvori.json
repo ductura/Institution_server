@@ -1,0 +1,271 @@
+{
+  "$comment": "Popis sastavnica Sveučilišta u Zagrebu. URL je upisan samo kad je provjeren (dohvaćen 4. 12. 2026.); prazno znači da izvor nije pronađen, ne da ga nema. Pravila izvlačenja postoje samo za ERF i FPZ; ostale sastavnice idu u izvještaj kao „ručno”.",
+  "verifiedOn": "2026-12-04",
+  "sources": [
+    {
+      "key": "erf",
+      "name": "Edukacijsko-rehabilitacijski fakultet",
+      "examPageUrl": "https://www.erf.unizg.hr/studiranje/akademski_zivot/nastava/ispiti",
+      "academicCalendarUrl": "",
+      "extractor": "erf",
+      "limitations": [
+        "Nije raspored ispita pojedinačnih kolegija, datum predaje rada ni potvrda prava pristupa ispitu.",
+        "Lokalne oznake fakulteta i ID-evi nisu stvarni identiteti ustanove u Ducturi."
+      ]
+    },
+    {
+      "key": "fpz",
+      "name": "Fakultet prometnih znanosti",
+      "examPageUrl": "https://www.fpz.unizg.hr/hr/studiranje-na-fpz/ispitni-rokovi/",
+      "academicCalendarUrl": "https://www.fpz.unizg.hr/file/165f36e347af1eea5b4d174013575dcb.pdf",
+      "extractor": "fpz",
+      "limitations": [
+        "Nije raspored ispita pojedinačnih kolegija, datum predaje rada ni potvrda prava pristupa ispitu.",
+        "FPZ nema potvrđene predrokove u ovim izvorima; izvanredni rok nije predrok.",
+        "Jesenski rok FPZ-a koji prethodi početku nastave akademske godine nije uvršten.",
+        "PDF datoteke pojedinačnih kolegija za izvanredni rok nisu rekonstruirane; dovoljno je razdoblje iz akademskog kalendara.",
+        "Lokalne oznake fakulteta i ID-evi nisu stvarni identiteti ustanove u Ducturi."
+      ]
+    },
+    {
+      "key": "agronomski-fakultet",
+      "name": "Agronomski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "akademija-dramske-umjetnosti",
+      "name": "Akademija dramske umjetnosti",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "akademija-likovnih-umjetnosti",
+      "name": "Akademija likovnih umjetnosti",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "arhitektonski-fakultet",
+      "name": "Arhitektonski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "ekonomski-fakultet",
+      "name": "Ekonomski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "fakultet-elektrotehnike-i-racunarstva",
+      "name": "Fakultet elektrotehnike i računarstva",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "hrvatski-studiji",
+      "name": "Hrvatski studiji",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "fakultet-kemijskog-inzenjerstva-i-tehnologije",
+      "name": "Fakultet kemijskog inženjerstva i tehnologije",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "fakultet-organizacije-i-informatike",
+      "name": "Fakultet organizacije i informatike",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "fakultet-politickih-znanosti",
+      "name": "Fakultet političkih znanosti",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "fakultet-strojarstva-i-brodogradnje",
+      "name": "Fakultet strojarstva i brodogradnje",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "fakultet-sumarstva-i-drvne-tehnologije",
+      "name": "Fakultet šumarstva i drvne tehnologije",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "farmaceutsko-biokemijski-fakultet",
+      "name": "Farmaceutsko-biokemijski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "filozofski-fakultet",
+      "name": "Filozofski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "geodetski-fakultet",
+      "name": "Geodetski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "geotehnicki-fakultet",
+      "name": "Geotehnički fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "graficki-fakultet",
+      "name": "Grafički fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "gradevinski-fakultet",
+      "name": "Građevinski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "katolicki-bogoslovni-fakultet",
+      "name": "Katolički bogoslovni fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "kinezioloski-fakultet",
+      "name": "Kineziološki fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "medicinski-fakultet",
+      "name": "Medicinski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "metalurski-fakultet",
+      "name": "Metalurški fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "muzicka-akademija",
+      "name": "Muzička akademija",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "pravni-fakultet",
+      "name": "Pravni fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "prehrambeno-biotehnoloski-fakultet",
+      "name": "Prehrambeno-biotehnološki fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "prirodoslovno-matematicki-fakultet",
+      "name": "Prirodoslovno-matematički fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "rudarsko-geolosko-naftni-fakultet",
+      "name": "Rudarsko-geološko-naftni fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "stomatoloski-fakultet",
+      "name": "Stomatološki fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "tekstilno-tehnoloski-fakultet",
+      "name": "Tekstilno-tehnološki fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    },
+    {
+      "key": "veterinarski-fakultet",
+      "name": "Veterinarski fakultet",
+      "examPageUrl": "",
+      "academicCalendarUrl": "",
+      "extractor": "",
+      "limitations": []
+    }
+  ]
+}
