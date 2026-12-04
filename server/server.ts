@@ -46,6 +46,7 @@ import {
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentWriteRoutesFor,
   createStudentNotesRoutesFor,
@@ -664,6 +665,9 @@ async function main(): Promise<void> {
       createStudentMentoredAssignmentsRouteFor(databases.main),
       // FUN-ROKOVI-LJUSKA-SRV: the nearest deadlines of the shell, one statement per read.
       createUpcomingDeadlinesRouteFor(databases.main),
+      // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the
+      // public signing keys; the checkpoint from the evidence storage, the keys from the signer.
+      ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
       createStudentAccessLogRouteFor(databases.main),
       ...createStudentWriteRoutesFor(databases.main),
       // The signed-in account for the front of the institution (Ductus#2028 c.6993786629 §3.3).
