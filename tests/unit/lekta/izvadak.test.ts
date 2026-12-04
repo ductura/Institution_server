@@ -4,7 +4,12 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { buildForProfile, draftEntries, sha256Of, status } from "../../../scripts/lekta-izvadak.ts";
+import {
+  buildForProfile,
+  draftEntries,
+  sha256Of,
+  lektaStatus as status,
+} from "../../../scripts/index.ts";
 import {
   lektaDrift,
   parseLektaCatalog,
