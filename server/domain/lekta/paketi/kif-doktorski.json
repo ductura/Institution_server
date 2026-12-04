@@ -1,0 +1,209 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "kif",
+  "profil": "kif-doktorski",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kif/drafts/kif-doktorski.json",
+      "sha256": "cb1f7c45d64dc1a104edd96a281bc5149e2421e15f0648d71109129bdae748d2"
+    },
+    {
+      "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+      "sha256": "fceee5de0245a45ee633e7fa918cbef6c968a83f5458fd78c45026d9b877694b",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kif-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "kif-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "kif-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine (tijelo rada)",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "kif-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine (tijelo rada)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Postavke stranice",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Upute za oblikovanje doktorskoga rada"
+      },
+      "ruleId": "kif-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210 mm x 297 mm).",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Upute za oblikovanje doktorskoga rada",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Upute za oblikovanje doktorskoga rada"
+      },
+      "ruleId": "kif-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane. Broje se sve stranice od Uvoda do",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Upute za oblikovanje doktorskoga rada",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj (obvezan dio)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Rad mora sadržavati"
+      },
+      "ruleId": "kif-doktorski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj (obvezan dio)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Rad mora sadržavati",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font (samo primjer, fiksna je potpora hrvatskih znakova)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Postavke stranice"
+      },
+      "ruleId": "kif-doktorski--font",
+      "checkId": "font",
+      "label": "Font (samo primjer, fiksna je potpora hrvatskih znakova)",
+      "category": "format",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova (npr. Times",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Postavke stranice"
+    },
+    {
+      "id": "kif-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (delegiran na dominantni stil struke)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Ilustracije (tablice i slike)"
+      },
+      "ruleId": "kif-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (delegiran na dominantni stil struke)",
+      "category": "citation",
+      "quote": "dominantna u pojedinoj struci (harvardski stil,",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Ilustracije (tablice i slike)"
+    },
+    {
+      "id": "kif-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline doktorskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sadrzaj",
+        "stranica o mentoru",
+        "sazetak i kljucne rijeci (HR i EN)",
+        "uvod",
+        "tekst rada",
+        "zakljucak",
+        "popis literature",
+        "zivotopis autora"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "odjeljak Rad mora sadržavati"
+      },
+      "ruleId": "kif-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline doktorskog rada",
+      "category": "structure",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "odjeljak Rad mora sadržavati"
+    }
+  ]
+}

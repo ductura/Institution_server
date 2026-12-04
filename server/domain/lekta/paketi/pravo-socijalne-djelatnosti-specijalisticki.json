@@ -1,0 +1,220 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "d340aca91352",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "pravo-socijalne-djelatnosti-specijalisticki",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+      "sha256": "8ba1b9167a5b0e03ad0cfcc3542a2657e2f7c731fb34b042a6ef5ec0fcde3c09",
+      "sourceId": "pravo-scsr-upute-poslijediplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Font glavnog teksta",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 7, Format teksta"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--font",
+      "checkId": "font",
+      "label": "Font glavnog teksta",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "oblik i velicina slova mora biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman ili Arial)",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 7, Format teksta"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta glavnog teksta",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 7, Format teksta"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina fonta glavnog teksta",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "oblik i velicina slova mora biti jednaka u cijelom tekstu (velicina: 12, oblik: Times New Roman ili Arial)",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 7, Format teksta"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnog teksta",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 7, Format teksta"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: 1,5",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 7, Format teksta"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 7, Format teksta"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: 2,5 cm s lijeve strane te 2,5 cm s desne strane, gore i dolje",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 7, Format teksta"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "pravo-social-author",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 18, Citiranje i navodjenje autora u tekstu"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Referenca u tekstu se stavlja u zagrade, a sadrzi prezime autora i godinu izdanja. Ako je rijec o preciznijem navodu ili citatu u referencu treba ukljuciti i broj stranice.",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 18, Citiranje i navodjenje autora u tekstu"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "sadržaj",
+          "terms": ["sadržaj", "contents", "table of contents"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zaključak", "conclusion"]
+        },
+        {
+          "key": "refs",
+          "label": "literatura",
+          "terms": ["literatura", "popis literature", "bibliografija", "references"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 5-7, Okvirna struktura specijalistickog zavrsnog rada / Format teksta"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Okvirna struktura specijalistickog zavrsnog rada: Uvod, Prikaz koncepata i pojmova, Pregledno poglavlje (informacije o problemu), Analiza problema, Prikaz nalaza, Prikaz preporuka, Zakljucak. Obavezni redoslijed dijelova: naslovna stranica, sadrzaj, popis kratica, uvod, sredisnji dio, zakljucak, popis tablica i slika, literatura, prilozi.",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 5-7, Okvirna struktura specijalistickog zavrsnog rada / Format teksta"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 12, Sadrzaj"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "U sadrzaju je potrebno navesti popis svih naslova i podnaslova poglavlja s naznakom stranica na kojima se ista nalaze (do trece razine numeracije), ukljucujuci i popis kratica, tablica, slika, literature, priloga; naslov Sadrzaj pise se na vrhu stranice lijevo i ne oznacava se brojem.",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 12, Sadrzaj"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 7, Format teksta"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "stranice moraju biti oznacene rednim brojem (dolje desno), pri cemu se prva brojcana oznaka stavlja na prvu stranicu uvoda",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 7, Format teksta"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg (broj rijeci)",
+      "vrijednost": {
+        "min": 20000,
+        "max": 25000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "str. 4, Specijalisticki zavrsni rad"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--word-count",
+      "checkId": "word-count",
+      "label": "Opseg (broj rijeci)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Specijalisticki zavrsni rad duzinom u pravilu treba obuhvatiti izmedju 20 000 i 25 000 rijeci (izmedju 70 i 90 kartica).",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "str. 4, Specijalisticki zavrsni rad"
+    }
+  ]
+}
