@@ -32,3 +32,5 @@ docs/plan/PLAN-MIGRACIJE.md
 config/faculties/*/declaration/*.json
 # Lekta source excerpts, kept byte for byte: tests/unit/lekta/package.test.ts compares their sha256
 tests/unit/lekta/fixtures/
+# Saved snapshots of public pages (tools/ispitni-rokovi/fixtures/README.md); kept byte for byte.
+tools/ispitni-rokovi/fixtures/
