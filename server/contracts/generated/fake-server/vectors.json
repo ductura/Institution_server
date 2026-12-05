@@ -150609,6 +150609,85 @@
   },
   {
     "route": "work.plan.put",
+    "name": "written-with-aliases",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-nacrt-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "question": "Kako se izmišljeni primjer mijenja kroz godine?",
+        "purposes": [
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+            "purpose": "Uvesti izmišljeno pitanje rada."
+          },
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+            "purpose": "Opisati izmišljenu metodu."
+          }
+        ],
+        "terms": [
+          {
+            "term": "Izmišljeni pojam",
+            "definition": "Pojam izmišljen za primjer.",
+            "kind": "term",
+            "aliases": [
+              "Izmišljeni naziv",
+              "Drugi izmišljeni naziv"
+            ]
+          },
+          {
+            "term": "IKP",
+            "definition": "Izmišljena kratica za primjer.",
+            "kind": "abbreviation",
+            "aliases": []
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "question": "Kako se izmišljeni primjer mijenja kroz godine?",
+        "purposes": [
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+            "purpose": "Uvesti izmišljeno pitanje rada."
+          },
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+            "purpose": "Opisati izmišljenu metodu."
+          }
+        ],
+        "terms": [
+          {
+            "term": "Izmišljeni pojam",
+            "definition": "Pojam izmišljen za primjer.",
+            "kind": "term",
+            "aliases": [
+              "Izmišljeni naziv",
+              "Drugi izmišljeni naziv"
+            ]
+          },
+          {
+            "term": "IKP",
+            "definition": "Izmišljena kratica za primjer.",
+            "kind": "abbreviation"
+          }
+        ],
+        "updatedAt": "2026-11-26T09:05:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.plan.put",
     "name": "cleared",
     "request": {
       "params": {
@@ -151654,6 +151733,89 @@
             "term": "Izmišljeni pojam",
             "definition": "Pojam izmišljen za primjer.",
             "kind": "term"
+          },
+          {
+            "term": "IKP",
+            "definition": "Izmišljena kratica za primjer.",
+            "kind": "abbreviation"
+          }
+        ],
+        "updatedAt": "2026-11-26T09:05:00.000Z",
+        "stateVersion": "4",
+        "lastClearedVersion": "2",
+        "dues": []
+      }
+    }
+  },
+  {
+    "route": "work.plan.state.put",
+    "name": "written-with-aliases",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-nacrt-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "question": "Kako se izmišljeni primjer mijenja kroz godine?",
+        "purposes": [
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+            "purpose": "Uvesti izmišljeno pitanje rada."
+          },
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+            "purpose": "Opisati izmišljenu metodu."
+          }
+        ],
+        "terms": [
+          {
+            "term": "Izmišljeni pojam",
+            "definition": "Pojam izmišljen za primjer.",
+            "kind": "term",
+            "aliases": [
+              "Izmišljeni naziv",
+              "Drugi izmišljeni naziv"
+            ]
+          },
+          {
+            "term": "IKP",
+            "definition": "Izmišljena kratica za primjer.",
+            "kind": "abbreviation",
+            "aliases": []
+          }
+        ],
+        "expectedStateVersion": "3"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "question": "Kako se izmišljeni primjer mijenja kroz godine?",
+        "purposes": [
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+            "purpose": "Uvesti izmišljeno pitanje rada."
+          },
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+            "purpose": "Opisati izmišljenu metodu."
+          }
+        ],
+        "terms": [
+          {
+            "term": "Izmišljeni pojam",
+            "definition": "Pojam izmišljen za primjer.",
+            "kind": "term",
+            "aliases": [
+              "Izmišljeni naziv",
+              "Drugi izmišljeni naziv"
+            ]
           },
           {
             "term": "IKP",

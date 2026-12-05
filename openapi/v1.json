@@ -219332,6 +219332,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -219572,6 +219581,15 @@
                               "type": "string"
                             }
                           ]
+                        },
+                        "aliases": {
+                          "maxItems": 10,
+                          "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                          "type": "array",
+                          "items": {
+                            "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                            "type": "string"
+                          }
                         }
                       }
                     }
@@ -219660,6 +219678,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -220329,6 +220356,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -220601,6 +220637,15 @@
                               "type": "string"
                             }
                           ]
+                        },
+                        "aliases": {
+                          "maxItems": 10,
+                          "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                          "type": "array",
+                          "items": {
+                            "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                            "type": "string"
+                          }
                         }
                       }
                     }
@@ -220718,6 +220763,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }

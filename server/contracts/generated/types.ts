@@ -3134,28 +3134,28 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation" })[]; "updatedAt": string | null }; headers: {  } };
+    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation"; "aliases"?: (string)[] })[]; "updatedAt": string | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "work.plan.put": {
     params: { "documentId": string };
     query: undefined;
-    body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation" })[] };
-    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation" })[]; "updatedAt": string | null }; headers: {  } };
+    body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation"; "aliases"?: (string)[] })[] };
+    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation"; "aliases"?: (string)[] })[]; "updatedAt": string | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
   "work.plan.state.get": {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation" })[]; "updatedAt": string | null; "stateVersion": string; "lastClearedVersion": string; "dues"?: ({ "nodeId": string; "dueOn": string })[] }; headers: {  } };
+    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation"; "aliases"?: (string)[] })[]; "updatedAt": string | null; "stateVersion": string; "lastClearedVersion": string; "dues"?: ({ "nodeId": string; "dueOn": string })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "work.plan.state.put": {
     params: { "documentId": string };
     query: undefined;
-    body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation" })[]; "expectedStateVersion": string; "dues"?: ({ "nodeId": string; "dueOn": string })[] };
-    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation" })[]; "updatedAt": string | null; "stateVersion": string; "lastClearedVersion": string; "dues"?: ({ "nodeId": string; "dueOn": string })[] }; headers: {  } };
+    body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation"; "aliases"?: (string)[] })[]; "expectedStateVersion": string; "dues"?: ({ "nodeId": string; "dueOn": string })[] };
+    success: { status: 200; body: { "question": string | null; "purposes": ({ "nodeId": string; "purpose": string })[]; "terms": ({ "term": string; "definition": string; "kind": "term" | "abbreviation"; "aliases"?: (string)[] })[]; "updatedAt": string | null; "stateVersion": string; "lastClearedVersion": string; "dues"?: ({ "nodeId": string; "dueOn": string })[] }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
   "work.reading-place.delete": {

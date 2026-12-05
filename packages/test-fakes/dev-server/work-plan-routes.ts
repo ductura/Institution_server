@@ -16,9 +16,16 @@ import type { State } from "./state.ts";
 type Plan = {
   question: string | null;
   purposes: { nodeId: string; purpose: string }[];
-  terms: { term: string; definition: string; kind: "term" | "abbreviation" }[];
+  terms: Term[];
   dues: { nodeId: string; dueOn: string }[];
   updatedAt: string;
+};
+
+type Term = {
+  term: string;
+  definition: string;
+  kind: "term" | "abbreviation";
+  aliases?: string[];
 };
 
 /** What each fake state keeps, by work. */
@@ -68,6 +75,16 @@ function repeated(values: readonly string[]): boolean {
   return new Set(values.map((v) => v.toLowerCase())).size !== values.length;
 }
 
+/** Every term and every alias (ED-D-POJMOVNIK-SRV): each once in the glossary, case aside. */
+const names = (terms: readonly Term[]): string[] =>
+  terms.flatMap((t) => [t.term, ...(t.aliases ?? [])]);
+
+/** An empty list of aliases is kept as none. */
+const keptTerms = (terms: readonly Term[]): Term[] =>
+  terms.map(({ aliases, ...term }) =>
+    aliases === undefined || aliases.length === 0 ? term : { ...term, aliases },
+  );
+
 type Written = Omit<Plan, "updatedAt" | "dues"> & { dues?: Plan["dues"] | undefined };
 
 const isEmpty = (plan: Plan | Written): boolean =>
@@ -82,7 +99,7 @@ function write(state: State, documentId: string, plan: Written, now: Date): Plan
   const stateVersion = versions.stateVersion + 1n;
   // Without dues the deadlines kept stay.
   const dues = plan.dues ?? plansOf(state).get(documentId)?.dues ?? [];
-  const whole = { ...plan, dues };
+  const whole = { ...plan, terms: keptTerms(plan.terms), dues };
   if (isEmpty(whole)) {
     plansOf(state).delete(documentId);
     setVersions(state, documentId, { stateVersion, lastClearedVersion: stateVersion });
@@ -113,7 +130,7 @@ export const WORK_PLAN_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
     const plan = body as Written;
-    if (repeated(plan.purposes.map((p) => p.nodeId)) || repeated(plan.terms.map((t) => t.term))) {
+    if (repeated(plan.purposes.map((p) => p.nodeId)) || repeated(names(plan.terms))) {
       return { error: "invalid_input" };
     }
     return { status: 200, body: unversioned(write(state, params.documentId, plan, now)) };
@@ -129,7 +146,7 @@ export const WORK_PLAN_HANDLERS: Handlers = {
     const { expectedStateVersion, ...plan } = body as Written & { expectedStateVersion: string };
     if (
       repeated(plan.purposes.map((p) => p.nodeId)) ||
-      repeated(plan.terms.map((t) => t.term)) ||
+      repeated(names(plan.terms)) ||
       repeated((plan.dues ?? []).map((d) => d.nodeId)) ||
       !(plan.dues ?? []).every((d) => isDay(d.dueOn))
     ) {
