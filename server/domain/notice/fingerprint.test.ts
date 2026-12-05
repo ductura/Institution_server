@@ -8,6 +8,7 @@ import { canonicalizeJcs } from "../forensics/jcs.ts";
 import {
   NOTICE_FINGERPRINT_FIELDS,
   NOTICE_FINGERPRINT_FORMAT_V1,
+  NOTICE_FINGERPRINT_OPTIONAL_FIELDS,
   NOTICE_TEMPLATE_VERSION,
   noticeFingerprint,
   noticeFingerprintPayload,
@@ -61,6 +62,25 @@ const GOLDEN_EDGE = "ed1f97681a3e115bced99beb26d683f5ed57b59bb3c420602671894db05
 const RANGE_EDGE = { ...BASE, opensAt: "1000-01-01T01:00:00.000Z" };
 const GOLDEN_RANGE_EDGE = "e29ba1fd26110106c3b259ad8116a1a61ea1a1ef2703638a2e332b39fd5cc42c";
 
+// ED-D-SVRHE-SRV: reasons for two purposes BASE does not allow, given out of
+// order, with diacritics, a quote and a backslash. The canonical text below is
+// written by hand as institution.notice_fingerprint writes it; the same hex is
+// asserted in SQL by db/main/tests/322-ai-purpose-reasons.sql.
+const REASONS: NoticeFingerprintInput = {
+  ...BASE,
+  aiPurposeReasons: {
+    translation: 'Prijevod je vlastiti rad: "bez alata" \\ ž.',
+    literature_search: "Izvore tražite samostalno u knjižnici.",
+  },
+};
+const GOLDEN_REASONS = "55c4bd44eccc0e80a3059fdab36c26ce275b07c68a03139be64fbfcd73d04d38";
+const REASONS_CANONICAL =
+  '{"aiPolicy":"partially_allowed","aiPurposeReasons":{"literature_search":"Izvore tražite samostalno u knjižnici.",' +
+  '"translation":"Prijevod je vlastiti rad: \\"bez alata\\" \\\\ ž."},"aiPurposes":["formatting","proofreading"],' +
+  '"dueAt":"2026-11-24T22:59:00.000Z","evidenceProfile":"basic","instructions":"Napišite osvrt na zadani ulomak.",' +
+  '"opensAt":"2026-11-10T08:00:00.000Z","templateVersion":1,"title":"Osvrt na zadani ulomak","wordMax":1200,' +
+  '"wordMin":800,"workType":"essay"}';
+
 const fingerprint = (change: Partial<NoticeFingerprintInput>) =>
   noticeFingerprint({ ...BASE, ...change });
 
@@ -78,6 +98,48 @@ describe("notice fingerprint (DAN-306)", () => {
     expect(await noticeFingerprint(RANGE_EDGE)).toBe(GOLDEN_RANGE_EDGE);
     const sql = readFileSync("db/main/tests/105-notice-fingerprint.sql", "utf8");
     expect(sql).toContain(GOLDEN_RANGE_EDGE);
+  });
+
+  it("ED-D-SVRHE-SRV: absent and empty reasons keep every earlier golden vector", async () => {
+    for (const [input, golden] of [
+      [BASE, GOLDEN_BASE],
+      [EDGE, GOLDEN_EDGE],
+      [RANGE_EDGE, GOLDEN_RANGE_EDGE],
+    ] as const) {
+      expect(await noticeFingerprint({ ...input, aiPurposeReasons: {} })).toBe(golden);
+      expect(await noticeFingerprint({ ...input, aiPurposeReasons: undefined })).toBe(golden);
+    }
+    expect(Object.keys(noticeFingerprintPayload({ ...BASE, aiPurposeReasons: {} }))).toEqual([
+      ...NOTICE_FINGERPRINT_FIELDS,
+    ]);
+  });
+
+  it("ED-D-SVRHE-SRV: reasons enter the fingerprint in code-unit order, the same in SQL", async () => {
+    expect(canonicalizeJcs(noticeFingerprintPayload(REASONS))).toBe(REASONS_CANONICAL);
+    expect(await prefixedSha256(NOTICE_FINGERPRINT_FORMAT_V1, REASONS_CANONICAL)).toBe(
+      GOLDEN_REASONS,
+    );
+    expect(await noticeFingerprint(REASONS)).toBe(GOLDEN_REASONS);
+    expect(Object.keys(noticeFingerprintPayload(REASONS))).toEqual(
+      [...NOTICE_FINGERPRINT_FIELDS, ...NOTICE_FINGERPRINT_OPTIONAL_FIELDS].sort(),
+    );
+    const sql = readFileSync("db/main/tests/322-ai-purpose-reasons.sql", "utf8");
+    expect(sql).toContain(GOLDEN_REASONS);
+    expect(sql).toContain(GOLDEN_BASE);
+  });
+
+  it("ED-D-SVRHE-SRV: each reason, changed alone, changes the fingerprint; its order does not", async () => {
+    const reasons = REASONS.aiPurposeReasons!;
+    const reordered = Object.fromEntries(Object.entries(reasons).reverse());
+    expect(await fingerprint({ aiPurposeReasons: reordered })).toBe(GOLDEN_REASONS);
+    const values = await Promise.all(
+      [
+        { ...reasons, translation: "Prijevod je vlastiti rad." },
+        { translation: reasons.translation! },
+        { ...reasons, transcription: "Bez prijepisa." },
+      ].map((aiPurposeReasons) => fingerprint({ aiPurposeReasons })),
+    );
+    expect(new Set([GOLDEN_BASE, GOLDEN_REASONS, ...values]).size).toBe(5);
   });
 
   it("refuses an instant whose year is outside 1000 to 9999, where SQL and JavaScript write years apart", async () => {

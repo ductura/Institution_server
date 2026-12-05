@@ -41,7 +41,53 @@ export type AssignmentInput = {
   importAllowed: boolean;
   wordMin: number | null;
   wordMax: number | null;
+  /** ED-D-SVRHE-SRV: the reason for each purpose not allowed; absent when none ({} is none). */
+  aiPurposeReasons?: Readonly<Record<string, string>>;
 };
+
+/** The longest reason, in code points, as institution.is_ai_purpose_reasons. */
+const MAX_REASON = 300;
+/** The control and format characters institution.is_plain_label refuses. */
+const REASON_REFUSED =
+  /[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB]/u;
+/** The spaces String.prototype.trim removes that REASON_REFUSED lets through. */
+const EDGE_SPACE =
+  /^[ \u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]|[ \u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]$/u;
+
+function isPurposeReason(value: unknown): value is string {
+  // A lone surrogate is no character: with the u flag only an unpaired half matches.
+  if (typeof value !== "string" || /[\uD800-\uDFFF]/u.test(value)) return false;
+  const length = Array.from(value).length;
+  return (
+    length >= 1 &&
+    length <= MAX_REASON &&
+    !REASON_REFUSED.test(value) &&
+    !EDGE_SPACE.test(value) &&
+    value.normalize("NFC") === value
+  );
+}
+
+/**
+ * The optional aiPurposeReasons (ED-D-SVRHE-SRV): absent is {}; otherwise a
+ * plain object whose keys are purposes the version does not allow, each with
+ * a reason of 1 to 300 characters, NFC, without control characters or edge
+ * spaces. The same rule as institution.is_ai_purpose_reasons; null is 422.
+ */
+function parsePurposeReasons(
+  value: unknown,
+  aiPurposes: readonly string[],
+): Record<string, string> | null {
+  if (value === undefined) return {};
+  if (!isObject(value) || Object.getPrototypeOf(value) !== Object.prototype) return null;
+  const reasons: Record<string, string> = {};
+  for (const [purpose, reason] of Object.entries(value)) {
+    if (!AI_PURPOSES.has(purpose) || aiPurposes.includes(purpose) || !isPurposeReason(reason)) {
+      return null;
+    }
+    reasons[purpose] = reason;
+  }
+  return reasons;
+}
 
 type JsonObject = Record<string, unknown>;
 
@@ -111,7 +157,12 @@ export function parseAssignmentInput(
   // The word range (DAN-229) is optional: an absent key is null, so an older client still creates.
   const range = ["wordMin", "wordMax"].filter((key) => Object.hasOwn(value, key)).length;
   if (wordRangeRequired && range !== 2) return null;
-  if (Object.keys(value).length !== keys.length + range || keys.some((key) => !(key in value)))
+  // The reasons (ED-D-SVRHE-SRV) are optional: an absent key is {}.
+  const reasonsKey = Object.hasOwn(value, "aiPurposeReasons") ? 1 : 0;
+  if (
+    Object.keys(value).length !== keys.length + range + reasonsKey ||
+    keys.some((key) => !(key in value))
+  )
     return null;
   const wordMin = value.wordMin ?? null;
   const wordMax = value.wordMax ?? null;
@@ -153,6 +204,11 @@ export function parseAssignmentInput(
   ) {
     return null;
   }
+  const aiPurposeReasons = parsePurposeReasons(
+    reasonsKey === 1 ? value.aiPurposeReasons : undefined,
+    aiPurposes,
+  );
+  if (aiPurposeReasons === null) return null;
   return {
     title: value.title,
     instructions: value.instructions,
@@ -165,6 +221,7 @@ export function parseAssignmentInput(
     importAllowed: value.importAllowed,
     wordMin,
     wordMax,
+    ...(Object.keys(aiPurposeReasons).length === 0 ? {} : { aiPurposeReasons }),
   };
 }
 
