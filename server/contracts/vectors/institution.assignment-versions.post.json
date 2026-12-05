@@ -39,6 +39,91 @@
       }
     },
     {
+      "name": "published-with-purpose-reasons",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "8c7b6a5d-4e3f-4b2a-8d9c-6e5f4a3b2c01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "expectedVersion": 1,
+          "title": "Izmišljeni zadatak",
+          "instructions": "Izmišljene upute za pisanje.",
+          "workType": "essay",
+          "opensAt": "2026-11-20T08:00:00Z",
+          "dueAt": "2026-12-20T23:59:00+01:00",
+          "aiPolicy": "partially_allowed",
+          "aiPurposes": ["proofreading", "formatting"],
+          "evidenceProfile": "basic",
+          "importAllowed": false,
+          "wordMin": 1500,
+          "wordMax": null,
+          "aiPurposeReasons": {
+            "translation": "Prijevod je vlastiti rad: \"bez alata\" \\ ž.",
+            "literature_search": "Izvore tražite samostalno u knjižnici."
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "body": {
+          "assignmentId": "8c7b6a5d-4e3f-4b2a-8d9c-6e5f4a3b2c01",
+          "versionNo": 2
+        }
+      }
+    },
+    {
+      "name": "purpose-reason-for-an-allowed-purpose",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "8c7b6a5d-4e3f-4b2a-8d9c-6e5f4a3b2c01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "expectedVersion": 1,
+          "title": "Izmišljeni zadatak",
+          "instructions": "Izmišljene upute za pisanje.",
+          "workType": "essay",
+          "opensAt": "2026-11-20T08:00:00Z",
+          "dueAt": "2026-12-20T23:59:00+01:00",
+          "aiPolicy": "partially_allowed",
+          "aiPurposes": ["proofreading", "formatting"],
+          "evidenceProfile": "basic",
+          "importAllowed": false,
+          "wordMin": 1500,
+          "wordMax": null,
+          "aiPurposeReasons": {
+            "proofreading": "Dopuštena svrha nema razlog."
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000060"
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",

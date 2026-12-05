@@ -24,8 +24,8 @@ Oblik plana: `{question, purposes, terms, updatedAt}`.
 
 - `question`: `null` ili jedan redak od 1 do 300 znakova.
 - `purposes`: do 200 `{nodeId, purpose}`; `nodeId` UUID bloka (jednom), `purpose` jedan redak od 1 do 300.
-- `terms`: do 200 `{term, definition, kind}`; `term` redak od 1 do 80 (jednom, velika i mala slova su isto), `definition` redak od 1 do 500, `kind` `term` ili `abbreviation` (D-250 točka 8: kratice su u Pojmovniku).
-- Redak je NFC, bez kontrolnih znakova i bidi kontrole, bez razmaka na rubovima (inače 422). Duplikat bloka ili pojma, više od 200 stavki i nepoznato polje su 422.
+- `terms`: do 200 `{term, definition, kind, aliases?}`; `term` redak od 1 do 80 (jednom, velika i mala slova su isto), `definition` redak od 1 do 500, `kind` `term` ili `abbreviation` (D-250 točka 8: kratice su u Pojmovniku).
+- Redak je NFC, bez kontrolnih znakova i bidi kontrole, bez razmaka na rubovima (inače 422). Duplikat bloka ili pojma, više od 200 stavki i nepoznato polje su 422 (`aliases` je od API-ja 1.245.0 poznato polje pojma, odjeljak „Drugi nazivi pojma”).
 - `updatedAt` je `null` dok plan ne postoji. `GET` bez plana: `{question: null, purposes: [], terms: [], updatedAt: null}`.
 - Tijelo `PUT` do 1 MiB (gornja granica koju shema dopušta u UTF-8).
 
@@ -40,6 +40,17 @@ Zadatak SRV-ED-ROKOVI `srv-ed-rokovi` (Ductus#2063; ED-CIJELI B103, uz B20 i C-1
 - `work.plan.get` i `work.plan.put` ostaju kakvi su bili: rokove ne prikazuju i ne brišu.
 - RPC: `collaboration.get_work_plan_state`, `collaboration.put_work_plan_dues_v` (`SECURITY DEFINER`, samo `ductus_app`); pgTAP `db/main/tests/262-work-plan-dues.sql` i retci u matrici pristupa.
 - Rok dorade ostaje u `work.revision-due.get`, rok predaje u `dueAt` zadatka. Rokovi fakulteta nisu dio ovog ugovora: pravila fakulteta (`institution.faculty-rules.*`) nemaju polje za rok, pa bi to bila promjena sheme pravila i rute administratora (zaseban zadatak).
+
+## Drugi nazivi pojma (ED-D-POJMOVNIK-SRV)
+
+Zadatak ED-D-POJMOVNIK-SRV (Ductus#2064). Status: **aditivno, unatrag kompatibilno** (API 1.245.0). Baza je `20261221690000_plan_term_aliases.sql` (samo blaža `collaboration.is_plan_terms`; nema nove tablice, prava ni RPC-a).
+
+- Pojam smije imati neobavezno polje `aliases`: najviše 10 redaka od 1 do 80 znakova, s istim pravilima kao `term` (NFC, bez kontrolnih znakova i bidi kontrole, bez razmaka na rubovima).
+- U cijelom pojmovniku svaki pojam i svaki drugi naziv postoji samo jednom, bez obzira na velika i mala slova. Drugi naziv jednak svom pojmu, drugom pojmu ili drugom nazivu je 422.
+- `aliases: []` sprema se kao da polja nema. Pojam bez drugih naziva čita se bez polja, pa su odgovori bez drugih naziva bajt po bajt kao prije.
+- Vrijedi na sve četiri rute plana (`work.plan.get`, `work.plan.put`, `work.plan.state.get`, `work.plan.state.put`).
+- **Upis zamjenjuje pojmovnik zajedno s drugim nazivima.** Za razliku od rokova, upis pojma bez `aliases` uklanja njegove spremljene druge nazive, pa stariji uređaj koji polje ne poznaje svakim upisom pojmovnika briše nazive koje je upisao noviji. To je prihvaćeno ponašanje: plan se piše cijeli (načelo „Piše se cijeli”), pojmovnik piše samo web, koji polje dobiva istodobno s ovim ugovorom, a dva uređaja na istom planu već su „zadnji upis vrijedi”. Spajanje po pojmu bi tražilo da poslužitelj uspoređuje pojmove starog i novog upisa, što ugovor svjesno ne radi.
+- pgTAP `db/main/tests/321-plan-term-aliases.sql`; `work-plan.pg.integration.test.ts`; lažni dev-server ima iste slučajeve.
 
 ## Što ugovor ne odlučuje
 

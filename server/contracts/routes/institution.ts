@@ -100,6 +100,30 @@ const Instant = Type.String({
   pattern: `^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|[+-](?:(?:0\\d|1[0-3]):[0-5]\\d|14:00))${END}`,
 });
 
+/**
+ * One reason (ED-D-SVRHE-SRV): 1 to 300 code points, no control or format
+ * character of institution.is_plain_label, no space at either end. NFC is the
+ * server's 422.
+ */
+const PurposeReason = Type.String({
+  pattern: `^(?!\\s)(?:${codePoint("\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB")}){1,300}(?<!\\s)${END}`,
+});
+/** The reasons of the purposes a version does not allow (ED-D-SVRHE-SRV). */
+const PurposeReasons = Type.Object(
+  {
+    formatting: Type.Optional(PurposeReason),
+    proofreading: Type.Optional(PurposeReason),
+    literature_search: Type.Optional(PurposeReason),
+    transcription: Type.Optional(PurposeReason),
+    translation: Type.Optional(PurposeReason),
+  },
+  {
+    additionalProperties: false,
+    description:
+      "ED-D-SVRHE-SRV: the teacher's reason for each AI purpose this version does not allow, keyed by purpose. A purpose in aiPurposes has no reason (422); absent and {} are the same: no reasons. Part of the immutable version. In the notice fingerprint (student.notice.get) only when non-empty: the canonical key order is then aiPolicy, aiPurposeReasons, aiPurposes, dueAt, evidenceProfile, instructions, opensAt, templateVersion, title, wordMax, wordMin, workType, and the keys of aiPurposeReasons are in UTF-16 code-unit order. The reads leave the field out when the version gives no reason.",
+  },
+);
+
 /** The content of an assignment version (create-assignment.ts parseAssignmentInput). */
 const ASSIGNMENT_CONTENT = {
   title: Type.String({ pattern: `^(?:${codePoint("\\u0000")}){1,200}${END}` }),
@@ -132,6 +156,7 @@ const ASSIGNMENT_CONTENT = {
   importAllowed: Type.Boolean(),
   wordMin: WordBound,
   wordMax: WordBound,
+  aiPurposeReasons: Type.Optional(PurposeReasons),
 };
 
 /** What the two writes add to the content (SRV-V13-VRSTA-POST); the reads carry it already. */

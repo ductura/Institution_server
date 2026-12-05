@@ -6,9 +6,11 @@ import { randomBytes, randomUUID } from "node:crypto";
 
 import type { Handlers } from "./server.ts";
 import {
+  keptPurposeReasons,
   normalizeCode,
   parseInstant,
   teachesCourse,
+  validPurposeReasons,
   type Account,
   type AssignmentContent,
   type Assignment,
@@ -211,6 +213,7 @@ export const INSTITUTION_HANDLERS: Handlers = {
         ...{ opensAt: c.opensAt, dueAt: c.dueAt, aiPolicy: c.aiPolicy },
         aiPurposes: c.aiPolicy === "prohibited" ? [] : c.aiPurposes,
         ...{ evidenceProfile: c.evidenceProfile, wordMin: c.wordMin, wordMax: c.wordMax },
+        ...keptPurposeReasons(c.aiPurposeReasons),
         readAt: assignment.read.get(`${account.id}:${assignment.version}`) ?? null,
         acknowledgedAt: acknowledged?.version === assignment.version ? acknowledged.at : null,
         purposeCatalogVersion: 1,
@@ -252,6 +255,7 @@ export const INSTITUTION_HANDLERS: Handlers = {
       importAllowed: body.importAllowed,
       wordMin: body.wordMin,
       wordMax: body.wordMax,
+      ...keptPurposeReasons(body.aiPurposeReasons),
     };
     // UGOVORI-API: the creation's groups, outside tools and summary-only mode stay with the assignment.
     for (const key of ["groupIds", "externalToolsAllowed", "aiSummaryOnly", "isPractice"] as const)
@@ -261,6 +265,7 @@ export const INSTITUTION_HANDLERS: Handlers = {
       return { error: "invalid_input" };
     if (content.aiPolicy === "prohibited" && content.aiPurposes.length > 0)
       return { error: "invalid_input" };
+    if (!validPurposeReasons(content)) return { error: "invalid_input" };
     if (tightens(assignment.content, content)) return { error: "invalid_input" };
     assignment.version += 1;
     assignment.content = content;

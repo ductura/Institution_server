@@ -283,3 +283,43 @@ describe("student notice", () => {
     expect(noticeOf([bare])).toBeNull();
   });
 });
+
+// ED-D-SVRHE-SRV: the reasons of the purposes a version does not allow, a member
+// of the notice fingerprint only when there are any.
+describe("purpose reasons", () => {
+  const REASONS = { translation: "Prijevod je vlastiti rad.", formatting: "Oblikujte sami." };
+
+  it("reads the reasons of the current and the previous version; {} is none", async () => {
+    const { port, seen } = reader(
+      [actorRow(USER)],
+      [row(...PREVIOUS, ["ai_purpose_reasons", REASONS], ["prev_ai_purpose_reasons", {}])],
+    );
+    const read = await port.read(TOKEN, A);
+    if (!read.ok) throw new Error("no notice");
+    expect(read.value.aiPurposeReasons).toEqual(REASONS);
+    expect(read.value.previousVersion).not.toHaveProperty("aiPurposeReasons");
+    expect(seen[1]!.text).toContain("v.ai_purpose_reasons");
+    expect(seen[1]!.text).toContain("p.ai_purpose_reasons AS prev_ai_purpose_reasons");
+    const back = await reader(
+      [actorRow(USER)],
+      [row(...PREVIOUS, ["ai_purpose_reasons", {}], ["prev_ai_purpose_reasons", REASONS])],
+    ).port.read(TOKEN, A);
+    if (!back.ok) throw new Error("no notice");
+    expect(back.value).not.toHaveProperty("aiPurposeReasons");
+    expect(back.value.previousVersion).toMatchObject({ aiPurposeReasons: REASONS });
+  });
+
+  it("reasons it cannot vouch for are row_malformed", async () => {
+    for (const bad of [[], "x", { translation: 1 }, { translation: "" }]) {
+      expect(
+        await reader([actorRow(USER)], [row(["ai_purpose_reasons", bad])]).port.read(TOKEN, A),
+      ).toEqual(fail(STUDENT_NOTICE_ROW_MALFORMED));
+      expect(
+        await reader(
+          [actorRow(USER)],
+          [row(...PREVIOUS, ["prev_ai_purpose_reasons", bad])],
+        ).port.read(TOKEN, A),
+      ).toEqual(fail(STUDENT_NOTICE_ROW_MALFORMED));
+    }
+  });
+});
