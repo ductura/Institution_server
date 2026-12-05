@@ -126,6 +126,7 @@ import {
   createStudentAccessLogRouteFor,
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
   createWebAuthnRoutesFor,
@@ -1167,6 +1168,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createUpcomingDeadlinesRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
+    call: "...createEvidenceLogRoutesFor(databases.main, evidenceDeps)",
+    ids: ["evidence.log-inclusion.get", "evidence.log-consistency.get", "evidence.log-keys.get"],
+    routes: () =>
+      createEvidenceLogRoutesFor(
+        { actorReader: { currentActor: () => Promise.reject(new Error("no database")) } },
+        { payloads: {}, signer: { publicVerificationKey: () => Promise.reject(new Error("no")) } },
+      ).map((r) => r.contract.id),
+  },
+  {
     // Faza 3 readiness: the student's own access log over the main database (DAN-904).
     call: "createStudentAccessLogRouteFor(databases.main)",
     ids: ["student.access-log.get"],
@@ -1542,6 +1553,9 @@ describe("routes the entry point mounts itself", () => {
       "teacher.fast-path.post",
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
+      "evidence.log-inclusion.get",
+      "evidence.log-consistency.get",
+      "evidence.log-keys.get",
       "student.access-log.get",
       ...STUDENT_WRITE_ROUTES,
       "work.autotyper-flag.get",

@@ -1,0 +1,207 @@
+{
+  "route": "evidence.log-consistency.get",
+  "vectors": [
+    {
+      "name": "from-kept-size",
+      "kind": "success",
+      "request": {
+        "query": {
+          "firstSize": "4"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "checkpoint": {
+            "day": "2026-11-21",
+            "note": "ductus.example/log\n7\nEwHyGUNZ6WPOW7SaWmcfuMwpTwQ4JZwvwykkpwkd93Y=\n\n— ductus.example/log OE9b6327wnywBRr3V+ib8eWAhF6sUfsPynAdouKlrQX0eVyTcn0/nztOA/tmaLb1+6fr6WCiXWev9NuTRIesEb/DXww=\n",
+            "treeSize": 7,
+            "rootHash": "1301f2194359e963ce5bb49a5a671fb8cc294f0438259c2fc32924a7091df776"
+          },
+          "firstSize": 4,
+          "proof": ["02a49a5813d4014a21e4ec49b3d0d9aede49fc4d9b2f53f8fb11c400fdba9065"]
+        }
+      }
+    },
+    {
+      "name": "checkpoint-only",
+      "kind": "success",
+      "request": {
+        "query": {
+          "firstSize": "0",
+          "day": "2026-11-20"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "checkpoint": {
+            "day": "2026-11-20",
+            "note": "ductus.example/log\n4\nwXd6w0l8aocNJFXMIkDe/zfFF6Kt/cxHujcL1ngREwM=\n\n— ductus.example/log OE9b65bIbfnyIlbtxLV6E7GpDvxyvkVHDEc9FoFyeIcR5HmY1/uH8ojUT0um2scJP803BTqGzqv9TR/eY6jm0guHYAo=\n",
+            "treeSize": 4,
+            "rootHash": "c1777ac3497c6a870d2455cc2240deff37c517a2adfdcc47ba370bd678111303"
+          },
+          "firstSize": 0,
+          "proof": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "query": {
+          "firstSize": "4"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000e100e06"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "query": {
+          "firstSize": "4"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000e100e07"
+        }
+      }
+    },
+    {
+      "name": "no-checkpoint",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "query": {
+          "firstSize": "4",
+          "day": "2026-11-01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000e100e08"
+        }
+      }
+    },
+    {
+      "name": "first-size-beyond",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "query": {
+          "firstSize": "8"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-00000e100e09"
+        }
+      }
+    },
+    {
+      "name": "first-size-malformed",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "firstSize": "-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000e100e0a"
+        }
+      }
+    },
+    {
+      "name": "log-unreadable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "query": {
+          "firstSize": "4"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000e100e0b"
+        }
+      }
+    }
+  ]
+}
