@@ -136,6 +136,11 @@ it("commits a v4 segment bound to the student's own AI transfer record, and refu
   const db = await createTestDatabase("main", { authority: true });
   try {
     await db.exec(readFileSync(INSTITUTION_FIXTURE, "utf8"));
+    // The fixture has Dora acknowledge only z1's version 1; she opens her work at version 2.
+    await db.exec(`
+      INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+      SELECT a.id, 2, pg_temp.id('dora'), a.institution_id
+      FROM institution.assignment a WHERE a.id = pg_temp.id('z1')`);
     const signer = testSigner(KEY_ID);
     await db.exec("SET LOCAL ROLE ductus_evidence");
     await db.query(
