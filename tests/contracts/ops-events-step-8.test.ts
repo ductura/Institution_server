@@ -674,6 +674,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => createWebAuthnRoutesFor({ withActor: STAND_IN, webauthnCredentials: STAND_IN }, null),
   ],
   ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN)]],
+  // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
+  ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true)]],
   ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],
   ["createWorkExportRouteFor", () => [createWorkExportRouteFor(STAND_IN)]],
