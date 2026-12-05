@@ -25,6 +25,7 @@ import {
   type SessionSpan,
   type SessionWords,
   type SessionWordsBudget,
+  SESSION_WORDS_PAUSE_EVERY,
   type SessionWordsTally,
   tallySessionWords,
   wordChange,
@@ -186,6 +187,26 @@ describe("countSessionWords", () => {
     });
   });
 
+  it("gives the event loop a turn every SESSION_WORDS_PAUSE_EVERY events", async () => {
+    const texts = Array.from({ length: 2 * SESSION_WORDS_PAUSE_EVERY }, (_, i) => `rijec${i} `);
+    const built = await buildV2Work({ texts });
+    const segments = built.segments.map((payload) => JSON.parse(payload) as EvidenceSegment);
+    const session = { from: segments[0]!.observedStartedAt, to: segments.at(-1)!.observedEndedAt };
+    let pauses = 0;
+    const budget: SessionWordsBudget = {
+      limitMs: Number.MAX_SAFE_INTEGER,
+      now: () => 0,
+      pause: () => {
+        pauses += 1;
+        return Promise.resolve();
+      },
+    };
+    expect(await countSessionWords(segments, [session], budget)).toStrictEqual([
+      { ...session, wordsAdded: texts.length, wordsDeleted: 0 },
+    ]);
+    expect(pauses).toBe(2);
+  });
+
   it("gives every later session only its span when a segment is outside all sessions", async () => {
     const sessions = [EACH_ITS_OWN[0]!, EACH_ITS_OWN[2]!];
     expect(await countSessionWords(await work(), sessions)).toStrictEqual([
@@ -334,12 +355,27 @@ describe("createSessionWordsCounter", () => {
     expect(calls).toHaveLength(4);
   });
 
-  it("keeps no counts the time bound cut", async () => {
+  it("keeps a count the time bound cut, so the same head is not replayed again", async () => {
     const { calls, tally } = counting(true);
     const counter = createSessionWordsCounter({ maxEntries: 4, maxConcurrent: 2, tally });
-    await counter.count("glava-a", [], [SPAN]);
-    await counter.count("glava-a", [], [SPAN]);
-    expect(calls).toHaveLength(2);
+    expect(await counter.count("glava-a", [], [SPAN])).toStrictEqual([COUNTED]);
+    expect(await counter.count("glava-a", [], [SPAN])).toStrictEqual([COUNTED]);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("replays a cut head once with the real count, then answers from the cache", async () => {
+    let replays = 0;
+    const segments = await work();
+    const cutting = (all: readonly EvidenceSegment[], sessions: readonly SessionSpan[]) => {
+      replays += 1;
+      // The start and the first segment in time, its event past the bound.
+      const readings = [0, 0];
+      return tallySessionWords(all, sessions, { limitMs: 5, now: () => readings.shift() ?? 10 });
+    };
+    const counter = createSessionWordsCounter({ maxEntries: 4, maxConcurrent: 2, tally: cutting });
+    expect(await counter.count("glava-a", segments, EACH_ITS_OWN)).toStrictEqual(EACH_ITS_OWN);
+    expect(await counter.count("glava-a", segments, EACH_ITS_OWN)).toStrictEqual(EACH_ITS_OWN);
+    expect(replays).toBe(1);
   });
 
   it("gives a cached copy a caller cannot change", async () => {

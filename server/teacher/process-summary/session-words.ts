@@ -27,12 +27,14 @@ import {
  * A word is a run of letters, marks and digits; an apostrophe or a hyphen
  * between two such runs keeps them one word ("tzv.-ne" is two, "e-pošta" one).
  *
- * Counted per recorded change (event): the document is replayed from revision
- * 0 with the same step replayers as the reconstruction at submission, and
- * after every event the words of the top-level blocks it changed are compared
- * with the words of those blocks before it, as multisets. A word that is new
- * counts as added, one that is gone as deleted; editing a word inside counts
- * one of each, and a word moved between the changed blocks counts as neither.
+ * Counted per segment: the document is replayed from revision 0 with the same
+ * step replayers as the reconstruction at submission, and at the end of every
+ * segment the words of the top-level blocks it changed are compared with the
+ * words of those blocks at its start, as multisets. Sessions are unions of
+ * segment spans, so the state at the end of a segment is all a session needs.
+ * A word that is new counts as added, one that is gone as deleted; editing a
+ * word inside counts one of each, a word moved between the changed blocks
+ * counts as neither, and a word typed and removed in one segment as neither.
  *
  * Nothing is guessed. A segment counts only when its replay ends exactly at
  * the hash it records. A session whose start state is not known (a work that
@@ -51,15 +53,26 @@ export type SessionWords = {
   wordsDeleted?: number;
 };
 
-/** How long one count may replay, and the clock it reads (tests pass their own). */
-export type SessionWordsBudget = { limitMs: number; now: () => number };
+/**
+ * How long one count may replay, the clock it reads, and how it gives the
+ * event loop a turn every `SESSION_WORDS_PAUSE_EVERY` events (tests pass their own).
+ */
+export type SessionWordsBudget = {
+  limitMs: number;
+  now: () => number;
+  pause?: () => Promise<void>;
+};
 
 /** The replay of a details request is bounded; past it counts are left out, never 503. */
 export const SESSION_WORDS_BUDGET_MS = 5_000;
 
+/** Events replayed between two turns of the event loop. */
+export const SESSION_WORDS_PAUSE_EVERY = 500;
+
 const DEFAULT_BUDGET: SessionWordsBudget = {
   limitMs: SESSION_WORDS_BUDGET_MS,
   now: () => performance.now(),
+  pause: () => new Promise<void>((resolve) => setImmediate(resolve)),
 };
 
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/gu;
@@ -174,14 +187,15 @@ function sessionOf(sessions: readonly SessionSpan[], segment: EvidenceSegment): 
   );
 }
 
-/** The counts, and whether the time bound cut them (then they are not cached). */
+/** The counts, and whether the time bound cut them. */
 export type SessionWordsTally = { items: SessionWords[]; cutByTime: boolean };
 
 /**
  * Words added and deleted per session, in the order of `sessions`, from the
  * verified segments of one package in chain order. Sessions not counted carry
  * only their span. The time bound is checked before every segment and every
- * event, so one large segment cannot run past it.
+ * event, so one large segment cannot run past it, and the replay gives the
+ * event loop a turn every `SESSION_WORDS_PAUSE_EVERY` events.
  */
 export async function tallySessionWords(
   segments: readonly EvidenceSegment[],
@@ -193,6 +207,8 @@ export async function tallySessionWords(
   const known = sessions.map(() => true);
   const reached = sessions.map(() => false);
 
+  const pause = budget.pause ?? (() => Promise.resolve());
+  let replayed = 0;
   const startedAt = budget.now();
   let cutByTime = false;
   const inTime = () => {
@@ -232,16 +248,12 @@ export async function tallySessionWords(
       continue;
     }
     let current = document;
-    let segmentAdded = 0;
-    let segmentDeleted = 0;
     try {
       for (const event of segment.events) {
+        replayed += 1;
+        if (replayed % SESSION_WORDS_PAUSE_EVERY === 0) await pause();
         if (!inTime()) throw new Error("past the time bound");
-        const next = replayer.apply(current, event);
-        const change = wordChange(current, next);
-        segmentAdded += change.added;
-        segmentDeleted += change.deleted;
-        current = next;
+        current = replayer.apply(current, event);
       }
       const { sha256 } = await digestCanonicalDocumentV2(replayer.toCanonical(current));
       if (sha256 !== segment.finalDocumentHash) throw new Error("final hash differs");
@@ -250,10 +262,11 @@ export async function tallySessionWords(
       replayer = null;
       continue;
     }
+    const change = wordChange(document, current);
     document = current;
     hash = segment.finalDocumentHash;
-    added[index]! += segmentAdded;
-    deleted[index]! += segmentDeleted;
+    added[index]! += change.added;
+    deleted[index]! += change.deleted;
   }
 
   const items = sessions.map(({ from, to }, index) =>
@@ -288,8 +301,10 @@ export type SessionWordsCounter = {
   /**
    * The counts of one package. `head` names its chain: the hash of the last
    * stored segment, which binds the package and every segment before it. The
-   * same head and sessions give the cached counts; with `maxConcurrent` counts
-   * already running, `undefined` (the field is left out of the response).
+   * same head and sessions give the cached counts, also those the time bound
+   * cut (kept marked as cut), so a repeated request never replays again; with
+   * `maxConcurrent` counts already running, `undefined` (the field is left
+   * out of the response).
    */
   count(
     head: string,
@@ -303,7 +318,7 @@ export function createSessionWordsCounter(
   options: SessionWordsCounterOptions,
 ): SessionWordsCounter {
   const tally = options.tally ?? ((segments, sessions) => tallySessionWords(segments, sessions));
-  const cache = new Map<string, SessionWords[]>();
+  const cache = new Map<string, SessionWordsTally>();
   let running = 0;
   return {
     async count(head, segments, sessions) {
@@ -313,18 +328,17 @@ export function createSessionWordsCounter(
         // A Map keeps insertion order: moved to the end, it is the most recently used.
         cache.delete(key);
         cache.set(key, cached);
-        return structuredClone(cached);
+        return structuredClone(cached.items);
       }
       if (running >= options.maxConcurrent) return undefined;
       running += 1;
       try {
-        const { items, cutByTime } = await tally(segments, sessions);
-        // Counts cut by the clock depend on load, not on the evidence: not kept.
-        if (!cutByTime) {
-          cache.set(key, structuredClone(items));
-          while (cache.size > options.maxEntries) cache.delete(cache.keys().next().value!);
-        }
-        return items;
+        const result = await tally(segments, sessions);
+        // A cut count is kept too, marked as cut: replaying the same head again
+        // would cost the whole bound again for the same evidence.
+        cache.set(key, structuredClone(result));
+        while (cache.size > options.maxEntries) cache.delete(cache.keys().next().value!);
+        return result.items;
       } finally {
         running -= 1;
       }
