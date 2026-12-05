@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { SERVER_NODE_FLAGS } from "../../scripts/build/index.ts";
 import { baseDocument, gitShow, type Git } from "../../scripts/index.ts";
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/check-breaking.ts", import.meta.url));
@@ -114,7 +115,10 @@ describe("gitShow and the CLI against a real repository", { timeout: 30_000 }, (
     return git("rev-parse", "HEAD");
   };
   const check = (revision: string) =>
-    spawnSync(process.execPath, [TSX_CLI, SCRIPT, revision], { cwd: dir, encoding: "utf8" });
+    spawnSync(process.execPath, [...SERVER_NODE_FLAGS, TSX_CLI, SCRIPT, revision], {
+      cwd: dir,
+      encoding: "utf8",
+    });
   let empty: string;
   let large: string;
   let unreadable: string;
