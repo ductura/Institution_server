@@ -32,6 +32,8 @@ import {
   dayOf,
   decodeDailyTimeStamp,
   EvidenceLogSourceError,
+  type DailyAnchorAlarm,
+  type DailyAnchorDeps,
   type DailyRootEntriesReader,
   type DailyRootSigner,
   type DailyTimeStampAlarm,
@@ -49,6 +51,8 @@ export const DAILY_ROOT_FAILED_EVENT = "worker.daily_root.pass_failed";
 export const DAILY_ROOT_NOT_CONFIGURED_EVENT = "worker.daily_root.not_configured";
 /** A TSA gave no valid stamp of the day (the job's own alarm). */
 export const DAILY_ROOT_TIME_STAMP_ALARM_EVENT = "worker.daily_root.time_stamp_alarm";
+/** The publication or a witness of the day's checkpoint failed (EVID-JAVNO-SIDRO). */
+export const DAILY_ROOT_ANCHOR_ALARM_EVENT = "worker.daily_root.anchor_alarm";
 /** No stored stamp of the day that began `overdueMs` ago. */
 export const DAILY_ROOT_OVERDUE_EVENT = "worker.daily_root.time_stamp_overdue";
 /** The storage did not answer the overdue check. */
@@ -90,6 +94,12 @@ export type DailyRootWorkerDeps = {
   stamper: DailyTimeStamper | null;
   /** The ids of the configured TSAs, in configuration order. */
   tsaIds: readonly string[];
+  /**
+   * Witnesses and the publication outside our infrastructure (EVID-JAVNO-SIDRO),
+   * without its alarm (the worker logs it); null or absent until the owner
+   * opens the destination.
+   */
+  anchor?: Omit<DailyAnchorDeps, "alarm"> | null;
   log: LogEvent;
   now?: () => Date;
   timers?: DailyRootWorkerTimers;
@@ -227,6 +237,17 @@ export function createDailyRootWorker(deps: DailyRootWorkerDeps): DailyRootWorke
         codes: [...event.codes],
       });
     };
+    // A failed publication leaves the slot open, so the next pass publishes;
+    // a missing witness does not (the next day's checkpoint covers this one).
+    const anchorAlarm = (event: DailyAnchorAlarm): void => {
+      if (event.kind === "publication_failed") incomplete = true;
+      log("warn", DAILY_ROOT_ANCHOR_ALARM_EVENT, {
+        day: event.day,
+        kind: event.kind,
+        witnesses: [...event.witnesses],
+        codes: [...event.codes],
+      });
+    };
     const job = dailyRootJob({
       institutionId,
       origin: deps.origin!,
@@ -234,6 +255,7 @@ export function createDailyRootWorker(deps: DailyRootWorkerDeps): DailyRootWorke
       signer: deps.signer!,
       store: deps.store!,
       timeStamps: { stamper: deps.stamper!, tsaIds: deps.tsaIds, alarm },
+      anchor: deps.anchor ? { ...deps.anchor, alarm: anchorAlarm } : null,
     });
     try {
       const treeSize = await job.execute(new Date(slot), abort.signal);
