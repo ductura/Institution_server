@@ -87,6 +87,12 @@ export type EvidenceCommitDependencies = {
   now?: () => number;
   /** F4S-V4-REPLAY: the bound of the step check (tests pass their own); absent is the default. */
   stepCheckBudget?: CommitStepCheckBudget;
+  /**
+   * ED-D-AITRANSFER-SRV: true only for evidence.commit-four.post, which accepts
+   * a v4 segment (AI transfer only). Absent or false refuses every v4 segment
+   * before storage, as evidence.commit.post always has.
+   */
+  acceptV4?: boolean;
 };
 
 /** A bound of the step check: a limit in milliseconds and the clock it is read on. */
@@ -241,6 +247,13 @@ export function aiTransferLinksOf(segment: EvidenceSegment): EvidenceAiTransferL
   );
 }
 
+/** Whether every v4 feature of the segment is an AI transfer, the one v4 opens. */
+function isOpenV4(segment: EvidenceSegment): boolean {
+  return segment.events.every(
+    (event) => event.source !== "import" && !Object.hasOwn(event, "pasteOrigin"),
+  );
+}
+
 async function prepareAndCommit(
   deps: EvidenceCommitDependencies,
   token: string,
@@ -345,6 +358,13 @@ async function prepareAndCommit(
     payloadBytes: verified.byteLength,
   };
   if (!isEvidenceSegmentDescriptorV2(descriptor)) return { status: "invalid" };
+  // ED-D-AITRANSFER-SRV (contract evidence-segment-v4, binding rules): v4 is
+  // open on evidence.commit-four.post only (acceptV4), and for AI transfer only, whose link the commit RPC checks against its
+  // record (20261220490000). An import link and pasteOrigin have no binding
+  // check or verdict at acceptance yet, so they stay refused before storage.
+  if (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 && (deps.acceptV4 !== true || !isOpenV4(s))) {
+    return { status: "invalid" };
+  }
   // F4S-07: no segment observed after the server's clock plus the bound.
   const now = (deps.now ?? Date.now)();
   if (!(Date.parse(s.observedEndedAt) <= now + MAX_OBSERVED_AHEAD_MS)) {

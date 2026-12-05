@@ -272,15 +272,19 @@ export function evidenceSchemaForEvents(
 }
 
 /**
- * The schemas a segment descriptor and a receipt may name. v4 is not among
- * them yet: until the descriptor and reservation migration (contract step 2)
- * the server refuses a v4 segment as `invalid` before it stores anything,
- * even though the shared segment check reads v4.
+ * The schemas a segment descriptor and a receipt may name: v2, v3 and v4.
+ * v4 is accepted since its descriptor and link migration
+ * (20261220490000 and 20261221070000, SRV-1809): the commit RPC validates the
+ * v4 descriptor as v3, checks every AI transfer link against its record in
+ * the commit's transaction, and the receipt names the schema the client sent
+ * (ED-D-AITRANSFER-SRV).
  */
-export function isEvidenceSegmentSchema(
-  value: unknown,
-): value is typeof EVIDENCE_SEGMENT_SCHEMA_V2 | typeof EVIDENCE_SEGMENT_SCHEMA_V3 {
-  return value === EVIDENCE_SEGMENT_SCHEMA_V2 || value === EVIDENCE_SEGMENT_SCHEMA_V3;
+export function isEvidenceSegmentSchema(value: unknown): value is EvidenceSegmentSchema {
+  return (
+    value === EVIDENCE_SEGMENT_SCHEMA_V2 ||
+    value === EVIDENCE_SEGMENT_SCHEMA_V3 ||
+    value === EVIDENCE_SEGMENT_SCHEMA_V4
+  );
 }
 
 /**
