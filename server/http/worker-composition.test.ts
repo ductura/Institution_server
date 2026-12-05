@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   createPackageCheckpointRecorder,
+  witnessVerifierKey,
   type ReconstructionCheckpointStore,
 } from "../evidence/index.ts";
 import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
@@ -18,6 +19,9 @@ import { buildV4Work, type V4Work } from "../../test-support/v4-work/index.ts";
 import {
   checkpointReplayerFor,
   createWorkerProcess,
+  WORKER_ANCHOR_PUBLISH_TOKEN_VARIABLE,
+  WORKER_ANCHOR_PUBLISH_URL_VARIABLE,
+  WORKER_ANCHOR_WITNESSES_VARIABLE,
   WORKER_DAILY_ROOT_ORIGIN_VARIABLE,
   WORKER_EVIDENCE_DOMAIN_VARIABLE,
   workerEnvironmentProblems,
@@ -103,6 +107,32 @@ describe("workerEnvironmentProblems", () => {
     expect(problems).toHaveLength(count);
     expect(JSON.stringify(problems)).not.toContain("izmisljeno");
     expect(JSON.stringify(problems)).not.toContain("nije-uuid");
+  });
+
+  it("names an anchor configuration problem without its value (EVID-JAVNO-SIDRO)", () => {
+    const cases: Record<string, string>[] = [
+      { [WORKER_ANCHOR_PUBLISH_URL_VARIABLE]: "http://anchor.invalid/izmisljeno" },
+      { [WORKER_ANCHOR_WITNESSES_VARIABLE]: "[]" },
+      { [WORKER_ANCHOR_PUBLISH_TOKEN_VARIABLE]: "izmisljeno" },
+      {
+        [WORKER_ANCHOR_PUBLISH_URL_VARIABLE]: "https://anchor.invalid/log",
+        [WORKER_ANCHOR_WITNESSES_VARIABLE]: JSON.stringify([
+          { vkey: "witness.invalid/izmisljeno+00000000+AAAA", url: "https://witness.invalid" },
+        ]),
+      },
+    ];
+    for (const extra of cases) {
+      const problems = workerEnvironmentProblems({ ...ENV, ...extra });
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toMatch(/^anchor configuration: [a-z_]+$/u);
+      expect(JSON.stringify(problems)).not.toContain("izmisljeno");
+    }
+    expect(
+      workerEnvironmentProblems({
+        ...ENV,
+        [WORKER_ANCHOR_PUBLISH_URL_VARIABLE]: "https://anchor.invalid/log",
+      }),
+    ).toEqual([]);
   });
 
   it("a bad configuration builds no worker", () => {
@@ -477,7 +507,7 @@ describe("daily checkpoint worker of the process", () => {
     };
   }
 
-  function buildDaily(env: Record<string, string>) {
+  function buildDaily(env: Record<string, string>, anchorFetch?: typeof fetch) {
     const { database, statements } = fakeDatabase();
     const base = database.query.getMockImplementation()!;
     database.query.mockImplementation(async (text: string, values: unknown[] = []) => {
@@ -509,6 +539,7 @@ describe("daily checkpoint worker of the process", () => {
       log: (level, event, fields) => lines.push({ level, event, fields }),
       closeDatabase: async () => undefined,
       tsaClient: { fetch: tsaFetch, sleep: async () => undefined },
+      ...(anchorFetch ? { anchorFetch } : {}),
     });
     return { process, statements, lines, tsaFetch };
   }
@@ -534,6 +565,49 @@ describe("daily checkpoint worker of the process", () => {
         missing: ["origin"],
       },
     );
+    await process.stop();
+  });
+
+  // EVID-JAVNO-SIDRO: the destination and witnesses come only from the operator's variables.
+  it("with a destination publishes the day's note and asks the witness through the injected fetch", async () => {
+    const { publicKey } = generateKeyPairSync("ed25519");
+    const vkey = witnessVerifierKey({
+      name: "witness.invalid/w1",
+      publicKey: new Uint8Array(publicKey.export({ format: "der", type: "spki" }).subarray(12)),
+    });
+    const calls: { url: string; method: string; body: string }[] = [];
+    const anchorFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), method: init?.method ?? "", body: String(init?.body ?? "") });
+      // The witness is down; the destination takes the note.
+      return new Response(null, { status: init?.method === "PUT" ? 201 : 503 });
+    });
+    const { process, lines } = buildDaily(
+      {
+        ...CHECKPOINT_ENV,
+        [WORKER_ANCHOR_PUBLISH_URL_VARIABLE]: "https://anchor.invalid/log/",
+        [WORKER_ANCHOR_WITNESSES_VARIABLE]: JSON.stringify([
+          { vkey, url: "https://witness.invalid/w1" },
+        ]),
+      },
+      anchorFetch as typeof fetch,
+    );
+    await process.dailyRoot.runPass();
+    expect(calls.map((c) => [c.method, c.url.replace(/\d{4}-\d{2}-\d{2}/u, "DAY")])).toEqual([
+      ["POST", "https://witness.invalid/w1/add-checkpoint"],
+      ["PUT", "https://anchor.invalid/log/DAY.checkpoint"],
+    ]);
+    expect(calls[0]!.body.startsWith("old 0\n\nductus.example/log\n1\n")).toBe(true);
+    expect(calls[1]!.body.startsWith("ductus.example/log\n1\n")).toBe(true);
+    const alarm = lines.find((l) => l.event === "worker.daily_root.anchor_alarm");
+    expect(alarm?.fields).toMatchObject({ kind: "witness_missing", codes: ["witness_http_error"] });
+    await process.stop();
+  });
+
+  it("without a destination never reaches the anchor's network", async () => {
+    const anchorFetch = vi.fn(async () => new Response(null, { status: 201 }));
+    const { process } = buildDaily(CHECKPOINT_ENV, anchorFetch as typeof fetch);
+    await process.dailyRoot.runPass();
+    expect(anchorFetch).not.toHaveBeenCalled();
     await process.stop();
   });
 });

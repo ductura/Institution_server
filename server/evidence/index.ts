@@ -153,6 +153,16 @@ export {
   type EvidenceDomainInstitution,
   type WorkerEvidenceLogSource,
 } from "./daily-root/index.ts";
+// EVID-JAVNO-SIDRO: witnesses and the publication of the daily checkpoint (worker composition).
+export {
+  parseWitnessVerifierKey,
+  witnessVerifierKey,
+  type DailyAnchorAlarm,
+  type DailyAnchorDeps,
+  type DailyPublisherPort,
+  type DailyWitnessPort,
+  type WitnessKey,
+} from "./daily-root/index.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the log (RFC 9162) and the keys.
 export {
   createEvidenceLogProofs,

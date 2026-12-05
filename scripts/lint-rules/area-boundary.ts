@@ -30,6 +30,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   // F4-PM2-R21-SRV (M8.11): the cloud-drive port; fetch is injected by http.
   "external/cloud-drive": [],
   "external/tsa": [],
+  // EVID-JAVNO-SIDRO: the publication and witnesses of the daily checkpoint; fetch is injected by http.
+  "external/anchor": [],
   traffic: ["settings", "log", "metrics"],
   session: ["settings", "log", "metrics", "domain", "database", "external/srce-auth"],
   roles: ["settings", "log", "metrics", "domain", "contracts", "database"],
@@ -78,6 +80,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     // EVID-ZIG-PREDAJE: the composition of the submission receipt stamper; fetch is injected by http.
     // EVID-DNEVNI-ZIG: the worker composition passes the TSA stamper to the daily checkpoint job.
     "external/tsa",
+    // EVID-JAVNO-SIDRO: the worker composition passes the publisher and witness clients to the daily job.
+    "external/anchor",
     "identity",
     "import",
     // The composition of the worker process (F4-PM2-R01B, D-71, D-102); the web process builds no worker.

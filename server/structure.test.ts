@@ -19,6 +19,7 @@ const TEMPLATE_AREAS = [
   "external/email",
   "external/srce-auth",
   "external/tsa",
+  "external/anchor",
   "test-server",
   "roles",
   "legal",

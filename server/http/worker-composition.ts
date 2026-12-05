@@ -24,9 +24,17 @@ import {
   createWorkerEvidenceLogSource,
   createWorkerReconstructionCheckpointStore,
   isCheckpointOrigin,
+  parseWitnessVerifierKey,
+  type DailyAnchorDeps,
   type DailyRootSigner,
   type DailyTimeStamper,
 } from "../evidence/index.ts";
+import {
+  createNotePublisher,
+  createWitnessClient,
+  parseAnchorConfig,
+  type AnchorFetch,
+} from "../external/anchor/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
@@ -72,6 +80,16 @@ const DOCUMENT_SCHEMA_V4 = 4;
  * job does not run and every pass of its worker writes `not_configured`.
  */
 export const WORKER_DAILY_ROOT_ORIGIN_VARIABLE = "WORKER_DAILY_ROOT_ORIGIN";
+/**
+ * EVID-JAVNO-SIDRO: where the day's checkpoint is published outside our
+ * infrastructure (an https prefix), an optional bearer token for it, and the
+ * witnesses as JSON `[{ "vkey": "<signed-note verifier key>", "url": "https://…" }]`.
+ * All optional: the owner opens the destination, and until the URL is set
+ * nothing is published and no witness is asked.
+ */
+export const WORKER_ANCHOR_PUBLISH_URL_VARIABLE = "WORKER_ANCHOR_PUBLISH_URL";
+export const WORKER_ANCHOR_PUBLISH_TOKEN_VARIABLE = "WORKER_ANCHOR_PUBLISH_TOKEN";
+export const WORKER_ANCHOR_WITNESSES_VARIABLE = "WORKER_ANCHOR_WITNESSES";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** What is wrong with the worker's configuration, without a value; empty for a good one. */
@@ -85,6 +103,9 @@ export function workerEnvironmentProblems(env: Env): string[] {
   const origin = env[WORKER_DAILY_ROOT_ORIGIN_VARIABLE];
   if (origin !== undefined && !isCheckpointOrigin(origin))
     problems.push(`${WORKER_DAILY_ROOT_ORIGIN_VARIABLE} is not a checkpoint origin`);
+  const anchor = anchorOf(env, fetch);
+  if (anchor.status === "invalid")
+    for (const problem of anchor.problems) problems.push(`anchor configuration: ${problem}`);
   return problems;
 }
 
@@ -142,12 +163,40 @@ export type WorkerProcessOptions = {
    * platform's. Only reached with an origin set; tests pass fakes.
    */
   readonly tsaClient?: Partial<Pick<TsaClientDeps, "fetch" | "now" | "sleep">>;
+  /** The network call of the anchor's publisher and witnesses; absent is the platform's. */
+  readonly anchorFetch?: AnchorFetch;
   /**
    * The logs database's chain check; absent is the reader login's
    * (LOGS_READER_DATABASE_URL) when the variable is set, otherwise none.
    */
   readonly logsChainCheck?: LogsChainCheckPort | null;
 };
+
+type AnchorParts =
+  | { status: "off" }
+  | { status: "invalid"; problems: string[] }
+  | { status: "on"; anchor: Omit<DailyAnchorDeps, "alarm"> };
+
+/** The anchor of the daily checkpoint from the environment (EVID-JAVNO-SIDRO). */
+function anchorOf(env: Env, fetchPort: AnchorFetch): AnchorParts {
+  const parsed = parseAnchorConfig({
+    publishUrl: env[WORKER_ANCHOR_PUBLISH_URL_VARIABLE],
+    publishToken: env[WORKER_ANCHOR_PUBLISH_TOKEN_VARIABLE],
+    witnesses: env[WORKER_ANCHOR_WITNESSES_VARIABLE],
+  });
+  if (parsed.status !== "on") return parsed;
+  const keys = parsed.config.witnesses.map((witness) => parseWitnessVerifierKey(witness.vkey));
+  if (keys.some((key) => key === null))
+    return { status: "invalid", problems: ["witness_key_invalid"] };
+  return {
+    status: "on",
+    anchor: {
+      witnesses: keys.filter((key) => key !== null),
+      addCheckpoint: createWitnessClient(parsed.config.witnesses, { fetch: fetchPort }),
+      publish: createNotePublisher(parsed.config, { fetch: fetchPort }),
+    },
+  };
+}
 
 /** The signer, when it can also name its public key (the checkpoint is checked before it is stored). */
 function dailyRootSignerOf(signer: object): DailyRootSigner | null {
@@ -264,6 +313,8 @@ export function createWorkerProcess(
 
   // EVID-DNEVNI-ZIG: the daily checkpoint and its time stamps, run by this process.
   const logSource = createWorkerEvidenceLogSource({ query, evidenceDomainId });
+  // EVID-JAVNO-SIDRO: off until the owner opens the destination (checked valid above).
+  const anchorParts = anchorOf(env, options.anchorFetch ?? fetch);
   const dailyRoot = createDailyRootWorker({
     institution: logSource.institution,
     readEntries: logSource.readEntries,
@@ -272,6 +323,7 @@ export function createWorkerProcess(
     origin: env[WORKER_DAILY_ROOT_ORIGIN_VARIABLE] ?? null,
     stamper: dailyTimeStamperOf(options.tsaClient ?? {}),
     tsaIds: PILOT_TSA_CONFIG.tsas.map((tsa) => tsa.id),
+    anchor: anchorParts.status === "on" ? anchorParts.anchor : null,
     log,
   });
 
