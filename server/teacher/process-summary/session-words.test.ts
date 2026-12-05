@@ -363,7 +363,7 @@ describe("createSessionWordsCounter", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("replays a cut head once with the real count, then answers from the cache", async () => {
+  it("keeps the span-only result of a real count the time bound cut, without a second replay", async () => {
     let replays = 0;
     const segments = await work();
     const cutting = (all: readonly EvidenceSegment[], sessions: readonly SessionSpan[]) => {

@@ -69,9 +69,11 @@ const processSummaryDetailsPost = defineRoute({
         ),
         // PRIKAZ-RADA-SRV-RIJECI-SESIJE (D-317): one item per session, in the order
         // of `summary.sessions.items`, with the same span. Words added and deleted,
-        // counted per recorded change from revision 0; raw counts only, the client
-        // derives anything else. A session whose start is not known, or that the
-        // bounded replay does not reach, carries only its span, never a guess.
+        // replayed from revision 0 and counted per segment, between its start and
+        // its end, so a word written and deleted within one segment counts as
+        // neither; raw counts only, the client derives anything else. A session
+        // whose start is not known, or that the bounded replay does not reach,
+        // carries only its span, never a guess.
         sessionWords: Type.Optional(
           Type.Array(
             closed({
