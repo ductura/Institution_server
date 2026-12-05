@@ -5125,6 +5125,42 @@
   },
   {
     "route": "collaboration.comments.post",
+    "name": "created-with-suggestion",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "action": "create"
+      },
+      "body": {
+        "anchor": {
+          "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
+          "quote": "izmišljeni odlomak",
+          "prefix": "",
+          "suffix": " teksta",
+          "startHint": 10,
+          "endHint": 28
+        },
+        "body": "Izmišljeni komentar s prijedlogom.",
+        "documentId": "izmisljeni-rad-0001",
+        "revision": 3,
+        "suggestion": "izmišljeni drugi odlomak"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c06"
+      }
+    }
+  },
+  {
+    "route": "collaboration.comments.post",
     "name": "created-general",
     "request": {
       "headers": {
@@ -5249,7 +5285,12 @@
             "round": 2,
             "mandatory": true,
             "confirmed": false,
-            "also": []
+            "also": [],
+            "suggestion": {
+              "suggestionId": "5c4b3a29-1807-4f6e-9d5c-4b3a29180701",
+              "text": "izmišljeni drugi odlomak",
+              "state": "pending"
+            }
           },
           {
             "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
@@ -5267,7 +5308,8 @@
             "round": 2,
             "mandatory": false,
             "confirmed": false,
-            "also": []
+            "also": [],
+            "suggestion": null
           },
           {
             "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c04",
@@ -5285,7 +5327,8 @@
             "round": null,
             "mandatory": false,
             "confirmed": false,
-            "also": []
+            "also": [],
+            "suggestion": null
           }
         ]
       }
@@ -54256,7 +54299,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.243.0",
+        "apiVersion": "1.244.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -54272,7 +54315,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.243.0",
+        "apiVersion": "1.244.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7020);
+SELECT plan(7042);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3606,6 +3606,32 @@ SELECT is(coalesce(substr(pg_temp.ask(a.actor, format($q$ SELECT collaboration.a
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
     WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
   format('F4S-PRISTUP: collaboration.add_comment_thread_place, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- 8e. 321-comment-suggestion.sql (ED-D-PRIJEDLOG-SRV, 20261221680000): a
+-- comment with a suggestion and the list with it. Anybody without a relation
+-- to the work is refused by the comment (ZD403); the student owner passes the
+-- comment and is refused by the suggestion (ZD403), and nothing stays. Ana's
+-- work here has only revision 0, which no comment names, so Vesna stops at
+-- the revision (ZD422); her suggestion is written, linked and listed in 321.
+-- The list is the comments' own: the two sides of the work read it.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.create_suggestion_comment('doc-ana-z1',
+    'Izmišljeni komentar s prijedlogom.',
+    '{"nodeId":"aaaaaaaa-0000-4000-8000-000000000003","quote":"Prvi","prefix":"","suffix":"","startHint":0,"endHint":4}'::jsonb,
+    NULL, 'Drugi', repeat('0', 64))::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.create_suggestion_comment, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comments_v2('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_comments_v2, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;

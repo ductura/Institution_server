@@ -61,6 +61,22 @@ const TextAnchor = closed({
   endHint: Hint,
 });
 
+/**
+ * ED-D-PRIJEDLOG-SRV: the text that replaces the anchor's quote, 0 to 2000
+ * code points; empty removes the quote. NFC, no control and no bidi
+ * character and a text other than the quote stay the server's (422). As
+ * SuggestionText of collaboration-suggestions.ts, which imports this module.
+ */
+const CommentSuggestionText = Type.String({
+  pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,2000}${END}`,
+  description:
+    "ED-D-PRIJEDLOG-SRV: only a teacher of the work, only on a thread with an anchor. The same call writes the thread and a suggestion of this text for the anchor's quote (collaboration.suggestions), bound to the live state the anchor was checked on; the student owner decides it with /api/v1/suggestions/accept or /reject. A student is 403; a text equal to the quote is 422; a submitted work, a live state that changed and the 500th suggestion of the work are 409. Nothing is written on any refusal.",
+});
+/** A suggestion id: a lowercase UUID, as the database writes it. */
+const CommentSuggestionId = Type.String({
+  pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+});
+
 /** One body per action; the action in the path picks which one the server reads. */
 const COMMENT_BODIES = [
   closed({
@@ -68,6 +84,7 @@ const COMMENT_BODIES = [
     body: CommentBody,
     documentId: WorkId,
     revision: NewThreadRevision,
+    suggestion: Type.Optional(CommentSuggestionText),
   }),
   closed({ body: CommentBody, threadId: Id }),
   closed({ threadId: Id }),
@@ -137,6 +154,23 @@ const commentView = (standing: boolean) =>
         description:
           "SRV-ED-KOM-VISE-MJESTA (D56): the further places of the thread (text anchors, as anchor), in the order the teacher added them (collaboration.comment-place.post). On the opening comment (position 1), like anchor; an empty array on every other comment and on a thread with one place.",
       }),
+    ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    suggestion: Type.Optional(
+      Type.Union(
+        [
+          closed({
+            suggestionId: CommentSuggestionId,
+            text: Type.String(),
+            state: literals(["pending", "accepted", "rejected"]),
+          }),
+          Type.Null(),
+        ],
+        {
+          description:
+            "ED-D-PRIJEDLOG-SRV: the suggestion written with the thread (create with suggestion), on the opening comment (position 1): its id for /api/v1/suggestions/accept and /reject, its text and its state, also after the student owner decided it. It is for the thread's own anchor, not for a further place. Null on every other comment and on a thread without one.",
+        },
+      ),
     ),
   });
 

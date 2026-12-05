@@ -290,6 +290,8 @@ export type DevSuggestion = {
   state: "pending" | "accepted" | "rejected";
   readonly createdWindow: string;
   decidedWindow: string | null;
+  /** ED-D-PRIJEDLOG-SRV: the comment thread it was written with, if any. */
+  readonly threadId?: string;
 };
 
 /** SRV-ED43-DORADA-POSALJI: one sent round of a work, with the counters of the open requests it answered. */

@@ -178,6 +178,79 @@ it.each([{ quote: "odsjeci" }, { nodeId: ID }, { prefix: "drukčiji " }])(
   },
 );
 
+// ED-D-PRIJEDLOG-SRV: the thread and its suggestion in one call, bound to the
+// live state the anchor was checked on; an empty text is a suggestion too.
+it.each(["drugi odlomak", ""])(
+  "creates a thread with the suggestion %j on the checked state",
+  async (suggestion) => {
+    query
+      .mockResolvedValueOnce({
+        rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+        rowCount: 1,
+      })
+      .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+    const result = await post("create", { ...INPUT, revision: 3, suggestion });
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({ id: ID });
+    expect(query.mock.calls).toEqual([
+      [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+      [
+        expect.stringContaining("collaboration.create_suggestion_comment("),
+        [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3, suggestion, HASH],
+      ],
+    ]);
+  },
+);
+
+it("writes no suggestion when the anchor no longer matches", async () => {
+  query.mockResolvedValueOnce({
+    rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+    rowCount: 1,
+  });
+  const anchor = { ...INPUT.anchor, quote: "odsjeci" };
+  expect((await post("create", { ...INPUT, anchor, suggestion: "x" })).status).toBe(409);
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  ["a line break", "drugi\nodlomak"],
+  ["a control character", "drugi\u0007odlomak"],
+  ["a bidi character", "drugi\u202eodlomak"],
+  ["a text not in NFC", "e\u0301"],
+  ["2001 code points", "📚".repeat(2001)],
+  ["a number", 7],
+  ["null", null],
+])("refuses a suggestion with %s before the database", async (_what, suggestion) => {
+  expect((await post("create", { ...INPUT, revision: 3, suggestion })).status).toBe(422);
+  expect(actor).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["create", { ...INPUT, anchor: null, revision: 3 }],
+  ["reply", { threadId: ID, body: INPUT.body }],
+  ["list", { documentId: INPUT.documentId }],
+] as const)("refuses a suggestion in a %s body it does not belong to", async (action, payload) => {
+  expect((await post(action, { ...payload, suggestion: "drugi" })).status).toBe(422);
+  expect(actor).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["ZD403", 403, "forbidden"],
+  ["ZD409", 409, "conflict"],
+  ["ZD422", 422, "invalid_input"],
+] as const)("answers the database's %s for a suggestion as %i", async (code, status, problem) => {
+  query
+    .mockResolvedValueOnce({
+      rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+      rowCount: 1,
+    })
+    .mockRejectedValueOnce(Object.assign(new Error("private detail"), { code }));
+  const result = await post("create", { ...INPUT, revision: 3, suggestion: "drugi odlomak" });
+  expect(result.status).toBe(status);
+  expect(await result.json()).toMatchObject({ code: problem });
+  expect(query).toHaveBeenCalledTimes(2);
+});
+
 it("creates a general comment without reading the work", async () => {
   query.mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
   expect((await post("create", { ...INPUT, anchor: null, revision: 1 })).status).toBe(200);
@@ -278,11 +351,49 @@ const FURTHER_PLACE = {
   startHint: 4,
   endHint: 16,
 };
+// ED-D-PRIJEDLOG-SRV: the suggestion written with a thread, in its three columns.
+const SUGGESTION = {
+  suggestionId: "5c4b3a29-1807-4f6e-9d5c-4b3a29180701",
+  text: "drugi odlomak",
+  state: "accepted",
+} as const;
 const THREADS = [
-  { kind: "must", revision: 3, round: 3, mandatory: true, confirmed: true, also: [FURTHER_PLACE] },
-  { kind: "q", revision: 2, round: 2, mandatory: false, confirmed: false, also: [] },
-  { kind: null, revision: 1, round: 1, mandatory: false, confirmed: false, also: [] },
-  { kind: "must", revision: null, round: null, mandatory: true, confirmed: false, also: [] },
+  {
+    kind: "must",
+    revision: 3,
+    round: 3,
+    mandatory: true,
+    confirmed: true,
+    also: [FURTHER_PLACE],
+    suggestion: SUGGESTION,
+  },
+  {
+    kind: "q",
+    revision: 2,
+    round: 2,
+    mandatory: false,
+    confirmed: false,
+    also: [],
+    suggestion: null,
+  },
+  {
+    kind: null,
+    revision: 1,
+    round: 1,
+    mandatory: false,
+    confirmed: false,
+    also: [],
+    suggestion: null,
+  },
+  {
+    kind: "must",
+    revision: null,
+    round: null,
+    mandatory: true,
+    confirmed: false,
+    also: [],
+    suggestion: null,
+  },
 ] as const;
 const expectedList = (isOwn: boolean) =>
   THREADS.map((t, i) => ({
@@ -294,8 +405,11 @@ const expectedList = (isOwn: boolean) =>
   }));
 const listedRows = () =>
   some(
-    expectedList(false).map(({ round: _round, mandatory: _mandatory, ...row }) => ({
+    expectedList(false).map(({ round: _round, mandatory: _mandatory, suggestion, ...row }) => ({
       ...row,
+      suggestionId: suggestion?.suggestionId ?? null,
+      suggestionText: suggestion?.text ?? null,
+      suggestionState: suggestion?.state ?? null,
       createdWindow: new Date(LIST_WINDOW),
       // node-postgres gives a bigint as a string.
       revision: row.revision === null ? null : String(row.revision),
@@ -346,11 +460,45 @@ it.each([
     expect(await result.json()).toEqual({ comments: expectedList(false) });
     expect(actor.mock.calls).toEqual([[token]]);
     expect(query.mock.calls).toEqual([
-      [expect.stringContaining("collaboration.list_comments("), [INPUT.documentId]],
+      [expect.stringContaining("collaboration.list_comments_v2("), [INPUT.documentId]],
       ...calls.map(([rpc, args]) => [expect.stringContaining(rpc), args]),
     ]);
   },
 );
+
+it("lists a pending suggestion with its thread and null on a row without one", async () => {
+  query.mockResolvedValueOnce(
+    some([
+      {
+        ...base,
+        createdWindow: new Date(LIST_WINDOW),
+        kind: null,
+        revision: null,
+        suggestionId: SUGGESTION.suggestionId,
+        suggestionText: "",
+        suggestionState: "pending",
+      },
+      {
+        ...base,
+        position: 2,
+        createdWindow: new Date(LIST_WINDOW),
+        kind: null,
+        revision: null,
+        suggestionId: null,
+        suggestionText: null,
+        suggestionState: null,
+      },
+    ]),
+  );
+  const result = await post("list", { documentId: INPUT.documentId });
+  expect(result.status).toBe(200);
+  const { comments } = (await result.json()) as { comments: Record<string, unknown>[] };
+  expect(comments.map((comment) => comment.suggestion)).toEqual([
+    { suggestionId: SUGGESTION.suggestionId, text: "", state: "pending" },
+    null,
+  ]);
+  expect(comments[0]).not.toHaveProperty("suggestionId");
+});
 
 it("reads no submissions when no thread has a revision", async () => {
   query.mockResolvedValueOnce(listRows([{ kind: "must", revision: null }]));
