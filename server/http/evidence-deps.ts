@@ -186,10 +186,15 @@ export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplaye
   return null;
 };
 
-/** The commit route over the main database and this process's signer and storage. */
+/**
+ * The commit route over the main database and this process's signer and
+ * storage. `segmentFour` is evidence.commit-four.post, the one path that
+ * accepts a v4 segment (ED-D-AITRANSFER-SRV); absent is evidence.commit.post.
+ */
 export function createEvidenceCommitRouteFor(
   main: Databases["main"],
   deps: EvidenceIngestDependencies,
+  segmentFour = false,
 ): Route {
   const committer = createEvidenceCommitter(main.withActor, deps.signer);
   return createEvidenceCommitRoute({
@@ -200,8 +205,10 @@ export function createEvidenceCommitRouteFor(
       payloads: deps.payloads,
       history: createEvidenceCommitHistory(main.withActor),
       textReplayerOf,
+      acceptV4: segmentFour,
     }),
     asyncSigning: deps.asyncSigning === true,
+    segmentFour,
   });
 }
 

@@ -95,45 +95,55 @@ export const HybridSignature = closed({
   }),
 });
 
-/** SignedEvidenceReceiptV2 (server/domain/forensics/evidence-receipt.ts). */
-const SignedReceipt = closed({
-  payload: closed({
-    receiptSchema: Type.Literal("ductus-evidence-receipt-v2"),
-    receiptId: Text(256),
-    evidencePackageId: Text(256),
-    documentId: Text(256),
-    sessionId: Text(256),
-    segmentId: Text(256),
-    segmentHash: Sha256,
-    predecessorSegmentHash: Type.Union([Sha256, Type.Null()]),
-    previousReceiptId: Type.Union([Text(256), Type.Null()]),
-    // isEvidenceSegmentSchema: a receipt names v2 or v3 only.
-    evidenceSchema: Type.Union([
-      Type.Literal("ductus-evidence-segment-v2"),
-      Type.Literal("ductus-evidence-segment-v3"),
-    ]),
-    evidenceProfileId: Text(120),
-    sequenceFrom: Positive,
-    sequenceTo: Positive,
-    eventCount: Positive,
-    payloadBytes: Positive,
-    acceptedAt: Minute,
-    revision: Positive,
-    clientTransactionId: TransactionId,
-    evidenceDomainId: UuidV4,
-    principalId: UuidV4,
-  }),
-  payloadDigestSha256: Sha256,
-  // D-92: pure Ed25519, 64 raw bytes in unpadded base64url.
-  signature: closed({
-    algorithm: Type.Literal("Ed25519"),
-    keyId: Text(2048),
-    keyVersion: Text(256),
-    signatureEncoding: Type.Literal("raw"),
-    signatureBase64Url: Type.String({ pattern: "^[A-Za-z0-9_-]{86}$" }),
-  }),
-  hybridSignature: Type.Optional(HybridSignature),
-});
+const SCHEMA_V2 = Type.Literal("ductus-evidence-segment-v2");
+const SCHEMA_V3 = Type.Literal("ductus-evidence-segment-v3");
+const SCHEMA_V4 = Type.Literal("ductus-evidence-segment-v4");
+
+/**
+ * SignedEvidenceReceiptV2 (server/domain/forensics/evidence-receipt.ts) whose
+ * payload names one of `schemas`.
+ */
+const signedReceiptOf = (schemas: TSchema[]) =>
+  closed({
+    payload: closed({
+      receiptSchema: Type.Literal("ductus-evidence-receipt-v2"),
+      receiptId: Text(256),
+      evidencePackageId: Text(256),
+      documentId: Text(256),
+      sessionId: Text(256),
+      segmentId: Text(256),
+      segmentHash: Sha256,
+      predecessorSegmentHash: Type.Union([Sha256, Type.Null()]),
+      previousReceiptId: Type.Union([Text(256), Type.Null()]),
+      evidenceSchema: Type.Union(schemas),
+
+      evidenceProfileId: Text(120),
+      sequenceFrom: Positive,
+      sequenceTo: Positive,
+      eventCount: Positive,
+      payloadBytes: Positive,
+      acceptedAt: Minute,
+      revision: Positive,
+      clientTransactionId: TransactionId,
+      evidenceDomainId: UuidV4,
+      principalId: UuidV4,
+    }),
+    payloadDigestSha256: Sha256,
+    // D-92: pure Ed25519, 64 raw bytes in unpadded base64url.
+    signature: closed({
+      algorithm: Type.Literal("Ed25519"),
+      keyId: Text(2048),
+      keyVersion: Text(256),
+      signatureEncoding: Type.Literal("raw"),
+      signatureBase64Url: Type.String({ pattern: "^[A-Za-z0-9_-]{86}$" }),
+    }),
+    hybridSignature: Type.Optional(HybridSignature),
+  });
+
+/** A receipt of evidence.commit.post: v2 or v3 only. */
+const SignedReceipt = signedReceiptOf([SCHEMA_V2, SCHEMA_V3]);
+/** A receipt of evidence.commit-four.post: v2, v3 or v4 (ED-D-AITRANSFER-SRV). */
+const SignedReceiptV4 = signedReceiptOf([SCHEMA_V2, SCHEMA_V3, SCHEMA_V4]);
 
 /** The work's state, sent with every 409 that asks the author to reconcile. */
 const WorkState = {
@@ -255,6 +265,74 @@ const Accepted = Type.Union([Type.Literal("committed"), Type.Literal("duplicate"
  */
 const DuplicateMark = Type.Optional(Type.Literal(true));
 
+/** The body of evidence.commit.post, which evidence.commit-four.post shares. */
+const COMMIT_REQUEST = {
+  contentType: "application/json" as const,
+  maxBodyBytes: MAX_COMMIT_BODY_BYTES,
+  body: closed({
+    documentId: Type.String(),
+    clientTransactionId: TransactionId,
+    baseRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 }),
+    segments: Type.Array(Base64, { minItems: 1, maxItems: 1 }),
+    document: Base64,
+    // F4-EDI-R05-SRV (B3): the client resolved a stale_base by keeping its own text.
+    resolution: Type.Optional(
+      Type.Object(
+        {
+          kind: Type.Literal("keep_local"),
+          conflictBaseRevision: Type.Integer({
+            minimum: 0,
+            maximum: Number.MAX_SAFE_INTEGER - 2,
+          }),
+        },
+        {
+          additionalProperties: false,
+          description:
+            "Only when this commit keeps the local text over a conflict: conflictBaseRevision is " +
+            "the revision that text was written on, below baseRevision (422 invalid otherwise). " +
+            "A retry sends the same resolution, or none if the first had none.",
+        },
+      ),
+    ),
+  }),
+};
+
+/** The answers of a commit whose signed receipt is signedReceipt. */
+const commitResponses = (signedReceipt: TSchema) => [
+  {
+    status: 200,
+    description: "stored and signed",
+    body: closed({
+      status: Accepted,
+      duplicate: DuplicateMark,
+      revision: Count,
+      receipt: closed({ status: Type.Literal("signed"), signedReceipt }),
+    }),
+  },
+  {
+    status: 202,
+    description: "stored, receipt pending_signature (protocol 2 only); not an acknowledgement",
+    headers: ["retry-after"],
+    body: closed({
+      status: Accepted,
+      duplicate: DuplicateMark,
+      revision: Count,
+      receipt: closed({ status: Type.Literal("pending_signature") }),
+    }),
+  },
+];
+
+/** The refusals of evidence.commit.post, which evidence.commit-four.post shares. */
+const COMMIT_ERRORS = [
+  ...GUARD_ERRORS,
+  refusal(409, "stale_base", WorkState),
+  refusal(409, "chain_conflict", WorkState),
+  refusal(409, "not_continuous", WorkState),
+  refusal(409, "txid_reused"),
+  refusal(422, "document_mismatch"),
+  unavailable(["context", "storage", "repository", "signing"]),
+];
+
 export const commit = defineRoute({
   id: "evidence.commit.post",
   method: "POST",
@@ -264,68 +342,32 @@ export const commit = defineRoute({
   summary:
     "One evidence segment and the document after it. Same Origin, `ductus-protocol: 1` (signed " +
     "now, 200) or `2` (signed by the worker: 202 pending_signature, then the same request again).",
-  request: {
-    contentType: "application/json",
-    maxBodyBytes: MAX_COMMIT_BODY_BYTES,
-    body: closed({
-      documentId: Type.String(),
-      clientTransactionId: TransactionId,
-      baseRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 }),
-      segments: Type.Array(Base64, { minItems: 1, maxItems: 1 }),
-      document: Base64,
-      // F4-EDI-R05-SRV (B3): the client resolved a stale_base by keeping its own text.
-      resolution: Type.Optional(
-        Type.Object(
-          {
-            kind: Type.Literal("keep_local"),
-            conflictBaseRevision: Type.Integer({
-              minimum: 0,
-              maximum: Number.MAX_SAFE_INTEGER - 2,
-            }),
-          },
-          {
-            additionalProperties: false,
-            description:
-              "Only when this commit keeps the local text over a conflict: conflictBaseRevision is " +
-              "the revision that text was written on, below baseRevision (422 invalid otherwise). " +
-              "A retry sends the same resolution, or none if the first had none.",
-          },
-        ),
-      ),
-    }),
-  },
-  responses: [
-    {
-      status: 200,
-      description: "stored and signed",
-      body: closed({
-        status: Accepted,
-        duplicate: DuplicateMark,
-        revision: Count,
-        receipt: closed({ status: Type.Literal("signed"), signedReceipt: SignedReceipt }),
-      }),
-    },
-    {
-      status: 202,
-      description: "stored, receipt pending_signature (protocol 2 only); not an acknowledgement",
-      headers: ["retry-after"],
-      body: closed({
-        status: Accepted,
-        duplicate: DuplicateMark,
-        revision: Count,
-        receipt: closed({ status: Type.Literal("pending_signature") }),
-      }),
-    },
-  ],
-  errors: [
-    ...GUARD_ERRORS,
-    refusal(409, "stale_base", WorkState),
-    refusal(409, "chain_conflict", WorkState),
-    refusal(409, "not_continuous", WorkState),
-    refusal(409, "txid_reused"),
-    refusal(422, "document_mismatch"),
-    unavailable(["context", "storage", "repository", "signing"]),
-  ],
+  request: COMMIT_REQUEST,
+  responses: commitResponses(SignedReceipt),
+  errors: COMMIT_ERRORS,
+});
+
+// ED-D-AITRANSFER-SRV: a receipt naming ductus-evidence-segment-v4 widens the
+// answer of evidence.commit.post, which breaks its clients
+// (scripts/check-breaking.ts), so v4 is accepted on its own path. The old
+// route stays as it was and refuses every v4 segment. Here v4 is open for AI
+// transfer only: a v4 segment with an import event or a pasteOrigin is 422
+// invalid, as is an AI transfer whose link the commit does not bind.
+export const commitV4 = defineRoute({
+  id: "evidence.commit-four.post",
+  method: "POST",
+  path: "/api/v1/evidence/commit/v4",
+  inventory: "app/api/evidence/commit/v4/route.ts",
+  access: "student_owner",
+  summary:
+    "evidence.commit.post for a segment of ductus-evidence-segment-v2, v3 or v4: the same body, " +
+    "guards, protocols and answers, and the signed receipt may name v4. A v4 segment is accepted " +
+    "only with AI transfer events beside v3 events: each ai-transfer event names a record of the " +
+    "same student and document by aiTransferId and aiTransferSha256, once. An import event, a " +
+    "pasteOrigin, or an unbound transfer is 422 invalid and nothing is stored.",
+  request: COMMIT_REQUEST,
+  responses: commitResponses(SignedReceiptV4),
+  errors: COMMIT_ERRORS,
 });
 
 // Port of Ductus 078c780 src/server/evidence/submission-route.ts and submission.ts
@@ -562,4 +604,4 @@ export const replay = defineRoute({
   ],
 });
 
-export const evidenceRoutes = [open, commit, submit, submitV2, replay] as const;
+export const evidenceRoutes = [open, commit, commitV4, submit, submitV2, replay] as const;
