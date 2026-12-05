@@ -80,6 +80,7 @@ describe("server/domain imports nothing outside itself", () => {
       "notice",
       "ops",
       "peer-review",
+      "pq",
       "practice-journal",
       "privacy",
       "profile",
