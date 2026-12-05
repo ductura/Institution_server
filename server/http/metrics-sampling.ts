@@ -12,6 +12,8 @@ import {
   type MetricSampleStore,
 } from "../metrics/index.ts";
 import { FLUSH_LOGS, type ShutdownHook } from "./shutdown.ts";
+import { submissionTimeStampingShutdownHooks } from "./submission.ts";
+import type { SubmissionTimeStamping } from "../evidence/index.ts";
 
 export type MetricsSamplingOptions = {
   /** From metricsIntervalMs (server/settings), after its problems were checked. */
@@ -41,11 +43,22 @@ export function createMetricsSampling(options: MetricsSamplingOptions): MetricsS
   });
 }
 
-/** The hooks of the server's shutdown, in order: metrics, logs, then the databases. */
+/**
+ * The hooks of the server's shutdown, in order: the submission receipt time
+ * stamps still running (EVID-ZIG-PREDAJE: they write their stamps or gap
+ * records while storage and logs are still there), metrics, logs, then the
+ * databases.
+ */
 export function serverShutdownHooks(parts: {
   readonly metrics: { readonly hook: ShutdownHook };
   readonly databases: { close(): Promise<void> };
+  readonly timeStamping?: SubmissionTimeStamping | undefined;
 }): readonly ShutdownHook[] {
   const { metrics, databases } = parts;
-  return [metrics.hook, FLUSH_LOGS, { name: "databases", run: () => databases.close() }];
+  return [
+    ...submissionTimeStampingShutdownHooks(parts.timeStamping),
+    metrics.hook,
+    FLUSH_LOGS,
+    { name: "databases", run: () => databases.close() },
+  ];
 }

@@ -1320,6 +1320,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "downloads.manifest.get": { request: { path: "/api/v1/downloads/manifest" } },
   "evidence.commit.post": { request: commit("izmisljena-transakcija-1", 0) },
+  // ED-D-AITRANSFER-SRV: the v4 path, the same commit.
+  "evidence.commit-four.post": {
+    request: { ...commit("izmisljena-transakcija-1", 0), path: "/api/v1/evidence/commit/v4" },
+  },
   "evidence.open.post": {
     request: {
       path: "/api/v1/evidence/open",

@@ -29,10 +29,14 @@ import {
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
 
-const COMMIT_ID = "evidence.commit.post";
-const found = ROUTES.find((route) => route.id === COMMIT_ID);
-if (found === undefined) throw new Error(`no contract ${COMMIT_ID}`);
-const contract = found;
+function contractOf(id: string) {
+  const found = ROUTES.find((route) => route.id === id);
+  if (found === undefined) throw new Error(`no contract ${id}`);
+  return found;
+}
+const COMMIT_CONTRACT = contractOf("evidence.commit.post");
+// ED-D-AITRANSFER-SRV: the same commit on its own path, whose receipt may name v4.
+const COMMIT_FOUR_CONTRACT = contractOf("evidence.commit-four.post");
 
 export const COMMIT_TIMEOUT_MS = 60_000;
 /** Seconds until a client asks again for a receipt the worker has not signed yet. */
@@ -53,6 +57,11 @@ export type EvidenceCommitOptions = {
   readonly asyncSigning?: boolean;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
+  /**
+   * ED-D-AITRANSFER-SRV: true answers as evidence.commit-four.post, whose
+   * service accepts v4 (acceptV4); absent is evidence.commit.post.
+   */
+  readonly segmentFour?: boolean;
 };
 
 /** Standard base64 with padding that encodes back to the same text, into a buffer of its own. */
@@ -164,6 +173,7 @@ function unavailable(stage: string): EvidenceAnswer {
 /** The commit route over the actor reader and the evidence service. */
 export function createEvidenceCommitRoute(options: EvidenceCommitOptions): Route {
   const timeoutMs = options.timeoutMs ?? COMMIT_TIMEOUT_MS;
+  const contract = options.segmentFour === true ? COMMIT_FOUR_CONTRACT : COMMIT_CONTRACT;
   const protocols =
     options.asyncSigning === true
       ? [DUCTUS_PROTOCOL_VERSION, DUCTUS_ASYNC_COMMIT_PROTOCOL]
