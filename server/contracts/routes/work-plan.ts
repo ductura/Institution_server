@@ -93,10 +93,17 @@ export const ChapterDue = closed({ nodeId: BlockId, dueOn: PlanDay });
 /** The summaries of existing routes do not change (contracts:breaking): the field says it. */
 const DUES_READ = `The student's own deadlines of the chapters (ED-CIJELI B103), always answered (an empty list when none): up to ${WORK_PLAN_MAX_ITEMS} of {nodeId, dueOn}, a block id once, dueOn a day YYYY-MM-DD. Owner only, as the plan.`;
 const DUES_WRITE = `The student's own deadlines of the chapters (ED-CIJELI B103): up to ${WORK_PLAN_MAX_ITEMS} of {nodeId, dueOn}, a block id once, dueOn a day that exists, YYYY-MM-DD from 2000-01-01 to 2099-12-31 (422 otherwise). Absent keeps the deadlines kept, an empty list removes them; a plan with no question, no purpose, no term and no deadline is emptied.`;
+/** The most other names (aliases) one term keeps (ED-D-POJMOVNIK-SRV). */
+export const WORK_PLAN_ALIASES_MAX = 10;
+/** The summaries of existing routes do not change (contracts:breaking): the field says it. */
+const ALIASES = `Other names of the term (ED-D-POJMOVNIK-SRV): up to ${WORK_PLAN_ALIASES_MAX} lines of 1 to ${WORK_PLAN_TERM_MAX}, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.`;
 const Term = closed({
   term: line(WORK_PLAN_TERM_MAX),
   definition: line(WORK_PLAN_DEFINITION_MAX),
   kind: TermKind,
+  aliases: Type.Optional(
+    Type.Array(line(WORK_PLAN_TERM_MAX), { maxItems: WORK_PLAN_ALIASES_MAX, description: ALIASES }),
+  ),
 });
 
 /**

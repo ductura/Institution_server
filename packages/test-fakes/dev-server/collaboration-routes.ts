@@ -240,7 +240,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
           return { error: "invalid_input" };
         const threadId = randomUUID();
         const anchor = (input.anchor ?? null) as Record<string, unknown> | null;
-        // ED-D-PRIJEDLOG-SRV (20261221680000): the thread and its suggestion
+        // ED-D-PRIJEDLOG-SRV (20261221710000): the thread and its suggestion
         // together, or neither; the suggestion's checks are suggestions.post's.
         let suggestion: DevSuggestion | undefined;
         if (typeof input.suggestion === "string") {

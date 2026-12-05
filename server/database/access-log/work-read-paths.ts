@@ -256,7 +256,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "a teacher's suggestion is bound to the hash of the live state; the answer is the new id, never the text",
     callers: ["server/database/suggestions/suggestions.ts"],
   },
-  // ED-D-PRIJEDLOG-SRV: a comment with a suggestion (20261221680000).
+  // ED-D-PRIJEDLOG-SRV: a comment with a suggestion (20261221710000).
   {
     fn: "collaboration.create_suggestion_comment",
     why: "no_content",

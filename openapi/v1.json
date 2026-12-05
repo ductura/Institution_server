@@ -23064,6 +23064,33 @@
                       }
                     ]
                   },
+                  "aiPurposeReasons": {
+                    "additionalProperties": false,
+                    "description": "ED-D-SVRHE-SRV: the teacher's reason for each AI purpose this version does not allow, keyed by purpose. A purpose in aiPurposes has no reason (422); absent and {} are the same: no reasons. Part of the immutable version. In the notice fingerprint (student.notice.get) only when non-empty: the canonical key order is then aiPolicy, aiPurposeReasons, aiPurposes, dueAt, evidenceProfile, instructions, opensAt, templateVersion, title, wordMax, wordMin, workType, and the keys of aiPurposeReasons are in UTF-16 code-unit order. The reads leave the field out when the version gives no reason.",
+                    "type": "object",
+                    "properties": {
+                      "formatting": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "proofreading": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "literature_search": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "transcription": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "translation": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      }
+                    }
+                  },
                   "documentKind": {
                     "anyOf": [
                       {
@@ -23896,6 +23923,33 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "aiPurposeReasons": {
+                      "additionalProperties": false,
+                      "description": "ED-D-SVRHE-SRV: the teacher's reason for each AI purpose this version does not allow, keyed by purpose. A purpose in aiPurposes has no reason (422); absent and {} are the same: no reasons. Part of the immutable version. In the notice fingerprint (student.notice.get) only when non-empty: the canonical key order is then aiPolicy, aiPurposeReasons, aiPurposes, dueAt, evidenceProfile, instructions, opensAt, templateVersion, title, wordMax, wordMin, workType, and the keys of aiPurposeReasons are in UTF-16 code-unit order. The reads leave the field out when the version gives no reason.",
+                      "type": "object",
+                      "properties": {
+                        "formatting": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "proofreading": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "literature_search": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "transcription": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "translation": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        }
+                      }
                     },
                     "groupIds": {
                       "maxItems": 20,
@@ -27716,6 +27770,33 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "aiPurposeReasons": {
+                    "additionalProperties": false,
+                    "description": "ED-D-SVRHE-SRV: the teacher's reason for each AI purpose this version does not allow, keyed by purpose. A purpose in aiPurposes has no reason (422); absent and {} are the same: no reasons. Part of the immutable version. In the notice fingerprint (student.notice.get) only when non-empty: the canonical key order is then aiPolicy, aiPurposeReasons, aiPurposes, dueAt, evidenceProfile, instructions, opensAt, templateVersion, title, wordMax, wordMin, workType, and the keys of aiPurposeReasons are in UTF-16 code-unit order. The reads leave the field out when the version gives no reason.",
+                    "type": "object",
+                    "properties": {
+                      "formatting": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "proofreading": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "literature_search": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "transcription": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      "translation": {
+                        "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                        "type": "string"
+                      }
+                    }
                   },
                   "groupIds": {
                     "maxItems": 20,
@@ -107871,6 +107952,33 @@
                         }
                       ]
                     },
+                    "aiPurposeReasons": {
+                      "additionalProperties": false,
+                      "description": "ED-D-SVRHE-SRV: the reason for each AI purpose the version does not allow; absent when none. When present, a member of the notice fingerprint, between aiPolicy and aiPurposes, its keys in UTF-16 code-unit order.",
+                      "type": "object",
+                      "properties": {
+                        "formatting": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "proofreading": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "literature_search": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "transcription": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "translation": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      }
+                    },
                     "readAt": {
                       "anyOf": [
                         {
@@ -108051,6 +108159,33 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "aiPurposeReasons": {
+                              "additionalProperties": false,
+                              "description": "ED-D-SVRHE-SRV: the reason for each AI purpose the version does not allow; absent when none. When present, a member of the notice fingerprint, between aiPolicy and aiPurposes, its keys in UTF-16 code-unit order.",
+                              "type": "object",
+                              "properties": {
+                                "formatting": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "proofreading": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "literature_search": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "transcription": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "translation": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              }
                             }
                           }
                         },
@@ -219421,6 +219556,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -219661,6 +219805,15 @@
                               "type": "string"
                             }
                           ]
+                        },
+                        "aliases": {
+                          "maxItems": 10,
+                          "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                          "type": "array",
+                          "items": {
+                            "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                            "type": "string"
+                          }
                         }
                       }
                     }
@@ -219749,6 +219902,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -220418,6 +220580,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -220690,6 +220861,15 @@
                               "type": "string"
                             }
                           ]
+                        },
+                        "aliases": {
+                          "maxItems": 10,
+                          "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                          "type": "array",
+                          "items": {
+                            "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                            "type": "string"
+                          }
                         }
                       }
                     }
@@ -220807,6 +220987,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aliases": {
+                            "maxItems": 10,
+                            "description": "Other names of the term (ED-D-POJMOVNIK-SRV): up to 10 lines of 1 to 80, as a term. In the whole glossary every term and every alias is there once, case aside: an alias equal to its own term, to another term or to another alias is refused (422). Absent is no alias; an empty list is kept as absent, and a term with no alias is answered without the field. A write replaces the aliases with the term.",
+                            "type": "array",
+                            "items": {
+                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,80}(?<!\\s)(?![\\s\\S])",
+                              "type": "string"
+                            }
                           }
                         }
                       }

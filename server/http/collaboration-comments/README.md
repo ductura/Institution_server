@@ -36,7 +36,7 @@ U jednoj transakciji ruta prvo poziva `collaboration.add_comment_thread_place` (
 
 `create` s nekim sidrom prima i neobavezno polje `suggestion`: tekst koji zamjenjuje citat sidra. Tekst ima 0 do 2000 znakova; prazan tekst briše citat. Mora biti u NFC-u, bez kontrolnih i bidi znakova (rub vraća 422). Šalje ga samo nastavnik rada.
 
-Ruta prvo provjerava sidro prema trenutačnom tekstu (`checkAnchor`) i pamti sažetak tog stanja. Zatim jednim pozivom zove `collaboration.create_suggestion_comment` (migracija `20261221680000_komentar_prijedlog.sql`). Funkcija piše nit, a onda prijedlog s istim sidrom i tim sažetkom, i povezuje ih (`suggestion.thread_id`). Svaka greška vraća cijeli poziv, pa ne ostaje nit bez prijedloga. Student 403; tekst jednak citatu 422; predan rad, promijenjeno stanje i 500. prijedlog 409.
+Ruta prvo provjerava sidro prema trenutačnom tekstu (`checkAnchor`) i pamti sažetak tog stanja. Zatim jednim pozivom zove `collaboration.create_suggestion_comment` (migracija `20261221710000_komentar_prijedlog.sql`). Funkcija piše nit, a onda prijedlog s istim sidrom i tim sažetkom, i povezuje ih (`suggestion.thread_id`). Svaka greška vraća cijeli poziv, pa ne ostaje nit bez prijedloga. Student 403; tekst jednak citatu 422; predan rad, promijenjeno stanje i 500. prijedlog 409.
 
 `list` na prvom komentaru niti vraća `suggestion`: `{suggestionId, text, state}`, i nakon što student odluči. Na ostalim komentarima i na niti bez prijedloga vraća `null`. Studentova odluka ide kroz postojeće rute `/api/v1/suggestions/accept` i `/reject`. Prijedlog vrijedi samo za sidro s kojim je nit stvorena, ne za dodatna mjesta.
 

@@ -36,9 +36,26 @@ export type NoticeFingerprintInput = {
   evidenceProfile: string;
   wordMin: number | null;
   wordMax: number | null;
+  /**
+   * ED-D-SVRHE-SRV: the teacher's reason for each AI purpose the version does
+   * not allow, keyed by purpose. Absent and {} are the same notice and the
+   * same fingerprint; a non-empty map enters it under "aiPurposeReasons".
+   */
+  aiPurposeReasons?: Readonly<Record<string, string>>;
 };
 
-/** The fields that enter the fingerprint, in one place (A11). */
+/**
+ * The fields that enter the fingerprint only when present (ED-D-SVRHE-SRV):
+ * aiPurposeReasons when it names at least one purpose. The canonical key
+ * order (JCS, code units) is then aiPolicy, aiPurposeReasons, aiPurposes,
+ * dueAt, evidenceProfile, instructions, opensAt, templateVersion, title,
+ * wordMax, wordMin, workType; the keys of aiPurposeReasons are themselves in
+ * code-unit order. Without reasons the payload, and every earlier
+ * fingerprint, is byte for byte what it was.
+ */
+export const NOTICE_FINGERPRINT_OPTIONAL_FIELDS = ["aiPurposeReasons"] as const;
+
+/** The fields that always enter the fingerprint, in one place (A11). */
 export const NOTICE_FINGERPRINT_FIELDS = [
   "aiPolicy",
   "aiPurposes",
@@ -73,8 +90,18 @@ export function noticeFingerprintPayload(input: NoticeFingerprintInput): Record<
   }
   const purposes =
     input.aiPolicy === "prohibited" ? [] : [...new Set(input.aiPurposes)].sort(codeUnitOrder);
+  const reasons = input.aiPurposeReasons ?? {};
+  const reasonKeys = Object.keys(reasons).sort(codeUnitOrder);
+  for (const key of reasonKeys) {
+    if (typeof reasons[key] !== "string") {
+      throw new Error("notice fingerprint: a purpose reason is not a string");
+    }
+  }
   return {
     aiPolicy: input.aiPolicy,
+    ...(reasonKeys.length === 0
+      ? {}
+      : { aiPurposeReasons: Object.fromEntries(reasonKeys.map((key) => [key, reasons[key]])) }),
     aiPurposes: purposes,
     dueAt: input.dueAt,
     evidenceProfile: input.evidenceProfile,

@@ -1,5 +1,5 @@
 -- ED-D-PRIJEDLOG-SRV (ED-CIJELI): a comment that carries a text suggestion
--- (20261221680000). The teacher of the work opens a thread and suggests the
+-- (20261221710000). The teacher of the work opens a thread and suggests the
 -- text for its quote in one call; the thread and the suggestion are linked and
 -- list_comments_v2 gives the suggestion, also after the student decided it.
 -- A refusal leaves neither. Personas of institution.inc and

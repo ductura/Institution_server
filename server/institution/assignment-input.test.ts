@@ -117,3 +117,78 @@ it("accepts a 200-code-point title and both word bounds null in a version", () =
   const body = { expectedVersion: 1, ...CONTENT, title: "\u{1F600}".repeat(200), wordMax: null };
   expect(parseAssignmentVersionBody(body)).not.toBeNull();
 });
+
+// ED-D-SVRHE-SRV: the reasons of the purposes the version does not allow, the
+// rule of institution.is_ai_purpose_reasons.
+describe("aiPurposeReasons", () => {
+  const REASONS = { translation: "Prijevod je vlastiti rad.", formatting: "Oblikujte sami." };
+
+  it("takes the reasons of purposes not allowed; absent and {} are none", () => {
+    expect(parseAssignmentInput({ ...GOOD, aiPurposeReasons: REASONS })).toEqual({
+      ...GOOD,
+      wordMin: null,
+      wordMax: null,
+      aiPurposeReasons: REASONS,
+    });
+    expect(parseAssignmentInput({ ...GOOD, aiPurposeReasons: {} })).toEqual(
+      parseAssignmentInput(GOOD),
+    );
+    expect(parseAssignmentInput(GOOD)).not.toHaveProperty("aiPurposeReasons");
+    // Under prohibited no purpose is allowed, so each may have a reason.
+    const all = {
+      formatting: "a",
+      proofreading: "b",
+      literature_search: "c",
+      transcription: "d",
+      translation: "e",
+    };
+    expect(
+      parseAssignmentInput({
+        ...GOOD,
+        aiPolicy: "prohibited",
+        aiPurposes: [],
+        aiPurposeReasons: all,
+      }),
+    ).toMatchObject({ aiPurposeReasons: all });
+  });
+
+  it("a version carries the reasons in its content", () => {
+    const body = { expectedVersion: 2, ...CONTENT, aiPurposeReasons: REASONS };
+    expect(parseAssignmentVersionBody(body)?.content.aiPurposeReasons).toEqual(REASONS);
+  });
+
+  it("takes 300 code points, astral ones counted once, and inner spaces", () => {
+    for (const reason of ["ž".repeat(300), "\u{1F600}".repeat(300), "Dva  razmaka unutra."]) {
+      expect(
+        parseAssignmentInput({ ...GOOD, aiPurposeReasons: { translation: reason } }),
+      ).not.toBeNull();
+    }
+  });
+
+  it.each<[string, unknown]>([
+    ["null", null],
+    ["an array", [["translation", "x"]]],
+    ["a string", "translation"],
+    ["a reason for an allowed purpose", { proofreading: "Dopuštena svrha." }],
+    ["an unknown purpose", { summarising: "Nepoznata svrha." }],
+    ["an empty reason", { translation: "" }],
+    ["a reason that is not text", { translation: 1 }],
+    ["301 code points", { translation: "ž".repeat(301) }],
+    ["a space at the start", { translation: " Razmak." }],
+    ["a space at the end", { translation: "Razmak. " }],
+    ["a no-break space at the end", { translation: "Razmak.\u00A0" }],
+    ["an ideographic space at the start", { translation: "\u3000Razmak." }],
+    ["a line feed", { translation: "Dva\nretka." }],
+    ["a tab", { translation: "Tab\tunutra." }],
+    ["a NUL", { translation: "a\u0000b" }],
+    ["a zero-width space", { translation: "Nevidljivi\u200Bznak." }],
+    ["a bidirectional override", { translation: "Smjer\u202Eteksta." }],
+    ["a byte order mark", { translation: "\uFEFFZnak." }],
+    ["a soft hyphen", { translation: "Meka\u00ADcrtica." }],
+    ["a lone surrogate", { translation: "Pola\uD800znaka." }],
+    ["a decomposed letter (not NFC)", { translation: "Rec\u030Cenica." }],
+    ["an object with another prototype", Object.create({ translation: "Naslijeđeno." })],
+  ])("refuses %s", (_name, aiPurposeReasons) => {
+    expect(parseAssignmentInput({ ...GOOD, aiPurposeReasons })).toBeNull();
+  });
+});

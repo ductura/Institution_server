@@ -9,7 +9,7 @@ const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
 // INT-15-SRV: every new thread names a revision (the teacher must, the
 // student may); the RPC checks that it exists and that the caller may read it.
 const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, $4) AS id";
-// ED-D-PRIJEDLOG-SRV (20261221680000): the thread and a suggestion for its
+// ED-D-PRIJEDLOG-SRV (20261221710000): the thread and a suggestion for its
 // quote in one call, bound to the live state the anchor was checked on.
 const CREATE_WITH_SUGGESTION =
   "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, $4, $5, $6) AS id";
@@ -226,7 +226,7 @@ export async function execute(
         confirmed: row.confirmed === true,
         // D56: the further places of the thread (20261221520000), on the opening comment.
         also: Array.isArray(row.also) ? row.also : [],
-        // ED-D-PRIJEDLOG-SRV (20261221680000): the suggestion written with the
+        // ED-D-PRIJEDLOG-SRV (20261221710000): the suggestion written with the
         // thread, on the opening comment; also after the student decided it.
         suggestion:
           suggestionId === null || suggestionId === undefined
