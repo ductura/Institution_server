@@ -9,7 +9,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baseDocument, gitShow, type Git } from "../../scripts/index.ts";
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/check-breaking.ts", import.meta.url));
-const TSX = fileURLToPath(new URL("../../node_modules/.bin/tsx", import.meta.url));
+// The tsx CLI run by this node, not node_modules/.bin/tsx: on Windows the .bin entry is a
+// shell script spawnSync cannot run without a shell.
+const TSX_CLI = fileURLToPath(new URL("../../node_modules/tsx/dist/cli.mjs", import.meta.url));
 const DEFAULT_EXEC_BUFFER = 1024 * 1024;
 
 describe("base document for the CI check", () => {
@@ -86,7 +88,8 @@ describe("gitShow", () => {
   });
 });
 
-describe("gitShow and the CLI against a real repository", () => {
+// Each CLI case starts node and tsx afresh; a cold start alone can pass the 5 s default.
+describe("gitShow and the CLI against a real repository", { timeout: 30_000 }, () => {
   let dir: string;
   const git = (...args: string[]) => {
     const result = spawnSync(
@@ -111,7 +114,7 @@ describe("gitShow and the CLI against a real repository", () => {
     return git("rev-parse", "HEAD");
   };
   const check = (revision: string) =>
-    spawnSync(TSX, [SCRIPT, revision], { cwd: dir, encoding: "utf8" });
+    spawnSync(process.execPath, [TSX_CLI, SCRIPT, revision], { cwd: dir, encoding: "utf8" });
   let empty: string;
   let large: string;
   let unreadable: string;
