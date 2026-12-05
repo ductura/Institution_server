@@ -125,9 +125,13 @@ describe("evidence segment v4: the format", () => {
     expect(EVIDENCE_PASTE_ORIGIN_KINDS_V4).toEqual(["ai-response", "source-notebook"]);
   });
 
-  it("is not yet a schema the server accepts or a receipt names (step 2)", () => {
-    expect(isEvidenceSegmentSchema(V4)).toBe(false);
+  // ED-D-AITRANSFER-SRV: v4 is a schema the server accepts (on evidence.commit-four.post
+  // only) and a receipt names; the v2/v3 parser still refuses it.
+  it("is a schema the server accepts and a receipt names, v5 is not (ED-D-AITRANSFER-SRV)", () => {
+    expect(isEvidenceSegmentSchema(V4)).toBe(true);
     expect(isEvidenceSegmentSchema(V3)).toBe(true);
+    expect(isEvidenceSegmentSchema("ductus-evidence-segment-v5")).toBe(false);
+    expect(isEvidenceSegmentSchema("ductus-evidence-segment-V4")).toBe(false);
     expect(isEvidenceSegmentV2(base())).toBe(false);
   });
 });

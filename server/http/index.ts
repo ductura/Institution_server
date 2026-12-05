@@ -278,6 +278,8 @@ export {
   SUBMISSION_MAX_BYTES,
   SUBMISSION_TIMEOUT_MS,
   submissionAnswer,
+  SUBMISSION_TSA_FLAG,
+  submissionTimeStampingFor,
   type SubmissionOutcome,
   type SubmissionMajor,
   type SubmissionRouteOptions,

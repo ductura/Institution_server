@@ -254,23 +254,25 @@ describe("evidence ingest v2 boundary", () => {
   });
 });
 
-// DAN-343 (contract on #896): a descriptor names the schema v2 or v3 and
-// nothing else.
+// DAN-343 (contract on #896), ED-D-AITRANSFER-SRV: a descriptor names the
+// schema v2, v3 or v4 and nothing else.
 describe("evidence ingest descriptor schema (v3)", () => {
   const withSchema = (evidenceSchema: unknown) => ({
     ...validCommand().descriptor,
     evidenceSchema,
   });
 
-  it("accepts v2 and v3", () => {
+  it("accepts v2, v3 and v4", () => {
     expect(isEvidenceSegmentDescriptorV2(withSchema("ductus-evidence-segment-v2"))).toBe(true);
     expect(isEvidenceSegmentDescriptorV2(withSchema("ductus-evidence-segment-v3"))).toBe(true);
+    expect(isEvidenceSegmentDescriptorV2(withSchema("ductus-evidence-segment-v4"))).toBe(true);
   });
 
   it.each([
     "ductus-evidence-segment-v1",
-    "ductus-evidence-segment-v4",
+    "ductus-evidence-segment-v5",
     "ductus-evidence-segment-V3",
+    "ductus-evidence-segment-V4",
     "",
     null,
   ])("refuses %s", (schema) => {
