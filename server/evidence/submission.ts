@@ -7,6 +7,7 @@ import type { WithActor } from "../database/with-actor.ts";
 
 import { issueSubmissionReceiptV2 } from "./submission-receipt.ts";
 import { reconstructSubmissionRecord } from "./submission-record.ts";
+import type { SubmissionTimeStamping } from "./submission-timestamp.ts";
 
 /**
  * B-12 step 4b2 (docs/BACKEND.md 4.6; contract on #385): a student's
@@ -21,6 +22,10 @@ import { reconstructSubmissionRecord } from "./submission-record.ts";
  * record of a request that carries none, with ZD428 (20261214110000); nothing
  * is written. That refusal is `declaration_required`, never `unavailable`: the
  * student fixes it by confirming the declaration, a retry alone never does.
+ *
+ * EVID-ZIG-PREDAJE: once the receipt is signed and bound, the digest of its
+ * payload is handed to the time stamping in the background. Its outcome never
+ * changes the answer: a missing stamp is a gap record, not a failed submission.
  */
 
 export type SubmissionStage =
@@ -39,6 +44,8 @@ export type SubmissionDependencies = {
   withActor: WithActor;
   payloads: InstitutionEvidencePayloadReader;
   signer: SigningKeyProvider;
+  /** EVID-ZIG-PREDAJE: the RFC 3161 stamping of the receipt; absent stamps nothing. */
+  timeStamping?: Pick<SubmissionTimeStamping, "schedule"> | undefined;
 };
 
 // Times as the database writes them, with microseconds, in UTC (#460 limit 6).
@@ -205,7 +212,15 @@ export async function submitWork(
     dueAt: stored.due_at,
     afterDeadline: stored.after_deadline,
   });
-  return issued.status === "signed"
-    ? { status: "submitted", receipt: issued.receipt }
-    : unavailable("signing", issued.code);
+  if (issued.status !== "signed") return unavailable("signing", issued.code);
+  try {
+    deps.timeStamping?.schedule({
+      institutionId: record.institutionId,
+      submissionId: stored.id,
+      receiptSha256: issued.receipt.payloadDigestSha256,
+    });
+  } catch {
+    // The stamp is evidence next to the receipt; the submission stands without it.
+  }
+  return { status: "submitted", receipt: issued.receipt };
 }

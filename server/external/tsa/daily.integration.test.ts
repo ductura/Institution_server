@@ -173,6 +173,36 @@ describe("createDailyTimeStamper", () => {
     expect(tsa.requests.length).toBeLessThanOrEqual(4);
   });
 
+  it("fetches one TSA's CRLs as soon as its stamp is in, while another TSA still waits", async () => {
+    const { crl, fetch } = await network("valid", "valid");
+    const controller = new AbortController();
+    const fallback = setTimeout(() => controller.abort(), 1000);
+    let crlAnswers = 0;
+    const deps = depsFor(async (url, init) => {
+      // The second TSA never answers on its own: only the job's abort ends it.
+      if (url.startsWith("https://drugi.ductura.invalid/"))
+        return new Promise<Response>((_, reject) => {
+          if (init.signal?.aborted === true) reject(new Error("aborted"));
+          init.signal?.addEventListener("abort", () => reject(new Error("aborted")), {
+            once: true,
+          });
+        });
+      // As a real network: a request whose signal has aborted gets no answer.
+      if (init.signal?.aborted === true) throw new Error("aborted");
+      const response = await fetch(url, init);
+      if (url.startsWith("https://prvi.ductura.invalid/")) return response;
+      if (++crlAnswers === 2) setTimeout(() => controller.abort(), 0);
+      return response;
+    });
+    const outcomes = await createDailyTimeStamper(CONFIG, trust, deps)(DIGEST, controller.signal);
+    clearTimeout(fallback);
+    const first = okOutcome(outcomes[0]);
+    expect(first.revocationProblem).toBeNull();
+    expect(first.crls).toHaveLength(2);
+    expect(crl.requests).toHaveLength(2);
+    expect(outcomes[1]).toMatchObject({ tsaId: "sectigo", ok: false });
+  });
+
   it("a TSA without trust material is TSA_ANCHORS_INVALID and is never called", async () => {
     const { tsa, fetch } = await network("valid", "valid");
     const outcomes = await createDailyTimeStamper(

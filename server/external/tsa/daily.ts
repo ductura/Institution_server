@@ -1,5 +1,5 @@
 import { PINNED_TSA_ANCHORS, type PinnedTsaAnchor } from "./anchors.ts";
-import { stampWithAll, type TsaClientDeps } from "./client.ts";
+import { stampWithTsa, type TsaClientDeps } from "./client.ts";
 import type { TsaConfig } from "./config.ts";
 import { tsaFailure, type TsaErrorCode, type TsaResult } from "./errors.ts";
 import { collectRevocation } from "./revocation.ts";
@@ -89,12 +89,22 @@ export function createDailyTimeStamper(
 ): DailyTimeStamper {
   return async (digest, signal) => {
     const bound = boundTo(deps, signal);
-    const outcomes = await stampWithAll(config, digest, trustByTsa, bound);
+    // Each TSA on its own: the CRLs of one TSA's stamp are fetched as soon as
+    // that stamp is in, not after the retries of a slower TSA, which would
+    // leave the bounded job no time for them (EVID-ZIG-PREDAJE).
     return Promise.all(
-      outcomes.map(async ({ tsaId, attempts, result }): Promise<DailyTimeStampOutcome> => {
+      config.tsas.map(async (endpoint): Promise<DailyTimeStampOutcome> => {
+        const trust = Object.hasOwn(trustByTsa, endpoint.id) ? trustByTsa[endpoint.id] : undefined;
+        const { tsaId, attempts, result } = await stampWithTsa(
+          endpoint,
+          digest,
+          trust,
+          config,
+          bound,
+        );
         if (!result.ok) return { tsaId, attempts, ok: false, code: result.error.code };
         const stamp = result.value;
-        const timeoutMs = config.tsas.find((t) => t.id === tsaId)?.timeoutMs ?? 1;
+        const timeoutMs = endpoint.timeoutMs;
         const revocation = await collectRevocation(
           stamp.certificatePath,
           stamp.genTime,
