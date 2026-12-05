@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.242.0",
+    "version": "1.243.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -14267,6 +14267,124 @@
                                 "signatureBase64Url": {
                                   "pattern": "^[A-Za-z0-9_-]{86}$",
                                   "type": "string"
+                                }
+                              }
+                            },
+                            "hybridSignature": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "hybridSchema",
+                                "algorithm",
+                                "components"
+                              ],
+                              "properties": {
+                                "hybridSchema": {
+                                  "const": "ductura-hybrid-signature-v1",
+                                  "type": "string"
+                                },
+                                "algorithm": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "uniqueItems": true,
+                                  "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "const": "Ed25519",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "ML-DSA-65",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "components": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "algorithm",
+                                          "keyId",
+                                          "keyVersion",
+                                          "signatureEncoding",
+                                          "signatureBase64Url"
+                                        ],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "Ed25519",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{86}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "algorithm",
+                                          "keyId",
+                                          "keyVersion",
+                                          "signatureEncoding",
+                                          "signatureBase64Url"
+                                        ],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "ML-DSA-65",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
                                 }
                               }
                             }
@@ -118153,6 +118271,124 @@
                                             "type": "string"
                                           }
                                         }
+                                      },
+                                      "hybridSignature": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "hybridSchema",
+                                          "algorithm",
+                                          "components"
+                                        ],
+                                        "properties": {
+                                          "hybridSchema": {
+                                            "const": "ductura-hybrid-signature-v1",
+                                            "type": "string"
+                                          },
+                                          "algorithm": {
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "uniqueItems": true,
+                                            "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                                            "type": "array",
+                                            "items": {
+                                              "anyOf": [
+                                                {
+                                                  "const": "Ed25519",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "ML-DSA-65",
+                                                  "type": "string"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "components": {
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                                            "type": "array",
+                                            "items": {
+                                              "anyOf": [
+                                                {
+                                                  "additionalProperties": false,
+                                                  "type": "object",
+                                                  "required": [
+                                                    "algorithm",
+                                                    "keyId",
+                                                    "keyVersion",
+                                                    "signatureEncoding",
+                                                    "signatureBase64Url"
+                                                  ],
+                                                  "properties": {
+                                                    "algorithm": {
+                                                      "const": "Ed25519",
+                                                      "type": "string"
+                                                    },
+                                                    "keyId": {
+                                                      "minLength": 1,
+                                                      "maxLength": 2048,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "keyVersion": {
+                                                      "minLength": 1,
+                                                      "maxLength": 256,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureEncoding": {
+                                                      "const": "raw",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureBase64Url": {
+                                                      "pattern": "^[A-Za-z0-9_-]{86}$",
+                                                      "type": "string"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "additionalProperties": false,
+                                                  "type": "object",
+                                                  "required": [
+                                                    "algorithm",
+                                                    "keyId",
+                                                    "keyVersion",
+                                                    "signatureEncoding",
+                                                    "signatureBase64Url"
+                                                  ],
+                                                  "properties": {
+                                                    "algorithm": {
+                                                      "const": "ML-DSA-65",
+                                                      "type": "string"
+                                                    },
+                                                    "keyId": {
+                                                      "minLength": 1,
+                                                      "maxLength": 2048,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "keyVersion": {
+                                                      "minLength": 1,
+                                                      "maxLength": 256,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureEncoding": {
+                                                      "const": "raw",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureBase64Url": {
+                                                      "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                                      "type": "string"
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
                                       }
                                     }
                                   },
@@ -121346,6 +121582,124 @@
                                 "signatureBase64Url": {
                                   "pattern": "^[A-Za-z0-9_-]{86}$",
                                   "type": "string"
+                                }
+                              }
+                            },
+                            "hybridSignature": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "hybridSchema",
+                                "algorithm",
+                                "components"
+                              ],
+                              "properties": {
+                                "hybridSchema": {
+                                  "const": "ductura-hybrid-signature-v1",
+                                  "type": "string"
+                                },
+                                "algorithm": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "uniqueItems": true,
+                                  "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "const": "Ed25519",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "ML-DSA-65",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "components": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "algorithm",
+                                          "keyId",
+                                          "keyVersion",
+                                          "signatureEncoding",
+                                          "signatureBase64Url"
+                                        ],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "Ed25519",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{86}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "algorithm",
+                                          "keyId",
+                                          "keyVersion",
+                                          "signatureEncoding",
+                                          "signatureBase64Url"
+                                        ],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "ML-DSA-65",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
                                 }
                               }
                             }
@@ -125820,6 +126174,124 @@
                               "type": "string"
                             }
                           }
+                        },
+                        "hybridSignature": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "hybridSchema",
+                            "algorithm",
+                            "components"
+                          ],
+                          "properties": {
+                            "hybridSchema": {
+                              "const": "ductura-hybrid-signature-v1",
+                              "type": "string"
+                            },
+                            "algorithm": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "uniqueItems": true,
+                              "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "const": "Ed25519",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "ML-DSA-65",
+                                    "type": "string"
+                                  }
+                                ]
+                              }
+                            },
+                            "components": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "algorithm",
+                                      "keyId",
+                                      "keyVersion",
+                                      "signatureEncoding",
+                                      "signatureBase64Url"
+                                    ],
+                                    "properties": {
+                                      "algorithm": {
+                                        "const": "Ed25519",
+                                        "type": "string"
+                                      },
+                                      "keyId": {
+                                        "minLength": 1,
+                                        "maxLength": 2048,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "keyVersion": {
+                                        "minLength": 1,
+                                        "maxLength": 256,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "signatureEncoding": {
+                                        "const": "raw",
+                                        "type": "string"
+                                      },
+                                      "signatureBase64Url": {
+                                        "pattern": "^[A-Za-z0-9_-]{86}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "algorithm",
+                                      "keyId",
+                                      "keyVersion",
+                                      "signatureEncoding",
+                                      "signatureBase64Url"
+                                    ],
+                                    "properties": {
+                                      "algorithm": {
+                                        "const": "ML-DSA-65",
+                                        "type": "string"
+                                      },
+                                      "keyId": {
+                                        "minLength": 1,
+                                        "maxLength": 2048,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "keyVersion": {
+                                        "minLength": 1,
+                                        "maxLength": 256,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "signatureEncoding": {
+                                        "const": "raw",
+                                        "type": "string"
+                                      },
+                                      "signatureBase64Url": {
+                                        "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -126468,6 +126940,124 @@
                             "signatureBase64Url": {
                               "pattern": "^[A-Za-z0-9_-]{86}$",
                               "type": "string"
+                            }
+                          }
+                        },
+                        "hybridSignature": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "hybridSchema",
+                            "algorithm",
+                            "components"
+                          ],
+                          "properties": {
+                            "hybridSchema": {
+                              "const": "ductura-hybrid-signature-v1",
+                              "type": "string"
+                            },
+                            "algorithm": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "uniqueItems": true,
+                              "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "const": "Ed25519",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "ML-DSA-65",
+                                    "type": "string"
+                                  }
+                                ]
+                              }
+                            },
+                            "components": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "algorithm",
+                                      "keyId",
+                                      "keyVersion",
+                                      "signatureEncoding",
+                                      "signatureBase64Url"
+                                    ],
+                                    "properties": {
+                                      "algorithm": {
+                                        "const": "Ed25519",
+                                        "type": "string"
+                                      },
+                                      "keyId": {
+                                        "minLength": 1,
+                                        "maxLength": 2048,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "keyVersion": {
+                                        "minLength": 1,
+                                        "maxLength": 256,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "signatureEncoding": {
+                                        "const": "raw",
+                                        "type": "string"
+                                      },
+                                      "signatureBase64Url": {
+                                        "pattern": "^[A-Za-z0-9_-]{86}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "algorithm",
+                                      "keyId",
+                                      "keyVersion",
+                                      "signatureEncoding",
+                                      "signatureBase64Url"
+                                    ],
+                                    "properties": {
+                                      "algorithm": {
+                                        "const": "ML-DSA-65",
+                                        "type": "string"
+                                      },
+                                      "keyId": {
+                                        "minLength": 1,
+                                        "maxLength": 2048,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "keyVersion": {
+                                        "minLength": 1,
+                                        "maxLength": 256,
+                                        "pattern": "\\S",
+                                        "type": "string"
+                                      },
+                                      "signatureEncoding": {
+                                        "const": "raw",
+                                        "type": "string"
+                                      },
+                                      "signatureBase64Url": {
+                                        "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
                             }
                           }
                         }
@@ -168423,6 +169013,124 @@
                                             "type": "string"
                                           }
                                         }
+                                      },
+                                      "hybridSignature": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "hybridSchema",
+                                          "algorithm",
+                                          "components"
+                                        ],
+                                        "properties": {
+                                          "hybridSchema": {
+                                            "const": "ductura-hybrid-signature-v1",
+                                            "type": "string"
+                                          },
+                                          "algorithm": {
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "uniqueItems": true,
+                                            "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                                            "type": "array",
+                                            "items": {
+                                              "anyOf": [
+                                                {
+                                                  "const": "Ed25519",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "ML-DSA-65",
+                                                  "type": "string"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "components": {
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                                            "type": "array",
+                                            "items": {
+                                              "anyOf": [
+                                                {
+                                                  "additionalProperties": false,
+                                                  "type": "object",
+                                                  "required": [
+                                                    "algorithm",
+                                                    "keyId",
+                                                    "keyVersion",
+                                                    "signatureEncoding",
+                                                    "signatureBase64Url"
+                                                  ],
+                                                  "properties": {
+                                                    "algorithm": {
+                                                      "const": "Ed25519",
+                                                      "type": "string"
+                                                    },
+                                                    "keyId": {
+                                                      "minLength": 1,
+                                                      "maxLength": 2048,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "keyVersion": {
+                                                      "minLength": 1,
+                                                      "maxLength": 256,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureEncoding": {
+                                                      "const": "raw",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureBase64Url": {
+                                                      "pattern": "^[A-Za-z0-9_-]{86}$",
+                                                      "type": "string"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "additionalProperties": false,
+                                                  "type": "object",
+                                                  "required": [
+                                                    "algorithm",
+                                                    "keyId",
+                                                    "keyVersion",
+                                                    "signatureEncoding",
+                                                    "signatureBase64Url"
+                                                  ],
+                                                  "properties": {
+                                                    "algorithm": {
+                                                      "const": "ML-DSA-65",
+                                                      "type": "string"
+                                                    },
+                                                    "keyId": {
+                                                      "minLength": 1,
+                                                      "maxLength": 2048,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "keyVersion": {
+                                                      "minLength": 1,
+                                                      "maxLength": 256,
+                                                      "pattern": "\\S",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureEncoding": {
+                                                      "const": "raw",
+                                                      "type": "string"
+                                                    },
+                                                    "signatureBase64Url": {
+                                                      "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                                      "type": "string"
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
                                       }
                                     }
                                   },
@@ -169207,6 +169915,124 @@
                                 "signatureBase64Url": {
                                   "pattern": "^[A-Za-z0-9_-]{86}$",
                                   "type": "string"
+                                }
+                              }
+                            },
+                            "hybridSignature": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "hybridSchema",
+                                "algorithm",
+                                "components"
+                              ],
+                              "properties": {
+                                "hybridSchema": {
+                                  "const": "ductura-hybrid-signature-v1",
+                                  "type": "string"
+                                },
+                                "algorithm": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "uniqueItems": true,
+                                  "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "const": "Ed25519",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "ML-DSA-65",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "components": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "algorithm",
+                                          "keyId",
+                                          "keyVersion",
+                                          "signatureEncoding",
+                                          "signatureBase64Url"
+                                        ],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "Ed25519",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{86}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "algorithm",
+                                          "keyId",
+                                          "keyVersion",
+                                          "signatureEncoding",
+                                          "signatureBase64Url"
+                                        ],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "ML-DSA-65",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
                                 }
                               }
                             }

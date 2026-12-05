@@ -9,6 +9,8 @@ export {
   type SuggestionChange,
 } from "./collaboration/suggestions/index.ts";
 export * from "./forensics/index.ts";
+// PQ-POTPISI: hybrid Ed25519 + ML-DSA-65 signatures and RFC 4998 evidence records.
+export * from "./pq/index.ts";
 export * from "./evidence/index.ts";
 export * from "./settings/index.ts";
 // SRV-LEKTA-VEZA: the Lekta rule packages and what format-rules takes from them.

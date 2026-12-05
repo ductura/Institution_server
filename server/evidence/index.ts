@@ -133,6 +133,26 @@ export {
 export { decideSubmission } from "./submission-decision.ts";
 export { reconstructSubmissionRecord } from "./submission-record.ts";
 export { handleSubmissionRequest } from "./submission-route.ts";
+// EVID-DNEVNI-ZIG: the daily checkpoint job, its time stamps and the worker's read of the log.
+export {
+  createWorkerEvidenceLogSource,
+  DAILY_ROOT_OBJECT_GROUP,
+  dailyRootJob,
+  DailyRootError,
+  dailyTimeStampObjectHash,
+  DAY_MS,
+  dayOf,
+  decodeDailyTimeStamp,
+  EvidenceLogSourceError,
+  isCheckpointOrigin,
+  type DailyRootEntriesReader,
+  type DailyRootSigner,
+  type DailyTimeStampAlarm,
+  type DailyTimeStampOutcome,
+  type DailyTimeStamper,
+  type EvidenceDomainInstitution,
+  type WorkerEvidenceLogSource,
+} from "./daily-root/index.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the log (RFC 9162) and the keys.
 export {
   createEvidenceLogProofs,
