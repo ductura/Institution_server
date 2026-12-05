@@ -299,6 +299,10 @@ describe("dev fake server: live view and collaboration", () => {
       });
     expect((await create(student, "Druga")).status).toBe(403);
     expect((await create(teacher, "Izmišljeno")).status).toBe(422);
+    // As the server: a line break, a control and a bidi character are 422 too.
+    for (const text of ["Dru\nga", "Dru\u0007ga", "Dru\u202ega"]) {
+      expect((await create(teacher, text)).status).toBe(422);
+    }
     expect([state.comments.length, state.suggestions.length]).toEqual([0, 0]);
     expect((await create(teacher, "Druga")).status).toBe(200);
     const listed = async () => {

@@ -68,7 +68,7 @@ async function checkAnchorAt(
   tx: ActorTransaction,
   documentId: unknown,
   anchor: Anchor,
-): Promise<{ status: 200; hash: string } | { status: 409 | 422 | 503 }> {
+): Promise<{ status: 200; hash: string; v1: boolean } | { status: 409 | 422 | 503 }> {
   const { startHint: start, endHint: end, quote, prefix, suffix } = anchor;
   if (end - start !== quote.length) return { status: 422 };
   // This RPC checks the same relationship as create_comment and selects the
@@ -91,7 +91,11 @@ async function checkAnchorAt(
   return text.slice(start, end) === quote &&
     text.slice(0, start).endsWith(prefix) &&
     text.startsWith(suffix, end)
-    ? { status: 200, hash: snapshot.sha256 }
+    ? {
+        status: 200,
+        hash: snapshot.sha256,
+        v1: snapshot.document.schemaVersion === 1,
+      }
     : { status: 409 };
 }
 
@@ -173,15 +177,20 @@ export async function execute(
     const { documentId, body, anchor } = input;
     const revision = input.revision ?? null;
     let hash: string | undefined;
+    let v1 = false;
     if (anchor !== null) {
       const checked = await checkAnchorAt(tx, documentId, anchor as Anchor);
       if (checked.status !== 200) return { status: checked.status };
       hash = checked.hash;
+      v1 = checked.v1;
     }
     const params = [documentId, body, anchor === null ? null : JSON.stringify(anchor), revision];
     // The contract allows a suggestion only with an anchor; an empty text is one.
     if (input.suggestion !== undefined) {
       if (hash === undefined) return { status: 422 };
+      // Only a v1 document takes a suggestion (accept reads v1 only), so a work at
+      // another version answers 409 and nothing is written, as the standalone create.
+      if (!v1) return { status: 409 };
       const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
       return { status: 200, body: rows[0] };
     }

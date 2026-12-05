@@ -212,6 +212,20 @@ it("writes no suggestion when the anchor no longer matches", async () => {
   expect(query).toHaveBeenCalledTimes(1);
 });
 
+// Accepting reads a v1 live state only, so a work at another version takes no
+// suggestion (409, as the standalone create), though the anchor stands and a
+// plain comment on it is written.
+it("writes no suggestion on a work that is not v1", async () => {
+  query.mockResolvedValueOnce({
+    rows: [{ outcome: "state", hash: V4_HASH, body: V4_SNAPSHOT }],
+    rowCount: 1,
+  });
+  expect((await post("create", { ...INPUT, revision: 3, suggestion: "drugi" })).status).toBe(409);
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+  ]);
+});
+
 it.each([
   ["a line break", "drugi\nodlomak"],
   ["a control character", "drugi\u0007odlomak"],

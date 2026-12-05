@@ -605,7 +605,8 @@ type Reader = NonNullable<ReturnType<typeof readerOf>>;
 
 /**
  * A teacher's new suggestion as create_suggestion checks it, not yet stored:
- * the student is 403; a text equal to the quote or not in NFC is 422; a
+ * the student is 403; a text equal to the quote, not in NFC or with a control
+ * or bidi character is 422; a
  * submitted work, a quote that no longer stands and the 500th are 409.
  */
 function makeSuggestion(
@@ -617,7 +618,16 @@ function makeSuggestion(
 ): { suggestion: DevSuggestion } | { error: "forbidden" | "conflict" | "invalid_input" } {
   if (reader !== "teacher") return { error: "forbidden" };
   if (work.submittedAt !== null || work.live === null) return { error: "conflict" };
-  if (text === anchor.quote || text.normalize("NFC") !== text) return { error: "invalid_input" };
+  // As isSuggestionText: NFC, no control character (a paragraph holds no line
+  // break) and no bidi character, so lab gets the 422 the server answers.
+  if (
+    text === anchor.quote ||
+    text.normalize("NFC") !== text ||
+    /\p{Cc}/u.test(text) ||
+    /[\u202a-\u202e\u2066-\u2069]/u.test(text)
+  ) {
+    return { error: "invalid_input" };
+  }
   const node = liveNodes(work.live.json).find((n) => n.id === anchor.nodeId);
   const nodeText = node?.children.map((c) => c.text).join("") ?? "";
   const stands =
