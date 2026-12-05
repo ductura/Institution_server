@@ -14,6 +14,17 @@ import type {
 } from "./signing-key-provider.ts";
 
 /**
+ * The guard of every in-memory development signer (Ed25519 here, ML-DSA-65 in
+ * development-ml-dsa-signer.ts). An allowlist, as for the fake login
+ * provider: an unset, empty or misspelt NODE_ENV counts as production (F-020).
+ */
+export function assertDevelopmentSigner(): void {
+  if (process.env.NODE_ENV !== "development" && process.env.NODE_ENV !== "test") {
+    throw new Error("development signer is prohibited in production");
+  }
+}
+
+/**
  * Local/test-only Ed25519 signer.
  *
  * It intentionally generates an ephemeral private key in process memory and
@@ -29,11 +40,7 @@ export class DevelopmentEd25519SigningKeyProvider implements SigningKeyProvider 
   constructor(keyId = "pisac-dev-ed25519", keyVersion = "ephemeral-v1") {
     this.keyId = keyId;
     this.keyVersion = keyVersion;
-    // An allowlist, as for the fake login provider: an unset, empty or
-    // misspelt NODE_ENV counts as production (F-020).
-    if (process.env.NODE_ENV !== "development" && process.env.NODE_ENV !== "test") {
-      throw new Error("development signer is prohibited in production");
-    }
+    assertDevelopmentSigner();
     const pair = generateKeyPairSync("ed25519");
     this.privateKey = pair.privateKey;
     this.publicKey = pair.publicKey;
