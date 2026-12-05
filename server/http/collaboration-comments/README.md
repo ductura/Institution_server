@@ -31,3 +31,13 @@ Funkcije baze su `collaboration.confirm_comment_thread` i `collaboration.send_ba
 U jednoj transakciji ruta prvo poziva `collaboration.add_comment_thread_place` (migracija `20261221520000_komentar_vise_mjesta.sql`), koja odlučuje odnos (student vlasnik 403, svi ostali, drugi rad i nepostojeća nit 404) i stanje niti (409), a zatim sidro provjerava prema trenutačnom tekstu rada istim `checkAnchor` kao za novu nit (422 ili 409). Odbijeno sidro baca grešku, pa se mjesto vraća s transakcijom.
 
 `list` na prvom komentaru niti vraća i `also`: dodatna mjesta redom kojim su dodana; na ostalim komentarima prazan niz. Ugovor: `docs/contracts/comment-place-v1.md`.
+
+## Komentar s prijedlogom (ED-D-PRIJEDLOG-SRV)
+
+`create` s nekim sidrom prima i neobavezno polje `suggestion`: tekst koji zamjenjuje citat sidra. Tekst ima 0 do 2000 znakova; prazan tekst briše citat. Mora biti u NFC-u, bez kontrolnih i bidi znakova (rub vraća 422). Šalje ga samo nastavnik rada.
+
+Ruta prvo provjerava sidro prema trenutačnom tekstu (`checkAnchor`) i pamti sažetak tog stanja. Zatim jednim pozivom zove `collaboration.create_suggestion_comment` (migracija `20261221710000_komentar_prijedlog.sql`). Funkcija piše nit, a onda prijedlog s istim sidrom i tim sažetkom, i povezuje ih (`suggestion.thread_id`). Svaka greška vraća cijeli poziv, pa ne ostaje nit bez prijedloga. Student 403; tekst jednak citatu 422; predan rad, promijenjeno stanje i 500. prijedlog 409.
+
+`list` na prvom komentaru niti vraća `suggestion`: `{suggestionId, text, state}`, i nakon što student odluči. Na ostalim komentarima i na niti bez prijedloga vraća `null`. Studentova odluka ide kroz postojeće rute `/api/v1/suggestions/accept` i `/reject`. Prijedlog vrijedi samo za sidro s kojim je nit stvorena, ne za dodatna mjesta.
+
+Brisanje: nijedna funkcija ne briše nit s prijedlogom. `delete_comment` samo označava komentar obrisanim, a nacrt se ne može povezati s prijedlogom. Ključ zato nema `CASCADE` ni `SET NULL` (033).

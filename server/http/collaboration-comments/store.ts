@@ -4,12 +4,17 @@ import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
   body, anchor, state, created_window AS "createdWindow", deleted_window AS "deletedWindow",
-  revision, kind, confirmed, also FROM collaboration.list_comments($1)`;
+  revision, kind, confirmed, also, suggestion_id AS "suggestionId", suggestion_text AS "suggestionText",
+  suggestion_state AS "suggestionState" FROM collaboration.list_comments_v2($1)`;
 // INT-15-SRV: every new thread names a revision (the teacher must, the
 // student may); the RPC checks that it exists and that the caller may read it.
 const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, $4) AS id";
+// ED-D-PRIJEDLOG-SRV (20261221710000): the thread and a suggestion for its
+// quote in one call, bound to the live state the anchor was checked on.
+const CREATE_WITH_SUGGESTION =
+  "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, $4, $5, $6) AS id";
 export const ACTS = {
-  create: { keys: ["documentId", "body", "anchor"], optional: ["revision"] },
+  create: { keys: ["documentId", "body", "anchor"], optional: ["revision", "suggestion"] },
   reply: { keys: ["threadId", "body"], sql: "SELECT collaboration.reply_comment($1, $2) AS id" },
   resolve: { keys: ["threadId"], sql: "SELECT collaboration.resolve_thread($1)" },
   reopen: { keys: ["threadId"], sql: "SELECT collaboration.reopen_thread($1)" },
@@ -55,8 +60,17 @@ export async function checkAnchor(
   documentId: unknown,
   anchor: Anchor,
 ): Promise<200 | 409 | 422 | 503> {
+  return (await checkAnchorAt(tx, documentId, anchor)).status;
+}
+
+/** checkAnchor, with the hash of the live state the anchor was checked on when it is 200. */
+async function checkAnchorAt(
+  tx: ActorTransaction,
+  documentId: unknown,
+  anchor: Anchor,
+): Promise<{ status: 200; hash: string; v1: boolean } | { status: 409 | 422 | 503 }> {
   const { startHint: start, endHint: end, quote, prefix, suffix } = anchor;
-  if (end - start !== quote.length) return 422;
+  if (end - start !== quote.length) return { status: 422 };
   // This RPC checks the same relationship as create_comment and selects the
   // submitted revision when one exists. It records the teacher's access.
   const { rows } = await tx.query(
@@ -64,21 +78,25 @@ export async function checkAnchor(
     [documentId],
   );
   const row = rows.length === 1 ? rows[0] : undefined;
-  if (row?.outcome === "empty") return 409;
+  if (row?.outcome === "empty") return { status: 409 };
   if ((row?.outcome !== "state" && row?.outcome !== "submitted") || typeof row.body !== "string") {
-    return 503;
+    return { status: 503 };
   }
   const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(row.body, "utf8"));
-  if (!snapshot.ok || snapshot.sha256 !== row.hash) return 503;
+  if (!snapshot.ok || snapshot.sha256 !== row.hash) return { status: 503 };
   const text = anchorText(snapshot.document, anchor.nodeId);
-  if (text === undefined) return 409;
+  if (text === undefined) return { status: 409 };
   // Hints are UTF-16 offsets. For a new comment the selection must still be
   // exact. After storage, clients can relocate the anchor as the text evolves.
   return text.slice(start, end) === quote &&
     text.slice(0, start).endsWith(prefix) &&
     text.startsWith(suffix, end)
-    ? 200
-    : 409;
+    ? {
+        status: 200,
+        hash: snapshot.sha256,
+        v1: snapshot.document.schemaVersion === 1,
+      }
+    : { status: 409 };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -158,16 +176,25 @@ export async function execute(
   if (action === "create") {
     const { documentId, body, anchor } = input;
     const revision = input.revision ?? null;
+    let hash: string | undefined;
+    let v1 = false;
     if (anchor !== null) {
-      const status = await checkAnchor(tx, documentId, anchor as Anchor);
-      if (status !== 200) return { status };
+      const checked = await checkAnchorAt(tx, documentId, anchor as Anchor);
+      if (checked.status !== 200) return { status: checked.status };
+      hash = checked.hash;
+      v1 = checked.v1;
     }
-    const { rows } = await tx.query(CREATE, [
-      documentId,
-      body,
-      anchor === null ? null : JSON.stringify(anchor),
-      revision,
-    ]);
+    const params = [documentId, body, anchor === null ? null : JSON.stringify(anchor), revision];
+    // The contract allows a suggestion only with an anchor; an empty text is one.
+    if (input.suggestion !== undefined) {
+      if (hash === undefined) return { status: 422 };
+      // Only a v1 document takes a suggestion (accept reads v1 only), so a work at
+      // another version answers 409 and nothing is written, as the standalone create.
+      if (!v1) return { status: 409 };
+      const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
+      return { status: 200, body: rows[0] };
+    }
+    const { rows } = await tx.query(CREATE, params);
     return { status: 200, body: rows[0] };
   }
   const { keys, sql } = ACTS[action];
@@ -180,7 +207,7 @@ export async function execute(
       ? await submittedRevisions(tx, input.documentId)
       : null;
     if (submitted === undefined) return { status: 503 };
-    const comments = rows.map((row) => {
+    const comments = rows.map(({ suggestionId, suggestionText, suggestionState, ...row }) => {
       // bigint arrives as a string; the contract bounds it to a safe integer.
       const revision = row.revision === null ? null : Number(row.revision);
       return {
@@ -199,6 +226,12 @@ export async function execute(
         confirmed: row.confirmed === true,
         // D56: the further places of the thread (20261221520000), on the opening comment.
         also: Array.isArray(row.also) ? row.also : [],
+        // ED-D-PRIJEDLOG-SRV (20261221710000): the suggestion written with the
+        // thread, on the opening comment; also after the student decided it.
+        suggestion:
+          suggestionId === null || suggestionId === undefined
+            ? null
+            : { suggestionId, text: suggestionText, state: suggestionState },
       };
     });
     return { status: 200, body: { comments } };

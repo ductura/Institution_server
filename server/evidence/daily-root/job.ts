@@ -61,6 +61,7 @@ import {
   type DailyRootEntry,
   type DailyRootRecord,
 } from "./daily-root.ts";
+import { anchorDailyCheckpoint, type DailyAnchorDeps } from "./anchor.ts";
 import { stampDailyCheckpoint, type DailyTimeStampDeps } from "./timestamp.ts";
 
 export const DAILY_ROOT_JOB = "evidence_daily_root";
@@ -136,6 +137,11 @@ export type DailyCheckpointDeps = Omit<DailyRootDeps, "store"> & {
    * §11, O1) only tests give one (`ductus.example/log`).
    */
   origin: string;
+  /**
+   * Witnesses and the publication outside our infrastructure (EVID-JAVNO-SIDRO);
+   * null is none. Runs only with `timeStamps`, after them, over the same storage.
+   */
+  anchor?: DailyAnchorDeps | null;
 } & (
     | {
         /**
@@ -391,6 +397,19 @@ export function dailyRootJob(deps: DailyCheckpointDeps): DailyRootJob {
           note: stored.record.note,
           store: deps.store,
           timeStamps: deps.timeStamps,
+          signal,
+          fail: (code) => (deps.fail ? deps.fail(code) : new DailyRootError(code)),
+        });
+      // EVID-JAVNO-SIDRO: then witnesses and publication outside our infrastructure.
+      if (deps.timeStamps && deps.anchor && !signal.aborted)
+        await anchorDailyCheckpoint({
+          institutionId: deps.institutionId,
+          group: DAILY_ROOT_OBJECT_GROUP,
+          day,
+          note: stored.record.note,
+          entriesThrough: () => service.entriesThrough(day, signal),
+          store: deps.store,
+          anchor: deps.anchor,
           signal,
           fail: (code) => (deps.fail ? deps.fail(code) : new DailyRootError(code)),
         });

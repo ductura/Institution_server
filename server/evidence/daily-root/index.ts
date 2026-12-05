@@ -111,6 +111,41 @@ export {
   type DailyTimeStampStoreProblem,
   type StampDailyCheckpointInput,
 } from "./timestamp.ts";
+// EVID-JAVNO-SIDRO: witness cosignatures and the publication outside our infrastructure.
+export {
+  anchorDailyCheckpoint,
+  DAILY_ANCHOR_FORMAT,
+  dailyAnchorObjectHash,
+  decodeDailyAnchor,
+  encodeDailyAnchor,
+  MAX_DAILY_ANCHOR_RECORD_BYTES,
+  MAX_DAILY_WITNESSES,
+  MAX_WITNESS_ANSWER_BYTES,
+  type AnchorDailyCheckpointInput,
+  type DailyAnchorAlarm,
+  type DailyAnchorDeps,
+  type DailyAnchorRecord,
+  type DailyAnchorResult,
+  type DailyPublishAnswer,
+  type DailyPublisherPort,
+  type DailyWitnessAnswer,
+  type DailyWitnessPort,
+} from "./anchor.ts";
+export {
+  COSIGNATURE_V1_BYTES,
+  COSIGNATURE_V1_TYPE,
+  cosignatureKeyId,
+  cosignatureLine,
+  cosignatureMessage,
+  isCosignatureOf,
+  MAX_WITNESS_NAME_BYTES,
+  parseWitnessVerifierKey,
+  verifyCosignature,
+  witnessVerifierKey,
+  type CosignatureProblem,
+  type CosignatureVerification,
+  type WitnessKey,
+} from "./cosignature.ts";
 export {
   createWorkerEvidenceLogSource,
   EvidenceLogSourceError,
