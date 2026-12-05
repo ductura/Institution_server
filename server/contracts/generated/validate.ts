@@ -395,6 +395,32 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "evidence.log-consistency.get:query": (() => {
+  const local0 = /^(?:0|[1-9][0-9]{0,15})(?![\s\S])/;
+  const local1 = /^\d{4}-\d{2}-\d{2}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['firstSize'] === 'string') &&
+      local0.test(value['firstSize']) &&
+      (value['day'] !== undefined ? ((typeof value['day'] === 'string') && local1.test(value['day'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['firstSize', 'day'].includes(key))
+    )
+  }
+  })(),
+  "evidence.log-inclusion.get:query": (() => {
+  const local0 = /^[0-9a-f]{64}(?![\s\S])/;
+  const local1 = /^\d{4}-\d{2}-\d{2}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['digest'] === 'string') &&
+      local0.test(value['digest']) &&
+      (value['day'] !== undefined ? ((typeof value['day'] === 'string') && local1.test(value['day'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['digest', 'day'].includes(key))
+    )
+  }
+  })(),
   "evidence.open.post:body": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

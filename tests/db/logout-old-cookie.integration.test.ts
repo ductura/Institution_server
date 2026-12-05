@@ -103,6 +103,7 @@ import {
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentConversationsRouteFor,
   createStudentWriteRoutesFor,
@@ -1495,6 +1496,26 @@ const SESSION_ROUTES = {
     path: "/api/v1/me/upcoming-deadlines",
     body: () => undefined,
     live: 200,
+  },
+  // EVID-KLIJENT-PROVJERA-SRV: a day not yet closed has no checkpoint (404, nothing read); the
+  // keys are the process signer's, and this test's environment configures no signing key (503).
+  "evidence.log-inclusion.get": {
+    method: "GET",
+    path: `/api/v1/evidence/log/inclusion?digest=${"0".repeat(64)}&day=2999-01-01`,
+    body: () => undefined,
+    live: 404,
+  },
+  "evidence.log-consistency.get": {
+    method: "GET",
+    path: "/api/v1/evidence/log/consistency?firstSize=0&day=2999-01-01",
+    body: () => undefined,
+    live: 404,
+  },
+  "evidence.log-keys.get": {
+    method: "GET",
+    path: "/api/v1/evidence/log/keys",
+    body: () => undefined,
+    live: 503,
   },
   "student.access-log.get": {
     method: "GET",
@@ -3539,6 +3560,7 @@ const FACTORIES = [
   "createStudentAssignmentsRouteFor",
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
+  "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
   "createStudentWriteRoutesFor",
   "createMeRouteFor",
@@ -3737,6 +3759,7 @@ const MOUNTED = [
   createStudentAssignmentsRouteFor(databases.main),
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
+  ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),
   ...createStudentWriteRoutesFor(databases.main),
   createMeRouteFor(databases.main),
@@ -4059,7 +4082,10 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
-        id.startsWith("me.pins.")
+        id.startsWith("me.pins.") ||
+        // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
+        // {status} body the two older evidence routes keep.
+        id.startsWith("evidence.log-")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })

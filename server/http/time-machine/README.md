@@ -2,7 +2,7 @@
 
 ## Što radi
 
-Vraća provjerenu snimku revizije i razliku između dviju poslanih revizija. Klijent popis dobiva iz postojeće rute `work.versions.get`.
+Vraća provjerenu snimku revizije i razliku između dviju poslanih revizija. Za predani rad jedna revizija nosi i `sameAsSubmitted`: ima li isti kanonski tekst kao predana (PRIKAZ-RADA-SRV-POLJA). Klijent popis dobiva iz postojeće rute `work.versions.get`.
 
 ## Tko ga zove
 
@@ -10,7 +10,7 @@ Vraća provjerenu snimku revizije i razliku između dviju poslanih revizija. Kli
 
 ## Koje podatke dira
 
-Čita postojeće kontrolne točke i potvrdu predaje kroz sesiju pozivatelja. Verziju poslanu na pregled vezuje uz hash iz provjerenog nepromjenjivog segmenta. Postojeći RPC-i bilježe mentorovo čitanje.
+Čita postojeće kontrolne točke i potvrdu predaje kroz sesiju pozivatelja. Verziju poslanu na pregled vezuje uz hash iz provjerenog nepromjenjivog segmenta. Postojeći RPC-i bilježe mentorovo čitanje. Hash predane verzije za mentorovu raniju verziju dolazi iz istog provjerenog lanca segmenata, a ne iz novog čitanja predanog teksta. Zato se ne bilježi čitanje koje mentor nije napravio.
 
 ## Što izvozi
 

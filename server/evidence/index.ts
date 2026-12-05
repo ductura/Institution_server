@@ -133,3 +133,14 @@ export {
 export { decideSubmission } from "./submission-decision.ts";
 export { reconstructSubmissionRecord } from "./submission-record.ts";
 export { handleSubmissionRequest } from "./submission-route.ts";
+// EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the log (RFC 9162) and the keys.
+export {
+  createEvidenceLogProofs,
+  dailyCheckpointDayKey,
+  type EvidenceLogCheckpoint,
+  type EvidenceLogConsistencyAnswer,
+  type EvidenceLogInclusionAnswer,
+  type EvidenceLogKeysAnswer,
+  type EvidenceLogProofDeps,
+  type EvidenceLogProofs,
+} from "./log-proofs/index.ts";
