@@ -21,7 +21,7 @@ export type EvidenceSegmentDescriptorV2 = {
   documentId: string;
   sessionId: string;
   segmentId: string;
-  /** The schema of the segment, v2 or v3 (contract #896). */
+  /** The schema of the segment, v2, v3 or v4 (contract #896; v4 since ED-D-AITRANSFER-SRV). */
   evidenceSchema: EvidenceSegmentSchema;
   canonicalization: typeof EVIDENCE_CANONICALIZATION_V2;
   hashAlgorithm: typeof EVIDENCE_HASH_ALGORITHM_V2;

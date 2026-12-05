@@ -828,6 +828,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7114546002",
   },
+  // ED-D-AITRANSFER-SRV (Ductus#2064 c.7430438526, option A): v4 evidence on its own path; Ductus has no such route.
+  "app/api/evidence/commit/v4/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7430438526",
+  },
   "app/api/submission/v2/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7090494988",

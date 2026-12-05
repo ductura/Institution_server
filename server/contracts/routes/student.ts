@@ -382,6 +382,28 @@ const AiPurpose = oneOf([
 ]);
 const WordCount = Type.Integer({ minimum: 1, maximum: 1_000_000 });
 const WordBound = Type.Union([WordCount, Type.Null()]);
+/**
+ * ED-D-SVRHE-SRV: the teacher's reason for each purpose the version does not
+ * allow, as institution.assignment-versions.post took it; absent when there is
+ * none. When present, a member of the notice fingerprint: the canonical key
+ * order is aiPolicy, aiPurposeReasons, aiPurposes, dueAt, evidenceProfile,
+ * instructions, opensAt, templateVersion, title, wordMax, wordMin, workType,
+ * and the keys of aiPurposeReasons are in UTF-16 code-unit order.
+ */
+const AiPurposeReasons = Type.Object(
+  {
+    formatting: Type.Optional(Type.String({ minLength: 1 })),
+    proofreading: Type.Optional(Type.String({ minLength: 1 })),
+    literature_search: Type.Optional(Type.String({ minLength: 1 })),
+    transcription: Type.Optional(Type.String({ minLength: 1 })),
+    translation: Type.Optional(Type.String({ minLength: 1 })),
+  },
+  {
+    additionalProperties: false,
+    description:
+      "ED-D-SVRHE-SRV: the reason for each AI purpose the version does not allow; absent when none. When present, a member of the notice fingerprint, between aiPolicy and aiPurposes, its keys in UTF-16 code-unit order.",
+  },
+);
 
 export const studentNoticeGet = defineRoute({
   id: "student.notice.get",
@@ -411,6 +433,7 @@ export const studentNoticeGet = defineRoute({
         evidenceProfile: oneOf(["basic", "extended"]),
         wordMin: WordBound,
         wordMax: WordBound,
+        aiPurposeReasons: Type.Optional(AiPurposeReasons),
         readAt: Type.Union([Instant, Type.Null()]),
         acknowledgedAt: Type.Union([Instant, Type.Null()]),
         /**
@@ -444,6 +467,7 @@ export const studentNoticeGet = defineRoute({
               evidenceProfile: oneOf(["basic", "extended"]),
               wordMin: WordBound,
               wordMax: WordBound,
+              aiPurposeReasons: Type.Optional(AiPurposeReasons),
             }),
             Type.Null(),
           ]),

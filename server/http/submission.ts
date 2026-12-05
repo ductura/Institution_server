@@ -34,11 +34,26 @@ import {
   createSubmissionDeclarationGate,
   type SubmissionDeclarationGate,
 } from "../database/index.ts";
-import { DUCTUS_PROTOCOL_VERSION, submitWork } from "../evidence/index.ts";
+import {
+  createSubmissionTimeStamping,
+  DUCTUS_PROTOCOL_VERSION,
+  type SubmissionTimeStamping,
+  type SubmissionTimeStamps,
+  submitWork,
+} from "../evidence/index.ts";
 import type { SigningKeyProvider } from "../external/keys/index.ts";
+import type { DayAddressedObjectStore } from "../external/storage/index.ts";
+import {
+  createDailyTimeStamper,
+  pinnedTrustMaterial,
+  SUBMISSION_TSA_CONFIG,
+  type TsaFetch,
+} from "../external/tsa/index.ts";
+import { codesLog } from "../log/index.ts";
 import { recordActivity } from "../session/index.ts";
 
 import type { Databases } from "./databases.ts";
+import type { ShutdownHook } from "./shutdown.ts";
 import { reportServerError } from "./error-catalog.ts";
 import type { EvidenceIngestDependencies } from "./evidence-deps.ts";
 import {
@@ -227,14 +242,24 @@ export function gatedSubmit(gate: SubmissionDeclarationGate, submit: SubmitWork)
  */
 export function createSubmissionRouteFor(
   main: Pick<Databases["main"], "withActor" | "actorReader">,
-  deps: Pick<EvidenceIngestDependencies, "payloads"> & { readonly signer: SigningKeyProvider },
+  deps: Pick<EvidenceIngestDependencies, "payloads"> & {
+    readonly signer: SigningKeyProvider;
+    /** EVID-ZIG-PREDAJE: one per process (submissionTimeStampingFor), shared by both majors. */
+    readonly timeStamping?: SubmissionTimeStamping | undefined;
+  },
   major: SubmissionMajor = 1,
 ): Route {
   const submit = gatedSubmit(createSubmissionDeclarationGate(main.withActor), (token, input) =>
-    submitWork({ withActor: main.withActor, payloads: deps.payloads, signer: deps.signer }, token, {
-      documentId: input.documentId,
-      revision: input.revision,
-    }),
+    submitWork(
+      {
+        withActor: main.withActor,
+        payloads: deps.payloads,
+        signer: deps.signer,
+        timeStamping: deps.timeStamping,
+      },
+      token,
+      { documentId: input.documentId, revision: input.revision },
+    ),
   );
   return createSubmissionRoute({
     submit,
@@ -242,4 +267,75 @@ export function createSubmissionRouteFor(
     recordActivity: (token) => recordActivity(token, main.withActor),
     major,
   });
+}
+
+/**
+ * EVID-ZIG-PREDAJE: the variable that lets this process call the configured
+ * TSAs (SUBMISSION_TSA_CONFIG: the pilot TSAs, with attempts within the
+ * run's budget) for each submission receipt; only the process's own exact
+ * value "1" does, as DUCTUS_EVIDENCE_ASYNC_SIGNING. Off, every
+ * submission still gets a gap record with the reason TSA_DISABLED.
+ */
+export const SUBMISSION_TSA_FLAG = "DUCTURA_SUBMISSION_TSA";
+
+type Env = Readonly<Record<string, string | undefined>>;
+
+function dayAddressedStoreOf(
+  payloads: unknown,
+): Pick<DayAddressedObjectStore, "putDayAddressed" | "readDayAddressed"> | null {
+  const store = payloads as Partial<DayAddressedObjectStore> | null;
+  return typeof store?.putDayAddressed === "function" &&
+    typeof store.readDayAddressed === "function"
+    ? (store as DayAddressedObjectStore)
+    : null;
+}
+
+/**
+ * The time stamping of submission receipts for this process, over the
+ * institution storage the submission writes with. Undefined when that storage
+ * keeps no day-addressed objects (storage not configured: the submission
+ * itself is then unavailable). `fetch` is injected: the TSA port never takes
+ * the global one.
+ */
+export function submissionTimeStampingFor(
+  env: Env,
+  payloads: unknown,
+  fetch: TsaFetch,
+): SubmissionTimeStamping | undefined {
+  const store = dayAddressedStoreOf(payloads);
+  if (store === null) return undefined;
+  const enabled = Object.hasOwn(env, SUBMISSION_TSA_FLAG) && env[SUBMISSION_TSA_FLAG] === "1";
+  const trust = pinnedTrustMaterial();
+  let stamper: SubmissionTimeStamps["stamper"] = { off: "TSA_DISABLED" };
+  if (enabled && !trust.ok) stamper = { off: trust.error.code };
+  else if (enabled && trust.ok)
+    stamper = createDailyTimeStamper(SUBMISSION_TSA_CONFIG, trust.value, {
+      fetch,
+      now: () => new Date(),
+      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    });
+  return createSubmissionTimeStamping({
+    store,
+    timeStamps: {
+      stamper,
+      tsaIds: SUBMISSION_TSA_CONFIG.tsas.map((t) => t.id),
+      // Codes only: no submission, institution or person reaches the log.
+      alarm: (event) =>
+        codesLog("submission_timestamp", event.kind, ...event.tsaIds, ...event.codes),
+    },
+  });
+}
+
+/**
+ * The shutdown hook of the receipt time stamping (before the logs and the
+ * databases): a run still waiting for a TSA when the process stops ends its
+ * requests and writes its stamps or its gap record, so an answered submission
+ * never loses both. None without a time stamping.
+ */
+export function submissionTimeStampingShutdownHooks(
+  timeStamping: SubmissionTimeStamping | undefined,
+): readonly ShutdownHook[] {
+  return timeStamping === undefined
+    ? []
+    : [{ name: "submission_timestamps", run: () => timeStamping.drain() }];
 }

@@ -84,6 +84,8 @@ const CODE_IN_STATUS = new Set([
   "platform.ready.get",
   "evidence.open.post",
   "evidence.commit.post",
+  // ED-D-AITRANSFER-SRV: the v4 path answers as evidence.commit.post.
+  "evidence.commit-four.post",
   "submission.submit.post",
   // PIL-K-IZJAVA-SRV: the second major of the submission answers as the first.
   "submission.submit-second.post",

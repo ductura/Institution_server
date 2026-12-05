@@ -124,7 +124,10 @@
   },
   "pnpm": {
     "overrides": {
-      "@typescript-eslint/typescript-estree>minimatch": "^11.0.1"
+      "@typescript-eslint/typescript-estree>minimatch": "^11.0.1",
+      "@stryker-mutator/core>minimatch": "^11.0.8",
+      "cross-spawn": "^7.1.0",
+      "qs": "^6.16.1"
     }
   }
 }

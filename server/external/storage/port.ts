@@ -127,10 +127,15 @@ export type EvidencePayloadPresence = {
 /**
  * The object groups kept under a key the caller derives from a day, not from
  * the bytes (ISTR-2-K3-POHRANA, decision (a) of c.7288707324): the daily
- * checkpoint of an institution's log, its time stamps and its gap records.
+ * checkpoint of an institution's log, its time stamps and its gap records,
+ * and the time stamps of each submission receipt with their gap records.
  * A closed list; any other group is refused before a request is made.
  */
-export const DAY_ADDRESSED_GROUPS = Object.freeze(["evidence-daily-root"] as const);
+export const DAY_ADDRESSED_GROUPS = Object.freeze([
+  "evidence-daily-root",
+  // EVID-ZIG-PREDAJE: the RFC 3161 stamps of each submission receipt and their gap records.
+  "evidence-submission-timestamp",
+] as const);
 export type DayAddressedGroup = (typeof DAY_ADDRESSED_GROUPS)[number];
 
 export type DayAddressedObjectStore = {

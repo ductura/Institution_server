@@ -200,6 +200,8 @@ export const COLLABORATION_HANDLERS: Handlers = {
         // The fake records no pastes or deletions.
         largestPasteCharacters: 0,
         deletionCount: 0,
+        // The fake replays no steps, so every session carries only its span.
+        sessionWords: summary.sessions.items.map(({ from, to }) => ({ from, to })),
       },
     };
   },

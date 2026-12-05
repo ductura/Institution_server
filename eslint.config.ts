@@ -82,6 +82,8 @@ const WIRE_NAMES = [
   "PS256",
   "ES256",
   "EdDSA",
+  // ED-D-SVRHE-SRV: the AI purpose literature_search as a key of aiPurposeReasons on the wire.
+  "literature_search",
 ];
 // Names fixed outside this repository that are not wire names: process
 // environment variables, the oidc-provider configuration keys (Configuration

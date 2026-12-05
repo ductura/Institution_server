@@ -121,3 +121,51 @@ describe("chapter deadlines", () => {
     expect((await put([DUE, { ...DUE, nodeId: DUE.nodeId.toUpperCase() }])).status).toBe(422);
   });
 });
+
+describe("glossary aliases (ED-D-POJMOVNIK-SRV)", () => {
+  const TERM = { term: "Izmisljeni pojam", definition: "Izmisljena definicija.", kind: "term" };
+  const write = async (terms: object[]) => {
+    const { state, headers, documentId } = await setup();
+    const path = `/api/v1/works/${documentId}/plan`;
+    const put = await send(state, path, {
+      method: "PUT",
+      headers,
+      body: { ...EMPTY, terms },
+    });
+    return { put, read: () => send(state, path, { headers }) };
+  };
+
+  it("keeps the aliases of a term and answers them", async () => {
+    const { put, read } = await write([{ ...TERM, aliases: ["Drugi naziv", "Treci naziv"] }]);
+    expect(put.status).toBe(200);
+    expect((await read()).json).toMatchObject({
+      terms: [{ ...TERM, aliases: ["Drugi naziv", "Treci naziv"] }],
+    });
+  });
+
+  it("keeps an empty list of aliases as none", async () => {
+    const { put } = await write([{ ...TERM, aliases: [] }]);
+    expect(put.status).toBe(200);
+    expect((put.json as { terms: object[] }).terms[0]).not.toHaveProperty("aliases");
+  });
+
+  it("refuses a name twice across terms and aliases, case aside", async () => {
+    const other = { ...TERM, term: "Drugi pojam" };
+    expect((await write([{ ...TERM, aliases: ["izmisljeni POJAM"] }])).put.status).toBe(422);
+    expect((await write([{ ...TERM, aliases: ["Naziv", "naziv"] }])).put.status).toBe(422);
+    expect((await write([{ ...TERM, aliases: ["Drugi pojam"] }, other])).put.status).toBe(422);
+    expect(
+      (
+        await write([
+          { ...TERM, aliases: ["Naziv"] },
+          { ...other, aliases: ["NAZIV"] },
+        ])
+      ).put.status,
+    ).toBe(422);
+  });
+
+  it("refuses more than ten aliases", async () => {
+    const aliases = Array.from({ length: 11 }, (_, i) => `Naziv ${i}`);
+    expect((await write([{ ...TERM, aliases }])).put.status).toBe(422);
+  });
+});

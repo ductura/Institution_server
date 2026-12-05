@@ -9,7 +9,8 @@ const SELECT_CURRENT = `
          v.title, v.instructions, v.work_type AS "workType",
          v.opens_at AS "opensAt", v.due_at AS "dueAt", v.ai_policy AS "aiPolicy",
          v.ai_purposes AS "aiPurposes", v.evidence_profile AS "evidenceProfile",
-         v.import_allowed AS "importAllowed", v.word_min AS "wordMin", v.word_max AS "wordMax"
+         v.import_allowed AS "importAllowed", v.word_min AS "wordMin", v.word_max AS "wordMax",
+         v.ai_purpose_reasons AS "aiPurposeReasons"
     FROM app.current_actor() actor
     LEFT JOIN institution.assignment a
       ON a.id = $1::uuid AND institution.actor_assignment_role(a.id) = 'teacher'
@@ -24,6 +25,13 @@ const SELECT_CURRENT = `
 // refuses nobody the read above let through.
 const SELECT_GROUPS = "SELECT group_id FROM institution.assignment_groups($1::uuid)";
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+
+/** A non-empty map of reasons; {} and null (no version) are none. */
+const isReasons = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.keys(value).length > 0;
 
 type CurrentVersionRead =
   | { kind: "found"; body: Record<string, unknown> }
@@ -45,7 +53,7 @@ export async function readAssignmentCurrentVersion(
   });
   if (rows.length === 0) return { kind: "unauthorized" };
   if (rows.length !== 1) throw new Error("unexpected current assignment row count");
-  const { assignmentId: resultId, opensAt, dueAt, ...fields } = rows[0]!;
+  const { assignmentId: resultId, opensAt, dueAt, aiPurposeReasons, ...fields } = rows[0]!;
   if (resultId === null) return { kind: "not_found" };
   if (resultId !== assignmentId || !(opensAt instanceof Date) || !(dueAt instanceof Date)) {
     throw new Error("malformed current assignment row");
@@ -60,6 +68,8 @@ export async function readAssignmentCurrentVersion(
       assignmentId: resultId,
       opensAt: opensAt.toISOString(),
       dueAt: dueAt.toISOString(),
+      // ED-D-SVRHE-SRV: absent when the version gives no reason, as the creation takes it.
+      ...(isReasons(aiPurposeReasons) ? { aiPurposeReasons } : {}),
       // Absent for the whole course, as the creation takes it.
       ...(groups.length === 0 ? {} : { groupIds: groups }),
     },

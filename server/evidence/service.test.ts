@@ -761,17 +761,63 @@ describe("createEvidenceService().commit with format v3", () => {
   it.each(["ductus-evidence-segment-v2", "ductus-evidence-segment-v4"])(
     "refuses citation-form under %s without storing or committing",
     async (evidenceSchema) => {
-      const { run, queries, payloads } = setup();
+      // acceptV4: refused for citation-form even where v4 is open (ED-D-AITRANSFER-SRV).
+      const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, { acceptV4: true });
       expect(await run({ segment: withCitation(evidenceSchema) })).toEqual({ status: "invalid" });
       expect(payloads.putImmutable).not.toHaveBeenCalled();
       expect(queries.map((q) => q.kind)).not.toContain("commit");
     },
   );
 });
-// DAN-411 step 1 (contract on #1836): the domain parses a valid v4 segment, but
-// the server keeps refusing v4 until step 2 opens it after the binding checks of
-// step 3; nothing is stored or committed.
-describe("createEvidenceService().commit with format v4 before step 2", () => {
+// DAN-411 (contract on #1836), ED-D-AITRANSFER-SRV: the domain parses a valid v4
+// segment and only evidence.commit-four.post (acceptV4) opens v4, for AI
+// transfer only; evidence.commit.post refuses every v4 segment as before. An
+// import or a paste with pasteOrigin has no binding check at acceptance yet, so
+// it is refused on both paths and nothing is stored or committed.
+describe("createEvidenceService().commit with format v4", () => {
+  const FOUR: Partial<EvidenceCommitDependencies> = { acceptV4: true };
+  const link = {
+    aiTransferId: "00000000-0000-4000-8000-0000000000b3",
+    aiTransferSha256: "3".repeat(64),
+  };
+  const transferSegment = () =>
+    segmentWith({
+      evidenceSchema: "ductus-evidence-segment-v4",
+      events: golden.segment.events.map((event, index) =>
+        index === 0 ? { ...event, source: "ai-transfer", ...link } : event,
+      ),
+    });
+
+  it.each([
+    ["absent", {}],
+    ["false", { acceptV4: false }],
+  ])(
+    "refuses a v4 segment with an AI transfer when acceptV4 is %s (evidence.commit.post)",
+    async (_name, extra: Partial<EvidenceCommitDependencies>) => {
+      const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, extra);
+      const segment = transferSegment();
+      expect(isEvidenceSegment(JSON.parse(new TextDecoder().decode(segment)))).toBe(true);
+      expect(await run({ segment })).toEqual({ status: "invalid" });
+      expect(payloads.putImmutable).not.toHaveBeenCalled();
+      expect(payloads.storageRefFor).not.toHaveBeenCalled();
+      expect(queries.map((q) => q.kind)).not.toContain("commit");
+    },
+  );
+
+  it("commits a v4 segment with an AI transfer under a v4 descriptor and its link (acceptV4)", async () => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, FOUR);
+    const segment = transferSegment();
+    expect(isEvidenceSegment(JSON.parse(new TextDecoder().decode(segment)))).toBe(true);
+    await run({ segment });
+    expect(payloads.putImmutable).toHaveBeenCalledOnce();
+    const commit = queries.find((q) => q.kind === "commit");
+    expect(JSON.parse(String(commit?.values[5]))).toMatchObject({
+      evidenceSchema: "ductus-evidence-segment-v4",
+      segmentHash: createHash("sha256").update(segment).digest("hex"),
+    });
+    expect(JSON.stringify(commit?.values)).toContain(link.aiTransferId);
+  });
+
   const IMPORT = {
     source: "import",
     importId: "00000000-0000-4000-8000-0000000000b1",
@@ -787,7 +833,8 @@ describe("createEvidenceService().commit with format v4 before step 2", () => {
     ["an import", IMPORT],
     ["a paste with pasteOrigin", { source: "paste", pasteOrigin: ORIGIN }],
   ])("refuses a valid v4 segment with %s without storing or committing", async (_name, change) => {
-    const { run, queries, payloads } = setup();
+    // Refused even where v4 is open (evidence.commit-four.post).
+    const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, FOUR);
     const segment = segmentWith({
       evidenceSchema: "ductus-evidence-segment-v4",
       events: golden.segment.events.map((event, index) =>
