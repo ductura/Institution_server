@@ -56,6 +56,7 @@ function fakeDatabase() {
           return [{ evidencePackageId: "pkg-a", institutionId: INSTITUTION, segmentCount: "50" }];
         if (text.includes("worker_submissions_to_reconstruct"))
           return [{ submissionId: SUBMISSION }];
+        if (text.includes("worker_record_chain_check")) return [{ problems: "0" }];
         return [];
       };
       return { rows: rows() };
@@ -197,6 +198,90 @@ describe("createWorkerProcess", () => {
     const written = JSON.stringify(lines);
     for (const secret of [RECEIPT, SUBMISSION, INSTITUTION, "izmisljena-potvrda", "pkg-a"])
       expect(written).not.toContain(secret);
+  });
+});
+
+describe("the nightly chain check of the worker process (EVID-ULOGE-BAZE)", () => {
+  const LOGS_READER = "LOGS_READER_DATABASE_URL";
+  const logsCheck = () => ({
+    check: vi.fn(async () => ({ status: "checked" as const, chain: 0, separation: 1 })),
+  });
+
+  function buildWith(
+    env: Record<string, string>,
+    logsChainCheck?: ReturnType<typeof logsCheck> | null,
+  ) {
+    const { database, statements } = fakeDatabase();
+    const lines: { level: LogLevel; event: string; fields: Record<string, unknown> | undefined }[] =
+      [];
+    const process = createWorkerProcess(env, "/nonexistent", {
+      database: database as never,
+      evidence: {
+        signer: { sign: vi.fn() } as never,
+        payloads: new InMemoryEvidencePayloadStore() as never,
+      },
+      log: (level, event, fields) => lines.push({ level, event, fields }),
+      closeDatabase: async () => undefined,
+      ...(logsChainCheck === undefined ? {} : { logsChainCheck }),
+    });
+    return { process, statements, lines };
+  }
+
+  it("is mounted and asks the worker's own database for today's slot", async () => {
+    const { process, statements, lines } = buildWith(ENV);
+    const summary = await process.chainCheck.runPass();
+    const call = statements.find((s) => s.text.includes("worker_record_chain_check"));
+    expect(call?.values).toEqual([summary?.slot]);
+    expect(summary).toMatchObject({ evidence: 0, logsConfigured: false });
+    expect(lines.find((l) => l.event === "worker.chain_check.pass")?.level).toBe("info");
+  });
+
+  it("without LOGS_READER_DATABASE_URL checks the main database only", async () => {
+    const { process } = buildWith({ ...ENV, [LOGS_READER]: "  " });
+    expect(await process.chainCheck.runPass()).toMatchObject({
+      logsConfigured: false,
+      logChain: null,
+    });
+  });
+
+  it("with LOGS_READER_DATABASE_URL also checks the logs database", async () => {
+    vi.stubEnv(LOGS_READER, "");
+    try {
+      // The registry's reader pool reads the process environment, here empty,
+      // so the check answers without dialling anything.
+      const { process, lines } = buildWith({
+        ...ENV,
+        [LOGS_READER]: "postgres://reader:izmisljeno@localhost:5432/ductus_logs",
+      });
+      expect(await process.chainCheck.runPass()).toMatchObject({
+        logsConfigured: true,
+        logChain: null,
+      });
+      expect(lines.some((l) => l.event === "worker.chain_check.unavailable")).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("raises the alarm with the logs check it is given", async () => {
+    const logs = logsCheck();
+    const { process, lines } = buildWith(ENV, logs);
+    expect(await process.chainCheck.runPass()).toMatchObject({
+      logsConfigured: true,
+      logSeparation: 1,
+    });
+    expect(logs.check).toHaveBeenCalledOnce();
+    expect(lines.find((l) => l.event === "worker.chain_check.alarm")?.level).toBe("error");
+  });
+
+  it("start runs it with the others and stop ends it", async () => {
+    const { process, lines } = buildWith(ENV);
+    process.start();
+    await vi.waitFor(() =>
+      expect(lines.some((l) => l.event === "worker.chain_check.pass")).toBe(true),
+    );
+    await process.stop();
+    expect(await process.chainCheck.runPass()).toBeNull();
   });
 });
 

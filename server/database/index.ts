@@ -1,5 +1,6 @@
 import type pg from "pg";
 
+import { createLogsChainCheck } from "./evidence-chain-check.ts";
 import { createBackchannelLogout, type BackchannelLogout } from "./backchannel-logout.ts";
 import { createActorReader, type ActorReader } from "./current-actor.ts";
 import { assertNoParameterLogging, withLogCheck } from "./log-settings.ts";
@@ -360,6 +361,7 @@ export {
 // The worker's read of the pending receipts, over the worker's own login;
 // only the worker process builds it (D-71, D-102).
 export { createPendingReceiptQueue } from "./pending-receipt-queue.ts";
+export * from "./evidence-chain-check.ts";
 // The worker's read of a domain's receipt keys (820b-2a), same login and owner.
 export { readReceiptKeys } from "./receipt-keys.ts";
 // The worker's receipt store: the key read and the attach of a signature
@@ -985,6 +987,19 @@ export const metricSampleStore = Object.freeze({
 export const operatorLogReader: OperatorLogReader = createOperatorLogReader(
   // async, so a missing variable or a closed registry rejects, never throws.
   async (text, values) => registry.pool("logsReader").query(text, [...values]),
+);
+
+/**
+ * The nightly chain check's read of the logs database (EVID-ULOGE-BAZE) over
+ * LOGS_READER_DATABASE_URL, a login of ductus_logs_reader. Without the
+ * variable, or after closePools, the check answers database_error.
+ */
+export const logsChainCheck = createLogsChainCheck(
+  Object.freeze({
+    // async, so a missing variable or a closed registry rejects, never throws.
+    query: async (text: string, values: unknown[]): Promise<unknown> =>
+      registry.pool("logsReader").query(text, values),
+  }),
 );
 
 /**
