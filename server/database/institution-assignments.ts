@@ -23,6 +23,8 @@ export type AssignmentContent = {
   readonly importAllowed: boolean;
   readonly wordMin: number | null;
   readonly wordMax: number | null;
+  /** ED-D-SVRHE-SRV: the reason for each purpose not allowed; absent is none. */
+  readonly aiPurposeReasons?: Readonly<Record<string, string>>;
 };
 
 /**
@@ -80,14 +82,16 @@ export type InstitutionAssignments = {
 // replayed key before anything is written; then the links as stored.
 // SRV-V13-VRSTA-PISAC (20261220880000): the kind is the last argument of both; a
 // replay of the key with another kind is ZD409, a version naming another kind ZD422.
+// ED-D-SVRHE-SRV (20261221680000): the purpose reasons follow as jsonb; an invalid map is
+// ZD422, a replay of the key with other reasons ZD409.
 const CREATE_SQL = `SELECT institution.create_assignment_with_groups(
   $1::uuid, $2::uuid, $3::text, $4::text, $5::text, $6::timestamptz, $7::timestamptz,
   $8::text, $9::text[], $10::text, $11::boolean, $12::integer, $13::integer, 1, $14::boolean,
-  $15::boolean, $16::boolean, $17::uuid[], $18::text
+  $15::boolean, $16::boolean, $17::uuid[], $18::text, $19::jsonb
 ) AS id`;
 const PUBLISH_SQL = `SELECT institution.publish_assignment_version(
   $1::uuid, $2::integer, $3::text, $4::text, $5::text, $6::timestamptz, $7::timestamptz,
-  $8::text, $9::text[], $10::text, $11::boolean, $12::integer, $13::integer, $14::text
+  $8::text, $9::text[], $10::text, $11::boolean, $12::integer, $13::integer, $14::text, $15::jsonb
 ) AS version_no`;
 const LINKED_SQL = "SELECT group_id FROM institution.assignment_groups($1::uuid)";
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -117,6 +121,8 @@ const contentParams = (c: AssignmentContent): unknown[] => [
   c.wordMin,
   c.wordMax,
 ];
+/** The reasons as the jsonb argument: absent is {}. */
+const reasonsParam = (c: AssignmentContent): string => JSON.stringify(c.aiPurposeReasons ?? {});
 
 /**
  * Reads back the links of the assignment just created or replayed, which must
@@ -165,6 +171,7 @@ export function createInstitutionAssignments(withActor: WithActor): InstitutionA
         setup.aiSummaryOnly,
         [...groupIds],
         documentKind,
+        reasonsParam(content),
       ];
       const outcome = await call(
         withActor,
@@ -184,7 +191,13 @@ export function createInstitutionAssignments(withActor: WithActor): InstitutionA
         const next = single(rows, "version_no");
         return next === expectedVersion + 1 ? next : null;
       };
-      const params = [assignmentId, expectedVersion, ...contentParams(content), documentKind];
+      const params = [
+        assignmentId,
+        expectedVersion,
+        ...contentParams(content),
+        documentKind,
+        reasonsParam(content),
+      ];
       const outcome = await call(
         withActor,
         token,

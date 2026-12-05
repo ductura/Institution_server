@@ -87,6 +87,11 @@ export type AssignmentContent = {
   importAllowed: boolean;
   wordMin: number | null;
   wordMax: number | null;
+  /**
+   * ED-D-SVRHE-SRV: the reason for each purpose the version does not allow;
+   * absent when none (an empty map is stored as absent). Per version.
+   */
+  aiPurposeReasons?: Partial<Record<AiPurpose, string>>;
   /** UGOVORI-API, set only at creation: the course's groups it is for (lowercase). */
   groupIds?: string[];
   externalToolsAllowed?: boolean;
@@ -532,6 +537,43 @@ export function parseInstant(text: string): string | null {
   const calendar = new Date(Date.UTC(year, month - 1, day));
   if (calendar.getUTCMonth() !== month - 1 || calendar.getUTCDate() !== day) return null;
   return new Date(time).toISOString();
+}
+
+type AiPurpose = AssignmentContent["aiPurposes"][number];
+
+/**
+ * The reasons as institution.is_ai_purpose_reasons takes them (ED-D-SVRHE-SRV):
+ * only for a purpose the version does not allow, each 1 to 300 code points,
+ * NFC, without control or format characters and without a space at either end.
+ * True for none.
+ */
+export function validPurposeReasons(
+  content: Pick<AssignmentContent, "aiPurposes" | "aiPurposeReasons">,
+): boolean {
+  return Object.entries(content.aiPurposeReasons ?? {}).every(
+    ([purpose, reason]) =>
+      !content.aiPurposes.includes(purpose as AiPurpose) &&
+      typeof reason === "string" &&
+      !/[\uD800-\uDFFF]/u.test(reason) &&
+      Array.from(reason).length >= 1 &&
+      Array.from(reason).length <= 300 &&
+      !/[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB]/u.test(
+        reason,
+      ) &&
+      !/^[ \u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]|[ \u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]$/u.test(
+        reason,
+      ) &&
+      reason.normalize("NFC") === reason,
+  );
+}
+
+/** The reasons of a version as stored: absent when there is none. */
+export function keptPurposeReasons(reasons: Partial<Record<AiPurpose, string>> | undefined): {
+  aiPurposeReasons?: Partial<Record<AiPurpose, string>>;
+} {
+  return reasons === undefined || Object.keys(reasons).length === 0
+    ? {}
+    : { aiPurposeReasons: reasons };
 }
 
 /** An enrolment code as institution.enroll_with_code compares it: no whitespace or hyphen, upper case. */

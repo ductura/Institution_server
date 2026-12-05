@@ -117,10 +117,16 @@ SELECT is(pg_temp.publish_kind('marko', pg_temp.val('zs'), 4, $$'slides'$$), 'ZD
 
 -- 6. No access change: one function of each name, executed by ductus_app
 -- only, and the application role still cannot write the column.
-SELECT is((SELECT count(*)::integer FROM pg_proc
-            WHERE pronamespace = 'institution'::regnamespace
-              AND proname IN ('create_assignment_with_groups', 'publish_assignment_version')), 2,
-  'the old signatures are gone, one function of each name');
+-- ED-D-SVRHE-SRV (20261221680000) adds one overload of each with the purpose
+-- reasons; the signatures before this migration stay gone.
+SELECT is((SELECT string_agg(p.oid::regprocedure::text, ' | ' ORDER BY p.oid::regprocedure::text COLLATE "C") FROM pg_proc p
+            WHERE p.pronamespace = 'institution'::regnamespace
+              AND p.proname IN ('create_assignment_with_groups', 'publish_assignment_version')),
+  'institution.create_assignment_with_groups(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,uuid[],text)'
+  || ' | institution.create_assignment_with_groups(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,uuid[],text,jsonb)'
+  || ' | institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text)'
+  || ' | institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text,jsonb)',
+  'the old signatures are gone: the kind writers and their overloads with the reasons only');
 SELECT is((SELECT string_agg(p.oid::regprocedure::text, ', ')
              FROM pg_proc p
             WHERE p.pronamespace = 'institution'::regnamespace

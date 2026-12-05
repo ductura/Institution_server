@@ -606,7 +606,13 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local1 = /^(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000])){0,20000}(?![\s\S])/;
   const local2 = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))(?![\s\S])/;
   const local3 = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))(?![\s\S])/;
+  const local4 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local5 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local6 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local7 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local8 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
+      const nestedAiPurposeReasons = (typeof value === 'object' && value !== null ? value['aiPurposeReasons'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['expectedVersion'] === 'number' && Number.isInteger(value['expectedVersion'])) &&
@@ -629,9 +635,10 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['importAllowed'] === 'boolean') &&
       (((typeof value['wordMin'] === 'number' && Number.isInteger(value['wordMin'])) && value['wordMin'] <= 1000000 && value['wordMin'] >= 1) || ((value['wordMin'] === null))) &&
       (((typeof value['wordMax'] === 'number' && Number.isInteger(value['wordMax'])) && value['wordMax'] <= 1000000 && value['wordMax'] >= 1) || ((value['wordMax'] === null))) &&
+      (value['aiPurposeReasons'] !== undefined ? ((typeof value['aiPurposeReasons'] === 'object' && value['aiPurposeReasons'] !== null && !Array.isArray(value['aiPurposeReasons'])) && (nestedAiPurposeReasons['formatting'] !== undefined ? ((typeof nestedAiPurposeReasons['formatting'] === 'string') && local4.test(nestedAiPurposeReasons['formatting'])) : true) && (nestedAiPurposeReasons['proofreading'] !== undefined ? ((typeof nestedAiPurposeReasons['proofreading'] === 'string') && local5.test(nestedAiPurposeReasons['proofreading'])) : true) && (nestedAiPurposeReasons['literature_search'] !== undefined ? ((typeof nestedAiPurposeReasons['literature_search'] === 'string') && local6.test(nestedAiPurposeReasons['literature_search'])) : true) && (nestedAiPurposeReasons['transcription'] !== undefined ? ((typeof nestedAiPurposeReasons['transcription'] === 'string') && local7.test(nestedAiPurposeReasons['transcription'])) : true) && (nestedAiPurposeReasons['translation'] !== undefined ? ((typeof nestedAiPurposeReasons['translation'] === 'string') && local8.test(nestedAiPurposeReasons['translation'])) : true) && Object.getOwnPropertyNames(value['aiPurposeReasons']).every(key => ['formatting', 'proofreading', 'literature_search', 'transcription', 'translation'].includes(key))) : true) &&
       (value['documentKind'] !== undefined ? ((((value['documentKind'] === 'text')) || ((value['documentKind'] === 'slides')))) : true) &&
       (value['workKind'] !== undefined ? ((((value['workKind'] === 'text')) || ((value['workKind'] === 'slides')) || ((value['workKind'] === 'spreadsheet')))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['expectedVersion', 'title', 'instructions', 'workType', 'opensAt', 'dueAt', 'aiPolicy', 'aiPurposes', 'evidenceProfile', 'importAllowed', 'wordMin', 'wordMax', 'documentKind', 'workKind'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['expectedVersion', 'title', 'instructions', 'workType', 'opensAt', 'dueAt', 'aiPolicy', 'aiPurposes', 'evidenceProfile', 'importAllowed', 'wordMin', 'wordMax', 'aiPurposeReasons', 'documentKind', 'workKind'].includes(key))
     )
   }
   })(),
@@ -731,8 +738,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local2 = /^(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000])){0,20000}(?![\s\S])/;
   const local3 = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))(?![\s\S])/;
   const local4 = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))(?![\s\S])/;
-  const local5 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  const local5 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local6 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local7 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local8 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local9 = /^(?!\s)(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|[^\uD800-\uDBFF\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB])){1,300}(?<!\s)(?![\s\S])/;
+  const local10 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
+      const nestedAiPurposeReasons = (typeof value === 'object' && value !== null ? value['aiPurposeReasons'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['requestKey'] === 'string') &&
@@ -754,13 +767,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['importAllowed'] === 'boolean') &&
       (((typeof value['wordMin'] === 'number' && Number.isInteger(value['wordMin'])) && value['wordMin'] <= 1000000 && value['wordMin'] >= 1) || ((value['wordMin'] === null))) &&
       (((typeof value['wordMax'] === 'number' && Number.isInteger(value['wordMax'])) && value['wordMax'] <= 1000000 && value['wordMax'] >= 1) || ((value['wordMax'] === null))) &&
-      (value['groupIds'] !== undefined ? (Array.isArray(value['groupIds']) && value['groupIds'].length <= 20 && ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local5.test(value)))) { return false }; return true; })(value['groupIds'])) : true) &&
+      (value['aiPurposeReasons'] !== undefined ? ((typeof value['aiPurposeReasons'] === 'object' && value['aiPurposeReasons'] !== null && !Array.isArray(value['aiPurposeReasons'])) && (nestedAiPurposeReasons['formatting'] !== undefined ? ((typeof nestedAiPurposeReasons['formatting'] === 'string') && local5.test(nestedAiPurposeReasons['formatting'])) : true) && (nestedAiPurposeReasons['proofreading'] !== undefined ? ((typeof nestedAiPurposeReasons['proofreading'] === 'string') && local6.test(nestedAiPurposeReasons['proofreading'])) : true) && (nestedAiPurposeReasons['literature_search'] !== undefined ? ((typeof nestedAiPurposeReasons['literature_search'] === 'string') && local7.test(nestedAiPurposeReasons['literature_search'])) : true) && (nestedAiPurposeReasons['transcription'] !== undefined ? ((typeof nestedAiPurposeReasons['transcription'] === 'string') && local8.test(nestedAiPurposeReasons['transcription'])) : true) && (nestedAiPurposeReasons['translation'] !== undefined ? ((typeof nestedAiPurposeReasons['translation'] === 'string') && local9.test(nestedAiPurposeReasons['translation'])) : true) && Object.getOwnPropertyNames(value['aiPurposeReasons']).every(key => ['formatting', 'proofreading', 'literature_search', 'transcription', 'translation'].includes(key))) : true) &&
+      (value['groupIds'] !== undefined ? (Array.isArray(value['groupIds']) && value['groupIds'].length <= 20 && ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local10.test(value)))) { return false }; return true; })(value['groupIds'])) : true) &&
       (value['externalToolsAllowed'] !== undefined ? ((typeof value['externalToolsAllowed'] === 'boolean')) : true) &&
       (value['aiSummaryOnly'] !== undefined ? ((typeof value['aiSummaryOnly'] === 'boolean')) : true) &&
       (value['documentKind'] !== undefined ? ((((value['documentKind'] === 'text')) || ((value['documentKind'] === 'slides')))) : true) &&
       (value['workKind'] !== undefined ? ((((value['workKind'] === 'text')) || ((value['workKind'] === 'slides')) || ((value['workKind'] === 'spreadsheet')))) : true) &&
       (value['isPractice'] !== undefined ? ((typeof value['isPractice'] === 'boolean')) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['requestKey', 'title', 'instructions', 'workType', 'opensAt', 'dueAt', 'aiPolicy', 'aiPurposes', 'evidenceProfile', 'importAllowed', 'wordMin', 'wordMax', 'groupIds', 'externalToolsAllowed', 'aiSummaryOnly', 'documentKind', 'workKind', 'isPractice'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['requestKey', 'title', 'instructions', 'workType', 'opensAt', 'dueAt', 'aiPolicy', 'aiPurposes', 'evidenceProfile', 'importAllowed', 'wordMin', 'wordMax', 'aiPurposeReasons', 'groupIds', 'externalToolsAllowed', 'aiSummaryOnly', 'documentKind', 'workKind', 'isPractice'].includes(key))
     )
   }
   })(),
