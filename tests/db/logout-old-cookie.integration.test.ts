@@ -3508,6 +3508,8 @@ const FACTORIES = [
   "createAcknowledgmentRouteFor",
   "createWebAuthnRoutesFor",
   "createEvidenceCommitRouteFor",
+  // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
+  "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",
   "createWorkExportRouteFor",
@@ -3705,6 +3707,7 @@ const MOUNTED = [
   createAcknowledgmentRouteFor(databases.main),
   ...createWebAuthnRoutesFor(databases.main, ORIGIN),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps),
+  createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
