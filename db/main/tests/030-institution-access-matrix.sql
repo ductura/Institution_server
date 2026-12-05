@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7020);
+SELECT plan(7042);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3610,6 +3610,32 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 8e. 321-comment-suggestion.sql (ED-D-PRIJEDLOG-SRV, 20261221680000): a
+-- comment with a suggestion and the list with it. Anybody without a relation
+-- to the work is refused by the comment (ZD403); the student owner passes the
+-- comment and is refused by the suggestion (ZD403), and nothing stays. Ana's
+-- work here has only revision 0, which no comment names, so Vesna stops at
+-- the revision (ZD422); her suggestion is written, linked and listed in 321.
+-- The list is the comments' own: the two sides of the work read it.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.create_suggestion_comment('doc-ana-z1',
+    'Izmišljeni komentar s prijedlogom.',
+    '{"nodeId":"aaaaaaaa-0000-4000-8000-000000000003","quote":"Prvi","prefix":"","suffix":"","startHint":0,"endHint":4}'::jsonb,
+    NULL, 'Drugi', repeat('0', 64))::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.create_suggestion_comment, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comments_v2('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_comments_v2, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 9. F4S-PRISTUP: every function the application may execute is called by
 -- this file (track_functions, set at the top), or is on the list below of
 -- those whose rows are elsewhere. A function granted to ductus_app later
@@ -3718,7 +3744,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
   ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
   ('collaboration.create_general_comment(text,text)'),
-  ('collaboration.create_revision_comment(text,text,jsonb,bigint)'),
+  -- ED-D-PRIJEDLOG-SRV: section 8e refuses every actor here; the written suggestion is in 321.
+  ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
@@ -3729,7 +3756,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
   ('collaboration.get_work_self_note(text)'), ('collaboration.import_gate(text)'),
   ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
-  ('collaboration.list_comments(text)'), ('collaboration.list_consultation_tasks(text)'),
+  ('collaboration.list_consultation_tasks(text)'),
   ('collaboration.list_direct_edit_record(text)'), ('collaboration.list_revision_requests(text)'),
   ('collaboration.list_revision_requests_due(text)'),
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
