@@ -96,9 +96,12 @@ describe("cosignature/v1 (C2SP tlog-cosignature)", () => {
   });
 
   it("refuses a verifier key of another shape, type or key ID", () => {
-    const witness = testWitness();
-    const vkey = witnessVerifierKey(witness);
+    // A key ID of digits only reads the same in upper case: draw until it has a
+    // letter, so the upper-case case below is always a different string.
+    let vkey = witnessVerifierKey(testWitness());
+    while (!/[a-f]/.test(vkey.split("+")[1]!)) vkey = witnessVerifierKey(testWitness());
     const [name, keyId, key] = vkey.split("+") as [string, string, string];
+    expect(keyId.toUpperCase()).not.toBe(keyId);
     const typed = Buffer.from(key, "base64");
     typed[0] = 0x01;
     const flipped = (Number.parseInt(keyId.slice(0, 2), 16) ^ 1).toString(16).padStart(2, "0");
