@@ -49,6 +49,28 @@ export const PILOT_TSA_CONFIG: TsaConfig = {
   clockSkewMs: 120_000,
 };
 
+/**
+ * EVID-ZIG-PREDAJE: the same TSAs for the stamp of a submission receipt, with
+ * attempts that fit the bounded run of one submission (60 s in
+ * server/evidence): at most stampWorstCaseMs (30 s) for the attempts and their
+ * waits, so the CRLs of a stamp still have the rest. The daily job keeps
+ * PILOT_TSA_CONFIG and its 60 s backoff.
+ */
+export const SUBMISSION_TSA_CONFIG: TsaConfig = {
+  ...PILOT_TSA_CONFIG,
+  tsas: PILOT_TSA_CONFIG.tsas.map((t) => ({ ...t, timeoutMs: 8_000 })),
+  maxAttempts: 3,
+  initialBackoffMs: 2_000,
+};
+
+/** The longest one TSA's attempts and the waits between them can take under `config`. */
+export function stampWorstCaseMs(config: TsaConfig): number {
+  const timeout = Math.max(...config.tsas.map((t) => t.timeoutMs));
+  return (
+    config.maxAttempts * timeout + config.initialBackoffMs * (2 ** (config.maxAttempts - 1) - 1)
+  );
+}
+
 const ID_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
