@@ -101,6 +101,26 @@ describe("serverShutdownHooks", () => {
     expect(hooks.map((hook) => hook.name)).toEqual(["metrics", "logs", "databases"]);
   });
 
+  it("ends the submission receipt time stamps first, when the process has them", () => {
+    const metrics = { hook: { name: "metrics", run: () => undefined } };
+    const timeStamping = {
+      schedule: () => undefined,
+      settled: () => Promise.resolve(),
+      drain: () => Promise.resolve(),
+    };
+    const hooks = serverShutdownHooks({
+      metrics,
+      databases: { close: () => Promise.resolve() },
+      timeStamping,
+    });
+    expect(hooks.map((hook) => hook.name)).toEqual([
+      "submission_timestamps",
+      "metrics",
+      "logs",
+      "databases",
+    ]);
+  });
+
   it("through installShutdown, closing the databases waits until metrics have stopped", async () => {
     vi.useRealTimers();
     const order: string[] = [];
