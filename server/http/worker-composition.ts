@@ -1,16 +1,19 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all three here: the receipt signing worker, the
-// reconstruction checkpoint worker and the submission verdict worker. Every
+// server/worker-main.ts builds all four here: the receipt signing worker, the
+// reconstruction checkpoint worker, the submission verdict worker and the
+// nightly chain check (EVID-ULOGE-BAZE). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
 // the environment itself.
 import {
+  createEvidenceChainCheck,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
   closePools,
+  logsChainCheck,
   readReceiptKeys,
   workerDatabase,
 } from "../database/index.ts";
@@ -27,9 +30,12 @@ import {
 } from "../external/storage/index.ts";
 import { logEvent, type LogEvent } from "../log/index.ts";
 import {
+  createChainCheckWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createSubmissionVerdictWorker,
+  type ChainCheckWorker,
+  type LogsChainCheckPort,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
   type SubmissionVerdictWorker,
@@ -85,11 +91,13 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The three workers of the process and the one call that ends them and the pool. */
+/** The four workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
   readonly verdict: SubmissionVerdictWorker;
+  /** The nightly check of the evidence and log chains (EVID-ULOGE-BAZE). */
+  readonly chainCheck: ChainCheckWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -104,10 +112,15 @@ export type WorkerProcessOptions = {
   readonly closeDatabase?: () => Promise<void>;
   /** The worker's database; absent is the registry's `worker` pool. */
   readonly database?: ReturnType<typeof workerDatabase>;
+  /**
+   * The logs database's chain check; absent is the reader login's
+   * (LOGS_READER_DATABASE_URL) when the variable is set, otherwise none.
+   */
+  readonly logsChainCheck?: LogsChainCheckPort | null;
 };
 
 /**
- * Builds the three workers over one pool, one signer and one storage. Throws
+ * Builds the four workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
@@ -171,12 +184,25 @@ export function createWorkerProcess(
     log,
   });
 
-  const workers = [signing, reconstruction, verdict] as const;
+  const logsReaderSet = (env.LOGS_READER_DATABASE_URL ?? "").trim() !== "";
+  const chainCheck = createChainCheckWorker({
+    evidence: createEvidenceChainCheck(db),
+    logs:
+      options.logsChainCheck !== undefined
+        ? options.logsChainCheck
+        : logsReaderSet
+          ? logsChainCheck
+          : null,
+    log,
+  });
+
+  const workers = [signing, reconstruction, verdict, chainCheck] as const;
   let stopping: Promise<void> | null = null;
   return {
     signing,
     reconstruction,
     verdict,
+    chainCheck,
     start() {
       for (const worker of workers) worker.start();
     },
