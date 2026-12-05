@@ -1,5 +1,5 @@
 // EVID-DNEVNI-ZIG: the worker's read of the evidence log. The rows are those
-// of app.worker_evidence_log_entries (db/main/tests/319-worker-evidence-log.sql
+// of app.worker_evidence_log_entries (db/main/tests/320-worker-evidence-log.sql
 // checks the function itself); here the reader cuts the signing time to the
 // millisecond, refuses any other shape whole and keeps driver text out. Every
 // id and digest is invented.

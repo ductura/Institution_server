@@ -35,7 +35,7 @@ Radnik dnevne kontrolne točke (`server/worker/daily-root/`, EVID-DNEVNI-ZIG) ko
 
 ### Čitač dnevnika (`log-source.ts`)
 
-Dnevnik su potvrde predaje ustanove kojoj pripada dokazna domena radnika (D-92, D-93): unos je ID predaje, vrijeme potpisa skraćeno na milisekundu i SHA-256 sadržaja potvrde, isto kao `submissionLogEntry` prenosivog zapisa. Čita se kroz `app.worker_evidence_domain_institution` i `app.worker_evidence_log_entries` (migracija `20261221650000`, pgTAP `319-worker-evidence-log.sql`), koje izvodi samo prijava `ductus_worker`. Odgovor drugog oblika odbija se cijeli (`log_row_invalid`), neuspjeli upit je `log_unavailable`, a nijedna greška ne nosi tekst upravljačkog programa.
+Dnevnik su potvrde predaje ustanove kojoj pripada dokazna domena radnika (D-92, D-93): unos je ID predaje, vrijeme potpisa skraćeno na milisekundu i SHA-256 sadržaja potvrde, isto kao `submissionLogEntry` prenosivog zapisa. Čita se kroz `app.worker_evidence_domain_institution` i `app.worker_evidence_log_entries` (migracija `20261221670000`, pgTAP `320-worker-evidence-log.sql`), koje izvodi samo prijava `ductus_worker`. Odgovor drugog oblika odbija se cijeli (`log_row_invalid`), neuspjeli upit je `log_unavailable`, a nijedna greška ne nosi tekst upravljačkog programa.
 
 ## Koje podatke dira
 

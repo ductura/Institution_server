@@ -154,6 +154,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'assistant_match_finding', '225-assistant-match.sql'),
     ('evidence', 'assistant_match_setting', '225-assistant-match.sql'),
     ('evidence', 'docx_v4_import_revision_link', '310-docx-v4-import-revision-link.sql'),
+    ('evidence', 'chain_check', '319-evidence-owner-separation.sql'),
     ('evidence', 'document', '040-evidence-schema.sql'),
     ('evidence', 'document_checkpoint', '046-evidence-open-work.sql'),
     ('evidence', 'document_revision', '040-evidence-schema.sql'),
@@ -335,7 +336,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 239, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 240, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

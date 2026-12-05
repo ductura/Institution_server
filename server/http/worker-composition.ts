@@ -1,17 +1,20 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all four here: the receipt signing worker, the
-// reconstruction checkpoint worker, the submission verdict worker and the
-// daily checkpoint worker (EVID-DNEVNI-ZIG). Every
+// server/worker-main.ts builds all five here: the receipt signing worker, the
+// reconstruction checkpoint worker, the submission verdict worker, the nightly
+// chain check (EVID-ULOGE-BAZE) and the daily checkpoint worker
+// (EVID-DNEVNI-ZIG). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
 // the environment itself.
 import {
+  createEvidenceChainCheck,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
   closePools,
+  logsChainCheck,
   readReceiptKeys,
   workerDatabase,
 } from "../database/index.ts";
@@ -39,11 +42,14 @@ import {
 } from "../external/tsa/index.ts";
 import { logEvent, type LogEvent } from "../log/index.ts";
 import {
+  createChainCheckWorker,
   createDailyRootWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createSubmissionVerdictWorker,
+  type ChainCheckWorker,
   type DailyRootWorker,
+  type LogsChainCheckPort,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
   type SubmissionVerdictWorker,
@@ -108,11 +114,14 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The workers of the process and the one call that ends them and the pool. */
+/** The five workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
   readonly verdict: SubmissionVerdictWorker;
+  /** The nightly check of the evidence and log chains (EVID-ULOGE-BAZE). */
+  readonly chainCheck: ChainCheckWorker;
+  /** The daily checkpoint and its time stamps (EVID-DNEVNI-ZIG). */
   readonly dailyRoot: DailyRootWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
@@ -133,6 +142,11 @@ export type WorkerProcessOptions = {
    * platform's. Only reached with an origin set; tests pass fakes.
    */
   readonly tsaClient?: Partial<Pick<TsaClientDeps, "fetch" | "now" | "sleep">>;
+  /**
+   * The logs database's chain check; absent is the reader login's
+   * (LOGS_READER_DATABASE_URL) when the variable is set, otherwise none.
+   */
+  readonly logsChainCheck?: LogsChainCheckPort | null;
 };
 
 /** The signer, when it can also name its public key (the checkpoint is checked before it is stored). */
@@ -172,7 +186,7 @@ function dailyTimeStamperOf(
 }
 
 /**
- * Builds the three workers over one pool, one signer and one storage. Throws
+ * Builds the five workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
@@ -236,6 +250,18 @@ export function createWorkerProcess(
     log,
   });
 
+  const logsReaderSet = (env.LOGS_READER_DATABASE_URL ?? "").trim() !== "";
+  const chainCheck = createChainCheckWorker({
+    evidence: createEvidenceChainCheck(db),
+    logs:
+      options.logsChainCheck !== undefined
+        ? options.logsChainCheck
+        : logsReaderSet
+          ? logsChainCheck
+          : null,
+    log,
+  });
+
   // EVID-DNEVNI-ZIG: the daily checkpoint and its time stamps, run by this process.
   const logSource = createWorkerEvidenceLogSource({ query, evidenceDomainId });
   const dailyRoot = createDailyRootWorker({
@@ -249,12 +275,13 @@ export function createWorkerProcess(
     log,
   });
 
-  const workers = [signing, reconstruction, verdict, dailyRoot] as const;
+  const workers = [signing, reconstruction, verdict, chainCheck, dailyRoot] as const;
   let stopping: Promise<void> | null = null;
   return {
     signing,
     reconstruction,
     verdict,
+    chainCheck,
     dailyRoot,
     start() {
       for (const worker of workers) worker.start();
