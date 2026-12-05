@@ -136,3 +136,14 @@ export {
   type EvidenceDomainInstitution,
   type WorkerEvidenceLogSource,
 } from "./daily-root/index.ts";
+// EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the log (RFC 9162) and the keys.
+export {
+  createEvidenceLogProofs,
+  dailyCheckpointDayKey,
+  type EvidenceLogCheckpoint,
+  type EvidenceLogConsistencyAnswer,
+  type EvidenceLogInclusionAnswer,
+  type EvidenceLogKeysAnswer,
+  type EvidenceLogProofDeps,
+  type EvidenceLogProofs,
+} from "./log-proofs/index.ts";
