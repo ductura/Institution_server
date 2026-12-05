@@ -708,6 +708,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
   },
+  // EVID-KLIJENT-PROVJERA-SRV (Ductus#2063 c.7426274361): inclusion and consistency proofs of the
+  // evidence log (RFC 9162) and the public signing keys; Ductus has no such routes.
+  "app/api/evidence/log/inclusion/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7426274361",
+  },
+  "app/api/evidence/log/consistency/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7426274361",
+  },
+  "app/api/evidence/log/keys/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2063:issuecomment-7426274361",
+  },
   // SRV-V18-KODIRANJE-GRADIVO (Ductus#2055, val 18): the student's material for qualitative coding.
   "app/api/student/qual/materials/route.ts": {
     methods: ["GET", "POST"],

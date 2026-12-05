@@ -76,4 +76,8 @@ export {
   type SheetStep,
 } from "./sheet/index.ts";
 // SRV-33B-POTROSACI: the replay projections, for their tests outside the domain.
-export { buildReplayPlayer, buildReplayTimeline } from "./projection/index.ts";
+export {
+  buildReplayPlayer,
+  buildReplayTimeline,
+  pasteAndDeletionCounts,
+} from "./projection/index.ts";

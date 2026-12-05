@@ -1,6 +1,6 @@
 # Hibridni potpis v1 (`ductura-hybrid-signature-v1`)
 
-Zadatak PQ-POTPISI (Daniel 4. 12. 2026.): post-kvantna priprema potpisa potvrda i dokaza. Ugovor API-ja 1.241.0 (minor, aditivno).
+Zadatak PQ-POTPISI (Daniel 4. 12. 2026.): post-kvantna priprema potpisa potvrda i dokaza. Ugovor API-ja 1.243.0 (minor, aditivno).
 
 ## Oblik
 

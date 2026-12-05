@@ -54,7 +54,7 @@ const ReceiptKey = closed({
 });
 
 /**
- * PQ-POTPISI (API 1.241.0): the hybrid signature beside the legacy Ed25519
+ * PQ-POTPISI (API 1.243.0): the hybrid signature beside the legacy Ed25519
  * `signature` (isHybridSignatureV1 of server/domain/pq/hybrid-signature.ts).
  * `algorithm` is the list of every algorithm that must verify, exactly
  * ["Ed25519", "ML-DSA-65"] in that order, and `components` holds one envelope
