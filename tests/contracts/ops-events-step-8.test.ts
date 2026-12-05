@@ -157,6 +157,7 @@ import {
   createStudentDeadlineHistoryRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createEvidenceLogRoutesFor,
   createStudentNotesRoutesFor,
   createStudentNoticeRouteFor,
   createStudentSubmissionRoutesFor,
@@ -737,6 +738,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => [createStudentMentoredAssignmentsRouteFor(STAND_IN)],
   ],
   ["createUpcomingDeadlinesRouteFor", () => [createUpcomingDeadlinesRouteFor(STAND_IN)]],
+  [
+    "createEvidenceLogRoutesFor",
+    () => createEvidenceLogRoutesFor(STAND_IN, { payloads: {}, signer: STAND_IN }),
+  ],
   ["createStudentAccessLogRouteFor", () => [createStudentAccessLogRouteFor(STAND_IN)]],
   ["createStudentWriteRoutesFor", () => createStudentWriteRoutesFor(STAND_IN)],
   ["createMeRouteFor", () => [createMeRouteFor(STAND_IN)]],

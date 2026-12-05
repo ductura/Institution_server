@@ -1,6 +1,7 @@
 import {
   type ActorTransaction,
   createReplaySource,
+  type ReplaySourceResult,
   type WithActor,
   workVersionsPageOf,
 } from "../../database/index.ts";
@@ -9,7 +10,7 @@ import type { InstitutionEvidencePayloadReader } from "../../external/storage/in
 
 type Snapshot = { body: string; hash: string };
 type Snapshots =
-  | { status: "found"; snapshots: Snapshot[] }
+  | { status: "found"; snapshots: Snapshot[]; submittedHash?: string }
   | { status: "not_found" | "unauthenticated" | "unavailable" };
 
 const VIEWER_SQL = `SELECT CASE
@@ -73,15 +74,15 @@ async function viewerOf(tx: ActorTransaction, documentId: string) {
   return rows.length === 1 && (viewer === "owner" || viewer === "mentor") ? viewer : NOT_FOUND;
 }
 
-async function reviewSnapshot(
-  tx: ActorTransaction,
+type ReplaySourceFound = Extract<ReplaySourceResult, { status: "found" }>;
+
+/** The document hash a verified immutable segment of `revision` ends with. */
+async function finalHashOf(
   payloads: InstitutionEvidencePayloadReader,
+  source: ReplaySourceFound,
   documentId: string,
   revision: number,
-): Promise<Snapshot | null> {
-  const replay = createReplaySource((_token, run) => run(tx), "");
-  const source = await replay.readSource(documentId);
-  if (source.status !== "found") return null;
+): Promise<string | null> {
   const segmentHash = source.segmentHashes[revision - 1];
   if (segmentHash === undefined) return null;
   const stored = await payloads.readImmutable({
@@ -99,10 +100,36 @@ async function reviewSnapshot(
   ) {
     return null;
   }
-  const hash = verified.segment.finalDocumentHash;
+  return verified.segment.finalDocumentHash;
+}
+
+/**
+ * A version sent for review, for the mentor. With `submission` set, also the
+ * hash of the submitted version, from the same verified chain: no read of the
+ * submitted text, so no read of it is recorded that the mentor did not make.
+ */
+async function reviewSnapshot(
+  tx: ActorTransaction,
+  payloads: InstitutionEvidencePayloadReader,
+  documentId: string,
+  revision: number,
+  submission: number | undefined,
+): Promise<{ snapshot: Snapshot; submittedHash?: string } | null> {
+  const replay = createReplaySource((_token, run) => run(tx), "");
+  const source = await replay.readSource(documentId);
+  if (source.status !== "found") return null;
+  const hash = await finalHashOf(payloads, source, documentId, revision);
+  if (hash === null) return null;
   const checkpoints = await replay.readCheckpoints(documentId, [hash]);
   const body = checkpoints.status === "found" ? checkpoints.texts.get(hash) : undefined;
-  return body === undefined ? null : { body, hash };
+  if (body === undefined) return null;
+  if (submission === undefined) return { snapshot: { body, hash } };
+  // Unavailable (503) on purpose when the submitted revision's segment cannot
+  // be read or verified: the same store just served this version's segment, so
+  // that is an outage, as for the owner's path below, never a silent "not the
+  // submitted text" or a version shown without the answer it was asked for.
+  const submittedHash = await finalHashOf(payloads, source, documentId, submission);
+  return submittedHash === null ? null : { snapshot: { body, hash }, submittedHash };
 }
 
 export function createTimeMachineStore(
@@ -135,12 +162,21 @@ export function createTimeMachineStore(
           requested.push({ revision, submitted });
         }
 
+        const single = revisions.length === 1;
         const snapshots: Snapshot[] = [];
+        let submittedHash: string | undefined;
         for (const { revision, submitted } of requested) {
           if (viewer === "mentor" && !submitted) {
-            const snapshot = await reviewSnapshot(tx, payloads, documentId, revision);
-            if (snapshot === null) return UNAVAILABLE;
-            snapshots.push(snapshot);
+            const review = await reviewSnapshot(
+              tx,
+              payloads,
+              documentId,
+              revision,
+              single ? submission : undefined,
+            );
+            if (review === null) return UNAVAILABLE;
+            snapshots.push(review.snapshot);
+            submittedHash = review.submittedHash;
             continue;
           }
           const { rows } =
@@ -157,13 +193,29 @@ export function createTimeMachineStore(
           }
           snapshots.push({ body: row.body, hash: row.hash });
         }
+        // PRIKAZ-RADA-SRV-POLJA: the hash of the submitted version, so one version
+        // can say whether it is the submitted text. The submitted version is its
+        // own; the mentor's earlier version took it from the verified chain above;
+        // the owner's earlier version reads it with the owner's own query, which
+        // records no read. Only for a single version of a submitted work.
+        if (submission !== undefined && single && submittedHash === undefined) {
+          if (requested[0]?.submitted === true) {
+            submittedHash = snapshots[0]!.hash;
+          } else if (viewer === "owner") {
+            const { rows } = await tx.query(OWNER_SNAPSHOT_SQL, [documentId, submission]);
+            if (rows.length !== 1 || typeof rows[0]?.hash !== "string") return UNAVAILABLE;
+            submittedHash = rows[0].hash;
+          }
+        }
         // The app RPCs recheck replay access. Recheck the narrower mentorship
         // as well before releasing any content, including after a storage read.
         const currentViewer = await viewerOf(tx, documentId);
         if (currentViewer !== viewer) {
           return typeof currentViewer === "string" ? NOT_FOUND : currentViewer;
         }
-        return { status: "found", snapshots };
+        return submittedHash === undefined
+          ? { status: "found", snapshots }
+          : { status: "found", snapshots, submittedHash };
       });
     } catch (error) {
       return accessFailure(error);

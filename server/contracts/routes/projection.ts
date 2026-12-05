@@ -56,6 +56,17 @@ const processSummaryDetailsPost = defineRoute({
             at: closed({ from: Minute, to: Minute }),
           }),
         ),
+        // PRIKAZ-RADA-SRV-POLJA (owner decision 4. 12.): always sent; optional only so
+        // the response stays a minor change. The largest single paste in characters,
+        // whatever the listing threshold (0 with none), and the number of recorded
+        // edits that removed text (typing over a selection is one). Recorded actions
+        // only, never time or rhythm; the same evidence as the summary.
+        largestPasteCharacters: Type.Optional(
+          Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+        ),
+        deletionCount: Type.Optional(
+          Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+        ),
       }),
     },
   ],

@@ -45,7 +45,9 @@
             "recordState": "complete"
           },
           "activeEditingMinutes": 75,
-          "keyEvents": []
+          "keyEvents": [],
+          "largestPasteCharacters": 0,
+          "deletionCount": 0
         }
       }
     },

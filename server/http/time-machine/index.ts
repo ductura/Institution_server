@@ -65,7 +65,15 @@ export function createWorkVersionRoute(read: TimeMachineStore["read"]): Route {
           texts.push(checked.text);
         }
         if (from === null && texts.length === 1) {
-          return sendJson(response, 200, { revision, document: texts[0] });
+          const sameAsSubmitted =
+            readout.submittedHash === undefined
+              ? undefined
+              : readout.snapshots[0]!.hash === readout.submittedHash;
+          return sendJson(response, 200, {
+            revision,
+            document: texts[0],
+            ...(sameAsSubmitted === undefined ? {} : { sameAsSubmitted }),
+          });
         }
         if (from === null || texts.length !== 2) return sendProblem(response, 503, "unavailable");
         const before = blocksOf(texts[0]!);
