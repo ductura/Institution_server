@@ -57,7 +57,17 @@ describe("createAssignment", () => {
     expect(seen).toHaveLength(2);
     expect(seen[0]!.token).toBe(TOKEN);
     expect(seen[0]!.text).toContain("institution.create_assignment_with_groups(");
-    expect(seen[0]!.values).toEqual([COURSE, KEY, ...VALUES, false, false, false, [], "text"]);
+    expect(seen[0]!.values).toEqual([
+      COURSE,
+      KEY,
+      ...VALUES,
+      false,
+      false,
+      false,
+      [],
+      "text",
+      "{}",
+    ]);
     expect(seen[1]!.text).toBe("SELECT group_id FROM institution.assignment_groups($1::uuid)");
     expect(seen[1]!.values).toEqual([ID]);
   });
@@ -71,9 +81,9 @@ describe("createAssignment", () => {
       id: ID,
     });
     expect(seen[0]!.text).toMatch(
-      /\$14::boolean,\s+\$15::boolean, \$16::boolean, \$17::uuid\[\], \$18::text\s+\) AS id/,
+      /\$14::boolean,\s+\$15::boolean, \$16::boolean, \$17::uuid\[\], \$18::text, \$19::jsonb\s+\) AS id/,
     );
-    expect(seen[0]!.values).toEqual([COURSE, KEY, ...VALUES, true, true, false, [], "text"]);
+    expect(seen[0]!.values).toEqual([COURSE, KEY, ...VALUES, true, true, false, [], "text", "{}"]);
   });
 
   // SRV-V13-VRSTA-PISAC: the kind is the RPC's last argument, after the groups.
@@ -86,7 +96,17 @@ describe("createAssignment", () => {
       expect(
         await port.createAssignment(TOKEN, COURSE, KEY, CONTENT, false, setup, [], kind),
       ).toEqual({ status: "created", id: ID });
-      expect(seen[0]!.values).toEqual([COURSE, KEY, ...VALUES, false, false, false, [], kind]);
+      expect(seen[0]!.values).toEqual([
+        COURSE,
+        KEY,
+        ...VALUES,
+        false,
+        false,
+        false,
+        [],
+        kind,
+        "{}",
+      ]);
     },
   );
 
@@ -151,7 +171,7 @@ describe("createAssignment with groups", () => {
       expect.stringContaining("institution.create_assignment_with_groups("),
       "SELECT group_id FROM institution.assignment_groups($1::uuid)",
     ]);
-    expect(db.texts[0]!.values.at(-2)).toEqual([GROUP_A, GROUP_B]);
+    expect(db.texts[0]!.values.at(-3)).toEqual([GROUP_A, GROUP_B]);
     expect(db.texts[1]!.values).toEqual([ID]);
     expect(db.rolledBack()).toBe(false);
   });
@@ -163,7 +183,7 @@ describe("createAssignment with groups", () => {
       status: "created",
       id: ID,
     });
-    expect(db.texts[0]!.values.at(-2)).toEqual([]);
+    expect(db.texts[0]!.values.at(-3)).toEqual([]);
     expect(db.rolledBack()).toBe(false);
   });
 
@@ -216,7 +236,7 @@ describe("publishVersion", () => {
       versionNo: 3,
     });
     expect(seen[0]!.text).toContain("institution.publish_assignment_version(");
-    expect(seen[0]!.values).toEqual([ID, 2, ...VALUES, null]);
+    expect(seen[0]!.values).toEqual([ID, 2, ...VALUES, null, "{}"]);
   });
 
   // SRV-V13-VRSTA-PISAC: the kind a version names is the RPC's last argument (ZD422 when it
@@ -230,8 +250,8 @@ describe("publishVersion", () => {
         status: "published",
         versionNo: 3,
       });
-      expect(seen[0]!.text).toMatch(/\$13::integer, \$14::text\s+\) AS version_no/);
-      expect(seen[0]!.values).toEqual([ID, 2, ...VALUES, kind]);
+      expect(seen[0]!.text).toMatch(/\$13::integer, \$14::text, \$15::jsonb\s+\) AS version_no/);
+      expect(seen[0]!.values).toEqual([ID, 2, ...VALUES, kind, "{}"]);
     },
   );
 
@@ -259,5 +279,63 @@ describe("publishVersion", () => {
         CONTENT,
       ),
     ).toEqual({ status: "unavailable", reason: "publish_malformed" });
+  });
+});
+
+// ED-D-SVRHE-SRV: the purpose reasons are the last argument of both RPCs, as jsonb text.
+describe("purpose reasons", () => {
+  const REASONS = { translation: "Prijevod je vlastiti rad.", formatting: "Oblikujte sami." };
+  const WITH = { ...CONTENT, aiPurposeReasons: REASONS };
+
+  it("creation passes the reasons after the kind", async () => {
+    seen.length = 0;
+    const port = createInstitutionAssignments(answering([{ id: ID }]));
+    expect(await port.createAssignment(TOKEN, COURSE, KEY, WITH)).toEqual({
+      status: "created",
+      id: ID,
+    });
+    expect(seen[0]!.values.at(-1)).toBe(JSON.stringify(REASONS));
+    expect(JSON.parse(seen[0]!.values.at(-1) as string)).toEqual(REASONS);
+  });
+
+  it("a version passes the reasons after the kind; none is {}", async () => {
+    seen.length = 0;
+    const port = createInstitutionAssignments(answering([{ version_no: 3 }]));
+    expect(await port.publishVersion(TOKEN, ID, 2, WITH, "text")).toEqual({
+      status: "published",
+      versionNo: 3,
+    });
+    expect(seen[0]!.values).toEqual([ID, 2, ...VALUES, "text", JSON.stringify(REASONS)]);
+    seen.length = 0;
+    await port.publishVersion(TOKEN, ID, 2, { ...CONTENT, aiPurposeReasons: {} });
+    expect(seen[0]!.values.at(-1)).toBe("{}");
+  });
+
+  it.each([
+    [
+      "creation",
+      (port: ReturnType<typeof createInstitutionAssignments>) =>
+        port.createAssignment(TOKEN, COURSE, KEY, WITH),
+    ],
+    [
+      "a version",
+      (port: ReturnType<typeof createInstitutionAssignments>) =>
+        port.publishVersion(TOKEN, ID, 2, WITH),
+    ],
+  ])("ZD422 for reasons the RPC refuses is invalid on %s", async (_name, act) => {
+    expect(await act(createInstitutionAssignments(failing("ZD422")))).toEqual({
+      status: "invalid",
+    });
+  });
+
+  it("ZD409 for a replay of the key with other reasons is conflict", async () => {
+    expect(
+      await createInstitutionAssignments(failing("ZD409")).createAssignment(
+        TOKEN,
+        COURSE,
+        KEY,
+        WITH,
+      ),
+    ).toEqual({ status: "conflict" });
   });
 });

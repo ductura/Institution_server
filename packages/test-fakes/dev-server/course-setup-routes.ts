@@ -9,8 +9,10 @@ import { randomUUID } from "node:crypto";
 import type { Handlers } from "./server.ts";
 import {
   courseTeachers,
+  keptPurposeReasons,
   parseInstant,
   teachesCourse,
+  validPurposeReasons,
   type Account,
   type AssignmentContent,
   type Course,
@@ -240,9 +242,11 @@ export const COURSE_SETUP_HANDLERS: Handlers = {
     const opensAt = parseInstant(body.opensAt);
     const dueAt = parseInstant(body.dueAt);
     if (opensAt === null || dueAt === null) return { error: "invalid_input" };
-    const { requestKey, groupIds, ...fields } = body;
+    const { requestKey, groupIds, aiPurposeReasons, ...fields } = body;
     const content: AssignmentContent = {
       ...fields,
+      // ED-D-SVRHE-SRV: absent and {} are the same version.
+      ...keptPurposeReasons(aiPurposeReasons),
       opensAt,
       dueAt,
       isPractice: fields.isPractice ?? false,
@@ -257,6 +261,7 @@ export const COURSE_SETUP_HANDLERS: Handlers = {
         (content.aiPolicy === "prohibited" || content.aiPurposes.length > 0)) ||
       (content.wordMin !== null && content.wordMax !== null && content.wordMin > content.wordMax) ||
       (content.aiPolicy === "prohibited" && content.aiPurposes.length > 0) ||
+      !validPurposeReasons(content) ||
       // An assignment keeps or narrows its course's rule on AI help.
       AI_POLICIES.indexOf(content.aiPolicy) > AI_POLICIES.indexOf(course.aiPolicy)
     )

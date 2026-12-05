@@ -168,6 +168,7 @@ const OUTCOME: Record<Kind, Record<string, unknown>> = {
     published: { status: "published", versionNo: 2 },
     "published-kind-text": { status: "published", versionNo: 2 },
     "document-kind-slides": { status: "published", versionNo: 2 },
+    "published-with-purpose-reasons": { status: "published", versionNo: 2 },
     forbidden: { status: "forbidden" },
     "version-conflict": { status: "version_conflict" },
     unavailable: { status: "unavailable", reason: "database_error" },

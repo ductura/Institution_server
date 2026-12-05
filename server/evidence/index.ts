@@ -63,6 +63,23 @@ export {
 // A student's submission (B-12 step 4b2, SRV-18): the request with the
 // database clock, the reconstruction of that revision and the signed receipt v2.
 export { type SubmissionDependencies, type SubmissionOutcome, submitWork } from "./submission.ts";
+// EVID-ZIG-PREDAJE: the RFC 3161 stamp of each submission receipt, or its gap record.
+export {
+  createSubmissionTimeStamping,
+  decodeSubmissionTimeStamp,
+  decodeSubmissionTimeStampGap,
+  MAX_SUBMISSION_TIMESTAMP_GAP_RUNS,
+  stampSubmissionReceipt,
+  SUBMISSION_TIMESTAMP_BUDGET_MS,
+  SUBMISSION_TIMESTAMP_FORMAT,
+  SUBMISSION_TIMESTAMP_GAP_FORMAT,
+  SUBMISSION_TIMESTAMP_GROUP,
+  submissionTimeStampGapObjectHash,
+  submissionTimeStampObjectHash,
+  type SubmissionTimeStampAlarm,
+  type SubmissionTimeStamping,
+  type SubmissionTimeStamps,
+} from "./submission-timestamp.ts";
 
 // The snapshot check of the live view (B-LIVE, server/http/live.ts), as the
 // domain states it: the exact JCS bytes of a valid document, at most 2 MiB.

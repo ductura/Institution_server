@@ -103,11 +103,15 @@ describe("isEvidenceSegmentDescriptorV2", () => {
     }
   });
 
-  it.each(["ductus-evidence-segment-v2", "ductus-evidence-segment-v3"])("accepts %s", (schema) => {
+  it.each([
+    "ductus-evidence-segment-v2",
+    "ductus-evidence-segment-v3",
+    "ductus-evidence-segment-v4",
+  ])("accepts %s", (schema) => {
     expect(check({ evidenceSchema: schema })).toBe(true);
   });
 
-  it.each(["ductus-evidence-segment-v1", "ductus-evidence-segment-v4", "", null])(
+  it.each(["ductus-evidence-segment-v1", "ductus-evidence-segment-v5", "", null])(
     "refuses schema %s",
     (schema) => {
       expect(check({ evidenceSchema: schema })).toBe(false);

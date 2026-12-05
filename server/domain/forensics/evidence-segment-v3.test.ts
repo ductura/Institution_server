@@ -152,6 +152,7 @@ describe("evidence segment v3: the format", () => {
     for (const schema of [
       "ductus-evidence-segment-v1",
       "ductus-evidence-segment-v4",
+      "ductus-evidence-segment-v5",
       "ductus-evidence-segment-V3",
       "ductus-evidence-segment-v3 ",
       "",
@@ -159,7 +160,10 @@ describe("evidence segment v3: the format", () => {
       3,
     ]) {
       expect(isEvidenceSegment(segment(schema as string, ["editor"])), String(schema)).toBe(false);
-      expect(isEvidenceSegmentSchema(schema)).toBe(false);
+      // ED-D-AITRANSFER-SRV: v4 is a known schema, refused by this parser only.
+      expect(isEvidenceSegmentSchema(schema), String(schema)).toBe(
+        schema === "ductus-evidence-segment-v4",
+      );
     }
     const missing = segment(EVIDENCE_SEGMENT_SCHEMA_V3, ["editor"]) as Partial<EvidenceSegment>;
     delete missing.evidenceSchema;
@@ -231,7 +235,14 @@ describe("evidence segment v3: golden vectors (evidence-v3.json)", () => {
     const digest = await digestEvidenceReceiptPayloadV2(payload);
     expect(digest.canonical).toBe(canonical);
     expect(digest.sha256).toBe(payloadDigestSha256);
-    for (const evidenceSchema of rejectedSchemas) {
+    // ED-D-AITRANSFER-SRV: a receipt names v4 now; v5 stands in for it among the refused.
+    expect(
+      isEvidenceReceiptPayloadV2({ ...payload, evidenceSchema: "ductus-evidence-segment-v4" }),
+    ).toBe(true);
+    for (const evidenceSchema of [
+      ...rejectedSchemas.filter((schema) => schema !== "ductus-evidence-segment-v4"),
+      "ductus-evidence-segment-v5",
+    ]) {
       expect(isEvidenceReceiptPayloadV2({ ...payload, evidenceSchema }), evidenceSchema).toBe(
         false,
       );

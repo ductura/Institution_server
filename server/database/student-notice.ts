@@ -51,6 +51,11 @@ export type StoredNotice = {
   evidenceProfile: string;
   wordMin: number | null;
   wordMax: number | null;
+  /**
+   * ED-D-SVRHE-SRV: the teacher's reason for each purpose the version does not
+   * allow; absent when there is none. A member of the notice fingerprint then.
+   */
+  aiPurposeReasons?: Record<string, string>;
   readAt: string | null;
   acknowledgedAt: string | null;
   /** The purpose catalog of the version (SRV-ASIST-CITANJE); not in the fingerprint. */
@@ -87,6 +92,7 @@ export type PreviousNoticeVersion = Pick<
   | "evidenceProfile"
   | "wordMin"
   | "wordMax"
+  | "aiPurposeReasons"
 >;
 
 export type StudentNoticeReader = {
@@ -117,12 +123,12 @@ const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
 // another's assignment and for a version bound to none.
 const NOTICE_SQL = `SELECT a.id AS assignment_id, v.version_no, v.title, v.instructions, v.work_type,
     v.opens_at, v.due_at, v.ai_policy, v.ai_purposes, v.evidence_profile, v.word_min, v.word_max,
-    v.purpose_catalog_version, a.ai_summary_only,
+    v.ai_purpose_reasons, v.purpose_catalog_version, a.ai_summary_only,
     p.version_no AS prev_version_no, p.title AS prev_title, p.instructions AS prev_instructions,
     p.work_type AS prev_work_type, p.opens_at AS prev_opens_at, p.due_at AS prev_due_at,
     p.ai_policy AS prev_ai_policy, p.ai_purposes AS prev_ai_purposes,
     p.evidence_profile AS prev_evidence_profile, p.word_min AS prev_word_min,
-    p.word_max AS prev_word_max,
+    p.word_max AS prev_word_max, p.ai_purpose_reasons AS prev_ai_purpose_reasons,
     (SELECT r.read_at FROM institution.notice_read r
       WHERE r.assignment_id = a.id AND r.student_id = (SELECT app.current_user_id())) AS read_at,
     (SELECT k.acknowledged_at FROM institution.notice_acknowledgment k
@@ -173,6 +179,21 @@ const bound = (value: unknown): number | null | undefined =>
       ? (value as number)
       : undefined;
 
+/**
+ * The reasons of a version (ED-D-SVRHE-SRV): {}, SQL null (no previous
+ * version) or an absent column is none, a map of non-empty strings is the map,
+ * anything else undefined. The rule itself is the database's
+ * (institution.is_ai_purpose_reasons).
+ */
+function reasonsOf(value: unknown): Record<string, string> | undefined {
+  if (value === undefined || value === null) return {};
+  if (typeof value !== "object" || Array.isArray(value)) return undefined;
+  const entries = Object.entries(value);
+  return entries.every(([, reason]) => typeof reason === "string" && reason !== "")
+    ? (Object.fromEntries(entries) as Record<string, string>)
+    : undefined;
+}
+
 /** The version content under the column prefix, or null when any part does not check. */
 function versionOf(row: object, prefix: string): PreviousNoticeVersion | null {
   const at = (key: string): unknown => own(row, prefix + key);
@@ -187,6 +208,7 @@ function versionOf(row: object, prefix: string): PreviousNoticeVersion | null {
   ].map(at);
   const [opensAt, dueAt] = [instant(at("opens_at")), instant(at("due_at"))];
   const [wordMin, wordMax] = [bound(at("word_min")), bound(at("word_max"))];
+  const reasons = reasonsOf(at("ai_purpose_reasons"));
   if (
     !Number.isInteger(versionNo) ||
     (versionNo as number) < 1 ||
@@ -202,7 +224,8 @@ function versionOf(row: object, prefix: string): PreviousNoticeVersion | null {
     typeof opensAt !== "string" ||
     typeof dueAt !== "string" ||
     wordMin === undefined ||
-    wordMax === undefined
+    wordMax === undefined ||
+    reasons === undefined
   ) {
     return null;
   }
@@ -218,6 +241,8 @@ function versionOf(row: object, prefix: string): PreviousNoticeVersion | null {
     evidenceProfile,
     wordMin,
     wordMax,
+    // Only when there are any: without them the notice is what it was.
+    ...(Object.keys(reasons).length === 0 ? {} : { aiPurposeReasons: reasons }),
   };
 }
 

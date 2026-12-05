@@ -77,6 +77,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     "external/assistant-tools",
     "external/isvu",
     "external/cloud-drive",
+    // EVID-ZIG-PREDAJE: the composition of the submission receipt stamper; fetch is injected by http.
     // EVID-DNEVNI-ZIG: the worker composition passes the TSA stamper to the daily checkpoint job.
     "external/tsa",
     // EVID-JAVNO-SIDRO: the worker composition passes the publisher and witness clients to the daily job.
