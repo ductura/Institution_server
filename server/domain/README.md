@@ -26,6 +26,7 @@ Područje iz [karte servera](../../docs/server-map.md).
 | [peer-review](peer-review/README.md)           | — (novo, SRV-V19-RECENZIJA-RUTE)  | Anonimni odgovori recenzije: polja po polje, bez osobe, rada i zadatka                     |
 | [work-team](work-team/README.md)               | — (novo, SRV-V19-GRUPA-RUTE)      | Redoslijed članova tima po imenu i sastavljanje doprinosa (bez udjela i ranga)             |
 | [slides](slides/README.md)                     | — (novo, SRV-V13-UGOVOR-SLAJD)    | Kanonski dokument slajdova v1: tipovi, validator, snimka (JCS), revizija nula              |
+| [pq](pq/README.md)                             | — (novo, PQ-POTPISI)              | Hibridni potpis Ed25519 + ML-DSA-65 i arhivski zapis dokaza RFC 4998                       |
 
 `result.ts` drži zajedničke tipove `Result<T>` i `AppError` (`{ code, messageKey }`, [docs/CODE_STYLE.md](../../docs/CODE_STYLE.md) §8); samo tipove, bez I/O-a.
 

@@ -58,7 +58,7 @@ function classify(error: unknown, operation: KmsTransportOperation): KmsTranspor
 
 const isText = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
-const isBytes = (value: unknown): value is Uint8Array =>
+export const isBytes = (value: unknown): value is Uint8Array =>
   value instanceof Uint8Array && value.byteLength > 0;
 const record = (value: unknown): Record<string, unknown> | null =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>) : null;
@@ -73,7 +73,7 @@ const ALIAS_ARN = /^arn:aws[a-z-]*:kms:[^:]+:\d{12}:alias\//;
  * ARN back, a bare key id an ARN ending in that id, and an alias any key ARN,
  * since the alias may point at any key (the provider then checks trust).
  */
-function answersRequest(requested: string, returned: unknown): returned is string {
+export function answersRequest(requested: string, returned: unknown): returned is string {
   if (!isText(returned) || !KEY_ARN.test(returned)) return false;
   if (requested.startsWith("alias/") || ALIAS_ARN.test(requested)) return true;
   if (requested.startsWith("arn:")) return returned === requested;
@@ -81,12 +81,13 @@ function answersRequest(requested: string, returned: unknown): returned is strin
 }
 
 /**
- * AwsKmsEd25519Transport over the official AWS SDK (D-71). Every call has its
- * own deadline: on expiry the request is aborted and a late answer or late
- * failure is discarded. Credentials, region and the KMSClient itself are
+ * The deadline and error classification of every KMS call over the official
+ * AWS SDK (D-71), shared by the Ed25519 and the ML-DSA transports. Every call
+ * has its own deadline: on expiry the request is aborted and a late answer or
+ * late failure is discarded. Credentials, region and the KMSClient itself are
  * composed elsewhere (M3.8-P03); this class never reads the environment.
  */
-export class AwsSdkKmsEd25519Transport implements AwsKmsEd25519Transport {
+export class AwsSdkKmsSender {
   private readonly timeoutMs: number;
   private readonly client: KmsCommandSender;
 
@@ -98,7 +99,7 @@ export class AwsSdkKmsEd25519Transport implements AwsKmsEd25519Transport {
     this.timeoutMs = options.timeoutMs;
   }
 
-  private async send(
+  protected async send(
     command: KmsCommand,
     operation: KmsTransportOperation,
   ): Promise<Record<string, unknown>> {
@@ -130,7 +131,10 @@ export class AwsSdkKmsEd25519Transport implements AwsKmsEd25519Transport {
     if (!out) throw new KmsTransportError("invalid_response", operation);
     return out;
   }
+}
 
+/** AwsKmsEd25519Transport over the official AWS SDK (D-71). */
+export class AwsSdkKmsEd25519Transport extends AwsSdkKmsSender implements AwsKmsEd25519Transport {
   async sign(
     input: Parameters<AwsKmsEd25519Transport["sign"]>[0],
   ): Promise<AwsKmsEd25519SignResult> {

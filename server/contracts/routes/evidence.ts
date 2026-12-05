@@ -53,6 +53,48 @@ const ReceiptKey = closed({
   revokedAt: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
 });
 
+/**
+ * PQ-POTPISI (API 1.243.0): the hybrid signature beside the legacy Ed25519
+ * `signature` (isHybridSignatureV1 of server/domain/pq/hybrid-signature.ts).
+ * `algorithm` is the list of every algorithm that must verify, exactly
+ * ["Ed25519", "ML-DSA-65"] in that order, and `components` holds one envelope
+ * per algorithm in the same order. The Ed25519 part is the legacy `signature`
+ * itself; the ML-DSA-65 part (FIPS 204, 3309 bytes) signs the hybrid input
+ * named in the domain. Absent on every receipt signed before the hybrid is
+ * switched on; such receipts stay valid.
+ */
+const Ed25519Envelope = closed({
+  algorithm: Type.Literal("Ed25519"),
+  keyId: Text(2048),
+  keyVersion: Text(256),
+  signatureEncoding: Type.Literal("raw"),
+  signatureBase64Url: Type.String({ pattern: "^[A-Za-z0-9_-]{86}$" }),
+});
+const MlDsaEnvelope = closed({
+  algorithm: Type.Literal("ML-DSA-65"),
+  keyId: Text(2048),
+  keyVersion: Text(256),
+  signatureEncoding: Type.Literal("raw"),
+  signatureBase64Url: Type.String({ pattern: "^[A-Za-z0-9_-]{4412}$" }),
+});
+export const HybridSignature = closed({
+  hybridSchema: Type.Literal("ductura-hybrid-signature-v1"),
+  // Exactly ["Ed25519", "ML-DSA-65"] in this order, and one envelope per entry in the
+  // same order (isHybridSignatureV1). The contract generator has no tuples, so the
+  // order is in `description`; a reader must refuse any other list.
+  algorithm: Type.Array(Type.Union([Type.Literal("Ed25519"), Type.Literal("ML-DSA-65")]), {
+    minItems: 2,
+    maxItems: 2,
+    uniqueItems: true,
+    description: 'Exactly ["Ed25519", "ML-DSA-65"], in this order.',
+  }),
+  components: Type.Array(Type.Union([Ed25519Envelope, MlDsaEnvelope]), {
+    minItems: 2,
+    maxItems: 2,
+    description: "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+  }),
+});
+
 /** SignedEvidenceReceiptV2 (server/domain/forensics/evidence-receipt.ts). */
 const SignedReceipt = closed({
   payload: closed({
@@ -90,6 +132,7 @@ const SignedReceipt = closed({
     signatureEncoding: Type.Literal("raw"),
     signatureBase64Url: Type.String({ pattern: "^[A-Za-z0-9_-]{86}$" }),
   }),
+  hybridSignature: Type.Optional(HybridSignature),
 });
 
 /** The work's state, sent with every 409 that asks the author to reconcile. */
@@ -332,6 +375,7 @@ export const SignedSubmissionReceipt = closed({
     signatureEncoding: Type.Literal("raw"),
     signatureBase64Url: Type.String({ pattern: "^[A-Za-z0-9_-]{86}$" }),
   }),
+  hybridSignature: Type.Optional(HybridSignature),
 });
 
 /** The request and the answers of a submission, the same in both majors of the route. */
