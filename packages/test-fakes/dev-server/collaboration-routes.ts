@@ -207,11 +207,13 @@ export const COLLABORATION_HANDLERS: Handlers = {
   },
   "collaboration.comments.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
-    // create also takes an optional revision (INT-15-SRV).
+    // create also takes an optional revision (INT-15-SRV) and, with an
+    // anchor, an optional suggestion (ED-D-PRIJEDLOG-SRV).
     const keys: readonly string[] = COMMENT_KEYS[params.action];
+    const given = Object.keys(body).filter((key) => key !== "revision" && key !== "suggestion");
     if (
       !hasKeys(body, keys) &&
-      !(params.action === "create" && hasKeys(body, [...keys, "revision"]))
+      !(params.action === "create" && given.sort().join() === [...keys].sort().join())
     )
       return { error: "invalid_input" };
     const input = body as Partial<Record<string, unknown>> & CommentBody;
@@ -238,6 +240,20 @@ export const COLLABORATION_HANDLERS: Handlers = {
           return { error: "invalid_input" };
         const threadId = randomUUID();
         const anchor = (input.anchor ?? null) as Record<string, unknown> | null;
+        // ED-D-PRIJEDLOG-SRV (20261221710000): the thread and its suggestion
+        // together, or neither; the suggestion's checks are suggestions.post's.
+        let suggestion: DevSuggestion | undefined;
+        if (typeof input.suggestion === "string") {
+          if (anchor === null) return { error: "invalid_input" };
+          const made = makeSuggestion(state, work, account, reader, {
+            anchor: anchor as DevSuggestion["anchor"],
+            text: input.suggestion,
+            now,
+          });
+          if ("error" in made) return made;
+          suggestion = { ...made.suggestion, threadId };
+        }
+        if (suggestion !== undefined) state.suggestions.push(suggestion);
         state.comments.push({
           id: randomUUID(),
           threadId,
@@ -305,6 +321,8 @@ export const COLLABORATION_HANDLERS: Handlers = {
               own.find((o) => o.threadId === c.threadId) === c
                 ? (state.threadPlaces.get(c.threadId) ?? [])
                 : [],
+            // ED-D-PRIJEDLOG-SRV: the thread's suggestion, on the opening comment.
+            suggestion: suggestionOf(state, c, own),
           };
           return c.deletedAt === null
             ? { ...base, body: c.body, deletedWindow: null }
@@ -532,7 +550,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
     if (readerOf(state, work, account) === null) return { error: "not_found" };
     const suggestions = state.suggestions
       .filter((g) => g.documentId === body.documentId)
-      .map(({ authorId, documentId: _d, ...view }) => ({
+      .map(({ authorId, documentId: _d, threadId: _t, ...view }) => ({
         ...view,
         isOwn: authorId === account.id,
       }));
@@ -543,32 +561,10 @@ export const COLLABORATION_HANDLERS: Handlers = {
     const work = state.works.find((w) => w.documentId === body.documentId);
     const reader = readerOf(state, work, account);
     if (work === undefined || reader === null) return { error: "not_found" };
-    if (reader !== "teacher") return { error: "forbidden" };
-    if (work.submittedAt !== null || work.live === null) return { error: "conflict" };
-    const { anchor, text } = body;
-    if (text === anchor.quote || text.normalize("NFC") !== text) return { error: "invalid_input" };
-    const node = liveNodes(work.live.json).find((n) => n.id === anchor.nodeId);
-    const nodeText = node?.children.map((c) => c.text).join("") ?? "";
-    const stands =
-      node !== undefined &&
-      nodeText.slice(anchor.startHint, anchor.endHint) === anchor.quote &&
-      nodeText.slice(0, anchor.startHint).endsWith(anchor.prefix) &&
-      nodeText.startsWith(anchor.suffix, anchor.endHint);
-    const held = state.suggestions.filter((g) => g.documentId === work.documentId).length;
-    if (!stands || held >= 500) return { error: "conflict" };
-    const baseHash = createHash("sha256").update(work.live.json).digest("hex");
-    const suggestionId = randomUUID();
-    state.suggestions.push({
-      suggestionId,
-      documentId: work.documentId,
-      authorId: account.id,
-      anchor,
-      text,
-      baseHash,
-      state: "pending",
-      createdWindow: window(now),
-      decidedWindow: null,
-    });
+    const made = makeSuggestion(state, work, account, reader, { ...body, now });
+    if ("error" in made) return made;
+    state.suggestions.push(made.suggestion);
+    const { suggestionId, baseHash } = made.suggestion;
     return { status: 200, body: { suggestionId, baseHash } };
   },
   "collaboration.suggestion-accept.post": ({ state, account, body, now }) => {
@@ -606,6 +602,67 @@ export const COLLABORATION_HANDLERS: Handlers = {
 };
 
 /** The P-03 window of 5 minutes, as list_suggestions answers it. */
+type Work = State["works"][number];
+type Reader = NonNullable<ReturnType<typeof readerOf>>;
+
+/**
+ * A teacher's new suggestion as create_suggestion checks it, not yet stored:
+ * the student is 403; a text equal to the quote, not in NFC or with a control
+ * or bidi character is 422; a
+ * submitted work, a quote that no longer stands and the 500th are 409.
+ */
+function makeSuggestion(
+  state: State,
+  work: Work,
+  account: Account,
+  reader: Reader,
+  { anchor, text, now }: { anchor: DevSuggestion["anchor"]; text: string; now: Date },
+): { suggestion: DevSuggestion } | { error: "forbidden" | "conflict" | "invalid_input" } {
+  if (reader !== "teacher") return { error: "forbidden" };
+  if (work.submittedAt !== null || work.live === null) return { error: "conflict" };
+  // As isSuggestionText: NFC, no control character (a paragraph holds no line
+  // break) and no bidi character, so lab gets the 422 the server answers.
+  if (
+    text === anchor.quote ||
+    text.normalize("NFC") !== text ||
+    /\p{Cc}/u.test(text) ||
+    /[\u202a-\u202e\u2066-\u2069]/u.test(text)
+  ) {
+    return { error: "invalid_input" };
+  }
+  const node = liveNodes(work.live.json).find((n) => n.id === anchor.nodeId);
+  const nodeText = node?.children.map((c) => c.text).join("") ?? "";
+  const stands =
+    node !== undefined &&
+    nodeText.slice(anchor.startHint, anchor.endHint) === anchor.quote &&
+    nodeText.slice(0, anchor.startHint).endsWith(anchor.prefix) &&
+    nodeText.startsWith(anchor.suffix, anchor.endHint);
+  const held = state.suggestions.filter((g) => g.documentId === work.documentId).length;
+  if (!stands || held >= 500) return { error: "conflict" };
+  return {
+    suggestion: {
+      suggestionId: randomUUID(),
+      documentId: work.documentId,
+      authorId: account.id,
+      anchor,
+      text,
+      baseHash: createHash("sha256").update(work.live.json).digest("hex"),
+      state: "pending",
+      createdWindow: window(now),
+      decidedWindow: null,
+    },
+  };
+}
+
+/** The suggestion written with a comment's thread, on its opening comment only. */
+function suggestionOf(state: State, comment: { threadId: string }, own: { threadId: string }[]) {
+  if (own.find((o) => o.threadId === comment.threadId) !== comment) return null;
+  const found = state.suggestions.find((g) => g.threadId === comment.threadId);
+  return found === undefined
+    ? null
+    : { suggestionId: found.suggestionId, text: found.text, state: found.state };
+}
+
 const window = (now: Date) => new Date(Math.floor(now.getTime() / 300_000) * 300_000).toISOString();
 
 type LiveNode = { id: string; children: { text: string }[] };

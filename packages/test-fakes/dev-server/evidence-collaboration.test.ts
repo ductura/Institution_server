@@ -257,6 +257,75 @@ describe("dev fake server: live view and collaboration", () => {
     expect(stranger.status).toBe(403);
   });
 
+  // ED-D-PRIJEDLOG-SRV: a teacher's thread with a suggestion for its quote.
+  it("writes a thread and its suggestion together and lists the decision", async () => {
+    const state = createState();
+    const teacher = await signIn(state, "nastavnik");
+    const student = await signIn(state, "student");
+    const nodeId = "0a000000-0000-4000-8000-000000000001";
+    const anchor = {
+      nodeId,
+      quote: "Izmišljeno",
+      prefix: "",
+      suffix: "",
+      startHint: 0,
+      endHint: 10,
+    };
+    const work = state.works.find((w) => w.documentId === IDS.document)!;
+    work.revision = 1;
+    work.live = {
+      json: JSON.stringify({
+        nodes: [
+          {
+            children: [{ marks: [], text: "Izmišljeno poglavlje.", type: "text" }],
+            id: nodeId,
+            type: "paragraph",
+          },
+        ],
+        schemaVersion: 1,
+      }),
+      token: "00000000-0000-4000-8000-0000000000aa",
+    };
+    const create = (headers: typeof teacher, suggestion: string) =>
+      send(state, "/api/v1/comments/create", {
+        body: {
+          anchor,
+          body: "Izmišljeni komentar.",
+          documentId: IDS.document,
+          revision: 1,
+          suggestion,
+        },
+        headers,
+      });
+    expect((await create(student, "Druga")).status).toBe(403);
+    expect((await create(teacher, "Izmišljeno")).status).toBe(422);
+    // As the server: a line break, a control and a bidi character are 422 too.
+    for (const text of ["Dru\nga", "Dru\u0007ga", "Dru\u202ega"]) {
+      expect((await create(teacher, text)).status).toBe(422);
+    }
+    expect([state.comments.length, state.suggestions.length]).toEqual([0, 0]);
+    expect((await create(teacher, "Druga")).status).toBe(200);
+    const listed = async () => {
+      const list = await send(state, "/api/v1/comments/list", {
+        body: { documentId: IDS.document },
+        headers: teacher,
+      });
+      expect(contractProblems("collaboration.comments.post", list)).toEqual([]);
+      return (list.json as { comments: { suggestion: unknown }[] }).comments[0]!.suggestion;
+    };
+    const suggestionId = state.suggestions[0]!.suggestionId;
+    expect(await listed()).toEqual({ suggestionId, text: "Druga", state: "pending" });
+    const rejected = await send(state, "/api/v1/suggestions/reject", {
+      body: { suggestionId },
+      headers: student,
+    });
+    expect(rejected.status).toBe(204);
+    expect(await listed()).toEqual({ suggestionId, text: "Druga", state: "rejected" });
+    work.submittedAt = "2026-11-26T10:00:00.000Z";
+    expect((await create(teacher, "Treća")).status).toBe(409);
+    expect(state.comments).toHaveLength(1);
+  });
+
   it("moves a revision request through its states and answers a stale sequence with 409 conflict", async () => {
     const state = createState();
     const teacher = await signIn(state, "nastavnik");

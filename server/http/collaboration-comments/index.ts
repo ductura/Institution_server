@@ -76,6 +76,20 @@ export function createCollaborationCommentsRouteFor(main: { withActor: WithActor
       ) {
         return sendProblem(response, 422, "invalid_input");
       }
+      // ED-D-PRIJEDLOG-SRV: a suggestion's text as isSuggestionText, the same
+      // rule as the suggestions route: NFC, no control character at all (a
+      // paragraph holds no line break) and no bidi character. The length is
+      // the contract's; a text equal to the quote is the database's (422).
+      const suggestion = input.suggestion;
+      if (
+        suggestion !== undefined &&
+        (typeof suggestion !== "string" ||
+          suggestion !== suggestion.normalize("NFC") ||
+          /\p{Cc}/u.test(suggestion) ||
+          BIDI.test(suggestion))
+      ) {
+        return sendProblem(response, 422, "invalid_input");
+      }
       try {
         const result = await main.withActor(token, (tx) => execute(tx, action, input));
         if (result.status === 204) {
