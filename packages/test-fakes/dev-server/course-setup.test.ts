@@ -126,8 +126,8 @@ describe("dev fake server: course setup", () => {
       { proofreading: "Dopuštena svrha nema razlog." },
       { translation: " Razmak na početku." },
       { translation: "Razmak na kraju " },
-      { translation: "Kontrolni​znak." },
-      { translation: "é nije NFC." },
+      { translation: "Kontrolni\u200Bznak." },
+      { translation: "e\u0301 nije NFC." },
       { translation: "x".repeat(301) },
     ];
     for (const [n, aiPurposeReasons] of refused.entries()) {
