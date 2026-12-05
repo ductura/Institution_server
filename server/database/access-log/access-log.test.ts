@@ -2,6 +2,7 @@
 // stand-in transaction. Every token, id and name below is invented.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
@@ -153,7 +154,8 @@ describe("createWorkAccessReader", () => {
 // M10.4-P02: the files of server/ that call a listed function are exactly the
 // callers the list names, so a new adapter over a content read is not missed.
 describe("work read paths in server/", () => {
-  const ROOT = new URL("../../../", import.meta.url).pathname;
+  // fileURLToPath, not .pathname: on Windows the pathname is /C:/... and join breaks it.
+  const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
   const files: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(join(ROOT, dir))) {

@@ -222,10 +222,11 @@ describe("the fake server stays out of production", () => {
   // disk; each case below walks it again with one line changed, reading and
   // parsing only what that line adds.
   let production: string[] = [];
+  // Reading and parsing the whole repository once can pass the 10 s hook default on a slow disk.
   beforeAll(() => {
     disk = diskFiles();
     production = reachable(repoFiles(), "server/server.ts");
-  });
+  }, 60_000);
 
   const specifiers = (file: string): string[] => moduleSpecifiers(file, readFileSync(file, "utf8"));
 
