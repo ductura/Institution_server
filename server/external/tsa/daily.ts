@@ -34,10 +34,15 @@ export type DailyTimeStampOutcome =
       readonly code: TsaErrorCode;
     };
 
-/** `signal` is the job's: once it aborts, every request ends and no further attempt waits. */
+/**
+ * `signal` is the job's: once it aborts, every request ends and no further
+ * attempt waits. `tsaIds`, when given, are the only configured TSAs called
+ * (a retry asks only the TSAs whose stamp is missing); absent, every one.
+ */
 export type DailyTimeStamper = (
   digest: Uint8Array,
   signal: AbortSignal,
+  tsaIds?: readonly string[],
 ) => Promise<readonly DailyTimeStampOutcome[]>;
 
 /** Resolves when `signal` aborts; never rejects. */
@@ -87,13 +92,15 @@ export function createDailyTimeStamper(
   trustByTsa: Readonly<Record<string, TrustMaterial>>,
   deps: TsaClientDeps,
 ): DailyTimeStamper {
-  return async (digest, signal) => {
+  return async (digest, signal, tsaIds) => {
     const bound = boundTo(deps, signal);
+    const endpoints =
+      tsaIds === undefined ? config.tsas : config.tsas.filter(({ id }) => tsaIds.includes(id));
     // Each TSA on its own: the CRLs of one TSA's stamp are fetched as soon as
     // that stamp is in, not after the retries of a slower TSA, which would
     // leave the bounded job no time for them (EVID-ZIG-PREDAJE).
     return Promise.all(
-      config.tsas.map(async (endpoint): Promise<DailyTimeStampOutcome> => {
+      endpoints.map(async (endpoint): Promise<DailyTimeStampOutcome> => {
         const trust = Object.hasOwn(trustByTsa, endpoint.id) ? trustByTsa[endpoint.id] : undefined;
         const { tsaId, attempts, result } = await stampWithTsa(
           endpoint,

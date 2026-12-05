@@ -10,6 +10,8 @@ import {
   createSubmissionTimeStamping,
   decodeSubmissionTimeStamp,
   decodeSubmissionTimeStampGap,
+  REVOCATION_TOO_LARGE,
+  STAMP_TOO_LARGE,
   stampSubmissionReceipt,
   SUBMISSION_TIMESTAMP_GROUP,
   submissionTimeStampGapObjectHash,
@@ -143,6 +145,62 @@ describe("stampSubmissionReceipt", () => {
     expect((await stampOf("digicert"))?.tsr).toBe(Buffer.from(bytes(1)).toString("base64"));
     expect((await stampOf("sectigo"))?.tsr).toBe(Buffer.from(bytes(7)).toString("base64"));
     expect((await gapOf(1))?.missing).toEqual([]);
+  });
+
+  it("a retry asks the stamper for the missing TSAs only", async () => {
+    const stamper = vi.fn<DailyTimeStamper>(async (_digest, _signal, ids) =>
+      (ids ?? TSAS).map((id) => (id === "digicert" ? ok(id) : failed(id))),
+    );
+    const { stamp } = setup(stamper);
+    await stamp();
+    stamper.mockImplementation(async (_digest, _signal, ids) => (ids ?? TSAS).map((id) => ok(id)));
+    expect(await stamp()).toEqual({
+      status: "recorded",
+      stamped: ["digicert", "sectigo"],
+      missing: [],
+    });
+    expect(stamper.mock.calls.map((call) => call[2])).toEqual([
+      ["digicert", "sectigo"],
+      ["sectigo"],
+    ]);
+  });
+
+  it("a stamp whose CRLs the store would refuse is kept without them, and named", async () => {
+    // Two CRLs of 1 MiB each: under base64 the record is over the store's 2 MiB.
+    const big = new Uint8Array(1024 * 1024).fill(7);
+    const { stamp, stampOf, alarms } = setup(async () => [
+      { ...(ok("digicert") as Extract<DailyTimeStampOutcome, { ok: true }>), crls: [big, big] },
+      ok("sectigo"),
+    ]);
+    expect(await stamp()).toEqual({
+      status: "recorded",
+      stamped: ["digicert", "sectigo"],
+      missing: [],
+    });
+    const kept = await stampOf("digicert");
+    expect(kept?.crls).toEqual([]);
+    expect(kept?.revocationProblem).toBe(REVOCATION_TOO_LARGE);
+    expect(kept?.tsr).toBe(Buffer.from(bytes(1)).toString("base64"));
+    expect(alarms).toEqual([
+      { kind: "revocation_missing", tsaIds: ["digicert"], codes: [REVOCATION_TOO_LARGE] },
+    ]);
+  });
+
+  it("a stamp that does not fit the store even without CRLs is a gap, not a record", async () => {
+    const huge = new Uint8Array(2 * 1024 * 1024).fill(7);
+    const { stamp, stampOf, gapOf } = setup(async () => [
+      { ...(ok("digicert") as Extract<DailyTimeStampOutcome, { ok: true }>), tsr: huge },
+      ok("sectigo"),
+    ]);
+    expect(await stamp()).toEqual({
+      status: "recorded",
+      stamped: ["sectigo"],
+      missing: ["digicert"],
+    });
+    expect(await stampOf("digicert")).toBeNull();
+    expect((await gapOf(0))?.missing).toEqual([
+      { tsaId: "digicert", attempts: 1, code: STAMP_TOO_LARGE },
+    ]);
   });
 
   it("calls no TSA once every one has a stored stamp, and writes nothing more", async () => {

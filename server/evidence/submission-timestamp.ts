@@ -10,7 +10,10 @@
 // (`evidence-submission-timestamp`, a key derived from format, submission and
 // TSA): the TimeStampResp exactly as received, the certificate path and the
 // CRLs of that path, all base64 in a JCS text, as the daily stamps are. A TSA
-// whose stamp of the submission an earlier run stored is not called again.
+// whose stamp of the submission an earlier run stored is not called again:
+// the stamper is asked for the missing TSAs only. A record the store would
+// refuse for its size (MAX_EVIDENCE_SEGMENT_BYTES, base64 included) keeps the
+// stamp and the path without the CRLs, marked TSA_REVOCATION_TOO_LARGE.
 //
 // A TSA without a stamp is a gap record, never a failed submission: the
 // submission has already been answered when this runs, and nothing here
@@ -24,7 +27,7 @@
 // nothing about content, authorship or completeness (BACKEND.md §4.2).
 import { createHash } from "node:crypto";
 
-import { canonicalizeJcs, decodeStrictUtf8 } from "../domain/index.ts";
+import { canonicalizeJcs, decodeStrictUtf8, MAX_EVIDENCE_SEGMENT_BYTES } from "../domain/index.ts";
 import type { DayAddressedObjectStore } from "../external/storage/index.ts";
 
 import type { DailyTimeStampOutcome, DailyTimeStamper } from "./daily-root/index.ts";
@@ -121,6 +124,15 @@ const CODE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/u;
 const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u;
 const HEX64 = /^[0-9a-f]{64}$/u;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+
+/** The CRLs of a stamp did not fit the store with it; the stamp is kept without them. */
+export const REVOCATION_TOO_LARGE = "TSA_REVOCATION_TOO_LARGE";
+/** Not even the stamp and its certificate path fit the store: a gap, not a record. */
+export const STAMP_TOO_LARGE = "TSA_STAMP_TOO_LARGE";
+
+/** Whether the store takes the record: its limit is on the UTF-8 bytes of the JCS text. */
+const fits = (record: SubmissionTimeStampRecord): boolean =>
+  Buffer.byteLength(canonicalizeJcs(record), "utf8") <= MAX_EVIDENCE_SEGMENT_BYTES;
 
 const sha256Hex = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
 const base64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64");
@@ -306,6 +318,30 @@ async function run(
     return true;
   };
 
+  /**
+   * The record of one stamp within the store's size limit: whole, or without
+   * the CRLs (a stamp kept outweighs revocation data; the alarm says it), or
+   * null when even the stamp and its path do not fit.
+   */
+  const recordOf = (
+    id: string,
+    outcome: Extract<DailyTimeStampOutcome, { ok: true }>,
+  ): SubmissionTimeStampRecord | null => {
+    const whole: SubmissionTimeStampRecord = {
+      format: SUBMISSION_TIMESTAMP_FORMAT,
+      submissionId,
+      receiptSha256,
+      tsaId: id,
+      tsr: base64(outcome.tsr),
+      certificates: outcome.certificates.map(base64),
+      crls: outcome.crls.map(base64),
+      revocationProblem: outcome.revocationProblem,
+    };
+    if (fits(whole)) return whole;
+    const withoutCrls = { ...whole, crls: [], revocationProblem: REVOCATION_TOO_LARGE };
+    return fits(withoutCrls) ? withoutCrls : null;
+  };
+
   const earlier = new Set<string>();
   for (const tsaId of tsaIds) if (await hasStamp(tsaId)) earlier.add(tsaId);
 
@@ -318,7 +354,8 @@ async function run(
         input.budgetMs === undefined
           ? input.signal
           : AbortSignal.any([input.signal, AbortSignal.timeout(input.budgetMs)]);
-      const result: unknown = await stamper(Buffer.from(receiptSha256, "hex"), signal);
+      const missingIds = tsaIds.filter((id) => !earlier.has(id));
+      const result: unknown = await stamper(Buffer.from(receiptSha256, "hex"), signal, missingIds);
       outcomes = Array.isArray(result) ? result : [];
     } catch {
       outcomes = [];
@@ -346,20 +383,15 @@ async function run(
       failure.set(id, { tsaId: id, attempts: outcome.attempts, code: outcome.code });
       continue;
     }
-    const record: SubmissionTimeStampRecord = {
-      format: SUBMISSION_TIMESTAMP_FORMAT,
-      submissionId,
-      receiptSha256,
-      tsaId: id,
-      tsr: base64(outcome.tsr),
-      certificates: outcome.certificates.map(base64),
-      crls: outcome.crls.map(base64),
-      revocationProblem: outcome.revocationProblem,
-    };
+    const record = recordOf(id, outcome);
+    if (record === null) {
+      failure.set(id, { tsaId: id, attempts: outcome.attempts, code: STAMP_TOO_LARGE });
+      continue;
+    }
     if (await put(submissionTimeStampObjectHash(submissionId, id), record)) {
       stampedNow.add(id);
-      if (outcome.revocationProblem !== null)
-        withoutCrl.push({ tsaId: id, code: outcome.revocationProblem });
+      if (record.revocationProblem !== null)
+        withoutCrl.push({ tsaId: id, code: record.revocationProblem });
     } else if (await hasStamp(id)) {
       // Another run (a second tab, a repeated request) stored its stamp first.
       earlier.add(id);

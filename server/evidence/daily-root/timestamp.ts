@@ -61,10 +61,15 @@ export type DailyTimeStampOutcome =
     };
 
 /** The time-stamper port: one outcome per configured TSA for a 32-byte digest. */
-/** `signal` is the job's, so the schedule can end every TSA and CRL request of the slot. */
+/**
+ * `signal` is the job's, so the schedule can end every TSA and CRL request of
+ * the slot. `tsaIds`, when given, are the only configured TSAs called (the
+ * submission stamp's retry asks only those whose stamp is missing).
+ */
 export type DailyTimeStamper = (
   digest: Uint8Array,
   signal: AbortSignal,
+  tsaIds?: readonly string[],
 ) => Promise<readonly DailyTimeStampOutcome[]>;
 
 export type DailyTimeStampAlarm = {

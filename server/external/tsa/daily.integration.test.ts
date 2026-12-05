@@ -121,6 +121,20 @@ describe("createDailyTimeStamper", () => {
     expect(crl.requests.filter((u) => u === FAKE_CRL_ROOT_URL)).toHaveLength(2);
   });
 
+  it("asked for some TSAs, calls only those (a retry of the missing stamps)", async () => {
+    const { tsa, fetch } = await network("valid", "valid");
+    const urls: string[] = [];
+    const recording: TsaFetch = async (url, init) => {
+      if (!url.startsWith("http://crl.")) urls.push(url);
+      return fetch(url, init);
+    };
+    const stamper = createDailyTimeStamper(CONFIG, trust, depsFor(recording));
+    const outcomes = await stamper(DIGEST, SIGNAL, ["sectigo"]);
+    expect(outcomes.map((o) => [o.tsaId, o.ok])).toEqual([["sectigo", true]]);
+    expect(urls).toEqual([CONFIG.tsas[1]!.url]);
+    expect(tsa.requests).toHaveLength(1);
+    expect(await stamper(DIGEST, SIGNAL, [])).toEqual([]);
+  });
   it("a revoked TSA certificate is no stamp (TSA_REVOKED)", async () => {
     const { fetch } = await network("valid", "revoked");
     const outcomes = await createDailyTimeStamper(CONFIG, trust, depsFor(fetch))(DIGEST, SIGNAL);
