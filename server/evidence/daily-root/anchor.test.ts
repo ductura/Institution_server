@@ -47,6 +47,7 @@ const SLOT = new Date("2026-11-21T00:00:00.000Z");
 const NEXT_DAY = "2026-11-21";
 const NEXT_SLOT = new Date("2026-11-22T00:00:00.000Z");
 const TIME = 1_795_000_000;
+const utf8 = (text: string) => new TextEncoder().encode(text);
 
 const LOG: DailyRootEntry[] = [
   ...entries(3, DAY),
@@ -80,7 +81,7 @@ function fakeWitness(witness: TestWitness) {
     }
     state.size = note.treeSize;
     state.root = note.rootHash;
-    return { status: "cosigned", body: cosignLine(witness, note.text, TIME) };
+    return { status: "cosigned", body: utf8(cosignLine(witness, note.text, TIME)) };
   };
   return { witness, state, answer };
 }
@@ -112,7 +113,7 @@ function setup(
       destination.calls += 1;
       if (destination.answer !== null) return destination.answer;
       const held = destination.held.get(day);
-      if (held !== undefined) return { status: "existing", note: held };
+      if (held !== undefined) return { status: "existing", note: utf8(held) };
       destination.held.set(day, note);
       return { status: "published" };
     },
@@ -203,7 +204,7 @@ describe("public anchor of the daily checkpoint (EVID-JAVNO-SIDRO)", () => {
           "witness.invalid/liar",
           async (input: Parameters<DailyWitnessPort>[0]) => ({
             status: "cosigned" as const,
-            body: cosignLine(impostor, parseSignedCheckpointNote(input.note)!.text, TIME),
+            body: utf8(cosignLine(impostor, parseSignedCheckpointNote(input.note)!.text, TIME)),
           }),
         ],
       ]),
@@ -231,13 +232,27 @@ describe("public anchor of the daily checkpoint (EVID-JAVNO-SIDRO)", () => {
     ]) {
       const t = setup({
         witnesses: [w],
-        answers: new Map([[w.name, async () => ({ status: "cosigned", body }) as const]]),
+        answers: new Map([
+          [w.name, async () => ({ status: "cosigned", body: utf8(body) }) as const],
+        ]),
       });
       await dailyRootJob(t.deps).execute(SLOT, signal);
       expect(parseSignedCheckpointNote(t.destination.held.get(DAY)!)!.signatures).toHaveLength(1);
       expect(t.alarms[0]?.kind).toBe("witness_missing");
       expect(t.alarms[0]?.codes).toEqual(["cosignature_invalid"]);
     }
+  });
+
+  it("refuses a witness answer that is not UTF-8", async () => {
+    const w = testWitness("witness.invalid/w1");
+    const t = setup({
+      witnesses: [w],
+      answers: new Map([
+        [w.name, async () => ({ status: "cosigned", body: new Uint8Array([0xff, 0x0a]) }) as const],
+      ]),
+    });
+    await dailyRootJob(t.deps).execute(SLOT, signal);
+    expect(t.alarms[0]?.codes).toEqual(["cosignature_invalid"]);
   });
 
   it("a witness ahead of our log is a fork or a rollback: an alarm, never a proof", async () => {

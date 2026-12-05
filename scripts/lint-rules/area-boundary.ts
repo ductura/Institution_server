@@ -31,7 +31,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   "external/cloud-drive": [],
   "external/tsa": [],
   // EVID-JAVNO-SIDRO: the publication and witnesses of the daily checkpoint; fetch is injected by http.
-  "external/anchor": ["domain"],
+  "external/anchor": [],
   traffic: ["settings", "log", "metrics"],
   session: ["settings", "log", "metrics", "domain", "database", "external/srce-auth"],
   roles: ["settings", "log", "metrics", "domain", "contracts", "database"],

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   addCheckpointBody,
+  decimalSize,
   createNotePublisher,
   createWitnessClient,
   MAX_WITNESS_RESPONSE_BYTES,
@@ -19,6 +20,7 @@ const PUBLISH_URL = "https://anchor.invalid/checkpoints";
 const NOTE = "anchor.invalid/log\n5\nhashhash\n\n— signer sig\n";
 const PROOF = [new Uint8Array([1, 2, 3]), new Uint8Array(32).fill(255)];
 
+const utf8 = (value: string): Uint8Array => new TextEncoder().encode(value);
 const live = (): AbortSignal => new AbortController().signal;
 
 /** A fake fetch that records calls and answers from a queue (the last one repeats). */
@@ -62,7 +64,7 @@ describe("createWitnessClient", () => {
   it("posts the add-checkpoint body to the witness without following redirects", async () => {
     const { fetch, calls } = fake(text("— witness cosig\n"));
     const answer = await client(fetch)(witnessInput(), live());
-    expect(answer).toEqual({ status: "cosigned", body: "— witness cosig\n" });
+    expect(answer).toEqual({ status: "cosigned", body: utf8("— witness cosig\n") });
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe("https://witness.invalid/w1/add-checkpoint");
     expect(calls[0]?.init.method).toBe("POST");
@@ -188,7 +190,10 @@ describe("createWitnessClient", () => {
   it("accepts an answer exactly at the byte limit", async () => {
     const body = "x".repeat(MAX_WITNESS_RESPONSE_BYTES);
     const { fetch } = fake(text(body));
-    expect(await client(fetch)(witnessInput(), live())).toEqual({ status: "cosigned", body });
+    expect(await client(fetch)(witnessInput(), live())).toEqual({
+      status: "cosigned",
+      body: utf8(body),
+    });
   });
 
   it("counts bytes, not characters", async () => {
@@ -200,18 +205,21 @@ describe("createWitnessClient", () => {
     });
   });
 
-  it("refuses an answer that is not UTF-8", async () => {
+  it("gives the bytes exactly as received, also when they are not UTF-8 (evidence refuses them)", async () => {
     const bad = new Response(new Uint8Array([0xff, 0xfe, 0x41]), { status: 200 });
     const { fetch } = fake(bad);
     expect(await client(fetch)(witnessInput(), live())).toEqual({
-      status: "failed",
-      code: "witness_answer_unreadable",
+      status: "cosigned",
+      body: new Uint8Array([0xff, 0xfe, 0x41]),
     });
   });
 
   it("accepts an empty 200 body", async () => {
     const { fetch } = fake(empty(200));
-    expect(await client(fetch)(witnessInput(), live())).toEqual({ status: "cosigned", body: "" });
+    expect(await client(fetch)(witnessInput(), live())).toEqual({
+      status: "cosigned",
+      body: new Uint8Array(0),
+    });
   });
 });
 
@@ -267,7 +275,7 @@ describe("createNotePublisher", () => {
     const held = "held note\n";
     const { fetch, calls } = fake(empty(412), text(held));
     const answer = await publisher("tok", fetch)({ day: DAY, note: NOTE }, live());
-    expect(answer).toEqual({ status: "existing", note: held });
+    expect(answer).toEqual({ status: "existing", note: utf8(held) });
     expect(calls).toHaveLength(2);
     expect(calls[1]?.url).toBe(`${PUBLISH_URL}/${DAY}.checkpoint`);
     expect(calls[1]?.init.method).toBe("GET");
@@ -346,5 +354,29 @@ describe("createNotePublisher", () => {
     const answer = await publisher(null, fetch)({ day: DAY, note: NOTE }, AbortSignal.abort());
     expect(answer).toEqual({ status: "failed", code: "aborted" });
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("decimalSize", () => {
+  it("reads ASCII decimal digits with an optional final LF", () => {
+    expect(decimalSize(utf8("0"))).toBe(0);
+    expect(decimalSize(utf8("12\n"))).toBe(12);
+    expect(decimalSize(utf8("9007199254740991"))).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it("refuses anything else", () => {
+    for (const bad of [
+      "",
+      "\n",
+      "01",
+      "1 ",
+      " 1",
+      "-1",
+      "1\n\n",
+      "1e3",
+      "12345678901234567",
+      "9007199254740992",
+    ])
+      expect(decimalSize(utf8(bad)), JSON.stringify(bad)).toBeNull();
   });
 });

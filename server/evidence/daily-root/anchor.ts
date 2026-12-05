@@ -48,8 +48,8 @@ const CODE = /^[a-z][a-z0-9_]{0,39}$/u;
 
 /** What a witness answered to one add-checkpoint request. */
 export type DailyWitnessAnswer =
-  /** 200: the body, one or more signature lines. */
-  | { status: "cosigned"; body: string }
+  /** 200: the body's bytes, one or more signature lines; decoded here (strict UTF-8). */
+  | { status: "cosigned"; body: Uint8Array }
   /** 409: the size the witness last cosigned for this log. */
   | { status: "conflict"; size: number }
   /** Anything else, as a closed code; never a body or message. */
@@ -69,8 +69,8 @@ export type DailyWitnessPort = (
 
 export type DailyPublishAnswer =
   | { status: "published" }
-  /** The destination already holds the day; `note` is what it holds. */
-  | { status: "existing"; note: string }
+  /** The destination already holds the day; `note` is the bytes it holds, decoded here. */
+  | { status: "existing"; note: Uint8Array }
   | { status: "failed"; code: string };
 
 export type DailyPublisherPort = (
@@ -278,18 +278,19 @@ export async function anchorDailyCheckpoint(
         proof = await evidenceLogConsistencyProof(hashes, size);
         continue;
       }
-      if (answer.status !== "cosigned" || typeof answer.body !== "string")
+      if (answer.status !== "cosigned" || !(answer.body instanceof Uint8Array))
         return { code: "witness_outcome_invalid" };
-      if (new TextEncoder().encode(answer.body).byteLength > MAX_WITNESS_ANSWER_BYTES)
-        return { code: "cosignature_invalid" };
+      if (answer.body.byteLength > MAX_WITNESS_ANSWER_BYTES) return { code: "cosignature_invalid" };
+      const body = decodeStrictUtf8(answer.body);
+      if (body === null) return { code: "cosignature_invalid" };
       // The answer's lines, read with our text in front, so only signature lines parse.
-      const parsed = parseSignedCheckpointNote(`${ours.text}\n${answer.body}`);
+      const parsed = parseSignedCheckpointNote(`${ours.text}\n${body}`);
       if (parsed === null) return { code: "cosignature_invalid" };
       const line = parsed.signatures.find((candidate) => isCosignatureOf(candidate, witness));
       if (line === undefined) return { code: "cosignature_missing" };
       const check = verifyCosignature(ours.text, line, witness);
       if (!check.ok) return { code: "cosignature_invalid" };
-      const lines = signatureLines(`${ours.text}\n${answer.body}`, ours.text);
+      const lines = signatureLines(`${ours.text}\n${body}`, ours.text);
       return { line: lines[parsed.signatures.indexOf(line)]! };
     }
     return { code: "witness_conflict" };
@@ -320,9 +321,11 @@ export async function anchorDailyCheckpoint(
   let failedCode = "publisher_outcome_invalid";
   if (typeof published === "object" && published !== null) {
     if (published.status === "published") final = note;
-    else if (published.status === "existing" && typeof published.note === "string") {
-      const held = parseSignedCheckpointNote(published.note);
-      if (held !== null && isOurs(held, published.note, ours, input.note)) final = published.note;
+    else if (published.status === "existing" && published.note instanceof Uint8Array) {
+      const heldNote = decodeStrictUtf8(published.note);
+      const held = heldNote === null ? null : parseSignedCheckpointNote(heldNote);
+      if (heldNote !== null && held !== null && isOurs(held, heldNote, ours, input.note))
+        final = heldNote;
       else failedCode = "publication_conflict";
     } else if (published.status === "failed")
       failedCode = safeCode(published.code, "publisher_failed");

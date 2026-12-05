@@ -17,6 +17,7 @@ export {
 } from "./config.ts";
 export {
   addCheckpointBody,
+  decimalSize,
   ANCHOR_REQUEST_TIMEOUT_MS,
   createNotePublisher,
   createWitnessClient,

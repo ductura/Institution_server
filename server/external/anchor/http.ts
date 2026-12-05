@@ -13,8 +13,6 @@
 // its own time limit as well as the job's signal, and every answer is read
 // up to a bound. Failures are closed codes, never a body or a message.
 
-import { decodeStrictUtf8 } from "../../domain/index.ts";
-
 import type { AnchorConfig, AnchorWitnessConfig } from "./config.ts";
 
 export type AnchorFetch = (input: string, init: RequestInit) => Promise<Response>;
@@ -33,25 +31,26 @@ export const MAX_WITNESS_RESPONSE_BYTES = 4096;
 /** The longest published note read back. */
 export const MAX_PUBLISHED_NOTE_BYTES = 64 * 1024;
 
-const SIZE = /^(0|[1-9][0-9]{0,15})\n?$/u;
 const DAY = /^\d{4}-\d{2}-\d{2}$/u;
 
 export type WitnessClientAnswer =
-  | { status: "cosigned"; body: string }
+  /** The body's bytes as received; the caller decodes and checks them. */
+  | { status: "cosigned"; body: Uint8Array }
   | { status: "conflict"; size: number }
   | { status: "failed"; code: string };
 
 export type PublisherAnswer =
   | { status: "published" }
-  | { status: "existing"; note: string }
+  /** The held note's bytes as received; the caller decodes and checks them. */
+  | { status: "existing"; note: Uint8Array }
   | { status: "failed"; code: string };
 
-type Read = { ok: true; text: string } | { ok: false; code: "too_large" | "unreadable" };
+type Read = { ok: true; bytes: Uint8Array } | { ok: false; code: "too_large" | "unreadable" };
 
-/** The body as strict UTF-8, refused past `limit` bytes without reading further. */
+/** The body's bytes exactly as received, refused past `limit` bytes without reading further. */
 async function readBody(response: Response, limit: number): Promise<Read> {
   const reader = response.body?.getReader();
-  if (reader === undefined) return { ok: true, text: "" };
+  if (reader === undefined) return { ok: true, bytes: new Uint8Array(0) };
   const chunks: Uint8Array[] = [];
   let length = 0;
   try {
@@ -71,11 +70,26 @@ async function readBody(response: Response, limit: number): Promise<Read> {
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    const text = decodeStrictUtf8(bytes);
-    return text === null ? { ok: false, code: "unreadable" } : { ok: true, text };
+    return { ok: true, bytes };
   } catch {
     return { ok: false, code: "unreadable" };
   }
+}
+
+/**
+ * The size of a 409 answer: ASCII decimal digits without a leading zero,
+ * optionally ending in one LF, as a safe integer; null otherwise.
+ */
+export function decimalSize(bytes: Uint8Array): number | null {
+  const end = bytes.at(-1) === 0x0a ? bytes.length - 1 : bytes.length;
+  if (end === 0 || end > 16 || (bytes[0] === 0x30 && end > 1)) return null;
+  let size = 0;
+  for (let i = 0; i < end; i += 1) {
+    const digit = bytes[i]! - 0x30;
+    if (digit < 0 || digit > 9) return null;
+    size = size * 10 + digit;
+  }
+  return Number.isSafeInteger(size) ? size : null;
 }
 
 async function discard(response: Response): Promise<void> {
@@ -158,15 +172,13 @@ export function createWitnessClient(
     if (response.status === 200) {
       const read = await readBody(response, MAX_WITNESS_RESPONSE_BYTES);
       return read.ok
-        ? { status: "cosigned", body: read.text }
+        ? { status: "cosigned", body: read.bytes }
         : { status: "failed", code: `witness_answer_${read.code}` };
     }
     if (response.status === 409) {
       const read = await readBody(response, 32);
-      if (!read.ok || !SIZE.test(read.text))
-        return { status: "failed", code: "witness_conflict_invalid" };
-      const size = Number(read.text.trim());
-      return Number.isSafeInteger(size)
+      const size = read.ok ? decimalSize(read.bytes) : null;
+      return size !== null
         ? { status: "conflict", size }
         : { status: "failed", code: "witness_conflict_invalid" };
     }
@@ -220,7 +232,7 @@ export function createNotePublisher(
     }
     const read = await readBody(get.response, MAX_PUBLISHED_NOTE_BYTES);
     return read.ok
-      ? { status: "existing", note: read.text }
+      ? { status: "existing", note: read.bytes }
       : { status: "failed", code: "publisher_read_failed" };
   };
 }
