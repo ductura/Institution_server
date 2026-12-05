@@ -105,6 +105,43 @@ it("keeps the plan of a work for its owner alone, whole, and drops an empty one"
   }
 });
 
+it("keeps the aliases of a term, drops an empty list and refuses a name twice (ED-D-POJMOVNIK-SRV)", async () => {
+  const { db, withActor } = await open();
+  try {
+    const plans = createWorkPlanStore(withActor);
+    const term = PLAN.terms[0]!;
+    const withAliases = { ...PLAN, terms: [{ ...term, aliases: ["Naziv", "Drugi naziv"] }] };
+    const written = await plans.write(STUDENT, WORK, withAliases);
+    expect(written).toMatchObject({ status: "ok", plan: withAliases });
+    expect(await plans.read(STUDENT, WORK)).toEqual(written);
+
+    // An alias equal to its term, to another term or to another alias, case aside.
+    for (const terms of [
+      [{ ...term, aliases: ["POJAM"] }],
+      [{ ...term, aliases: ["Naziv", "naziv"] }],
+      [
+        { ...term, aliases: ["Drugi"] },
+        { term: "drugi", definition: "Druga.", kind: "term" as const },
+      ],
+    ]) {
+      expect(await plans.write(STUDENT, WORK, { ...PLAN, terms })).toEqual({ status: "invalid" });
+    }
+    expect(await plans.read(STUDENT, WORK)).toEqual(written);
+
+    // An empty list is kept as none: the term is answered without the field.
+    const plain = await plans.write(STUDENT, WORK, { ...PLAN, terms: [{ ...term, aliases: [] }] });
+    expect(plain).toMatchObject({ status: "ok" });
+    if (plain.status !== "ok") throw new Error("not written");
+    expect(plain.plan.terms).toEqual([term]);
+    const kept = await db.query<{ t: string }>(
+      "SELECT terms::text AS t FROM collaboration.work_plan",
+    );
+    expect(kept.rows[0]!.t).not.toContain("aliases");
+  } finally {
+    await db.close();
+  }
+});
+
 /** The evidence of a work: document, revisions, segments and receipts with their hashes. */
 async function evidenceOf(db: Db, documentId: string): Promise<string> {
   const { rows } = await db.query<{ digest: string }>(

@@ -24,6 +24,8 @@ export type PlanTerm = {
   readonly term: string;
   readonly definition: string;
   readonly kind: "term" | "abbreviation";
+  /** Other names (ED-D-POJMOVNIK-SRV); absent when the term has none. */
+  readonly aliases?: readonly string[];
 };
 export type WorkPlan = {
   readonly question: string | null;
@@ -140,7 +142,10 @@ function toPlan(rows: readonly Record<string, unknown>[]): WorkPlan {
       const e = object(item);
       const kind = e["kind"];
       if (kind !== "term" && kind !== "abbreviation") throw new Malformed();
-      return { term: text(e["term"]), definition: text(e["definition"]), kind };
+      const term: PlanTerm = { term: text(e["term"]), definition: text(e["definition"]), kind };
+      if (e["aliases"] === undefined) return term;
+      const aliases = list(e["aliases"]).map(text);
+      return aliases.length === 0 ? term : { ...term, aliases };
     }),
     updatedAt: at.toISOString(),
   };
@@ -196,7 +201,12 @@ export function createWorkPlanStore(withActor: WithActor): WorkPlanStore {
     documentId,
     plan.question,
     JSON.stringify(plan.purposes),
-    JSON.stringify(plan.terms),
+    // An empty list of aliases is kept as none: the term is written without the key.
+    JSON.stringify(
+      plan.terms.map(({ aliases, ...term }) =>
+        aliases === undefined || aliases.length === 0 ? term : { ...term, aliases },
+      ),
+    ),
   ];
   /** The old routes have no conflict: a ZD409 there is not theirs. */
   const unversioned = (answer: Awaited<ReturnType<typeof run<WorkPlan>>>): WorkPlanAnswer =>
