@@ -35,6 +35,8 @@ export {
 export {
   parseTsaConfig,
   PILOT_TSA_CONFIG,
+  stampWorstCaseMs,
+  SUBMISSION_TSA_CONFIG,
   TSA_CONFIG_FORMAT,
   TSA_MAX_ATTEMPTS,
   TSA_MAX_BACKOFF_MS,
