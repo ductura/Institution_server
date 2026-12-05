@@ -13,6 +13,7 @@ import {
   DAILY_ROOT_OBJECT_GROUP,
   decodeDailyTimeStamp,
   EvidenceLogSourceError,
+  type DailyPublisherPort,
   type DailyRootSigner,
   type DailyTimeStampOutcome,
   type EvidenceDomainInstitution,
@@ -22,6 +23,7 @@ import { createLogger, type LogLevel } from "../../log/index.ts";
 
 import {
   createDailyRootWorker,
+  DAILY_ROOT_ANCHOR_ALARM_EVENT,
   DAILY_ROOT_FAILED_EVENT,
   DAILY_ROOT_NOT_CONFIGURED_EVENT,
   DAILY_ROOT_OVERDUE_EVENT,
@@ -392,5 +394,55 @@ describe("daily root worker", () => {
     await stopped;
     await running;
     expect(await t.worker.runPass()).toBeNull();
+  });
+
+  // EVID-JAVNO-SIDRO: the publication outside our infrastructure, through the job.
+  describe("public anchor", () => {
+    function withAnchor(publish: DailyPublisherPort) {
+      const published: string[] = [];
+      const t = setup({
+        anchor: {
+          witnesses: [],
+          addCheckpoint: async () => ({ status: "failed", code: "witness_not_configured" }),
+          publish: async (input, given) => {
+            published.push(input.day);
+            return publish(input, given);
+          },
+        },
+      });
+      return { ...t, published };
+    }
+
+    it("publishes the day's note once and the slot is done", async () => {
+      const t = withAnchor(async () => ({ status: "published" }));
+      expect(await t.worker.runPass()).toMatchObject({ job: "ran", stamped: true });
+      expect((await t.worker.runPass())?.job).toBe("done");
+      expect(t.published).toEqual(["2026-11-20"]);
+      expect(t.events()).not.toContain(DAILY_ROOT_ANCHOR_ALARM_EVENT);
+    });
+
+    it("a failed publication is a warning with its code, and the next pass publishes", async () => {
+      let fail = true;
+      const t = withAnchor(async () =>
+        fail ? { status: "failed", code: "publisher_unreachable" } : { status: "published" },
+      );
+      expect(await t.worker.runPass()).toMatchObject({ job: "ran", stamped: false });
+      const alarm = t.lines.find((line) => line.record.event === DAILY_ROOT_ANCHOR_ALARM_EVENT);
+      expect(alarm?.level).toBe("warn");
+      expect(alarm?.record).toMatchObject({
+        day: "2026-11-20",
+        kind: "publication_failed",
+        codes: ["publisher_unreachable"],
+      });
+      fail = false;
+      expect(await t.worker.runPass()).toMatchObject({ job: "ran", stamped: true });
+      expect(t.published).toEqual(["2026-11-20", "2026-11-20"]);
+    });
+
+    it("without an anchor nothing is published (the owner has not opened a destination)", async () => {
+      const t = setup({ anchor: null });
+      expect(await t.worker.runPass()).toMatchObject({ job: "ran", stamped: true });
+      expect(t.events()).not.toContain(DAILY_ROOT_ANCHOR_ALARM_EVENT);
+    });
   });
 });

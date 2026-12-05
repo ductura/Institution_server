@@ -35,6 +35,8 @@ const REQUIRED_AREAS = [
   "external/cloud-drive",
   // ISTR-2 steps 1-2 (M3.9a, D-72, D-209): the RFC 3161 time-stamp port.
   "external/tsa",
+  // EVID-JAVNO-SIDRO: the publication of the daily checkpoint outside our infrastructure and its witnesses.
+  "external/anchor",
   "database",
   "log",
   "metrics",
