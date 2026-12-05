@@ -3744,7 +3744,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
   ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
   ('collaboration.create_general_comment(text,text)'),
-  ('collaboration.create_revision_comment(text,text,jsonb,bigint)'),
+  -- ED-D-PRIJEDLOG-SRV: section 8e refuses every actor here; the written suggestion is in 321.
+  ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
@@ -3755,7 +3756,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
   ('collaboration.get_work_self_note(text)'), ('collaboration.import_gate(text)'),
   ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
-  ('collaboration.list_comments(text)'), ('collaboration.list_consultation_tasks(text)'),
+  ('collaboration.list_consultation_tasks(text)'),
   ('collaboration.list_direct_edit_record(text)'), ('collaboration.list_revision_requests(text)'),
   ('collaboration.list_revision_requests_due(text)'),
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
