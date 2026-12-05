@@ -9,5 +9,10 @@
   },
   "devDependencies": {
     "@jazzer.js/core": "4.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "tar": "^8.0.2"
+    }
   }
 }
