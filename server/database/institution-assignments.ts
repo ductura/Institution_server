@@ -82,7 +82,7 @@ export type InstitutionAssignments = {
 // replayed key before anything is written; then the links as stored.
 // SRV-V13-VRSTA-PISAC (20261220880000): the kind is the last argument of both; a
 // replay of the key with another kind is ZD409, a version naming another kind ZD422.
-// ED-D-SVRHE-SRV (20261221680000): the purpose reasons follow as jsonb; an invalid map is
+// ED-D-SVRHE-SRV (20261221700000): the purpose reasons follow as jsonb; an invalid map is
 // ZD422, a replay of the key with other reasons ZD409.
 const CREATE_SQL = `SELECT institution.create_assignment_with_groups(
   $1::uuid, $2::uuid, $3::text, $4::text, $5::text, $6::timestamptz, $7::timestamptz,

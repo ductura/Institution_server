@@ -1,4 +1,4 @@
--- ED-D-SVRHE-SRV (migration 20261221680000): an assignment version may give a
+-- ED-D-SVRHE-SRV (migration 20261221700000): an assignment version may give a
 -- reason for each AI purpose it does not allow, in
 -- institution.assignment_version.ai_purpose_reasons. The reasons are part of
 -- the notice fingerprint only when there are any; the golden vectors are the

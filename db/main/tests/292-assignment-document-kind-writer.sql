@@ -117,7 +117,7 @@ SELECT is(pg_temp.publish_kind('marko', pg_temp.val('zs'), 4, $$'slides'$$), 'ZD
 
 -- 6. No access change: one function of each name, executed by ductus_app
 -- only, and the application role still cannot write the column.
--- ED-D-SVRHE-SRV (20261221680000) adds one overload of each with the purpose
+-- ED-D-SVRHE-SRV (20261221700000) adds one overload of each with the purpose
 -- reasons; the signatures before this migration stay gone.
 SELECT is((SELECT string_agg(p.oid::regprocedure::text, ' | ' ORDER BY p.oid::regprocedure::text COLLATE "C") FROM pg_proc p
             WHERE p.pronamespace = 'institution'::regnamespace
