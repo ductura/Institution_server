@@ -45,9 +45,12 @@ $$;
 -- The suggestion columns of the thread's rows, as p_actor lists them.
 CREATE FUNCTION pg_temp.listed(p_actor text, p_thread text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format($q$ SELECT string_agg(concat_ws('|', comment_position,
-      coalesce(suggestion_id::text = (SELECT s.id::text FROM collaboration.suggestion s WHERE s.thread_id = %L::uuid), false),
+      coalesce(suggestion_id::text = %L, false),
       coalesce(suggestion_text, '-'), coalesce(suggestion_state, '-')), ';' ORDER BY comment_position)
-    FROM collaboration.list_comments_v2('doc-a') WHERE thread_id = %L::uuid $q$, p_thread, p_thread))
+    FROM collaboration.list_comments_v2('doc-a') WHERE thread_id = %L::uuid $q$,
+    -- The thread's suggestion is read here, before the actor's role: the web
+    -- role has no privilege on the table and reads it only through the list.
+    (SELECT s.id::text FROM collaboration.suggestion s WHERE s.thread_id = p_thread::uuid), p_thread))
 $$;
 
 -- 1. Catalogue: two definer RPCs for the web role only; the link column and its key.
