@@ -151,8 +151,9 @@ const ROUTES: ReadonlyMap<Rpc, Case> = new Map<Rpc, Case>([
     {
       path: `/api/v1/institution/assignments/${ASSIGNMENT}/versions`,
       body: JSON.stringify({ expectedVersion: 1, ...CONTENT }),
-      // SRV-V13-VRSTA-PISAC: the kind is the last argument; none is null (no check).
-      values: [ASSIGNMENT, 1, ...Object.values(CONTENT), null],
+      // SRV-V13-VRSTA-PISAC: the kind follows the content; none is null (no check).
+      // ED-D-SVRHE-SRV: the purpose reasons are last, {} when none.
+      values: [ASSIGNMENT, 1, ...Object.values(CONTENT), null, "{}"],
     },
   ],
   [
