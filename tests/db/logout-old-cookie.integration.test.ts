@@ -301,6 +301,12 @@ const SESSION_ROUTES = {
     live: 404,
   },
   "evidence.commit.post": { path: "/api/v1/evidence/commit", body: () => ({}), live: 422 },
+  // ED-D-AITRANSFER-SRV: the same commit on the v4 path, the same answers.
+  "evidence.commit-four.post": {
+    path: "/api/v1/evidence/commit/v4",
+    body: () => ({}),
+    live: 422,
+  },
   "evidence.replay.post": {
     path: "/api/v1/evidence/replay",
     body: () => ({ documentId: randomUUID(), from: 0 }),
@@ -3508,6 +3514,8 @@ const FACTORIES = [
   "createAcknowledgmentRouteFor",
   "createWebAuthnRoutesFor",
   "createEvidenceCommitRouteFor",
+  // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
+  "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",
   "createWorkExportRouteFor",
@@ -3705,6 +3713,7 @@ const MOUNTED = [
   createAcknowledgmentRouteFor(databases.main),
   ...createWebAuthnRoutesFor(databases.main, ORIGIN),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps),
+  createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),

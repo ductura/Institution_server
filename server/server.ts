@@ -574,6 +574,9 @@ async function main(): Promise<void> {
       // storage only from EVIDENCE_STORAGE_DOMAINS (503 otherwise); protocol 2
       // only under DUCTUS_EVIDENCE_ASYNC_SIGNING=1 (DAN-821-3).
       createEvidenceCommitRouteFor(databases.main, evidenceDeps),
+      // ED-D-AITRANSFER-SRV: the same commit on /api/v1/evidence/commit/v4, the
+      // one path that accepts a v4 segment (AI transfer only).
+      createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
       // DAN-818: one replay page, read from the same storage as commit writes.
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.

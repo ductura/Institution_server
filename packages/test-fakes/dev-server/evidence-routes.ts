@@ -9,7 +9,7 @@ import {
   isReceiptClientTransactionId,
 } from "../../../server/domain/index.ts";
 import { FAKE_DOMAIN, minute, type SignedReceipt } from "./receipt-signer.ts";
-import type { Handlers } from "./server.ts";
+import type { Context, Handlers } from "./server.ts";
 import { recordVersionSaved } from "./versions-routes.ts";
 import {
   emptyDocumentOf,
@@ -63,6 +63,104 @@ const workState = (work: Work) => ({
   lastSequenceTo: work.lastSequenceTo,
 });
 
+/** The commit of evidence.commit.post and evidence.commit-four.post (ED-D-AITRANSFER-SRV). */
+const commitEvidence: Handlers["evidence.commit.post"] = ({
+  state,
+  account,
+  body,
+  now,
+  header,
+}) => {
+  const work = ownWork(state, account, body.documentId);
+  if (work === undefined || account === null) return { error: "not_found" };
+  if (work.state === "submitted") return { error: "not_accepting" };
+  const done = work.transactions.get(body.clientTransactionId);
+  if (done === undefined && body.baseRevision !== work.revision)
+    return { error: "stale_base", body: { status: "stale_base", ...workState(work) } };
+  const bytes = Buffer.from(body.segments[0] ?? "", "base64");
+  const segmentHash = sha256(bytes);
+  const documentHash = sha256(Buffer.from(body.document, "base64"));
+  if (done !== undefined) {
+    const { receipt, documentHash: savedDocumentHash } = done;
+    if (
+      receipt.payload.revision !== body.baseRevision + 1 ||
+      receipt.payload.segmentHash !== segmentHash ||
+      savedDocumentHash !== documentHash
+    )
+      return { error: "txid_reused" };
+    return {
+      status: 200,
+      body: {
+        status: "duplicate",
+        duplicate: true,
+        revision: receipt.payload.revision,
+        receipt: { status: "signed", signedReceipt: receipt },
+      },
+    };
+  }
+  const segment = parseSegment(bytes);
+  if (
+    segment === null ||
+    segment.documentId !== work.documentId ||
+    segment.evidenceProfileId !== PROFILE ||
+    !isReceiptClientTransactionId(body.clientTransactionId)
+  )
+    return { error: "invalid" };
+  if (segment.finalDocumentHash !== documentHash) return { error: "document_mismatch" };
+  const current = workState(work);
+  if (segment.predecessorSegmentHash !== current.headSegmentHash)
+    return { error: "chain_conflict", body: { status: "chain_conflict", ...current } };
+  if (segment.sequenceFrom !== current.lastSequenceTo + 1)
+    return { error: "not_continuous", body: { status: "not_continuous", ...current } };
+  const revision = work.revision + 1;
+  const payload: SignedReceipt["payload"] = {
+    receiptSchema: EVIDENCE_RECEIPT_SCHEMA_V2,
+    receiptId: receiptId(work.documentId, revision),
+    evidencePackageId: `lazni-paket-${work.documentId}`,
+    documentId: work.documentId,
+    sessionId: segment.sessionId,
+    segmentId: segment.segmentId,
+    segmentHash,
+    predecessorSegmentHash: segment.predecessorSegmentHash,
+    previousReceiptId: revision > 1 ? receiptId(work.documentId, revision - 1) : null,
+    evidenceSchema: segment.evidenceSchema,
+    evidenceProfileId: segment.evidenceProfileId,
+    sequenceFrom: segment.sequenceFrom,
+    sequenceTo: segment.sequenceTo,
+    eventCount: segment.events.length,
+    payloadBytes: bytes.length,
+    acceptedAt: minute(now),
+    revision,
+    clientTransactionId: body.clientTransactionId,
+    evidenceDomainId: FAKE_DOMAIN,
+    principalId: account.id,
+  };
+  const signedReceipt = state.receiptSigner.signReceipt(payload);
+  work.segments.push(bytes.toString("utf8"));
+  work.revision = revision;
+  work.document = body.document;
+  work.versionSnapshots.set(revision, body.document);
+  recordVersionSaved(state, work.documentId, revision, now.toISOString());
+  work.lastSequenceTo = segment.sequenceTo;
+  work.lastChangeAt = now.toISOString();
+  work.transactions.set(body.clientTransactionId, { receipt: signedReceipt, documentHash });
+
+  if (header("ductus-protocol") === "2")
+    return {
+      status: 202,
+      headers: { "retry-after": "2" },
+      body: { status: "committed", revision, receipt: { status: "pending_signature" } },
+    };
+  return {
+    status: 200,
+    body: {
+      status: "committed",
+      revision,
+      receipt: { status: "signed", signedReceipt },
+    },
+  };
+};
+
 export const EVIDENCE_HANDLERS: Handlers = {
   "evidence.open.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthenticated" };
@@ -113,96 +211,11 @@ export const EVIDENCE_HANDLERS: Handlers = {
       },
     };
   },
-  "evidence.commit.post": ({ state, account, body, now, header }) => {
-    const work = ownWork(state, account, body.documentId);
-    if (work === undefined || account === null) return { error: "not_found" };
-    if (work.state === "submitted") return { error: "not_accepting" };
-    const done = work.transactions.get(body.clientTransactionId);
-    if (done === undefined && body.baseRevision !== work.revision)
-      return { error: "stale_base", body: { status: "stale_base", ...workState(work) } };
-    const bytes = Buffer.from(body.segments[0] ?? "", "base64");
-    const segmentHash = sha256(bytes);
-    const documentHash = sha256(Buffer.from(body.document, "base64"));
-    if (done !== undefined) {
-      const { receipt, documentHash: savedDocumentHash } = done;
-      if (
-        receipt.payload.revision !== body.baseRevision + 1 ||
-        receipt.payload.segmentHash !== segmentHash ||
-        savedDocumentHash !== documentHash
-      )
-        return { error: "txid_reused" };
-      return {
-        status: 200,
-        body: {
-          status: "duplicate",
-          duplicate: true,
-          revision: receipt.payload.revision,
-          receipt: { status: "signed", signedReceipt: receipt },
-        },
-      };
-    }
-    const segment = parseSegment(bytes);
-    if (
-      segment === null ||
-      segment.documentId !== work.documentId ||
-      segment.evidenceProfileId !== PROFILE ||
-      !isReceiptClientTransactionId(body.clientTransactionId)
-    )
-      return { error: "invalid" };
-    if (segment.finalDocumentHash !== documentHash) return { error: "document_mismatch" };
-    const current = workState(work);
-    if (segment.predecessorSegmentHash !== current.headSegmentHash)
-      return { error: "chain_conflict", body: { status: "chain_conflict", ...current } };
-    if (segment.sequenceFrom !== current.lastSequenceTo + 1)
-      return { error: "not_continuous", body: { status: "not_continuous", ...current } };
-    const revision = work.revision + 1;
-    const payload: SignedReceipt["payload"] = {
-      receiptSchema: EVIDENCE_RECEIPT_SCHEMA_V2,
-      receiptId: receiptId(work.documentId, revision),
-      evidencePackageId: `lazni-paket-${work.documentId}`,
-      documentId: work.documentId,
-      sessionId: segment.sessionId,
-      segmentId: segment.segmentId,
-      segmentHash,
-      predecessorSegmentHash: segment.predecessorSegmentHash,
-      previousReceiptId: revision > 1 ? receiptId(work.documentId, revision - 1) : null,
-      evidenceSchema: segment.evidenceSchema,
-      evidenceProfileId: segment.evidenceProfileId,
-      sequenceFrom: segment.sequenceFrom,
-      sequenceTo: segment.sequenceTo,
-      eventCount: segment.events.length,
-      payloadBytes: bytes.length,
-      acceptedAt: minute(now),
-      revision,
-      clientTransactionId: body.clientTransactionId,
-      evidenceDomainId: FAKE_DOMAIN,
-      principalId: account.id,
-    };
-    const signedReceipt = state.receiptSigner.signReceipt(payload);
-    work.segments.push(bytes.toString("utf8"));
-    work.revision = revision;
-    work.document = body.document;
-    work.versionSnapshots.set(revision, body.document);
-    recordVersionSaved(state, work.documentId, revision, now.toISOString());
-    work.lastSequenceTo = segment.sequenceTo;
-    work.lastChangeAt = now.toISOString();
-    work.transactions.set(body.clientTransactionId, { receipt: signedReceipt, documentHash });
-
-    if (header("ductus-protocol") === "2")
-      return {
-        status: 202,
-        headers: { "retry-after": "2" },
-        body: { status: "committed", revision, receipt: { status: "pending_signature" } },
-      };
-    return {
-      status: 200,
-      body: {
-        status: "committed",
-        revision,
-        receipt: { status: "signed", signedReceipt },
-      },
-    };
-  },
+  "evidence.commit.post": (ctx) => commitEvidence(ctx),
+  // ED-D-AITRANSFER-SRV: the v4 path answers as the first; this fake signs any segment.
+  // The two operations take the same body; their generated types are only named apart.
+  "evidence.commit-four.post": (ctx) =>
+    commitEvidence(ctx as unknown as Context<"evidence.commit.post">),
   "evidence.replay.post": ({ state, account, body, now }) => {
     const work = state.works.find((w) => w.documentId === body.documentId);
     const reader = readerOf(state, work, account);

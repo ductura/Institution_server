@@ -2,6 +2,7 @@ import { isSignatureEnvelope, type SignatureEnvelope } from "./signature.ts";
 import { sha256WebCrypto } from "./crypto.ts";
 import { canonicalizeJcs } from "./jcs.ts";
 import {
+  EVIDENCE_SEGMENT_SCHEMA_V4,
   isEvidenceMinuteV2,
   isEvidenceSegmentSchema,
   MAX_EVIDENCE_PROFILE_ID_LENGTH,
@@ -21,7 +22,7 @@ export type EvidenceReceiptPayloadV1 = {
   segmentHash: string;
   predecessorSegmentHash: string | null;
   previousReceiptId: string | null;
-  /** The schema of the accepted segment, v2 or v3. */
+  /** The schema of the accepted segment, v2 or v3: receipt v1 predates v4. */
   evidenceSchema: EvidenceSegmentSchema;
   evidenceProfileId: string;
   sequenceFrom: number;
@@ -112,7 +113,13 @@ export function isEvidenceReceiptPayloadV1(value: unknown): value is EvidenceRec
   if (!isPlainObject(value) || !hasOnlyKeys(value, RECEIPT_PAYLOAD_KEYS)) {
     return false;
   }
-  return value.receiptSchema === EVIDENCE_RECEIPT_SCHEMA_V1 && hasValidAcceptanceFields(value);
+  // Receipt v1 was issued before segment v4 existed: one naming v4 is not genuine
+  // (ED-D-AITRANSFER-SRV).
+  return (
+    value.receiptSchema === EVIDENCE_RECEIPT_SCHEMA_V1 &&
+    value.evidenceSchema !== EVIDENCE_SEGMENT_SCHEMA_V4 &&
+    hasValidAcceptanceFields(value)
+  );
 }
 
 /** The fields receipt v1 and receipt v2 share, under one rule for both. */
