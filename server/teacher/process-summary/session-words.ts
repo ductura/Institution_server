@@ -71,6 +71,7 @@ export function wordsOf(text: string): string[] {
 
 /** The ProseMirror node every text replayer's document is or holds. */
 type BlockNode = {
+  readonly type: { readonly name: string };
   readonly content: { readonly size: number };
   readonly attrs?: Readonly<Record<string, unknown>>;
   textBetween(
@@ -98,8 +99,20 @@ function blocksOf(document: unknown): BlockNode[] {
 }
 
 /**
- * The text of a node. A table of document v4 is a leaf that keeps its cells in
- * `attrs.rows`, so its words are read from there; any other leaf is a space.
+ * The text of an atom inside a block. A footnote (document v3 and v4) keeps
+ * the text the writer typed in `attrs.text`, so its words count; any other
+ * atom (a citation, a cross reference, an inline formula, a line break) is a
+ * space, so it never joins the words on its two sides into one.
+ */
+function leafText(leaf: BlockNode): string {
+  const note = leaf.type.name === "footnote" ? leaf.attrs?.["text"] : undefined;
+  return typeof note === "string" ? ` ${note} ` : " ";
+}
+
+/**
+ * The text of a top-level block. A table of document v4 is an atom that keeps
+ * its cells in `attrs.rows`, so its words are read from there; another
+ * top-level atom (a formula, an image, a page break) has no words.
  */
 function textOf(node: BlockNode): string {
   const rows = node.attrs?.["rows"];
@@ -109,7 +122,7 @@ function textOf(node: BlockNode): string {
       .filter((cell): cell is string => typeof cell === "string")
       .join(" ");
   }
-  return node.textBetween(0, node.content.size, " ", textOf);
+  return node.textBetween(0, node.content.size, " ", leafText);
 }
 
 function blockWords(block: BlockNode): string[] {
@@ -161,22 +174,32 @@ function sessionOf(sessions: readonly SessionSpan[], segment: EvidenceSegment): 
   );
 }
 
+/** The counts, and whether the time bound cut them (then they are not cached). */
+export type SessionWordsTally = { items: SessionWords[]; cutByTime: boolean };
+
 /**
  * Words added and deleted per session, in the order of `sessions`, from the
  * verified segments of one package in chain order. Sessions not counted carry
- * only their span.
+ * only their span. The time bound is checked before every segment and every
+ * event, so one large segment cannot run past it.
  */
-export async function countSessionWords(
+export async function tallySessionWords(
   segments: readonly EvidenceSegment[],
   sessions: readonly SessionSpan[],
   budget: SessionWordsBudget = DEFAULT_BUDGET,
-): Promise<SessionWords[]> {
+): Promise<SessionWordsTally> {
   const added = sessions.map(() => 0);
   const deleted = sessions.map(() => 0);
   const known = sessions.map(() => true);
   const reached = sessions.map(() => false);
 
   const startedAt = budget.now();
+  let cutByTime = false;
+  const inTime = () => {
+    if (budget.now() - startedAt <= budget.limitMs) return true;
+    cutByTime = true;
+    return false;
+  };
   const start = STARTS.get(segments[0]?.initialDocumentHash ?? "");
   let replayer: EvidenceStepReplayerV2<unknown> | null = start ? start.replayer() : null;
   let document: unknown = null;
@@ -192,13 +215,17 @@ export async function countSessionWords(
 
   for (const segment of segments) {
     const index = sessionOf(sessions, segment);
+    // The sessions of a summary are unions of its segments' spans, so every
+    // segment is in one. Were one outside all, it is not replayed, the next
+    // segment does not start where the replay stands, and every later session
+    // carries only its span: never a guess.
     if (index < 0) continue;
     reached[index] = true;
     const fits =
       replayer !== null &&
       hash === segment.initialDocumentHash &&
       segment.captureContext.transactionFormat === replayer.transactionFormat &&
-      budget.now() - startedAt <= budget.limitMs;
+      inTime();
     if (!fits || replayer === null) {
       known[index] = false;
       replayer = null;
@@ -209,6 +236,7 @@ export async function countSessionWords(
     let segmentDeleted = 0;
     try {
       for (const event of segment.events) {
+        if (!inTime()) throw new Error("past the time bound");
         const next = replayer.apply(current, event);
         const change = wordChange(current, next);
         segmentAdded += change.added;
@@ -228,9 +256,84 @@ export async function countSessionWords(
     deleted[index]! += segmentDeleted;
   }
 
-  return sessions.map(({ from, to }, index) =>
+  const items = sessions.map(({ from, to }, index) =>
     known[index] && reached[index]
       ? { from, to, wordsAdded: added[index]!, wordsDeleted: deleted[index]! }
       : { from, to },
   );
+  return { items, cutByTime };
 }
+
+/** `tallySessionWords` without the flag. */
+export async function countSessionWords(
+  segments: readonly EvidenceSegment[],
+  sessions: readonly SessionSpan[],
+  budget: SessionWordsBudget = DEFAULT_BUDGET,
+): Promise<SessionWords[]> {
+  return (await tallySessionWords(segments, sessions, budget)).items;
+}
+
+export type SessionWordsCounterOptions = {
+  /** Counts kept, the least recently used dropped first. */
+  maxEntries: number;
+  /** Counts that may run at once in this process. */
+  maxConcurrent: number;
+  tally?: (
+    segments: readonly EvidenceSegment[],
+    sessions: readonly SessionSpan[],
+  ) => Promise<SessionWordsTally>;
+};
+
+export type SessionWordsCounter = {
+  /**
+   * The counts of one package. `head` names its chain: the hash of the last
+   * stored segment, which binds the package and every segment before it. The
+   * same head and sessions give the cached counts; with `maxConcurrent` counts
+   * already running, `undefined` (the field is left out of the response).
+   */
+  count(
+    head: string,
+    segments: readonly EvidenceSegment[],
+    sessions: readonly SessionSpan[],
+  ): Promise<SessionWords[] | undefined>;
+};
+
+/** Limits the cost of counting: a bounded cache by chain head, and a bound on counts at once. */
+export function createSessionWordsCounter(
+  options: SessionWordsCounterOptions,
+): SessionWordsCounter {
+  const tally = options.tally ?? ((segments, sessions) => tallySessionWords(segments, sessions));
+  const cache = new Map<string, SessionWords[]>();
+  let running = 0;
+  return {
+    async count(head, segments, sessions) {
+      const key = JSON.stringify([head, sessions.map(({ from, to }) => [from, to])]);
+      const cached = cache.get(key);
+      if (cached) {
+        // A Map keeps insertion order: moved to the end, it is the most recently used.
+        cache.delete(key);
+        cache.set(key, cached);
+        return structuredClone(cached);
+      }
+      if (running >= options.maxConcurrent) return undefined;
+      running += 1;
+      try {
+        const { items, cutByTime } = await tally(segments, sessions);
+        // Counts cut by the clock depend on load, not on the evidence: not kept.
+        if (!cutByTime) {
+          cache.set(key, structuredClone(items));
+          while (cache.size > options.maxEntries) cache.delete(cache.keys().next().value!);
+        }
+        return items;
+      } finally {
+        running -= 1;
+      }
+    },
+  };
+}
+
+/** The counter of the details route: one per process. */
+export const SESSION_WORDS_COUNTER = createSessionWordsCounter({
+  maxEntries: 512,
+  maxConcurrent: 2,
+});

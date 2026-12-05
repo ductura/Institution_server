@@ -15,11 +15,18 @@ import {
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
+  createEditStepsV3Replayer,
+  createEditStepsV4Replayer,
 } from "../../external/storage/index.ts";
 
 import {
   countSessionWords,
+  createSessionWordsCounter,
+  type SessionSpan,
+  type SessionWords,
   type SessionWordsBudget,
+  type SessionWordsTally,
+  tallySessionWords,
   wordChange,
   wordsOf,
 } from "./session-words.ts";
@@ -159,12 +166,31 @@ describe("countSessionWords", () => {
   });
 
   it("leaves out the sessions it does not reach within the time bound", async () => {
-    const readings = [0, 0, 10, 10];
+    // The start, the first segment and its event in time; then past the bound.
+    const readings = [0, 0, 0];
     const budget: SessionWordsBudget = { limitMs: 5, now: () => readings.shift() ?? 10 };
     expect(await countSessionWords(await work(), EACH_ITS_OWN, budget)).toStrictEqual([
       { ...EACH_ITS_OWN[0], wordsAdded: 2, wordsDeleted: 0 },
       EACH_ITS_OWN[1],
       EACH_ITS_OWN[2],
+    ]);
+  });
+
+  it("checks the time bound before every event, not only between segments", async () => {
+    // The start and the first segment in time, its event past the bound.
+    const readings = [0, 0];
+    const budget: SessionWordsBudget = { limitMs: 5, now: () => readings.shift() ?? 10 };
+    expect(await tallySessionWords(await work(), EACH_ITS_OWN, budget)).toStrictEqual({
+      items: EACH_ITS_OWN,
+      cutByTime: true,
+    });
+  });
+
+  it("gives every later session only its span when a segment is outside all sessions", async () => {
+    const sessions = [EACH_ITS_OWN[0]!, EACH_ITS_OWN[2]!];
+    expect(await countSessionWords(await work(), sessions)).toStrictEqual([
+      { ...sessions[0], wordsAdded: 2, wordsDeleted: 0 },
+      sessions[1],
     ]);
   });
 
@@ -216,5 +242,129 @@ describe("other document versions", () => {
     expect(await countSessionWords(segments, [session])).toStrictEqual([
       { ...session, wordsAdded: 22, wordsDeleted: 1 },
     ]);
+  });
+});
+
+describe("atoms inside a block", () => {
+  const A = "aaaaaaaa-0000-4000-8000-000000000001";
+  const B = "aaaaaaaa-0000-4000-8000-000000000002";
+  const S1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const text = (value: string) => ({ type: "text", text: value, marks: [] });
+
+  /** A document of version 3: a heading B and a paragraph A of `children`. */
+  function v3(children: unknown[]) {
+    return createEditStepsV3Replayer().load({
+      schemaVersion: 3,
+      nodes: [
+        { type: "heading", id: B, level: 1, children: [] },
+        { type: "paragraph", id: A, children },
+      ],
+      sources: [],
+    } as unknown as JcsJsonValue);
+  }
+
+  it("counts the words of a footnote and splits words at every atom", () => {
+    const empty = v3([]);
+    const written = v3([
+      text("Lorem"),
+      { type: "footnote", text: "Izmišljena bilješka" },
+      text("ipsum"),
+      { type: "citation", sourceId: S1 },
+      text("dolor"),
+      { type: "crossReference", targetId: B },
+      text("amet"),
+    ]);
+    // Lorem, Izmišljena, bilješka, ipsum, dolor, amet: an atom joins nothing.
+    expect(wordChange(empty, written)).toStrictEqual({ added: 6, deleted: 0 });
+  });
+
+  it("counts a footnote edited inside as one deleted and one added word", () => {
+    const before = v3([text("Lorem"), { type: "footnote", text: "Prva bilješka" }]);
+    const after = v3([text("Lorem"), { type: "footnote", text: "Druga bilješka" }]);
+    expect(wordChange(before, after)).toStrictEqual({ added: 1, deleted: 1 });
+  });
+
+  it("splits words at an inline formula of document v4", () => {
+    const load = (children: unknown[]) =>
+      createEditStepsV4Replayer().load({
+        schemaVersion: 4,
+        nodes: [{ type: "paragraph", id: A, children }],
+        sources: [],
+      } as unknown as JcsJsonValue);
+    const written = load([text("Lorem"), { type: "inlineFormula", tex: "x^2" }, text("ipsum")]);
+    expect(wordChange(load([]), written)).toStrictEqual({ added: 2, deleted: 0 });
+  });
+});
+
+describe("createSessionWordsCounter", () => {
+  const SPAN: SessionSpan = { from: AT(0), to: AT(0) };
+  const COUNTED: SessionWords = { ...SPAN, wordsAdded: 1, wordsDeleted: 0 };
+
+  function counting(cutByTime = false) {
+    const calls: string[] = [];
+    const tally = (_: readonly EvidenceSegment[], sessions: readonly SessionSpan[]) => {
+      calls.push(sessions[0]!.from);
+      return Promise.resolve<SessionWordsTally>({ items: [{ ...COUNTED }], cutByTime });
+    };
+    return { calls, tally };
+  }
+
+  it("counts a chain head once and answers again from the cache", async () => {
+    const { calls, tally } = counting();
+    const counter = createSessionWordsCounter({ maxEntries: 4, maxConcurrent: 2, tally });
+    expect(await counter.count("glava-a", [], [SPAN])).toStrictEqual([COUNTED]);
+    expect(await counter.count("glava-a", [], [SPAN])).toStrictEqual([COUNTED]);
+    expect(calls).toHaveLength(1);
+    await counter.count("glava-b", [], [SPAN]);
+    await counter.count("glava-a", [], [{ from: AT(1), to: AT(1) }]);
+    expect(calls).toHaveLength(3);
+  });
+
+  it("drops the least recently used head past its size", async () => {
+    const { calls, tally } = counting();
+    const counter = createSessionWordsCounter({ maxEntries: 2, maxConcurrent: 2, tally });
+    await counter.count("glava-a", [], [SPAN]);
+    await counter.count("glava-b", [], [SPAN]);
+    await counter.count("glava-a", [], [SPAN]);
+    await counter.count("glava-c", [], [SPAN]);
+    expect(calls).toHaveLength(3);
+    await counter.count("glava-a", [], [SPAN]);
+    expect(calls).toHaveLength(3);
+    await counter.count("glava-b", [], [SPAN]);
+    expect(calls).toHaveLength(4);
+  });
+
+  it("keeps no counts the time bound cut", async () => {
+    const { calls, tally } = counting(true);
+    const counter = createSessionWordsCounter({ maxEntries: 4, maxConcurrent: 2, tally });
+    await counter.count("glava-a", [], [SPAN]);
+    await counter.count("glava-a", [], [SPAN]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("gives a cached copy a caller cannot change", async () => {
+    const { tally } = counting();
+    const counter = createSessionWordsCounter({ maxEntries: 4, maxConcurrent: 2, tally });
+    const first = await counter.count("glava-a", [], [SPAN]);
+    first![0]!.wordsAdded = 99;
+    expect(await counter.count("glava-a", [], [SPAN])).toStrictEqual([COUNTED]);
+  });
+
+  it("leaves the counts out while as many counts as allowed are running", async () => {
+    const releases: (() => void)[] = [];
+    const tally = () =>
+      new Promise<SessionWordsTally>((resolve) =>
+        releases.push(() => resolve({ items: [{ ...COUNTED }], cutByTime: false })),
+      );
+    const counter = createSessionWordsCounter({ maxEntries: 4, maxConcurrent: 2, tally });
+    const first = counter.count("glava-a", [], [SPAN]);
+    const second = counter.count("glava-b", [], [SPAN]);
+    expect(await counter.count("glava-c", [], [SPAN])).toBeUndefined();
+    for (const release of releases) release();
+    expect(await first).toStrictEqual([COUNTED]);
+    expect(await second).toStrictEqual([COUNTED]);
+    const third = counter.count("glava-c", [], [SPAN]);
+    releases.at(-1)!();
+    expect(await third).toStrictEqual([COUNTED]);
   });
 });
