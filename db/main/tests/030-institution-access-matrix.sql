@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7042);
+SELECT plan(7376);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -246,6 +246,8 @@ SELECT bag_eq(
         'assignment_code_tests',
         -- SRV-ASIST-PREKIDAC: the assistant switch per course; cells in 255-assistant-course-switch.sql.
         'course_assistant_setting',
+        -- KOL-SRV-MODEL: the course page (metadata, hours, rules); cells in this file and 323-course-page.sql.
+        'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
@@ -426,6 +428,11 @@ SELECT bag_eq(
     'qual_segment: qual_segment_owner ALL to ductus_identity',
     'assignment_code_tests: assignment_code_tests_owner ALL to ductus_identity',
     'course_assistant_setting: course_assistant_setting_owner ALL to ductus_identity',
+    'course_profile: course_profile_owner ALL to ductus_identity',
+    'course_teaching_hours: course_teaching_hours_owner ALL to ductus_identity',
+    'course_assessment: course_assessment_owner ALL to ductus_identity',
+    'course_assessment_element: course_assessment_element_owner ALL to ductus_identity',
+    'course_grade_band: course_grade_band_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
@@ -777,6 +784,11 @@ SELECT bag_eq(
     'profile_tools_setting(p_assignment_id uuid) definer app',
     'set_profile_tools(p_assignment_id uuid, p_tools text[]) definer app',
     'student_profile_tools(p_assignment_id uuid) definer app',
+    -- KOL-SRV-MODEL: the course page (323).
+    'is_course_rule_text(p_text text)',
+    'is_course_link(p_url text)',
+    'course_page_relation(p_user_id uuid, p_course_id uuid)',
+    'course_page(p_course_id uuid) definer app',
     'is_declaration_question(p_text text)',
     'declaration_question_of(p_assignment_id uuid)',
     'declaration_question_setting(p_assignment_id uuid) definer app',
@@ -2539,6 +2551,20 @@ FROM (VALUES
   ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
 ) AS c (actor, result);
 
+-- 1i2b. KOL-SRV-MODEL: the course page (institution.course_profile, course_teaching_hours,
+-- course_assessment, course_assessment_element, course_grade_band) only through its reader: an open
+-- student member, the holder or a team member of the course reads it, within their institution;
+-- nobody writes at runtime. The rest is in 323-course-page.sql.
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format('SELECT relation FROM institution.course_page({%s})', c.course)), ':', 1),
+  c.result, format('KOL-SRV-MODEL: %s reads the course page of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('ana', 'k1', 'student'), ('dora', 'k1', 'student'), ('vesna', 'k1', 'teacher'), ('marko', 'k1', 'ZD403'),
+  ('iva', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD403'),
+  ('petra', 'k1', 'ZD403'), ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD403'), ('ana', 'k3', 'ZD403'),
+  ('tomo', 'k3', 'student'), ('petra', 'k3', 'teacher')
+) AS c (actor, course, result);
+
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment
 -- (institution.assignment.document_kind, evidence.document.document_kind).
 -- Read like the rest of the assignment, written by nobody at runtime; a
@@ -2978,13 +3004,14 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
                         'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
-                        'course_assistant_setting', 'notification_muted_kinds'])
+                        'course_assistant_setting', 'notification_muted_kinds',
+                        'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)

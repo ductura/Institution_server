@@ -19,7 +19,7 @@ export type MyAssignmentsReader = (token: string) => Promise<MyAssignmentsRead>;
 // document and the live submission. The last *recorded* attempt distinguishes
 // a teacher return from a withdrawal. The four evidence tables read under the
 // existing owner-and-institution RLS, without widening the session's rights.
-const SQL = `SELECT a.assignment_id AS "assignmentId", a.title, a.course_id AS "courseId",
+export const MY_ASSIGNMENTS_SQL = `SELECT a.assignment_id AS "assignmentId", a.title, a.course_id AS "courseId",
   a.course_name AS "courseName", a.opens_at AS "opensAt",
   coalesce(a.extended_due_at, a.due_at) AS "dueAt",
   CASE
@@ -64,7 +64,8 @@ function instant(value: unknown): string | null {
   return /^\d{4}-/u.test(iso) ? iso : null;
 }
 
-function rowOf(row: Readonly<Record<string, unknown>>): MyAssignment | null {
+/** One row of MY_ASSIGNMENTS_SQL, or null for anything that is not one. */
+export function myAssignmentOf(row: Readonly<Record<string, unknown>>): MyAssignment | null {
   const { assignmentId, title, courseId, courseName, workState } = row;
   const opensAt = instant(row.opensAt);
   const dueAt = instant(row.dueAt);
@@ -101,11 +102,13 @@ function unauthenticated(error: unknown): boolean {
 export function createMyAssignmentsReader(withActor: WithActor): MyAssignmentsReader {
   return async (token) => {
     try {
-      const { rows } = await withActor(token, (tx) => tx.query<Record<string, unknown>>(SQL));
+      const { rows } = await withActor(token, (tx) =>
+        tx.query<Record<string, unknown>>(MY_ASSIGNMENTS_SQL),
+      );
       const assignments: MyAssignment[] = [];
       const seen = new Set<string>();
       for (const raw of rows) {
-        const row = rowOf(raw);
+        const row = myAssignmentOf(raw);
         if (row === null || seen.has(row.assignmentId)) return { status: "unavailable" };
         seen.add(row.assignmentId);
         assignments.push(row);
