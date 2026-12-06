@@ -99,4 +99,38 @@ describe("passing rules of a course", () => {
       (await send(state, `${base}/nije-uuid/passing-rules`, { headers: teacher })).status,
     ).toBe(404);
   });
+
+  it("a teacher of only a seminar group is 403; a teacher of the course itself writes", async () => {
+    const { state } = await setUp();
+    const groupOnly = { ...(await signIn(state, "nastavnik-2")), ...ORIGIN };
+    expect((await send(state, URL, { headers: groupOnly })).status).toBe(403);
+    const refused = await send(state, URL, { method: "PUT", headers: groupOnly, body: RULES });
+    expect(refused.status).toBe(403);
+    expect((await send(state, URL, { headers: groupOnly })).status).toBe(403);
+
+    const course = state.courses.find((c) => c.id === IDS.course);
+    if (course === undefined) throw new Error("no course");
+    course.teacherIds = [IDS.teacher2];
+    const put = await send(state, URL, { method: "PUT", headers: groupOnly, body: RULES });
+    expect(put.status).toBe(200);
+    expect(contractProblems("teacher.course-passing-rules.put", put)).toEqual([]);
+  });
+
+  it("a student of the course reads on the course page what the teacher saved", async () => {
+    const { state, teacher } = await setUp();
+    const student = await signIn(state, "student");
+    const PAGE = `/api/v1/student/courses/${IDS.course}`;
+    const put = await send(state, URL, { method: "PUT", headers: teacher, body: RULES });
+    const saved = (put.json as { passingRules: unknown }).passingRules;
+    expect(saved).not.toBeNull();
+
+    const page = await send(state, PAGE, { headers: student });
+    expect(page.status).toBe(200);
+    expect(contractProblems("student.course.get", page)).toEqual([]);
+    expect((page.json as { passingRules: unknown }).passingRules).toEqual(saved);
+
+    await send(state, URL, { method: "PUT", headers: teacher, body: EMPTY });
+    const cleared = await send(state, PAGE, { headers: student });
+    expect((cleared.json as { passingRules: unknown }).passingRules).toBeNull();
+  });
 });

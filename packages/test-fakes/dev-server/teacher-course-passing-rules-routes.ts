@@ -1,10 +1,11 @@
 // KOL-SRV-PRAVILA: how a course is passed ("Kako se polaže") in the dev fake server. The holder or a
-// teacher of the course team reads and replaces the rules; a student of the institution is 403 and an
-// unknown or malformed course id is 404. The rules live per fake state and course; rules with nothing
-// in them remove the rules (null). The real rules are institution.course_rules_editor and
-// institution.set_course_passing_rules.
+// teacher of the course team reads and replaces the rules; a teacher of only a seminar group, a
+// student of the institution and anyone else is 403, and an unknown or malformed course id is 404.
+// The rules live per fake state and course and student.course.get reads the same rules
+// (storedPassingRules); rules with nothing in them remove the rules (null). The real rules are
+// institution.course_rules_role and institution.set_course_passing_rules.
 import type { Handlers } from "./server.ts";
-import { teachesCourse, type Account, type Course, type State } from "./state.ts";
+import type { Account, Course, State } from "./state.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
@@ -26,6 +27,18 @@ const rulesOf = (state: State): Map<string, Rules> => {
   return found;
 };
 
+/** The rules of a course as a reader of the course sees them, or null when it has none. */
+export const storedPassingRules = (state: State, courseId: string): Rules | null =>
+  rulesOf(state).get(courseId) ?? null;
+
+/**
+ * Who writes the rules, as institution.course_rules_role: a confirmed teacher who holds the course or
+ * teaches the course itself (course.teacherIds), never a teacher of only one of its groups.
+ */
+const writesRules = (course: Course, account: Account): boolean =>
+  account.roles.includes("teacher") &&
+  (course.holderId === account.id || (course.teacherIds ?? []).includes(account.id));
+
 const threshold = (value: number | null, unit: string | null) =>
   value === null || unit === null ? null : { value, unit };
 
@@ -38,12 +51,12 @@ function editable(
   if (account === null) return { error: "unauthorized" };
   const course = UUID.test(id) ? state.courses.find((c) => c.id === id.toLowerCase()) : undefined;
   if (course === undefined) return { error: "not_found" };
-  return teachesCourse(course, account) ? { course } : { error: "forbidden" };
+  return writesRules(course, account) ? { course } : { error: "forbidden" };
 }
 
 const answer = (state: State, courseId: string) => ({
   status: 200,
-  body: { courseId, passingRules: rulesOf(state).get(courseId) ?? null },
+  body: { courseId, passingRules: storedPassingRules(state, courseId) },
 });
 
 export const TEACHER_COURSE_PASSING_RULES_HANDLERS: Handlers = {
