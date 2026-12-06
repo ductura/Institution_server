@@ -17,14 +17,14 @@ describe("course page", () => {
     const body = answer.json as {
       course: { courseId: string; hours: unknown[]; source: unknown };
       assignments: { courseId: string }[];
-      assessment: unknown;
+      passingRules: unknown;
     };
     expect(body.course.courseId).toBe(IDS.course);
     expect(body.course.hours).toEqual([]);
     expect(body.course.source).toBeNull();
     expect(body.assignments.length).toBeGreaterThan(0);
     expect(body.assignments.every((a) => a.courseId === IDS.course)).toBe(true);
-    expect(body.assessment).toBeNull();
+    expect(body.passingRules).toBeNull();
   });
 
   it("no session is 401", async () => {

@@ -95233,7 +95233,7 @@
                   "required": [
                     "course",
                     "assignments",
-                    "assessment"
+                    "passingRules"
                   ],
                   "properties": {
                     "course": {
@@ -95517,7 +95517,7 @@
                         }
                       }
                     },
-                    "assessment": {
+                    "passingRules": {
                       "anyOf": [
                         {
                           "additionalProperties": false,

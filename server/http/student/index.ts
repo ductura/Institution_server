@@ -38,7 +38,7 @@ export function createStudentCoursePageRoute(port: CoursePagePort): Route {
         const body = {
           course: answer.course,
           assignments: answer.assignments,
-          assessment: answer.assessment,
+          passingRules: answer.passingRules,
         };
         if (Value.Check(BODY, body)) return sendJson(response, 200, body);
         reportServerError(

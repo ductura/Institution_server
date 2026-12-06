@@ -68310,7 +68310,7 @@
           "retrievedAt": null
         },
         "assignments": [],
-        "assessment": null
+        "passingRules": null
       }
     }
   },
@@ -68374,7 +68374,7 @@
             "workState": "in_progress"
           }
         ],
-        "assessment": {
+        "passingRules": {
           "elements": [
             {
               "name": "Kolokvij 1",
@@ -68468,7 +68468,7 @@
           "retrievedAt": null
         },
         "assignments": [],
-        "assessment": {
+        "passingRules": {
           "elements": [],
           "passThreshold": null,
           "signatureCondition": null,

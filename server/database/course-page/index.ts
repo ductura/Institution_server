@@ -31,7 +31,7 @@ export type CourseHeader = {
   readonly retrievedAt: string | null;
 };
 
-export type AssessmentElement = {
+export type PassingElement = {
   readonly name: string | null;
   readonly points: number | null;
   readonly sharePercent: number | null;
@@ -43,8 +43,8 @@ export type AssessmentElement = {
 export const GRADES = ["5", "4", "3", "2", "1", "pass", "fail"] as const;
 export type Grade = (typeof GRADES)[number];
 
-export type Assessment = {
-  readonly elements: readonly AssessmentElement[];
+export type PassingRules = {
+  readonly elements: readonly PassingElement[];
   readonly passThreshold: Threshold | null;
   readonly signatureCondition: string | null;
   readonly examCondition: string | null;
@@ -57,7 +57,7 @@ export type Assessment = {
 export type CoursePage = {
   readonly course: CourseHeader;
   readonly assignments: readonly MyAssignment[];
-  readonly assessment: Assessment | null;
+  readonly passingRules: PassingRules | null;
 };
 
 export type CoursePageRead =
@@ -155,7 +155,7 @@ function headerOf(row: Row): CourseHeader {
   };
 }
 
-function elementOf(entry: unknown): AssessmentElement {
+function elementOf(entry: unknown): PassingElement {
   if (!isObject(entry)) throw invalid();
   const week = numberOrNull(entry.week);
   if (week !== null && !Number.isInteger(week)) throw invalid();
@@ -173,7 +173,7 @@ function elementOf(entry: unknown): AssessmentElement {
   };
 }
 
-function assessmentOf(row: Row): Assessment | null {
+function passingRulesOf(row: Row): PassingRules | null {
   if (row.hasAssessment === false) return null;
   if (row.hasAssessment !== true || !Array.isArray(row.elements) || !Array.isArray(row.gradeScale))
     throw invalid();
@@ -228,13 +228,13 @@ export function createCoursePagePort(withActor: WithActor): CoursePagePort {
           }
           const course = headerOf(row);
           if (course.courseId !== courseId) throw invalid();
-          const assessment = assessmentOf(row);
+          const passingRules = passingRulesOf(row);
           const mine = await tx.query<Row>(ASSIGNMENTS_SQL, [courseId]);
           return {
             status: "read" as const,
             course,
             assignments: assignmentsOf(mine.rows, courseId),
-            assessment,
+            passingRules,
           };
         });
       } catch (error) {

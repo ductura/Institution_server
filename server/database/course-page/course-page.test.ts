@@ -117,7 +117,7 @@ describe("createCoursePagePort", () => {
         retrievedAt: null,
       },
       assignments: [],
-      assessment: null,
+      passingRules: null,
     });
     expect(seen.map(([token, , values]) => [token, values])).toEqual([
       ["t", [ID]],
@@ -148,7 +148,7 @@ describe("createCoursePagePort", () => {
       assignments: [
         { ...ASSIGNMENT, opensAt: "2026-10-05T08:00:00.000Z", dueAt: "2026-12-20T22:59:00.000Z" },
       ],
-      assessment: {
+      passingRules: {
         elements: [
           {
             name: "Kolokvij 1",

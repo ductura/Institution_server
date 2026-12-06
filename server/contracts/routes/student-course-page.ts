@@ -80,7 +80,7 @@ const CourseAssignment = closed({
   workState: oneOf(["not_started", "in_progress", "submitted", "returned"]),
 });
 
-const AssessmentElement = closed({
+const PassingElement = closed({
   name: nullable(Label),
   points: nullable(Type.Number({ minimum: 0 })),
   sharePercent: nullable(Type.Number({ minimum: 0, maximum: 100 })),
@@ -91,9 +91,9 @@ const AssessmentElement = closed({
   date: nullable(CalendarDate),
 });
 
-const Assessment = closed({
-  /** The parts of the assessment in the order the teacher entered them; possibly none. */
-  elements: Type.Array(AssessmentElement, { maxItems: 50 }),
+const PassingRules = closed({
+  /** The parts of how the course is passed, in the order the teacher entered them; possibly none. */
+  elements: Type.Array(PassingElement, { maxItems: 50 }),
   /** The threshold for passing in total. */
   passThreshold: nullable(Threshold),
   signatureCondition: nullable(RuleText),
@@ -133,7 +133,7 @@ export const studentCourseGet = defineRoute({
       body: closed({
         course: CourseHeader,
         assignments: Type.Array(CourseAssignment),
-        assessment: nullable(Assessment),
+        passingRules: nullable(PassingRules),
       }),
     },
   ],

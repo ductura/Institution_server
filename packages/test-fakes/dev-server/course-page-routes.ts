@@ -1,7 +1,7 @@
 // KOL-SRV-MODEL: the course page of a student in the dev fake server. Only a student who is a member
 // of the course reads it; a teacher, another student, an unknown and a malformed id read the same 404.
 // The fake knows no course metadata (every such field is null, hours [], links null) and no rules
-// (assessment null); the assignments are the rows of student.my-assignments.get of that course.
+// (passingRules null); the assignments are the rows of student.my-assignments.get of that course.
 import type { Handlers } from "./server.ts";
 import { STUDENT_HANDLERS } from "./student-routes.ts";
 
@@ -38,7 +38,7 @@ export const COURSE_PAGE_HANDLERS: Handlers = {
           retrievedAt: null,
         },
         assignments: all.filter((a) => a.courseId === course.id),
-        assessment: null,
+        passingRules: null,
       },
     } as never;
   },

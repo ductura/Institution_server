@@ -77,7 +77,7 @@ it("a student reads the page of their course; everyone else reads 404", async ()
       source: null,
       retrievedAt: null,
     });
-    expect(empty.body.assessment).toBeNull();
+    expect(empty.body.passingRules).toBeNull();
     expect(empty.body.assignments).toEqual([
       expect.objectContaining({ assignmentId: Z1, courseId: K1, courseName: "K1", title: "Z1" }),
     ]);
@@ -113,7 +113,7 @@ it("a student reads the page of their course; everyone else reads 404", async ()
       source: "teacher",
       retrievedAt: "2026-10-01T08:00:00.000Z",
     });
-    expect(filled.body.assessment).toEqual({
+    expect(filled.body.passingRules).toEqual({
       elements: [
         {
           name: "Kolokvij",

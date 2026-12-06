@@ -117,7 +117,7 @@ describe("the course page route", () => {
 
   const page = VECTORS.find((v) => v.name === "full-page")!.response.body;
   it.each([
-    ["a missing assessment", { ...page, assessment: undefined }],
+    ["a missing passingRules", { ...page, passingRules: undefined }],
     ["ECTS of zero", { ...page, course: { ...(page.course as object), ects: 0 } }],
     [
       "an unknown semester",
