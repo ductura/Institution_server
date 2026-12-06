@@ -13,7 +13,11 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import { createCoursePassingRulesPort, type WithActor } from "../../database/index.ts";
+import {
+  createCoursePassingRulesPort,
+  type PassingRulesInput,
+  type WithActor,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 import { createStudentCoursePageRouteFor } from "../student/index.ts";
 
@@ -256,7 +260,9 @@ it("only the holder and the team of a course enter its rules, and the student re
       const name = { ...RULES, elements: [{ ...RULES.elements[0]!, name: text }] };
       expect((await put(VESNA, K1, condition)).status, `${what} in a condition`).toBe(422);
       expect((await put(VESNA, K1, name)).status, `${what} in a name`).toBe(422);
-      expect(await port.write(VESNA.repeat(43), K1, condition), `${what} in the port`).toEqual({
+      // The port as the route would call it had the text got past the schema.
+      const unchecked: PassingRulesInput = JSON.parse(JSON.stringify(condition));
+      expect(await port.write(VESNA.repeat(43), K1, unchecked), `${what} in the port`).toEqual({
         status: "invalid_input",
       });
     }
