@@ -306,6 +306,9 @@ export {
 export type { AssignmentWork, MyAssignmentWorkReader, WorkState } from "./my-assignment-work.ts";
 export {
   createMyAssignmentsReader,
+  MY_ASSIGNMENTS_SQL,
+  myAssignmentOf,
+  type MyAssignment,
   type MyAssignmentsReader,
   type MyAssignmentsRead,
 } from "./my-assignments.ts";
@@ -704,6 +707,11 @@ export {
   type ProfileToolsSetting,
   type StudentProfileTools,
 } from "./profile-tools/index.ts";
+export {
+  createCoursePagePort,
+  type CoursePagePort,
+  type CoursePageRead,
+} from "./course-page/index.ts";
 export {
   createLateSubmissionPort,
   type LateSubmissionPort,

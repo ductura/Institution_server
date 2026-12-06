@@ -1,0 +1,45 @@
+// KOL-SRV-MODEL: the course page of a student in the dev fake server. Only a student who is a member
+// of the course reads it; a teacher, another student, an unknown and a malformed id read the same 404.
+// The fake knows no course metadata (every such field is null, hours [], links null) and no rules
+// (passingRules null); the assignments are the rows of student.my-assignments.get of that course.
+import type { Handlers } from "./server.ts";
+import { STUDENT_HANDLERS } from "./student-routes.ts";
+
+export const COURSE_PAGE_HANDLERS: Handlers = {
+  "student.course.get": (ctx) => {
+    const { state, account, params } = ctx;
+    if (account === null) return { error: "unauthorized" };
+    const id = params.courseId.toLowerCase();
+    const course = state.courses.find((c) => c.id === id);
+    if (course === undefined || !course.studentIds.includes(account.id))
+      return { error: "not_found" };
+    const rows = STUDENT_HANDLERS["student.my-assignments.get"]?.({
+      ...ctx,
+      params: {},
+    } as never);
+    const all =
+      rows !== undefined && "status" in rows && rows.status === 200
+        ? (rows.body as { assignments: { courseId: string }[] }).assignments
+        : [];
+    return {
+      status: 200,
+      body: {
+        course: {
+          courseId: course.id,
+          name: course.name,
+          academicYear: course.academicYear,
+          ects: null,
+          semester: null,
+          status: null,
+          holder: null,
+          hours: [],
+          links: { syllabus: null, merlin: null, studomat: null, examTerms: null },
+          source: null,
+          retrievedAt: null,
+        },
+        assignments: all.filter((a) => a.courseId === course.id),
+        passingRules: null,
+      },
+    } as never;
+  },
+};

@@ -94,6 +94,7 @@ import {
   createWorkCompareRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
+  createStudentCoursePageRouteFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
@@ -2094,6 +2095,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // KOL-SRV-MODEL: a live session that is no student of such a course gets 404.
+  "student.course.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-IZJAVA-PITANJE: a live session that teaches no such assignment gets 404 and changes nothing.
   "teacher.declaration-question.get": {
     method: "GET",
@@ -3441,6 +3449,7 @@ const FACTORIES = [
   "createEvidenceOpenRoute",
   "createStudentAssignmentWorkRouteFor",
   "createStudentMyAssignmentsRouteFor",
+  "createStudentCoursePageRouteFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
@@ -3639,6 +3648,7 @@ const MOUNTED = [
   createEvidenceOpenRoute(databases.main),
   createStudentAssignmentWorkRouteFor(databases.main),
   createStudentMyAssignmentsRouteFor(databases.main),
+  createStudentCoursePageRouteFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),

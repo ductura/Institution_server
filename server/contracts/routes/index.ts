@@ -105,6 +105,8 @@ export {
 export { commentsRoutes } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
+// KOL-SRV-MODEL: the course page of a student.
+export { studentCoursePageRoutes } from "./student-course-page.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";

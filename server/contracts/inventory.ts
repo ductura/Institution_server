@@ -1137,6 +1137,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7424165640",
   },
+  // KOL-SRV-MODEL (Ductus#2064 c.7464086463; Daniel 6 Dec 2026): the course page of a student; Ductus has no such route.
+  "app/api/student/courses/[courseId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7464086463",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",
