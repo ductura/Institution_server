@@ -2101,6 +2101,20 @@ export type Operations = {
     success: { status: 201; body: { "outcome": "created"; "courseId": string; "name": string; "academicYear": string; "enrollmentCode": string; "enrollmentCodeValidUntil": string }; headers: { "cache-control"?: string } } | { status: 200; body: { "outcome": "existing"; "courseId": string; "name": string; "academicYear": string; "isMember": boolean }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "unavailable";
   };
+  "teacher.course-passing-rules.get": {
+    params: { "courseId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "courseId": string; "passingRules": { "elements": ({ "name": string | null; "points": number | null; "sharePercent": number | null; "threshold": { "value": number; "unit": "points" | "percent" } | null; "week": number | null; "date": string | null })[]; "passThreshold": { "value": number; "unit": "points" | "percent" } | null; "signatureCondition": string | null; "examCondition": string | null; "partialValidity": string | null; "gradeScale": ({ "grade": "5" | "4" | "3" | "2" | "1" | "pass" | "fail"; "minPoints": number | null })[]; "enteredByRole": "holder" | "teacher" | null; "enteredAt": string | null } | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "teacher.course-passing-rules.put": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "elements": ({ "name": string | null; "points": number | null; "sharePercent": number | null; "threshold": number | null; "thresholdUnit": "points" | "percent" | null; "week": number | null; "date": string | null })[]; "passThreshold": number | null; "passThresholdUnit": "points" | "percent" | null; "signatureCondition": string | null; "examCondition": string | null; "partialValidity": string | null; "gradeScale": ({ "grade": "5" | "4" | "3" | "2" | "1" | "pass" | "fail"; "minPoints": number | null })[] };
+    success: { status: 200; body: { "courseId": string; "passingRules": { "elements": ({ "name": string | null; "points": number | null; "sharePercent": number | null; "threshold": { "value": number; "unit": "points" | "percent" } | null; "week": number | null; "date": string | null })[]; "passThreshold": { "value": number; "unit": "points" | "percent" } | null; "signatureCondition": string | null; "examCondition": string | null; "partialValidity": string | null; "gradeScale": ({ "grade": "5" | "4" | "3" | "2" | "1" | "pass" | "fail"; "minPoints": number | null })[]; "enteredByRole": "holder" | "teacher" | null; "enteredAt": string | null } | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
+  };
   "teacher.course-students.get": {
     params: { "courseId": string };
     query: undefined;

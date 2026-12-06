@@ -1142,6 +1142,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7464086463",
   },
+  // KOL-SRV-PRAVILA (Ductus#2064 c.7464877770; Daniel 6 Dec 2026): the teacher reads and enters the rules of the course page; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/passing-rules/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7464877770",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",

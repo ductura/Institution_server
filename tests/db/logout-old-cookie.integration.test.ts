@@ -95,6 +95,7 @@ import {
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
+  createTeacherCoursePassingRulesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
@@ -2102,6 +2103,27 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // KOL-SRV-PRAVILA: a live session that is no teacher of such a course gets 404 (course unknown).
+  "teacher.course-passing-rules.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/passing-rules`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-passing-rules.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/passing-rules`,
+    body: () => ({
+      elements: [],
+      passThreshold: null,
+      passThresholdUnit: null,
+      signatureCondition: null,
+      examCondition: null,
+      partialValidity: null,
+      gradeScale: [],
+    }),
+    live: 404,
+  },
   // SRV-IZJAVA-PITANJE: a live session that teaches no such assignment gets 404 and changes nothing.
   "teacher.declaration-question.get": {
     method: "GET",
@@ -3450,6 +3472,7 @@ const FACTORIES = [
   "createStudentAssignmentWorkRouteFor",
   "createStudentMyAssignmentsRouteFor",
   "createStudentCoursePageRouteFor",
+  "createTeacherCoursePassingRulesRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
@@ -3649,6 +3672,7 @@ const MOUNTED = [
   createStudentAssignmentWorkRouteFor(databases.main),
   createStudentMyAssignmentsRouteFor(databases.main),
   createStudentCoursePageRouteFor(databases.main),
+  ...createTeacherCoursePassingRulesRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),

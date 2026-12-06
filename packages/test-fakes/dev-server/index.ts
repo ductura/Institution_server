@@ -69,6 +69,7 @@ import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.t
 import { DECLARATION_REQUIRED_HANDLERS } from "./declaration-required-routes.ts";
 import { PROFILE_TOOLS_HANDLERS } from "./profile-tools-routes.ts";
 import { COURSE_PAGE_HANDLERS } from "./course-page-routes.ts";
+import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-rules-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -216,6 +217,7 @@ export const DEV_HANDLERS: Handlers = {
   ...DECLARATION_REQUIRED_HANDLERS,
   ...PROFILE_TOOLS_HANDLERS,
   ...COURSE_PAGE_HANDLERS,
+  ...TEACHER_COURSE_PASSING_RULES_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
