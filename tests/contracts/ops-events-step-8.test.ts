@@ -152,6 +152,7 @@ import {
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
+  createTeacherCoursePassingRulesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentDataExportRoutesFor,
@@ -582,6 +583,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createStudentAssignmentWorkRouteFor", () => [createStudentAssignmentWorkRouteFor(STAND_IN)]],
   ["createStudentMyAssignmentsRouteFor", () => [createStudentMyAssignmentsRouteFor(STAND_IN)]],
   ["createStudentCoursePageRouteFor", () => [createStudentCoursePageRouteFor(STAND_IN)]],
+  [
+    "createTeacherCoursePassingRulesRoutesFor",
+    () => createTeacherCoursePassingRulesRoutesFor(STAND_IN),
+  ],
   [
     "createStudentAssignmentsProgressRouteFor",
     () => [createStudentAssignmentsProgressRouteFor(STAND_IN)],
