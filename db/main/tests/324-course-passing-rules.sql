@@ -220,7 +220,7 @@ SELECT is(pg_temp.code(pg_temp.ask('vesna', $$ INSERT INTO institution.course_as
     VALUES ({fak_a}, {k1}) $$)), '42501', 'Vesna cannot write institution.course_assessment directly');
 SELECT is(pg_temp.code(pg_temp.ask('vesna', $$ DELETE FROM institution.course_grade_band $$)), '42501',
   'Vesna cannot delete from institution.course_grade_band directly');
-SELECT is(pg_temp.code(pg_temp.ask('vesna', $$ SELECT institution.course_rules_role({vesna}, {fak_a}, {k1}) $$)), '42501',
+SELECT is(pg_temp.code(pg_temp.ask('vesna', $$ SELECT institution.course_rules_role({vesna}, {k1}) $$)), '42501',
   'the web process cannot call the helper that decides the role');
 
 SELECT * FROM finish();

@@ -214,15 +214,18 @@ $$;
 REVOKE ALL ON FUNCTION institution.is_course_passing_rules(jsonb) FROM PUBLIC;
 
 -- The writing role of a user for a course of the user's institution: 'holder' for the open holder,
--- 'teacher' for another member of the teaching team. ZD404 when the course is not one of the
--- institution's (unknown, null or another institution's), ZD403 for anyone else.
-CREATE FUNCTION institution.course_rules_role(p_user_id uuid, p_institution_id uuid, p_course_id uuid)
+-- 'teacher' for another member of the teaching team. ZD404 when the course is not one of the user's
+-- institution (unknown, null or another institution's), ZD403 for anyone else. The institution is
+-- the user's, never a parameter.
+CREATE FUNCTION institution.course_rules_role(p_user_id uuid, p_course_id uuid)
 RETURNS text
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 BEGIN
   IF p_course_id IS NULL OR NOT EXISTS (
-       SELECT 1 FROM institution.course c WHERE c.id = p_course_id AND c.institution_id = p_institution_id) THEN
+       SELECT 1 FROM institution.course c
+         JOIN identity.user_account u ON u.institution_id = c.institution_id
+        WHERE c.id = p_course_id AND u.id = p_user_id) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
   IF institution.course_page_relation(p_user_id, p_course_id) IS DISTINCT FROM 'teacher' THEN
@@ -234,11 +237,11 @@ BEGIN
               THEN 'holder' ELSE 'teacher' END;
 END
 $$;
-REVOKE ALL ON FUNCTION institution.course_rules_role(uuid, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.course_rules_role(uuid, uuid) FROM PUBLIC;
 
 -- The rules of a course as they were entered, in the shape of set_course_passing_rules' input, or
 -- null when the course has none. Used to tell whether a write changes anything.
-CREATE FUNCTION institution.course_passing_rules_of(p_institution_id uuid, p_course_id uuid)
+CREATE FUNCTION institution.course_passing_rules_of(p_course_id uuid)
 RETURNS jsonb
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
@@ -259,9 +262,9 @@ AS $$
         FROM institution.course_grade_band g
        WHERE g.institution_id = a.institution_id AND g.course_id = a.course_id), '[]'::jsonb))
   FROM institution.course_assessment a
-  WHERE a.institution_id = p_institution_id AND a.course_id = p_course_id
+  WHERE a.course_id = p_course_id
 $$;
-REVOKE ALL ON FUNCTION institution.course_passing_rules_of(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.course_passing_rules_of(uuid) FROM PUBLIC;
 
 -- The caller's writing role for the course ('holder' or 'teacher'); the gate of the teacher's read.
 CREATE FUNCTION institution.course_rules_editor(p_course_id uuid) RETURNS text
@@ -269,10 +272,9 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_user uuid;
-  v_institution uuid;
 BEGIN
-  SELECT r.user_id, r.institution_id INTO v_user, v_institution FROM institution.require_actor() r;
-  RETURN institution.course_rules_role(v_user, v_institution, p_course_id);
+  SELECT r.user_id INTO v_user FROM institution.require_actor() r;
+  RETURN institution.course_rules_role(v_user, p_course_id);
 END
 $$;
 REVOKE ALL ON FUNCTION institution.course_rules_editor(uuid) FROM PUBLIC;
@@ -295,13 +297,13 @@ DECLARE
   v_old_at timestamptz;
 BEGIN
   SELECT r.user_id, r.institution_id INTO v_user, v_institution FROM institution.require_actor() r;
-  v_role := institution.course_rules_role(v_user, v_institution, p_course_id);
+  v_role := institution.course_rules_role(v_user, p_course_id);
   IF NOT institution.is_course_passing_rules(p_rules) THEN
     RAISE EXCEPTION 'invalid rules' USING ERRCODE = 'ZD422';
   END IF;
   PERFORM pg_advisory_xact_lock(hashtextextended('institution.course_assessment:' || p_course_id, 0));
 
-  v_old := institution.course_passing_rules_of(v_institution, p_course_id);
+  v_old := institution.course_passing_rules_of(p_course_id);
   SELECT a.entered_by_role, a.entered_at INTO v_old_role, v_old_at
     FROM institution.course_assessment a
    WHERE a.institution_id = v_institution AND a.course_id = p_course_id;
@@ -333,7 +335,7 @@ BEGIN
   SELECT v_institution, p_course_id, b ->> 'grade', (b ->> 'minPoints')::numeric
     FROM jsonb_array_elements(p_rules -> 'gradeScale') b;
 
-  v_new := institution.course_passing_rules_of(v_institution, p_course_id);
+  v_new := institution.course_passing_rules_of(p_course_id);
   IF v_new = v_old THEN
     UPDATE institution.course_assessment SET entered_by_role = v_old_role, entered_at = v_old_at
      WHERE institution_id = v_institution AND course_id = p_course_id;
@@ -355,8 +357,8 @@ GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION institution.set_course_passing_rules(uuid, jsonb);
 DROP FUNCTION institution.course_rules_editor(uuid);
-DROP FUNCTION institution.course_passing_rules_of(uuid, uuid);
-DROP FUNCTION institution.course_rules_role(uuid, uuid, uuid);
+DROP FUNCTION institution.course_passing_rules_of(uuid);
+DROP FUNCTION institution.course_rules_role(uuid, uuid);
 DROP FUNCTION institution.is_course_passing_rules(jsonb);
 DROP FUNCTION institution.is_course_rule_string(jsonb, boolean, integer);
 DROP FUNCTION institution.is_course_rule_threshold(jsonb, jsonb);
