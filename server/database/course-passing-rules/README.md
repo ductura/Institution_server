@@ -1,6 +1,6 @@
 # Pravila polaganja kolegija (baza)
 
-Port `createCoursePassingRulesPort` nad funkcijama `institution.course_rules_editor` i `institution.set_course_passing_rules` (migracija 20261221730000, KOL-SRV-PRAVILA, Ductus#2064).
+Port `createCoursePassingRulesPort` nad funkcijama `institution.course_rules_editor` i `institution.set_course_passing_rules` (migracija 20261221750000, KOL-SRV-PRAVILA, Ductus#2064).
 
 - Tko smije odlučuje baza iz odnosa (C-23): otvoreni nositelj ili član nastavnog tima kolegija vlastite ustanove, s potvrđenom ulogom nastavnika. Svatko drugi iz ustanove dobiva `forbidden` (ZD403), kolegij izvan ustanove, nepoznat ili `null` `not_found` (ZD404).
 - Pisanje zamjenjuje sva pravila odjednom i idempotentno je: ista pravila ne mijenjaju ništa, ni tko ih je unio ni kada. Prazna pravila (bez dijelova i ocjena, sve ostalo `null`) brišu pravila.

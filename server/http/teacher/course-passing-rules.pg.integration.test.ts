@@ -1,5 +1,5 @@
 // KOL-SRV-PRAVILA acceptance over HTTP on the real functions in PostgreSQL (migration
-// 20261221730000): (1) a member of the teaching team enters the rules and the student reads exactly
+// 20261221750000): (1) a member of the teaching team enters the rules and the student reads exactly
 // them on the course page; (2) the same rules again change nothing, not even when they were
 // entered; (3) the holder changes them and is recorded as holder; (4) the rules the database
 // refuses are 422 and change nothing; (5) a student, a teacher of another course and an

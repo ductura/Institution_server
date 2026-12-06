@@ -85,6 +85,11 @@ it("answers the success, authentication, same-origin and unavailable vectors", a
   expect(extra.status).toBe(503);
   expect(await extra.text()).not.toContain("private");
 
+  // KOL-SRV-UPISI-SEMESTAR: a semester or ECTS outside the contract is 503 as well.
+  for (const wrong of [{ semester: "spring" }, { ects: 0 }, { ects: "5" }]) {
+    answer = { kind: "ok", enrollments: [{ ...first, ...wrong }] as never };
+    expect((await fetch(url, { headers })).status, JSON.stringify(wrong)).toBe(503);
+  }
   // A thrown read is 503 as well.
   read.mockImplementationOnce(async () => {
     throw new Error("izmišljeni kvar");

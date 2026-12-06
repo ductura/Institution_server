@@ -8,7 +8,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 
 // KOL-SRV-PRAVILA (Ductus#2064 c.7464877770; Daniel 6 Dec 2026, "Stranica kolegija", variant b):
 // the teacher reads and enters how the course is passed ("Kako se polaže"), the rules of
-// KOL-SRV-MODEL that student.course.get shows. Migration 20261221730000:
+// KOL-SRV-MODEL that student.course.get shows. Migration 20261221750000:
 // institution.course_rules_editor (the gate) and institution.set_course_passing_rules (the writer).
 //
 // Only the open holder of the course or a member of its teaching team, with a confirmed teacher

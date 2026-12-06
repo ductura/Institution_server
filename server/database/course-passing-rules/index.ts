@@ -1,5 +1,5 @@
 // KOL-SRV-PRAVILA (Ductus#2064 c.7464877770; Daniel 6 Dec 2026, "Stranica kolegija"): migration
-// 20261221730000. The teacher reads and enters how a course is passed, the rules of the course page
+// 20261221750000. The teacher reads and enters how a course is passed, the rules of the course page
 // (KOL-SRV-MODEL, ../course-page).
 //
 // The database decides who may (C-23): institution.course_rules_editor and
