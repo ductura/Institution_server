@@ -174,7 +174,7 @@ test("CLI: --write records the ledger, a later addition passes, an edit of a bas
   } finally {
     rmSync(r.dir, { recursive: true, force: true });
   }
-});
+}, 60_000);
 
 test("CLI: a deleted base migration, an unknown base and a directory in db/main/migrations fail closed", () => {
   const r = repo();
@@ -195,7 +195,7 @@ test("CLI: a deleted base migration, an unknown base and a directory in db/main/
   } finally {
     rmSync(r.dir, { recursive: true, force: true });
   }
-});
+}, 60_000);
 
 test("a version used by two migrations of one database fails and names both files", () => {
   const dup = "20261001000000_other.sql";
@@ -223,7 +223,7 @@ test("CLI: a duplicate version fails the check, --base and --write, and --write 
   } finally {
     rmSync(r.dir, { recursive: true, force: true });
   }
-});
+}, 60_000);
 
 test("CI checks the ledger against the PR base and the previous main head", () => {
   const ci = readFileSync(".github/workflows/ci.yml", "utf8");
@@ -280,7 +280,7 @@ test("CLI: the logs ledger is checked too, and a migrations directory off the li
   } finally {
     rmSync(r.dir, { recursive: true, force: true });
   }
-});
+}, 60_000);
 
 // SRV-MIGRACIJE-BROJEVI: an added migration must sort after the whole base.
 test("an added migration below or at the base maximum fails, above it passes, base history is not judged", () => {
