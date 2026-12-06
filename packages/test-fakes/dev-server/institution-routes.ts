@@ -162,7 +162,8 @@ export const INSTITUTION_HANDLERS: Handlers = {
       : "enrolled_no_assignment";
     return { status: 200, body: { outcome, courseId: course.id } };
   },
-  // SRV-STUDENT-KOLEGIJI: the caller's own enrolments, with or without an assignment.
+  // SRV-STUDENT-KOLEGIJI: the caller's own enrolments, with or without an assignment, with the
+  // semester and ECTS of each course (KOL-SRV-UPISI-SEMESTAR).
   "student.enrollments.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
     const enrollments = state.courses
@@ -175,6 +176,9 @@ export const INSTITUTION_HANDLERS: Handlers = {
           academicYear: course.academicYear,
           group: group === undefined ? null : { id: group.id, name: group.name },
           enrolledAt: course.enrolledAt?.get(account.id) ?? SEEDED_ENROLLED_AT,
+          // KOL-SRV-UPISI-SEMESTAR: from the course profile; null without one, never a default.
+          semester: course.profile?.semester ?? null,
+          ects: course.profile?.ects ?? null,
         };
       })
       .sort(

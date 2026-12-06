@@ -16,6 +16,8 @@ const row = (extra: Record<string, unknown> = {}) => ({
   groupId: GROUP,
   groupName: "Izmišljena grupa A",
   enrolledAt: AT,
+  semester: null,
+  ects: null,
   ...extra,
 });
 
@@ -36,7 +38,13 @@ describe("readStudentEnrollments", () => {
   it("maps the rows in the database's order and reads with the caller's token only", async () => {
     const seen: unknown[] = [];
     const read = await readStudentEnrollments(
-      rowsOf([row(), row({ courseId: OTHER_COURSE, groupId: null, groupName: null })], seen),
+      rowsOf(
+        [
+          row({ semester: "full_year", ects: 16.5 }),
+          row({ courseId: OTHER_COURSE, groupId: null, groupName: null }),
+        ],
+        seen,
+      ),
       TOKEN,
     );
     expect(seen).toEqual([TOKEN]);
@@ -49,6 +57,8 @@ describe("readStudentEnrollments", () => {
           academicYear: "2026/2027",
           group: { id: GROUP, name: "Izmišljena grupa A" },
           enrolledAt: "2026-10-01T08:00:00.000Z",
+          semester: "full_year",
+          ects: 16.5,
         },
         {
           courseId: OTHER_COURSE,
@@ -56,6 +66,8 @@ describe("readStudentEnrollments", () => {
           academicYear: "2026/2027",
           group: null,
           enrolledAt: "2026-10-01T08:00:00.000Z",
+          semester: null,
+          ects: null,
         },
       ],
     });
@@ -84,6 +96,15 @@ describe("readStudentEnrollments", () => {
     ["a group name without an id", { groupId: null }],
     ["a malformed group id", { groupId: "grupa" }],
     ["an empty group name", { groupName: "" }],
+    // KOL-SRV-UPISI-SEMESTAR: the profile's semester and ECTS, or null; nothing else.
+    ["a semester outside winter, summer and full_year", { semester: "spring" }],
+    ["a missing semester", { semester: undefined }],
+    ["ECTS as text", { ects: "5" }],
+    ["ECTS of zero", { ects: 0 }],
+    ["negative ECTS", { ects: -1 }],
+    ["ECTS above 120", { ects: 120.5 }],
+    ["ECTS that is not finite", { ects: Number.POSITIVE_INFINITY }],
+    ["a missing ECTS", { ects: undefined }],
   ])("%s makes the whole read unavailable, never a shorter list", async (_, extra) => {
     expect(
       await readStudentEnrollments(
@@ -101,6 +122,15 @@ describe("readStudentEnrollments", () => {
       TOKEN,
     );
     expect(read.kind).toBe("ok");
+  });
+
+  it.each([
+    ["winter", 5],
+    ["summer", 0.5],
+    ["full_year", 120],
+  ])("the semester %s with %s ECTS is read as it is", async (semester, ects) => {
+    const read = await readStudentEnrollments(rowsOf([row({ semester, ects })]), TOKEN);
+    expect(read).toMatchObject({ kind: "ok", enrollments: [{ semester, ects }] });
   });
 
   it("the same course twice is unavailable", async () => {

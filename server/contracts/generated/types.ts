@@ -1496,7 +1496,7 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "enrollments": ({ "courseId": string; "courseName": string; "academicYear": string; "group": { "id": string; "name": string } | null; "enrolledAt": string })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "enrollments": ({ "courseId": string; "courseName": string; "academicYear": string; "group": { "id": string; "name": string } | null; "enrolledAt": string; "semester"?: "winter" | "summer" | "full_year" | null; "ects"?: number | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
   "student.enrollments.post": {
