@@ -15,6 +15,8 @@ import { join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
+import { BASH, bashPathVariable } from "../../test-support/bash/index.ts";
+
 // DAN-804: release.yml as GitHub reads it, against exact allow lists, in the
 // style of the invariant 5 test of publish.yml (workflow.test.ts).
 // DAN-866: tag pushes the tag with the release deploy key, not GITHUB_TOKEN.
@@ -385,7 +387,8 @@ describe("release.yml", () => {
 // and ssh are stubs.
 // git is real: ssh runs git-upload-pack and git-receive-pack on a local bare
 // repository, which stands in for GitHub.
-describe("release.yml run blocks under bash", () => {
+// Each case starts bash, git and the stubs afresh; on Windows that alone can pass the 5 s default.
+describe("release.yml run blocks under bash", { timeout: 60_000 }, () => {
   const doc = parse(RELEASE) as { jobs: Record<string, { steps: { run?: string }[] }> };
   const runOf = (job: string) => doc.jobs[job]!.steps[0]!.run!;
   const dir = mkdtempSync(join(tmpdir(), "release-run-"));
@@ -425,6 +428,17 @@ describe("release.yml run blocks under bash", () => {
     'case "${SSH_FAIL:-}:${@: -1}" in receive:git-receive-pack*) exit 255 ;; esac',
     'cd "$REMOTE_ROOT" && exec sh -c "${@: -1}"',
   ]);
+  // Git for Windows puts its own /usr/bin first on the PATH of the ssh it starts,
+  // so `ssh` in GIT_SSH_COMMAND would be the real one, off to github.com. There
+  // git runs through this wrapper, which names the stub instead; the step's ssh
+  // options stay as they are.
+  if (process.platform === "win32")
+    stub("git", [
+      'if [ -n "${GIT_SSH_COMMAND:-}" ]; then',
+      '  GIT_SSH_COMMAND="$(dirname "$0")/ssh${GIT_SSH_COMMAND#ssh}"',
+      "fi",
+      'exec git.exe "$@"',
+    ]);
 
   const git = (cwd: string, ...args: string[]) => {
     const out = spawnSync("git", args, { cwd, encoding: "utf8", env: GIT_ENV });
@@ -469,15 +483,16 @@ describe("release.yml run blocks under bash", () => {
     writeFileSync(sshLog, "");
     const agent = mkdtempSync(join(dir, "agent-"));
     const temp = mkdtempSync(join(dir, "tmp-"));
-    const result = spawnSync("bash", ["--noprofile", "--norc", "-e", "-c", runOf(job)], {
+    const result = spawnSync(BASH, ["--noprofile", "--norc", "-e", "-c", runOf(job)], {
       encoding: "utf8",
       env: {
         ...GIT_ENV,
-        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        PATH: bashPathVariable(bin),
         ["TMPDIR"]: temp,
         ["GH_LOG"]: log,
         ["SSH_LOG"]: sshLog,
-        ["AGENT_DIR"]: agent,
+        // The step evals what ssh-agent prints, so a Windows path keeps no backslashes.
+        ["AGENT_DIR"]: agent.replaceAll("\\", "/"),
         ["GH_TOKEN"]: "invented-token",
         ["REPO"]: "example/repo",
         ["SHA"]: "d".repeat(40),
@@ -499,7 +514,7 @@ describe("release.yml run blocks under bash", () => {
 
   it.each(["level", "tag", "report"])("%s parses under bash -n", (job) => {
     const steps = doc.jobs[job]!.steps.flatMap((step) => (step.run ? [step.run] : []));
-    for (const script of steps) expect(spawnSync("bash", ["-n", "-c", script]).status).toBe(0);
+    for (const script of steps) expect(spawnSync(BASH, ["-n", "-c", script]).status).toBe(0);
   });
 
   it.each(["contracts:major", "test-fakes:blocked", "contracts:major test-fakes:blocked"])(

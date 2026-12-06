@@ -2,10 +2,12 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
+
+import { BASH, bashPathVariable, nativePath } from "../../test-support/bash/index.ts";
 
 // U10-b (DAN-742), invariant 5: publish.yml as GitHub reads it, parsed YAML
 // (escapes, quoted keys, flow mappings and aliases resolved), checked against
@@ -529,6 +531,12 @@ describe("publish.yml attach step", () => {
     ].join("\n"),
   );
   chmodSync(gh, 0o755);
+  // Git for Windows' grep drops a CR before each newline unless -U; the runner's
+  // GNU grep keeps it, so the step's grep runs as on the runner.
+  if (process.platform === "win32") {
+    writeFileSync(join(dir, "grep"), '#!/bin/sh\nexec grep.exe -U "$@"\n');
+    chmodSync(join(dir, "grep"), 0o755);
+  }
   const bytes = "verified tarball bytes";
   const sum = createHash("sha256").update(bytes).digest("hex");
   type Remote = {
@@ -544,7 +552,7 @@ describe("publish.yml attach step", () => {
     const log = join(dir, `log-${Math.random()}`);
     writeFileSync(log, "");
     const env = Object.fromEntries([
-      ["PATH", `${dir}:${process.env.PATH ?? ""}`],
+      ["PATH", bashPathVariable(dir)],
       ["TMPDIR", dir],
       ["GITHUB_REF", ref],
       ["GITHUB_REPOSITORY", "ductura/Institution_server"],
@@ -558,7 +566,7 @@ describe("publish.yml attach step", () => {
       ["DL_NONE", remote.dlNone === true ? "1" : ""],
       ["CREATE_FAIL", remote.createFail === true ? "1" : ""],
     ]);
-    const { status } = spawnSync("bash", ["-e", script], { env });
+    const { status } = spawnSync(BASH, ["-e", script], { env });
     const calls = readFileSync(log, "utf8").split("\n").filter(Boolean);
     raw = calls;
     return { status, calls: calls.map((call) => call.replace(/--output \S+/u, "--output <tmp>")) };
@@ -597,8 +605,9 @@ describe("publish.yml attach step", () => {
 
   it("downloads into a fresh folder, never into ./release", () => {
     expect(run("refs/tags/contracts-v2.1.0", C, { exists: true, assets: C }).status).toBe(0);
-    const output = /--output (\S+)$/u.exec(raw[1] ?? "")?.[1] ?? "";
-    expect(output).toMatch(new RegExp(`^${dir}/tmp\\.[A-Za-z0-9]+/asset$`, "u"));
+    // On Windows the step prints /tmp/...; nativePath names it as this process does.
+    const output = nativePath(/--output (\S+)$/u.exec(raw[1] ?? "")?.[1] ?? "");
+    expect(relative(dir, output)).toMatch(/^tmp\.[A-Za-z0-9]+[/\\]asset$/u);
     expect(readFileSync(output, "utf8")).toBe(bytes);
   });
 

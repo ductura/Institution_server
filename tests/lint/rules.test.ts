@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 // Each fixture is linted with the repository's own eslint.config.ts under a
 // virtual path, so the file-name rules see the name without the file existing
@@ -331,6 +331,12 @@ const passing: Fixture[] = [
 ];
 
 describe("lint rules", () => {
+  // The first lint loads the config and the TypeScript parser; on a cold Windows
+  // disk that alone can pass the 5 s default, so it is paid here and not by a case.
+  beforeAll(async () => {
+    await lint({ file: "server/warm-up.ts", code: "export const x = 1;\n" });
+  }, 60_000);
+
   it.each(failing)("$rule fails: $file · $code", async (fixture) => {
     const messages = await lint(fixture);
     expect(messages.map((m) => m.ruleId)).toContain(fixture.rule);
@@ -369,11 +375,17 @@ describe("lint rules", () => {
   });
 
   it("has no nested eslint config that could replace the root one", () => {
-    const nested = readdirSync(ROOT, { recursive: true, encoding: "utf8" }).filter(
-      (file) =>
-        !file.split(path.sep).includes("node_modules") &&
-        /(?:^|[\\/])eslint\.config\.[^/\\]+$/.test(file),
-    );
+    // Walk the tree without entering node_modules: a recursive readdir reads every
+    // installed package first, which takes longer than the test timeout on Windows.
+    const nested: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+        const file = dir === "" ? entry.name : path.join(dir, entry.name);
+        if (/^eslint\.config\./.test(entry.name)) nested.push(file);
+        if (entry.isDirectory() && entry.name !== "node_modules") walk(file);
+      }
+    };
+    walk("");
     expect(nested).toEqual(["eslint.config.ts"]);
   });
 
