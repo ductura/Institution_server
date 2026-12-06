@@ -606,7 +606,8 @@ describe("the evidence chain of a work of document v2", () => {
   });
 });
 
-describe("the evidence chain CLI as a real process", () => {
+// Each case starts node and the CLI afresh; a cold start on Windows alone can pass the 5 s default.
+describe("the evidence chain CLI as a real process", { timeout: 60_000 }, () => {
   const CLI = fileURLToPath(new URL("./index.ts", import.meta.url));
   let directory: string;
 
