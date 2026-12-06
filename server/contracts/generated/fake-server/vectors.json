@@ -55579,7 +55579,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.248.0",
+        "apiVersion": "1.249.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -55595,7 +55595,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.248.0",
+        "apiVersion": "1.249.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -68270,6 +68270,313 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000016050102"
+      }
+    }
+  },
+  {
+    "route": "student.course.get",
+    "name": "source-states-nothing",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000000c0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kolegija-00000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "course": {
+          "courseId": "00000000-0000-4000-8000-0000000c0001",
+          "name": "Izmišljeni kolegij A",
+          "academicYear": "2026/2027",
+          "ects": null,
+          "semester": null,
+          "status": null,
+          "holder": null,
+          "hours": [],
+          "links": {
+            "syllabus": null,
+            "merlin": null,
+            "studomat": null,
+            "examTerms": null
+          },
+          "source": null,
+          "retrievedAt": null
+        },
+        "assignments": [],
+        "assessment": null
+      }
+    }
+  },
+  {
+    "route": "student.course.get",
+    "name": "full-page",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000000c0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kolegija-00000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "course": {
+          "courseId": "00000000-0000-4000-8000-0000000c0001",
+          "name": "Izmišljeni kolegij A",
+          "academicYear": "2026/2027",
+          "ects": 16.5,
+          "semester": "full_year",
+          "status": "mandatory",
+          "holder": "Izmišljena Nositeljica",
+          "hours": [
+            {
+              "form": "P",
+              "hours": 30
+            },
+            {
+              "form": "S",
+              "hours": 15
+            },
+            {
+              "form": "terenska nastava",
+              "hours": null
+            }
+          ],
+          "links": {
+            "syllabus": "https://primjer.invalid/izvedbeni-plan",
+            "merlin": "https://merlin.primjer.invalid/kolegij",
+            "studomat": null,
+            "examTerms": "https://primjer.invalid/rokovi"
+          },
+          "source": "isvu_public",
+          "retrievedAt": "2026-10-01T08:00:00.000Z"
+        },
+        "assignments": [
+          {
+            "assignmentId": "00000000-0000-4000-8000-0000000c00a1",
+            "title": "Izmišljeni seminarski rad",
+            "courseId": "00000000-0000-4000-8000-0000000c0001",
+            "courseName": "Izmišljeni kolegij A",
+            "opensAt": "2026-10-05T08:00:00.000Z",
+            "dueAt": "2026-12-20T22:59:00.000Z",
+            "workState": "in_progress"
+          }
+        ],
+        "assessment": {
+          "elements": [
+            {
+              "name": "Kolokvij 1",
+              "points": 30,
+              "sharePercent": null,
+              "threshold": {
+                "value": 15,
+                "unit": "points"
+              },
+              "week": 8,
+              "date": "2026-11-20"
+            },
+            {
+              "name": "Seminarski rad",
+              "points": null,
+              "sharePercent": 40,
+              "threshold": null,
+              "week": null,
+              "date": null
+            }
+          ],
+          "passThreshold": {
+            "value": 50,
+            "unit": "percent"
+          },
+          "signatureCondition": "Prisutnost na najmanje 70 % nastave.",
+          "examCondition": "Položena oba kolokvija.",
+          "partialValidity": "Položeni kolokvij vrijedi do kraja akademske godine.",
+          "gradeScale": [
+            {
+              "grade": "5",
+              "minPoints": 90
+            },
+            {
+              "grade": "4",
+              "minPoints": 75
+            },
+            {
+              "grade": "3",
+              "minPoints": 60
+            },
+            {
+              "grade": "2",
+              "minPoints": 50
+            },
+            {
+              "grade": "1",
+              "minPoints": null
+            }
+          ],
+          "enteredByRole": "holder",
+          "enteredAt": "2026-12-01T09:30:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "student.course.get",
+    "name": "pass-fail-only",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000000c0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kolegija-00000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "course": {
+          "courseId": "00000000-0000-4000-8000-0000000c0001",
+          "name": "Izmišljeni kolegij A",
+          "academicYear": "2026/2027",
+          "ects": null,
+          "semester": null,
+          "status": null,
+          "holder": null,
+          "hours": [],
+          "links": {
+            "syllabus": null,
+            "merlin": null,
+            "studomat": null,
+            "examTerms": null
+          },
+          "source": null,
+          "retrievedAt": null
+        },
+        "assignments": [],
+        "assessment": {
+          "elements": [],
+          "passThreshold": null,
+          "signatureCondition": null,
+          "examCondition": null,
+          "partialValidity": null,
+          "gradeScale": [
+            {
+              "grade": "pass",
+              "minPoints": null
+            },
+            {
+              "grade": "fail",
+              "minPoints": null
+            }
+          ],
+          "enteredByRole": "teacher",
+          "enteredAt": null
+        }
+      }
+    }
+  },
+  {
+    "route": "student.course.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000000c0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-001750000001"
+      }
+    }
+  },
+  {
+    "route": "student.course.get",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000000c0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kolegija-00000000000000000",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-001750000002"
+      }
+    }
+  },
+  {
+    "route": "student.course.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "courseId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kolegija-00000000000000000"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-001750000003"
+      }
+    }
+  },
+  {
+    "route": "student.course.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000000c0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kolegija-00000000000000000"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-001750000004"
       }
     }
   },
