@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7376);
+SELECT plan(7403);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -789,6 +789,16 @@ SELECT bag_eq(
     'is_course_link(p_url text)',
     'course_page_relation(p_user_id uuid, p_course_id uuid)',
     'course_page(p_course_id uuid) definer app',
+    -- KOL-SRV-PRAVILA: the teacher enters the rules (324).
+    'utf16_length(p_text text)',
+    'is_course_rule_amount(p_value jsonb, p_max numeric)',
+    'is_course_rule_threshold(p_value jsonb, p_unit jsonb)',
+    'is_course_rule_string(p_value jsonb, p_label boolean, p_max integer)',
+    'is_course_passing_rules(p_rules jsonb)',
+    'course_rules_role(p_user_id uuid, p_institution_id uuid, p_course_id uuid)',
+    'course_passing_rules_of(p_institution_id uuid, p_course_id uuid)',
+    'course_rules_editor(p_course_id uuid) definer app',
+    'set_course_passing_rules(p_course_id uuid, p_rules jsonb) definer app',
     'is_declaration_question(p_text text)',
     'declaration_question_of(p_assignment_id uuid)',
     'declaration_question_setting(p_assignment_id uuid) definer app',
@@ -2563,6 +2573,30 @@ FROM (VALUES
   ('iva', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD403'),
   ('petra', 'k1', 'ZD403'), ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD403'), ('ana', 'k3', 'ZD403'),
   ('tomo', 'k3', 'student'), ('petra', 'k3', 'teacher')
+) AS c (actor, course, result);
+
+-- 1i2c. KOL-SRV-PRAVILA: only the holder or a team member of the course enters its rules, within
+-- their institution; anyone else of the institution is ZD403, a course outside it ZD404. Empty rules
+-- on a course without rules change nothing (false). The rest is in 324-course-passing-rules.sql.
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format('SELECT institution.course_rules_editor({%s})', c.course)), ':', 1),
+  c.result, format('KOL-SRV-PRAVILA: %s may enter the rules of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'teacher'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('vesna', 'nobody', 'ZD404'),
+  ('petra', 'k3', 'teacher'), ('marko', 'k2', 'teacher')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format($q$ SELECT institution.set_course_passing_rules({%s},
+      '{"elements": [], "gradeScale": [], "passThreshold": null, "passThresholdUnit": null, "signatureCondition": null,
+        "examCondition": null, "partialValidity": null}')::text $q$, c.course)), ':', 1),
+  c.result, format('KOL-SRV-PRAVILA: %s sets the rules of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'false'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('vesna', 'nobody', 'ZD404'),
+  ('petra', 'k3', 'false')
 ) AS c (actor, course, result);
 
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment

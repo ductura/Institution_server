@@ -708,10 +708,19 @@ export {
   type StudentProfileTools,
 } from "./profile-tools/index.ts";
 export {
+  COURSE_PAGE_SQL,
   createCoursePagePort,
   type CoursePagePort,
   type CoursePageRead,
+  type PassingRules,
+  passingRulesOf,
 } from "./course-page/index.ts";
+export {
+  type CoursePassingRulesPort,
+  type CoursePassingRulesResult,
+  createCoursePassingRulesPort,
+  type PassingRulesInput,
+} from "./course-passing-rules/index.ts";
 export {
   createLateSubmissionPort,
   type LateSubmissionPort,

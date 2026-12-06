@@ -1,0 +1,233 @@
+{
+  "route": "teacher.course-passing-rules.get",
+  "vectors": [
+    {
+      "name": "no-rules",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "passingRules": null
+        }
+      }
+    },
+    {
+      "name": "rules",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "passingRules": {
+            "elements": [
+              {
+                "name": "Kolokvij 1",
+                "points": 30,
+                "sharePercent": 30,
+                "threshold": {
+                  "value": 15,
+                  "unit": "points"
+                },
+                "week": 8,
+                "date": "2026-11-20"
+              },
+              {
+                "name": "Seminar",
+                "points": 20,
+                "sharePercent": 20,
+                "threshold": null,
+                "week": null,
+                "date": null
+              },
+              {
+                "name": "Završni ispit",
+                "points": 50,
+                "sharePercent": 50,
+                "threshold": {
+                  "value": 50,
+                  "unit": "percent"
+                },
+                "week": 15,
+                "date": null
+              }
+            ],
+            "passThreshold": {
+              "value": 50,
+              "unit": "points"
+            },
+            "signatureCondition": "Prisutnost na 70 % nastave.",
+            "examCondition": "Položena oba kolokvija.",
+            "partialValidity": null,
+            "gradeScale": [
+              {
+                "grade": "5",
+                "minPoints": 88
+              },
+              {
+                "grade": "4",
+                "minPoints": 75
+              },
+              {
+                "grade": "3",
+                "minPoints": 62.5
+              },
+              {
+                "grade": "2",
+                "minPoints": 50
+              },
+              {
+                "grade": "1",
+                "minPoints": null
+              }
+            ],
+            "enteredByRole": "holder",
+            "enteredAt": "2026-12-06T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-001760000001"
+        }
+      }
+    },
+    {
+      "name": "not-course-team",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-001760000002"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-001760000003"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-00000000dead"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-001760000004"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-001760000005"
+        }
+      }
+    }
+  ]
+}

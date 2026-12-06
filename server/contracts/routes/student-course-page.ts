@@ -91,7 +91,7 @@ const PassingElement = closed({
   date: nullable(CalendarDate),
 });
 
-const PassingRules = closed({
+export const PassingRules = closed({
   /** The parts of how the course is passed, in the order the teacher entered them; possibly none. */
   elements: Type.Array(PassingElement, { maxItems: 50 }),
   /** The threshold for passing in total. */
