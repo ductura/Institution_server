@@ -64,6 +64,14 @@ export type Course = {
   removed: string[];
   /** When a student enrolled with a code (student.enrollments.get); a seeded member has none. */
   enrolledAt?: Map<string, string>;
+  /**
+   * The course profile (KOL-SRV-MODEL): semester and ECTS as a source states them. The seed has
+   * none, so every such field reads null; a test sets it to see the values pass through.
+   */
+  profile?: {
+    semester: "winter" | "summer" | "full_year" | null;
+    ects: number | null;
+  };
 };
 
 export type AssignmentContent = {
