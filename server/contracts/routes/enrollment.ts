@@ -103,6 +103,27 @@ const LowerUuid = Type.String({
 const EnrolledAt = Type.String({
   pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
 });
+// KOL-SRV-UPISI-SEMESTAR (Ductus#2064, for KOL-WEB-SEMESTAR): the semester and
+// ECTS of each listed course, from its course profile (KOL-SRV-MODEL), as
+// student.course.get answers them; null when the source does not state them.
+// Optional in the schema only because a new required field of a closed object
+// breaks clients of API v1 (server/contracts/breaking.ts); the server always
+// sends both.
+const Semester = Type.Optional(
+  Type.Union(
+    [Type.Literal("winter"), Type.Literal("summer"), Type.Literal("full_year"), Type.Null()],
+    {
+      description:
+        "The course's semester from its course profile: winter, summer or full_year (taught over both semesters); null when the source does not state it. Always sent.",
+    },
+  ),
+);
+const Ects = Type.Optional(
+  Type.Union([Type.Number({ exclusiveMinimum: 0, maximum: 120 }), Type.Null()], {
+    description:
+      "The course's ECTS credits from its course profile, possibly with one decimal (16.5); null when the source does not state it. Always sent.",
+  }),
+);
 
 export const studentEnrollmentsGet = defineRoute({
   id: "student.enrollments.get",
@@ -129,6 +150,8 @@ export const studentEnrollmentsGet = defineRoute({
               Type.Null(),
             ]),
             enrolledAt: EnrolledAt,
+            semester: Semester,
+            ects: Ects,
           }),
         ),
       }),

@@ -22,7 +22,9 @@
               "courseName": "Čitanje izmišljenih izvora",
               "academicYear": "2026/2027",
               "group": null,
-              "enrolledAt": "2026-12-03T09:15:00.000Z"
+              "enrolledAt": "2026-12-03T09:15:00.000Z",
+              "semester": "full_year",
+              "ects": 16.5
             },
             {
               "courseId": "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e01",
@@ -32,7 +34,9 @@
                 "id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a01",
                 "name": "Izmišljena grupa A"
               },
-              "enrolledAt": "2026-10-01T08:00:00.000Z"
+              "enrolledAt": "2026-10-01T08:00:00.000Z",
+              "semester": null,
+              "ects": null
             }
           ]
         }

@@ -14,10 +14,12 @@ import { createStudentEnrollmentsRouteFor } from "./index.ts";
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const institution = readFileSync(new URL("institution.inc", FIXTURES), "utf8");
 const K1 = "00000000-0000-4000-8000-0000000000c1";
+const K2 = "00000000-0000-4000-8000-0000000000c2";
 const K3 = "00000000-0000-4000-8000-0000000000c3";
 const K4 = "00000000-0000-4000-8000-0000000000c4";
 const GROUP = "00000000-0000-4000-8000-0000000000e1";
 const FAK_A = "00000000-0000-4000-8000-00000000000a";
+const FAK_B = "00000000-0000-4000-8000-00000000000b";
 const VESNA = "00000000-0000-4000-8000-000000000101";
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
@@ -97,7 +99,7 @@ it("lists only the caller's own enrolments, also a course without an assignment"
       return enrollments;
     };
 
-    // Own: K1 with her group.
+    // Own: K1 with her group; no course profile yet, so semester and ECTS are null.
     expect(await list("ana")).toEqual([
       {
         courseId: K1,
@@ -105,7 +107,19 @@ it("lists only the caller's own enrolments, also a course without an assignment"
         academicYear: "2026/2027",
         group: { id: GROUP, name: "Grupa A" },
         enrolledAt: expect.any(String),
+        semester: null,
+        ects: null,
       },
+    ]);
+
+    // KOL-SRV-UPISI-SEMESTAR: profiles of K1, of K2 (Ana is no student of it) and of K3 (fak-b).
+    await db.query(
+      `INSERT INTO institution.course_profile (institution_id, course_id, ects, semester)
+       VALUES ($1, $2, 16.5, 'full_year'), ($1, $3, 5, 'winter'), ($4, $5, 6, 'summer')`,
+      [FAK_A, K1, K2, FAK_B, K3],
+    );
+    expect(await list("ana")).toEqual([
+      expect.objectContaining({ courseId: K1, semester: "full_year", ects: 16.5 }),
     ]);
 
     // The finding: enrolled with a code in K4, which has no assignment yet.
@@ -122,16 +136,21 @@ it("lists only the caller's own enrolments, also a course without an assignment"
       academicYear: "2025/2026",
       group: null,
       enrolledAt: expect.any(String),
+      semester: null,
+      ects: null,
     });
 
     // Another student of K1 reads her own row only, without Ana's group or K4.
     expect((await list("dora")).map(({ courseId }) => courseId)).toEqual([K1]);
     expect(JSON.stringify(await list("dora"))).not.toContain(GROUP);
-    // Another institution: K3 only, nothing of fak-a.
-    expect((await list("tomo")).map(({ courseId }) => courseId)).toEqual([K3]);
-    // No course, and a teacher who is no student: an empty list, 200.
+    // Another institution: K3 only, with its own profile, nothing of fak-a.
+    expect(await list("tomo")).toEqual([
+      expect.objectContaining({ courseId: K3, semester: "summer", ects: 6 }),
+    ]);
+    // No course, and a teacher who is no student: an empty list, 200; K2's profile adds nothing.
     expect(await list("boris")).toEqual([]);
     expect(await list("vesna")).toEqual([]);
+    expect(await list("marko")).toEqual([]);
     // No session, an expired and an unknown one: 401.
     for (const actor of ["anon", "expired", "unknown"]) {
       expect((await read(actor)).status, actor).toBe(401);
