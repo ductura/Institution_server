@@ -8,15 +8,15 @@
 
 ## 1. Što je provjereno i kako
 
-| Što                        | Kako                                                                                                | Rezultat                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `robots.txt`               | jedan GET na `https://www.isvu.hr/robots.txt`                                                       | vidi §2                                        |
-| ulaz u javni dio           | GET `https://www.isvu.hr/javno/hr/` (jedan zahtjev)                                                 | statična stranica koja preusmjerava na Srce    |
-| korijen `/javno/`          | jedan GET                                                                                           | `403 Forbidden`                                |
-| modul „Visoka učilišta”    | GET `https://www.isvu.hr/visokaucilista/hr/pocetna`                                                 | popis ustanova po vrsti i mjestu, bez kolegija |
-| upute i dokumentacija REST | GET stranice `upute.html` i tri stranice HAL dokumentacije v2 (javne, bez prijave)                  | vidi §4                                        |
-| REST API bez prijave       | jedan GET na `https://www.isvu.hr/api/robots.txt` (da se potvrdi odgovor, ne da se dohvate podaci)  | `401 Unauthorized`                             |
-| Srceov wiki „ISVU Otvoreni podaci” | GET `https://wiki.srce.hr/display/TUT/ISVU+Otvoreni+podaci` (dvaput)                        | **nije dohvaćeno**: veza prekinuta (connection reset) iz ovog okruženja |
+| Što                                | Kako                                                                                               | Rezultat                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `robots.txt`                       | jedan GET na `https://www.isvu.hr/robots.txt`                                                      | vidi §2                                                                 |
+| ulaz u javni dio                   | GET `https://www.isvu.hr/javno/hr/` (jedan zahtjev)                                                | statična stranica koja preusmjerava na Srce                             |
+| korijen `/javno/`                  | jedan GET                                                                                          | `403 Forbidden`                                                         |
+| modul „Visoka učilišta”            | GET `https://www.isvu.hr/visokaucilista/hr/pocetna`                                                | popis ustanova po vrsti i mjestu, bez kolegija                          |
+| upute i dokumentacija REST         | GET stranice `upute.html` i tri stranice HAL dokumentacije v2 (javne, bez prijave)                 | vidi §4                                                                 |
+| REST API bez prijave               | jedan GET na `https://www.isvu.hr/api/robots.txt` (da se potvrdi odgovor, ne da se dohvate podaci) | `401 Unauthorized`                                                      |
+| Srceov wiki „ISVU Otvoreni podaci” | GET `https://wiki.srce.hr/display/TUT/ISVU+Otvoreni+podaci` (dvaput)                               | **nije dohvaćeno**: veza prekinuta (connection reset) iz ovog okruženja |
 
 Nije dohvaćena nijedna stranica izvedbenog plana neke ustanove, nije otvoren nijedan stvarni kolegij ni nastavnik, nije spremljen nijedan osobni podatak. Primjeri oblika u §4 su iz javne dokumentacije (izmišljeni primjeri Srca), ne iz stvarnih podataka.
 
@@ -39,13 +39,13 @@ Disallow: /javno/
 
 Ono što sam mogao potvrditi, a što ne:
 
-| Polje                           | Javna stranica (bez prijave)              | REST API v2 (iza prijave ustanove)                                                    |
-| ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
-| ECTS                            | nije potvrđeno (nema dohvatljive stranice) | `ects` na predmetu i na komponenti izvedbe (decimalni broj, npr. `2`, `7.0`, `7.5`)   |
-| semestar                        | nije potvrđeno                            | redni broj semestra u putanji plana (`…/akademskagodina/{god}/semestar/{n}/predmeti`) |
-| obvezni / izborni               | nije potvrđeno                            | nije izravno na resursu predmeta; izborne grupe su zasebni resursi (`ess/grupeizbornihpredmeta`), `polazeSe` i `ulaziUProsjek` **nisu** obveznost |
-| nositelj                        | nije potvrđeno                            | `izvodjac` s `oznaka`, `ime`, `prezime`, `redniBrojNositelja` (1 = nositelj)          |
-| satnica P/S/V                   | nije potvrđeno                            | `opterecenja[]` po komponenti: `vrstaNastaveNaVU.oznaka` (npr. `P`, `A`) i `satiUkupno` |
+| Polje             | Javna stranica (bez prijave)               | REST API v2 (iza prijave ustanove)                                                                                                                |
+| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ECTS              | nije potvrđeno (nema dohvatljive stranice) | `ects` na predmetu i na komponenti izvedbe (decimalni broj, npr. `2`, `7.0`, `7.5`)                                                               |
+| semestar          | nije potvrđeno                             | redni broj semestra u putanji plana (`…/akademskagodina/{god}/semestar/{n}/predmeti`)                                                             |
+| obvezni / izborni | nije potvrđeno                             | nije izravno na resursu predmeta; izborne grupe su zasebni resursi (`ess/grupeizbornihpredmeta`), `polazeSe` i `ulaziUProsjek` **nisu** obveznost |
+| nositelj          | nije potvrđeno                             | `izvodjac` s `oznaka`, `ime`, `prezime`, `redniBrojNositelja` (1 = nositelj)                                                                      |
+| satnica P/S/V     | nije potvrđeno                             | `opterecenja[]` po komponenti: `vrstaNastaveNaVU.oznaka` (npr. `P`, `A`) i `satiUkupno`                                                           |
 
 Važno: **sati su po vrsti nastave ustanove (`vrstaNastaveNaVU`), ne fiksno P/S/V.** Dokumentacija u primjeru ima `P` (predavanja) i `A` (auditorne vježbe). Preslikavanje na P/S/V ovisi o katalogu vrsta nastave FPZG-a i mora se potvrditi, ne pretpostaviti.
 
@@ -98,17 +98,17 @@ Zato „Stranica kolegija” (varijanta b) **ne smije ovisiti o automatskom dohv
 
 Primjenjivo **tek** kad izvor bude dopušten (autorizirani REST API ili izričito dopušten otvoreni skup); do tada uvoza nema. Sva polja su neobvezna i iz jednog izvora po izvedbi.
 
-| Polje u Ducturi        | Izvor (REST v2)                                                    | Napomena                                                                            |
-| ---------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `sourceCourseKey`      | `sifra` (+ `vu`, akademska godina, semestar)                       | ključ je trojka/četvorka, ne naziv; nova godina ne prepisuje staru                  |
-| `name`                 | `nazivi[]` za `hr`, rezervno `en`                                  | ne uparivati po nazivu                                                              |
-| `shortName`            | `kratica`                                                          |                                                                                     |
-| `ects`                 | `ects` predmeta (zbroj komponenti samo ako se slažu)               | decimalni; nedostaje → prazno, ne 0                                                 |
-| `semester`             | redni broj semestra iz putanje plana                               | cijeli broj ≥ 1; iz plana, ne iz naziva                                             |
-| `mandatory`            | **ne uvoziti dok se ne potvrdi izvor** (izborne grupe `ess`)       | ne izvoditi iz `polazeSe`/`ulaziUProsjek`; do potvrde ručni unos                    |
-| `holderName`           | `izvodjac` s `redniBrojNositelja = 1` (`ime` + `prezime`)          | samo ime nositelja; nikakva `oznaka`, e-pošta ni dozvole                            |
-| `hoursByKind`          | `opterecenja[]`: `vrstaNastaveNaVU.oznaka` + `satiUkupno`          | preslikavanje oznaka na P/S/V mora potvrditi FPZG; nepoznata oznaka → na pregled    |
-| `organizationalUnit`   | `ustrojstvenaJedinicaKojaIzvodiNastavu.naziv`                      | neobvezno                                                                           |
+| Polje u Ducturi      | Izvor (REST v2)                                              | Napomena                                                                         |
+| -------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `sourceCourseKey`    | `sifra` (+ `vu`, akademska godina, semestar)                 | ključ je trojka/četvorka, ne naziv; nova godina ne prepisuje staru               |
+| `name`               | `nazivi[]` za `hr`, rezervno `en`                            | ne uparivati po nazivu                                                           |
+| `shortName`          | `kratica`                                                    |                                                                                  |
+| `ects`               | `ects` predmeta (zbroj komponenti samo ako se slažu)         | decimalni; nedostaje → prazno, ne 0                                              |
+| `semester`           | redni broj semestra iz putanje plana                         | cijeli broj ≥ 1; iz plana, ne iz naziva                                          |
+| `mandatory`          | **ne uvoziti dok se ne potvrdi izvor** (izborne grupe `ess`) | ne izvoditi iz `polazeSe`/`ulaziUProsjek`; do potvrde ručni unos                 |
+| `holderName`         | `izvodjac` s `redniBrojNositelja = 1` (`ime` + `prezime`)    | samo ime nositelja; nikakva `oznaka`, e-pošta ni dozvole                         |
+| `hoursByKind`        | `opterecenja[]`: `vrstaNastaveNaVU.oznaka` + `satiUkupno`    | preslikavanje oznaka na P/S/V mora potvrditi FPZG; nepoznata oznaka → na pregled |
+| `organizationalUnit` | `ustrojstvenaJedinicaKojaIzvodiNastavu.naziv`                | neobvezno                                                                        |
 
 Ne uvoze se: popis upisanih, ocjene, e-pošte, OIB, ISVU oznake djelatnika, dozvole djelatnika.
 
