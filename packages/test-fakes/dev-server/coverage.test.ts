@@ -1649,6 +1649,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-format-rules.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/format-rules`, as: "student" },
   },
+  "teacher.course-passing-rules.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/passing-rules`, as: "nastavnik" },
+  },
+  "teacher.course-passing-rules.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/passing-rules`,
+      method: "PUT",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        elements: [],
+        passThreshold: null,
+        passThresholdUnit: null,
+        signatureCondition: "Izmišljena prisutnost.",
+        examCondition: null,
+        partialValidity: null,
+        gradeScale: [],
+      },
+    },
+  },
   "student.course.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}`, as: "student" },
   },

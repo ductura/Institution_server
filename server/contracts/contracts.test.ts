@@ -405,6 +405,8 @@ describe("route inventory", () => {
       "work.teacher-notes.post: app/api/works/[documentId]/teacher-notes/route.ts is not in the inventory",
       "teacher.note.delete: app/api/teacher-notes/[noteId]/route.ts is not in the inventory",
       "student.course.get: app/api/student/courses/[courseId]/route.ts is not in the inventory",
+      "teacher.course-passing-rules.get: app/api/teacher/courses/[courseId]/passing-rules/route.ts is not in the inventory",
+      "teacher.course-passing-rules.put: app/api/teacher/courses/[courseId]/passing-rules/route.ts is not in the inventory",
       "work.compare.get: app/api/works/[documentId]/compare/route.ts is not in the inventory",
       "work.direct-edit.get: app/api/works/[documentId]/direct-edit/route.ts is not in the inventory",
       "work.direct-edit.put: app/api/works/[documentId]/direct-edit/route.ts is not in the inventory",

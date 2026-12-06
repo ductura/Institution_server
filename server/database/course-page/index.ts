@@ -68,7 +68,8 @@ export type CoursePagePort = {
   readAsStudent(token: string, courseId: string): Promise<CoursePageRead>;
 };
 
-const PAGE_SQL = `SELECT relation, course_id AS "courseId", name, academic_year AS "academicYear",
+/** The one row of institution.course_page, with the names passingRulesOf reads. */
+export const COURSE_PAGE_SQL = `SELECT relation, course_id AS "courseId", name, academic_year AS "academicYear",
   ects::float8 AS ects, semester, course_status AS "courseStatus", holder_name AS "holderName", hours,
   syllabus_url AS "syllabusUrl", merlin_url AS "merlinUrl", studomat_url AS "studomatUrl",
   exam_terms_url AS "examTermsUrl", source, retrieved_at AS "retrievedAt",
@@ -173,7 +174,8 @@ function elementOf(entry: unknown): PassingElement {
   };
 }
 
-function passingRulesOf(row: Row): PassingRules | null {
+/** The rules of a row of COURSE_PAGE_SQL, or null while the course has none; throws on a broken row. */
+export function passingRulesOf(row: Row): PassingRules | null {
   if (row.hasAssessment === false) return null;
   if (row.hasAssessment !== true || !Array.isArray(row.elements) || !Array.isArray(row.gradeScale))
     throw invalid();
@@ -219,7 +221,7 @@ export function createCoursePagePort(withActor: WithActor): CoursePagePort {
       if (!LOWER_UUID.test(courseId)) return { status: "not_found" };
       try {
         return await withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(PAGE_SQL, [courseId]);
+          const { rows } = await tx.query<Row>(COURSE_PAGE_SQL, [courseId]);
           const row = rows.length === 1 ? rows[0] : undefined;
           if (row === undefined) throw invalid();
           if (row.relation !== "student") {

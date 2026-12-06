@@ -454,6 +454,10 @@ export { createIsvuSyncRoute, createIsvuSyncRouteFor } from "./isvu-sync.ts";
 export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.ts";
 export { createStudentMyAssignmentsRouteFor } from "./student-my-assignments.ts";
 export { createStudentCoursePageRoute, createStudentCoursePageRouteFor } from "./student/index.ts";
+export {
+  createTeacherCoursePassingRulesRoutes,
+  createTeacherCoursePassingRulesRoutesFor,
+} from "./teacher/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
