@@ -3813,18 +3813,22 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }),
   "teacher.course-passing-rules.put:body": (() => {
-  const local0 = /^\d{4}-\d{2}-\d{2}$/;
+  const local0 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local1 = /^\d{4}-\d{2}-\d{2}$/;
+  const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local3 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local4 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       Array.isArray(value['elements']) &&
       value['elements'].length <= 50 &&
-      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((typeof value['name'] === 'string') && value['name'].length <= 200 && value['name'].length >= 1) || ((value['name'] === null))) && ((Number.isFinite(value['points'])) || ((value['points'] === null))) && ((Number.isFinite(value['sharePercent'])) || ((value['sharePercent'] === null))) && ((Number.isFinite(value['threshold'])) || ((value['threshold'] === null))) && (((((value['thresholdUnit'] === 'points')) || ((value['thresholdUnit'] === 'percent')))) || ((value['thresholdUnit'] === null))) && (((typeof value['week'] === 'number' && Number.isInteger(value['week'])) && value['week'] <= 60 && value['week'] >= 1) || ((value['week'] === null))) && (((typeof value['date'] === 'string') && local0.test(value['date'])) || ((value['date'] === null))) && Object.getOwnPropertyNames(value).length === 7))) { return false }; return true; })(value['elements']) &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((typeof value['name'] === 'string') && value['name'].length <= 200 && value['name'].length >= 1 && local0.test(value['name'])) || ((value['name'] === null))) && ((Number.isFinite(value['points'])) || ((value['points'] === null))) && ((Number.isFinite(value['sharePercent'])) || ((value['sharePercent'] === null))) && ((Number.isFinite(value['threshold'])) || ((value['threshold'] === null))) && (((((value['thresholdUnit'] === 'points')) || ((value['thresholdUnit'] === 'percent')))) || ((value['thresholdUnit'] === null))) && (((typeof value['week'] === 'number' && Number.isInteger(value['week'])) && value['week'] <= 60 && value['week'] >= 1) || ((value['week'] === null))) && (((typeof value['date'] === 'string') && local1.test(value['date'])) || ((value['date'] === null))) && Object.getOwnPropertyNames(value).length === 7))) { return false }; return true; })(value['elements']) &&
       ((Number.isFinite(value['passThreshold'])) || ((value['passThreshold'] === null))) &&
       (((((value['passThresholdUnit'] === 'points')) || ((value['passThresholdUnit'] === 'percent')))) || ((value['passThresholdUnit'] === null))) &&
-      (((typeof value['signatureCondition'] === 'string') && value['signatureCondition'].length <= 2000 && value['signatureCondition'].length >= 1) || ((value['signatureCondition'] === null))) &&
-      (((typeof value['examCondition'] === 'string') && value['examCondition'].length <= 2000 && value['examCondition'].length >= 1) || ((value['examCondition'] === null))) &&
-      (((typeof value['partialValidity'] === 'string') && value['partialValidity'].length <= 2000 && value['partialValidity'].length >= 1) || ((value['partialValidity'] === null))) &&
+      (((typeof value['signatureCondition'] === 'string') && value['signatureCondition'].length <= 2000 && value['signatureCondition'].length >= 1 && local2.test(value['signatureCondition'])) || ((value['signatureCondition'] === null))) &&
+      (((typeof value['examCondition'] === 'string') && value['examCondition'].length <= 2000 && value['examCondition'].length >= 1 && local3.test(value['examCondition'])) || ((value['examCondition'] === null))) &&
+      (((typeof value['partialValidity'] === 'string') && value['partialValidity'].length <= 2000 && value['partialValidity'].length >= 1 && local4.test(value['partialValidity'])) || ((value['partialValidity'] === null))) &&
       Array.isArray(value['gradeScale']) &&
       value['gradeScale'].length <= 7 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['grade'] === '5')) || ((value['grade'] === '4')) || ((value['grade'] === '3')) || ((value['grade'] === '2')) || ((value['grade'] === '1')) || ((value['grade'] === 'pass')) || ((value['grade'] === 'fail'))) && ((Number.isFinite(value['minPoints'])) || ((value['minPoints'] === null))) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['gradeScale']) &&

@@ -103940,6 +103940,41 @@
   },
   {
     "route": "teacher.course-passing-rules.put",
+    "name": "text-with-nul",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000000000c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "elements": [],
+        "passThreshold": null,
+        "passThresholdUnit": null,
+        "signatureCondition": "Potpis\u0000.",
+        "examCondition": null,
+        "partialValidity": null,
+        "gradeScale": []
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00176100000f"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-passing-rules.put",
     "name": "unknown-field",
     "request": {
       "params": {

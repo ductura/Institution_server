@@ -4,14 +4,16 @@
 // entered; (3) the holder changes them and is recorded as holder; (4) the rules the database
 // refuses are 422 and change nothing; (5) a student, a teacher of another course and an
 // administrator get 403, another institution and an unknown course 404, no session 401; (6) empty
-// rules remove the rules. Every person, course and text is invented; the people and K1 to K3 are
+// rules remove the rules; (7) a text with an escaped NUL or a lone surrogate, which PostgreSQL
+// refuses in jsonb, is 422 over HTTP and in the port, never 503; a teacher of only a seminar group
+// of the course is 403 like everyone else. Every person, course and text is invented; the people and K1 to K3 are
 // those of the shared pgTAP fixture.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { createCoursePassingRulesPort, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 import { createStudentCoursePageRouteFor } from "../student/index.ts";
 
@@ -27,7 +29,9 @@ const PETRA = "I"; // teacher of K3 of fak-b
 const K1 = "00000000-0000-4000-8000-0000000000c1";
 const K3 = "00000000-0000-4000-8000-0000000000c3";
 const FAK_A = "00000000-0000-4000-8000-00000000000a";
+const VESNA_ID = "00000000-0000-4000-8000-000000000101";
 const MARKO_ID = "00000000-0000-4000-8000-000000000102";
+const GROUP = "00000000-0000-4000-8000-000000324c01";
 const IVA_ID = "00000000-0000-4000-8000-000000000103";
 
 const EMPTY = {
@@ -241,7 +245,33 @@ it("only the holder and the team of a course enter its rules, and the student re
       enteredByRole: "holder",
     });
 
-    // (5) Everyone else: 403 within fak-a, 404 outside it; no session 401.
+    // (7) An escaped NUL and a lone surrogate: PostgreSQL refuses both in jsonb (22P05, 22P02).
+    // The contract refuses them (422) and the port maps them to 422 should one get past it.
+    const port = createCoursePassingRulesPort(withActor);
+    for (const [what, text] of [
+      ["an escaped NUL", "Potpis\u0000."],
+      ["a lone surrogate", "Potpis\ud800."],
+    ] as const) {
+      const condition = { ...RULES, signatureCondition: text };
+      const name = { ...RULES, elements: [{ ...RULES.elements[0]!, name: text }] };
+      expect((await put(VESNA, K1, condition)).status, `${what} in a condition`).toBe(422);
+      expect((await put(VESNA, K1, name)).status, `${what} in a name`).toBe(422);
+      expect(await port.write(VESNA.repeat(43), K1, condition), `${what} in the port`).toEqual({
+        status: "invalid_input",
+      });
+    }
+    expect((await get(VESNA, K1)).body.passingRules).toMatchObject({
+      examCondition: "Položen kolokvij.",
+      signatureCondition: "Prisutnost na 70 % nastave.",
+    });
+
+    // Marko, no longer the holder, teaches only a seminar group of K1: still 403 below.
+    await db.exec(`INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+      VALUES ('${GROUP}', '${K1}', '${FAK_A}', 'Grupa pravila', '${VESNA_ID}')`);
+    await db.exec(`INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+      VALUES ('${GROUP}', '${K1}', '${FAK_A}', '${MARKO_ID}', '${VESNA_ID}')`);
+
+    // (5) Everyone else (Marko now a teacher of only a seminar group of K1): 403 within fak-a, 404 outside it; no session 401.
     for (const actor of [ANA, MARKO, IVA]) {
       expect((await get(actor, K1)).status, `${actor} reads`).toBe(403);
       expect((await put(actor, K1, EMPTY)).status, `${actor} writes`).toBe(403);

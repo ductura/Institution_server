@@ -63,14 +63,22 @@ type Tx = ActorTransaction;
 
 const invalid = () => new Error("Invalid course passing rules response");
 
+// An escaped NUL (22P05) or a lone surrogate (22P02) in a text of the rules: PostgreSQL refuses
+// both in jsonb. The contract keeps them out; the write maps them to 422 should one get through.
+const JSONB_TEXT_REFUSALS = new Set(["22P05", "22P02"]);
+
 function refusalOf(
   error: unknown,
+  writing: boolean,
 ): { status: "unauthorized" | "forbidden" | "not_found" | "invalid_input" } | undefined {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "ZD401") return { status: "unauthorized" };
   if (code === "ZD403") return { status: "forbidden" };
   if (code === "ZD404") return { status: "not_found" };
   if (code === "ZD422") return { status: "invalid_input" };
+  if (writing && typeof code === "string" && JSONB_TEXT_REFUSALS.has(code)) {
+    return { status: "invalid_input" };
+  }
   return undefined;
 }
 
@@ -83,7 +91,12 @@ async function rulesOf(tx: Tx, courseId: string): Promise<CoursePassingRulesResu
 }
 
 export function createCoursePassingRulesPort(withActor: WithActor): CoursePassingRulesPort {
-  const run = async (token: string, courseId: string, step: (tx: Tx) => Promise<void>) => {
+  const run = async (
+    token: string,
+    courseId: string,
+    writing: boolean,
+    step: (tx: Tx) => Promise<void>,
+  ) => {
     if (!LOWER_UUID.test(courseId)) return { status: "not_found" as const };
     try {
       return await withActor(token, async (tx) => {
@@ -91,20 +104,20 @@ export function createCoursePassingRulesPort(withActor: WithActor): CoursePassin
         return rulesOf(tx, courseId);
       });
     } catch (error) {
-      const refusal = refusalOf(error);
+      const refusal = refusalOf(error, writing);
       if (refusal !== undefined) return refusal;
       throw error;
     }
   };
   return {
     read: (token, courseId) =>
-      run(token, courseId, async (tx) => {
+      run(token, courseId, false, async (tx) => {
         const { rows } = await tx.query<Row>(EDITOR_SQL, [courseId]);
         const role = rows.length === 1 ? rows[0]?.role : undefined;
         if (role !== "holder" && role !== "teacher") throw invalid();
       }),
     write: (token, courseId, rules) =>
-      run(token, courseId, async (tx) => {
+      run(token, courseId, true, async (tx) => {
         const { rows } = await tx.query<Row>(WRITE_SQL, [courseId, JSON.stringify(rules)]);
         const changed = rows.length === 1 ? rows[0]?.changed : undefined;
         if (typeof changed !== "boolean") throw invalid();

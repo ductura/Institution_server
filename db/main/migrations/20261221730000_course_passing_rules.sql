@@ -10,10 +10,11 @@
 --                   rules with nothing in them remove the rules (the course has none again)
 --
 -- Who may write comes from the relation, never the role alone (C-23): the open holder of the
--- course or a member of its teaching team, both with a confirmed teacher role
--- (institution.course_page_relation = 'teacher'), within the caller's own institution. A course
--- that is not in the caller's institution, an unknown and a null course are ZD404; anyone else of
--- the institution (a student, a teacher of another course, an administrator) is ZD403.
+-- course or an open teacher of the course itself (institution.is_course_team_teacher), both with a
+-- confirmed teacher role, within the caller's own institution. A course that is not in the caller's
+-- institution, an unknown and a null course are ZD404; anyone else of the institution (a student, a
+-- teacher of only a seminar group of the course, a teacher of another course, an administrator) is
+-- ZD403. The narrower choice follows the management of groups (20261119170000).
 --
 -- The rules (ZD422 when broken): every share 0 to 100 and, when every element has a share, their
 -- sum at most 100; a threshold in points at most the points of its element, the threshold for
@@ -214,7 +215,7 @@ $$;
 REVOKE ALL ON FUNCTION institution.is_course_passing_rules(jsonb) FROM PUBLIC;
 
 -- The writing role of a user for a course of the user's institution: 'holder' for the open holder,
--- 'teacher' for another member of the teaching team. ZD404 when the course is not one of the user's
+-- 'teacher' for an open teacher of the course itself (institution.is_course_team_teacher). ZD404 when the course is not one of the user's
 -- institution (unknown, null or another institution's), ZD403 for anyone else. The institution is
 -- the user's, never a parameter.
 CREATE FUNCTION institution.course_rules_role(p_user_id uuid, p_course_id uuid)
@@ -231,10 +232,16 @@ BEGIN
   IF institution.course_page_relation(p_user_id, p_course_id) IS DISTINCT FROM 'teacher' THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  RETURN CASE WHEN EXISTS (SELECT 1 FROM institution.course_holder h
-                            WHERE h.course_id = p_course_id AND h.user_id = p_user_id
-                              AND h.valid_to IS NULL)
-              THEN 'holder' ELSE 'teacher' END;
+  IF EXISTS (SELECT 1 FROM institution.course_holder h
+              WHERE h.course_id = p_course_id AND h.user_id = p_user_id AND h.valid_to IS NULL) THEN
+    RETURN 'holder';
+  END IF;
+  -- A teacher of only a seminar group reads the course page but never writes its rules, as a
+  -- collaborator never manages its groups (20261119170000).
+  IF NOT institution.is_course_team_teacher(p_user_id, p_course_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  RETURN 'teacher';
 END
 $$;
 REVOKE ALL ON FUNCTION institution.course_rules_role(uuid, uuid) FROM PUBLIC;

@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 import { PassingRules } from "./student-course-page.ts";
+import { CODE_POINT, END } from "./teacher.ts";
 
 // KOL-SRV-PRAVILA (Ductus#2064 c.7464877770; Daniel 6 Dec 2026, "Stranica kolegija", variant b):
 // the teacher reads and enters how the course is passed ("Kako se polaže"), the rules of
@@ -12,7 +13,8 @@ import { PassingRules } from "./student-course-page.ts";
 //
 // Only the open holder of the course or a member of its teaching team, with a confirmed teacher
 // role, within the caller's institution (C-23). Anyone else of the institution (a student, a
-// teacher of another course, an administrator) is 403; a course outside the institution, an
+// teacher of only a seminar group of the course, a teacher of another course, an administrator)
+// is 403; a course outside the institution, an
 // unknown and a malformed id are 404. The PUT replaces the rules all at once and is idempotent:
 // the same rules again change nothing, not even who entered them and when. Rules with nothing in
 // them remove the rules (passingRules null).
@@ -34,10 +36,13 @@ const oneOf = (values: readonly string[]) => Type.Union(values.map((value) => Ty
 const Amount = Type.Number({ description: "0 to 9999.99, at most two decimals" });
 const Share = Type.Number({ description: "a percent: 0 to 100, at most two decimals" });
 const Unit = oneOf(["points", "percent"]);
-const RuleTextInput = Type.String({ minLength: 1, maxLength: 2000 });
+// A text without NUL and without a lone surrogate, which PostgreSQL refuses in jsonb (22P05, 22P02),
+// as server/contracts/routes/mentor-notes.ts; every other refused character is the database's 422.
+const PLAIN_TEXT = `^(?:${CODE_POINT}|[^\\u0000\\uD800-\\uDFFF])+${END}`;
+const RuleTextInput = Type.String({ minLength: 1, maxLength: 2000, pattern: PLAIN_TEXT });
 
 const PassingElementInput = closed({
-  name: nullable(Type.String({ minLength: 1, maxLength: 200 })),
+  name: nullable(Type.String({ minLength: 1, maxLength: 200, pattern: PLAIN_TEXT })),
   points: nullable(Amount),
   sharePercent: nullable(Share),
   /** The threshold of the element with its unit, both or neither, as the tables keep them. */

@@ -100,6 +100,22 @@ SELECT is(pg_temp.ask('ana', 'SELECT grade_scale::text FROM institution.course_p
 SELECT is(pg_temp.ask('ana', 'SELECT has_assessment::text FROM institution.course_page({k2})'), 'ZD403: forbidden',
   'the rules of K1 do not open K2 to Ana');
 
+-- A teacher of only a seminar group of K1 (Marko, teacher of K2) reads its course page as a teacher but
+-- never writes its rules, as a collaborator never manages its groups (20261119170000).
+INSERT INTO ref VALUES ('rules-g1', '00000000-0000-4000-8000-000000324b01');
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('rules-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Grupa pravila', pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+VALUES (pg_temp.id('rules-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('vesna'));
+SELECT is(pg_temp.ask('marko', 'SELECT relation FROM institution.course_page({k1})'), 'teacher',
+  'Marko, a teacher of only a seminar group of K1, reads its course page as a teacher');
+SELECT is(pg_temp.code(pg_temp.put('marko', jsonb_set(pg_temp.sample(), '{examCondition}', '"Grupa."'))), 'ZD403',
+  'Marko, a teacher of only a seminar group of K1, gets ZD403 for its rules');
+SELECT is(pg_temp.code(pg_temp.ask('marko', 'SELECT institution.course_rules_editor({k1})')), 'ZD403',
+  'nor does he pass the gate of the teacher''s read');
+SELECT is(pg_temp.ask('ana', 'SELECT exam_condition IS NULL FROM institution.course_page({k1})'), 'true',
+  'the rules of K1 stay as Vesna entered them');
+
 -- 3. Idempotent: the same rules again change nothing, not even who entered them and when.
 UPDATE institution.course_assessment SET entered_at = '2026-12-01 09:30:00+00' WHERE course_id = pg_temp.id('k1');
 INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by)
