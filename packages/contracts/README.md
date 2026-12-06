@@ -17,10 +17,10 @@ Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `cr
 
 ## Instalacija bez tokena (DAN-966)
 
-Svaka objavljena verzija je i `.tgz` na javnom GitHub Releaseu svoje oznake (npr. `contracts-v3.0.0`), pa instalacija ne traži token (GitHub Packages ga traži i za javne pakete):
+Svaka objavljena verzija je i `.tgz` na javnom GitHub Releaseu svoje oznake (npr. `contracts-v4.0.0`), pa instalacija ne traži token (GitHub Packages ga traži i za javne pakete):
 
 ```sh
-pnpm add https://github.com/ductura/Institution_server/releases/download/contracts-v3.0.0/ductura-contracts-3.0.0.tgz
+pnpm add https://github.com/ductura/Institution_server/releases/download/contracts-v4.0.0/ductura-contracts-4.0.0.tgz
 ```
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
@@ -59,10 +59,10 @@ pnpm release:tarball contracts
 $env:RELEASE_VERSION = $null
 ```
 
-Naredba provjerava sadržaj tarballa i ispisuje njegov SHA-256. Iz novog direktorija s vlastitim `package.json` instaliraj `dist/release/tarball/ductura-contracts-3.0.0.tgz` preko njegove apsolutne putanje i učitaj javne izvoze:
+Naredba provjerava sadržaj tarballa i ispisuje njegov SHA-256. Iz novog direktorija s vlastitim `package.json` instaliraj `dist/release/tarball/ductura-contracts-4.0.0.tgz` preko njegove apsolutne putanje i učitaj javne izvoze:
 
 ```powershell
-$tarball = 'C:\putanja\do\ductura-contracts-3.0.0.tgz'
+$tarball = 'C:\putanja\do\ductura-contracts-4.0.0.tgz'
 npm install --ignore-scripts $tarball
 @'
 import { createClient } from "@ductura/contracts";
@@ -71,6 +71,6 @@ console.log(typeof createClient, api.info.version);
 '@ | node --input-type=module
 ```
 
-Oznaku provjerava `pnpm release:tag` (u `publish.yml`): `contracts-v3.0.0` prolazi na commitu koji je predak `origin/main`, a `contracts-v2.12.0` pada jer je ispod `version` iz `package.json`. SHA-256 tarballa ovisi o commitu oznake (README je u tarballu), pa je mjerodavan onaj iz `publish.yml`.
+Oznaku provjerava `pnpm release:tag` (u `publish.yml`): `contracts-v4.0.0` prolazi na commitu koji je predak `origin/main`, a `contracts-v3.8.0` pada jer je ispod `version` iz `package.json`. SHA-256 tarballa ovisi o commitu oznake (README je u tarballu), pa je mjerodavan onaj iz `publish.yml`.
 
 Za scenarije predaje koristi `@ductura/test-fakes/fake-server` pripremljen iz istog commita (`pnpm release:tarball test-fakes`). Prije drugog pakiranja kopiraj prvi tarball jer naredba isprazni izlazni direktorij. Među vektorima je `student.submission-notes.post` / `unknown-field`, koji očekuje 422 za napomenu s dodatnim poljem `declaration`. Potvrda izjave u ovom valu živi u pregledniku.
