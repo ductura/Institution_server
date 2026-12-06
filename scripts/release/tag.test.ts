@@ -177,9 +177,8 @@ describe("the repo's own versions", () => {
   // #343: FakeOidcOptions gained `accounts?`, a major by the #92 rule; 4.0.0 was the floor.
   // 30. 11.: oidc/staging (StagingSettings in FakeOidcOptions, Env changed) is a major
   // by the #92 rule, approved by the owner; 5.0.0 was the floor.
-  // 6. 12.: release.yml stopped on test-fakes:major after test-fakes-v5.0.1 (new
-  // members of existing types, the #92 rule); the owner approved the major, so
-  // 6.0.0 is the floor.
+  // 6. 12.: release.yml stopped on test-fakes:major after test-fakes-v5.0.1
+  // (run 47579520392); the owner approved the major, so 6.0.0 is the floor.
   it("takes test-fakes-v6.0.0 and refuses the 5.x and older lines", () => {
     for (const name of [
       "test-fakes-v5.0.0",

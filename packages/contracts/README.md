@@ -59,10 +59,10 @@ pnpm release:tarball contracts
 $env:RELEASE_VERSION = $null
 ```
 
-Naredba provjerava sadržaj tarballa i ispisuje njegov SHA-256. Iz novog direktorija s vlastitim `package.json` instaliraj `dist/release/tarball/ductura-contracts-3.0.0.tgz` preko njegove apsolutne putanje i učitaj javne izvoze:
+Naredba provjerava sadržaj tarballa i ispisuje njegov SHA-256. Iz novog direktorija s vlastitim `package.json` instaliraj `dist/release/tarball/ductura-contracts-4.0.0.tgz` preko njegove apsolutne putanje i učitaj javne izvoze:
 
 ```powershell
-$tarball = 'C:\putanja\do\ductura-contracts-3.0.0.tgz'
+$tarball = 'C:\putanja\do\ductura-contracts-4.0.0.tgz'
 npm install --ignore-scripts $tarball
 @'
 import { createClient } from "@ductura/contracts";
