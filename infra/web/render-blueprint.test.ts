@@ -114,6 +114,31 @@ describe("render.yaml", () => {
     }
   });
 
+  it("names the KMS signer and the evidence storage variables, by name only (PRODUKCIJA-INFRA)", () => {
+    const kms = read("server/settings/kms.ts");
+    const kmsNames = namesIn(kms, /^const (?:PROVIDER|KEY_ID|REGION) = "([A-Z_]+)";/gmu);
+    expect(kmsNames).toEqual(["DUCTUS_KMS_PROVIDER", "DUCTUS_KMS_KEY_ID", "DUCTUS_KMS_REGION"]);
+    // The SDK client of the signer takes its key from the default chain (evidence-deps.ts).
+    expect(read("server/http/evidence-deps.ts")).toContain(
+      "new KMSClient({ region: settings.region })",
+    );
+    const storage = read("server/external/storage/evidence-storage-config.ts");
+    expect(storage).toContain('export const EVIDENCE_STORAGE_DOMAINS = "EVIDENCE_STORAGE_DOMAINS"');
+    const credentialPattern = /^EVIDENCE_S3_[A-Z0-9_]{1,64}$/u;
+    expect(storage).toContain("const CREDENTIAL_VAR = /^EVIDENCE_S3_[A-Z0-9_]{1,64}$/;");
+    const s3 = keys.filter((name) => name.startsWith("EVIDENCE_S3_"));
+    expect(s3.length).toBeGreaterThanOrEqual(2);
+    for (const name of s3) expect(name).toMatch(credentialPattern);
+    for (const name of [
+      ...kmsNames,
+      "AWS_ACCESS_KEY_ID",
+      "AWS_SECRET_ACCESS_KEY",
+      "EVIDENCE_STORAGE_DOMAINS",
+    ]) {
+      expect(keys).toContain(name);
+    }
+  });
+
   it("is described in docs/DEPLOY.md, every variable by name", () => {
     const doc = read("docs/DEPLOY.md");
     for (const name of keys) expect(doc).toContain(`\`${name}\``);
