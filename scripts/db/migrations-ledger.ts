@@ -103,14 +103,14 @@ export function checkVersions(migrations: Map<string, Buffer>, dir: string = DIR
 }
 
 /** A base migration the owner allowed to change once, from exactly one content to exactly one other. */
-export interface BaseException {
+export type BaseException = {
   /** The migration's path, e.g. db/legal/migrations/<version>_<name>.sql. */
   readonly file: string;
   /** SHA-256 of the bytes in the base. */
   readonly from: string;
   /** SHA-256 of the only bytes it may change to. */
   readonly to: string;
-}
+};
 
 /**
  * Owner exceptions to D-91 (append-only migrations). Each one is a single
