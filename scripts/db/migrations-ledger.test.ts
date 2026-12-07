@@ -5,6 +5,7 @@
 // DAN-726): same assertions, node:test replaced by vitest, paths adapted.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -12,6 +13,7 @@ import path from "node:path";
 import { test } from "vitest";
 
 import {
+  BASE_EXCEPTIONS,
   checkBase,
   checkLedger,
   checkOrder,
@@ -79,6 +81,49 @@ test("a base migration that changed, disappeared or was renamed fails, even with
     checkBase(base, files({ ["20261001000000_renamed.sql"]: "a" })).join("\n"),
     new RegExp(`${A}.*removed`),
   );
+});
+
+// PROD-PRAVNA-MIGR (owner exception to D-91, Ductus#2064 c.7483077255): a
+// change of a base migration passes only as the exact pinned change.
+test("an owner exception lets exactly one change of one base migration through, nothing else", () => {
+  const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
+  const exceptions = [{ file: `db/x/migrations/${A}`, from: sha("a"), to: sha("a2") }];
+  const base = files({ [A]: "a", [B]: "b" });
+  assert.deepEqual(
+    checkBase(base, files({ [A]: "a2", [B]: "b" }), "db/x/migrations", exceptions),
+    [],
+  );
+  // Another new content, the same change in another database or of another file, a removal.
+  for (const [current, dir] of [
+    [files({ [A]: "a3", [B]: "b" }), "db/x/migrations"],
+    [files({ [A]: "a2", [B]: "b" }), "db/y/migrations"],
+    [files({ [A]: "a", [B]: "a2" }), "db/x/migrations"],
+  ] as const) {
+    assert.match(checkBase(base, current, dir, exceptions).join("\n"), /changed/);
+  }
+  assert.match(
+    checkBase(base, files({ [B]: "b" }), "db/x/migrations", exceptions).join("\n"),
+    new RegExp(`${A}.*removed`),
+  );
+  // Without the exception the same change fails.
+  assert.match(
+    checkBase(base, files({ [A]: "a2", [B]: "b" }), "db/x/migrations", []).join("\n"),
+    /changed/,
+  );
+});
+
+test("every owner exception names a migration of a ledgered database, and its new content is the committed one", () => {
+  assert.ok(BASE_EXCEPTIONS.length > 0);
+  for (const exception of BASE_EXCEPTIONS) {
+    const dir = path.posix.dirname(exception.file);
+    assert.ok(
+      DATABASES.some((database) => database.migrationsDir === dir),
+      exception.file,
+    );
+    assert.notEqual(exception.from, exception.to);
+    const bytes = readFileSync(exception.file);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), exception.to, exception.file);
+  }
 });
 
 test("the committed ledger matches db/main/migrations of this checkout", () => {

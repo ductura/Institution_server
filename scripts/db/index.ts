@@ -22,6 +22,7 @@ export type { Env, NativeConfig, PasswordStore, Run, RunOptions } from "./native
 export { authProvisionInvocation } from "./provision-auth.ts";
 export { workerProvisionInvocation } from "./provision-worker.ts";
 export {
+  BASE_EXCEPTIONS,
   checkBase,
   checkLedger,
   checkOrder,
