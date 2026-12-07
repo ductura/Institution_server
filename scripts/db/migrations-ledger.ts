@@ -102,13 +102,54 @@ export function checkVersions(migrations: Map<string, Buffer>, dir: string = DIR
   return errors;
 }
 
-/** Errors for base migrations that are not byte-identical in the checkout. */
-export function checkBase(base: Map<string, Buffer>, migrations: Map<string, Buffer>): string[] {
+/** A base migration the owner allowed to change once, from exactly one content to exactly one other. */
+export type BaseException = {
+  /** The migration's path, e.g. db/legal/migrations/<version>_<name>.sql. */
+  readonly file: string;
+  /** SHA-256 of the bytes in the base. */
+  readonly from: string;
+  /** SHA-256 of the only bytes it may change to. */
+  readonly to: string;
+};
+
+/**
+ * Owner exceptions to D-91 (append-only migrations). Each one is a single
+ * change pinned by both hashes: any other change of the file, or the same
+ * change in another directory, still fails. Only an owner decision adds one.
+ * PROD-PRAVNA-MIGR (Daniel 7. 12. 2026., Ductus#2064 c.7483077255, option A):
+ * the legal roles migration lets the owner of a managed instance into its
+ * migrator, so the legal database migrates as the main one does.
+ */
+export const BASE_EXCEPTIONS: readonly BaseException[] = [
+  {
+    file: "db/legal/migrations/20261115130000_roles.sql",
+    from: "804c72b3c4d5b0be378d24082cb6b67bf0ffabde18eb5d6f515ccac3358c07d8",
+    to: "f4f3e5cd9e4befc69d3877b787dd32675b6983ed5cc0cdf0cee9a6b09d588523",
+  },
+];
+
+/**
+ * Errors for base migrations of `dir` that are not byte-identical in the
+ * checkout, except a change that `exceptions` allows exactly.
+ */
+export function checkBase(
+  base: Map<string, Buffer>,
+  migrations: Map<string, Buffer>,
+  dir: string = DIR,
+  exceptions: readonly BaseException[] = BASE_EXCEPTIONS,
+): string[] {
   const errors: string[] = [];
   for (const [name, bytes] of base) {
-    if (!migrations.has(name)) errors.push(`${name} exists in the base and was removed or renamed`);
-    else if (!(migrations.get(name) as Buffer).equals(bytes)) {
-      errors.push(`${name} exists in the base and was changed`);
+    const current = migrations.get(name);
+    if (current === undefined) errors.push(`${name} exists in the base and was removed or renamed`);
+    else if (!current.equals(bytes)) {
+      const allowed = exceptions.some(
+        (exception) =>
+          exception.file === `${dir}/${name}` &&
+          exception.from === sha256(bytes) &&
+          exception.to === sha256(current),
+      );
+      if (!allowed) errors.push(`${name} exists in the base and was changed`);
     }
   }
   return errors;
@@ -213,7 +254,10 @@ function main(argv: string[]): number {
     errors.push(...duplicates, ...checkLedger(migrations, readLedger(ledger), ledger));
     if (argv[0] === "--base") {
       const base = readBase(argv[1] as string, migrationsDir);
-      errors.push(...checkBase(base, migrations), ...checkOrder(base, migrations, migrationsDir));
+      errors.push(
+        ...checkBase(base, migrations, migrationsDir),
+        ...checkOrder(base, migrations, migrationsDir),
+      );
     }
     summaries.push(`${ledger}: ${migrations.size} migrations match`);
   }
