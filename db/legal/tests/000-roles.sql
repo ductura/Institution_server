@@ -75,7 +75,7 @@ END
 $$;
 
 
-SELECT plan(29);
+SELECT plan(32);
 
 -- The roles of this database, and the other databases of the server: a right
 -- that crosses between them is what this file looks for. Only the databases
@@ -122,15 +122,17 @@ CREATE VIEW pg_temp.role_gap AS
 
 -- Who may hold a role of this database, the rule of the roles migration
 -- (db/legal/migrations/20261115130000_roles.sql and db/legal/local/migrator.sql):
--- the migrator has at most one member, a login, the owner of a managed
--- instance that made it with createrole_self_grant (none where a superuser
--- provisions); ADMIN only in the form PostgreSQL 16 gives the creator of a
+-- the migrator has at most one member, the owner of a managed instance: the
+-- login with CREATEROLE that made it (so it holds the creator's ADMIN on it)
+-- with createrole_self_grant (none where a superuser provisions); ADMIN only in the form PostgreSQL 16 gives the creator of a
 -- role (granted by the bootstrap superuser, OID 10, without INHERIT and SET)
 -- and only to that member; only logins in the app.
 CREATE VIEW pg_temp.instance_owner AS
   SELECT min(x.member) AS member FROM pg_auth_members x JOIN pg_roles l ON l.oid = x.member
   WHERE x.roleid::regrole::text = 'ductus_legal_migrator'
-  HAVING count(DISTINCT x.member) = 1 AND bool_and(l.rolcanlogin);
+    AND x.admin_option AND x.grantor = 10::oid AND NOT x.inherit_option AND NOT x.set_option
+    AND l.rolcanlogin AND l.rolcreaterole AND NOT l.rolsuper
+  HAVING count(DISTINCT x.member) = 1;
 CREATE VIEW pg_temp.grant_gap AS
   SELECT m.roleid::regrole::text || ' to ' || m.member::regrole::text
          || CASE WHEN m.admin_option THEN ' WITH ADMIN' ELSE '' END AS found
@@ -322,10 +324,8 @@ RESET ROLE;
 
 CREATE ROLE test_roles_second LOGIN;
 GRANT ductus_legal_migrator TO test_roles_second WITH INHERIT FALSE, SET TRUE;
-SELECT set_eq('SELECT found FROM pg_temp.grant_gap',
-  ARRAY['ductus_legal_migrator to test_roles_owner WITH ADMIN', 'ductus_legal_migrator to test_roles_owner',
-        'ductus_legal_migrator to test_roles_second', 'ductus_legal_app to test_roles_owner WITH ADMIN'],
-  'a second login in the migrator is caught, and with it every grant that relied on one owner');
+SELECT set_eq('SELECT found FROM pg_temp.grant_gap', ARRAY['ductus_legal_migrator to test_roles_second'],
+  'a second login in the migrator, one that did not make it, is caught');
 DROP ROLE test_roles_second;
 
 GRANT ductus_legal_migrator TO ductus_app;
@@ -333,10 +333,23 @@ SELECT isnt_empty($$ SELECT found FROM pg_temp.grant_gap WHERE found = 'ductus_l
   'a group role in the migrator is caught');
 REVOKE ductus_legal_migrator FROM ductus_app;
 
+-- A login that did not make the migrator is no owner, even as its only member.
 SET LOCAL ROLE test_roles_owner;
 REVOKE ductus_legal_migrator FROM test_roles_owner;
 RESET ROLE;
 DROP ROLE test_roles_owner;
+CREATE ROLE test_roles_lone LOGIN;
+GRANT ductus_legal_migrator TO test_roles_lone WITH INHERIT TRUE, SET TRUE;
+GRANT ductus_migrator TO test_roles_lone WITH INHERIT TRUE, SET TRUE;
+SELECT set_eq('SELECT found FROM pg_temp.grant_gap', ARRAY['ductus_legal_migrator to test_roles_lone'],
+  'a login let into the migrator that did not make it is caught, as its only member too');
+SELECT isnt_empty($$ SELECT found FROM pg_temp.bridge WHERE found LIKE 'test\_roles\_lone:%' $$,
+  'such a login is no instance owner, so it is caught as a bridge');
+-- Nor is a login without CREATEROLE that holds ADMIN in the creator's form.
+GRANT ductus_legal_migrator TO test_roles_lone WITH ADMIN TRUE, INHERIT FALSE, SET FALSE;
+SELECT isnt_empty($$ SELECT found FROM pg_temp.grant_gap WHERE found LIKE 'ductus\_legal\_migrator to test\_roles\_lone%' $$,
+  'a login without CREATEROLE is no instance owner, whatever ADMIN it holds');
+DROP ROLE test_roles_lone;
 
 SELECT is_empty($$
   SELECT found FROM pg_temp.role_gap UNION ALL SELECT found FROM pg_temp.database_drift

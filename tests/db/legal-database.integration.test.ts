@@ -494,6 +494,41 @@ describe("the instance owner of a managed database (PROD-PRAVNA-MIGR)", () => {
     );
   });
 
+  // Being the migrator's only member does not make a login its owner: only
+  // the login with CREATEROLE that made it (the creator's ADMIN on it) is one.
+  it.each([
+    [
+      "a login let into the migrator that did not make it",
+      [
+        `CREATE ROLE w779_lone_${suffix} LOGIN`,
+        `GRANT ductus_legal_migrator TO w779_lone_${suffix} WITH INHERIT TRUE, SET TRUE`,
+      ],
+    ],
+    [
+      "a login without CREATEROLE that holds ADMIN in the creator's form",
+      [
+        `CREATE ROLE w779_lone_${suffix} LOGIN`,
+        `GRANT ductus_legal_migrator TO w779_lone_${suffix} WITH ADMIN TRUE, INHERIT FALSE, SET FALSE`,
+        `SET LOCAL ROLE w779_lone_${suffix}`,
+        `GRANT ductus_legal_migrator TO w779_lone_${suffix} WITH INHERIT TRUE, SET TRUE`,
+        "RESET ROLE",
+      ],
+    ],
+  ] as const)("the migration and the provisioning file stop on %s", async (_label, steps) => {
+    await expect(migrate([...steps])).rejects.toThrow(/is not allowed: ADMIN only as the creator/);
+    const client = await legal.connect();
+    try {
+      await client.query("BEGIN");
+      for (const step of steps) await client.query(step);
+      await expect(client.query(BOOTSTRAP_BODY)).rejects.toThrow(
+        /is not allowed: ADMIN only as the creator/,
+      );
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
+  });
+
   it("the provisioning file stops on a second login in the migrator", async () => {
     await expect(
       migrate(

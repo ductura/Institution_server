@@ -124,7 +124,7 @@ export const BASE_EXCEPTIONS: readonly BaseException[] = [
   {
     file: "db/legal/migrations/20261115130000_roles.sql",
     from: "804c72b3c4d5b0be378d24082cb6b67bf0ffabde18eb5d6f515ccac3358c07d8",
-    to: "a8ca6078d01cc0c0d89f76f7c049b4bcc5536be06dbaaec1c307b5fe22feb9e6",
+    to: "f4f3e5cd9e4befc69d3877b787dd32675b6983ed5cc0cdf0cee9a6b09d588523",
   },
 ];
 

@@ -41,10 +41,11 @@ BEGIN
     RAISE EXCEPTION 'role % is a member of another role', role_name;
   END IF;
   -- Who may hold a legal role (owner exception to D-91, Daniel 7. 12. 2026.,
-  -- Ductus#2064 c.7483077255). The migrator has at most one member, a login:
-  -- the owner of a managed instance (B0.1), who makes ductus_legal_migrator
-  -- itself with createrole_self_grant = 'set, inherit' and so may SET ROLE to
-  -- it and run the migrations, as the main database does. Where a superuser
+  -- Ductus#2064 c.7483077255). The migrator has at most one member: the
+  -- owner of a managed instance (B0.1), a login with CREATEROLE that made
+  -- ductus_legal_migrator itself with createrole_self_grant = 'set, inherit'
+  -- and so may SET ROLE to it and run the migrations, as the main database
+  -- does. Where a superuser
   -- provisions (locally, CI) the migrator has no member at all. ADMIN on a
   -- legal role only in the one form PostgreSQL 16 gives the creator of a role
   -- (granted by the bootstrap superuser, OID 10, without INHERIT and SET), and
@@ -55,10 +56,15 @@ BEGIN
   FROM pg_catalog.pg_auth_members m
   JOIN pg_catalog.pg_roles r ON r.oid OPERATOR(pg_catalog.=) m.member
   LEFT JOIN (
+    -- The owner is the login that made the migrator: it alone holds the
+    -- creator's ADMIN on it, and it may make roles. Being a member is not
+    -- enough; a login someone else let in is refused below.
     SELECT min(x.member) AS member FROM pg_catalog.pg_auth_members x
     JOIN pg_catalog.pg_roles l ON l.oid OPERATOR(pg_catalog.=) x.member
     WHERE x.roleid = 'ductus_legal_migrator'::regrole
-    HAVING count(DISTINCT x.member) = 1 AND bool_and(l.rolcanlogin)
+      AND x.admin_option AND x.grantor = 10::oid AND NOT x.inherit_option AND NOT x.set_option
+      AND l.rolcanlogin AND l.rolcreaterole AND NOT l.rolsuper
+    HAVING count(DISTINCT x.member) = 1
   ) owner ON true
   WHERE m.roleid::regrole::text = ANY (legal_roles)
     AND CASE
