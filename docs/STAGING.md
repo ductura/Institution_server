@@ -21,6 +21,83 @@ Produkcija ostaje u `render.yaml` i [DEPLOY.md](DEPLOY.md); ovaj dokument je ne 
 
 `autoDeployTrigger: "off"` znači da push na granu ne objavljuje sam. Migracije pokrećeš ručno (korak 3), pa svaka objava ide redom: migracije, zatim **Manual Deploy** u Renderu.
 
+## Prijelaz staginga na `main` (DEMO-SRV-MAIN)
+
+Demo je do 10. 12. 2026. (Daniel 7. 12.). Staging se do sada objavljivao s `migracija/kopija-ductus-backend` (`55f7f2bf`), a `main` (`d74694ad`, provjereno 7. 12. 2026.) je otišao daleko ispred. Ovaj odjeljak je postupak i mjerenje prijelaza; ništa u njemu nije objavljeno ni migrirano (to radi samo Daniel). Dok ne kažeš, staging ostaje na migracijskoj grani.
+
+**Što `main` dodaje prema stagingu**
+
+- Migracije glavne baze: 44, sve iza vrha staginga (`20261221090000_session_idle_minutes`), niže redom. Nijedna migracija koja je već na stagingu nije izmijenjena ni preimenovana (D-91); migracije koje su samo na migracijskoj grani nema.
+- Migracije baze zapisa: 1 (`20261118030000_log_owner_separation`), uloge i provjera razdvajanja vlasnika; pokreće se kao `ductus_logs_migrator` u bazi `ductus_logs` i na stagingu prolazi.
+- Pravna baza: nema novih migracija (isti skup od dvije). Korak za pravnu bazu se ne ponavlja.
+
+```text
+20261221110000_pgboss_v48
+20261221120000_assignment_copy_rubric
+20261221130000_course_member_teacher_idx
+20261221140000_assignment_milestones
+20261221150000_assistant_practice_feedback
+20261221190000_upcoming_deadlines
+20261221200000_course_milestone_review
+20261221210000_collaboration_revision_request_due
+20261221220000_course_assignments_copy
+20261221230000_open_work_v4
+20261221240000_work_plan_version
+20261221260000_isvu_sync_status
+20261221270000_notification_questionnaire_opened
+20261221280000_teacher_open_course
+20261221290000_student_submitted_round
+20261221320000_exercise_rubric_publication
+20261221360000_exercise_rubric_definition
+20261221370000_docx_v4_import_revision_link
+20261221380000_izvor_potvrda_ukloni
+20261221420000_student_enrollments
+20261221430000_verzija_tocka
+20261221450000_consultation_record_confirmation
+20261221460000_operator_sessions_live
+20261221500000_komentar_potvrda
+20261221520000_komentar_vise_mjesta
+20261221530000_institution_branding
+20261221540000_student_reads_faculty_rules
+20261221550000_rok_poglavlja
+20261221560000_profil_alati
+20261221570000_rok_fakulteta
+20261221580000_notification_archive
+20261221590000_rok_fakulteta_v2
+20261221600000_rok_prijedlozi
+20261221610000_notification_archive_mentor
+20261221630000_student_assignment_progress
+20261221640000_me_pins
+20261221660000_evidence_owner_separation
+20261221670000_worker_evidence_log
+20261221690000_plan_term_aliases
+20261221700000_ai_purpose_reasons
+20261221710000_komentar_prijedlog
+20261221720000_course_page
+20261221740000_student_enrollments_semester
+20261221750000_course_passing_rules
+```
+
+**Provjereno na `main` @ `d74694ad`** (PostgreSQL 16, vlasnik baze `LOGIN CREATEROLE CREATEDB` bez superusera i bez `BYPASSRLS`, kao na Renderu; svi izmišljeni podaci):
+
+- Koraci 3 i 4 iz početnog stanja: uloge, `migrator.sql` i sve migracije glavne baze i baze zapisa prolaze.
+- Seed (korak 6) prolazi kao superuser, i drugi put bez novih redaka. Kao vlasnik bez superusera prvi dio prolazi, a puni seed prolazi uz jednu izmjenu opisanu u koraku 6 (provjera v4 u seedu traži pravo koje vlasnik nema); bez te izmjene pada.
+- `infra/web/render-staging-blueprint.test.ts` prolazi. Nije provjereno: stvarni deploy, `release:migrate` protiv Rendera i `docker build` slike lažnog OIDC-a (Daniel ili CI).
+
+**Što `main` nema, a migracijska grana ima** (ne gubi se prijelazom samo ako se prenese; sve je izvan putanje ovog zadatka, pa je prijavljeno orkestratoru kao otvoreno):
+
+- `render.staging.yaml` na `main` nema varijable `DUCTUS_KMS_PROVIDER`, `DUCTUS_KMS_KEY_ID`, `DUCTUS_KMS_REGION`, `AWS_ACCESS_KEY_ID` i `AWS_SECRET_ACCESS_KEY`, koje migracijska grana ima; ima `SENTRY_DSN`. Bez KMS varijabli `/ready` javlja `signing: nedostupno`, a commit rada 503 `signing`. Ako je usluga stvorena Blueprintom, nemoj je ponovno sinkronizirati iz `main` datoteke prije nego što se varijable vrate u nju; vrijednosti koje već stoje u Renderu ne dira i ne upisuj ih ponovno.
+- `scripts/staging/pravna-baza.sh` i `pravna-baza.sql` (jednokratno postavljanje pravne baze, već izvršeno 29. 11.) i dokumenti `docs/PRODUKCIJA.md`, `docs/PRVI-ADMINISTRATOR.md`, `docs/plan/PRODUKCIJA-INFRA.md` postoje samo na migracijskoj grani.
+- `render.staging.yaml` i njegov test i dalje traže granu `migracija/kopija-ductus-backend` (vidi „Otvoreno”).
+
+**Što Daniel radi za prijelaz, redom**
+
+1. Odluči o grani. Najmanja izmjena je u Renderu: usluge `ductura-institution-server-staging` i `ductura-fake-oidc-staging` → **Settings → Branch** → `main`. Ako Blueprint kasnije sinkroniziraš iz datoteke, grana se vraća na migracijsku (datoteka je još drži), pa ili ne sinkroniziraš ili se `render.staging.yaml` s testom prebaci na `main` zasebnim PR-om (prije toga u nju se vraćaju KMS varijable, vidi gore).
+2. Na računalu: repo na `main` @ commit koji ćeš objaviti, `pnpm install`. Migracije i kod moraju biti iz istog commita.
+3. Migriraj **prije** deploya, s `pnpm release:migrate` ([OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3): `--database main`, zatim `--database logs`. Skripta radi preflight prema knjizi, kopiju prije migracije, migraciju i provjeru `/api/v1/ready`; bez toga nema kopije za put natrag. Pravna baza se ne migrira.
+4. U Renderu **Manual Deploy** obje usluge na istom commitu `main`: prvo `ductura-fake-oidc-staging`, zatim `ductura-institution-server-staging`.
+5. Provjeri po koraku 7. Novi seed (administrator `demo-operater`, mentorstvo i praksa `demo-student`, kolegij za uvoz) postoji samo ako ga ponovno pustiš po koraku 6; seed je rerun-siguran i ništa ne briše.
+
 ## Što Daniel radi, redom
 
 Potrebno na računalu: repo `Institution_server` na točno onom commitu koji je objavljen na stagingu (grana iz Blueprinta, danas `migracija/kopija-ductus-backend`), jer migracije i kod moraju biti iz istog commita, `pnpm install` (daje `dbmate`), `psql` 15 ili noviji (zbog `\getenv`) i `perl`. Naredbe su za bash (Git Bash ili WSL na Windowsu) i pokreću se u korijenu repoa.
@@ -175,6 +252,8 @@ SQL
 
 `createrole_self_grant` vrijedi samo za tu jednu naredbu `CREATE ROLE`, pa `ductus_legal_app` vlasnik stvara bez SET i INHERIT. URL za Render slažeš kao za ostale baze: `postgres://ductura_stg_legal:<lozinka>@<interni-host>/ductus_legal`, zatim `unset STG_LEGAL_PASSWORD`. Jednokratni `scripts/staging/pravna-baza.sh` (samo na grani `migracija/kopija-ductus-backend`) se više ne koristi: nakon njega nitko ne može ponovno pokrenuti migrator (Otvoreno).
 
+**Postojeća pravna baza na stagingu** postavljena je jednokratnim postupkom bez superusera: `bash scripts/staging/pravna-baza.sh` (koraci i razlozi u zaglavlju skripte; skripta postoji na grani `migracija/kopija-ductus-backend`, ne na `main`, vidi „Prijelaz staginga na `main`”). Postavljena je 29. 11. 2026.: obje pravne migracije, 8/8 provjera vlasnika i 9/9 provjera aplikacijske prijave `ductura_stg_legal`. **Ograničenje:** poslije postavljanja nitko bez superusera ne može ponovno pokrenuti `ductus_legal_migrator`, pa nova pravna migracija na ovoj instanci traži novu instancu ili novu pravnu migraciju (pod „Otvoreno”). Na novom stagingu bez te baze `LEGAL_DATABASE_URL` ostaje prazan. Server pravnu bazu danas koristi samo u izvještaju stanja: `/api/v1/health` i `/api/v1/ready` odgovaraju 200 i bez nje.
+
 ### 5. Varijable usluge na Renderu
 
 Upisuješ ih u **ductura-institution-server-staging → Environment**, ovim redom: prvo prijave baza (korak 4), zatim adresa fronta (korak 2), zatim prijava.
@@ -187,7 +266,7 @@ Upisuješ ih u **ductura-institution-server-staging → Environment**, ovim redo
 | `AUTH_DATABASE_URL`                                             | prijava `ductura_stg_auth` u `ductura` (interni host)                                                                                                                                                                                                                                                 |
 | `LOGS_DATABASE_URL`                                             | prijava `ductura_stg_logs` u `ductus_logs` (interni host)                                                                                                                                                                                                                                             |
 | `LOGS_READER_DATABASE_URL`                                      | prazno dok vlasnik ne stvori prijavu člana `ductus_logs_reader` (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503                                                                                                                                                                                |
-| `LEGAL_DATABASE_URL`                                            | prijava `ductura_stg_legal` u `ductus_legal` (interni host, korak 4); prazno dok pravna baza nije postavljena                                                                                                                                                                                         |
+| `LEGAL_DATABASE_URL`                                            | prijava `ductura_stg_legal` u `ductus_legal` (interni host, korak 4); prazno dok pravna baza nije postavljena (postojeća pravna baza postoji, server je još ne koristi)                                                                                                                               |
 | `TRUSTED_PROXIES`                                               | `10.0.0.0/8`, privatna mreža Renderova proxyja ispred usluge                                                                                                                                                                                                                                          |
 | `DUCTURA_EDGE_IP_KEY`                                           | prazno; vrijednost postavlja samo Daniel, nikad agent (SRV-IP-LANAC)                                                                                                                                                                                                                                  |
 | `DUCTUS_AUTH_PROVIDER`                                          | `fake-oidc` dok vrijedi (b); `aai-eduhr` kad Srce izda testni klijent (STG-AAI)                                                                                                                                                                                                                       |
@@ -273,9 +352,40 @@ sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' -e '/^DO \$demo\$$/,$d' db/main
 psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -c "REVOKE ductus_identity, ductus_evidence FROM CURRENT_USER"
 ```
 
-Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje pri prvoj prijavi), ali nema administratora, potvrđenih nastavnika, kolegija ni zadataka. To je otvoreno pod „Otvoreno”.
+Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje pri prvoj prijavi), ali još nema administratora, potvrđenih nastavnika, kolegija ni zadataka. Njih daje demo blok seeda (od `DO $demo$` do kraja datoteke), pušten u **jednoj transakciji** s privremenim pravilom koje ulozi `ductus_identity` dopušta upis potvrde administratora u revizijski trag. Pravilo se briše prije `COMMIT`, pa ga nijedna druga sesija ne vidi; ako bilo što padne, vraća se sve, i pravilo i podaci.
 
-**Administrator ustanove na stagingu se ne može prijaviti ni nakon uspješnog seeda.** U seedu je administrator `demo-fakultet` račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj prima samo `demo-*` račune (STG-OIDC). Vidi „Otvoreno”.
+Na `main` seed u demo bloku ima provjeru da rad `demo-student` počinje od v4 revizije 0 (F4-V18-22-R10-SEED) i ona čita `evidence.document_checkpoint`, što uloga `ductus_identity` ne smije (`permission denied for schema evidence`, provjereno 7. 12. 2026.). To je samo provjera, ne upis, pa je naredba niže skida (`perl` staje ako je ne nađe); izmjena `seed.sql` je prijavljena orkestratoru jer datoteka nije u ovoj traci.
+
+```sh
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "GRANT ductus_identity, ductus_evidence, ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+{
+  echo "CREATE POLICY stg_seed_admin ON audit.teacher_role_event AS PERMISSIVE FOR INSERT TO ductus_identity WITH CHECK (role = 'admin');"
+  sed -n '/^DO \$demo\$$/,$p' db/main/local/seed.sql \
+    | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g or die "issuer not found\n";
+                 s{  IF NOT EXISTS \(SELECT 1 FROM evidence\.document_checkpoint c.*?  END IF;\n}{}s or die "v4 check not found\n"'
+  echo "RESET ROLE;"
+  echo "DROP POLICY stg_seed_admin ON audit.teacher_role_event;"
+} | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"
+```
+
+`ductus_identity` mora biti zadana uloga sesije (`PGOPTIONS`), ne `SET ROLE`: demo blok sam radi `RESET ROLE`, a pravilo i upis administratora trebaju upravo tu ulogu (vlasnika tablice). `RESET ROLE` prije `DROP POLICY` vraća ulogu koju je zadnji blok ostavio sa `SET LOCAL ROLE`. Poslije provjeri da tablica nosi samo svoje pravilo i prisilni RLS:
+
+```sh
+psql "$STG_MAIN_OWNER_URL" -At -c "SELECT string_agg(polname, ',') FROM pg_policy WHERE polrelid = 'audit.teacher_role_event'::regclass" \
+  -c "SELECT relforcerowsecurity FROM pg_class WHERE oid = 'audit.teacher_role_event'::regclass"
+# očekivano: teacher_role_event_owner i t
+```
+
+Drugo pokretanje ne dodaje ništa (blokovi provjeravaju postojeće retke). `REVOKE` pokreni i kad seed padne. Postupak je 7. 12. 2026. dvaput prošao na `main` @ `d74694ad` (vlasnik bez superusera, PostgreSQL 16).
+
+### 6b. Ključ potpisa u registru
+
+Server potpisuje potvrdu KMS-om, a zatim je provjerava ključem iz registra (`evidence.signing_key`) evidencijske domene ustanove. Bez upisanog ključa `POST /api/v1/evidence/open` vraća prazan `receiptKeys`, a `POST /api/v1/evidence/commit` odgovara 503 `signing` iako `/ready` javlja `signing: ok`. Postupak (čitanje javnog ključa KMS-a `aws kms get-public-key` i upis jednog retka u `evidence.signing_key`) je jednokratan i na stagingu je izvršen 29. 11. 2026.; ključ u registru ostaje kroz prijelaz na `main`, pa ga ne treba ponavljati dok se KMS ključ ne zamijeni. Cjelovite naredbe su u `docs/STAGING.md` na grani `migracija/kopija-ductus-backend` (odjeljak 6b); na `main` ih nije prenio nitko jer su izvan trake ovog zadatka.
+
+**Administrator ustanove na stagingu je `demo-operater`.** Seed ga uz račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test` (koji staging pružatelj namjerno odbija, STG-OIDC) postavlja za drugog administratora `demo-fakultet` (i mrežnog inženjera), pa se na stagingu prijavljuje s ulogom `institution_admin`. Nastavnik je `demo-teacher`, studentica `demo-student`.
 
 ### 7. Provjera
 
@@ -286,10 +396,10 @@ Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje 
 
 ## Otvoreno
 
-- **Grana staginga**: kod se razvija na `main` (#1062), a `render.staging.yaml` (obje usluge) i njegov test `infra/web/render-staging-blueprint.test.ts` još traže `migracija/kopija-ductus-backend`. Prelazak Blueprinta na `main` je jedna izmjena tih dviju datoteka i ovog dokumenta, uz Danielovu odluku i ručni **Manual Deploy**; do tada se promjene iz `main` moraju prenijeti na migracijsku granu prije objave na stagingu.
-- **Postojeća pravna baza na stagingu** (PROD-PRAVNA-MIGR): baza postavljena jednokratnim `scripts/staging/pravna-baza.sh` (grana `migracija/kopija-ductus-backend`) ne može primiti novu pravnu migraciju, jer vlasnik nije član `ductus_legal_migrator` i nema ADMIN nad njim. Za novu pravnu migraciju na stagingu pravnu bazu treba postaviti iznova standardnim postupkom iz koraka 4; uklanjanje starih pravnih uloga bez superusera traži vlasnikovu odluku (npr. nova instanca). Produkcija kreće odmah sa standardnim postupkom.
-- **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Treba provjeriti `rolbypassrls` vlasnika na Renderu; ako je `f`, demo na stagingu treba vlasnikovu odluku o načinu postavljanja prvog administratora.
-- **Administrator ustanove na stagingu** (STG-OIDC): subjekt administratora u seedu je `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj namjerno odbija `sim:*` račune, pa se na stagingu nitko ne prijavljuje kao administrator ustanove. Rješenje je zaseban zadatak: `demo-*` administratorski račun (npr. `demo-admin`) u `packages/test-fakes/oidc/accounts.ts` i usklađen subjekt u seedu. Obrazac `sim:*` se u stagingu ne otvara.
+- **Grana staginga**: kod se razvija na `main` (#1062), a `render.staging.yaml` (obje usluge) i njegov test `infra/web/render-staging-blueprint.test.ts` još traže `migracija/kopija-ductus-backend`. Prelazak Blueprinta na `main` je jedna izmjena tih dviju datoteka i ovog dokumenta, uz Danielovu odluku i ručni **Manual Deploy**; ista izmjena vraća KMS varijable koje `main` datoteka nema (vidi „Prijelaz staginga na `main`”). Do tada se promjene iz `main` na staging objavljuju promjenom grane usluge u Renderu.
+- **Postojeća pravna baza na stagingu** (B0.1, PROD-PRAVNA-MIGR): baza postavljena jednokratnim `scripts/staging/pravna-baza.sh` (grana `migracija/kopija-ductus-backend`) ne može primiti novu pravnu migraciju, jer vlasnik nije član `ductus_legal_migrator` i nema ADMIN nad njim. Za novu pravnu migraciju na stagingu pravnu bazu treba postaviti iznova standardnim postupkom iz koraka 4; uklanjanje starih pravnih uloga bez superusera traži vlasnikovu odluku (npr. nova instanca). Produkcija kreće odmah sa standardnim postupkom.
+- **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Vlasnik na Renderu ima `rolbypassrls = f`; staging seed to rješava privremenim pravilom u jednoj transakciji (korak 6). Za produkciju način postavljanja prvog administratora i dalje traži vlasnikovu odluku.
+- **Seed `v4` provjera** (DEMO-SRV-MAIN): provjera u demo bloku `db/main/local/seed.sql` čita `evidence.document_checkpoint` i pada za vlasnika bez superusera; korak 6 je zaobilazi izmjenom u cjevovodu. Trajno rješenje je izmjena seeda (zaseban zadatak, datoteka nije u traci ovog zadatka).
 - **Slika lažnog pružatelja se ne gradi u CI-ju**: `infra/fake-oidc/Dockerfile` provjeren je samo statički (`dockerfile.test.ts`) i ručnim ponavljanjem koraka; prvi stvarni `docker build` je na Renderu. Prije prvog deploya preporučen je ručni `docker build -f infra/fake-oidc/Dockerfile .`, a poslije zaseban CI korak gradnje bez objave slike.
 - **Lažni pružatelj na stagingu** (STG-OIDC): stanje (sesije, kodovi) drži u memoriji, a ključ potpisa stvara pri pokretanju. Svako ponovno pokretanje ili uspavljivanje usluge prekida otvorene prijave kod pružatelja; sesija u Ducturi ostaje, a nova prijava radi odmah. Na besplatnom planu Render uspavljuje uslugu nakon neaktivnosti, pa prva prijava nakon toga čeka buđenje.
 - **Pohrana dokaza rada**: potpisnik je na stagingu priključen (`/ready`: `signing: ok`), ali bez pohrane (D-08) `POST /api/v1/evidence/commit` odgovara 503 `storage`, pa studentsko pisanje ne sprema dokaze ([DEPLOY.md](DEPLOY.md)).
