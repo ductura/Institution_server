@@ -87,6 +87,47 @@ afterAll(async () => {
 const migrate = (steps: string[], migrator: string | null = "ductus_legal_migrator") =>
   migrateInRollback(legal, MIGRATION, migrator, steps);
 
+/** db/legal/local/migrator.sql without its own BEGIN and COMMIT, to run inside a test's transaction. */
+const BOOTSTRAP_BODY = (() => {
+  const sql = readFileSync(BOOTSTRAP, "utf8");
+  const begin = sql.indexOf("BEGIN;\n");
+  const commit = sql.lastIndexOf("COMMIT;");
+  if (begin < 0 || commit <= begin) throw new Error(`${BOOTSTRAP} has no BEGIN ... COMMIT`);
+  return sql.slice(begin + "BEGIN;\n".length, commit);
+})();
+
+/**
+ * PROD-PRAVNA-MIGR (owner exception to D-91, Ductus#2064 c.7483077255): the
+ * standard procedure of a managed instance (docs/STAGING.md step 4) inside a
+ * rolled-back transaction. `owner` stands for the instance owner (LOGIN
+ * CREATEROLE CREATEDB, no superuser): it owns the database, makes
+ * ductus_legal_migrator with createrole_self_grant = 'set, inherit' and runs
+ * migrator.sql, so PostgreSQL itself records its grants. The legal roles of
+ * the shared cluster are renamed out of the way first. `before` runs as the
+ * superuser just before migrator.sql, `after` just after; the steps end as
+ * the owner, which must then be able to SET ROLE to the migrator.
+ */
+function managed(owner: string, before: string[] = [], after: string[] = []): string[] {
+  return [
+    `ALTER ROLE ductus_legal_app RENAME TO w779_old_app_${suffix}`,
+    `ALTER ROLE ductus_legal_migrator RENAME TO w779_old_migrator_${suffix}`,
+    `CREATE ROLE ${owner} LOGIN CREATEROLE CREATEDB NOSUPERUSER NOBYPASSRLS`,
+    `ALTER DATABASE ductus_legal OWNER TO ${owner}`,
+    `ALTER TABLE public.schema_migrations OWNER TO ${owner}`,
+    `SET LOCAL ROLE ${owner}`,
+    "SET LOCAL createrole_self_grant = 'set, inherit'",
+    "CREATE ROLE ductus_legal_migrator NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS",
+    "RESET createrole_self_grant",
+    "RESET ROLE",
+    ...before,
+    `SET LOCAL ROLE ${owner}`,
+    BOOTSTRAP_BODY,
+    "RESET ROLE",
+    ...after,
+    `SET LOCAL ROLE ${owner}`,
+  ];
+}
+
 /** A login of the main cluster that inherits exactly `group` (or nothing). */
 async function login(label: string, group?: string): Promise<string> {
   const role = `w779_${label}_${suffix}`;
@@ -299,7 +340,7 @@ describe("the legal roles migration refuses a wrong cluster", () => {
     ["a member of the migrator", "GRANT ductus_legal_migrator TO ductus_app"],
     ["a group role in the app", "GRANT ductus_legal_app TO ductus_worker"],
   ])("stops on %s", async (_label, step) => {
-    await expect(migrate([step])).rejects.toThrow(/is not allowed: no ADMIN/);
+    await expect(migrate([step])).rejects.toThrow(/is not allowed: ADMIN only as the creator/);
   });
 
   it("stops when ductus_migrator made the legal roles itself", async () => {
@@ -313,7 +354,7 @@ describe("the legal roles migration refuses a wrong cluster", () => {
         "RESET ROLE",
         "ALTER DATABASE ductus_legal OWNER TO ductus_legal_migrator",
       ]),
-    ).rejects.toThrow(/is not allowed: no ADMIN/);
+    ).rejects.toThrow(/is not allowed: ADMIN only as the creator/);
   });
 
   // Finding 4: the main migrator may put a legal role into a main group.
@@ -372,6 +413,112 @@ describe("the legal roles migration refuses a wrong cluster", () => {
     await expect(migrateInRollback(main, MIGRATION, null, [])).rejects.toThrow(
       /run only as ductus_legal_migrator in ductus_legal/,
     );
+  });
+});
+
+describe("the instance owner of a managed database (PROD-PRAVNA-MIGR)", () => {
+  const owner = `w779_owner_${suffix}`;
+
+  it("provisions and migrates as on staging and production: the owner made the roles and may SET ROLE to the migrator", async () => {
+    await expect(migrate(managed(owner), "ductus_legal_migrator")).resolves.toBeUndefined();
+  });
+
+  it("PostgreSQL records ADMIN from creating each role and the owner's own SET, INHERIT on the migrator", async () => {
+    const client = await legal.connect();
+    try {
+      await client.query("BEGIN");
+      for (const step of managed(owner)) await client.query(step);
+      await client.query("RESET ROLE");
+      const { rows } = await client.query(
+        `SELECT m.roleid::regrole::text AS role, m.grantor::regrole::text AS grantor,
+                m.admin_option AS admin, m.inherit_option AS inherit, m.set_option AS set
+         FROM pg_catalog.pg_auth_members m
+         WHERE m.member::regrole::text = $1 ORDER BY 1, 3 DESC`,
+        [owner],
+      );
+      const { rows: bootstrap } = await client.query("SELECT 10::regrole::text AS name");
+      const superuser = (bootstrap[0] as { name: string }).name;
+      expect(rows).toEqual([
+        { role: "ductus_legal_app", grantor: superuser, admin: true, inherit: false, set: false },
+        {
+          role: "ductus_legal_migrator",
+          grantor: superuser,
+          admin: true,
+          inherit: false,
+          set: false,
+        },
+        { role: "ductus_legal_migrator", grantor: owner, admin: false, inherit: true, set: true },
+      ]);
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
+  });
+
+  it.each([
+    [
+      "a second login in the migrator",
+      [
+        `CREATE ROLE w779_second_${suffix} LOGIN`,
+        `GRANT ductus_legal_migrator TO w779_second_${suffix} WITH SET TRUE`,
+      ],
+    ],
+    [
+      "a group role in the migrator",
+      ["GRANT ductus_legal_migrator TO ductus_app WITH INHERIT FALSE, SET TRUE"],
+    ],
+    [
+      "ADMIN on the app that also lets the owner SET ROLE",
+      [`GRANT ductus_legal_app TO ${owner} WITH SET TRUE`],
+    ],
+    [
+      "ADMIN on the app for the main migrator",
+      ["GRANT ductus_legal_app TO ductus_migrator WITH ADMIN TRUE, INHERIT FALSE, SET FALSE"],
+    ],
+    [
+      "ADMIN on the app that the owner hands to another login",
+      [
+        `CREATE ROLE w779_admin_${suffix} LOGIN`,
+        `SET LOCAL ROLE ${owner}`,
+        `GRANT ductus_legal_app TO w779_admin_${suffix} WITH ADMIN TRUE, INHERIT FALSE, SET FALSE`,
+        "RESET ROLE",
+      ],
+    ],
+    [
+      "a group role in the app, granted by the owner",
+      [`SET LOCAL ROLE ${owner}`, "GRANT ductus_legal_app TO ductus_worker", "RESET ROLE"],
+    ],
+  ] as const)("the migration stops on %s", async (_label, extra) => {
+    await expect(migrate(managed(owner, [], [...extra]))).rejects.toThrow(
+      /is not allowed: ADMIN only as the creator/,
+    );
+  });
+
+  it("the provisioning file stops on a second login in the migrator", async () => {
+    await expect(
+      migrate(
+        managed(owner, [
+          `CREATE ROLE w779_second_${suffix} LOGIN`,
+          `GRANT ductus_legal_migrator TO w779_second_${suffix} WITH SET TRUE`,
+        ]),
+      ),
+    ).rejects.toThrow(/is not allowed: ADMIN only as the creator/);
+  });
+
+  it("stops when the main migrator made the legal migrator with createrole_self_grant", async () => {
+    await expect(
+      migrate([
+        `ALTER ROLE ductus_legal_app RENAME TO w779_old_app_${suffix}`,
+        `ALTER ROLE ductus_legal_migrator RENAME TO w779_old_migrator_${suffix}`,
+        "SET LOCAL ROLE ductus_migrator",
+        "SET LOCAL createrole_self_grant = 'set, inherit'",
+        "CREATE ROLE ductus_legal_migrator NOLOGIN",
+        "RESET createrole_self_grant",
+        "CREATE ROLE ductus_legal_app NOLOGIN",
+        "RESET ROLE",
+        "ALTER DATABASE ductus_legal OWNER TO ductus_legal_migrator",
+      ]),
+    ).rejects.toThrow(/is not allowed: ADMIN only as the creator/);
   });
 });
 

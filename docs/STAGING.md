@@ -30,7 +30,7 @@ Koraci 3, 4 i 6 postoje i kao jedna skripta: `bash scripts/staging/baze.sh 3|4|6
 ### 1. Render: Blueprint
 
 1. **New → Blueprint**, repo `ductura/Institution_server`, grana `migracija/kopija-ductus-backend`, **Blueprint Path** `render.staging.yaml`.
-2. Render stvori uslugu i obje baze i traži vrijednosti varijabli sa `sync: false`. Upiši ih po tablici u koraku 5; one koje još nemaš (prijave baza, adresa fronta) upiši kad ih dobiješ u koracima 2 do 4. Prazne ostaju `LEGAL_DATABASE_URL` i `EVIDENCE_STORAGE_DOMAINS`.
+2. Render stvori uslugu i obje baze i traži vrijednosti varijabli sa `sync: false`. Upiši ih po tablici u koraku 5; one koje još nemaš (prijave baza, adresa fronta) upiši kad ih dobiješ u koracima 2 do 4. Prazni ostaju `EVIDENCE_STORAGE_DOMAINS` i, dok pravna baza nije postavljena (korak 4), `LEGAL_DATABASE_URL`.
 3. Prvi deploy pada (server bez ispravnog `APP_DATABASE_URL` izlazi s kodom 78) dok ne napraviš korake 3 i 4. To je očekivano.
 4. Zapiši adresu usluge, npr. `https://ductura-institution-server-staging.onrender.com`, i za obje baze **External Database URL** (URL vlasnika baze). URL vlasnika služi samo za korake 3 i 4 s tvog računala; nikad ne ide u varijable usluge.
 
@@ -149,7 +149,31 @@ SQL
 
 Iz toga slažeš URL-ove za Render: korisnik i lozinka prijave, host je **Internal** host baze iz Rendera (promet ostaje u Renderovoj mreži), baza `ductus` ili `ductus_logs`, npr. `postgres://ductura_stg_app:<lozinka>@<interni-host>/ductus`. Zatim `unset STG_APP_PASSWORD STG_AUTH_PASSWORD STG_LOGS_PASSWORD`.
 
-**Pravna baza `ductus_legal` na stagingu se ne stvara.** Na upravljanoj bazi bez superusera ne može se postaviti: `db/legal/local/migrator.sql` i migracija `db/legal/migrations/20261115130000_roles.sql` odbijaju svako članstvo u `ductus_legal_migrator` i svaki ADMIN nad pravnim ulogama, a vlasnik koji ih stvori dobiva ADMIN, i bez članstva ne može pokrenuti migracije kao `ductus_legal_migrator`. Provjereno probom (niže). Server danas pravnu bazu koristi samo u izvještaju stanja: `LEGAL_DATABASE_URL` ostaje prazan, `/api/v1/health` i `/api/v1/ready` odgovaraju 200. Otvoreno je pod „Otvoreno”.
+**Pravna baza `ductus_legal`** je u instanci glavne baze i postavlja se istim standardnim postupkom (PROD-PRAVNA-MIGR): vlasnik na istoj instanci stvori bazu `ductus_legal`, sam stvori `ductus_legal_migrator` sa SET i INHERIT, pokrene `db/legal/local/migrator.sql` (stvara `ductus_legal_app` i predaje bazu migratoru), zatim migracije kao `ductus_legal_migrator` i jednu prijavu, člana `ductus_legal_app`. Na novoj bazi shema `public` već pripada `pg_database_owner`.
+
+Vlasnik pri stvaranju uloga dobiva ADMIN nad njima (PostgreSQL 16, dodjela bootstrap superusera bez SET i INHERIT). Prva pravna migracija (`db/legal/migrations/20261115130000_roles.sql`) i `migrator.sql` dopuštaju ADMIN samo u tom obliku i samo vlasniku, koji je jedini član migratora i mora biti prijava (vlasnička iznimka od D-91, Daniel 7. 12. 2026., Ductus#2064 c.7483077255). Drugi član migratora, grupna uloga u `ductus_legal_app` ili ADMIN bilo koga drugog zaustavlja i migraciju i `migrator.sql`. Svaka sljedeća objava migrira se s `pnpm release:migrate --database legal` ([OPERATIONS.md](OPERATIONS.md) §4.1).
+
+```sh
+# URL vlasnika iz koraka 3, s imenom baze /ductus_legal umjesto /ductura.
+export STG_LEGAL_OWNER_URL='postgres://...frankfurt-postgres.render.com/ductus_legal?sslmode=require'
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -q -f db/legal/local/create-database.sql
+psql "$STG_LEGAL_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "SET createrole_self_grant = 'set, inherit'" \
+  -c "CREATE ROLE ductus_legal_migrator NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS"
+psql "$STG_LEGAL_OWNER_URL" -v ON_ERROR_STOP=1 -q -f db/legal/local/migrator.sql
+node scripts/db/migrate-locked.ts --database legal --url "$STG_LEGAL_OWNER_URL&role=ductus_legal_migrator"
+
+export MSYS2_ENV_CONV_EXCL='STG_APP_PASSWORD;STG_AUTH_PASSWORD;STG_LOGS_PASSWORD;STG_LEGAL_PASSWORD'
+read -rs STG_LEGAL_PASSWORD && export STG_LEGAL_PASSWORD
+psql "$STG_LEGAL_OWNER_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+\getenv legal_password STG_LEGAL_PASSWORD
+CREATE ROLE ductura_stg_legal LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+SELECT format('ALTER ROLE ductura_stg_legal PASSWORD %L', :'legal_password') \gexec
+GRANT ductus_legal_app TO ductura_stg_legal WITH INHERIT TRUE, SET FALSE;
+SQL
+```
+
+`createrole_self_grant` vrijedi samo za tu jednu naredbu `CREATE ROLE`, pa `ductus_legal_app` vlasnik stvara bez SET i INHERIT. URL za Render slažeš kao za ostale baze: `postgres://ductura_stg_legal:<lozinka>@<interni-host>/ductus_legal`, zatim `unset STG_LEGAL_PASSWORD`. Jednokratni `scripts/staging/pravna-baza.sh` (samo na grani `migracija/kopija-ductus-backend`) se više ne koristi: nakon njega nitko ne može ponovno pokrenuti migrator (Otvoreno).
 
 ### 5. Varijable usluge na Renderu
 
@@ -163,7 +187,7 @@ Upisuješ ih u **ductura-institution-server-staging → Environment**, ovim redo
 | `AUTH_DATABASE_URL`                                             | prijava `ductura_stg_auth` u `ductura` (interni host)                                                                                                                                                                                                                                                 |
 | `LOGS_DATABASE_URL`                                             | prijava `ductura_stg_logs` u `ductus_logs` (interni host)                                                                                                                                                                                                                                             |
 | `LOGS_READER_DATABASE_URL`                                      | prazno dok vlasnik ne stvori prijavu člana `ductus_logs_reader` (DAN-843-2); bez nje `GET /api/v1/ops/events` daje 503                                                                                                                                                                                |
-| `LEGAL_DATABASE_URL`                                            | prazno (pravna baza se na stagingu ne stvara)                                                                                                                                                                                                                                                         |
+| `LEGAL_DATABASE_URL`                                            | prijava `ductura_stg_legal` u `ductus_legal` (interni host, korak 4); prazno dok pravna baza nije postavljena                                                                                                                                                                                         |
 | `TRUSTED_PROXIES`                                               | `10.0.0.0/8`, privatna mreža Renderova proxyja ispred usluge                                                                                                                                                                                                                                          |
 | `DUCTURA_EDGE_IP_KEY`                                           | prazno; vrijednost postavlja samo Daniel, nikad agent (SRV-IP-LANAC)                                                                                                                                                                                                                                  |
 | `DUCTUS_AUTH_PROVIDER`                                          | `fake-oidc` dok vrijedi (b); `aai-eduhr` kad Srce izda testni klijent (STG-AAI)                                                                                                                                                                                                                       |
@@ -262,7 +286,7 @@ Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje 
 ## Otvoreno
 
 - **Grana staginga**: kod se razvija na `main` (#1062), a `render.staging.yaml` (obje usluge) i njegov test `infra/web/render-staging-blueprint.test.ts` još traže `migracija/kopija-ductus-backend`. Prelazak Blueprinta na `main` je jedna izmjena tih dviju datoteka i ovog dokumenta, uz Danielovu odluku i ručni **Manual Deploy**; do tada se promjene iz `main` moraju prenijeti na migracijsku granu prije objave na stagingu.
-- **Pravna baza na upravljanoj bazi** (B0.1): `ductus_legal` se bez superusera ne može postaviti s današnjim `db/legal/local/migrator.sql` i prvom pravnom migracijom. Treba odluka kako se pravna baza provizionira na Renderu (zaseban zadatak trake S-B; migracija koja je već na bazi se ne mijenja, D-91).
+- **Postojeća pravna baza na stagingu** (PROD-PRAVNA-MIGR): baza postavljena jednokratnim `scripts/staging/pravna-baza.sh` (grana `migracija/kopija-ductus-backend`) ne može primiti novu pravnu migraciju, jer vlasnik nije član `ductus_legal_migrator` i nema ADMIN nad njim. Za novu pravnu migraciju na stagingu pravnu bazu treba postaviti iznova standardnim postupkom iz koraka 4; uklanjanje starih pravnih uloga bez superusera traži vlasnikovu odluku (npr. nova instanca). Produkcija kreće odmah sa standardnim postupkom.
 - **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Treba provjeriti `rolbypassrls` vlasnika na Renderu; ako je `f`, demo na stagingu treba vlasnikovu odluku o načinu postavljanja prvog administratora.
 - **Administrator ustanove na stagingu** (STG-OIDC): subjekt administratora u seedu je `sim:nastavnik:demo-admin@demo.ductus.test`, a staging pružatelj namjerno odbija `sim:*` račune, pa se na stagingu nitko ne prijavljuje kao administrator ustanove. Rješenje je zaseban zadatak: `demo-*` administratorski račun (npr. `demo-admin`) u `packages/test-fakes/oidc/accounts.ts` i usklađen subjekt u seedu. Obrazac `sim:*` se u stagingu ne otvara.
 - **Slika lažnog pružatelja se ne gradi u CI-ju**: `infra/fake-oidc/Dockerfile` provjeren je samo statički (`dockerfile.test.ts`) i ručnim ponavljanjem koraka; prvi stvarni `docker build` je na Renderu. Prije prvog deploya preporučen je ručni `docker build -f infra/fake-oidc/Dockerfile .`, a poslije zaseban CI korak gradnje bez objave slike.
@@ -276,4 +300,5 @@ Prijava tada radi za sve `demo-*` račune lažnog pružatelja (korisnik nastaje 
 
 - `infra/web/render-staging-blueprint.test.ts` provjerava: jednu Docker uslugu produkcijske faze s granom `migracija/kopija-ductus-backend`, bez `dockerTarget` i bez automatske objave; da svaka varijabla nosi samo ime (`sync: false`); da su navedene sve varijable `render.yaml` i staging varijabla; da nijedna nije prekidač lokalnog rada ili testova; da su baze u regiji usluge, na glavnoj verziji PostgreSQL-a iz CI-ja, a imena različita od produkcijskih; da produkcijski `render.yaml` ne navodi staging varijablu; da je svaka varijabla opisana u ovom dokumentu; i da je lažni OIDC pružatelj zasebna usluga `ductura-fake-oidc-staging` iz `infra/fake-oidc/Dockerfile` na istoj grani i u istoj regiji, s četiri varijable bez vrijednosti, kojoj produkcijski `render.yaml` ne zna ime.
 - `infra/fake-oidc/dockerfile.test.ts` provjerava sliku pružatelja: osnovna slika kao `infra/web/Dockerfile` (digest), fiksan `DUCTURA_DEPLOYMENT=staging`, bez tajni, bez `NODE_ENV` i `.env*`, ovisnosti samo iz lockfilea, korisnik `node`. Pravila staging načina provjeravaju `packages/test-fakes/oidc/staging.test.ts` i `staging.integration.test.ts`.
-- Proba koraka 3, 4 i 6 (23. 11. 2026., PostgreSQL 16, dva klastera, vlasnik `LOGIN CREATEROLE CREATEDB` bez superusera, kao na Renderu): uloge i sve migracije glavne baze i baze zapisa prolaze, i drugo pokretanje migracija; prijave se spajaju; `db/legal/local/migrator.sql` pada na članstvu u `ductus_legal_migrator`; seed prolazi dva puta samo uz `BYPASSRLS`, a bez njega prvi dio prolazi i demo blok pada na `teacher_role_event`; `pnpm build` i `node dist/server.js` s tim prijavama i praznim `LEGAL_DATABASE_URL` i `EVIDENCE_STORAGE_DOMAINS` odgovaraju 200 na `/api/v1/health` i `/api/v1/ready`.
+- Proba pravne baze (7. 12. 2026., PROD-PRAVNA-MIGR, PostgreSQL 16, vlasnik `LOGIN CREATEROLE CREATEDB` bez superusera): `create-database.sql`, `ductus_legal_migrator` sa `createrole_self_grant`, `migrator.sql` i `migrate-locked.ts --database legal` prolaze, i drugo pokretanje; drugi član migratora zaustavlja `migrator.sql`. Isti postupak u transakciji pokriva `tests/db/legal-database.integration.test.ts`, a pravilo članstva `db/legal/tests/000-roles.sql`.
+- Proba koraka 3, 4 i 6 (23. 11. 2026., PostgreSQL 16, dva klastera, vlasnik `LOGIN CREATEROLE CREATEDB` bez superusera, kao na Renderu): uloge i sve migracije glavne baze i baze zapisa prolaze, i drugo pokretanje migracija; prijave se spajaju; `db/legal/local/migrator.sql` je tada padao na članstvu u `ductus_legal_migrator` (od PROD-PRAVNA-MIGR prolazi, proba niže); seed prolazi dva puta samo uz `BYPASSRLS`, a bez njega prvi dio prolazi i demo blok pada na `teacher_role_event`; `pnpm build` i `node dist/server.js` s tim prijavama i praznim `LEGAL_DATABASE_URL` i `EVIDENCE_STORAGE_DOMAINS` odgovaraju 200 na `/api/v1/health` i `/api/v1/ready`.

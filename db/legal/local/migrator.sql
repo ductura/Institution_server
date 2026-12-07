@@ -1,20 +1,22 @@
--- Local and CI stack only (compose.yaml, service postgres-main); `pnpm
--- db:migrate:legal` runs it in ductus_legal, after create-database.sql and
--- before dbmate. It stands in for the provisioning staging and production get
--- in B0.1 (S-1F-c a2, DAN-779), as db/logs/local/migrator.sql does for the
--- logs database: the roles of the legal database exist before the first
--- migration and the migrator owns the database. Run it again at any time: a
--- role that is already right stays.
+-- `pnpm db:migrate:legal` runs it in ductus_legal, after create-database.sql
+-- and before dbmate, locally and in CI (compose.yaml, service postgres-main)
+-- as the compose superuser. On a managed instance without a superuser
+-- (staging, production: B0.1) the instance owner runs it, after it has made
+-- ductus_legal_migrator itself with createrole_self_grant = 'set, inherit',
+-- exactly as for ductus_migrator and ductus_logs_migrator (docs/STAGING.md
+-- step 4; S-1F-c a2, DAN-779; PROD-PRAVNA-MIGR). The roles of the legal
+-- database exist before the first migration and the migrator owns the
+-- database. Run it again at any time: a role that is already right stays.
 --
 -- Unlike ductus_migrator, no role here has CREATEROLE: the roles are made
 -- only here (B0.1), and the migrations only check them. No role has LOGIN;
 -- logins join a group role later, so no password lives in this file.
 --
--- It runs as a superuser in a database the migrator owns, and an owner can
--- set the database's search_path and put functions in public. So nothing
--- here resolves through search_path: it is pg_catalog only for this one
--- transaction (SET LOCAL, so the session keeps its own), and every call is
--- qualified.
+-- It runs as a superuser or as the instance owner in a database the migrator
+-- owns, and an owner can set the database's search_path and put functions in
+-- public. So nothing here resolves through search_path: it is pg_catalog only
+-- for this one transaction (SET LOCAL, so the session keeps its own), and
+-- every call is qualified.
 BEGIN;
 SET LOCAL search_path = pg_catalog;
 DO $$
@@ -53,18 +55,34 @@ BEGIN
   IF FOUND THEN
     RAISE EXCEPTION 'role % is a member of another role', role_name;
   END IF;
-  -- Nobody may administer a legal role (in PostgreSQL 16 a CREATEROLE role
-  -- that made one does, ductus_migrator among them), nobody may be a member
-  -- of the migrator, and only logins may join the app: a group role would
-  -- hand the app's rights to all its members.
+  -- Who may hold a legal role: the rule of the roles migration
+  -- (db/legal/migrations/20261115130000_roles.sql; owner exception to D-91,
+  -- Ductus#2064 c.7483077255). The migrator has at most one member, a login:
+  -- the instance owner, who made it and may SET ROLE to it. ADMIN only in the
+  -- form PostgreSQL 16 gives the creator of a role (granted by the bootstrap
+  -- superuser, OID 10, without INHERIT and SET), and only to that member, so
+  -- ductus_migrator never administers a legal role. Only logins in the app.
   SELECT m.roleid::regrole::text || ' by ' || m.member::regrole::text INTO role_name
   FROM pg_catalog.pg_auth_members m
   JOIN pg_catalog.pg_roles r ON r.oid OPERATOR(pg_catalog.=) m.member
-  WHERE m.roleid::regrole::text = ANY (legal_roles)
-    AND (m.admin_option OR m.roleid::regrole::text = 'ductus_legal_migrator' OR NOT r.rolcanlogin)
+  LEFT JOIN (
+    SELECT pg_catalog.min(x.member) AS member FROM pg_catalog.pg_auth_members x
+    JOIN pg_catalog.pg_roles l ON l.oid OPERATOR(pg_catalog.=) x.member
+    WHERE x.roleid OPERATOR(pg_catalog.=) 'ductus_legal_migrator'::pg_catalog.regrole
+    HAVING pg_catalog.count(DISTINCT x.member) OPERATOR(pg_catalog.=) 1 AND pg_catalog.bool_and(l.rolcanlogin)
+  ) owner ON true
+  WHERE m.roleid::regrole::text OPERATOR(pg_catalog.=) ANY (legal_roles)
+    AND CASE
+      WHEN m.admin_option THEN
+        owner.member IS NULL OR m.member OPERATOR(pg_catalog.<>) owner.member
+        OR m.grantor OPERATOR(pg_catalog.<>) 10::pg_catalog.oid OR m.inherit_option OR m.set_option
+      WHEN m.roleid::regrole::text OPERATOR(pg_catalog.=) 'ductus_legal_migrator' THEN
+        owner.member IS NULL OR m.member OPERATOR(pg_catalog.<>) owner.member
+      ELSE NOT r.rolcanlogin
+    END
   LIMIT 1;
   IF FOUND THEN
-    RAISE EXCEPTION 'grant of % is not allowed: no ADMIN, no member of the migrator, only logins in the app', role_name;
+    RAISE EXCEPTION 'grant of % is not allowed: ADMIN only as the creator gets it, one login in the migrator, only logins in the app', role_name;
   END IF;
 
   EXECUTE pg_catalog.format('ALTER DATABASE %I OWNER TO ductus_legal_migrator', pg_catalog.current_database());

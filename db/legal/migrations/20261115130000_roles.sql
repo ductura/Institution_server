@@ -40,18 +40,38 @@ BEGIN
   IF FOUND THEN
     RAISE EXCEPTION 'role % is a member of another role', role_name;
   END IF;
-  -- Nobody may administer a legal role (in PostgreSQL 16 a CREATEROLE role
-  -- that made one does, ductus_migrator among them), nobody may be a member
-  -- of the migrator, and only logins may join the app: a group role would
-  -- hand the app's rights to all its members.
+  -- Who may hold a legal role (owner exception to D-91, Daniel 7. 12. 2026.,
+  -- Ductus#2064 c.7483077255). The migrator has at most one member, a login:
+  -- the owner of a managed instance (B0.1), who makes ductus_legal_migrator
+  -- itself with createrole_self_grant = 'set, inherit' and so may SET ROLE to
+  -- it and run the migrations, as the main database does. Where a superuser
+  -- provisions (locally, CI) the migrator has no member at all. ADMIN on a
+  -- legal role only in the one form PostgreSQL 16 gives the creator of a role
+  -- (granted by the bootstrap superuser, OID 10, without INHERIT and SET), and
+  -- only to that member: so ductus_migrator, which may make roles too, never
+  -- administers one. Only logins may join the app: a group role would hand
+  -- the app's rights to all its members.
   SELECT m.roleid::regrole::text || ' by ' || m.member::regrole::text INTO role_name
   FROM pg_catalog.pg_auth_members m
   JOIN pg_catalog.pg_roles r ON r.oid OPERATOR(pg_catalog.=) m.member
+  LEFT JOIN (
+    SELECT min(x.member) AS member FROM pg_catalog.pg_auth_members x
+    JOIN pg_catalog.pg_roles l ON l.oid OPERATOR(pg_catalog.=) x.member
+    WHERE x.roleid = 'ductus_legal_migrator'::regrole
+    HAVING count(DISTINCT x.member) = 1 AND bool_and(l.rolcanlogin)
+  ) owner ON true
   WHERE m.roleid::regrole::text = ANY (legal_roles)
-    AND (m.admin_option OR m.roleid::regrole::text = 'ductus_legal_migrator' OR NOT r.rolcanlogin)
+    AND CASE
+      WHEN m.admin_option THEN
+        owner.member IS NULL OR m.member <> owner.member OR m.grantor <> 10::oid
+        OR m.inherit_option OR m.set_option
+      WHEN m.roleid::regrole::text = 'ductus_legal_migrator' THEN
+        owner.member IS NULL OR m.member <> owner.member
+      ELSE NOT r.rolcanlogin
+    END
   LIMIT 1;
   IF FOUND THEN
-    RAISE EXCEPTION 'grant of % is not allowed: no ADMIN, no member of the migrator, only logins in the app', role_name;
+    RAISE EXCEPTION 'grant of % is not allowed: ADMIN only as the creator gets it, one login in the migrator, only logins in the app', role_name;
   END IF;
 
   IF (SELECT datdba::regrole::text FROM pg_catalog.pg_database WHERE datname = current_database())
