@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.1",
-    "asn1js": "4.0.0",
-    "oidc-provider": "9.12.2",
+    "asn1js": "4.1.0",
+    "oidc-provider": "9.16.0",
     "pkijs": "4.0.1"
   }
 }
