@@ -48,6 +48,30 @@ services:
         sync: false
       - key: EVIDENCE_STORAGE_DOMAINS
         sync: false
+      # The credentials of the storage domain named in EVIDENCE_STORAGE_DOMAINS
+      # (accessKeyIdVar, secretAccessKeyVar). Only names matching EVIDENCE_S3_*
+      # are read (server/external/storage/evidence-storage-config.ts); a second
+      # domain adds its own pair.
+      - key: EVIDENCE_S3_PROD_KEY_ID
+        sync: false
+      - key: EVIDENCE_S3_PROD_SECRET
+        sync: false
+      # The institution's signing key in AWS KMS (D-71): all three or none
+      # (server/settings/kms.ts). Without them the signer refuses and a work
+      # commit answers 503 signing.
+      - key: DUCTUS_KMS_PROVIDER
+        sync: false
+      - key: DUCTUS_KMS_KEY_ID
+        sync: false
+      - key: DUCTUS_KMS_REGION
+        sync: false
+      # Read by the AWS SDK of the signer's client (evidence-deps.ts): an IAM
+      # user that may only Sign, Verify, GetPublicKey and DescribeKey on that
+      # one key, never an administrator key.
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
       # Error monitoring (GlitchTip EU or Sentry); declared without a value.
       # Unset, the server reports nothing and opens no connection.
       - key: SENTRY_DSN
