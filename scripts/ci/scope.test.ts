@@ -1,9 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { ciProfile, classifyDiff, DOCS_ONLY_PATHS, isOrdinaryDoc, jobsFor } from "./index.ts";
+import {
+  ciProfile,
+  classifyDiff,
+  DOCS_ONLY_PATHS,
+  isDatabaseFreeTest,
+  isOrdinaryDoc,
+  jobsFor,
+} from "./index.ts";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const ZERO = "0".repeat(40);
 const SHA = "a".repeat(40);
@@ -315,5 +326,229 @@ describe("ciProfile on real commits", () => {
 
   it("an unknown commit throws instead of passing as docs", () => {
     expect(() => pr(base, "b".repeat(40))).toThrow();
+  });
+});
+
+// CI-BRZ-SRV-DB-OPSEG: nodb, every leg of checks without the database job.
+const UNIT = "server/http/assignment-copy/copy.test.ts";
+const PGLITE = "server/http/rate-limit.integration.test.ts";
+
+describe("isDatabaseFreeTest: test files the database job never loads", () => {
+  it.each([
+    [UNIT],
+    [PGLITE],
+    ["server/domain/x.property.test.ts"],
+    ["tests/lint/dynamic-load.test.ts"],
+    ["tests/contracts/contract-only.test.ts"],
+    ["packages/contracts/x.test.ts"],
+    ["locales/hr.test.ts"],
+    ["scripts/forbidden-terms/scan.test.ts"],
+    ["server/x.PG.integration.test.tsx.test.ts"],
+  ])("%s is database-free", (path) => {
+    expect(isDatabaseFreeTest(path)).toBe(true);
+  });
+
+  it.each([
+    // The database job's own tests and the areas it reads.
+    ["server/http/notifications-archive.pg.integration.test.ts"],
+    ["server/http/x.PG.Integration.Test.ts"],
+    ["tests/sistem/x.pg.integration.test.ts"],
+    ["tests/db/database-access.test.ts"],
+    ["tests/db/aai-login.integration.test.ts"],
+    ["Tests/DB/x.test.ts"],
+    ["db/main/tests/x.test.ts"],
+    ["server/database/with-actor.test.ts"],
+    ["test-support/database/create-test-database.test.ts"],
+    ["scripts/ci/scope.test.ts"],
+    ["scripts/db/x.test.ts"],
+    ["scripts/stack/x.test.ts"],
+    ["scripts/operations/migration-drill/x.test.ts"],
+    ["packages/test-fakes/oidc/x.test.ts"],
+    [".github/workflows/x.test.ts"],
+    // Not a test file.
+    ["server/server.ts"],
+    ["server/http/x.test.tsx"],
+    ["server/http/x.test.ts.snap"],
+    ["server/http/__snapshots__/x.test.ts.snap"],
+    ["server/http/x.test.js"],
+    ["server/http/x.spec.ts"],
+    ["server/http/test.ts"],
+    ["vitest.config.ts"],
+    ["package.json"],
+    // Path variants.
+    [".test.ts"],
+    ["server/.test.ts"],
+    ["./server/x.test.ts"],
+    ["/server/x.test.ts"],
+    ["server//x.test.ts"],
+    ["server/../db/x.test.ts"],
+    ["server/./x.test.ts"],
+    ["server\\x.test.ts"],
+    ["server/x.test.ts "],
+    [" server/x.test.ts"],
+    ["server/x .test.ts"],
+    ["server/x.test.ts\n"],
+    ["server/x\u0000.test.ts"],
+    ["server/x\u00a0.test.ts"],
+    ["server/x.test.ts/"],
+    [""],
+  ])("%j is not database-free", (path) => {
+    expect(isDatabaseFreeTest(path)).toBe(false);
+  });
+
+  it("non-strings are not test files", () => {
+    for (const value of [undefined, null, 1, {}, [UNIT], new String(UNIT)]) {
+      expect(isDatabaseFreeTest(value)).toBe(false);
+    }
+  });
+
+  it("vitest still finds the database job's tests only where scope looks", () => {
+    const config = readFileSync(resolve(ROOT, "vitest.config.ts"), "utf8");
+    expect(config).toContain('const DATABASE = "tests/db/**/*.integration.test.ts";');
+    expect(config).toContain("const PG = `${DIRS}/**/*.pg.integration.test.ts`;");
+  });
+
+  // What makes another test file unreachable: no tracked file imports one.
+  // preProcessFile reads real import/export/require/import() specifiers, not
+  // the text inside string literals (the lint fixtures in tests/lint).
+  it("no tracked file imports a test file", () => {
+    const files = execFileSync(
+      "git",
+      ["ls-files", "-z", "--", "*.ts", "*.mts", "*.cts", "*.js", "*.mjs", "*.cjs", "*.tsx"],
+      {
+        cwd: ROOT,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    )
+      .split("\0")
+      .filter(Boolean);
+    expect(files.length).toBeGreaterThan(1000);
+    const offenders: string[] = [];
+    for (const file of files) {
+      const { importedFiles } = ts.preProcessFile(
+        readFileSync(resolve(ROOT, file), "utf8"),
+        true,
+        true,
+      );
+      for (const { fileName } of importedFiles) {
+        if (/\.test(?:\.[cm]?[jt]sx?)?$/i.test(fileName)) offenders.push(`${file} -> ${fileName}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("the guard sees a real import of a test file, not one in a string", () => {
+    const names = (code: string) =>
+      ts.preProcessFile(code, true, true).importedFiles.map((f) => f.fileName);
+    expect(names('import { x } from "./y.test.ts";')).toEqual(["./y.test.ts"]);
+    expect(names('export * from "./y.test";')).toEqual(["./y.test"]);
+    expect(names('await import("./y.test.ts");')).toEqual(["./y.test.ts"]);
+    expect(names("const s = 'import { x } from \"./y.test.ts\";';")).toEqual([]);
+  });
+});
+
+describe("classifyDiff: nodb", () => {
+  it("test files alone, or with listed documents, are nodb", () => {
+    expect(classifyDiff(record(UNIT))).toBe("nodb");
+    expect(classifyDiff(record(UNIT, "A") + record(PGLITE, "D"))).toBe("nodb");
+    expect(classifyDiff(record(DOC) + record(UNIT))).toBe("nodb");
+    expect(classifyDiff(record(UNIT) + record(DOC))).toBe("nodb");
+    expect(jobsFor("nodb")).toEqual(["checks"]);
+  });
+
+  it("listed documents alone stay docs", () => {
+    expect(classifyDiff(record(DOC) + record(OTHER))).toBe("docs");
+  });
+
+  it.each([
+    ["server/http/assignment-copy/copy.ts"],
+    ["server/http/notifications-archive.pg.integration.test.ts"],
+    ["tests/db/database-access.test.ts"],
+    ["db/main/migrations/20261219999999_x.sql"],
+    ["server/database/with-actor.test.ts"],
+    ["test-support/database/postgres.ts"],
+    ["package.json"],
+    ["pnpm-lock.yaml"],
+    [".github/workflows/ci.yml"],
+    ["scripts/ci/scope.test.ts"],
+    ["docs/plan/kartice/SRV-99Z.md"],
+    ["vitest.config.ts"],
+  ])("a test file next to %s is full", (path) => {
+    expect(classifyDiff(record(UNIT) + record(path))).toBe("full");
+    expect(classifyDiff(record(path) + record(UNIT, "D"))).toBe("full");
+  });
+
+  it.each([
+    ["executable", record(UNIT, "M", "100644", "100755")],
+    ["symlink", record(UNIT, "A", "000000", "120000")],
+    ["submodule", record(UNIT, "A", "000000", "160000")],
+    ["copy", record(UNIT, "C100")],
+    ["rename", record(UNIT, "R100")],
+    ["unmerged", record(UNIT, "U")],
+  ])("a test file as %s is full", (label, raw) => {
+    expect(classifyDiff(raw)).toBe("full");
+  });
+});
+
+describe("ciProfile: nodb only for a pull request into main that is not a train", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ci-scope-nodb-"));
+  const git = (...args: string[]): string =>
+    execFileSync("git", ["-c", "user.name=CI", "-c", "user.email=ci@primjer.invalid", ...args], {
+      cwd: dir,
+      encoding: "utf8",
+    }).trim();
+  const commit = (path: string, text: string): string => {
+    mkdirSync(join(dir, dirname(path)), { recursive: true });
+    writeFileSync(join(dir, path), text);
+    git("add", path);
+    git("commit", "-q", "-m", path);
+    return git("rev-parse", "HEAD");
+  };
+  git("init", "-q");
+  const base = commit(DOC, "a\n");
+  const test = commit(UNIT, "b\n");
+  const docs = commit(DOC, "c\n");
+  const pg = commit("server/http/x.pg.integration.test.ts", "d\n");
+  const pr = (baseSha: string, headSha: string, headRef?: string, baseRef = "main") =>
+    ciProfile({ eventName: "pull_request", baseRef, headRef, baseSha, headSha, cwd: dir });
+
+  it("a pull request into main with only test files is nodb", () => {
+    expect(pr(base, test, "migracija/wpisac-zadatak")).toBe("nodb");
+    expect(pr(base, docs, "migracija/wpisac-zadatak")).toBe("nodb");
+  });
+
+  it("a database test in the pull request is full", () => {
+    expect(pr(base, pg, "migracija/wpisac-zadatak")).toBe("full");
+    expect(pr(docs, pg, "migracija/wpisac-zadatak")).toBe("full");
+  });
+
+  it("a train is full, even for documents only", () => {
+    for (const headRef of ["vlak/srv-1", "vlak/"]) {
+      expect(pr(base, test, headRef)).toBe("full");
+      expect(pr(test, docs, headRef)).toBe("full");
+    }
+    // Not a train: only the exact vlak/ prefix.
+    expect(pr(base, test, "Vlak/srv-1")).toBe("nodb");
+    expect(pr(base, test, "migracija/vlak/srv-1")).toBe("nodb");
+  });
+
+  it("without a head branch, or into the migration base, never nodb", () => {
+    expect(pr(base, test)).toBe("full");
+    expect(pr(base, test, "")).toBe("full");
+    expect(pr(base, test, "migracija/wpisac-zadatak", "migracija/kopija-ductus-backend")).toBe(
+      "full",
+    );
+    // Documents keep their profile without a head branch (an older workflow).
+    expect(pr(test, docs)).toBe("docs");
+    expect(pr(test, docs, undefined, "migracija/kopija-ductus-backend")).toBe("docs");
+  });
+
+  it("push to main or the migration base is full without reading git", () => {
+    for (const baseRef of ["main", "migracija/kopija-ductus-backend"]) {
+      expect(
+        ciProfile({ eventName: "push", baseRef, headRef: "x", baseSha: base, headSha: test }),
+      ).toBe("full");
+    }
   });
 });

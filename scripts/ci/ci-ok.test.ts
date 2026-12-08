@@ -18,6 +18,44 @@ describe("evaluateCiOk", () => {
     expect(evaluateCiOk("docs", needs(ALL))).toEqual({ ok: true });
   });
 
+  // CI-BRZ-SRV-DB-OPSEG: nodb names the database job as left out, like docs.
+  it("passes a test-only change (nodb) with the database job skipped", () => {
+    expect(evaluateCiOk("nodb", needs({ ...ALL, database: "skipped" }))).toEqual({ ok: true });
+    expect(evaluateCiOk("nodb", needs(ALL))).toEqual({ ok: true });
+  });
+
+  it("nodb still needs scope and checks, and a database job that ran must pass", () => {
+    for (const job of ["scope", "checks"]) {
+      for (const result of ["skipped", "failure", "cancelled"]) {
+        expect(evaluateCiOk("nodb", needs({ ...ALL, [job]: result }))).toMatchObject({
+          ok: false,
+          error: { code: "jobNotSuccessful", job },
+        });
+      }
+    }
+    for (const result of ["failure", "cancelled", "neutral"]) {
+      expect(evaluateCiOk("nodb", needs({ ...ALL, database: result }))).toMatchObject({
+        ok: false,
+        error: { job: "database" },
+      });
+    }
+    const results: Record<string, string> = { ...ALL };
+    delete results["database"];
+    expect(evaluateCiOk("nodb", needs(results))).toMatchObject({
+      ok: false,
+      error: { code: "jobMissing", job: "database" },
+    });
+  });
+
+  it("a skipped database job without a profile that left it out fails ci-ok", () => {
+    for (const profile of ["full", "", "NODB", "nodb ", "no-db", "db", undefined]) {
+      expect(
+        evaluateCiOk(profile, needs({ ...ALL, database: "skipped" })).ok,
+        String(profile),
+      ).toBe(false);
+    }
+  });
+
   it.each(["scope", "checks", "database"])("a failed %s fails ci-ok", (job) => {
     for (const result of ["failure", "cancelled", "skipped", "neutral", "", "SUCCESS"]) {
       const verdict = evaluateCiOk("full", needs({ ...ALL, [job]: result }));
@@ -80,7 +118,7 @@ describe("evaluateCiOk", () => {
     expect(evaluateCiOk("full", raw).ok).toBe(false);
   });
 
-  it.each(["", "Docs", "tests", "full\n", "toString", undefined])(
+  it.each(["", "Docs", "tests", "full\n", "toString", "Nodb", " nodb", undefined])(
     "unknown profile %j fails ci-ok",
     (profile) => {
       expect(evaluateCiOk(profile, needs(ALL))).toMatchObject({
