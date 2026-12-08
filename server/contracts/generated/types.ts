@@ -3105,7 +3105,7 @@ export type Operations = {
   "work.milestone-versions.share.post": {
     params: { "documentId": string; "milestoneId": string; "versionId": string };
     query: undefined;
-    body: {  };
+    body: { [key: string]: unknown };
     success: { status: 200; body: { "versionId": string; "sharedMinute": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };

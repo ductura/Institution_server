@@ -563,6 +563,7 @@ export {
   createImportListRoute,
   createImportPostRoute,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
 } from "./import/index.ts";
 export {
   cloudImportProblems,

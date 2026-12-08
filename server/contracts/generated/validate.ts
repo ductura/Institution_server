@@ -6139,7 +6139,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "work.milestone-versions.share.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      Object.getOwnPropertyNames(value).every(key => [].includes(key))
+      Object.getOwnPropertyNames(value).length <= 0
     )
   }),
   "work.milestones.approve.post:params": (() => {

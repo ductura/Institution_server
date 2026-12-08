@@ -21,6 +21,7 @@ import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
+import { fakeMilestoneVersionIds, fakeMilestoneVersionRead } from "./milestone-version-routes.ts";
 import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
@@ -311,6 +312,35 @@ const FIRST_IMPORT = (() => {
   if (!prepared.ok) throw new Error("the invented DOCX must read");
   return { importId: ids.importId, manifestSha256: prepared.preview.manifestSha256 };
 })();
+// PROC-KT-SRV: a version of the work uploaded against its milestone, confirmed and sent.
+const MILESTONE_VERSIONS = `/api/v1/works/${IDS.document}/milestones/${IDS.milestone}/versions`;
+const POST_MILESTONE_VERSION: Step = {
+  path: MILESTONE_VERSIONS,
+  as: "student",
+  headers: ORIGIN,
+  body: { fileBase64: DOCX_BASE64 },
+};
+const milestoneVersion = (n: number) => {
+  const ids = fakeMilestoneVersionIds(n);
+  const read = fakeMilestoneVersionRead(
+    new Uint8Array(Buffer.from(DOCX_BASE64, "base64")),
+    ids.uuid,
+  );
+  if (read === null) throw new Error("the invented DOCX must read");
+  return { versionId: ids.versionId, contentSha256: read.sha256 };
+};
+const confirmMilestoneVersion = (n: number): Step => ({
+  path: `${MILESTONE_VERSIONS}/${milestoneVersion(n).versionId}/confirm`,
+  as: "student",
+  headers: ORIGIN,
+  body: { contentSha256: milestoneVersion(n).contentSha256 },
+});
+const shareMilestoneVersion = (n: number): Step => ({
+  path: `${MILESTONE_VERSIONS}/${milestoneVersion(n).versionId}/share`,
+  as: "student",
+  headers: ORIGIN,
+  body: {},
+});
 const CLOUD_VERSIONS = `/api/v1/works/${IDS.document}/cloud-imports/google/versions`;
 const CLOUD_FILE = "1izmisljeniDatoteka-0001";
 const CLOUD_CONNECT: Step = {
@@ -2833,6 +2863,33 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.imports.post": { request: POST_IMPORT },
+  "work.milestone-versions.post": { request: POST_MILESTONE_VERSION },
+  "work.milestone-versions.confirm.post": {
+    before: [POST_MILESTONE_VERSION],
+    request: confirmMilestoneVersion(1),
+  },
+  "work.milestone-versions.share.post": {
+    before: [POST_MILESTONE_VERSION, confirmMilestoneVersion(1)],
+    request: shareMilestoneVersion(1),
+  },
+  "work.milestone-versions.get": {
+    before: [POST_MILESTONE_VERSION, confirmMilestoneVersion(1), shareMilestoneVersion(1)],
+    request: { path: `/api/v1/works/${IDS.document}/milestone-versions`, as: "nastavnik" },
+  },
+  "work.milestone-versions.compare.get": {
+    before: [
+      POST_MILESTONE_VERSION,
+      confirmMilestoneVersion(1),
+      shareMilestoneVersion(1),
+      POST_MILESTONE_VERSION,
+      confirmMilestoneVersion(2),
+      shareMilestoneVersion(2),
+    ],
+    request: {
+      path: `/api/v1/works/${IDS.document}/milestone-versions/compare?from=${milestoneVersion(1).versionId}&to=${milestoneVersion(2).versionId}`,
+      as: "nastavnik",
+    },
+  },
   // UVOZ-DOCX-FUSNOTE-SRV: the same file read as document v4 for review.
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
   "work.imports.get": {

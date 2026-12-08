@@ -147,7 +147,7 @@ export const workMilestoneVersionsSharePost = defineRoute({
     params: versionParams,
     contentType: "application/json",
     maxBodyBytes: 64,
-    body: closed({}),
+    body: Type.Object({}, { maxProperties: 0 }),
   },
   responses: [
     {

@@ -218170,7 +218170,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
+                "maxProperties": 0,
                 "type": "object",
                 "properties": {}
               }
