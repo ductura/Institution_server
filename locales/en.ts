@@ -2113,6 +2113,9 @@ const en = {
     aiDisabled: "The assistant is not switched on at the moment. Contact your institution.",
     practiceFeedbackOff:
       "Assistant feedback is not switched on for this practice assignment at the moment.",
+    workNotSubmitted: "The work has not been submitted yet.",
+    aiBudgetExceeded:
+      "Today's limit of assistant requests has been reached. Try again tomorrow or contact your institution.",
   },
   // Texts of the error catalogue the server's contract does not answer (S-1M-c, DAN-802); added after the port.
   clientErrors: {

@@ -145,6 +145,9 @@ export {
 export {
   createAssistantRoutes,
   createAssistantRoutesFor,
+  // PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
+  createInterviewQuestionSuggestionRoutes,
+  createInterviewQuestionSuggestionRoutesFor,
   // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
   createPracticeFeedbackRoutes,
   createPracticeFeedbackRoutesFor,

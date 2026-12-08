@@ -100,6 +100,12 @@ export {
   type PracticeFeedbackRouteDeps,
   type PracticeNoticeReader,
 } from "./practice-feedback.ts";
+// PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
+export {
+  createInterviewQuestionSuggestionRoutes,
+  createInterviewQuestionSuggestionRoutesFor,
+  type InterviewQuestionSuggestionRouteDeps,
+} from "./interview-question-suggestions.ts";
 // FUN-ASISTENT-POVRATNA-SRV2: the teacher's switch of that feedback.
 export {
   createPracticeFeedbackSwitchRoutes,

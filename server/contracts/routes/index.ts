@@ -382,6 +382,11 @@ export {
   workInterviewRoutes,
 } from "./work-interview.ts";
 export { workInterviewPdfRoutes } from "./work-interview-pdf.ts";
+// PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
+export {
+  INTERVIEW_SUGGESTION_MAX_QUESTIONS,
+  workInterviewQuestionSuggestionRoutes,
+} from "./interview-question-suggestions.ts";
 export { mentorshipRoutes } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 export {

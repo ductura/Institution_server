@@ -169,6 +169,7 @@ import {
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   createStatementRoutesFor,
   createTeacherMentorshipRequestRoutesFor,
   createWebAuthnRoutesFor,
@@ -2998,6 +2999,12 @@ const SESSION_ROUTES = {
     live: 404,
   },
   // FUN-ASISTENT-POVRATNA-SRV: an assignment nobody is a student of is 404.
+  // PROC-RAZGOVOR-SRV: a work nobody can reach is 404 before the provider.
+  "work.interview-question-suggestions.post": {
+    path: `/api/v1/works/${randomUUID()}/interview/question-suggestions`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.practice-feedback.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/practice-feedback`,
     headers: { "idempotency-key": randomUUID() },
@@ -3645,6 +3652,7 @@ const FACTORIES = [
   "createTeacherSubmissionsBulkRoutesFor",
   "createAssistantRoutesFor",
   "createPracticeFeedbackRoutesFor",
+  "createInterviewQuestionSuggestionRoutesFor",
   "createStudentConversationsRouteFor",
   "createStatementRoutesFor",
   "createTeacherMentorshipRequestRoutesFor",
@@ -3849,6 +3857,7 @@ const MOUNTED = [
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),
   ...createAssistantRoutesFor(databases.main),
   ...createPracticeFeedbackRoutesFor(databases.main),
+  ...createInterviewQuestionSuggestionRoutesFor(databases.main),
   createStudentConversationsRouteFor(databases.main),
   ...createStatementRoutesFor(databases.main),
   ...createTeacherMentorshipRequestRoutesFor(databases.main),

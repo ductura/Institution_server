@@ -141,6 +141,7 @@ import {
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   openAiBaseUrlOf,
   openAiBaseUrlProblems,
   openAiProviderFrom,
@@ -771,6 +772,8 @@ async function main(): Promise<void> {
       ...createAssistantRoutesFor(databases.main, assistantProvider),
       // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, the same provider (P6).
       ...createPracticeFeedbackRoutesFor(databases.main, assistantProvider),
+      // PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work (P6).
+      ...createInterviewQuestionSuggestionRoutesFor(databases.main, assistantProvider),
       // SRV-ASIST-CITANJE: the student's own assistant conversations of an assignment.
       createStudentConversationsRouteFor(databases.main),
       ...createStatementRoutesFor(databases.main),
