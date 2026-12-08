@@ -677,6 +677,14 @@ export {
   type SubmittedVersionOutcome,
   type TeacherSubmittedVersion,
 } from "./teacher-submitted-version/index.ts";
+// PROC-RAZGOVOR-SRV: the suggested conversation questions of a submitted work.
+export {
+  createInterviewQuestionSuggestions,
+  type InterviewQuestionSuggestions,
+  type InterviewSubmittedText,
+  type InterviewSuggestionBegin,
+  type InterviewSuggestionFinish,
+} from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
   type OriginCompositionOutcome,

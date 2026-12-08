@@ -36,6 +36,7 @@ import {
   createAssistantMatchRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createAuthRoutes,
@@ -813,6 +814,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createAssistantRoutesFor", () => createAssistantRoutesFor(STAND_IN)],
   ["createPracticeFeedbackRoutesFor", () => createPracticeFeedbackRoutesFor(STAND_IN)],
+  [
+    "createInterviewQuestionSuggestionRoutesFor",
+    () => createInterviewQuestionSuggestionRoutesFor(STAND_IN),
+  ],
   ["createStudentConversationsRouteFor", () => [createStudentConversationsRouteFor(STAND_IN)]],
   ["createStatementRoutesFor", () => createStatementRoutesFor(STAND_IN)],
   [

@@ -1060,6 +1060,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.interview-invite.post": { before: [ADD_QUESTION], request: INVITE },
+  // PROC-RAZGOVOR-SRV: no provider in the dev server, so the teacher reads ai_disabled.
+  "work.interview-question-suggestions.post": {
+    request: { path: `${INTERVIEW}/question-suggestions`, as: "nastavnik", headers: ORIGIN },
+    refused: "ai_disabled",
+  },
   "work.interview-appointment.put": {
     request: {
       path: `${INTERVIEW}/appointment`,

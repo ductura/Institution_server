@@ -273,6 +273,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
   },
+  // PROC-RAZGOVOR-SRV (Ductus#2064 c.7529236184; Daniel 8. 12. 2026.): suggested questions for the conversation; Ductus has no such route.
+  "app/api/works/[documentId]/interview/question-suggestions/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529236184",
+  },
   "app/api/works/[documentId]/interview/invite/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
