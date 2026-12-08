@@ -22,11 +22,20 @@ export const ORIGIN_KINDS = [
 ] as const;
 export type OriginKindName = (typeof ORIGIN_KINDS)[number];
 
-export type OriginPart = { readonly kind: OriginKindName; readonly percent: number };
+/** A share with the characters and the number of the recorded changes of its kind. */
+export type OriginPart = {
+  readonly kind: OriginKindName;
+  readonly percent: number;
+  readonly characters: number;
+  readonly changes: number;
+};
+/** The basis of the shares: all the changes recorded in the work (NF-NAS-6-SRV). */
+export type OriginBasis = { readonly characters: number; readonly changes: number };
 
 type Failure = { readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable" };
 export type OriginCompositionOutcome =
-  { readonly status: "ok"; readonly parts: readonly OriginPart[] } | Failure;
+  | { readonly status: "ok"; readonly parts: readonly OriginPart[]; readonly basis: OriginBasis }
+  | Failure;
 export type OriginRecordOutcome = { readonly status: "ok"; readonly id: string } | Failure;
 export type OriginExplainOutcome = { readonly status: "ok"; readonly explained: boolean } | Failure;
 
@@ -113,17 +122,30 @@ function toParts(rows: readonly Record<string, unknown>[]): OriginPart[] {
   if (rows.length !== ORIGIN_KINDS.length) throw new Malformed();
   return rows.map((row, index) => {
     const percent = typeof row.percent === "string" ? Number(row.percent) : row.percent;
+    const characters = wholeOf(row.characters);
+    const changes = wholeOf(row.changes);
     if (
       row.kind !== ORIGIN_KINDS[index] ||
       typeof percent !== "number" ||
       !Number.isFinite(percent) ||
       percent < 0 ||
-      percent > 100
+      percent > 100 ||
+      characters === null ||
+      changes === null ||
+      (characters === 0) !== (changes === 0)
     ) {
       throw new Malformed();
     }
-    return { kind: ORIGIN_KINDS[index]!, percent };
+    return { kind: ORIGIN_KINDS[index]!, percent, characters, changes };
   });
+}
+
+/** The sum over all kinds; past 2^53-1 the answer cannot be stated exactly. */
+function basisOf(parts: readonly OriginPart[]): OriginBasis {
+  const characters = parts.reduce((sum, part) => sum + part.characters, 0);
+  const changes = parts.reduce((sum, part) => sum + part.changes, 0);
+  if (!Number.isSafeInteger(characters) || !Number.isSafeInteger(changes)) throw new Malformed();
+  return { characters, changes };
 }
 
 /** A whole number from a bigint column (pg sends it as a string). */
@@ -173,11 +195,12 @@ export function createOriginKind(withActor: WithActor): OriginKind {
         return await withActor(token, async (tx): Promise<OriginCompositionOutcome> => {
           const rows = (
             await tx.query<Record<string, unknown>>(
-              "SELECT kind, percent FROM app.work_origin_composition($1)",
+              "SELECT kind, percent, characters, changes FROM app.work_origin_composition($1)",
               [documentId],
             )
           ).rows;
-          return { status: "ok", parts: toParts(rows) };
+          const parts = toParts(rows);
+          return { status: "ok", parts, basis: basisOf(parts) };
         });
       } catch (thrown) {
         return failureOf(thrown);

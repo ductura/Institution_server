@@ -74,7 +74,12 @@ export const FACULTY_THRESHOLD_HANDLERS: Handlers = {
         : threshold.strictness === "hard"
           ? "exceeded"
           : "for_review";
-      return { origin: threshold.origin, state: answer };
+      return {
+        origin: threshold.origin,
+        state: answer,
+        measuredPercent: share,
+        thresholdPercent: threshold.thresholdPercent,
+      };
     });
     return { status: 200, body: { comparison } };
   },

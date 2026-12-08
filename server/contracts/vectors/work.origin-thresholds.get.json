@@ -19,11 +19,15 @@
           "comparison": [
             {
               "origin": "assistant_inserted",
-              "state": "exceeded"
+              "state": "exceeded",
+              "measuredPercent": 20,
+              "thresholdPercent": 10
             },
             {
               "origin": "pasted_unknown",
-              "state": "in_line"
+              "state": "in_line",
+              "measuredPercent": 10,
+              "thresholdPercent": 15
             }
           ]
         }
@@ -47,7 +51,9 @@
           "comparison": [
             {
               "origin": "pasted_unknown",
-              "state": "for_review"
+              "state": "for_review",
+              "measuredPercent": 10,
+              "thresholdPercent": 5
             }
           ]
         }
