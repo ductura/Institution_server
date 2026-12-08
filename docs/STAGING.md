@@ -27,7 +27,7 @@ Demo je do 10. 12. 2026. (Daniel 7. 12.). Staging se do sada objavljivao s `migr
 
 **Što `main` dodaje prema stagingu**
 
-- Migracije glavne baze: 44, sve iza vrha staginga (`20261221090000_session_idle_minutes`), niže redom. Nijedna migracija koja je već na stagingu nije izmijenjena ni preimenovana (D-91); migracije koje su samo na migracijskoj grani nema.
+- Migracije glavne baze: 45, sve iza vrha staginga (`20261221090000_session_idle_minutes`), niže redom. Nijedna migracija koja je već na stagingu nije izmijenjena ni preimenovana (D-91); migracije koje su samo na migracijskoj grani nema.
 - Migracije baze zapisa: 1 (`20261118030000_log_owner_separation`), uloge i provjera razdvajanja vlasnika; pokreće se kao `ductus_logs_migrator` u bazi `ductus_logs` i na stagingu prolazi.
 - Pravna baza: nema novih migracija (isti skup od dvije). Korak za pravnu bazu se ne ponavlja.
 
@@ -76,7 +76,31 @@ Demo je do 10. 12. 2026. (Daniel 7. 12.). Staging se do sada objavljivao s `migr
 20261221720000_course_page
 20261221740000_student_enrollments_semester
 20261221750000_course_passing_rules
+20261221760000_origin_composition_counts
 ```
+
+**Stanje staginga je pretpostavka.** Popis gore vrijedi ako je staging na vrhu `migracija/kopija-ductus-backend` @ `55f7f2bf`: glavna baza `20261221090000`, baza zapisa `20261118020000`, pravna baza `20261118160000`. Daniel to potvrđuje u srijedu, prije koraka 3, ovim upitom na sve tri baze (kao vlasnik):
+
+```sh
+for u in "$STG_MAIN_OWNER_URL" "$STG_LOGS_OWNER_URL" "$STG_LEGAL_OWNER_URL"; do
+  psql "$u" -At -c "SELECT current_database(), count(*), max(version) FROM public.schema_migrations"
+done
+```
+
+| Baza           | Očekivano (broj / zadnja verzija) | Stvarno 9. 12. (upisuje Daniel) |
+| -------------- | --------------------------------- | ------------------------------- |
+| `ductura`      | 308 / `20261221090000`            |                                 |
+| `ductus_logs`  | 8 / `20261118020000`              |                                 |
+| `ductus_legal` | 2 / `20261118160000`              |                                 |
+
+Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu ionako stao (`applied_unknown` ili `out_of_order`), a popis migracija gore ne vrijedi. Javi orkestratoru.
+
+**Provjereno 8. 12. 2026. na `main` @ `5e92cd61`** (SRV-STG-PRIPREMA-0912; PostgreSQL 17.7 kao na Renderu, prenosivi paket s `get.enterprisedb.com` preko HTTPS-a, SHA-256 zipa `2AACC055D9BAC49763AC0164759C13866BC0235123D7FFDBB6A6AAA20DC25D9A`; EDB uz paket ne objavljuje kontrolni zbroj. Klaster samo na `127.0.0.1`, samo izmišljeni podaci, poslije obrisan. Vlasnik baze `LOGIN CREATEROLE CREATEDB` bez superusera):
+
+- **Put staginga, 55f7f2bf → main:** koraci 3 i 4 s datotekama `55f7f2bf` i `dbmate up --strict` daju točno pretpostavljeno stanje (308 / `20261221090000`, 8 / `20261118020000`); stari seed (korak 6, `rolbypassrls` = `f`) prolazi. Zatim `migrator.sql` iz `main` i `migrate-locked.ts`: glavna baza 308 → 353, baza zapisa 8 → 9, bez greške. Novi seed (korak 6, `f`) dvaput prolazi; pravilo `teacher_role_event_owner` i prisilni RLS ostaju. Poslije seeda postoje `demo-operater` (admin), `demo-teacher` i `demo-teacher-2` (nastavnici), `demo-student` i `demo-student-2`, svi s issuerom staginga, te ustanove `demo-fakultet`, `demo-fakultet-b` i `demo-bez-prijave`, 4 kolegija i 5 zadataka.
+- **Prazna baza → main:** korisnik `BYPASSRLS` (put `rolbypassrls = t` iz koraka 6): koraci 3–4, `migrate-locked` za sve tri baze daje 353 / `20261221760000`, 9 / `20261118030000` i 2 / `20261118160000`; seed dvaput zaredom bez greške, isti demo računi i uloge kao gore (7 računa na izdavatelju staginga, 2 admina, 2 nastavnika).
+- **Proba povratka** ([OPERATIONS.md](OPERATIONS.md) §4.2): `pnpm db:migration-drill 20261221090000` → `ok: true` (308 migracija do vrha staginga, 222 tablice i 314 izmišljenih redaka, kopija, migracija do `20261221760000`, vraćanje kopije daje istu shemu, retke i verzije). Trajanja: do vrha staginga 19,4 s, kopija 2,1 s, HEAD 2,0 s, vraćanje 8,4 s.
+- **Pravna baza:** `20261115130000_roles.sql` je u #1346 (PROD-PRAVNA-MIGR) izmijenjen nakon što je na stagingu primijenjen, ali samo unutar jednokratnog bloka `DO $$…$$` koji ne ostavlja trajni objekt. dbmate primijenjenu verziju preskače bez usporedbe sadržaja, a `release:migrate` datoteke uspoređuje samo s `migrations.sum`. Zato nema drifta, nema čekajućih pravnih migracija i nije potrebna nova migracija; pravna baza se pri prijelazu ne dira.
 
 **Provjereno na `main` @ `d74694ad`** (PostgreSQL 16, vlasnik baze `LOGIN CREATEROLE CREATEDB` bez superusera i bez `BYPASSRLS`, kao na Renderu; svi izmišljeni podaci):
 
@@ -97,6 +121,14 @@ Demo je do 10. 12. 2026. (Daniel 7. 12.). Staging se do sada objavljivao s `migr
 3. Migriraj **prije** deploya, s `pnpm release:migrate` ([OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3): `--database main`, zatim `--database logs`. Skripta radi preflight prema knjizi, kopiju prije migracije, migraciju i provjeru `/api/v1/ready`; bez toga nema kopije za put natrag. Pravna baza se ne migrira.
 4. U Renderu **Manual Deploy** obje usluge na istom commitu `main`: prvo `ductura-fake-oidc-staging`, zatim `ductura-institution-server-staging`.
 5. Provjeri po koraku 7. Novi seed (administrator `demo-operater`, mentorstvo i praksa `demo-student`, kolegij za uvoz) postoji samo ako ga ponovno pustiš po koraku 6; seed je rerun-siguran i ništa ne briše.
+
+**Povratak ako prijelaz ne uspije** (samo Daniel; pravila su u [OPERATIONS.md](OPERATIONS.md) §4.1 i §5, staging ide samo naprijed ili iz kopije, nikad `dbmate rollback`):
+
+1. **`release:migrate` stao s izlazom 2** (preflight, npr. `applied_unknown`): ništa nije promijenjeno. Ne objavljuj, staging ostaje na `55f7f2bf`; javi orkestratoru.
+2. **Izlaz 1, „applied in this run: none”:** baza je u stanju prije prijelaza. Ne objavljuj; staging radi dalje na starom commitu.
+3. **Izlaz 1 nakon što je dio migracija ušao, ili kvar nakon deploya:** stari proces ne zna nove stupce, pa se ne vraća sam. Ili se piše forward-fix migracija kroz PR (§5), ili se vraća kopija iz koraka 2 naredbom koju je `release:migrate` ispisao: `pnpm backup:restore '<put skupa>' main --remote` u **novu praznu** bazu, s `DUCTURA_RESTORE_CONFIRM` jednakim njenom imenu. Isto za `logs` ako je i ona migrirana.
+4. Nakon vraćanja kopije: u Renderu `APP_DATABASE_URL` i `AUTH_DATABASE_URL` (i `LOGS_DATABASE_URL`, ako je vraćena i baza zapisa) na vraćenu bazu, grana usluga natrag na `migracija/kopija-ductus-backend` (ili Blueprint s te grane), **Manual Deploy** `55f7f2bf` na obje usluge, zatim provjera po koraku 7. Podaci upisani između kopije i vraćanja se gube i bilježe.
+5. Pravna baza se u prijelazu ne mijenja, pa za nju nema povratka.
 
 ## Što Daniel radi, redom
 
