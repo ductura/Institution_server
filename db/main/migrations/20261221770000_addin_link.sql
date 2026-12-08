@@ -153,15 +153,16 @@ REVOKE ALL ON institution.addin_record FROM PUBLIC, ductus_app;
 
 -- Is p_student the student of a work of p_assignment: a student of the
 -- assignment's course, or the student of its mentorship (as
--- app.origin_work_access, 20261213100300). Needs no session, so the add-in
--- RPCs check the relation as it is now.
-CREATE FUNCTION institution.addin_is_student(p_institution_id uuid, p_assignment_id uuid, p_student_id uuid)
+-- app.origin_work_access, 20261213100300), within the assignment's own
+-- institution. Needs no session, so the add-in RPCs check the relation as it is
+-- now. It takes no institution from its caller (pgTAP 033 U1).
+CREATE FUNCTION institution.addin_is_student(p_assignment_id uuid, p_student_id uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT EXISTS (
     SELECT 1 FROM institution.assignment s
-     WHERE s.id = p_assignment_id AND s.institution_id = p_institution_id
+     WHERE s.id = p_assignment_id
        AND (EXISTS (SELECT 1 FROM institution.course_member m
                      WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
                        AND m.user_id = p_student_id AND m.role = 'student')
@@ -177,7 +178,10 @@ LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 BEGIN
   SELECT r.user_id, r.institution_id INTO user_id, institution_id FROM institution.require_actor() r;
-  IF p_assignment_id IS NULL OR NOT institution.addin_is_student(institution_id, p_assignment_id, user_id) THEN
+  IF p_assignment_id IS NULL
+     OR NOT EXISTS (SELECT 1 FROM institution.assignment s
+                     WHERE s.id = p_assignment_id AND s.institution_id = addin_work_actor.institution_id)
+     OR NOT institution.addin_is_student(p_assignment_id, user_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
 END
@@ -348,7 +352,7 @@ BEGIN
    WHERE l.code_hash = p_code_hash AND l.paired_at IS NULL AND l.revoked_at IS NULL
      FOR UPDATE;
   IF v_link.id IS NULL OR v_link.code_expires_at <= pg_catalog.statement_timestamp()
-     OR NOT institution.addin_is_student(v_link.institution_id, v_link.assignment_id, v_link.student_id) THEN
+     OR NOT institution.addin_is_student(v_link.assignment_id, v_link.student_id) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
   UPDATE institution.addin_link l
@@ -380,7 +384,7 @@ BEGIN
    WHERE l.token_hash = p_token_hash AND l.revoked_at IS NULL AND l.paired_at IS NOT NULL
      FOR UPDATE;
   IF v_link.id IS NULL
-     OR NOT institution.addin_is_student(v_link.institution_id, v_link.assignment_id, v_link.student_id) THEN
+     OR NOT institution.addin_is_student(v_link.assignment_id, v_link.student_id) THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
   END IF;
   IF p_kind = 'snapshot' THEN
@@ -414,7 +418,7 @@ $$;
 REVOKE ALL ON FUNCTION
   institution.addin_link_guard(),
   institution.addin_record_guard(),
-  institution.addin_is_student(uuid, uuid, uuid),
+  institution.addin_is_student(uuid, uuid),
   institution.addin_work_actor(uuid),
   institution.addin_link_state(institution.addin_link),
   app.addin_link_create(uuid, text),
@@ -452,7 +456,7 @@ DROP FUNCTION app.addin_link_current(uuid);
 DROP FUNCTION app.addin_link_create(uuid, text);
 DROP FUNCTION institution.addin_link_state(institution.addin_link);
 DROP FUNCTION institution.addin_work_actor(uuid);
-DROP FUNCTION institution.addin_is_student(uuid, uuid, uuid);
+DROP FUNCTION institution.addin_is_student(uuid, uuid);
 DROP TABLE institution.addin_record;
 DROP TABLE institution.addin_link;
 DROP FUNCTION institution.addin_record_guard();

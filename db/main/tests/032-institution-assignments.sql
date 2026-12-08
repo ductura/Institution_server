@@ -386,6 +386,9 @@ ALTER TABLE institution.peer_review DISABLE TRIGGER peer_review_no_truncate;
 ALTER TABLE institution.peer_review_withdrawal DISABLE TRIGGER peer_review_withdrawal_no_truncate;
 -- The code tests of an assignment (SRV-V21-KOD-TESTOVI-DB) reference the assignment; they are append only.
 ALTER TABLE institution.assignment_code_tests DISABLE TRIGGER assignment_code_tests_no_truncate;
+-- The add-in links of a work and what they received (PROC-DODATAK-SRV) reference the assignment.
+ALTER TABLE institution.addin_link DISABLE TRIGGER addin_link_no_truncate;
+ALTER TABLE institution.addin_record DISABLE TRIGGER addin_record_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',
@@ -393,6 +396,8 @@ SELECT is(
 );
 ALTER TABLE evidence.revision_restore ENABLE TRIGGER revision_restore_no_truncate;
 ALTER TABLE evidence.revision_point ENABLE TRIGGER revision_point_no_truncate;
+ALTER TABLE institution.addin_link ENABLE TRIGGER addin_link_no_truncate;
+ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;

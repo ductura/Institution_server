@@ -926,7 +926,7 @@ SELECT bag_eq(
     -- PROC-DODATAK-SRV: helpers of the add-in link; the RPCs are in the `app` schema (326-addin-link.sql).
     'addin_link_guard()',
     'addin_record_guard()',
-    'addin_is_student(p_institution_id uuid, p_assignment_id uuid, p_student_id uuid)',
+    'addin_is_student(p_assignment_id uuid, p_student_id uuid)',
     'addin_work_actor(p_assignment_id uuid, OUT user_id uuid, OUT institution_id uuid)',
     'addin_link_state(p_link institution.addin_link)'
   ],
