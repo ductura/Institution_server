@@ -98,6 +98,19 @@ export const SERVER_TO_SERVER_ROUTES: ReadonlySet<string> = new Set([
   "POST /internal/v1/institutions",
 ]);
 
+/**
+ * PROC-DODATAK-SRV (Ustav v1.13 C-14): the two routes of the add-in for Word and the
+ * extension for LibreOffice, by method and exact path, as SERVER_TO_SERVER_ROUTES. The
+ * LibreOffice extension is no browser and sends no Origin; neither route reads a cookie
+ * (the pairing code, then the link token, is the proof, checked by the route), so a
+ * cross-site request gains nothing a direct one would not. A closed list, held to the
+ * contracts by mutation-request.test.ts.
+ */
+export const ADDIN_ROUTES: ReadonlySet<string> = new Set([
+  "POST /api/v1/addin/pair",
+  "POST /api/v1/addin/records",
+]);
+
 /** Step 7 of the pipeline; null refuses every state-changing request. */
 export function originLayer(
   expectedOrigin: string | null,
@@ -112,6 +125,10 @@ export function originLayer(
     }
     // Server-to-server routes of Aplication_server, each by name (F4S-15).
     if (SERVER_TO_SERVER_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
+      return "next";
+    }
+    // The add-in's two routes, each by name (PROC-DODATAK-SRV).
+    if (ADDIN_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
       return "next";
     }
     const check = checkMutationRequest(request, expectedOrigin);

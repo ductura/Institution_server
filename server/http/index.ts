@@ -104,6 +104,7 @@ export {
 } from "./faculty-exam-terms/index.ts";
 export { createFacultyExamTermProposalRoutesFor } from "./faculty-exam-term-proposals/index.ts";
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
+export { addinReceptionMounted, createAddinLinkRoutesFor } from "./addin-link/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
 export { createInstitutionBrandingRoutesFor } from "./institution-branding/index.ts";

@@ -581,6 +581,16 @@ export {
   type AssignmentTemplateSetResult,
   type FrozenAssignmentTemplate,
 } from "./assignment-template/index.ts";
+// PROC-DODATAK-SRV: the add-in for Word and LibreOffice.
+export {
+  createAddinLinkStore,
+  type AddinLinkRow,
+  type AddinLinkStore,
+  type AddinRecordRow,
+  type AddinRecordToAdd,
+  type AddinRecordWithText,
+  type AddinSourceValue,
+} from "./addin-link/index.ts";
 export { createReturnForRevision } from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
