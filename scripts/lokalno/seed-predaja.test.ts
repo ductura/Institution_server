@@ -65,7 +65,10 @@ it("KR-V4-SRV: the first segment of a new v4 work keeps the work's version and f
   });
 });
 
-it("reuses enrollment, acknowledgment and revision across two seed runs", async () => {
+/** The student routes the seed calls, as plain responses; `extra` answers the rest. */
+async function fakeStudentApi(
+  extra: (path: string, body: object | undefined, calls: string[]) => Response | undefined,
+) {
   const vector = new URL(
     "../../server/contracts/vectors/submission.submit.post.json",
     import.meta.url,
@@ -143,9 +146,16 @@ it("reuses enrollment, acknowledgment and revision across two seed runs", async 
       case "student/assignment-work":
         return Response.json({ assignments: [{ assignmentId, workState: "submitted" }] });
       default:
-        return Response.json({});
+        return extra(path, body, calls) ?? Response.json({});
     }
   };
+  return { api, calls, scenario, assignmentId, documentId, acknowledged: () => acknowledged };
+}
+
+it("reuses enrollment, acknowledgment and revision across two seed runs", async () => {
+  const { api, calls, scenario, assignmentId, acknowledged } = await fakeStudentApi(
+    () => undefined,
+  );
   await seedSubmission(api, scenario);
   const secondRun = calls.length;
   await seedSubmission(api, scenario);
@@ -158,7 +168,7 @@ it("reuses enrollment, acknowledgment and revision across two seed runs", async 
   ]);
   expect(calls.filter((path) => path === "evidence/commit")).toHaveLength(1);
   expect(calls.filter((path) => path.endsWith("/acknowledgment"))).toHaveLength(1);
-  expect(acknowledged).toEqual({
+  expect(acknowledged()).toEqual({
     versionNo: 1,
     fingerprint: await noticeFingerprint({
       templateVersion: 1,
@@ -174,6 +184,51 @@ it("reuses enrollment, acknowledgment and revision across two seed runs", async 
       wordMax: null,
     }),
   });
+});
+
+// SRV-SEED-DOCX-PREGLED: preview, prepare and confirmation before the one
+// commit; after the submission, every run expects the refused preview.
+it("imports the invented DOCX once and checks the refused preview on every run", async () => {
+  const importId = "00000000-0000-4000-8000-0000000000c1";
+  let refusal = 403;
+  const { api, calls, scenario, documentId } = await fakeStudentApi((path, body, made) => {
+    const imports = `works/${encodeURIComponent(documentId)}/imports`;
+    if (path === `${imports}/preview`) {
+      expect(body).toMatchObject({ fileName: "Esej-izmisljeni.docx" });
+      if (made.includes("submission"))
+        return Response.json({ error: "import_not_allowed" }, { status: refusal });
+      return Response.json({
+        source: "import",
+        content: { nodes: [{ text: "Izmišljeni tekst." }] },
+      });
+    }
+    if (path === imports)
+      return Response.json({ importId, manifestSha256: "1".repeat(64) }, { status: 201 });
+    if (path === `${imports}/${importId}/confirm`) {
+      expect(body).toEqual({ importId, manifestSha256: "1".repeat(64) });
+      return Response.json({ importId, eventId: importId });
+    }
+    return undefined;
+  });
+  const docx = { ...scenario, importDocx: true };
+  await seedSubmission(api, docx);
+  const imports = `works/${encodeURIComponent(documentId)}/imports`;
+  const first = calls.filter((path) => path.startsWith("works/") || path === "evidence/commit");
+  expect(first).toEqual([
+    `${imports}/preview`,
+    imports,
+    `${imports}/${importId}/confirm`,
+    "evidence/commit",
+    `${imports}/preview`,
+  ]);
+  const secondRun = calls.length;
+  await seedSubmission(api, docx);
+  expect(calls.slice(secondRun).filter((path) => path.startsWith("works/"))).toEqual([
+    `${imports}/preview`,
+  ]);
+  // A preview the submitted work still accepts fails the seed.
+  refusal = 200;
+  await expect(seedSubmission(api, docx)).rejects.toThrow("Pregled uvoza na predanom radu");
 });
 
 it("SEED-PREDANI-RAD: the teacher's overview must list the work as submitted", async () => {
