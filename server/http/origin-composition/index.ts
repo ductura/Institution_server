@@ -79,7 +79,7 @@ export function createOriginCompositionRoutesFor({ withActor }: { withActor: Wit
           }
           return unavailable(response, new Error("origin composition unavailable"));
         }
-        const body = { parts: result.parts };
+        const body = { parts: result.parts, basis: result.basis };
         if (!Value.Check(GET_BODY, body)) {
           return unavailable(response, new Error("invalid origin composition"));
         }

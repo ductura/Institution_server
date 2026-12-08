@@ -1,5 +1,6 @@
 // SRV-0910, P-1 rule 4: the composition answer holds only the closed list of
-// kinds and their shares: no key, no speed, no derived measure. All values are
+// kinds and their shares: no key, no speed, no derived measure. NF-NAS-6-SRV
+// adds the characters and changes per kind and their basis. All values are
 // invented.
 import { describe, expect, it } from "vitest";
 
@@ -9,9 +10,25 @@ describe("origin composition contract", () => {
   const route = ROUTES.find((candidate) => candidate.id === "work.origin-composition.get")!;
   const body = route.responses[0]!.body!;
 
-  it("has one property, the parts, with a closed kind and a share", () => {
-    expect(Object.keys((body as unknown as { properties: object }).properties)).toEqual(["parts"]);
+  it("has the parts and their basis, each part a closed kind, a share and two counts", () => {
+    const shape = body as unknown as {
+      properties: {
+        parts: { items: { properties: object } };
+        basis: { properties: object };
+      };
+    };
+    expect(Object.keys(shape.properties)).toEqual(["parts", "basis"]);
+    // NF-NAS-6-SRV: absolute counts beside the share, and the basis they sum to.
+    expect(Object.keys(shape.properties.parts.items.properties)).toEqual([
+      "kind",
+      "percent",
+      "characters",
+      "changes",
+    ]);
+    expect(Object.keys(shape.properties.basis.properties)).toEqual(["characters", "changes"]);
     const text = JSON.stringify(body);
+    // No share of "the assistant" summed across kinds (D-260), no authorship rating.
+    expect(text).not.toMatch(/assistantPercent|aiPercent|author|score|rank/i);
     expect(text).not.toMatch(
       /keycode|keystroke|\bkeys?\b|speed|wpm|average|median|velocity|profile|stddev|variance/i,
     );

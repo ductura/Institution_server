@@ -27,11 +27,30 @@ export const ORIGIN_KINDS = [
 ] as const;
 export type OriginKind = (typeof ORIGIN_KINDS)[number];
 
+// NF-NAS-6-SRV (Ductus#2064; Daniel 8 Dec 2026, "Zadrži ih s osnovicom"): beside
+// each share, the characters of the changes of that kind and their number, and
+// the basis the shares are computed from: all the changes recorded in the work
+// (the sum of the characters and of the changes of all kinds), not the text of
+// a revision. round(100 * characters / basis.characters, 1) is always percent.
+// The fields are optional only because a new required field breaks API v1
+// clients; the server always sends them. Nothing is summed across kinds into a
+// share of the assistant (D-260).
+
+/** A count of characters or of changes, a whole number. */
+const Count = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
+
 const Part = closed({
   kind: Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind))),
   /** Share of the characters of the work, 0 to 100, one decimal. */
   percent: Type.Number({ minimum: 0, maximum: 100 }),
+  /** The characters of the recorded changes of this kind. */
+  characters: Type.Optional(Count),
+  /** The number of recorded changes of this kind. */
+  changes: Type.Optional(Count),
 });
+
+/** The basis of the shares: all the changes recorded in the work. */
+const Basis = closed({ characters: Count, changes: Count });
 
 export const originCompositionGet = defineRoute({
   id: "work.origin-composition.get",
@@ -41,12 +60,17 @@ export const originCompositionGet = defineRoute({
   access: "owner_or_course_teacher",
   summary:
     "The share of the characters of a work per kind of origin (typed, assistant_inserted, assistant_match, imported_file, pasted_known, pasted_unknown), always all six in this order, all 0 while nothing is recorded. The same answer for the student who owns the work and for its readers. It is a record of where text came from, not of who wrote it. Another's, an unknown or a malformed work returns 404.",
+  description:
+    "Since API 1.252.0 (NF-NAS-6-SRV) each part also carries the characters and the number of the recorded changes of its kind, and basis the characters and changes of all the changes recorded in the work, the basis every share is computed from (not the text of a revision): percent is always round(100 * characters / basis.characters, 1), 0 while the basis is 0.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
       status: 200,
-      description: "the share per kind",
-      body: closed({ parts: Type.Array(Part, { minItems: 6, maxItems: 6 }) }),
+      description: "the share per kind and its basis",
+      body: closed({
+        parts: Type.Array(Part, { minItems: 6, maxItems: 6 }),
+        basis: Type.Optional(Basis),
+      }),
     },
   ],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],

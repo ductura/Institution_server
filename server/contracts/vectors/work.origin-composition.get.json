@@ -19,29 +19,45 @@
           "parts": [
             {
               "kind": "typed",
-              "percent": 60.0
+              "percent": 60,
+              "characters": 600,
+              "changes": 40
             },
             {
               "kind": "assistant_inserted",
-              "percent": 20.0
+              "percent": 20,
+              "characters": 200,
+              "changes": 2
             },
             {
               "kind": "assistant_match",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             },
             {
               "kind": "imported_file",
-              "percent": 10.0
+              "percent": 10,
+              "characters": 100,
+              "changes": 1
             },
             {
               "kind": "pasted_known",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             },
             {
               "kind": "pasted_unknown",
-              "percent": 10.0
+              "percent": 10,
+              "characters": 100,
+              "changes": 3
             }
-          ]
+          ],
+          "basis": {
+            "characters": 1000,
+            "changes": 46
+          }
         }
       }
     },
@@ -63,29 +79,45 @@
           "parts": [
             {
               "kind": "typed",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             },
             {
               "kind": "assistant_inserted",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             },
             {
               "kind": "assistant_match",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             },
             {
               "kind": "imported_file",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             },
             {
               "kind": "pasted_known",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             },
             {
               "kind": "pasted_unknown",
-              "percent": 0
+              "percent": 0,
+              "characters": 0,
+              "changes": 0
             }
-          ]
+          ],
+          "basis": {
+            "characters": 0,
+            "changes": 0
+          }
         }
       }
     },

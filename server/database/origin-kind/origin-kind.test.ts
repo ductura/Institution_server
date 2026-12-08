@@ -1,7 +1,8 @@
 // SRV-0910: the port of the composition by kind of origin over a fake withActor.
 // Refusals are outcomes, a row of an unexpected shape is unavailable, and the
-// answer has the six kinds in the order of the list and nothing else. All
-// values are invented.
+// answer has the six kinds in the order of the list, each with its characters
+// and changes, and the basis they sum to (NF-NAS-6-SRV). All values are
+// invented.
 import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
@@ -26,19 +27,44 @@ function port(answer: unknown) {
   return { port: createOriginKind(withActor), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
-const six = (percents: (string | number)[]) =>
-  ORIGIN_KINDS.map((kind, index) => ({ kind, percent: percents[index] }));
+type Cell = string | number;
+/** Six rows; characters and changes default to an empty kind (0 and 0). */
+const six = (percents: Cell[], characters: Cell[] = [], changes: Cell[] = []) =>
+  ORIGIN_KINDS.map((kind, index) => ({
+    kind,
+    percent: percents[index],
+    characters: characters[index] ?? "0",
+    changes: changes[index] ?? "0",
+  }));
 
 describe("origin composition port", () => {
-  it("returns the six kinds in order, with numeric strings turned into numbers", async () => {
-    const { port: origin, seen } = port(six(["60.0", "20.0", "0.0", "10.0", "0.0", "10.0"]));
+  it("returns the six kinds in order with their counts and the basis they sum to", async () => {
+    const { port: origin, seen } = port(
+      six(
+        ["60.0", "20.0", "0.0", "10.0", "0.0", "10.0"],
+        ["600", "200", "0", "100", "0", "100"],
+        ["40", "2", "0", "1", "0", "3"],
+      ),
+    );
     const result = await origin.composition(TOKEN, "izmisljeni-rad-0001");
     expect(result).toEqual({
       status: "ok",
-      parts: six([60, 20, 0, 10, 0, 10]),
+      parts: six([60, 20, 0, 10, 0, 10], [600, 200, 0, 100, 0, 100], [40, 2, 0, 1, 0, 3]),
+      basis: { characters: 1000, changes: 46 },
     });
     expect(seen).toHaveLength(1);
+    expect(seen[0]!.text).toContain("percent, characters, changes");
     expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001"]);
+  });
+
+  it("answers a basis of 0 while nothing is recorded", async () => {
+    expect(
+      await port(six([0, 0, 0, 0, 0, 0])).port.composition(TOKEN, "izmisljeni-rad-0001"),
+    ).toEqual({
+      status: "ok",
+      parts: six([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]),
+      basis: { characters: 0, changes: 0 },
+    });
   });
 
   it.each([
@@ -56,6 +82,15 @@ describe("origin composition port", () => {
     ["a kind out of order", [...six([0, 0, 0, 0, 0, 0])].reverse()],
     ["a share above 100", six([101, 0, 0, 0, 0, 0])],
     ["a share that is not a number", six(["x", 0, 0, 0, 0, 0])],
+    ["characters that are not a number", six([100, 0, 0, 0, 0, 0], ["x"], [1])],
+    ["negative characters", six([100, 0, 0, 0, 0, 0], ["-1"], [1])],
+    ["fractional changes", six([100, 0, 0, 0, 0, 0], ["5"], ["1.5"])],
+    ["characters without a change", six([100, 0, 0, 0, 0, 0], ["5"], ["0"])],
+    ["a change without characters", six([0, 0, 0, 0, 0, 0], ["0"], ["1"])],
+    [
+      "a basis past 2^53-1",
+      six([50, 50, 0, 0, 0, 0], ["9007199254740991", "9007199254740991"], ["1", "1"]),
+    ],
   ])("answers unavailable for %s", async (_name, rows) => {
     const { port: origin } = port(rows);
     expect(await origin.composition(TOKEN, "izmisljeni-rad-0001")).toEqual({

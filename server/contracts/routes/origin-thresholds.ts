@@ -15,8 +15,15 @@ import { MUTATION_GUARD } from "./shared.ts";
 // empty list and nothing is compared. The comparison is a statement of
 // conformity with the rules of the faculty ("u skladu / za pregled /
 // prekoračeno"), never an assessment of a student: it answers one of three
-// closed words per kind that has a threshold, no share, no number, no ranking.
-// It blocks nothing. The student sees the same answer as the teacher.
+// closed words per kind that has a threshold, and no ranking. It blocks
+// nothing. The student sees the same answer as the teacher.
+//
+// NF-NAS-6-SRV (Ductus#2064; Daniel 8 Dec 2026: the student and the teacher both
+// see X and Y): each entry also carries the share measured (X, the share of
+// work.origin-composition.get the state is decided from) and the threshold of
+// the faculty (Y), so the state always follows from the two: X <= Y is in_line.
+// Optional only because a new required field breaks API v1 clients; the server
+// always sends both.
 
 const Kind = Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind)));
 const Strictness = Type.Union([Type.Literal("hard"), Type.Literal("soft")]);
@@ -118,6 +125,10 @@ export const workOriginThresholdsGet = defineRoute({
   access: "owner_or_course_teacher",
   summary:
     "The comparison of a work with the thresholds of its faculty: one entry per kind that HAS a threshold, in the order of the closed list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold). An empty list while the faculty has no thresholds. It holds no share and no number; it is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
+  // The summary is kept word for word (a changed summary breaks v1 clients in
+  // contracts:breaking); the description supersedes its "no share and no number".
+  description:
+    "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind as work.origin-composition.get answers it and the one the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -132,6 +143,10 @@ export const workOriginThresholdsGet = defineRoute({
               Type.Literal("for_review"),
               Type.Literal("exceeded"),
             ]),
+            /** X: the share of the kind in the work, 0 to 100, one decimal. */
+            measuredPercent: Type.Optional(Type.Number({ minimum: 0, maximum: 100 })),
+            /** Y: the threshold of the faculty for the kind, 0 to 100. */
+            thresholdPercent: Type.Optional(Type.Number({ minimum: 0, maximum: 100 })),
           }),
           { maxItems: 6 },
         ),
