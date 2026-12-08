@@ -336,6 +336,7 @@ export {
   type TeacherFastPathRouteOptions,
 } from "./teacher-fast-path.ts";
 export {
+  ADDIN_ROUTES,
   declaredLengthRefusal,
   readBodyWithLimit,
   type LimitedBodyResult,

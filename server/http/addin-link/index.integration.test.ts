@@ -67,7 +67,7 @@ async function serve(answer: Answer) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createAddinLinkRoutesFor({ withActor }),
+    routes: createAddinLinkRoutesFor({ withActor }, { enabled: true }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   const send = (path: string, init: RequestInit = {}) => fetch(`${base}${path}`, init);
@@ -400,6 +400,44 @@ describe("add-in routes", () => {
   });
 });
 
+describe("off in production", () => {
+  it("answers every route as for nothing that exists and never reaches the database", async () => {
+    const touched = vi.fn();
+    const withActor: WithActor = () => {
+      touched();
+      throw new Error("must not be called");
+    };
+    running = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      databases: createDatabases(),
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      routes: createAddinLinkRoutesFor({ withActor }),
+    });
+    const base = `http://127.0.0.1:${running.port}/api/v1`;
+    const json = { "content-type": "application/json" };
+    const answers = await Promise.all([
+      fetch(`${base}/student/assignments/${WORK}/addin-link`, { headers: { cookie: COOKIE } }),
+      fetch(`${base}/student/assignments/${WORK}/addin-link`, {
+        method: "POST",
+        headers: { cookie: COOKIE, origin: ORIGIN },
+      }),
+      fetch(`${base}/addin/pair`, {
+        method: "POST",
+        headers: json,
+        body: JSON.stringify({ code: "K7MP2QXA", application: "word" }),
+      }),
+      fetch(`${base}/addin/records`, {
+        method: "POST",
+        headers: { ...json, authorization: `Bearer ${ADDIN_TOKEN}` },
+        body: JSON.stringify({ kind: "paste", characters: 3 }),
+      }),
+    ]);
+    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 401]);
+    expect(touched).not.toHaveBeenCalled();
+  });
+});
+
 describe("rules", () => {
   it("normalises a typed code and refuses what cannot be one", () => {
     expect(normalizePairingCode(" k7mp-2qxa ")).toBe("K7MP2QXA");
@@ -432,7 +470,7 @@ describe("rules", () => {
     expect(isStorableSnapshot("\udc00")).toBe(false);
   });
 
-  it("is mounted only in local, CI and staging builds", () => {
+  it("is on only in local, CI and staging builds", () => {
     expect(addinReceptionMounted({ local: true, staging: false })).toBe(true);
     expect(addinReceptionMounted({ local: false, staging: true })).toBe(true);
     expect(addinReceptionMounted({ local: false, staging: false })).toBe(false);

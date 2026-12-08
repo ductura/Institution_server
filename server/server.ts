@@ -736,9 +736,9 @@ async function main(): Promise<void> {
       ...createFacultyExamTermProposalRoutesFor(databases.main),
       ...createMePinsRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only
-      // with invented data until the legal opinion and the DPIA, so never in production:
-      // local, CI and staging builds only (addinReceptionMounted).
-      ...(addinReceptionMounted(SECURITY) ? createAddinLinkRoutesFor(databases.main) : []),
+      // with invented data until the legal opinion and the DPIA: on in local, CI and
+      // staging builds, off (404, no database) in production.
+      ...createAddinLinkRoutesFor(databases.main, { enabled: addinReceptionMounted(SECURITY) }),
       // SRV-ADMIN-3 (NF-7 OA-9): the faculty's assistant setting, read only, for its administrator.
       createAssistantSettingRouteFor(databases.main),
       ...createInstitutionConfigRoutesFor(databases.main),

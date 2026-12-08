@@ -333,9 +333,8 @@ export function createAddinLinkRoutes(store: AddinLinkStore): Route[] {
 }
 
 /**
- * Only with invented data until the legal opinion and the DPIA (Ustav v1.13): server/server.ts
- * mounts the routes only in a local, CI or staging build; a production build answers their
- * paths 404, as any unknown path.
+ * Only with invented data until the legal opinion and the DPIA (Ustav v1.13): the
+ * reception is on only in a local, CI or staging build (server/server.ts).
  */
 export function addinReceptionMounted(security: {
   readonly local: boolean;
@@ -344,7 +343,28 @@ export function addinReceptionMounted(security: {
   return security.local || security.staging;
 }
 
-/** The routes over main's application withActor; server/server.ts mounts them. */
-export function createAddinLinkRoutesFor(main: { withActor: WithActor }): Route[] {
-  return createAddinLinkRoutes(createAddinLinkStore(main.withActor));
+/** The answer of each route while the reception is off: as for nothing that exists. */
+const OFF_ANSWERS: Readonly<Record<string, readonly [number, string]>> = {
+  "addin.records.post": [401, "unauthorized"],
+};
+
+/**
+ * The routes over main's application withActor; server/server.ts mounts them. While
+ * `enabled` is false (the default, and every production build) each route answers as for
+ * nothing that exists (404, the records 401) and reaches no database; the routes stay
+ * mounted so the contract's paths keep their contract answers.
+ */
+export function createAddinLinkRoutesFor(
+  main: { withActor: WithActor },
+  options: { readonly enabled: boolean } = { enabled: false },
+): Route[] {
+  const routes = createAddinLinkRoutes(createAddinLinkStore(main.withActor));
+  if (options.enabled) return routes;
+  return routes.map((route) => ({
+    contract: route.contract,
+    async handle(_request, response) {
+      const [status, code] = OFF_ANSWERS[route.contract.id] ?? [404, "not_found"];
+      return refuse(response, status, code);
+    },
+  }));
 }
