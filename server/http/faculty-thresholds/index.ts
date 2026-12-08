@@ -29,7 +29,8 @@ import {
 // A body the closed contract refuses, or one that names a kind twice, is 422.
 // An answer outside the contract or a throw is 503 and reported, never a
 // partial answer. The student and the teacher get the same bytes from the
-// comparison, and it holds only the three words (in_line, for_review, exceeded).
+// comparison: per kind one of the three words (in_line, for_review, exceeded)
+// with the share measured and the threshold it follows from (NF-NAS-6-SRV).
 const BODY_TIMEOUT_MS = 5_000;
 
 function contractOf(id: string) {

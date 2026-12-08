@@ -6,8 +6,9 @@
 // the thresholds (ZD403 otherwise), the owner of a work and its readers read
 // the comparison (ZD403 for everyone else, also for an unknown work). ZD401 is
 // unauthenticated, ZD422 invalid, anything else unavailable. A row of an
-// unexpected shape is unavailable too. There are no default thresholds and this
-// port returns no share: only the three words of the comparison.
+// unexpected shape is unavailable too. There are no default thresholds. The
+// comparison holds the three words and, since NF-NAS-6-SRV (20261221760000),
+// the share measured and the threshold each word follows from.
 import type { WithActor } from "../index.ts";
 
 export const THRESHOLD_ORIGINS = [
@@ -27,9 +28,15 @@ export type Threshold = {
   readonly thresholdPercent: number;
   readonly strictness: ThresholdStrictness;
 };
+/**
+ * The state of one kind, with the share measured (X, the one the state is
+ * decided from) and the threshold of the faculty (Y): NF-NAS-6-SRV.
+ */
 export type ThresholdComparison = {
   readonly origin: ThresholdOrigin;
   readonly state: ThresholdState;
+  readonly measuredPercent: number;
+  readonly thresholdPercent: number;
 };
 
 type Failure = {
@@ -110,11 +117,28 @@ function toThresholds(rows: readonly Record<string, unknown>[]): Threshold[] {
   return thresholds;
 }
 
+/** A share from a numeric column (pg sends it as a string), 0 to 100; null otherwise. */
+function percentOf(value: unknown): number | null {
+  const number = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof number === "number" && Number.isFinite(number) && number >= 0 && number <= 100
+    ? number
+    : null;
+}
+
 function toComparison(rows: readonly Record<string, unknown>[]): ThresholdComparison[] {
   const comparison = rows.map((row): ThresholdComparison => {
     const state = STATES.find((candidate) => candidate === row.status);
-    if (state === undefined) throw new Malformed();
-    return { origin: originOf(row.kind), state: state as ThresholdState };
+    const measured = percentOf(row.measured_percent);
+    const threshold = percentOf(row.threshold_percent);
+    // The word must follow from the two numbers, or the answer contradicts itself.
+    if (state === undefined || measured === null || threshold === null) throw new Malformed();
+    if ((state === "in_line") !== measured <= threshold) throw new Malformed();
+    return {
+      origin: originOf(row.kind),
+      state: state as ThresholdState,
+      measuredPercent: measured,
+      thresholdPercent: threshold,
+    };
   });
   inOrder(comparison.map((entry) => entry.origin));
   return comparison;
@@ -167,7 +191,7 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
         return await withActor(token, async (tx): Promise<ThresholdComparisonOutcome> => {
           const rows = (
             await tx.query<Record<string, unknown>>(
-              "SELECT kind, status FROM app.work_origin_threshold_status($1)",
+              "SELECT kind, status, measured_percent, threshold_percent FROM app.work_origin_threshold_status($1)",
               [documentId],
             )
           ).rows;

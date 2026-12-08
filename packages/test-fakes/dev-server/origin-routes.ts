@@ -11,15 +11,25 @@
 import type { Handlers } from "./server.ts";
 import { readerOf } from "./state.ts";
 
-/** The invented shares the fake answers, in the order of the closed list. */
+/**
+ * The invented shares the fake answers, in the order of the closed list, with
+ * the characters and changes of each kind (NF-NAS-6-SRV): every percent is
+ * round(100 * characters / basis.characters, 1).
+ */
 export const FAKE_ORIGIN_SHARES = [
-  { kind: "typed", percent: 70 },
-  { kind: "assistant_inserted", percent: 10 },
-  { kind: "assistant_match", percent: 0 },
-  { kind: "imported_file", percent: 10 },
-  { kind: "pasted_known", percent: 5 },
-  { kind: "pasted_unknown", percent: 5 },
+  { kind: "typed", percent: 70, characters: 700, changes: 50 },
+  { kind: "assistant_inserted", percent: 10, characters: 100, changes: 2 },
+  { kind: "assistant_match", percent: 0, characters: 0, changes: 0 },
+  { kind: "imported_file", percent: 10, characters: 100, changes: 1 },
+  { kind: "pasted_known", percent: 5, characters: 50, changes: 2 },
+  { kind: "pasted_unknown", percent: 5, characters: 50, changes: 1 },
 ] as const;
+
+/** The basis of the invented shares: all their changes. */
+export const FAKE_ORIGIN_BASIS = {
+  characters: FAKE_ORIGIN_SHARES.reduce((sum, share) => sum + share.characters, 0),
+  changes: FAKE_ORIGIN_SHARES.reduce((sum, share) => sum + share.changes, 0),
+};
 
 /** The invented revision the fake's ranges belong to. */
 export const FAKE_ORIGIN_SEGMENTS_REVISION = 3;
@@ -57,6 +67,7 @@ export const ORIGIN_HANDLERS: Handlers = {
       status: 200,
       body: {
         parts: FAKE_ORIGIN_SHARES.map((share) => ({ ...share })),
+        basis: { ...FAKE_ORIGIN_BASIS },
       },
     };
   },

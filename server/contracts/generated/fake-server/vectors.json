@@ -55579,7 +55579,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.251.0",
+        "apiVersion": "1.252.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -55595,7 +55595,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.251.0",
+        "apiVersion": "1.252.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -150904,29 +150904,45 @@
         "parts": [
           {
             "kind": "typed",
-            "percent": 60
+            "percent": 60,
+            "characters": 600,
+            "changes": 40
           },
           {
             "kind": "assistant_inserted",
-            "percent": 20
+            "percent": 20,
+            "characters": 200,
+            "changes": 2
           },
           {
             "kind": "assistant_match",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           },
           {
             "kind": "imported_file",
-            "percent": 10
+            "percent": 10,
+            "characters": 100,
+            "changes": 1
           },
           {
             "kind": "pasted_known",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           },
           {
             "kind": "pasted_unknown",
-            "percent": 10
+            "percent": 10,
+            "characters": 100,
+            "changes": 3
           }
-        ]
+        ],
+        "basis": {
+          "characters": 1000,
+          "changes": 46
+        }
       }
     }
   },
@@ -150948,29 +150964,45 @@
         "parts": [
           {
             "kind": "typed",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           },
           {
             "kind": "assistant_inserted",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           },
           {
             "kind": "assistant_match",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           },
           {
             "kind": "imported_file",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           },
           {
             "kind": "pasted_known",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           },
           {
             "kind": "pasted_unknown",
-            "percent": 0
+            "percent": 0,
+            "characters": 0,
+            "changes": 0
           }
-        ]
+        ],
+        "basis": {
+          "characters": 0,
+          "changes": 0
+        }
       }
     }
   },
@@ -151965,11 +151997,15 @@
         "comparison": [
           {
             "origin": "assistant_inserted",
-            "state": "exceeded"
+            "state": "exceeded",
+            "measuredPercent": 20,
+            "thresholdPercent": 10
           },
           {
             "origin": "pasted_unknown",
-            "state": "in_line"
+            "state": "in_line",
+            "measuredPercent": 10,
+            "thresholdPercent": 15
           }
         ]
       }
@@ -151993,7 +152029,9 @@
         "comparison": [
           {
             "origin": "pasted_unknown",
-            "state": "for_review"
+            "state": "for_review",
+            "measuredPercent": 10,
+            "thresholdPercent": 5
           }
         ]
       }

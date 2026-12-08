@@ -1,6 +1,7 @@
 // SRV-1111: the port of the faculty thresholds over a fake withActor. Refusals
 // are outcomes, a row of an unexpected shape is unavailable, and the comparison
-// answers only the three words. All values are invented.
+// answers the three words with the share measured and the threshold each word
+// follows from (NF-NAS-6-SRV). All values are invented.
 import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
@@ -24,6 +25,17 @@ function port(answer: unknown) {
   return { port: createFacultyThresholds(withActor), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
+// The database answers snake_case keys; built from pairs (naming-convention).
+// An undefined share or threshold leaves the key out.
+const row = (kind: string, status: string, measured?: string, threshold?: string) =>
+  Object.fromEntries(
+    [
+      ["kind", kind],
+      ["status", status],
+      ["measured_percent", measured],
+      ["threshold_percent", threshold],
+    ].filter(([, value]) => value !== undefined),
+  );
 
 describe("faculty thresholds port", () => {
   it("reads the thresholds in order, with numeric strings turned into numbers", async () => {
@@ -61,18 +73,31 @@ describe("faculty thresholds port", () => {
     expect(seen[0]!.values).toEqual(["typed"]);
   });
 
-  it("compares a work and answers only the three words", async () => {
+  it("compares a work: the word with the share measured (X) and the threshold (Y)", async () => {
     const { port: thresholds, seen } = port([
-      { kind: "assistant_inserted", status: "exceeded" },
-      { kind: "pasted_unknown", status: "for_review" },
+      row("assistant_inserted", "exceeded", "12.5", "10.0"),
+      row("imported_file", "in_line", "10.0", "10"),
+      row("pasted_unknown", "for_review", "15.1", "15.0"),
     ]);
     expect(await thresholds.compare(TOKEN, "izmisljeni-rad-0001")).toEqual({
       status: "ok",
       comparison: [
-        { origin: "assistant_inserted", state: "exceeded" },
-        { origin: "pasted_unknown", state: "for_review" },
+        {
+          origin: "assistant_inserted",
+          state: "exceeded",
+          measuredPercent: 12.5,
+          thresholdPercent: 10,
+        },
+        { origin: "imported_file", state: "in_line", measuredPercent: 10, thresholdPercent: 10 },
+        {
+          origin: "pasted_unknown",
+          state: "for_review",
+          measuredPercent: 15.1,
+          thresholdPercent: 15,
+        },
       ],
     });
+    expect(seen[0]!.text).toContain("measured_percent, threshold_percent");
     expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001"]);
   });
 
@@ -91,23 +116,18 @@ describe("faculty thresholds port", () => {
     expect(await thresholds.compare(TOKEN, "izmisljeni-rad-0001")).toEqual({ status });
   });
 
+  const fine = (kind: string, status: string) => row(kind, status, "1.0", "5.0");
   it.each([
-    [
-      "a kind out of order",
-      [
-        { kind: "pasted_unknown", status: "in_line" },
-        { kind: "typed", status: "in_line" },
-      ],
-    ],
-    [
-      "a repeated kind",
-      [
-        { kind: "typed", status: "in_line" },
-        { kind: "typed", status: "in_line" },
-      ],
-    ],
-    ["a word outside the three", [{ kind: "typed", status: "suspect" }]],
-    ["an unknown kind", [{ kind: "dictated", status: "in_line" }]],
+    ["a kind out of order", [fine("pasted_unknown", "in_line"), fine("typed", "in_line")]],
+    ["a repeated kind", [fine("typed", "in_line"), fine("typed", "in_line")]],
+    ["a word outside the three", [fine("typed", "suspect")]],
+    ["an unknown kind", [fine("dictated", "in_line")]],
+    ["no share measured", [row("typed", "in_line", undefined, "5.0")]],
+    ["no threshold", [row("typed", "in_line", "1.0")]],
+    ["a share above 100", [row("typed", "exceeded", "100.1", "5")]],
+    ["a share that is not a number", [row("typed", "in_line", "x", "5")]],
+    ["in_line above the threshold", [row("typed", "in_line", "5.1", "5")]],
+    ["exceeded at the threshold", [row("typed", "exceeded", "5.0", "5")]],
   ])("answers unavailable for the comparison with %s", async (_name, rows) => {
     expect(await port(rows).port.compare(TOKEN, "izmisljeni-rad-0001")).toEqual({
       status: "unavailable",
