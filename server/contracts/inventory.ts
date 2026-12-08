@@ -535,6 +535,23 @@ export const SERVER_SOURCES: Readonly<
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7208831876",
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV (Ductus#2052 c.7092390512, P-1, rule 13): the student's explanation of a finding; Ductus has no such route.
+  // PROC-DODATAK-SRV (Ustav v1.13 C-14, C-45): the add-in for Word and LibreOffice; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/addin-link/route.ts": {
+    methods: ["GET", "POST", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529435869",
+  },
+  "app/api/student/assignments/[assignmentId]/addin-records/[recordId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529435869",
+  },
+  "app/api/addin/pair/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529435869",
+  },
+  "app/api/addin/records/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529435869",
+  },
   // SRV-V19-DNEVNIK-UGOVOR (Ductus#2055 c.7146962118, val 19): the practice journal beside a mentorship; Ductus has no such route.
   "app/api/practice/placements/route.ts": {
     methods: ["GET", "POST"],

@@ -255,7 +255,9 @@ SELECT bag_eq(
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
         'assignment_group',
         -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
-        'branding'],
+        'branding',
+        -- PROC-DODATAK-SRV: the add-in link and what it sent; cells in 326-addin-link.sql.
+        'addin_link', 'addin_record'],
   'the institution schema holds exactly the tables of this matrix'
 );
 SELECT is_empty(
@@ -437,7 +439,10 @@ SELECT bag_eq(
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
     'branding: branding_owner ALL to ductus_identity',
-    'branding: branding_read SELECT to ductus_app'
+    'branding: branding_read SELECT to ductus_app',
+    -- PROC-DODATAK-SRV: owner only, no policy for ductus_app (326-addin-link.sql).
+    'addin_link: addin_link_owner ALL to ductus_identity',
+    'addin_record: addin_record_owner ALL to ductus_identity'
   ],
   'policies: the owner on every table and ductus_app for SELECT on its readable tables'
 );
@@ -473,6 +478,9 @@ SELECT bag_eq(
         'assignment: assignment_apply_milestone_template 5 O',
         -- NAS-KOLEGIJ-SRV: no assignment on a course merged away (306-teacher-open-course.sql).
         'assignment: assignment_not_on_merged_course 7 O',
+        -- PROC-DODATAK-SRV: a link changes only pending -> paired -> revoked, a record never (326-addin-link.sql).
+        'addin_link: addin_link_guard 27 O', 'addin_link: addin_link_no_truncate 34 O',
+        'addin_record: addin_record_append_only 27 O', 'addin_record: addin_record_no_truncate 34 O',
         'course_member: course_member_not_on_merged_course 7 O',
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
@@ -914,7 +922,13 @@ SELECT bag_eq(
     'create_assignment(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_ai_purpose_reasons jsonb) definer app',
     'create_assignment_with_groups(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_group_ids uuid[], p_document_kind text, p_ai_purpose_reasons jsonb) definer app',
     'publish_assignment_version(p_assignment_id uuid, p_expected_version integer, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_document_kind text, p_ai_purpose_reasons jsonb) definer app',
-    'operator_put_institution_branding(p_slug text, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 text)'
+    'operator_put_institution_branding(p_slug text, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 text)',
+    -- PROC-DODATAK-SRV: helpers of the add-in link; the RPCs are in the `app` schema (326-addin-link.sql).
+    'addin_link_guard()',
+    'addin_record_guard()',
+    'addin_is_student(p_institution_id uuid, p_assignment_id uuid, p_student_id uuid)',
+    'addin_work_actor(p_assignment_id uuid, OUT user_id uuid, OUT institution_id uuid)',
+    'addin_link_state(p_link institution.addin_link)'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -3711,6 +3725,10 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- PROC-DODATAK-SRV: every actor and case is in 326-addin-link.sql.
+  ('app.addin_link_create(uuid,text)'), ('app.addin_link_current(uuid)'), ('app.addin_link_revoke(uuid)'),
+  ('app.addin_records(uuid,integer)'), ('app.addin_record_read(uuid,uuid)'), ('app.addin_pair(text,text,text)'),
+  ('app.addin_record_add(text,text,text,text,integer)'),
   -- SRV-USTANOVA-ZNAK: cells per actor in 313-institution-branding.sql.
   ('app.my_institution_branding()'), ('app.my_institution_logo(text)'),
   ('app.put_institution_branding(text,text,text,bytea,text,integer,integer,text,text)'),

@@ -2,6 +2,21 @@
 // Input validators compiled ahead of time from the request schemas.
 
 export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>) => boolean>> = {
+  "addin.pair.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['code'] === 'string') &&
+      value['code'].length <= 32 &&
+      value['code'].length >= 1 &&
+      (((value['application'] === 'word')) || ((value['application'] === 'libreoffice'))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "addin.records.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['kind'] === 'snapshot') && (((value['trigger'] === 'interval')) || ((value['trigger'] === 'save'))) && (typeof value['text'] === 'string') && value['text'].length <= 2000000 && Object.getOwnPropertyNames(value).length === 3) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['kind'] === 'paste') && (typeof value['characters'] === 'number' && Number.isInteger(value['characters'])) && value['characters'] <= 10000000 && value['characters'] >= 1 && Object.getOwnPropertyNames(value).length === 2))
+    )
+  }),
   "analysis.catalogue.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2331,6 +2346,52 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['marked'] === 'boolean') &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.addin-link.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.addin-link.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.addin-link.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "student.addin-link.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.addin-record.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      (typeof value['recordId'] === 'string') &&
+      value['recordId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "student.addin-record.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
     )
   }),
   "student.assignment-assistant-requests.get:params": (function check(value: Record<string, unknown>): boolean {
