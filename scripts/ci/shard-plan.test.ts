@@ -1,10 +1,18 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
+
 import {
   FILE_OVERHEAD_MS,
   HEAVY_FILE_MS,
+  jobLegs,
+  legLoads,
   plan,
   RESERVED_LOAD_MS,
 } from "../../.github/workflows/index.ts";
+import { listTestFiles, shardTestFiles } from "../db/index.ts";
 
 const planner = plan;
 
@@ -67,4 +75,59 @@ describe("shard plan of the checks job", () => {
     expect(planner(files.slice(0, 2), timings, 4).flat().sort()).toEqual(files.slice(0, 2).sort());
     expect(() => planner(files, timings, 0)).toThrow();
   });
+});
+
+// CI-BRZ-SRV-SHARD: the database job plans database plus integration-pg by time,
+// each leg starting with the measured time of its pgTAP files.
+describe("shard plan of the database job", () => {
+  const ROOT = resolve(import.meta.dirname, "../..");
+  const TABLE = JSON.parse(
+    readFileSync(resolve(ROOT, ".github/workflows/shard-timings.json"), "utf8"),
+  ) as Record<string, Record<string, number>>;
+
+  it("a leg that starts loaded gets less of the planned work", () => {
+    const legs = planner(files, timings, 3, [], [60_000, 0, 30_000]);
+    expect(legs.flat().sort()).toEqual([...files].sort());
+    const [a, b, c] = legs.map((leg) => load(leg, timings)) as [number, number, number];
+    expect(a).toBeLessThan(c);
+    expect(c).toBeLessThan(b);
+    // The totals with the starting load end close together (within the slowest file).
+    const totals = [a + 60_000, b, c + 30_000];
+    expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(5000 + FILE_OVERHEAD_MS);
+    expect(() => planner(files, timings, 2, [], [1, 2, 3])).toThrow();
+    expect(() => planner(files, timings, 2, [], [Number.NaN])).toThrow();
+    expect(() => planner(files, timings, 2, [], [-1])).toThrow();
+  });
+
+  it("counts a leg's measured files, an unknown one at the median", () => {
+    const table = { a: 1000, b: 3000, c: 2000 };
+    expect(legLoads([["a", "b"], ["c"], []], table)).toEqual([4000, 2000, 0]);
+    expect(legLoads([["a", "new"]], table)).toEqual([3000]);
+  });
+
+  it("starts each leg with the measured time of its pgTAP files", () => {
+    // A new file the table does not know yet costs the median, so this holds without a refresh.
+    const loads = legLoads(shardTestFiles(listTestFiles(`${ROOT}/`), 3), TABLE["pgtap"] ?? {});
+    expect(loads).toHaveLength(3);
+    for (const ms of loads) expect(ms).toBeGreaterThan(0);
+  });
+
+  it("runs every database and integration-pg file exactly once over the three legs", () => {
+    const legs = jobLegs("database", 3);
+    expect(legs).toHaveLength(3);
+    for (const project of ["database", "integration-pg"]) {
+      const listed = (
+        JSON.parse(
+          execFileSync(
+            "pnpm",
+            ["exec", "vitest", "list", "--filesOnly", "--json", "--project", project],
+            { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+          ),
+        ) as { file: string }[]
+      ).map((entry) => relative(ROOT, entry.file).split("\\").join("/"));
+      const mine = legs.map((leg) => leg[project] ?? []);
+      for (const leg of mine) expect(leg.length, project).toBeGreaterThan(0);
+      expect(mine.flat().sort(), project).toEqual([...listed].sort());
+    }
+  }, 120_000);
 });

@@ -27,9 +27,10 @@ const FULL_LEGS = [STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS];
 const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
-// pnpm test:database as its two vitest runs, each with the leg's shard.
+// pnpm test:database as its two vitest runs, each with the files the time-based plan
+// gives the leg (CI-BRZ-SRV-SHARD, was vitest --shard by file count); an empty plan fails.
 const DATABASE_TESTS =
-  /\n {8}run: \|\n {10}pnpm exec vitest run --project database --shard="\$SHARD"\n {10}pnpm test:integration:pg --shard="\$SHARD"\n/;
+  /\n {8}run: \|\n {10}mapfile -t DATABASE < <\(node \.github\/workflows\/shard-plan\.ts database "\$SHARD"\)\n {10}mapfile -t PG < <\(node \.github\/workflows\/shard-plan\.ts integration-pg "\$SHARD"\)\n {10}\[ "\$\{#DATABASE\[@\]\}" -gt 0 \]\n {10}\[ "\$\{#PG\[@\]\}" -gt 0 \]\n {10}pnpm exec vitest run --project database "\$\{DATABASE\[@\]\}"\n {10}pnpm test:integration:pg "\$\{PG\[@\]\}"\n/;
 
 /** The text of one top-level job, up to the next job. */
 function job(name: string): string {
@@ -545,13 +546,12 @@ describe("ci.yml", () => {
       expect(body.split("\n")[2], name).toMatch(legName);
       expect(matrix, name).toBeGreaterThan(body.indexOf("\n    strategy:\n"));
       expect(matrix, name).toBeLessThan(body.indexOf("\n    steps:\n"));
-      // checks plans its files by time (shard-plan.ts, SRV-CI-SHARD-PO-VREMENU),
-      // so vitest --shard stays only in database.
-      expect([...body.matchAll(/--shard="\$SHARD"/g)], name).toHaveLength(
-        name === "checks" ? 0 : 2,
-      );
+      // Both jobs plan their files by time (shard-plan.ts, SRV-CI-SHARD-PO-VREMENU for
+      // checks, CI-BRZ-SRV-SHARD for database), so no job uses vitest --shard.
+      expect(body, name).not.toContain("--shard");
     }
-    expect([...CI.matchAll(/strategy:|--shard=/g)]).toHaveLength(4);
+    expect([...CI.matchAll(/strategy:/g)]).toHaveLength(2);
+    expect(CI).not.toContain("--shard");
     expect([...job("checks").matchAll(/SHARD: /g)]).toHaveLength(2);
     const database = job("database");
     const tests = database.search(DATABASE_TESTS);
