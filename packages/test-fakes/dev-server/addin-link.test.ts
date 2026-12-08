@@ -7,7 +7,17 @@ import { createState, IDS } from "./index.ts";
 import { send, signIn } from "./testing.ts";
 
 const LINK = `/api/v1/student/assignments/${IDS.assignment}/addin-link`;
-const json = (answer: { json: unknown }) => answer.json as Record<string, any>;
+/** The answer's JSON as the routes give it: strings, numbers, and a link with its state. */
+type Answer = {
+  code: string;
+  token: string;
+  recordId: string;
+  source: string;
+  recordCount: number;
+  text: string | null;
+  link: { state: string };
+};
+const json = (answer: { json: unknown }) => answer.json as Answer;
 
 describe("add-in link on the dev fake server", () => {
   it("pairs once, records, lists newest first and gives a snapshot's text", async () => {

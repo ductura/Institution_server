@@ -31,13 +31,13 @@ const ADDIN_TOKEN = "A".repeat(43);
 const sha = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 
 const PENDING_ROW = {
-  link_id: LINK,
+  linkId: LINK,
   state: "pending",
   source: null,
-  code_expires_at: LATER,
-  created_at: AT,
-  paired_at: null,
-  revoked_at: null,
+  codeExpiresAt: LATER,
+  createdAt: AT,
+  pairedAt: null,
+  revokedAt: null,
 };
 
 let running: Running | undefined;
@@ -161,16 +161,16 @@ describe("student routes", () => {
   it("reads the live link and the records with their source, newest first", async () => {
     const { student } = await serve((sql) =>
       sql.includes("addin_link_current")
-        ? [{ ...PENDING_ROW, state: "paired", source: "addin_libreoffice", paired_at: AT }]
+        ? [{ ...PENDING_ROW, state: "paired", source: "addin_libreoffice", pairedAt: AT }]
         : [
             {
-              record_id: RECORD,
-              link_id: LINK,
+              recordId: RECORD,
+              linkId: LINK,
               kind: "paste",
               trigger: null,
               characters: 120,
               source: "addin_libreoffice",
-              received_at: LATER,
+              receivedAt: LATER,
               total: "7",
             },
           ],
@@ -204,7 +204,7 @@ describe("student routes", () => {
   });
 
   it("disconnects, and 404 when there is nothing live", async () => {
-    const revoked = { ...PENDING_ROW, state: "revoked", revoked_at: LATER };
+    const revoked = { ...PENDING_ROW, state: "revoked", revokedAt: LATER };
     let live = true;
     const { student } = await serve(() => {
       if (!live) return failure("ZD404");
@@ -219,11 +219,11 @@ describe("student routes", () => {
 
   it("reads a snapshot with its text and a paste without content", async () => {
     const row = {
-      record_id: RECORD,
-      link_id: LINK,
+      recordId: RECORD,
+      linkId: LINK,
       trigger: "save",
       source: "addin_word",
-      received_at: AT,
+      receivedAt: AT,
     };
     let kind = "snapshot";
     const { student } = await serve(() => [
@@ -247,7 +247,7 @@ describe("student routes", () => {
 });
 
 describe("add-in routes", () => {
-  const PAIRED = [{ link_id: LINK, source: "addin_word", assignment_id: WORK }];
+  const PAIRED = [{ linkId: LINK, source: "addin_word", assignmentId: WORK }];
 
   it("pairs without Origin or cookie and sends only hashes", async () => {
     const { calls, addin } = await serve(() => PAIRED);
@@ -301,7 +301,7 @@ describe("add-in routes", () => {
   });
 
   const bearer = { authorization: `Bearer ${ADDIN_TOKEN}` };
-  const ACCEPTED = [{ record_id: RECORD, source: "addin_word", received_at: AT }];
+  const ACCEPTED = [{ recordId: RECORD, source: "addin_word", receivedAt: AT }];
 
   it("receives a snapshot over the token's hash", async () => {
     const { calls, addin } = await serve(() => ACCEPTED);

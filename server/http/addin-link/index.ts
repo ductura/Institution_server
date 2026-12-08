@@ -97,8 +97,8 @@ export function bearerTokenOf(request: IncomingMessage): string | undefined {
 export function isStorableSnapshot(text: string): boolean {
   if (/\p{Cs}/u.test(text) || text.includes("\u0000")) return false;
   let count = 0;
-  for (const _ of text) {
-    count += 1;
+  for (const point of text) {
+    count += point.length > 0 ? 1 : 0;
     if (count > SNAPSHOT_MAX_CODE_POINTS) return false;
   }
   return true;
@@ -127,17 +127,17 @@ const isJson = (request: IncomingMessage) => {
 type Problem = { readonly problem: readonly [number, string] };
 type Answer = { readonly body: unknown } | Problem;
 
-const REFUSAL_PROBLEMS: Readonly<Record<string, readonly [number, string]>> = {
-  unauthorized: [401, "unauthorized"],
-  not_found: [404, "not_found"],
-  conflict: [409, "conflict"],
-  invalid_input: [422, "invalid_input"],
-  too_many_attempts: [429, "too_many_attempts"],
-};
+const REFUSAL_PROBLEMS: ReadonlyMap<string, readonly [number, string]> = new Map([
+  ["unauthorized", [401, "unauthorized"]],
+  ["not_found", [404, "not_found"]],
+  ["conflict", [409, "conflict"]],
+  ["invalid_input", [422, "invalid_input"]],
+  ["too_many_attempts", [429, "too_many_attempts"]],
+]);
 
 /** A refusal of the store as the contract's problem; code_taken never leaves the handler. */
 function problemOf(status: string): Problem {
-  const problem = REFUSAL_PROBLEMS[status];
+  const problem = REFUSAL_PROBLEMS.get(status);
   if (problem === undefined) throw new Error(`unexpected add-in refusal ${status}`);
   return { problem };
 }

@@ -92,43 +92,44 @@ function instant(value: unknown): string {
 const instantOrNull = (value: unknown): string | null =>
   value === null || value === undefined ? null : instant(value);
 
-const LINK_COLUMNS = `link_id, state, source, code_expires_at, created_at, paired_at, revoked_at`;
+const LINK_COLUMNS = `link_id AS "linkId", state, source, code_expires_at AS "codeExpiresAt",
+  created_at AS "createdAt", paired_at AS "pairedAt", revoked_at AS "revokedAt"`;
 type LinkDbRow = {
-  link_id: string;
+  linkId: string;
   state: AddinLinkStateValue;
   source: AddinSourceValue | null;
-  code_expires_at: unknown;
-  created_at: unknown;
-  paired_at: unknown;
-  revoked_at: unknown;
+  codeExpiresAt: unknown;
+  createdAt: unknown;
+  pairedAt: unknown;
+  revokedAt: unknown;
 };
 const linkOf = (row: LinkDbRow): AddinLinkRow => ({
-  linkId: row.link_id,
+  linkId: row.linkId,
   state: row.state,
   source: row.source,
-  codeExpiresAt: instant(row.code_expires_at),
-  createdAt: instant(row.created_at),
-  pairedAt: instantOrNull(row.paired_at),
-  revokedAt: instantOrNull(row.revoked_at),
+  codeExpiresAt: instant(row.codeExpiresAt),
+  createdAt: instant(row.createdAt),
+  pairedAt: instantOrNull(row.pairedAt),
+  revokedAt: instantOrNull(row.revokedAt),
 });
 
 type RecordDbRow = {
-  record_id: string;
-  link_id: string;
+  recordId: string;
+  linkId: string;
   kind: "snapshot" | "paste";
   trigger: "interval" | "save" | null;
   characters: number;
   source: AddinSourceValue;
-  received_at: unknown;
+  receivedAt: unknown;
 };
 const recordOf = (row: RecordDbRow): AddinRecordRow => ({
-  recordId: row.record_id,
-  linkId: row.link_id,
+  recordId: row.recordId,
+  linkId: row.linkId,
   kind: row.kind,
   trigger: row.trigger,
   characters: row.characters,
   source: row.source,
-  receivedAt: instant(row.received_at),
+  receivedAt: instant(row.receivedAt),
 });
 
 function oneLink(rows: LinkDbRow[]): AddinLinkRow {
@@ -181,7 +182,8 @@ export function createAddinLinkStore(withActor: WithActor) {
           );
           if (links.rows.length > 1) throw new Error("more than one live add-in link");
           const records = await tx.query<RecordDbRow & { total: string | number }>(
-            `SELECT record_id, link_id, kind, trigger, characters, source, received_at, total
+            `SELECT record_id AS "recordId", link_id AS "linkId", kind, trigger, characters, source,
+                    received_at AS "receivedAt", total
                FROM app.addin_records($1::uuid, $2::integer)`,
             [assignmentId, limit],
           );
@@ -225,7 +227,8 @@ export function createAddinLinkStore(withActor: WithActor) {
       return refusing(() =>
         withActor(token, async (tx) => {
           const { rows } = await tx.query<RecordDbRow & { body: string | null }>(
-            `SELECT record_id, link_id, kind, trigger, characters, source, received_at, body
+            `SELECT record_id AS "recordId", link_id AS "linkId", kind, trigger, characters, source,
+                    received_at AS "receivedAt", body
                FROM app.addin_record_read($1::uuid, $2::uuid)`,
             [assignmentId, recordId],
           );
@@ -256,11 +259,12 @@ export function createAddinLinkStore(withActor: WithActor) {
       return refusing(() =>
         withActor(null, async (tx) => {
           const { rows } = await tx.query<{
-            link_id: string;
+            linkId: string;
             source: AddinSourceValue;
-            assignment_id: string;
+            assignmentId: string;
           }>(
-            "SELECT link_id, source, assignment_id FROM app.addin_pair($1::text, $2::text, $3::text)",
+            `SELECT link_id AS "linkId", source, assignment_id AS "assignmentId"
+               FROM app.addin_pair($1::text, $2::text, $3::text)`,
             [codeHash, tokenHash, source],
           );
           const row = rows[0];
@@ -269,8 +273,8 @@ export function createAddinLinkStore(withActor: WithActor) {
           }
           return {
             status: "ok" as const,
-            linkId: row.link_id,
-            assignmentId: row.assignment_id,
+            linkId: row.linkId,
+            assignmentId: row.assignmentId,
             source: row.source,
           };
         }),
@@ -298,11 +302,11 @@ export function createAddinLinkStore(withActor: WithActor) {
       return refusing(() =>
         withActor(null, async (tx) => {
           const { rows } = await tx.query<{
-            record_id: string;
+            recordId: string;
             source: AddinSourceValue;
-            received_at: unknown;
+            receivedAt: unknown;
           }>(
-            `SELECT record_id, source, received_at
+            `SELECT record_id AS "recordId", source, received_at AS "receivedAt"
                FROM app.addin_record_add($1::text, $2::text, $3::text, $4::text, $5::integer)`,
             values,
           );
@@ -310,9 +314,9 @@ export function createAddinLinkStore(withActor: WithActor) {
           if (rows.length !== 1 || row === undefined) throw new Error("unconfirmed add-in record");
           return {
             status: "ok" as const,
-            recordId: row.record_id,
+            recordId: row.recordId,
             source: row.source,
-            receivedAt: instant(row.received_at),
+            receivedAt: instant(row.receivedAt),
           };
         }),
       );

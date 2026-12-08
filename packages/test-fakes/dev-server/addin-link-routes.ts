@@ -145,8 +145,8 @@ function ownAssignmentId(
 const storable = (text: string): boolean => {
   if (/\p{Cs}/u.test(text) || text.includes("\u0000")) return false;
   let count = 0;
-  for (const _ of text) {
-    count += 1;
+  for (const point of text) {
+    count += point.length > 0 ? 1 : 0;
     if (count > SNAPSHOT_MAX_CODE_POINTS) return false;
   }
   return true;

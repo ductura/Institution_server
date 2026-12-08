@@ -5,8 +5,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { describe, expect, it } from "vitest";
 
-import { addinLinkRoutes, ROUTES } from "../../contracts/index.ts";
-import { ADDIN_ROUTES, originLayer, SAFE_METHODS } from "../mutation-request.ts";
+import { addinLinkRoutes, ROUTES } from "../contracts/index.ts";
+
+import { ADDIN_ROUTES, originLayer, SAFE_METHODS } from "./mutation-request.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 
