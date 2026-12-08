@@ -273,9 +273,12 @@ jobs:
     if: needs.scope.outputs.profile == 'full'
     runs-on: ubuntu-latest
     strategy:
-      # Three legs split the vitest database and integration-pg projects by
-      # file (vitest --shard) and the pgTAP files of the main database
-      # (scripts/db/native-db.ts, SHARD); everything else runs on every leg.
+      # Three legs split the pgTAP files of the main database
+      # (scripts/db/native-db.ts, SHARD) and the vitest database and
+      # integration-pg projects by measured time (CI-BRZ-SRV-SHARD:
+      # .github/workflows/shard-plan.ts, which starts each leg with the time of
+      # its pgTAP files; every file on exactly one leg); everything else runs
+      # on every leg.
       fail-fast: false
       matrix:
         shard: [1, 2, 3]
@@ -454,10 +457,15 @@ jobs:
           DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
           LOGS_DATABASE_URL: postgres://ductus:ductus-logs-local-only@127.0.0.1:54330/ductus_logs
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
-        # pnpm test:database split in its two vitest runs, so each gets the shard.
+        # pnpm test:database split in its two vitest runs, each with the files the
+        # time-based plan gives this leg; an empty plan fails instead of running every file.
         run: |
-          pnpm exec vitest run --project database --shard="$SHARD"
-          pnpm test:integration:pg --shard="$SHARD"
+          mapfile -t DATABASE < <(node .github/workflows/shard-plan.ts database "$SHARD")
+          mapfile -t PG < <(node .github/workflows/shard-plan.ts integration-pg "$SHARD")
+          [ "${#DATABASE[@]}" -gt 0 ]
+          [ "${#PG[@]}" -gt 0 ]
+          pnpm exec vitest run --project database "${DATABASE[@]}"
+          pnpm test:integration:pg "${PG[@]}"
       # S-0.15 (DAN-728): the pgTAP matrix ported from Ductus db/tests
       # (db/main/tests) against the migrated and provisioned native main
       # database from `pnpm db:up:native` above, as Ductus runs
