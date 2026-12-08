@@ -124,7 +124,11 @@ export const workOriginThresholdsGet = defineRoute({
   inventory: "app/api/works/[documentId]/origin-thresholds/route.ts",
   access: "owner_or_course_teacher",
   summary:
-    "The comparison of a work with the thresholds of its faculty: one entry per kind that HAS a threshold, in the order of the closed list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold). An empty list while the faculty has no thresholds. Each entry also carries measuredPercent, the share of the kind as work.origin-composition.get answers it and the one the state is decided from, and thresholdPercent, the threshold of the faculty, so in_line is always measuredPercent <= thresholdPercent. It is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
+    "The comparison of a work with the thresholds of its faculty: one entry per kind that HAS a threshold, in the order of the closed list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold). An empty list while the faculty has no thresholds. It holds no share and no number; it is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
+  // The summary is kept word for word (a changed summary breaks v1 clients in
+  // contracts:breaking); the description supersedes its "no share and no number".
+  description:
+    "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind as work.origin-composition.get answers it and the one the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {

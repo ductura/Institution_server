@@ -59,7 +59,9 @@ export const originCompositionGet = defineRoute({
   inventory: "app/api/works/[documentId]/origin-composition/route.ts",
   access: "owner_or_course_teacher",
   summary:
-    "The share of the characters of a work per kind of origin (typed, assistant_inserted, assistant_match, imported_file, pasted_known, pasted_unknown), always all six in this order, all 0 while nothing is recorded. Each part also carries the characters and the number of the recorded changes of its kind, and basis the characters and changes of all the changes recorded in the work, the basis every share is computed from (not the text of a revision): percent is always round(100 * characters / basis.characters, 1), 0 while the basis is 0. The same answer for the student who owns the work and for its readers. It is a record of where text came from, not of who wrote it. Another's, an unknown or a malformed work returns 404.",
+    "The share of the characters of a work per kind of origin (typed, assistant_inserted, assistant_match, imported_file, pasted_known, pasted_unknown), always all six in this order, all 0 while nothing is recorded. The same answer for the student who owns the work and for its readers. It is a record of where text came from, not of who wrote it. Another's, an unknown or a malformed work returns 404.",
+  description:
+    "Since API 1.252.0 (NF-NAS-6-SRV) each part also carries the characters and the number of the recorded changes of its kind, and basis the characters and changes of all the changes recorded in the work, the basis every share is computed from (not the text of a revision): percent is always round(100 * characters / basis.characters, 1), 0 while the basis is 0.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
