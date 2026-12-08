@@ -124,9 +124,10 @@ describe("vitest.config.ts", () => {
     expect(scripts["test:database"]).toBe(
       "vitest run --project database && pnpm test:integration:pg",
     );
-    // CI runs the same two vitest runs, each split by the matrix leg.
+    // CI runs the same two vitest runs, each with the files the time-based plan
+    // gives the matrix leg (CI-BRZ-SRV-SHARD).
     expect(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8")).toMatch(
-      /run: \|\n {10}pnpm exec vitest run --project database --shard="\$SHARD"\n {10}pnpm test:integration:pg --shard="\$SHARD"\n/u,
+      /\n {10}pnpm exec vitest run --project database "\$\{DATABASE\[@\]\}"\n {10}pnpm test:integration:pg "\$\{PG\[@\]\}"\n/u,
     );
   });
 });

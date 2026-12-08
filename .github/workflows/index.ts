@@ -1,10 +1,11 @@
 // SRV-CI-SHARD-PO-VREMENU: split the vitest files of one project across the
 // legs of the checks job by measured time instead of by file count.
 //
-// Plan: every file costs its measured time (shard-timings.json, ms of the
-// last measured run) plus a fixed import overhead; files go, slowest first,
+// Plan: every file costs its measured time (shard-timings.json, median ms of
+// the measured runs) plus a fixed import overhead; files go, slowest first,
 // to the leg with the least load (greedy, deterministic: ties by name and
-// leg). A reserved leg (--reserve) starts with a fixed load. A
+// leg). A reserved leg (--reserve) starts with a fixed load, and a leg can
+// start with the measured time of other work it runs (`initial`). A
 // file the table does not know costs the median, so a new test still runs
 // on exactly one leg. Every file is on exactly one leg by construction, and
 // the plan checks it before it prints anything.
@@ -12,8 +13,18 @@
 // This file, shard-plan.ts (the command) and shard-timings.json sit in .github/workflows/ (GitHub reads
 // only *.yml and *.yaml there). Not built.
 //
-// Usage (shard-plan.ts): node shard-plan.ts <unit|integration> <leg i/n> [--reserve 3,4]
+// Usage (shard-plan.ts): node shard-plan.ts <project> <leg i/n> [--reserve 3,4]
 //   prints the files of that project on the leg, one per line, relative to the repo root.
+//   unit and integration are planned together (job checks); database and
+//   integration-pg together (job database, CI-BRZ-SRV-SHARD), each leg starting
+//   with the measured time of its pgTAP files (native-db.ts splits those by SHARD).
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { listTestFiles, shardTestFiles } from "../../scripts/db/index.ts";
+
 // Import and startup cost per file that the test time does not show.
 export const FILE_OVERHEAD_MS = 150;
 // Not used by ci.yml since SRV-CI-BRZINA (#1046): the property tests have their own leg,
@@ -33,6 +44,7 @@ export function plan(
   timings: Readonly<Record<string, number>>,
   legCount: number,
   reserved: readonly number[] = [],
+  initial: readonly number[] = [],
 ): string[][] {
   if (!Number.isInteger(legCount) || legCount < 1) throw new Error("legCount");
   const unique = [...new Set(files)].sort();
@@ -47,8 +59,12 @@ export function plan(
     const ms = timings[file];
     return (valid(ms) ? ms : median) + FILE_OVERHEAD_MS;
   };
-  const load: number[] = Array.from({ length: legCount }, (_, i) =>
-    reserved.includes(i + 1) ? RESERVED_LOAD_MS : 0,
+  if (initial.length > legCount || !initial.every((ms) => Number.isFinite(ms) && ms >= 0)) {
+    throw new Error("initial");
+  }
+  const load: number[] = Array.from(
+    { length: legCount },
+    (_, i) => (reserved.includes(i + 1) ? RESERVED_LOAD_MS : 0) + (initial[i] ?? 0),
   );
   const heavy: number[] = Array.from({ length: legCount }, () => 0);
   const legs: string[][] = Array.from({ length: legCount }, () => []);
@@ -72,4 +88,93 @@ export function plan(
     throw new Error("shard plan does not cover every file exactly once");
   }
   return legs.map((leg) => leg.sort());
+}
+
+/**
+ * The measured time of the files each leg already runs beside its planned
+ * share (the pgTAP files native-db.ts gives that leg), in ms; a file the
+ * table does not know costs the median of the known ones.
+ */
+export function legLoads(
+  legs: readonly (readonly string[])[],
+  timings: Readonly<Record<string, number>>,
+): number[] {
+  const known = Object.values(timings)
+    .filter((ms) => Number.isFinite(ms) && ms >= 0)
+    .sort((a, b) => a - b);
+  const median = known[Math.floor(known.length / 2)] ?? 0;
+  return legs.map((leg) =>
+    leg.reduce((sum, file) => {
+      const ms = timings[file];
+      return sum + (ms !== undefined && Number.isFinite(ms) && ms >= 0 ? ms : median);
+    }, 0),
+  );
+}
+
+// The projects of one job are planned together, so its legs balance over the
+// whole of them (they run one after the other on the same leg): unit plus
+// integration in checks, database plus integration-pg in database. A database
+// leg also runs its pgTAP files (native-db.ts, SHARD), so it starts with their
+// measured time (CI-BRZ-SRV-SHARD).
+export const GROUPS: Record<string, { projects: string[]; pgtap: boolean }> = {
+  unit: { projects: ["unit", "integration"], pgtap: false },
+  integration: { projects: ["unit", "integration"], pgtap: false },
+  database: { projects: ["database", "integration-pg"], pgtap: true },
+  "integration-pg": { projects: ["database", "integration-pg"], pgtap: true },
+};
+
+/**
+ * The legs of the job `project` belongs to, `total` legs: for each leg, the
+ * files of each project of the job (relative to the repository root).
+ */
+export function jobLegs(
+  project: string,
+  total: number,
+  reserved: readonly number[] = [],
+): Record<string, string[]>[] {
+  const group = GROUPS[project];
+  if (group === undefined) throw new Error(`unknown project ${project}`);
+  const here = dirname(fileURLToPath(import.meta.url));
+  const root = join(here, "..", "..");
+  const table = JSON.parse(readFileSync(join(here, "shard-timings.json"), "utf8")) as Record<
+    string,
+    Record<string, number>
+  >;
+  const timings: Record<string, number> = {};
+  const files: string[] = [];
+  for (const name of group.projects) {
+    const listed: { file: string }[] = JSON.parse(
+      execFileSync("pnpm", ["exec", "vitest", "list", "--filesOnly", "--json", "--project", name], {
+        cwd: root,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      }),
+    );
+    if (listed.length === 0) throw new Error(`no test files in project ${name}`);
+    // vitest takes a path as a substring filter: a path inside another would run that file twice.
+    const paths = listed.map((entry) => relative(root, entry.file).split("\\").join("/"));
+    for (const path of paths) {
+      const inside = paths.find((other) => other !== path && other.includes(path));
+      if (inside) throw new Error(`${path} is a substring of ${inside}; vitest would run both`);
+    }
+    for (const entry of listed) {
+      const key = `${name}:${relative(root, entry.file).split("\\").join("/")}`;
+      files.push(key);
+      const ms = table[name]?.[key.slice(name.length + 1)];
+      if (ms !== undefined) timings[key] = ms;
+    }
+  }
+  const initial = group.pgtap
+    ? legLoads(shardTestFiles(listTestFiles(root), total), table["pgtap"] ?? {})
+    : [];
+  return plan(files, timings, total, reserved, initial).map((leg) => {
+    const byProject: Record<string, string[]> = {};
+    for (const name of group.projects) {
+      const prefix = `${name}:`;
+      byProject[name] = leg
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => key.slice(prefix.length));
+    }
+    return byProject;
+  });
 }
