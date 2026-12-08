@@ -1208,6 +1208,27 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7294209616",
   },
+  // PROC-KT-SRV kontrolne-tocke-uvoz-verzije (Daniel 8. 12. 2026., Ductus#2064 c.7529235211): versions of a work written outside Ductura against its milestones; Ductus has no such route.
+  "app/api/works/[documentId]/milestones/[milestoneId]/versions/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529235211",
+  },
+  "app/api/works/[documentId]/milestones/[milestoneId]/versions/[versionId]/confirm/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529235211",
+  },
+  "app/api/works/[documentId]/milestones/[milestoneId]/versions/[versionId]/share/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529235211",
+  },
+  "app/api/works/[documentId]/milestone-versions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529235211",
+  },
+  "app/api/works/[documentId]/milestone-versions/compare/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7529235211",
+  },
   // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the providers of a cloud import and whether each is on; Ductus has no such route.
   "app/api/cloud-imports/providers/route.ts": {
     methods: ["GET"],

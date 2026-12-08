@@ -112,6 +112,7 @@ export { teacherCoursePassingRulesRoutes } from "./teacher-course-passing-rules.
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
+export { MAX_LISTED_MILESTONE_VERSIONS, milestoneVersionRoutes } from "./milestone-versions.ts";
 export {
   CLOUD_CONNECT_LIFETIME_MS,
   CLOUD_IMPORT_PROVIDERS,
