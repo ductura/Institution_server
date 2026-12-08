@@ -17,7 +17,7 @@ const Change = Type.Union([
   Type.Literal("removed"),
   Type.Literal("added"),
 ]);
-const CompareBlock = Type.Union([
+export const CompareBlock = Type.Union([
   closed({
     kind: Type.Union([
       Type.Literal("paragraph"),

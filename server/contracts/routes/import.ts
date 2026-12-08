@@ -78,7 +78,8 @@ const Block = Type.Union([
   closed({ type: Type.Literal("bulletItem"), id: NodeId, children }),
   closed({ type: Type.Literal("quote"), id: NodeId, children }),
 ]);
-const Content = closed({
+/** Document v2 as an import builds it (also the content of a milestone version, PROC-KT-SRV). */
+export const ImportContentV2 = closed({
   schemaVersion: Type.Literal(2),
   nodes: Type.Array(Block, { minItems: 1 }),
   sources: Type.Array(closed({}), { maxItems: 0 }),
@@ -114,7 +115,7 @@ export const workImportsPost = defineRoute({
         source: Type.Literal("import"),
         evidenceKind: Type.Literal("imported"),
         fileFormat: Type.Union([Type.Literal("docx"), Type.Literal("pdf")]),
-        content: Content,
+        content: ImportContentV2,
         traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
         rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
         fileName: ImportFileNameV1,

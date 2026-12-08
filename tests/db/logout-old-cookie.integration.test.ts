@@ -78,6 +78,7 @@ import {
   createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
@@ -774,6 +775,34 @@ const SESSION_ROUTES = {
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
+    live: 404,
+  },
+  // PROC-KT-SRV: a version of a work it does not own is 404 before any read of the file.
+  "work.milestone-versions.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions`,
+    body: () => ({ fileBase64: "UEsDBA==" }),
+    live: 404,
+  },
+  "work.milestone-versions.confirm.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions/${IMPORT_ID}/confirm`,
+    body: () => ({ contentSha256: "0".repeat(64) }),
+    live: 404,
+  },
+  "work.milestone-versions.share.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions/${IMPORT_ID}/share`,
+    body: () => ({}),
+    live: 404,
+  },
+  "work.milestone-versions.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.milestone-versions.compare.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/compare?from=${IMPORT_ID}&to=${randomUUID()}`,
+    body: () => undefined,
     live: 404,
   },
   // F4-PM2-R21-SRV: the cloud import; a work it may not import into is 404 before the
@@ -3536,6 +3565,7 @@ const FACTORIES = [
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
+  "createMilestoneVersionRoutesFor",
   "createCloudImportRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
@@ -3735,6 +3765,7 @@ const MOUNTED = [
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
+  ...createMilestoneVersionRoutesFor(databases.main),
   ...createCloudImportRoutesFor(databases.main, ENV, {
     fetch: () => Promise.reject(new Error("no provider in this test")),
     appOrigin: ORIGIN,
