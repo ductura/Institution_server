@@ -234,7 +234,8 @@ describe("fake server over HTTP", () => {
     // ED-CIJELI-SRV-PRIVATNE-BILJESKE: work.teacher-notes.post and teacher.note.delete five each.
     // ED-D-AITRANSFER-SRV: evidence.commit-four.post three, as evidence.commit.post.
     // KOL-SRV-PRAVILA: teacher.course-passing-rules.put five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1132);
+    // PROC-KT-SRV: work.milestone-versions.post, .confirm.post and .share.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1147);
     expect(
       VECTORS.filter(
         (v) =>

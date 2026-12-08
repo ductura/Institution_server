@@ -141,6 +141,7 @@ import {
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   openAiBaseUrlOf,
   openAiBaseUrlProblems,
   openAiProviderFrom,
@@ -176,6 +177,7 @@ import {
   createDirectEditRoutesFor,
   createSuggestionRoutesFor,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
   cloudImportProblems,
   createConsultationRecordRoutesFor,
@@ -545,6 +547,8 @@ async function main(): Promise<void> {
       ...createSuggestionRoutesFor(databases.main),
       // SRV-1803: a DOCX import into a work and its idempotent confirmation.
       ...createImportRoutesFor(databases.main),
+      // PROC-KT-SRV: versions of a work written outside Ductura against its milestones.
+      ...createMilestoneVersionRoutesFor(databases.main),
       // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint
       // and Google Drive; off (503) until the OAuth clients are in the environment.
       ...createCloudImportRoutesFor(databases.main, process.env, { fetch, appOrigin: APP_ORIGIN }),
@@ -771,6 +775,8 @@ async function main(): Promise<void> {
       ...createAssistantRoutesFor(databases.main, assistantProvider),
       // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, the same provider (P6).
       ...createPracticeFeedbackRoutesFor(databases.main, assistantProvider),
+      // PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work (P6).
+      ...createInterviewQuestionSuggestionRoutesFor(databases.main, assistantProvider),
       // SRV-ASIST-CITANJE: the student's own assistant conversations of an assignment.
       createStudentConversationsRouteFor(databases.main),
       ...createStatementRoutesFor(databases.main),

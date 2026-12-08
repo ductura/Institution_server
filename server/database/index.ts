@@ -677,6 +677,14 @@ export {
   type SubmittedVersionOutcome,
   type TeacherSubmittedVersion,
 } from "./teacher-submitted-version/index.ts";
+// PROC-RAZGOVOR-SRV: the suggested conversation questions of a submitted work.
+export {
+  createInterviewQuestionSuggestions,
+  type InterviewQuestionSuggestions,
+  type InterviewSubmittedText,
+  type InterviewSuggestionBegin,
+  type InterviewSuggestionFinish,
+} from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
   type OriginCompositionOutcome,
@@ -1161,6 +1169,11 @@ export {
   type Imports,
   type PrepareImportInput,
 } from "./import/index.ts";
+export {
+  createMilestoneVersions,
+  type MilestoneVersions,
+  type MilestoneVersionRefusal,
+} from "./milestone-versions/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export { createPilotMetricsReader, type PilotMetricsResult } from "./pilot-metrics/index.ts";

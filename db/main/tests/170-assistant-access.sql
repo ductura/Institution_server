@@ -124,7 +124,9 @@ SELECT bag_eq(
             -- SRV-1207 (ai-tools-v1): the three tables of the tools; 173 tests them.
             ('assignment_tool_setting'), ('tool_step'), ('tool_loop_reservation'),
             -- SRV-1809: the transfer records; 274 tests them.
-            ('ai_transfer') $$,
+            ('ai_transfer'),
+            -- PROC-RAZGOVOR-SRV: the cost rows of the suggested conversation questions; 326 tests them.
+            ('interview_suggestion_request') $$,
   'the schema holds exactly the six tables of ai-request-v1, the three of ai-tools-v1 and the transfer records: no table of provider keys (OA-1, M8)');
 SELECT is_empty(
   $$ SELECT relname FROM pg_class WHERE relnamespace = 'assistant'::regnamespace AND relkind = 'r'
@@ -150,7 +152,9 @@ SELECT bag_eq(
             ('assignment_tool_setting assignment_tool_setting_owner {ductus_identity} ALL'),
             ('tool_step tool_step_owner {ductus_identity} ALL'),
             ('tool_loop_reservation tool_loop_reservation_owner {ductus_identity} ALL'),
-            ('ai_transfer ai_transfer_owner {ductus_identity} ALL') $$,
+            ('ai_transfer ai_transfer_owner {ductus_identity} ALL'),
+            -- PROC-RAZGOVOR-SRV (326).
+            ('interview_suggestion_request interview_suggestion_request_owner {ductus_identity} ALL') $$,
   'the owner policy on every table and reading for the student on three; no policy for another role');
 -- Every privilege of every runtime role and PUBLIC, table or column level.
 SELECT bag_eq(
@@ -231,7 +235,12 @@ SELECT bag_eq(
             -- SRV-1809: the hash of a record for the v4 segment's link; 275 tests it.
             ('ai_transfer_link_sha256 ductus_identity true search_path=""'),
             -- F4-PRE-R02-SRV2: the last transferred seq of each conversation; 286 tests it.
-            ('ai_transfer_through_seqs ductus_identity true search_path=""') $$,
+            ('ai_transfer_through_seqs ductus_identity true search_path=""'),
+            -- PROC-RAZGOVOR-SRV: the suggested conversation questions, their guard and counter; 326 tests them.
+            ('guard_interview_suggestion_request ductus_identity false search_path=""'),
+            ('interview_suggestions_today ductus_identity false search_path=""'),
+            ('begin_interview_suggestion ductus_identity true search_path=""'),
+            ('finish_interview_suggestion ductus_identity true search_path=""') $$,
   'the schema has four trigger functions and, since SRV-1203, SRV-1205, SRV-1207, SRV-ASIST-BROJAC, SRV-ASIST-LIMIT-ADMIN and SRV-1809, the RPCs and their helpers');
 SELECT bag_eq(
   $$ SELECT r || ' ' || p.oid::regprocedure FROM pg_proc p
@@ -252,6 +261,9 @@ SELECT bag_eq(
             ('ductus_app assistant.read_request_limit()'), ('ductus_app assistant.set_request_limit(integer,integer)'),
             -- SRV-1809: the student owner records a transfer.
             ('ductus_app assistant.create_ai_transfer(text,uuid,text)'),
+            -- PROC-RAZGOVOR-SRV: the teacher or mentor reserves and ends a suggestion (326).
+            ('ductus_app assistant.begin_interview_suggestion(text)'),
+            ('ductus_app assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
             ('ductus_worker assistant.sweep_and_settle(uuid)'), ('ductus_worker assistant.sweep_due(integer)'),
             -- SRV-1809: the evidence owner checks a v4 segment's link against the record (275).
             ('ductus_evidence assistant.ai_transfer_link_sha256(uuid,uuid,uuid,text)'),
@@ -319,7 +331,21 @@ SELECT bag_eq(
     ('ai_transfer.purpose_catalog_version integer not null'), ('ai_transfer.purpose_id text not null'),
     ('ai_transfer.phase_id text not null'), ('ai_transfer.text_sha256 text not null'),
     ('ai_transfer.transferred_at timestamp with time zone not null'), ('ai_transfer.record_text text not null'),
-    ('ai_transfer.record_sha256 text not null') $$,
+    ('ai_transfer.record_sha256 text not null'),
+    -- PROC-RAZGOVOR-SRV (326): no text, only the reservation and its end.
+    ('interview_suggestion_request.id uuid not null'),
+    ('interview_suggestion_request.institution_id uuid not null'),
+    ('interview_suggestion_request.requester_id uuid not null'),
+    ('interview_suggestion_request.assignment_id uuid not null'),
+    ('interview_suggestion_request.document_id text not null'),
+    ('interview_suggestion_request.budget_day date not null'),
+    ('interview_suggestion_request.institution_cap_period_start date not null'),
+    ('interview_suggestion_request.service_cap_period_start date not null'),
+    ('interview_suggestion_request.reserved_micro bigint not null'),
+    ('interview_suggestion_request.actual_micro bigint'),
+    ('interview_suggestion_request.state text not null'),
+    ('interview_suggestion_request.requested_at timestamp with time zone not null'),
+    ('interview_suggestion_request.finished_at timestamp with time zone') $$,
   'the columns and types of the contract, with institution_id on every table; every amount is bigint micro-euros');
 SELECT is_empty(
   $$ SELECT c.relname || '.' || a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
@@ -353,7 +379,9 @@ SELECT bag_eq(
     ('assistant.tool_loop_reservation PRIMARY KEY (request_id)'),
     -- SRV-1809: one transfer per id, one record per hash.
     ('assistant.ai_transfer PRIMARY KEY (transfer_id)'),
-    ('assistant.ai_transfer UNIQUE (record_sha256)') $$,
+    ('assistant.ai_transfer UNIQUE (record_sha256)'),
+    -- PROC-RAZGOVOR-SRV (326).
+    ('assistant.interview_suggestion_request PRIMARY KEY (id)') $$,
   'the keys: one seq per conversation, one idempotency key per student, one ledger row per request');
 
 -- 2. Checks. Each refused row writes nothing.

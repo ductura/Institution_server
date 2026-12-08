@@ -105,6 +105,9 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
   ["ai_disabled", "errors.aiDisabled"],
   ["practice_feedback_off", "errors.practiceFeedbackOff"],
+  // PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
+  ["work_not_submitted", "errors.workNotSubmitted"],
+  ["ai_budget_exceeded", "errors.aiBudgetExceeded"],
 ]);
 
 /** The message key of a code; throws for a code the table does not have. */

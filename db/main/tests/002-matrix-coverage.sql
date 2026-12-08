@@ -81,6 +81,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('assistant', 'assignment_tool_setting', '173-assistant-tools.sql'),
     ('assistant', 'budget_counter', '170-assistant-access.sql'),
     ('assistant', 'conversation', '170-assistant-access.sql'),
+    ('assistant', 'interview_suggestion_request', '326-interview-question-suggestion.sql'),
     ('assistant', 'cost_config_version', '170-assistant-access.sql'),
     ('assistant', 'cost_ledger', '170-assistant-access.sql'),
     ('assistant', 'message', '170-assistant-access.sql'),
@@ -127,6 +128,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'import_confirmation', '208-import-event.sql'),
     ('collaboration', 'import_event', '208-import-event.sql'),
     ('collaboration', 'live_state', '051-collaboration-live-state.sql'),
+    ('collaboration', 'milestone_version', '326-milestone-version.sql'),
+    ('collaboration', 'milestone_version_confirmation', '326-milestone-version.sql'),
+    ('collaboration', 'milestone_version_share', '326-milestone-version.sql'),
     ('collaboration', 'revision_request', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_request_version', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_response', '110-collaboration-revision-request.sql'),
@@ -341,7 +345,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 245, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 249, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

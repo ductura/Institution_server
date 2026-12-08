@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7403);
+SELECT plan(7408);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -91,6 +91,8 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
                ('assistant', 'tool_step', 'tool_step_owner'),
                ('assistant', 'tool_loop_reservation', 'tool_loop_reservation_owner'),
                ('assistant', 'ai_transfer', 'ai_transfer_owner'),
+               -- PROC-RAZGOVOR-SRV: the cost rows of the suggested conversation questions (326).
+               ('assistant', 'interview_suggestion_request', 'interview_suggestion_request_owner'),
                ('audit', 'assistant_tool_setting_event', 'assistant_tool_setting_event_owner')) t(nsp, rel, policy)
   LEFT JOIN pg_class c ON c.oid = to_regclass(t.nsp || '.' || t.rel);
 SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = 'ductus_identity'::regrole
@@ -103,7 +105,10 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
                ('assistant.read_assignment_tools(uuid)'),
                ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
                ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'),
-               ('assistant.create_ai_transfer(text,uuid,text)')) f(signature)
+               ('assistant.create_ai_transfer(text,uuid,text)'),
+               -- PROC-RAZGOVOR-SRV (326).
+               ('assistant.begin_interview_suggestion(text)'),
+               ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 SELECT ok('search_path=""' = ANY(p.proconfig)
     AND NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')
@@ -121,7 +126,10 @@ SELECT ok('search_path=""' = ANY(p.proconfig)
                -- SRV-1809: for the evidence owner alone (275).
                ('assistant.ai_transfer_link_sha256(uuid,uuid,uuid,text)'),
                -- F4-PRE-R02-SRV2: for the evidence owner alone (286).
-               ('assistant.ai_transfer_through_seqs(uuid,uuid,text,uuid,uuid[])')) f(signature)
+               ('assistant.ai_transfer_through_seqs(uuid,uuid,text,uuid,uuid[])'),
+               -- PROC-RAZGOVOR-SRV (326).
+               ('assistant.interview_suggestions_today(uuid,uuid)'),
+               ('assistant.guard_interview_suggestion_request()')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 -- SRV-1211, declaration-v1 section 8: the catalogue of the schema. A table,
 -- function, grant or trigger added later changes one of these lists.
@@ -525,7 +533,8 @@ SELECT bag_eq(
         'assignment_code_tests: assignment_code_tests_immutable 27 O', 'assignment_code_tests: assignment_code_tests_no_truncate 34 O',
         'roster_import: roster_import_fixed 27 O', 'roster_import: roster_import_no_truncate 34 O',
         'roster_import_entry: roster_import_entry_fixed 27 O', 'roster_import_entry: roster_import_entry_no_truncate 34 O',
-        'assignment_group: assignment_group_same_course 23 O'],
+        'assignment_group: assignment_group_same_course 23 O',
+        'work_milestone: work_milestone_keeps_versions 11 O'],
   'triggers: immutable versions, fingerprints and bindings, the bindings derived on insert, mentorship validation, the inherited purpose catalogue, transactional notification, the institution of the parent and the operator''s administrators, all enabled'
 );
 SELECT bag_eq(
@@ -3798,6 +3807,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
   ('assistant.complete_request(uuid,text,bigint)'), ('assistant.create_ai_transfer(text,uuid,text)'),
   ('assistant.fail_request(uuid,text,bigint)'),
+  -- PROC-RAZGOVOR-SRV: in 326-interview-question-suggestion.sql.
+  ('assistant.begin_interview_suggestion(text)'), ('assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
   ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'), ('assistant.mark_outcome_unknown(uuid)'),
   ('assistant.mark_sent(uuid)'), ('assistant.publish_cost_config(integer,bigint,bigint,bigint)'),
   ('assistant.read_assignment_tools(uuid)'), ('assistant.read_conversation(uuid)'),
@@ -3805,7 +3816,12 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.accept_revision_request(uuid,bigint,bigint,text,jsonb)'),
   ('collaboration.add_consultation_addition(text,uuid,text)'),
   ('collaboration.add_consultation_task(text,uuid,text)'), ('collaboration.clear_work_self_note(text,text)'),
-  ('collaboration.confirm_import(text,uuid,text)'), ('collaboration.create_comment(text,text,jsonb)'),
+  ('collaboration.confirm_import(text,uuid,text)'),
+  -- PROC-KT-SRV: cells in 326-milestone-version.sql.
+  ('collaboration.prepare_milestone_version(text,uuid,uuid,text,integer,text,text)'),
+  ('collaboration.confirm_milestone_version(text,uuid,uuid,text)'), ('collaboration.share_milestone_version(text,uuid,uuid)'),
+  ('collaboration.list_milestone_versions(text)'), ('collaboration.read_milestone_version_pair(text,uuid,uuid)'),
+  ('collaboration.create_comment(text,text,jsonb)'),
   ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
   ('collaboration.create_comment_template(text,text,text)'),
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),

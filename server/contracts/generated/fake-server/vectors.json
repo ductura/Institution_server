@@ -55579,7 +55579,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.252.0",
+        "apiVersion": "1.254.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -55595,7 +55595,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.252.0",
+        "apiVersion": "1.254.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -144678,6 +144678,261 @@
     }
   },
   {
+    "route": "work.interview-question-suggestions.post",
+    "name": "suggested",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "revision": 3,
+        "truncated": false,
+        "questions": [
+          "Koji je glavni argument rada i kojim ga primjerima potkrepljujete?",
+          "Zašto ste za drugo poglavlje odabrali baš te izvore?",
+          "Kako ste odabrali metodu istraživanja i koja su njezina ograničenja?",
+          "Koji bi protuargument najviše oslabio vaš zaključak?",
+          "Što biste u metodi promijenili da ponovno istražujete istu temu?"
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "work-not-submitted",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "work_not_submitted",
+        "code": "work_not_submitted",
+        "messageKey": "errors.workNotSubmitted",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "ai-budget-exceeded",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "ai_budget_exceeded",
+        "code": "ai_budget_exceeded",
+        "messageKey": "errors.aiBudgetExceeded",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "ai-disabled",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "ai_disabled",
+        "code": "ai_disabled",
+        "messageKey": "errors.aiDisabled",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://druga.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "work.interview-question-suggestions.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-razgovor-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
     "route": "work.interview-questions.delete",
     "name": "removed",
     "request": {
@@ -147994,6 +148249,1861 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000110302"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.compare.get",
+    "name": "diff",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "query": {
+        "from": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "to": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "from": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "to": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70",
+        "blocks": [
+          {
+            "kind": "heading",
+            "level": 1,
+            "change": "unchanged",
+            "text": "Izmišljeni naslov"
+          },
+          {
+            "kind": "paragraph",
+            "change": "removed",
+            "text": "Izmišljeni odlomak prve verzije."
+          },
+          {
+            "kind": "paragraph",
+            "change": "added",
+            "text": "Izmišljeni odlomak druge verzije."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.compare.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "query": {
+        "from": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "to": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000003033"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.compare.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "query": {
+        "from": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "to": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000003034"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.compare.get",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "query": {
+        "from": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "to": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000003035"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.compare.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "query": {
+        "from": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "to": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000003036"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "confirmed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "confirmedMinute": "2026-12-08T20:21:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "confirmed-again",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "confirmedMinute": "2026-12-08T20:21:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003011"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://elsewhere.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003012"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003013"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1025"
+      },
+      "rawBody": "{\"contentSha256\":\"4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000003014"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "94"
+      },
+      "rawBody": "{\"con"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000003015"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003016"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "94"
+      },
+      "rawBody": "{\"contentSha256\":\"4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9\"}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003017"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "94"
+      },
+      "rawBody": "{\"c"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003018"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"contentSha256\":\"4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003019"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"contentSha256\":\"4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000000301a"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000301b"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000301c"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4F7174123DE39EB398BA27C57C591577E0B88A6E92A606854255420D7B1531A9"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000301d"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "import-not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_not_found",
+        "code": "import_not_found",
+        "messageKey": "errors.importNotFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000301e"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "import-manifest-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_manifest_mismatch",
+        "code": "import_manifest_mismatch",
+        "messageKey": "errors.importManifestMismatch",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-00000000301f"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "import-expired",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 410,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_expired",
+        "code": "import_expired",
+        "messageKey": "errors.importExpired",
+        "status": 410,
+        "requestId": "00000000-0000-4000-8000-000000003020"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.confirm.post",
+    "name": "import-not-allowed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_not_allowed",
+        "code": "import_not_allowed",
+        "messageKey": "errors.importNotAllowed",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003021"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.get",
+    "name": "owner-or-teacher-lists-versions",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versions": [
+          {
+            "versionId": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70",
+            "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+            "source": "import",
+            "evidenceKind": "imported",
+            "fileFormat": "odt",
+            "rawByteLength": 3907,
+            "confirmedMinute": "2026-12-08T20:40:00.000Z",
+            "sharedMinute": null
+          },
+          {
+            "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+            "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+            "source": "import",
+            "evidenceKind": "imported",
+            "fileFormat": "docx",
+            "rawByteLength": 4821,
+            "confirmedMinute": "2026-12-08T20:21:00.000Z",
+            "sharedMinute": "2026-12-08T20:30:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.get",
+    "name": "none-yet",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0002"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versions": []
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000003030"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000003031"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000003032"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "preview",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "contentSha256": "4f7174123de39eb398ba27c57c591577e0b88a6e92a606854255420d7b1531a9",
+        "source": "import",
+        "evidenceKind": "imported",
+        "fileFormat": "docx",
+        "content": {
+          "nodes": [
+            {
+              "children": [
+                {
+                  "marks": [],
+                  "text": "Izmišljeni odlomak prve verzije.",
+                  "type": "text"
+                }
+              ],
+              "id": "0a1b2c3d-4e5f-4a6b-8c7d-8e9fa0b1c2d3",
+              "type": "paragraph"
+            }
+          ],
+          "schemaVersion": 2,
+          "sources": []
+        },
+        "rawByteLength": 4821,
+        "expiresAt": "2026-12-08T21:15:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003001"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://elsewhere.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003002"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003003"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2796269"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000003004"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "79"
+      },
+      "rawBody": "{\"fil"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000003005"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003006"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "79"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu\"}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003007"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "79"
+      },
+      "rawBody": "{\"f"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003008"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003009"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000000300a"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000300b"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000300c"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu",
+        "fileName": "rad.docx"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000300d"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "invalid-document",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_document",
+        "code": "invalid_document",
+        "messageKey": "errors.invalidDocument",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000300e"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "import-not-allowed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_not_allowed",
+        "code": "import_not_allowed",
+        "messageKey": "errors.importNotAllowed",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000300f"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAIZ6iFkAAAAAAAAAAAAAAAAJAAAAaXptaXNsamVu"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000003010"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "shared",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "sharedMinute": "2026-12-08T20:30:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "shared-again",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+        "sharedMinute": "2026-12-08T20:30:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003022"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://elsewhere.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003023"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000003024"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "65"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000003025"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "12"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000003026"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003027"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "12"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003028"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "12"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000003029"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000302a"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000000302b"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000302c"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000302d"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000302e"
+      }
+    }
+  },
+  {
+    "route": "work.milestone-versions.share.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-kt-0001",
+        "milestoneId": "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+        "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000302f"
       }
     }
   },
