@@ -1,7 +1,7 @@
 // OBJ-KONFIG (Ductus#2055): render.staging.yaml, the Render Blueprint of the
 // staging, held to render.yaml, to the code and to docs/STAGING.md. Staging is
-// built from the migration branch (owner decision 23. 11. 2026.,
-// c.7101552311). Nothing here talks to Render.
+// built from main (SRV-STG-PRIPREMA-0912; from the migration branch until then,
+// owner decision 23. 11. 2026., c.7101552311). Nothing here talks to Render.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -42,10 +42,10 @@ const productionKeys = production.services[0]!.envVars.map((v) => v.key);
 
 /** The switch of STG-PRIJAVA that lets the production build take the fake provider. */
 const STAGING_SWITCH = "DUCTURA_DEPLOYMENT";
-const BRANCH = "migracija/kopija-ductus-backend";
+const BRANCH = "main";
 
 describe("render.staging.yaml", () => {
-  it("is the production stage of infra/web/Dockerfile from the migration branch, never deployed by a push", () => {
+  it("is the production stage of infra/web/Dockerfile from main, never deployed by a push", () => {
     expect(staging.services.map((s) => s.name)).toEqual([SERVER, FAKE_OIDC]);
     const { branch, autoDeployTrigger, name, envVars, ...image } = service;
     const {
