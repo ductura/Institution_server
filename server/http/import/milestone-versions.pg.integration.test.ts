@@ -2,7 +2,7 @@
 // 20261221770000 with the content the real reader builds. Ana uploads two versions of her work
 // against milestones of its assignment; Vesna, the teacher of the assignment, sees and compares
 // only what Ana sent for review (C-19, D-202); Dora, another student, and a milestone of another
-// assignment read not_found. Every person, document and text is invented (db/main/tests/fixtures).
+// assignment read not_found. The teacher's read of the contents writes the access log. Every person, document and text is invented (db/main/tests/fixtures).
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -138,8 +138,20 @@ it("keeps the owner's versions to herself until she sends them, then both compar
     const again = await versions.list("ana", "doc-a");
     // C-4: the same rows for the owner and the teacher once sent.
     expect(teacher).toEqual(again);
+    const logged = () =>
+      db.query<{ reader: string; role: string; surface: string }>(
+        `SELECT p.name AS reader, l.reader_role AS role, l.surface
+           FROM audit.access_log l JOIN person p ON pg_temp.id(p.name) = l.reader_id
+          WHERE l.document_id = 'doc-a'`,
+      );
+    // The owner's reads and the teacher's read without both versions sent wrote nothing.
+    expect((await logged()).rows).toEqual([]);
     const pair = await versions.pair("vesna", "doc-a", V1, V2);
     if (pair.status !== "read") throw new Error(pair.status);
+    // PRODUCT §5 rule 17: the teacher's read of the contents is logged with the real reader.
+    expect((await logged()).rows).toEqual([
+      { reader: "vesna", role: "teacher", surface: "replay" },
+    ]);
     const blocks = diffBlocks(blocksOf(pair.contents.get(V1)!)!, blocksOf(pair.contents.get(V2)!)!);
     expect(blocks).toEqual([
       { kind: "paragraph", change: "removed", text: "Izmišljena prva verzija." },

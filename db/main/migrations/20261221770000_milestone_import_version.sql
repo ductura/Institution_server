@@ -27,12 +27,16 @@
 --
 -- Who may (C-23, from the relation, never from the role alone): preparing,
 -- confirming and sending only the student owner of the work, only against a
--- milestone of the assignment of that work, and only while the work is not
--- submitted. Reading: the student owner every confirmed version; a teacher of
+-- milestone of the assignment of that work; preparing and confirming only
+-- while the work is not submitted (a confirmed version may still be sent for
+-- review after the submission). Reading: the student owner every confirmed version; a teacher of
 -- the assignment only the versions sent for review. Anybody else, a missing
 -- work, a milestone of another assignment and a version the caller may not
 -- see get one answer (ZD403, the route's 404). A milestone that has a version
--- is not removed (ZD409, as a milestone with a state).
+-- is not removed (ZD409, as a milestone with a state). A teacher's read of the
+-- contents (read_milestone_version_pair) writes a row of audit.access_log with
+-- the real reader (PRODUCT §5 rule 17, C-4), on surface replay, as the
+-- comparison of SRV-9E; the owner's read writes none.
 --
 -- Errors carry no input: ZD401 no session, ZD403 not there or no part in it,
 -- ZD409 a rewrite of the record or removing a milestone with a version, ZD422
@@ -164,7 +168,7 @@ $$;
 -- assignment), with its scope; ZD403 for anybody else and a missing work.
 -- Internal; not granted.
 CREATE FUNCTION collaboration.milestone_version_reader(
-  p_document_id text, OUT institution_id uuid, OUT role text
+  p_document_id text, OUT institution_id uuid, OUT role text, OUT assignment_id uuid, OUT owner_id uuid
 )
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
@@ -177,6 +181,8 @@ BEGIN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   institution_id := scope.institution_id;
+  assignment_id := scope.assignment_id;
+  owner_id := scope.principal_id;
 END
 $$;
 
@@ -359,27 +365,41 @@ $$;
 
 -- The contents (JCS of document v2) of two versions of a work the caller may
 -- see, by the same rule as the list; a version the caller may not see is not
--- returned, so the route answers 404 unless both rows come back.
+-- returned, so the route answers 404 unless both rows come back. When a
+-- teacher gets both, the read is logged as replay with the real reader (as
+-- app.read_replay_source); the owner's read is not logged.
 CREATE FUNCTION collaboration.read_milestone_version_pair(p_document_id text, p_from uuid, p_to uuid)
 RETURNS TABLE (version_id uuid, content text)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   reader record;
+  v_rows record;
+  v_ids uuid[] := ARRAY[]::uuid[];
+  v_contents text[] := ARRAY[]::text[];
 BEGIN
   PERFORM 1 FROM institution.require_actor();
   SELECT * INTO reader FROM collaboration.milestone_version_reader(p_document_id);
   IF p_from IS NULL OR p_to IS NULL OR p_from = p_to THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  RETURN QUERY
-    SELECT v.version_id, v.content
+  FOR v_rows IN
+    SELECT v.version_id AS id, v.content AS body
       FROM collaboration.milestone_version v
       JOIN collaboration.milestone_version_confirmation c ON c.version_id = v.version_id
       LEFT JOIN collaboration.milestone_version_share s ON s.version_id = v.version_id
      WHERE v.version_id IN (p_from, p_to)
        AND v.document_id = p_document_id AND v.institution_id = reader.institution_id
-       AND (reader.role = 'student' OR s.version_id IS NOT NULL);
+       AND (reader.role = 'student' OR s.version_id IS NOT NULL)
+  LOOP
+    v_ids := v_ids || v_rows.id;
+    v_contents := v_contents || v_rows.body;
+  END LOOP;
+  IF reader.role = 'teacher' AND cardinality(v_ids) = 2 THEN
+    PERFORM audit.record_work_opening(reader.institution_id, p_document_id, reader.assignment_id,
+                                      reader.owner_id, 'replay');
+  END IF;
+  RETURN QUERY SELECT u.id, u.body FROM unnest(v_ids, v_contents) AS u (id, body);
 END
 $$;
 

@@ -116,6 +116,8 @@ SELECT bag_eq(
   'only the web role executes the five entries; the helpers are nobody''s');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'collaboration', 'CREATE'),
   'after the migration the identity role keeps no CREATE on the schema');
+SELECT is((SELECT provolatile FROM pg_proc WHERE oid = 'collaboration.read_milestone_version_pair(text,uuid,uuid)'::regprocedure),
+  'v', 'the read of the contents is volatile: it writes the access log');
 SELECT is(pg_get_function_arguments('collaboration.prepare_milestone_version(text,uuid,uuid,text,integer,text,text)'::regprocedure),
   'p_document_id text, p_milestone_id uuid, p_version_id uuid, p_file_format text, p_raw_byte_length integer, p_content text, p_content_sha256 text',
   'preparing takes no actor, owner, file name or time: the session and the database decide');
@@ -171,6 +173,8 @@ SELECT is(pg_temp.confirm('ana', 'm2', 'v2', 'Druga verzija'), 'confirmed', 'and
 SELECT is(pg_temp.list('ana'), 'v1:docx:false,v2:docx:false', 'the owner sees both confirmed versions');
 SELECT is(pg_temp.list('vesna'), '', 'the teacher sees no version that was not sent for review');
 SELECT is(pg_temp.pair('ana', 'v1', 'v2'), '2', 'the owner reads both contents to compare');
+SELECT is((SELECT count(*)::int FROM audit.access_log WHERE document_id = 'doc-a'), 0,
+  'the owner''s read of her own versions writes no access log row');
 SELECT is(pg_temp.pair('vesna', 'v1', 'v2'), '0', 'the teacher reads no content of a version not sent');
 SELECT is(pg_temp.share('vesna', 'm1', 'v1'), 'NOT_FOUND', 'the teacher may not send a version');
 SELECT is(pg_temp.share('dora', 'm1', 'v1'), 'NOT_FOUND', 'another student may not send it');
@@ -181,8 +185,17 @@ SELECT is(pg_temp.share('ana', 'm1', 'v1'), 'already-shared', 'sending again rea
 SELECT is(pg_temp.list('vesna'), 'v1:docx:true', 'the teacher now sees the sent version only');
 SELECT is(pg_temp.list('ana'), 'v1:docx:true,v2:docx:false', 'the owner sees the same row for it, and her own');
 SELECT is(pg_temp.pair('vesna', 'v1', 'v2'), '1', 'the teacher still reads only the sent one: the route answers 404');
+SELECT is((SELECT count(*)::int FROM audit.access_log WHERE document_id = 'doc-a'), 0,
+  'a teacher''s read that gets no comparison (one version not sent) writes no access log row');
 SELECT is(pg_temp.share('ana', 'm2', 'v2'), 'shared', 'Ana sends the second version');
 SELECT is(pg_temp.pair('vesna', 'v1', 'v2'), '2', 'the teacher compares two sent versions');
+SELECT results_eq(
+  $$ SELECT reader_id, reader_role, surface, owner_id, assignment_id FROM audit.access_log WHERE document_id = 'doc-a' $$,
+  $$ VALUES (pg_temp.id('vesna'), 'teacher'::text, 'replay'::text, pg_temp.id('ana'), pg_temp.id('z1')) $$,
+  'the teacher''s read of the contents is logged once with the real reader, as the replay of SRV-9E (PRODUCT §5 rule 17)');
+SELECT is(pg_temp.pair('vesna', 'v1', 'v2'), '2', 'the teacher compares again');
+SELECT is((SELECT count(*)::int FROM audit.access_log WHERE document_id = 'doc-a'), 1,
+  'a second read in the same five minutes adds no row');
 SELECT is(pg_temp.list(a.name), 'ZD403: forbidden', a.name || ' sees no version of Ana''s work')
 FROM (VALUES ('marko'), ('dora'), ('iva'), ('tomo'), ('petra'), ('boris')) AS a (name);
 SELECT is(pg_temp.pair(a.name, 'v1', 'v2'), 'ZD403: forbidden', a.name || ' reads no content of Ana''s work')
