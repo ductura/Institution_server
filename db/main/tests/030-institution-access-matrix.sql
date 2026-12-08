@@ -525,7 +525,8 @@ SELECT bag_eq(
         'assignment_code_tests: assignment_code_tests_immutable 27 O', 'assignment_code_tests: assignment_code_tests_no_truncate 34 O',
         'roster_import: roster_import_fixed 27 O', 'roster_import: roster_import_no_truncate 34 O',
         'roster_import_entry: roster_import_entry_fixed 27 O', 'roster_import_entry: roster_import_entry_no_truncate 34 O',
-        'assignment_group: assignment_group_same_course 23 O'],
+        'assignment_group: assignment_group_same_course 23 O',
+        'work_milestone: work_milestone_keeps_versions 11 O'],
   'triggers: immutable versions, fingerprints and bindings, the bindings derived on insert, mentorship validation, the inherited purpose catalogue, transactional notification, the institution of the parent and the operator''s administrators, all enabled'
 );
 SELECT bag_eq(
@@ -3805,7 +3806,12 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.accept_revision_request(uuid,bigint,bigint,text,jsonb)'),
   ('collaboration.add_consultation_addition(text,uuid,text)'),
   ('collaboration.add_consultation_task(text,uuid,text)'), ('collaboration.clear_work_self_note(text,text)'),
-  ('collaboration.confirm_import(text,uuid,text)'), ('collaboration.create_comment(text,text,jsonb)'),
+  ('collaboration.confirm_import(text,uuid,text)'),
+  -- PROC-KT-SRV: cells in 326-milestone-version.sql.
+  ('collaboration.prepare_milestone_version(text,uuid,uuid,text,integer,text,text)'),
+  ('collaboration.confirm_milestone_version(text,uuid,uuid,text)'), ('collaboration.share_milestone_version(text,uuid,uuid)'),
+  ('collaboration.list_milestone_versions(text)'), ('collaboration.read_milestone_version_pair(text,uuid,uuid)'),
+  ('collaboration.create_comment(text,text,jsonb)'),
   ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
   ('collaboration.create_comment_template(text,text,text)'),
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
