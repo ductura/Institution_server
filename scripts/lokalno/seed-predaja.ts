@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { strToU8, zipSync } from "fflate";
+
 import {
   type ActorTransaction,
   actorReader,
@@ -61,6 +63,8 @@ const SCENARIOS = [
     title: "Esej: uvoz izmišljenog teksta",
     text: "Izmišljeni esej počinje uvezenim odlomkom o gradskim vrtovima u Lipovcu i nastavlja se vlastitim zaključkom.",
     afterDeadline: false,
+    // SRV-SEED-DOCX-PREGLED: the text arrives as an invented DOCX first.
+    importDocx: true,
   },
 ] as const;
 
@@ -70,6 +74,7 @@ type Scenario = {
   title: string;
   text: string;
   afterDeadline: boolean;
+  importDocx?: boolean;
 };
 type Course = { name: string; assignments: { id: string; title: string }[] };
 type Notice = {
@@ -186,9 +191,9 @@ export async function signIn(origin: string, issuer: string, account: string) {
 
 type Api = Awaited<ReturnType<typeof signIn>>;
 
-async function json<T>(api: Api, path: string, body?: object): Promise<T> {
+async function json<T>(api: Api, path: string, body?: object, expected = 200): Promise<T> {
   const response = await api(path, body);
-  if (response.status !== 200) {
+  if (response.status !== expected) {
     await response.body?.cancel();
     throw new Error(`/api/v1/${path}: HTTP ${response.status}.`);
   }
@@ -247,6 +252,68 @@ export function initialCommit(work: Work, text: string, now: string) {
   };
 }
 
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
+const xmlText = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+/** A minimal invented DOCX built in code: one paragraph with the text. */
+export function docxOf(text: string): string {
+  return Buffer.from(
+    zipSync({
+      "[Content_Types].xml": strToU8(
+        `${XML_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+      ),
+      "_rels/.rels": strToU8(
+        `${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+      ),
+      "word/document.xml": strToU8(
+        `${XML_HEAD}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>${xmlText(text)}</w:t></w:r></w:p></w:body></w:document>`,
+      ),
+    }),
+  ).toString("base64");
+}
+
+/**
+ * SRV-SEED-DOCX-PREGLED, before the first commit: the invented DOCX through the
+ * preview (stores nothing), prepare and confirmation of the import routes. The
+ * revision itself comes from the ordinary commit: evidence/commit refuses an
+ * import event and no route binds a DOCX import to a revision.
+ */
+async function importDocx(api: Api, documentId: string, text: string) {
+  const imports = `works/${encodeURIComponent(documentId)}/imports`;
+  const file = { fileBase64: docxOf(text), fileName: "Esej-izmisljeni.docx" };
+  const preview = await json<{ source: string; content: unknown }>(api, `${imports}/preview`, file);
+  if (preview.source !== "import" || !JSON.stringify(preview.content).includes(text))
+    throw new Error("Pregled uvoza nije vratio izmišljeni tekst.");
+  const { importId, manifestSha256 } = await json<{ importId: string; manifestSha256: string }>(
+    api,
+    imports,
+    file,
+    201,
+  );
+  const confirmed = await json<{ importId: string }>(
+    api,
+    `${imports}/${encodeURIComponent(importId)}/confirm`,
+    { importId, manifestSha256 },
+  );
+  if (confirmed.importId !== importId) throw new Error("Potvrda uvoza nije vratila isti uvoz.");
+}
+
+/** On the submitted work the preview is refused (403) and the work stays as it was. */
+async function assertPreviewRefused(api: Api, assignmentId: string, before: Work, text: string) {
+  const path = `works/${encodeURIComponent(before.documentId)}/imports/preview`;
+  const response = await api(path, { fileBase64: docxOf(text), fileName: "Esej-izmisljeni.docx" });
+  const body = (await response.json()) as { error?: string };
+  if (response.status !== 403 || body.error !== "import_not_allowed")
+    throw new Error(`Pregled uvoza na predanom radu: HTTP ${response.status}.`);
+  const after = await json<Work>(api, "evidence/open", { assignmentId, start: true });
+  if (
+    after.currentRevision !== before.currentRevision ||
+    after.documentHash !== before.documentHash
+  )
+    throw new Error("Pregled uvoza promijenio je predani rad.");
+}
+
 export async function seedSubmission(api: Api, scenario: Scenario) {
   const courses = async () =>
     (await json<{ courses: Course[] }>(api, "student/assignments")).courses;
@@ -270,6 +337,8 @@ export async function seedSubmission(api: Api, scenario: Scenario) {
   const work = await json<Work>(api, "evidence/open", { assignmentId: assignment.id, start: true });
   if (work.status !== "opened" || ![0, 1].includes(work.currentRevision))
     throw new Error("Rad odstupa od očekivane demo revizije.");
+  if (scenario.importDocx === true && work.currentRevision === 0)
+    await importDocx(api, work.documentId, scenario.text);
   const revision =
     work.currentRevision === 0
       ? (
@@ -317,6 +386,13 @@ export async function seedSubmission(api: Api, scenario: Scenario) {
     )
   )
     throw new Error("Stanje studentskog rada nije submitted.");
+  if (scenario.importDocx === true) {
+    const submitted = await json<Work>(api, "evidence/open", {
+      assignmentId: assignment.id,
+      start: true,
+    });
+    await assertPreviewRefused(api, assignment.id, submitted, scenario.text);
+  }
   return { assignmentId: assignment.id, documentId: work.documentId };
 }
 
