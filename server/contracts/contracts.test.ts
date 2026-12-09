@@ -87,6 +87,8 @@ describe("route inventory", () => {
     expect(checkInventory(ROUTES, INVENTORY, PENDING, FALLBACK_FILE)).toEqual([
       "client.context.post: app/api/client-context/route.ts is not in the inventory",
       "client.error.post: app/api/client-error/route.ts is not in the inventory",
+      "csp.reports.post: app/api/csp-reports/route.ts is not in the inventory",
+      "csp.report-uri.post: app/api/csp-report-uri/route.ts is not in the inventory",
       "auth.webauthn-challenge.post: app/api/auth/webauthn/challenge/route.ts is not in the inventory",
       "auth.webauthn-registration.post: app/api/auth/webauthn/registration/route.ts is not in the inventory",
       "auth.webauthn-assertion.post: app/api/auth/webauthn/assertion/route.ts is not in the inventory",

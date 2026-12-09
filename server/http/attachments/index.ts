@@ -18,6 +18,8 @@ import {
 import { createAttachments } from "./service.ts";
 import { attachmentStorage } from "./storage.ts";
 
+export { jpegTooLarge } from "./image.ts";
+
 const BODY_TIMEOUT_MS = 10_000;
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const REFUSALS = new Map<string, number>([

@@ -1,0 +1,164 @@
+{
+  "route": "csp.report-uri.post",
+  "vectors": [
+    {
+      "name": "received",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report"
+        },
+        "rawBody": "{\"csp-report\":{\"document-uri\":\"https://ductura.example.invalid/zadaci\",\"blocked-uri\":\"https://drugo.example.invalid/skripta.js\",\"effective-directive\":\"script-src-elem\",\"violated-directive\":\"script-src-elem\",\"original-policy\":\"script-src 'self'\",\"disposition\":\"enforce\",\"status-code\":200}}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "name": "received-not-a-report",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report",
+          "origin": "https://drugo.example.invalid",
+          "sec-fetch-site": "cross-site"
+        },
+        "rawBody": "{\"izmisljeno\":true}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report",
+          "content-length": "65537"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report",
+          "content-length": "40"
+        },
+        "rawBody": "[{\"type\""
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report",
+          "content-length": "-1"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report",
+          "content-length": "99"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report",
+          "content-length": "40"
+        },
+        "rawBody": "[{"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "headers": {
+          "content-type": "application/csp-report"
+        },
+        "rawBody": "{csp-report: {}}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json"
+        }
+      }
+    }
+  ]
+}
