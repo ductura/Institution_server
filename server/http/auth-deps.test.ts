@@ -1,0 +1,45 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// SIG-ODJAVA-SRV: loadAuthDeps hands a failed close to one retry queue over the
+// very close it uses itself. The database and the queue are replaced here, so
+// only the wiring is checked; the queue has its own tests.
+const schedule = vi.fn<(token: string) => Promise<void>>(() => Promise.resolve());
+const createCloseRetry = vi.fn((_options: { close: (token: string) => Promise<boolean> }) => ({
+  schedule,
+}));
+
+vi.mock("./session-close-retry.ts", () => ({ createCloseRetry }));
+vi.mock("../database/index.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../database/index.ts")>()),
+  openSession: vi.fn(),
+  withActor: vi.fn(),
+}));
+
+const { loadAuthDeps } = await import("./auth.ts");
+
+const ENV = {
+  DUCTUS_AUTH_PROVIDER: "fake-oidc",
+  OIDC_ISSUER: "http://127.0.0.1:9400",
+  OIDC_CLIENT_ID: "ductus-test",
+  OIDC_CLIENT_SECRET: "test-only-client-secret",
+  OIDC_REDIRECT_URI: "http://localhost:3000/api/auth/callback",
+  NODE_ENV: "test",
+};
+
+describe("loadAuthDeps: retry of a failed close", () => {
+  beforeEach(() => {
+    schedule.mockClear();
+    createCloseRetry.mockClear();
+  });
+
+  it("builds one queue over its own closeSession and hands it the token", () => {
+    const deps = loadAuthDeps(ENV);
+    expect(createCloseRetry).toHaveBeenCalledOnce();
+    expect(createCloseRetry.mock.calls[0]?.[0].close).toBe(deps.closeSession);
+    expect(schedule).not.toHaveBeenCalled();
+    deps.retryClose?.("session-token-a");
+    deps.retryClose?.("session-token-b");
+    expect(createCloseRetry).toHaveBeenCalledOnce();
+    expect(schedule.mock.calls).toEqual([["session-token-a"], ["session-token-b"]]);
+  });
+});
