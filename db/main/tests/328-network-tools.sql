@@ -16,6 +16,9 @@ SELECT is(pg_get_function_result('app.network_tool_runs(integer)'::regprocedure)
   'TABLE(run_id uuid, user_id uuid, tool text, started_at timestamp with time zone,'
   ' finished_at timestamp with time zone, outcome text, result_count integer)',
   'a run has its id, the account id, the tool, two times, the outcome and a number, no name');
+SELECT is(pg_get_function_result('app.network_tool_begin(text)'::regprocedure),
+  'TABLE(run_id uuid, started_at timestamp with time zone, user_id uuid, institution_id uuid)',
+  'a start gives the run, its time and the caller''s own account and institution');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE')
           AND NOT has_schema_privilege('ductus_identity', 'identity', 'CREATE'),
   'after the migration the owner keeps no CREATE on app or identity');

@@ -14,7 +14,9 @@
 --                       for any other role.
 --
 --   app.network_tool_begin(tool)          records the start of a run and gives
---                       its id; the server runs the tool only after this.
+--                       its id, start, and the caller's account and institution
+--                       (for the server's log record); the server runs the tool
+--                       only after this.
 --   app.network_tool_finish(run, outcome, count)  records the outcome of the
 --                       caller's own unfinished run, once.
 --   app.network_tool_runs(limit)          the runs of the caller's institution,
@@ -99,7 +101,7 @@ END
 $$;
 
 CREATE FUNCTION app.network_tool_begin(p_tool text)
-RETURNS TABLE (run_id uuid, started_at timestamptz)
+RETURNS TABLE (run_id uuid, started_at timestamptz, user_id uuid, institution_id uuid)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
@@ -120,7 +122,8 @@ BEGIN
   INSERT INTO identity.network_tool_run (institution_id, user_id, tool)
   VALUES (v_actor.institution_id, v_actor.user_id, p_tool)
   RETURNING * INTO v_run;
-  RETURN QUERY SELECT v_run.id, pg_catalog.date_trunc('milliseconds', v_run.started_at);
+  RETURN QUERY SELECT v_run.id, pg_catalog.date_trunc('milliseconds', v_run.started_at),
+                      v_run.user_id, v_run.institution_id;
 END
 $$;
 
