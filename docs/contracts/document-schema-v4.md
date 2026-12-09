@@ -138,6 +138,24 @@ U v1 do v3 `marks` je niz nizova `"bold"` i `"italic"`. U v4 element niza je ili
 - `highlight` je studentovo bojenje teksta (prototip „Marker je Vaše označavanje”). Izbor ugovora: boja je uvijek `#rrggbb` malim slovima. Prototipni ključevi pretvaraju se u boju pri umetanju: `y` → `#f2d24b`, `g` → `#7fc97f`, `b` → `#7fb2e5`, `r` → `#ef9aa7`. Prozirnost je stvar prikaza i nije u dokumentu.
 - Prikazuje li se marker nastavniku i ide li u izvoz, otvoreno je (P2). Validator ga prihvaća.
 
+### 3.3 Fusnota s oblikovanjem (`content`, UGOVOR-FUSNOTA-CONTENT)
+
+Izvor: Danielova odluka 9. 12. 2026. (Ductus#2064, pitanje OBLAK wedfusnota-bogato c.7557441208). Promjena je aditivna: dokument ostaje v4, a stari dokumenti ostaju valjani i bajt-jednaki bez migracije.
+
+| Ključ     | Oblik                   | Pravilo                                                                                  |
+| --------- | ----------------------- | ---------------------------------------------------------------------------------------- |
+| `type`    | `"footnote"`            | Kao u v3.                                                                                |
+| `text`    | niz                     | Obavezan i nepromijenjen: uredan običan tekst, 1 do 2000 kodnih točaka (ugovor v3 §3.3). |
+| `content` | niz čvorova, neobavezan | 1 do 200 čvorova (`MAX_FOOTNOTE_CONTENT_NODES`): tekstni čvor v4 ili navod (`citation`). |
+
+- **Dopušteni čvorovi.** Tekstni čvor v4 (`type`, `text`, `marks`) samo s oznakama `bold`, `italic` i `link` (zapis i redoslijed iz odjeljka 3) te navod v3 (`sourceId`, `locator`, `via`, `rq`). Sve ostalo (fusnota, unakrsna poveznica, formula, blok, druga oznaka, niz) daje `FOOTNOTE_CONTENT_INVALID` s putem čvora ili oznake. Nijedan čvor u `content` nema djecu, pa je dubina uvijek 1.
+- **Obični oblik.** Obični oblik od `content` je tekst tekstnih čvorova redom, bez znakova za navod, uz uklonjene bjeline na oba kraja (zatvoren popis bjelina iz ugovora v2, kao za `text`). Kad je `content` prisutan, `text` je točno njegov obični oblik; inače `FOOTNOTE_TEXT_MISMATCH` na putu `text`. Funkcija `footnotePlainText` u `schema.ts` je mjerodavna.
+- **Granice.** Iste kao za `text`: obični oblik ima najviše 2000 kodnih točaka, a svaki tekstni čvor u `content` mora sam biti dopušten tekst do 2000 kodnih točaka (`FOOTNOTE_CONTENT_INVALID` na putu `text` čvora), pa zabranjeni znak ne može ostati skriven u bjelinama na krajevima. Susjedni tekstni čvorovi s istim oznakama daju `ADJACENT_TEXT_SAME_MARKS`.
+- **Klijent bez podrške** `content` zanemaruje i prikazuje `text`. Ako takav klijent zamijeni fusnotu, piše je bez `content`; to je valjan dokument.
+- **Samo v4.** U dokumentu v3 i formatu koraka v3 `content` je `UNKNOWN_FIELD` / `unknown_field`.
+- **Koraci (odjeljak 9).** Fusnota u sliceu je u obliku dokumenta, s `content` kako ga dokument piše (oznake kao nizovi i objekti). Nedopušten čvor ili oznaka daje `invalid_node`, nesklad `text` i `content` `invalid_value`. U ProseMirroru `content` je neobavezan atribut atoma `footnote` (odsutno je `null`); izmjena fusnote je `replace` njezine jedne pozicije.
+- **Izvoz.** DOCX (pa i PDF iz njega) piše fusnote kao Wordove fusnote, numerirane redom pojavljivanja (odjeljak 8): s `content` iz tekstnih čvorova s oznakama `bold`, `italic` i poveznicom, inače iz `text`. Navod u `content` se, kao i navod u tekstu, još ne ispisuje (otvorena stavka izvoza), a ispisana bilješka je točno `text`. Snimka izvoza za rad s fusnotom bilježi `footnote: "exported"`; rad bez fusnote zadržava staru kartu sposobnosti i otisak.
+
 ## 4. Formula, blok koda, okvir, prijelom stranice
 
 ### 4.1 Formula
@@ -471,6 +489,7 @@ Uz to fast-check svojstva (a) do (g) iz ugovora v2 vrijede za validator i parser
 
 - Granice duljina i veličina (ćelija 1000, 3000 ćelija, naslov i izvor 500, formula 4000 i 1000, naslov ispisa 300, naslovnica 200/100/50) i obrezivanje do 45 % su izbor ugovora i prototipa. Nisu izmjerene na stvarnim radovima.
 - Ćelija tablice je običan tekst: nema oznaka, navoda ni fusnota u tablici. To traži novu verziju sheme.
+- Granica od 200 čvorova u `content` fusnote (odjeljak 3.3) je izbor ugovora, kao i to da navod ne pridonosi običnom obliku.
 - Okvir sadrži samo odlomke, kao u prototipu; popis ili formula u okviru traže novu verziju sheme.
 - Numerirani popis nema početni broj: uvijek počinje od 1. Razina (0 do 2) je polje stavke, ne gniježđenje (odjeljak 2.3); dublje od tri razine nije moguće.
 - Uvoz DOCX-a i ODT-a ne čita razine izvornog popisa: uvezena stavka je bez `level`. Odgovor rute uvoza (`import.ts`, zatvorena shema) zato ostaje isti.

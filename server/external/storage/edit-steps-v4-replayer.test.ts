@@ -649,3 +649,57 @@ describe("ductus-edit-steps-v4 refusals of structure and identity (review of #11
     ).not.toThrow();
   });
 });
+
+// UGOVOR-FUSNOTA-CONTENT (v4 §3.3): `content` is an attribute of the footnote
+// atom, carried by the step, the replay and the canonical document unchanged.
+describe("ductus-edit-steps-v4 footnote content", () => {
+  const content = [
+    { marks: [], text: "Usp. ", type: "text" },
+    { sourceId: S1, type: "citation" },
+    {
+      marks: ["italic", { href: "https://primjer.invalid/izvor", type: "link" }],
+      text: "izmišljeni pregled",
+      type: "text",
+    },
+    { marks: [], text: ".", type: "text" },
+  ];
+  const withText = () =>
+    play(zero(), (tr) => tr.insert(1, schema.text("Odlomak s bilješkom."))).state;
+
+  it("replays a footnote with content as ProseMirror writes it, and keeps it in the document", () => {
+    const { steps, state } = play(withText(), (tr) =>
+      tr.insert(
+        inside(tr.doc, P0) + tr.doc.nodeAt(0)!.content.size,
+        schema.nodes.footnote!.create({ text: "Usp. izmišljeni pregled.", content }),
+      ),
+    );
+    expect(JSON.stringify(steps)).toContain('"content":[');
+    const canonical = replayer.toCanonical(state) as { nodes: { children: unknown[] }[] };
+    expect(canonical.nodes[0]!.children.at(-1)).toEqual({
+      content,
+      text: "Usp. izmišljeni pregled.",
+      type: "footnote",
+    });
+    // Changing a run of the note is a replace of the atom's one position (§9 t. 3).
+    const changed = play(state, (tr) => {
+      const pos = inside(tr.doc, P0) + tr.doc.nodeAt(0)!.content.size - 1;
+      tr.setNodeMarkup(pos, null, {
+        text: "Usp. drugi pregled.",
+        content: [content[0], content[1], { ...content[2], text: "drugi pregled" }, content[3]],
+      });
+    }).state;
+    expect(JSON.stringify(replayer.toCanonical(changed))).toContain('"text":"drugi pregled"');
+  });
+
+  it("refuses a footnote whose text is not the plain form of its content", () => {
+    const state = withText();
+    const end = inside(state.doc, P0) + state.doc.nodeAt(0)!.content.size;
+    const step = {
+      stepType: "replace",
+      from: end,
+      to: end,
+      slice: { content: [{ content, text: "Drukčiji tekst.", type: "footnote" }] },
+    };
+    expect(() => replayer.apply(state, event([step]))).toThrow(/invalid_value/);
+  });
+});
