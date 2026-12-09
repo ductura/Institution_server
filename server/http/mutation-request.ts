@@ -104,7 +104,7 @@ export const SERVER_TO_SERVER_ROUTES: ReadonlySet<string> = new Set([
  * LibreOffice extension is no browser and sends no Origin; neither route reads a cookie
  * (the pairing code, then the link token, is the proof, checked by the route), so a
  * cross-site request gains nothing a direct one would not. A closed list, held to the
- * contracts by mutation-request.test.ts.
+ * contracts by mutation-request-addin.test.ts.
  */
 export const ADDIN_ROUTES: ReadonlySet<string> = new Set([
   "POST /api/v1/addin/pair",

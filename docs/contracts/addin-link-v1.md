@@ -30,7 +30,7 @@ Baza je `20261221790000_addin_link.sql` (tablice `institution.addin_link` i `ins
 - `student.addin-link.delete` (bez tijela): `{link}` u stanju `revoked`; bez žive veze `404`.
 - `student.addin-record.get`: zapis s `text` (cijeli tekst snimke; `null` za lijepljenje).
 - `addin.pair.post`: `{code, application: "word"|"libreoffice"}`, do 1 KiB. Kod se piše velikim slovima, razmaci i crtice se zanemaruju. Odgovor `{token, linkId, assignmentId, source}`. Nepoznat, istekao, iskorišten ili opozvan kod je jedan `404`.
-- `addin.records.post`: `Authorization: Bearer <token>`, tijelo `{kind: "snapshot", trigger: "interval"|"save", text}` ili `{kind: "paste", characters}`, do 4 MiB. Snimka ima najviše 1 000 000 kodnih točaka, bez osamljenog surogata i bez NUL znaka. Druga snimka iste veze unutar 10 sekundi je `429 too_many_attempts`. Odgovor `201 {recordId, source, receivedAt}`.
+- `addin.records.post`: `Authorization: Bearer <token>`, tijelo `{kind: "snapshot", trigger: "interval"|"save", text}` ili `{kind: "paste", characters}`, do 4 MiB. Snimka ima najviše 1 000 000 kodnih točaka, bez osamljenog surogata i bez NUL znaka. Obje granice vrijede: tekst od ASCII znakova i hrvatskih slova (do dva bajta u UTF-8) stane do granice kodnih točaka, a tekst širih znakova ili s mnogo JSON escapea prije dosegne 4 MiB i odbija se s `413`. Druga snimka iste veze unutar 10 sekundi je `429 too_many_attempts`. Odgovor `201 {recordId, source, receivedAt}`.
 
 Oblik veze: `{linkId, state: "pending"|"expired"|"paired"|"revoked", source, codeExpiresAt, createdAt, pairedAt, revokedAt}`. Oblik zapisa: `{recordId, linkId, kind, trigger, characters, source, receivedAt}`; `characters` je za snimku broj kodnih točaka teksta (broji baza), za lijepljenje prijavljena duljina.
 
