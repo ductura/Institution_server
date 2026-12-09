@@ -10091,6 +10091,310 @@
     }
   },
   {
+    "route": "csp.report-uri.post",
+    "name": "received",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report"
+      },
+      "rawBody": "{\"csp-report\":{\"document-uri\":\"https://ductura.example.invalid/zadaci\",\"blocked-uri\":\"https://drugo.example.invalid/skripta.js\",\"effective-directive\":\"script-src-elem\",\"violated-directive\":\"script-src-elem\",\"original-policy\":\"script-src 'self'\",\"disposition\":\"enforce\",\"status-code\":200}}"
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "received-not-a-report",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "cross-site"
+      },
+      "rawBody": "{\"izmisljeno\":true}"
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "content-type": "application/json"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type"
+      }
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report",
+        "content-length": "65537"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large"
+      }
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report",
+        "content-length": "40"
+      },
+      "rawBody": "[{\"type\""
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout"
+      }
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report",
+        "content-length": "-1"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid"
+      }
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report",
+        "content-length": "99"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch"
+      }
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report",
+        "content-length": "40"
+      },
+      "rawBody": "[{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error"
+      }
+    }
+  },
+  {
+    "route": "csp.report-uri.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "content-type": "application/csp-report"
+      },
+      "rawBody": "{csp-report: {}}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json"
+      }
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "received",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json"
+      },
+      "rawBody": "[{\"type\":\"csp-violation\",\"age\":10,\"url\":\"https://ductura.example.invalid/zadaci\",\"user_agent\":\"Izmisljeni preglednik\",\"body\":{\"documentURL\":\"https://ductura.example.invalid/zadaci\",\"blockedURL\":\"https://drugo.example.invalid/skripta.js\",\"effectiveDirective\":\"script-src-elem\",\"originalPolicy\":\"script-src 'self'\",\"disposition\":\"report\",\"statusCode\":200}}]"
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "received-other-report",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "cross-site"
+      },
+      "rawBody": "[{\"type\":\"deprecation\",\"body\":{\"id\":\"izmisljeno\"}}]"
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "content-type": "application/json"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type"
+      }
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json",
+        "content-length": "65537"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large"
+      }
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json",
+        "content-length": "40"
+      },
+      "rawBody": "[{\"type\""
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout"
+      }
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json",
+        "content-length": "-1"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid"
+      }
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json",
+        "content-length": "99"
+      },
+      "rawBody": "[]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch"
+      }
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json",
+        "content-length": "40"
+      },
+      "rawBody": "[{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error"
+      }
+    }
+  },
+  {
+    "route": "csp.reports.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "content-type": "application/reports+json"
+      },
+      "rawBody": "[{type: csp-violation}]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json"
+      }
+    }
+  },
+  {
     "route": "downloads.manifest.get",
     "name": "ready",
     "request": {},

@@ -4,6 +4,7 @@ import {
   statementRoutes,
   authRoutes,
   clientRoutes,
+  cspReportRoutes,
   collaborationRoutes,
   consultationSlotRoutes,
   workInterviewRoutes,
@@ -428,6 +429,8 @@ export {
   CLIENT_APP_VERSION_PATTERN,
   CLIENT_CONTEXT_VALUES,
   CLIENT_ERROR_VALUES,
+  CSP_REPORT_DIRECTIVES,
+  CSP_REPORT_MAX_BODY_BYTES,
   MAX_COMMIT_BODY_BYTES,
 } from "./routes/index.ts";
 export { checkInventory } from "./check.ts";
@@ -461,6 +464,7 @@ export {
 export const ROUTES: readonly RouteContract[] = [
   ...platformRoutes,
   ...clientRoutes,
+  ...cspReportRoutes,
   ...authRoutes,
   ...webauthnRoutes,
   ...profileRoutes,

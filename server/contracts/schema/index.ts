@@ -80,10 +80,16 @@ export type RequestSpec = {
   readonly body?: TObject | TUnion<TObject[]>;
   /**
    * multipart/form-data (SRV-1102): `body` names the form fields; a field with
-   * `contentMediaType` is a file part holding those bytes.
+   * `contentMediaType` is a file part holding those bytes. The two report types
+   * (SIG-OTPORNOST-SRV) carry JSON a browser writes; their routes have no
+   * `body` schema and read it leniently.
    */
   readonly contentType?:
-    "application/json" | "application/x-www-form-urlencoded" | "multipart/form-data";
+    | "application/json"
+    | "application/x-www-form-urlencoded"
+    | "multipart/form-data"
+    | "application/reports+json"
+    | "application/csp-report";
   readonly maxBodyBytes?: number;
 };
 

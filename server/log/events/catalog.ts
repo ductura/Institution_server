@@ -304,6 +304,23 @@ export const EVENT_CATALOG = {
       ),
     },
   },
+  // What the web's Content-Security-Policy blocked (SIG-OTPORNOST-SRV): the
+  // directive and the disposition only, never an address, sample or policy.
+  // The directive list equals CSP_REPORT_DIRECTIVES of server/contracts plus
+  // "other" (checked in http).
+  "csp.violation_reported": {
+    actors: ANYONE,
+    fields: {
+      directive: code(
+        ...["base_uri", "connect_src", "default_src", "font_src", "form_action"],
+        ...["frame_ancestors", "frame_src", "img_src", "manifest_src", "media_src"],
+        ...["object_src", "require_trusted_types_for", "script_src", "script_src_attr"],
+        ...["script_src_elem", "style_src", "style_src_attr", "style_src_elem"],
+        ...["trusted_types", "worker_src", "other"],
+      ),
+      disposition: code("enforce", "report", "other"),
+    },
+  },
   // Legal texts (D-301).
   "legal.text_published": {
     actors: ["institution_admin", "app_admin"],

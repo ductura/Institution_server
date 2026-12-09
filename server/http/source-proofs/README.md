@@ -18,7 +18,7 @@ Prilozi izvora preko HTTP-a (SRV-1102, Ductus#2051, val 11, editor E§3.4 „pro
 
 - Bez žive sesije: 401. Tuđi rad, izvor koji nije u radu, nepoznat ili neispravan ID: 404 (jedan odgovor za svako odbijanje, C-23).
 - `POST` bez `multipart/form-data` s ispravnom granicom: 415, prije čitanja tijela. Tijelo veće od ugovora: 413 (zaštita čitanja tijela i mutacija kao na ostalim rutama).
-- Pokvaren obrazac, nepoznato polje, `image` koji nije datoteka, tekst koji nije UTF-8, stranica ili bilješka izvan ugovora, cijeli PDF ili bilo što što nije JPEG, rad na granici (200 priloga ili 100 MiB): 422. Provjera obrasca i JPEG-a ide prije baze.
+- Pokvaren obrazac, nepoznato polje, `image` koji nije datoteka, tekst koji nije UTF-8, stranica ili bilješka izvan ugovora, cijeli PDF ili bilo što što nije JPEG, JPEG veći od 50 000 000 točaka ili 20 000 po strani prema zaglavlju (SIG-OTPORNOST-SRV), rad na granici (200 priloga ili 100 MiB): 422. Provjera obrasca i JPEG-a ide prije baze.
 - Obrazac piše svaki prijelom retka tekstnog polja kao CR LF; bilješka ga sprema kao LF.
 - Neočekivana pogreška: 503. Samo uspješan `POST` broji aktivnost sesije.
 
