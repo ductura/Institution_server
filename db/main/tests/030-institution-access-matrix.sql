@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7420);
+SELECT plan(7458);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1477,6 +1477,43 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(sum(sessions), 0)::text FROM app
 FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
+-- three RPCs, the helpers are the owner's alone. No account of this file holds
+-- a network engineer appointment, so every one is refused: ZD403 with a
+-- session, ZD401 without. The engineer's own runs, the other institution, the
+-- trail and the limits are in 328-network-tools.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.network_tool_begin(text)', 'app.network_tool_finish(uuid,text,integer)',
+       'app.network_tool_runs(integer)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'MI-ALATI-SRV: only ductus_app and the owner execute the network tools'
+);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['identity.network_tool_actor()', 'identity.network_tool_run_guard()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'MI-ALATI-SRV: the helpers of the network tools are private to their owner'
+);
+SELECT is(pg_temp.ask(c.actor, q.sql), c.result,
+  format('MI-ALATI-SRV: %s calls %s: %s', c.actor, q.fn, c.result))
+FROM (VALUES
+  ('network_tool_begin', $$ SELECT count(*)::text FROM app.network_tool_begin('connection_check') $$),
+  ('network_tool_runs', $$ SELECT count(*)::text FROM app.network_tool_runs(100) $$),
+  ('network_tool_finish', $$ SELECT count(*)::text FROM app.network_tool_finish({nobody}, 'completed', 0) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES
+  ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('iva', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'),
+  ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'),
+  ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- SRV-1304 (plan M10.2, M10.7): the dry run of the data classes. Only the web
 -- role executes it, with no institution from the caller; only the administrator
@@ -3765,6 +3802,8 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- MI-ALATI-SRV: every row here refuses (section above); the engineer's calls are in 328-network-tools.sql.
+  ('app.network_tool_begin(text)'), ('app.network_tool_finish(uuid,text,integer)'), ('app.network_tool_runs(integer)'),
   -- PROC-DODATAK-SRV: every actor and case is in 326-addin-link.sql.
   ('app.addin_link_create(uuid,text)'), ('app.addin_link_current(uuid)'), ('app.addin_link_revoke(uuid)'),
   ('app.addin_records(uuid,integer)'), ('app.addin_record_read(uuid,uuid)'), ('app.addin_pair(text,text,text)'),
