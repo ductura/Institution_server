@@ -21,6 +21,7 @@ import {
   createClientContextRoute,
   createEgressRateLimiter,
   createClientErrorRoute,
+  createCspReportRoutes,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
   createDatabases,
@@ -452,6 +453,9 @@ async function main(): Promise<void> {
       // An error nobody caught in the browser (DAN-1568): closed codes only,
       // written as one line of the process log until a log writer is wired.
       createClientErrorRoute({ report: (group) => errorReporter.report(group) }),
+      // What the web's Content-Security-Policy blocked (SIG-OTPORNOST-SRV):
+      // the directive and the disposition only, under a per-minute cap.
+      ...createCspReportRoutes(),
       createEvidenceOpenRoute(databases.main),
       createStudentAssignmentWorkRouteFor(databases.main),
       createStudentMyAssignmentsRouteFor(databases.main),

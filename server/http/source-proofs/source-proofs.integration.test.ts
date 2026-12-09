@@ -182,6 +182,19 @@ describe("student.source-proofs", () => {
     expect(stored).toHaveLength(0);
   });
 
+  it("SIG-OTPORNOST-SRV: refuses a JPEG whose frame header is too large, before the database", async () => {
+    const { proofs, spy, stored } = await fixture();
+    // SOI, a frame header of 65 535 by 65 535 pixels, EOI.
+    const huge = Buffer.from([
+      0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 8, 0xff, 0xff, 0xff, 0xff, 1, 1, 0x11, 0, 0xff, 0xd9,
+    ]);
+    const answer = await post(proofs(), form({ image: huge, page: "1" }));
+    expect(answer.status).toBe(422);
+    expect(await answer.json()).toMatchObject({ code: "invalid_input" });
+    expect(spy).not.toHaveBeenCalled();
+    expect(stored).toHaveLength(0);
+  });
+
   it("answers 404 for another student's work, and for a malformed id", async () => {
     const { base, proofs, port } = await fixture();
     await port.add(ANA, {

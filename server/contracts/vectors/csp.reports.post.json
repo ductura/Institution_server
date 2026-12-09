@@ -1,0 +1,164 @@
+{
+  "route": "csp.reports.post",
+  "vectors": [
+    {
+      "name": "received",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json"
+        },
+        "rawBody": "[{\"type\":\"csp-violation\",\"age\":10,\"url\":\"https://ductura.example.invalid/zadaci\",\"user_agent\":\"Izmisljeni preglednik\",\"body\":{\"documentURL\":\"https://ductura.example.invalid/zadaci\",\"blockedURL\":\"https://drugo.example.invalid/skripta.js\",\"effectiveDirective\":\"script-src-elem\",\"originalPolicy\":\"script-src 'self'\",\"disposition\":\"report\",\"statusCode\":200}}]"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "name": "received-other-report",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json",
+          "origin": "https://drugo.example.invalid",
+          "sec-fetch-site": "cross-site"
+        },
+        "rawBody": "[{\"type\":\"deprecation\",\"body\":{\"id\":\"izmisljeno\"}}]"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json",
+          "content-length": "65537"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json",
+          "content-length": "40"
+        },
+        "rawBody": "[{\"type\""
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json",
+          "content-length": "-1"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json",
+          "content-length": "99"
+        },
+        "rawBody": "[]"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json",
+          "content-length": "40"
+        },
+        "rawBody": "[{"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "headers": {
+          "content-type": "application/reports+json"
+        },
+        "rawBody": "[{type: csp-violation}]"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json"
+        }
+      }
+    }
+  ]
+}

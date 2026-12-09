@@ -46,6 +46,7 @@ import {
   createCommentConfirmationRouteFor,
   createCommentPlaceRouteFor,
   createCommentRoutesFor,
+  createCspReportRoutes,
   createConsultationRecordRoutesFor,
   createConsultationSlotRoutesFor,
   createCourseAggregateRouteFor,
@@ -219,6 +220,7 @@ import {
   type SecondFactor,
   createWorkAccommodationRoutesFor,
   ADDIN_ROUTES,
+  CSP_REPORT_ROUTES,
 } from "../../server/http/index.ts";
 import { checkEvent } from "../../server/log/index.ts";
 import { newSessionToken, sessionTokenFromCookie } from "../../server/session/index.ts";
@@ -583,6 +585,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createStatusRouteFor", () => [createStatusRouteFor(STAND_IN, STAND_IN, STAND_IN)]],
   ["createClientContextRoute", () => [createClientContextRoute()]],
   ["createClientErrorRoute", () => [createClientErrorRoute()]],
+  ["createCspReportRoutes", () => createCspReportRoutes()],
   ["createEvidenceOpenRoute", () => [createEvidenceOpenRoute(STAND_IN)]],
   ["createStudentAssignmentWorkRouteFor", () => [createStudentAssignmentWorkRouteFor(STAND_IN)]],
   ["createStudentMyAssignmentsRouteFor", () => [createStudentMyAssignmentsRouteFor(STAND_IN)]],
@@ -1009,10 +1012,11 @@ describe("answerable, for every route of the inventory", () => {
   it.each(ROUTES.map((r) => [r.id, r] as const))("%s", async (_id, route) => {
     expect(inventoried(route.inventory)).toBe(true);
     const ops = isOpsPath(route.path);
-    // The provider's back-channel and the add-in's two routes (PROC-DODATAK-SRV) are
-    // not checked for origin on their own method.
+    // The provider's back-channel, the add-in's two routes (PROC-DODATAK-SRV) and the two
+    // CSP report routes (SIG-OTPORNOST-SRV) are not checked for origin on their own method.
+    const key = `${route.method} ${route.path}`;
     const provider =
-      route.access === "identity_provider" || ADDIN_ROUTES.has(`${route.method} ${route.path}`);
+      route.access === "identity_provider" || ADDIN_ROUTES.has(key) || CSP_REPORT_ROUTES.has(key);
     const onPath = MOUNTED.filter((r) => r.path === route.path);
     const methods = new Set<string>(onPath.map((r) => r.method));
     for (const method of [...SAFE, "POST", "PUT", "PATCH", "DELETE", "OTHER"]) {

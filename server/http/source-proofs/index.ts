@@ -16,6 +16,8 @@ import {
   type Route,
 } from "../index.ts";
 
+import { jpegTooLarge } from "../attachments/index.ts";
+
 import { boundaryOf, parseMultipart } from "./multipart.ts";
 
 // The proofs of a source over HTTP (SRV-1102, Ductus#2051, editor E§3.4
@@ -80,6 +82,8 @@ function formInputOf(body: Buffer, boundary: string): FormInput | undefined {
     text[name] = decoded.replaceAll("\r\n", "\n");
   }
   if (image === undefined || !image.file || image.bytes.length === 0) return undefined;
+  // SIG-OTPORNOST-SRV: a frame header too large for a reader to draw is refused here.
+  if (jpegTooLarge(image.bytes)) return undefined;
   // The text fields against the contract; the image bytes are checked by the port (a JPEG).
   if (!Value.Check(FIELDS, { ...text, image: "x" })) return undefined;
   return { page: text.page!, note: text.note ?? null, image: image.bytes };

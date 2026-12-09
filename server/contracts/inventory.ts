@@ -325,6 +325,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "linear:DAN-1568",
   },
+  // SIG-OTPORNOST-SRV: Ductus has no CSP report route; the paths are the ones
+  // the web's policy names (DUCTURA_CSP_REPORT_PATH).
+  "app/api/csp-reports/route.ts": {
+    methods: ["POST"],
+    source: "SIG-OTPORNOST-SRV",
+  },
+  "app/api/csp-report-uri/route.ts": {
+    methods: ["POST"],
+    source: "SIG-OTPORNOST-SRV",
+  },
   // DAN-840: Ductus has no WebAuthn route; the network engineer signs in with
   // AAI@EduHr and FIDO2 (D-297), the second factor of an AAI@EduHr session.
   "app/api/auth/webauthn/challenge/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },

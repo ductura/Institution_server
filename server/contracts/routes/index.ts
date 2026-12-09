@@ -9,6 +9,11 @@ export {
   CLIENT_ERROR_VALUES,
   clientRoutes,
 } from "./client.ts";
+export {
+  CSP_REPORT_DIRECTIVES,
+  CSP_REPORT_MAX_BODY_BYTES,
+  cspReportRoutes,
+} from "./csp-reports.ts";
 export { evidenceRoutes, MAX_COMMIT_BODY_BYTES } from "./evidence.ts";
 export {
   ERROR_CATALOG_DATA,

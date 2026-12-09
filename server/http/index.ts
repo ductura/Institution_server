@@ -176,6 +176,11 @@ export {
   type ClientError,
   type ClientErrorOptions,
 } from "./client-error.ts";
+export {
+  CSP_REPORT_LOG_MAX_PER_MINUTE,
+  createCspReportRoutes,
+  type CspReportOptions,
+} from "./csp-reports.ts";
 export { createDownloadsManifestRoute } from "./downloads-manifest.ts";
 export {
   createTeacherSubmissionsBulkRoutes,
@@ -340,6 +345,7 @@ export {
 } from "./teacher-fast-path.ts";
 export {
   ADDIN_ROUTES,
+  CSP_REPORT_ROUTES,
   declaredLengthRefusal,
   readBodyWithLimit,
   type LimitedBodyResult,
