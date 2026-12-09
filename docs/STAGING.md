@@ -419,6 +419,41 @@ Server potpisuje potvrdu KMS-om, a zatim je provjerava ključem iz registra (`ev
 
 **Administrator ustanove na stagingu je `demo-operater`.** Seed ga uz račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test` (koji staging pružatelj namjerno odbija, STG-OIDC) postavlja za drugog administratora `demo-fakultet` (i mrežnog inženjera), pa se na stagingu prijavljuje s ulogom `institution_admin`. Nastavnik je `demo-teacher`, studentica `demo-student`.
 
+### 6c. Bogati demo za prezentaciju (DEMO-BOGATO)
+
+`db/main/local/demo-bogato.sql` dodaje u `demo-fakultet` izmišljene podatke za prezentaciju: 16 kolegija (po četiri nositelja `demo-teacher`, `demo-teacher-2`, `demo-profesor`, `demo-docentica`; `demo-asistentica` asistira u tri), šest studenata s prijavom u svih 16 kolegija (`demo-student`, `demo-student-2`, `demo-student-8` do `demo-student-11`), 80 studenata bez prijave (`demo-popis-01` do `-80`, nema ih u lažnom pružatelju), veliki kolegij „Izmišljeni uvod u gradske studije” s 86 studenata u četiri grupe s po jednim nastavnikom, 17 zadataka s rokovima, četiri ispitna roka, 11 mentorstava četiri mentora, dva otvorena zahtjeva te teme, povjerenstva i faze završnih i diplomskih radova. Administrator objavljuje i pravilo fakulteta za seminarski rad (vrstu demo zadatka iz seeda: potiče se, lektura i pretraga literature, osnovna evidencija, bez uvoza; svi demo seminarski radovi su u tim granicama), ako to pravilo još nije objavljeno (QA-DEMO-CISTO). Ide **nakon** koraka 6 (traži administratora `demo-operater` i pravila završnih radova iz seeda), samo u staging, nikad u produkciju.
+
+Svaki redak upisuje funkcija aplikacije pod sesijom izmišljenog računa, pa ne treba `BYPASSRLS` ni privremeno pravilo kao demo blok seeda: vlasnik baze bez superusera radi kao u koraku 6, sa zadanom ulogom `ductus_identity`.
+
+```sh
+export STG_OIDC_ISSUER='https://...'   # isti issuer kao u koraku 6
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "GRANT ductus_identity, ductus_evidence, ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+{
+  sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' db/main/local/demo-bogato.sql \
+    | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 1 or die "issuer not found\n"'
+  echo "RESET ROLE;"
+} | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q
+```
+
+Drugo pokretanje dodaje samo 92 zatvorene sesije (koraci provjeravaju postojeće retke). Ako naredba padne, zbog `-1` se ne upisuje ništa. Provjera brojki ide **prije** `REVOKE`, jer bez dodijeljenih uloga vlasnik ne smije postaviti ulogu `ductus_identity`:
+
+```sh
+PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -At -c "
+WITH f AS (SELECT id FROM identity.institution WHERE slug = 'demo-fakultet'),
+c AS (SELECT DISTINCT course_id AS id FROM institution.assignment WHERE request_id::text LIKE 'b09a0000-%')
+SELECT (SELECT count(*) FROM c) AS kolegiji,
+       (SELECT count(*) FROM identity.user_account u, f WHERE u.institution_id = f.id AND u.oidc_subject LIKE 'demo-popis-%') AS popis,
+       (SELECT count(*) FROM institution.seminar_group g WHERE g.course_id IN (SELECT id FROM c)) AS grupe,
+       (SELECT count(*) FROM institution.mentorship m, f WHERE m.institution_id = f.id AND m.ended_at IS NULL) AS mentorstva,
+       (SELECT count(*) FROM institution.faculty_exam_term t, f WHERE t.institution_id = f.id) AS rokovi"
+# očekivano nakon seeda i 6c: 16|80|4|13|4 (mentorstva: 11 iz 6c i 2 iz seeda)
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"
+```
+
+`REVOKE` pokreni i kad naredba ili provjera padne. Postupak je 9. 12. 2026. dvaput prošao lokalno (PostgreSQL 17, superuser), a na svježoj bazi nakon seeda prvi put kao vlasnik bez superusera i bez `BYPASSRLS` sa zadanom ulogom `ductus_identity` (naredba gore, provjera 16|80|4|13|4). Novi računi (`demo-profesor`, `demo-docentica`, `demo-asistentica`, `demo-student-8` do `-11`) prijavljuju se na stagingu tek kad se `ductura-fake-oidc-staging` ponovno objavi s novim `packages/test-fakes/oidc/accounts.ts`; podaci u bazi ne ovise o tome.
+
 ### 7. Provjera
 
 1. U Renderu **Manual Deploy** zadnjeg commita grane. Log ne smije sadržavati `.env*` u kontekstu gradnje ([DEPLOY.md](DEPLOY.md)).
