@@ -434,11 +434,9 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
     | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 1 or die "issuer not found\n"'
   echo "RESET ROLE;"
 } | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q
-psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
-  -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"
 ```
 
-`REVOKE` pokreni i kad naredba padne; tada se zbog `-1` ne upisuje ništa. Drugo pokretanje dodaje samo 92 zatvorene sesije (koraci provjeravaju postojeće retke). Provjera brojki:
+Drugo pokretanje dodaje samo 92 zatvorene sesije (koraci provjeravaju postojeće retke). Ako naredba padne, zbog `-1` se ne upisuje ništa. Provjera brojki ide **prije** `REVOKE`, jer bez dodijeljenih uloga vlasnik ne smije postaviti ulogu `ductus_identity`:
 
 ```sh
 PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -At -c "
@@ -450,9 +448,11 @@ SELECT (SELECT count(*) FROM c) AS kolegiji,
        (SELECT count(*) FROM institution.mentorship m, f WHERE m.institution_id = f.id AND m.ended_at IS NULL) AS mentorstva,
        (SELECT count(*) FROM institution.faculty_exam_term t, f WHERE t.institution_id = f.id) AS rokovi"
 # očekivano nakon seeda i 6c: 16|80|4|13|4 (mentorstva: 11 iz 6c i 2 iz seeda)
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"
 ```
 
-Postupak je 9. 12. 2026. dvaput prošao lokalno (PostgreSQL 17, superuser) i ponovljen kao vlasnik bez superusera i bez `BYPASSRLS` sa zadanom ulogom `ductus_identity`. Novi računi (`demo-profesor`, `demo-docentica`, `demo-asistentica`, `demo-student-8` do `-11`) prijavljuju se na stagingu tek kad se `ductura-fake-oidc-staging` ponovno objavi s novim `packages/test-fakes/oidc/accounts.ts`; podaci u bazi ne ovise o tome.
+`REVOKE` pokreni i kad naredba ili provjera padne. Postupak je 9. 12. 2026. dvaput prošao lokalno (PostgreSQL 17, superuser), a na svježoj bazi nakon seeda prvi put kao vlasnik bez superusera i bez `BYPASSRLS` sa zadanom ulogom `ductus_identity` (naredba gore, provjera 16|80|4|13|4). Novi računi (`demo-profesor`, `demo-docentica`, `demo-asistentica`, `demo-student-8` do `-11`) prijavljuju se na stagingu tek kad se `ductura-fake-oidc-staging` ponovno objavi s novim `packages/test-fakes/oidc/accounts.ts`; podaci u bazi ne ovise o tome.
 
 ### 7. Provjera
 
