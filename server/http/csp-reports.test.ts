@@ -101,7 +101,7 @@ describe("the log line", () => {
         checkEvent({
           time: "2026-12-09T08:00:00.000Z",
           event: "csp.violation_reported",
-          requestId: "izmisljeni-zahtjev",
+          requestId: "00000000-0000-4000-8000-000000000000",
           accountKind: "anonymous",
           fields: { directive, disposition: "report" },
         }),
