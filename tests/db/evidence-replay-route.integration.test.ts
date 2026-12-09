@@ -38,6 +38,9 @@ import {
   startServer,
 } from "../../server/http/index.ts";
 
+/** REPRO-SESIJE-SRV: a whole UTC minute, the form of a receipt's acceptedAt. */
+const MINUTE_FORM = expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/);
+
 // DAN-818 c, attack plan ductura/server#136 A and C: open, commit and replay
 // through a real server over real PostgreSQL with RLS and a ductus_app login
 // (never an admin connection as the proof of a read, PLAN-MIGRACIJE §4a-1).
@@ -397,7 +400,13 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       segments: [segment],
       resumeDocuments: {},
       resolutions: {},
+      // REPRO-SESIJE-SRV: one session, the server's acceptance minute of its segment.
+      sessions: [
+        { number: 1, firstIndex: 0, lastIndex: 0, startedAt: MINUTE_FORM, endedAt: MINUTE_FORM },
+      ],
     });
+    const [session] = page.body.sessions as { startedAt: string; endedAt: string }[];
+    expect(session?.endedAt).toBe(session?.startedAt);
     expect(page.text).toBe(canonicalizeJcs(page.body));
   });
 
@@ -615,5 +624,10 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     });
     expect(teacher.text).toBe(owner.text);
     expect(owner.text).toBe(canonicalizeJcs(owner.body));
+    // REPRO-SESIJE-SRV: the third segment names another client session, so a second session.
+    expect(owner.body.sessions).toEqual([
+      { number: 1, firstIndex: 0, lastIndex: 1, startedAt: MINUTE_FORM, endedAt: MINUTE_FORM },
+      { number: 2, firstIndex: 2, lastIndex: 2, startedAt: MINUTE_FORM, endedAt: MINUTE_FORM },
+    ]);
   });
 });
