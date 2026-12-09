@@ -46,6 +46,8 @@ SELECT json_build_object(
   'assistants', (SELECT count(*) FROM institution.course_assistant a WHERE a.course_id IN (SELECT id FROM bc)),
   'assignments', (SELECT count(*) FROM institution.assignment a WHERE a.course_id IN (SELECT id FROM bc)),
   'examTerms', (SELECT count(*) FROM institution.faculty_exam_term t, f WHERE t.institution_id = f.id),
+  'seminarRules', (SELECT count(*) FROM institution.faculty_rule_version v, f
+                    WHERE v.institution_id = f.id AND v.work_type = 'seminar_paper'),
   'mentorships', (SELECT count(*) FROM institution.mentorship m, f
                    WHERE m.institution_id = f.id AND m.ended_at IS NULL),
   'mentors', (SELECT count(DISTINCT m.mentor_id) FROM institution.mentorship m, f
@@ -98,6 +100,8 @@ it("loads the rich demo through the RPCs, and a rerun adds only closed sessions 
     assistants: 3,
     assignments: 17,
     examTerms: before.examTerms + 4,
+    // QA-DEMO-CISTO: the faculty rule of the demo seminar paper is published.
+    seminarRules: 1,
     mentorships: before.mentorships + 11,
     mentors: 4,
     openRequests: before.openRequests + 2,

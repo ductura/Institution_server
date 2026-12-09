@@ -176,6 +176,14 @@ BEGIN
   FOR i IN 1 .. cardinality(c_terms) LOOP
     PERFORM institution.add_faculty_exam_term(c_terms[i], c_term_days[i], c_term_source);
   END LOOP;
+  -- QA-DEMO-CISTO: the faculty rule of the seminar paper, the kind of the demo
+  -- assignment of seed.sql. Encouraged, the highest rank, so that every demo
+  -- seminar paper (prohibited, partially allowed, encouraged) stays within it.
+  -- Only when no version is published yet (the admin reads the own faculty's).
+  IF NOT EXISTS (SELECT 1 FROM institution.faculty_rule_version v WHERE v.work_type = 'seminar_paper') THEN
+    PERFORM institution.publish_faculty_rule_version('seminar_paper', 0, 'encouraged',
+      ARRAY['proofreading', 'literature_search'], 'basic', false);
+  END IF;
 
   -- 3. Each holder sets the assignments of the own courses (a fixed request id
   -- makes each one idempotent); the large course has two.

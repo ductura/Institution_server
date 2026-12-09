@@ -70,9 +70,10 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
   // SEED-OIDC-OPERATER: the invented local operator. Only a staff member here;
   // db/main/local/seed.sql signs this subject in and appoints it a second
   // administrator of demo-fakultet, the stand-in for the operator (the model
-  // has no operator role of its own). The affiliation grants nothing.
+  // has no operator role of its own). The affiliation grants nothing. The
+  // button says what the account is (QA-DEMO-CISTO): the subject stays.
   "demo-operater": Object.freeze({
-    name: "Demo operater",
+    name: "Demo administrator ustanove",
     givenName: "Oto",
     familyName: "Operić",
     affiliation: STAFF,

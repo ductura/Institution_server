@@ -82,7 +82,7 @@ test("the second synthetic teacher is another staff member of the same home orga
 test("the invented local operator is a staff member of the first institution", () => {
   expect(demoAccountClaims("demo-operater")).toStrictEqual({
     sub: "demo-operater",
-    name: "Demo operater",
+    name: "Demo administrator ustanove",
     given_name: "Oto",
     family_name: "Operić",
     hrEduPersonUniqueID: [`demo-operater@${DEMO_HOME_ORG}`],
