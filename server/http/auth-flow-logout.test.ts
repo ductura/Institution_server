@@ -308,6 +308,57 @@ describe("POST /api/v1/auth/logout", () => {
     expect((await post(SAME_ORIGIN, TOKEN)).headers.getSetCookie()).toContain(cleared);
   });
 
+  describe("SIG-ODJAVA-SRV", () => {
+    let retryClose: ReturnType<typeof vi.fn<(token: string) => void>>;
+    beforeEach(() => {
+      retryClose = vi.fn<(token: string) => void>();
+      deps.retryClose = retryClose;
+    });
+
+    it("a sign-out asks the browser to drop this origin's cache, never its storage", async () => {
+      for (const cookie of [TOKEN, null]) {
+        const response = await post(SAME_ORIGIN, cookie);
+        expect(response.status).toBe(303);
+        expect(response.headers.get("clear-site-data")).toBe('"cache"');
+      }
+      idp.state.next = { down: true };
+      expect((await post()).headers.get("clear-site-data")).toBe('"cache"');
+    });
+
+    it("a refused sign-out drops nothing", async () => {
+      const response = await post({ origin: "https://napadac.test" });
+      expect(response.status).toBe(403);
+      expect(response.headers.get("clear-site-data")).toBeNull();
+    });
+
+    it("a failed close writes an error event and keeps the token for another close", async () => {
+      deps.closeSession.mockRejectedValueOnce(
+        Object.assign(new Error("down"), { code: "ECONNREFUSED" }),
+      );
+      const response = await post();
+      expect(response.status).toBe(303);
+      expect(response.headers.get("clear-site-data")).toBe('"cache"');
+      expect(retryClose).toHaveBeenCalledExactlyOnceWith(TOKEN);
+      const lines: string[] = errors.mock.calls.map((call: unknown[]) => String(call[0]));
+      const event = lines.find((line) => line.includes('"session_close_failed"'));
+      expect(JSON.parse(event!)).toMatchObject({
+        level: "error",
+        event: "session_close_failed",
+        fields: { stage: "logout" },
+      });
+      expect(JSON.stringify(errors.mock.calls)).not.toContain(TOKEN);
+    });
+
+    it("a close that succeeds or finds nothing queues no retry and writes no event", async () => {
+      await post();
+      deps.closeSession.mockResolvedValueOnce(false);
+      await post();
+      await post(SAME_ORIGIN, null);
+      expect(retryClose).not.toHaveBeenCalled();
+      expect(errors).not.toHaveBeenCalled();
+    });
+  });
+
   it("#18: accepts a matching Origin when the browser sends no Sec-Fetch-Site", async () => {
     expect((await post({ origin: APP })).status).toBe(303);
   });
