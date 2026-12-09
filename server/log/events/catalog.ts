@@ -248,6 +248,21 @@ export const EVENT_CATALOG = {
       userId: ID,
     },
   },
+  // MI-ALATI-SRV: one run of a network engineer's tool, after its outcome is
+  // recorded in the database (identity.network_tool_run). userId names the
+  // engineer's account, runId the run; never a name, an address or a value
+  // the tool read.
+  "operator.network_tool_run": {
+    actors: ["network_engineer"],
+    fields: {
+      tool: code("connection_check", "cache_clear"),
+      outcome: code("completed", "failed"),
+      institutionId: ID,
+      userId: ID,
+      runId: ID,
+      resultCount: int(0, 1_000_000_000),
+    },
+  },
   // SRV-OP-SESIJE-UZIVO: a read of the live sessions, by the institution's
   // administrator (scope institution) or by the operator (scope all, behind
   // step 8). The operator is no account kind (D-172 is open), so its record
