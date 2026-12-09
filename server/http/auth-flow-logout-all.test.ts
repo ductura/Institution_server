@@ -171,7 +171,7 @@ describe("POST /api/v1/auth/logout-all", () => {
     deps.retryClose = vi.fn();
     const signedOut = await post();
     expect(signedOut.status).toBe(303);
-    expect(signedOut.headers.get("clear-site-data")).toBe('"storage"');
+    expect(signedOut.headers.get("clear-site-data")).toBe('"cache"');
     const refused = await post({ origin: "https://napadac.test" });
     expect(refused.status).toBe(403);
     expect(refused.headers.get("clear-site-data")).toBeNull();

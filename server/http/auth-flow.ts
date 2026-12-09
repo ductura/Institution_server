@@ -86,10 +86,13 @@ const NO_STORE = { "cache-control": "no-store", "referrer-policy": "no-referrer"
 
 /**
  * Sent with a sign-out that succeeded, never with a refusal (SIG-ODJAVA-SRV):
- * the browser drops what this origin stored locally, so nothing of the
- * signed-out person stays for the next one on the same device.
+ * the browser drops this origin's HTTP cache, so no page of the signed-out
+ * person is shown from it to the next one on the same device. Only "cache",
+ * never "storage": that would also wipe local storage and IndexedDB, and with
+ * them the notes kept on the device for their owner (Daniel 9. 12.) and work
+ * not yet sent. What the web stores locally the web clears itself.
  */
-export const CLEAR_SITE_DATA = '"storage"';
+export const CLEAR_SITE_DATA = '"cache"';
 
 function cookie(name: string, value: string, attributes: string): string {
   // __Host-: Secure, Path=/ and no Domain, so the cookie belongs to this host alone.

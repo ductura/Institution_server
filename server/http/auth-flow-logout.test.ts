@@ -315,14 +315,14 @@ describe("POST /api/v1/auth/logout", () => {
       deps.retryClose = retryClose;
     });
 
-    it("a sign-out asks the browser to drop this origin's storage", async () => {
+    it("a sign-out asks the browser to drop this origin's cache, never its storage", async () => {
       for (const cookie of [TOKEN, null]) {
         const response = await post(SAME_ORIGIN, cookie);
         expect(response.status).toBe(303);
-        expect(response.headers.get("clear-site-data")).toBe('"storage"');
+        expect(response.headers.get("clear-site-data")).toBe('"cache"');
       }
       idp.state.next = { down: true };
-      expect((await post()).headers.get("clear-site-data")).toBe('"storage"');
+      expect((await post()).headers.get("clear-site-data")).toBe('"cache"');
     });
 
     it("a refused sign-out drops nothing", async () => {
@@ -337,7 +337,7 @@ describe("POST /api/v1/auth/logout", () => {
       );
       const response = await post();
       expect(response.status).toBe(303);
-      expect(response.headers.get("clear-site-data")).toBe('"storage"');
+      expect(response.headers.get("clear-site-data")).toBe('"cache"');
       expect(retryClose).toHaveBeenCalledExactlyOnceWith(TOKEN);
       const lines: string[] = errors.mock.calls.map((call: unknown[]) => String(call[0]));
       const event = lines.find((line) => line.includes('"session_close_failed"'));
