@@ -873,11 +873,23 @@ if (process.env.PDF_EXPORT_CI === "1") {
     const input = await channels();
     expect(await compareDisplayChannels(input)).toEqual([]);
     const normalize = (text: string) => text.normalize("NFC").replace(/\s+/gu, " ").trim();
-    const expected = normalize(
-      docxParagraphs(input.docx)
-        .map((p) => p.runs.map((r) => r.text).join(""))
-        .join("\n"),
-    );
+    // A footnote reference prints its number, and the notes of a page print at its foot,
+    // before the next page break: the body of the invented work up to its page break
+    // fits one page, so both notes stand there (UGOVOR-FUSNOTA-CONTENT).
+    const noteText = new Map(docxNotes(input.docx).map((note) => [note.id, note.text]));
+    const lines: string[] = [];
+    let pending: number[] = [];
+    const flush = () => {
+      for (const n of pending) lines.push(`${n} ${noteText.get(n) ?? ""}`);
+      pending = [];
+    };
+    for (const p of docxParagraphs(input.docx)) {
+      if (p.pageBreak) flush();
+      lines.push(p.runs.map((r) => (r.note === undefined ? r.text : String(r.note))).join(""));
+      pending.push(...p.runs.flatMap((r) => (r.note === undefined ? [] : [r.note])));
+    }
+    flush();
+    const expected = normalize(lines.join("\n"));
     const convert = async (docx: Buffer, mode: "archive" | "plain") => {
       expect(docx).toEqual(Buffer.from(input.docx));
       return (await convertDocx(docx, mode === "archive" ? "pdf-a-2b" : "plain")).pdf;
