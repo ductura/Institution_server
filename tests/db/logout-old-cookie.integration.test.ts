@@ -78,6 +78,7 @@ import {
   createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
@@ -171,6 +172,7 @@ import {
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   createStatementRoutesFor,
   createTeacherMentorshipRequestRoutesFor,
   createWebAuthnRoutesFor,
@@ -775,6 +777,34 @@ const SESSION_ROUTES = {
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
+    live: 404,
+  },
+  // PROC-KT-SRV: a version of a work it does not own is 404 before any read of the file.
+  "work.milestone-versions.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions`,
+    body: () => ({ fileBase64: "UEsDBA==" }),
+    live: 404,
+  },
+  "work.milestone-versions.confirm.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions/${IMPORT_ID}/confirm`,
+    body: () => ({ contentSha256: "0".repeat(64) }),
+    live: 404,
+  },
+  "work.milestone-versions.share.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions/${IMPORT_ID}/share`,
+    body: () => ({}),
+    live: 404,
+  },
+  "work.milestone-versions.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.milestone-versions.compare.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/compare?from=${IMPORT_ID}&to=${randomUUID()}`,
+    body: () => undefined,
     live: 404,
   },
   // F4-PM2-R21-SRV: the cloud import; a work it may not import into is 404 before the
@@ -3026,6 +3056,12 @@ const SESSION_ROUTES = {
     live: 404,
   },
   // FUN-ASISTENT-POVRATNA-SRV: an assignment nobody is a student of is 404.
+  // PROC-RAZGOVOR-SRV: a work nobody can reach is 404 before the provider.
+  "work.interview-question-suggestions.post": {
+    path: `/api/v1/works/${randomUUID()}/interview/question-suggestions`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.practice-feedback.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/practice-feedback`,
     headers: { "idempotency-key": randomUUID() },
@@ -3557,6 +3593,7 @@ const FACTORIES = [
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
+  "createMilestoneVersionRoutesFor",
   "createCloudImportRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
@@ -3674,6 +3711,7 @@ const FACTORIES = [
   "createTeacherSubmissionsBulkRoutesFor",
   "createAssistantRoutesFor",
   "createPracticeFeedbackRoutesFor",
+  "createInterviewQuestionSuggestionRoutesFor",
   "createStudentConversationsRouteFor",
   "createStatementRoutesFor",
   "createTeacherMentorshipRequestRoutesFor",
@@ -3756,6 +3794,7 @@ const MOUNTED = [
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
+  ...createMilestoneVersionRoutesFor(databases.main),
   ...createCloudImportRoutesFor(databases.main, ENV, {
     fetch: () => Promise.reject(new Error("no provider in this test")),
     appOrigin: ORIGIN,
@@ -3880,6 +3919,7 @@ const MOUNTED = [
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),
   ...createAssistantRoutesFor(databases.main),
   ...createPracticeFeedbackRoutesFor(databases.main),
+  ...createInterviewQuestionSuggestionRoutesFor(databases.main),
   createStudentConversationsRouteFor(databases.main),
   ...createStatementRoutesFor(databases.main),
   ...createTeacherMentorshipRequestRoutesFor(databases.main),

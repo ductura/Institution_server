@@ -36,6 +36,7 @@ import {
   createAssistantMatchRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createAuthRoutes,
@@ -75,6 +76,7 @@ import {
   createFacultyThresholdRoutesFor,
   createHealthRoute,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
   createInputRhythmRoutesFor,
   createInstitutionAssignmentRoutesFor,
@@ -654,6 +656,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
   ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
   ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],
+  ["createMilestoneVersionRoutesFor", () => createMilestoneVersionRoutesFor(STAND_IN)],
   // F4-PM2-R21-SRV: the cloud import; no OAuth client here, so both providers are off.
   [
     "createCloudImportRoutesFor",
@@ -816,6 +819,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createAssistantRoutesFor", () => createAssistantRoutesFor(STAND_IN)],
   ["createPracticeFeedbackRoutesFor", () => createPracticeFeedbackRoutesFor(STAND_IN)],
+  [
+    "createInterviewQuestionSuggestionRoutesFor",
+    () => createInterviewQuestionSuggestionRoutesFor(STAND_IN),
+  ],
   ["createStudentConversationsRouteFor", () => [createStudentConversationsRouteFor(STAND_IN)]],
   ["createStatementRoutesFor", () => createStatementRoutesFor(STAND_IN)],
   [

@@ -66,6 +66,7 @@ import {
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   createStatementRoutesFor,
   createTeacherMentorshipRequestRoutesFor,
   createMentorshipRequestRoutesFor,
@@ -764,6 +765,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createPracticeFeedbackRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // PROC-RAZGOVOR-SRV: suggested questions for the conversation, the same provider.
+    call: "...createInterviewQuestionSuggestionRoutesFor(databases.main, assistantProvider)",
+    ids: ["work.interview-question-suggestions.post"],
+    routes: () =>
+      createInterviewQuestionSuggestionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createStatementRoutesFor(databases.main)",
     ids: [
       "student.declaration.get",
@@ -1447,6 +1455,7 @@ describe("routes the entry point mounts itself", () => {
       "student.practice-feedback.post",
       "teacher.practice-feedback.get",
       "teacher.practice-feedback.put",
+      "work.interview-question-suggestions.post",
       "student.declaration.get",
       "student.declaration-conversations.get",
       "student.declaration.put",

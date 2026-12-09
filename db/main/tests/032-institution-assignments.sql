@@ -328,6 +328,8 @@ ALTER TABLE assistant.tool_step DISABLE TRIGGER tool_step_no_truncate;
 ALTER TABLE assistant.tool_loop_reservation DISABLE TRIGGER tool_loop_reservation_no_truncate;
 -- SRV-1809: a transfer record references the conversation and is append-only.
 ALTER TABLE assistant.ai_transfer DISABLE TRIGGER ai_transfer_no_truncate;
+-- PROC-RAZGOVOR-SRV: a suggestion's cost row references the assignment and is append-only.
+ALTER TABLE assistant.interview_suggestion_request DISABLE TRIGGER interview_suggestion_request_no_truncate;
 -- SRV-1809: the links of a segment to transfer records reference the segment; append-only.
 ALTER TABLE evidence.segment_ai_transfer DISABLE TRIGGER segment_ai_transfer_no_truncate;
 -- Declarations, their uploads and conversation attachments reference evidence projects of the assignment.
@@ -344,6 +346,10 @@ ALTER TABLE evidence.submission_return DISABLE TRIGGER evidence_submission_retur
 -- The record of an import (SRV-1803) references the assignment; it is append only.
 ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
+-- The versions of a milestone (PROC-KT-SRV) reference the assignment and its milestones; append only.
+ALTER TABLE collaboration.milestone_version DISABLE TRIGGER milestone_version_no_truncate;
+ALTER TABLE collaboration.milestone_version_confirmation DISABLE TRIGGER milestone_version_confirmation_no_truncate;
+ALTER TABLE collaboration.milestone_version_share DISABLE TRIGGER milestone_version_share_no_truncate;
 -- The events of a milestone (SRV-1520) reference the assignment through work_milestone; append only.
 ALTER TABLE institution.work_milestone_event DISABLE TRIGGER work_milestone_event_no_truncate;
 -- The trail of an interview preparation (SRV-1530) references the assignment through the interview; it is append only.
@@ -423,6 +429,9 @@ ALTER TABLE declaration.external_attachment ENABLE TRIGGER attachment_no_truncat
 ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_attachment_no_truncate;
 ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE collaboration.milestone_version ENABLE TRIGGER milestone_version_no_truncate;
+ALTER TABLE collaboration.milestone_version_confirmation ENABLE TRIGGER milestone_version_confirmation_no_truncate;
+ALTER TABLE collaboration.milestone_version_share ENABLE TRIGGER milestone_version_share_no_truncate;
 ALTER TABLE audit.work_interview_event ENABLE TRIGGER work_interview_event_no_truncate;
 ALTER TABLE audit.source_proof_removal_event ENABLE TRIGGER source_proof_removal_event_no_truncate;
 ALTER TABLE audit.input_rhythm_switch_event ENABLE TRIGGER input_rhythm_switch_event_no_truncate;
@@ -434,6 +443,7 @@ ALTER TABLE declaration.question_answer ENABLE TRIGGER question_answer_no_trunca
 ALTER TABLE declaration.mismatch_explanation ENABLE TRIGGER mismatch_explanation_no_truncate;
 ALTER TABLE assistant.message ENABLE TRIGGER message_no_truncate;
 ALTER TABLE assistant.request ENABLE TRIGGER request_no_truncate;
+ALTER TABLE assistant.interview_suggestion_request ENABLE TRIGGER interview_suggestion_request_no_truncate;
 ALTER TABLE assistant.conversation ENABLE TRIGGER conversation_no_truncate;
 ALTER TABLE audit.access_log ENABLE TRIGGER access_log_no_truncate;
 ALTER TABLE evidence.submission_receipt ENABLE TRIGGER submission_receipt_no_truncate;

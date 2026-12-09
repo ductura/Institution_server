@@ -2,7 +2,7 @@
 
 Zadatak: PROC-DODATAK-SRV `dodatak-word-libreoffice-prijem` (nalog orkestratora na Ductus#2064, c.7529435869; odluka vlasnika 8. 12. 2026., c.7529298726). Status: **aditivno, unatrag kompatibilno** (API 1.253.0). Temelj: Ustav v1.13 (8. 12. 2026.), C-14 „Rad pisan izvan Ducture”, C-45 i N-1.
 
-Baza je `20261221770000_addin_link.sql` (tablice `institution.addin_link` i `institution.addin_record`, RPC-ovi `app.addin_*`), pgTAP `db/main/tests/326-addin-link.sql` i retci u matrici `030`. Rute su u `server/http/addin-link/` (`createAddinLinkRoutesFor`), spremište u `server/database/addin-link/`. Lažni dev server ih odgovara iz memorije (`packages/test-fakes/dev-server/addin-link-routes.ts`).
+Baza je `20261221790000_addin_link.sql` (tablice `institution.addin_link` i `institution.addin_record`, RPC-ovi `app.addin_*`), pgTAP `db/main/tests/326-addin-link.sql` i retci u matrici `030`. Rute su u `server/http/addin-link/` (`createAddinLinkRoutesFor`), spremište u `server/database/addin-link/`. Lažni dev server ih odgovara iz memorije (`packages/test-fakes/dev-server/addin-link-routes.ts`).
 
 ## Načela
 

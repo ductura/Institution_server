@@ -38,8 +38,19 @@ describe("ERROR_MESSAGE_KEYS", () => {
     expect(SERVER_ERRORS).toEqual(
       expect.arrayContaining([...SHARED_ERRORS, FALLBACK.error, METHOD_NOT_ALLOWED.error]),
     );
+    // The same deep equality as arrayContaining over all of SERVER_ERRORS, asked only of the
+    // specs with the same status and code: a whole-list match per route grew with every route
+    // and passed the 5 s limit (PROC-KT-SRV).
+    const byCode = new Map<string, (typeof SERVER_ERRORS)[number][]>();
+    for (const spec of SERVER_ERRORS) {
+      const key = `${spec.status} ${spec.code}`;
+      byCode.set(key, [...(byCode.get(key) ?? []), spec]);
+    }
     for (const route of ROUTES)
-      expect(SERVER_ERRORS).toEqual(expect.arrayContaining([...route.errors]));
+      for (const spec of route.errors)
+        expect(byCode.get(`${spec.status} ${spec.code}`) ?? []).toEqual(
+          expect.arrayContaining([spec]),
+        );
     for (const spec of SERVER_ERRORS) expect(spec.key).toBe(ERROR_MESSAGE_KEYS.get(spec.code));
     const used = new Set(SERVER_ERRORS.map((spec) => spec.code));
     expect([...ERROR_MESSAGE_KEYS.keys()].filter((code) => !used.has(code))).toEqual([]);

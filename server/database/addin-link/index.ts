@@ -1,5 +1,5 @@
 // PROC-DODATAK-SRV (Ductus#2064, Ustav v1.13 C-14, C-45): the database port of the
-// add-in for Word and the extension for LibreOffice (20261221770000_addin_link.sql).
+// add-in for Word and the extension for LibreOffice (20261221790000_addin_link.sql).
 // The student's calls run under the session (withActor with the cookie token); the
 // add-in's calls run without one (withActor(null)) and carry only the SHA-256 of the
 // pairing code or of the link token, never the code or the token. The relation to the

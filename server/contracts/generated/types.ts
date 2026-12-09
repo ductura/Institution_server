@@ -3039,6 +3039,13 @@ export type Operations = {
     success: { status: 200; body: { "filename": "priprema-za-razgovor.pdf"; "pdfBase64": string }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "conflict" | "unavailable";
   };
+  "work.interview-question-suggestions.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number; "truncated": boolean; "questions": (string)[] }; headers: {  } };
+    errorCode: "unauthorized" | "origin_missing" | "origin_mismatch" | "cross_site" | "not_found" | "work_not_submitted" | "ai_budget_exceeded" | "ai_disabled" | "unavailable";
+  };
   "work.interview-questions.delete": {
     params: { "documentId": string; "questionId": string };
     query: undefined;
@@ -3115,6 +3122,41 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "milestones": ({ "id": string; "title": string; "description": string; "dueAt": string | null; "state": "not_submitted" | "submitted" | "revision_requested" | "approved"; "everSubmitted": boolean; "submittedRevisionId": number | null; "submittedAt": string | null; "revisionComment": string | null; "revisionDueAt": string | null; "revisionRequestedAt": string | null; "approvedAt": string | null; "approvalMessage": string | null })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.milestone-versions.compare.get": {
+    params: { "documentId": string };
+    query: { "from": string; "to": string };
+    body: undefined;
+    success: { status: 200; body: { "from": string; "to": string; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "change": "unchanged" | "removed" | "added"; "text": string } | { "kind": "heading"; "level": number; "change": "unchanged" | "removed" | "added"; "text": string })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "work.milestone-versions.confirm.post": {
+    params: { "documentId": string; "milestoneId": string; "versionId": string };
+    query: undefined;
+    body: { "contentSha256": string };
+    success: { status: 200; body: { "versionId": string; "confirmedMinute": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "import_not_found" | "import_manifest_mismatch" | "import_expired" | "import_not_allowed" | "unavailable";
+  };
+  "work.milestone-versions.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "versions": ({ "versionId": string; "milestoneId": string; "source": "import"; "evidenceKind": "imported"; "fileFormat": "docx" | "odt"; "rawByteLength": number; "confirmedMinute": string; "sharedMinute": string | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.milestone-versions.post": {
+    params: { "documentId": string; "milestoneId": string };
+    query: undefined;
+    body: { "fileBase64": string };
+    success: { status: 201; body: { "versionId": string; "milestoneId": string; "contentSha256": string; "source": "import"; "evidenceKind": "imported"; "fileFormat": "docx" | "odt"; "content": { "schemaVersion": 2; "nodes": ({ "type": "paragraph"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] } | { "type": "heading"; "id": string; "level": 1 | 2 | 3; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] } | { "type": "bulletItem"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] } | { "type": "quote"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic")[] })[] })[]; "sources": ({  })[] }; "rawByteLength": number; "expiresAt": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "invalid_document" | "import_not_allowed" | "not_found" | "unavailable";
+  };
+  "work.milestone-versions.share.post": {
+    params: { "documentId": string; "milestoneId": string; "versionId": string };
+    query: undefined;
+    body: { [key: string]: unknown };
+    success: { status: 200; body: { "versionId": string; "sharedMinute": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
   "work.milestones.approve.post": {
     params: { "documentId": string; "milestoneId": string };

@@ -1,10 +1,10 @@
 # Staging: Render i Vercel
 
-Staging Ducture diže se s migracijskih grana, ne s `main` (odluka vlasnika 23. 11. 2026., „b i a, postavi staging s migracijske grane”, Ductus#2055 c.7101552311). Kod servera se od 29. 11. 2026. razvija na `main`: migracijska grana spojena je u `main` (#1062, `5dc3a3b2`), PR-ovi idu u `main`, a `migracija/kopija-ductus-backend` ostaje samo grana s koje Blueprint objavljuje staging dok `render.staging.yaml` ne prijeđe na `main` (otvoreno, niže). Na nju se ne grana i ne otvaraju PR-ovi zadataka:
+Server na stagingu diže se s `main` (SRV-STG-PRIPREMA-0912, uz Danielovu odluku). Do prijelaza 9. 12. 2026. staging se objavljivao s migracijskih grana (odluka vlasnika 23. 11. 2026., „b i a, postavi staging s migracijske grane”, Ductus#2055 c.7101552311). Kod servera se od 29. 11. 2026. razvija na `main` (migracijska grana spojena je u `main`, #1062, `5dc3a3b2`), pa `migracija/kopija-ductus-backend` (`55f7f2bf`) ostaje samo kao zapis staroga stanja. Na nju se ne grana i ne otvaraju PR-ovi zadataka:
 
 | Dio                                    | Repo i grana                                                            | Gdje                                       |
 | -------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------ |
-| Server (`Institution_server`)          | `ductura/Institution_server`, `migracija/kopija-ductus-backend`         | Render, Blueprint `render.staging.yaml`    |
+| Server (`Institution_server`)          | `ductura/Institution_server`, `main`                                    | Render, Blueprint `render.staging.yaml`    |
 | Front (`Institution_front_web_chrome`) | `ductura/Institution_front_web_chrome`, `migracija/kopija-ductus-front` | Vercel, projekt s korijenom `packages/app` |
 
 U repou su samo imena i koraci. Tajne (lozinke, `OIDC_CLIENT_SECRET`, `DUCTURA_PROVISIONING_TOKEN`) upisuješ samo u Render i Vercel, nikad u repo ni u komentar. **Ništa se ne objavljuje dok Daniel ne kaže**: stvaranje Blueprinta u koraku 1 već je prvi deploy.
@@ -15,7 +15,7 @@ Produkcija ostaje u `render.yaml` i [DEPLOY.md](DEPLOY.md); ovaj dokument je ne 
 
 ## Datoteke
 
-- `render.staging.yaml`: web usluga `ductura-institution-server-staging` (frankfurt, grana `migracija/kopija-ductus-backend`, ista produkcijska faza `infra/web/Dockerfile`, bez `dockerTarget`, health check `GET /api/v1/health`, `autoDeployTrigger: "off"`) i dvije baze PostgreSQL 17: `ductura-institution-db-staging` (baza `ductus`) i `ductura-institution-logs-db-staging` (baza `ductus_logs`). Plan nije zadan, biraš ga u Renderu.
+- `render.staging.yaml`: web usluga `ductura-institution-server-staging` (frankfurt, grana `main`, ista produkcijska faza `infra/web/Dockerfile`, bez `dockerTarget`, health check `GET /api/v1/health`, `autoDeployTrigger: "off"`) i dvije baze PostgreSQL 17: `ductura-institution-db-staging` (baza `ductus`) i `ductura-institution-logs-db-staging` (baza `ductus_logs`). Plan nije zadan, biraš ga u Renderu.
 - `render.staging.yaml`, druga web usluga: `ductura-fake-oidc-staging` (lažni OIDC pružatelj, frankfurt, ista grana, slika `infra/fake-oidc/Dockerfile`, health check `GET /.well-known/openid-configuration`, `autoDeployTrigger: "off"`). Slika nosi samo izvorni kod pružatelja (`packages/test-fakes/oidc/`) i njegove ovisnosti iz lockfilea, bez `.env*` i bez ijedne tajne; `DUCTURA_DEPLOYMENT=staging` je u njoj fiksan, pa lokalni način u njoj ne radi.
 - `infra/web/render-staging-blueprint.test.ts` (u `pnpm test`) drži `render.staging.yaml` usklađenim s kodom, s `render.yaml` i s ovim dokumentom (odjeljak „Provjera bez Rendera”).
 
@@ -110,13 +110,13 @@ Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu 
 
 **Što `main` nema, a migracijska grana ima** (ne gubi se prijelazom samo ako se prenese; sve je izvan putanje ovog zadatka, pa je prijavljeno orkestratoru kao otvoreno):
 
-- `render.staging.yaml` na `main` nema varijable `DUCTUS_KMS_PROVIDER`, `DUCTUS_KMS_KEY_ID`, `DUCTUS_KMS_REGION`, `AWS_ACCESS_KEY_ID` i `AWS_SECRET_ACCESS_KEY`, koje migracijska grana ima; ima `SENTRY_DSN`. Bez KMS varijabli `/ready` javlja `signing: nedostupno`, a commit rada 503 `signing`. Ako je usluga stvorena Blueprintom, nemoj je ponovno sinkronizirati iz `main` datoteke prije nego što se varijable vrate u nju; vrijednosti koje već stoje u Renderu ne dira i ne upisuj ih ponovno.
+- `render.staging.yaml` na `main` sad navodi `DUCTUS_KMS_PROVIDER`, `DUCTUS_KMS_KEY_ID`, `DUCTUS_KMS_REGION`, `AWS_ACCESS_KEY_ID` i `AWS_SECRET_ACCESS_KEY` kao na migracijskoj grani, uz `SENTRY_DSN`. Sve su `sync: false`, pa sinkronizacija Blueprinta vrijednosti koje već stoje u Renderu ne dira; ne upisuj ih ponovno. Bez KMS varijabli `/ready` javlja `signing: nedostupno`, a commit rada 503 `signing`.
 - `scripts/staging/pravna-baza.sh` i `pravna-baza.sql` (jednokratno postavljanje pravne baze, već izvršeno 29. 11.) i dokumenti `docs/PRODUKCIJA.md`, `docs/PRVI-ADMINISTRATOR.md`, `docs/plan/PRODUKCIJA-INFRA.md` postoje samo na migracijskoj grani.
-- `render.staging.yaml` i njegov test i dalje traže granu `migracija/kopija-ductus-backend` (vidi „Otvoreno”).
+- `render.staging.yaml` i njegov test traže granu `main` (od SRV-STG-PRIPREMA-0912, uz Danielovu odluku).
 
 **Što Daniel radi za prijelaz, redom**
 
-1. Odluči o grani. Najmanja izmjena je u Renderu: usluge `ductura-institution-server-staging` i `ductura-fake-oidc-staging` → **Settings → Branch** → `main`. Ako Blueprint kasnije sinkroniziraš iz datoteke, grana se vraća na migracijsku (datoteka je još drži), pa ili ne sinkroniziraš ili se `render.staging.yaml` s testom prebaci na `main` zasebnim PR-om (prije toga u nju se vraćaju KMS varijable, vidi gore).
+1. Odluči o grani. `render.staging.yaml` s testom već traži `main`, pa sinkronizacija Blueprinta obje usluge (`ductura-institution-server-staging` i `ductura-fake-oidc-staging`) prebacuje na `main`. Isto se može ručno u Renderu: **Settings → Branch** → `main`. `autoDeployTrigger` ostaje `"off"`, pa ni sinkronizacija ni push ne objavljuju sami.
 2. Na računalu: repo na `main` @ commit koji ćeš objaviti, `pnpm install`. Migracije i kod moraju biti iz istog commita.
 3. Migriraj **prije** deploya, s `pnpm release:migrate` ([OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3): `--database main`, zatim `--database logs`. Skripta radi preflight prema knjizi, kopiju prije migracije, migraciju i provjeru `/api/v1/ready`; bez toga nema kopije za put natrag. Pravna baza se ne migrira.
 4. U Renderu **Manual Deploy** obje usluge na istom commitu `main`: prvo `ductura-fake-oidc-staging`, zatim `ductura-institution-server-staging`.
@@ -132,13 +132,13 @@ Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu 
 
 ## Što Daniel radi, redom
 
-Potrebno na računalu: repo `Institution_server` na točno onom commitu koji je objavljen na stagingu (grana iz Blueprinta, danas `migracija/kopija-ductus-backend`), jer migracije i kod moraju biti iz istog commita, `pnpm install` (daje `dbmate`), `psql` 15 ili noviji (zbog `\getenv`) i `perl`. Naredbe su za bash (Git Bash ili WSL na Windowsu) i pokreću se u korijenu repoa.
+Potrebno na računalu: repo `Institution_server` na točno onom commitu koji je objavljen na stagingu (grana iz Blueprinta, `main`), jer migracije i kod moraju biti iz istog commita, `pnpm install` (daje `dbmate`), `psql` 15 ili noviji (zbog `\getenv`) i `perl`. Naredbe su za bash (Git Bash ili WSL na Windowsu) i pokreću se u korijenu repoa.
 
 Koraci 3, 4 i 6 postoje i kao jedna skripta: `bash scripts/staging/baze.sh 3|4|6|sve`. Adrese baza i lozinke traži skriveno i smije se pokrenuti ponovno. Ako se skripta i ovaj dokument razlikuju, vrijedi dokument, a skripta se usklađuje u istom PR-u.
 
 ### 1. Render: Blueprint
 
-1. **New → Blueprint**, repo `ductura/Institution_server`, grana `migracija/kopija-ductus-backend`, **Blueprint Path** `render.staging.yaml`.
+1. **New → Blueprint**, repo `ductura/Institution_server`, grana `main`, **Blueprint Path** `render.staging.yaml`.
 2. Render stvori uslugu i obje baze i traži vrijednosti varijabli sa `sync: false`. Upiši ih po tablici u koraku 5; one koje još nemaš (prijave baza, adresa fronta) upiši kad ih dobiješ u koracima 2 do 4. Prazni ostaju `EVIDENCE_STORAGE_DOMAINS` i, dok pravna baza nije postavljena (korak 4), `LEGAL_DATABASE_URL`.
 3. Prvi deploy pada (server bez ispravnog `APP_DATABASE_URL` izlazi s kodom 78) dok ne napraviš korake 3 i 4. To je očekivano.
 4. Zapiši adresu usluge, npr. `https://ductura-institution-server-staging.onrender.com`, i za obje baze **External Database URL** (URL vlasnika baze). URL vlasnika služi samo za korake 3 i 4 s tvog računala; nikad ne ide u varijable usluge.
@@ -428,7 +428,6 @@ Server potpisuje potvrdu KMS-om, a zatim je provjerava ključem iz registra (`ev
 
 ## Otvoreno
 
-- **Grana staginga**: kod se razvija na `main` (#1062), a `render.staging.yaml` (obje usluge) i njegov test `infra/web/render-staging-blueprint.test.ts` još traže `migracija/kopija-ductus-backend`. Prelazak Blueprinta na `main` je jedna izmjena tih dviju datoteka i ovog dokumenta, uz Danielovu odluku i ručni **Manual Deploy**; ista izmjena vraća KMS varijable koje `main` datoteka nema (vidi „Prijelaz staginga na `main`”). Do tada se promjene iz `main` na staging objavljuju promjenom grane usluge u Renderu.
 - **Postojeća pravna baza na stagingu** (B0.1, PROD-PRAVNA-MIGR): baza postavljena jednokratnim `scripts/staging/pravna-baza.sh` (grana `migracija/kopija-ductus-backend`) ne može primiti novu pravnu migraciju, jer vlasnik nije član `ductus_legal_migrator` i nema ADMIN nad njim. Za novu pravnu migraciju na stagingu pravnu bazu treba postaviti iznova standardnim postupkom iz koraka 4; uklanjanje starih pravnih uloga bez superusera traži vlasnikovu odluku (npr. nova instanca). Produkcija kreće odmah sa standardnim postupkom.
 - **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Vlasnik na Renderu ima `rolbypassrls = f`; staging seed to rješava privremenim pravilom u jednoj transakciji (korak 6). Za produkciju način postavljanja prvog administratora i dalje traži vlasnikovu odluku.
 - **Seed `v4` provjera** (DEMO-SRV-MAIN): provjera u demo bloku `db/main/local/seed.sql` čita `evidence.document_checkpoint` i pada za vlasnika bez superusera; korak 6 je zaobilazi izmjenom u cjevovodu. Trajno rješenje je izmjena seeda (zaseban zadatak, datoteka nije u traci ovog zadatka).
@@ -441,7 +440,7 @@ Server potpisuje potvrdu KMS-om, a zatim je provjerava ključem iz registra (`ev
 
 ## Provjera bez Rendera
 
-- `infra/web/render-staging-blueprint.test.ts` provjerava: jednu Docker uslugu produkcijske faze s granom `migracija/kopija-ductus-backend`, bez `dockerTarget` i bez automatske objave; da svaka varijabla nosi samo ime (`sync: false`); da su navedene sve varijable `render.yaml` i staging varijabla; da nijedna nije prekidač lokalnog rada ili testova; da su baze u regiji usluge, na glavnoj verziji PostgreSQL-a iz CI-ja, a imena različita od produkcijskih; da produkcijski `render.yaml` ne navodi staging varijablu; da je svaka varijabla opisana u ovom dokumentu; i da je lažni OIDC pružatelj zasebna usluga `ductura-fake-oidc-staging` iz `infra/fake-oidc/Dockerfile` na istoj grani i u istoj regiji, s četiri varijable bez vrijednosti, kojoj produkcijski `render.yaml` ne zna ime.
+- `infra/web/render-staging-blueprint.test.ts` provjerava: jednu Docker uslugu produkcijske faze s granom `main`, bez `dockerTarget` i bez automatske objave; da svaka varijabla nosi samo ime (`sync: false`); da su navedene sve varijable `render.yaml` i staging varijabla; da nijedna nije prekidač lokalnog rada ili testova; da su baze u regiji usluge, na glavnoj verziji PostgreSQL-a iz CI-ja, a imena različita od produkcijskih; da produkcijski `render.yaml` ne navodi staging varijablu; da je svaka varijabla opisana u ovom dokumentu; i da je lažni OIDC pružatelj zasebna usluga `ductura-fake-oidc-staging` iz `infra/fake-oidc/Dockerfile` na istoj grani i u istoj regiji, s četiri varijable bez vrijednosti, kojoj produkcijski `render.yaml` ne zna ime.
 - `infra/fake-oidc/dockerfile.test.ts` provjerava sliku pružatelja: osnovna slika kao `infra/web/Dockerfile` (digest), fiksan `DUCTURA_DEPLOYMENT=staging`, bez tajni, bez `NODE_ENV` i `.env*`, ovisnosti samo iz lockfilea, korisnik `node`. Pravila staging načina provjeravaju `packages/test-fakes/oidc/staging.test.ts` i `staging.integration.test.ts`.
 - Proba pravne baze (7. 12. 2026., PROD-PRAVNA-MIGR, PostgreSQL 16, vlasnik `LOGIN CREATEROLE CREATEDB` bez superusera): `create-database.sql`, `ductus_legal_migrator` sa `createrole_self_grant`, `migrator.sql` i `migrate-locked.ts --database legal` prolaze, i drugo pokretanje; drugi član migratora zaustavlja `migrator.sql`. Isti postupak u transakciji pokriva `tests/db/legal-database.integration.test.ts`, a pravilo članstva `db/legal/tests/000-roles.sql`.
 - Proba koraka 3, 4 i 6 (23. 11. 2026., PostgreSQL 16, dva klastera, vlasnik `LOGIN CREATEROLE CREATEDB` bez superusera, kao na Renderu): uloge i sve migracije glavne baze i baze zapisa prolaze, i drugo pokretanje migracija; prijave se spajaju; `db/legal/local/migrator.sql` je tada padao na članstvu u `ductus_legal_migrator` (od PROD-PRAVNA-MIGR prolazi, proba pravne baze u retku iznad); seed prolazi dva puta samo uz `BYPASSRLS`, a bez njega prvi dio prolazi i demo blok pada na `teacher_role_event`; `pnpm build` i `node dist/server.js` s tim prijavama i praznim `LEGAL_DATABASE_URL` i `EVIDENCE_STORAGE_DOMAINS` odgovaraju 200 na `/api/v1/health` i `/api/v1/ready`.

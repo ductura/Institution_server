@@ -112,6 +112,7 @@ export { teacherCoursePassingRulesRoutes } from "./teacher-course-passing-rules.
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
+export { MAX_LISTED_MILESTONE_VERSIONS, milestoneVersionRoutes } from "./milestone-versions.ts";
 export {
   CLOUD_CONNECT_LIFETIME_MS,
   CLOUD_IMPORT_PROVIDERS,
@@ -382,6 +383,11 @@ export {
   workInterviewRoutes,
 } from "./work-interview.ts";
 export { workInterviewPdfRoutes } from "./work-interview-pdf.ts";
+// PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
+export {
+  INTERVIEW_SUGGESTION_MAX_QUESTIONS,
+  workInterviewQuestionSuggestionRoutes,
+} from "./interview-question-suggestions.ts";
 export { mentorshipRoutes } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 export {
