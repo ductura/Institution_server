@@ -242,7 +242,8 @@ export async function answerDev(
   const accountId = token === null ? undefined : state.sessions.get(token);
   const account = state.accounts.find((a) => a.id === accountId) ?? null;
   // A route that can answer 401 needs a session; the others are open (health, login).
-  if (account === null) {
+  // PROC-DODATAK-SRV: addin.records.post has no cookie; its handler checks the bearer token.
+  if (account === null && route !== "addin.records.post") {
     const refused = firstError(route, ["unauthorized", "unauthenticated"]);
     if (refused !== null) return refused;
   }

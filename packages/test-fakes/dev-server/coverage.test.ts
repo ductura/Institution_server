@@ -19,6 +19,7 @@ import {
 } from "./index.ts";
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
+import { plantAddinLink } from "./addin-link-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import { fakeMilestoneVersionIds, fakeMilestoneVersionRead } from "./milestone-version-routes.ts";
@@ -52,6 +53,8 @@ type Scenario = {
   readonly refused?: string;
 };
 
+const ADDIN_RECORD = "00000000-0000-4000-8000-0000000ad001";
+const ADDIN_TOKEN = "T".repeat(43);
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
 const PROPOSAL_SOURCE = "https://fakultet.example.invalid/akademski-kalendar.pdf";
@@ -1718,6 +1721,50 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assignment-submissions.get": {
     request: { path: "/api/v1/student/assignment-submissions", as: "student" },
+  },
+  // PROC-DODATAK-SRV: the add-in link of a work, its records, pairing and sending.
+  "student.addin-link.post": {
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-link`, as: "student", method: "POST" },
+  },
+  "student.addin-link.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-link`, as: "student", method: "GET" },
+  },
+  "student.addin-link.delete": {
+    prepare: (state) =>
+      plantAddinLink(state, { assignmentId: IDS.assignment, studentId: IDS.student }),
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-link`, as: "student", method: "DELETE" },
+  },
+  "student.addin-record.get": {
+    prepare: (state) =>
+      plantAddinLink(state, {
+        assignmentId: IDS.assignment,
+        studentId: IDS.student,
+        token: ADDIN_TOKEN,
+        recordId: ADDIN_RECORD,
+      }),
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-records/${ADDIN_RECORD}`, as: "student" },
+  },
+  "addin.pair.post": {
+    prepare: (state) =>
+      plantAddinLink(state, {
+        assignmentId: IDS.assignment,
+        studentId: IDS.student,
+        code: "ABCD2345",
+      }),
+    request: { path: "/api/v1/addin/pair", body: { code: "abcd-2345", application: "word" } },
+  },
+  "addin.records.post": {
+    prepare: (state) =>
+      plantAddinLink(state, {
+        assignmentId: IDS.assignment,
+        studentId: IDS.student,
+        token: ADDIN_TOKEN,
+      }),
+    request: {
+      path: "/api/v1/addin/records",
+      headers: { authorization: `Bearer ${ADDIN_TOKEN}` },
+      body: { kind: "snapshot", trigger: "save", text: "Izmišljeni tekst dokumenta." },
+    },
   },
   "student.assignments.get": { request: { path: "/api/v1/student/assignments", as: "student" } },
   "student.mentored-assignments.get": {

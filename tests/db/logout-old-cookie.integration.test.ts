@@ -151,6 +151,8 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createAddinLinkRoutesFor,
+  ADDIN_ROUTES,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -2608,6 +2610,32 @@ const SESSION_ROUTES = {
     body: () => ({ locale: "en" }),
     live: 200,
   },
+  // PROC-DODATAK-SRV: the add-in link of a work; a live session that is no student of
+  // the (unknown) assignment gets 404.
+  "student.addin-link.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-link`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.addin-link.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-link`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.addin-link.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-link`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.addin-record.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-records/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-ME-PINS: the signed-in person's pinned places, the account's own.
   "me.pins.get": {
     method: "GET",
@@ -3663,6 +3691,7 @@ const FACTORIES = [
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
+  "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
   "createInstitutionBrandingRoutesFor",
@@ -3869,6 +3898,8 @@ const MOUNTED = [
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
+  // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
+  ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
   ...createInstitutionBrandingRoutesFor(databases.main),
@@ -4102,8 +4133,16 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
       "internal.institutions.post",
       "internal.institution.get",
     ]);
+    // The add-in's records route (PROC-DODATAK-SRV) reads no cookie either: its 401 is a
+    // missing, wrong or revoked link token.
+    const addin = (r: (typeof MOUNTED)[number]) =>
+      ADDIN_ROUTES.has(`${r.contract.method} ${r.contract.path}`);
+    expect(MOUNTED.filter(addin).map((r) => r.contract.id)).toEqual([
+      "addin.pair.post",
+      "addin.records.post",
+    ]);
     const with401 = MOUNTED.filter(
-      (r) => !internal(r) && r.contract.errors.some((e) => e.status === 401),
+      (r) => !internal(r) && !addin(r) && r.contract.errors.some((e) => e.status === 401),
     );
     expect(with401.map((r) => r.contract.id).sort()).toEqual([...SESSION_IDS].sort());
   });

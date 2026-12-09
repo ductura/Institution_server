@@ -1,0 +1,490 @@
+{
+  "route": "addin.records.post",
+  "vectors": [
+    {
+      "name": "snapshot-received",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "snapshot",
+          "trigger": "interval",
+          "text": "Uvod\nOvo je izmišljeni tekst za demo dodatka."
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02",
+          "source": "addin_word",
+          "receivedAt": "2026-12-08T20:02:13.000Z"
+        }
+      }
+    },
+    {
+      "name": "snapshot-on-save",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "snapshot",
+          "trigger": "save",
+          "text": "Uvod\nOvo je izmišljeni tekst za demo dodatka."
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02",
+          "source": "addin_libreoffice",
+          "receivedAt": "2026-12-08T20:02:13.000Z"
+        }
+      }
+    },
+    {
+      "name": "paste-received",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "paste",
+          "characters": 120
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "recordId": "3c4d5e6f-7a8b-4c3d-ae4f-5a6b7c8d9e03",
+          "source": "addin_word",
+          "receivedAt": "2026-12-08T20:03:40.000Z"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json",
+          "content-length": "4194305"
+        },
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je izmišljeni tekst za demo dodatka.\"}"
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large",
+          "code": "body_too_large",
+          "messageKey": "errors.bodyTooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-000000000d39"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json",
+          "content-length": "117"
+        },
+        "rawBody": "{\"kin"
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout",
+          "code": "body_timeout",
+          "messageKey": "errors.bodyTimeout",
+          "status": 408,
+          "requestId": "00000000-0000-4000-8000-000000000d3a"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json",
+          "content-length": "-1"
+        },
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je izmišljeni tekst za demo dodatka.\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid",
+          "code": "content_length_invalid",
+          "messageKey": "errors.contentLengthInvalid",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-000000000d3b"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json",
+          "content-length": "7"
+        },
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je izmišljeni tekst za demo dodatka.\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch",
+          "code": "content_length_mismatch",
+          "messageKey": "errors.contentLengthMismatch",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-000000000d3c"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json",
+          "content-length": "117"
+        },
+        "rawBody": "{\"ki"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error",
+          "code": "body_stream_error",
+          "messageKey": "errors.bodyStreamError",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-000000000d3d"
+        }
+      }
+    },
+    {
+      "name": "unauthorized-no-token",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "snapshot",
+          "trigger": "interval",
+          "text": "Uvod\nOvo je izmišljeni tekst za demo dodatka."
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000000d3e"
+        }
+      }
+    },
+    {
+      "name": "unauthorized-revoked",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "paste",
+          "characters": 120
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000000d3f"
+        }
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "text/plain"
+        },
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je izmišljeni tekst za demo dodatka.\"}"
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type",
+          "code": "unsupported_media_type",
+          "messageKey": "errors.unsupportedMediaType",
+          "status": 415,
+          "requestId": "00000000-0000-4000-8000-000000000d40"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je izmišljeni tekst za demo dodatka.\""
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json",
+          "code": "invalid_json",
+          "messageKey": "errors.invalidJson",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-000000000d41"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-keystrokes",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "paste",
+          "characters": 120,
+          "keys": ["a", "b"]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000d42"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-clipboard-content",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "paste",
+          "characters": 120,
+          "text": "sadržaj"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000d43"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-other-document",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "snapshot",
+          "trigger": "interval",
+          "text": "Uvod\nOvo je izmišljeni tekst za demo dodatka.",
+          "documentName": "drugi.docx"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000d44"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-screen",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "screenshot",
+          "image": "AAAA"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000d45"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-zero-paste",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "paste",
+          "characters": 0
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000d46"
+        }
+      }
+    },
+    {
+      "name": "too-many-attempts",
+      "kind": "error",
+      "code": "too_many_attempts",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "snapshot",
+          "trigger": "interval",
+          "text": "Uvod\nOvo je izmišljeni tekst za demo dodatka."
+        }
+      },
+      "response": {
+        "status": 429,
+        "contentType": "application/json",
+        "body": {
+          "error": "too_many_attempts",
+          "code": "too_many_attempts",
+          "messageKey": "errors.tooManyAttempts",
+          "status": 429,
+          "requestId": "00000000-0000-4000-8000-000000000d47"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "paste",
+          "characters": 120
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000000d48"
+        }
+      }
+    }
+  ]
+}

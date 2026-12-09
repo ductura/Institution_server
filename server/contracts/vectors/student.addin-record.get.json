@@ -1,0 +1,165 @@
+{
+  "route": "student.addin-record.get",
+  "vectors": [
+    {
+      "name": "snapshot",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "params": {
+          "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b",
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02",
+          "linkId": "1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c01",
+          "kind": "snapshot",
+          "trigger": "save",
+          "characters": 45,
+          "source": "addin_word",
+          "receivedAt": "2026-12-08T20:02:13.000Z",
+          "text": "Uvod\nOvo je izmišljeni tekst za demo dodatka."
+        }
+      }
+    },
+    {
+      "name": "paste-without-content",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "params": {
+          "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b",
+          "recordId": "3c4d5e6f-7a8b-4c3d-ae4f-5a6b7c8d9e03"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "recordId": "3c4d5e6f-7a8b-4c3d-ae4f-5a6b7c8d9e03",
+          "linkId": "1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c01",
+          "kind": "paste",
+          "trigger": null,
+          "characters": 120,
+          "source": "addin_word",
+          "receivedAt": "2026-12-08T20:03:40.000Z",
+          "text": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b",
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000000d24"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "params": {
+          "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b",
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000000d25"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "format": "docx"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "params": {
+          "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b",
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000000d26"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "params": {
+          "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b",
+          "recordId": "2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d02"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000000d27"
+        }
+      }
+    }
+  ]
+}

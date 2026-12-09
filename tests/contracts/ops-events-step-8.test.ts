@@ -72,6 +72,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createAddinLinkRoutesFor,
   createFacultyThresholdRoutesFor,
   createHealthRoute,
   createImportRoutesFor,
@@ -217,6 +218,7 @@ import {
   routesOf,
   type SecondFactor,
   createWorkAccommodationRoutesFor,
+  ADDIN_ROUTES,
 } from "../../server/http/index.ts";
 import { checkEvent } from "../../server/log/index.ts";
 import { newSessionToken, sessionTokenFromCookie } from "../../server/session/index.ts";
@@ -788,6 +790,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => createFacultyExamTermProposalRoutesFor(STAND_IN),
   ],
   ["createMePinsRoutesFor", () => createMePinsRoutesFor(STAND_IN)],
+  ["createAddinLinkRoutesFor", () => createAddinLinkRoutesFor(STAND_IN)],
   ["createAssistantSettingRouteFor", () => [createAssistantSettingRouteFor(STAND_IN)]],
   ["createInstitutionConfigRoutesFor", () => createInstitutionConfigRoutesFor(STAND_IN)],
   ["createInstitutionBrandingRoutesFor", () => createInstitutionBrandingRoutesFor(STAND_IN)],
@@ -1006,7 +1009,10 @@ describe("answerable, for every route of the inventory", () => {
   it.each(ROUTES.map((r) => [r.id, r] as const))("%s", async (_id, route) => {
     expect(inventoried(route.inventory)).toBe(true);
     const ops = isOpsPath(route.path);
-    const provider = route.access === "identity_provider";
+    // The provider's back-channel and the add-in's two routes (PROC-DODATAK-SRV) are
+    // not checked for origin on their own method.
+    const provider =
+      route.access === "identity_provider" || ADDIN_ROUTES.has(`${route.method} ${route.path}`);
     const onPath = MOUNTED.filter((r) => r.path === route.path);
     const methods = new Set<string>(onPath.map((r) => r.method));
     for (const method of [...SAFE, "POST", "PUT", "PATCH", "DELETE", "OTHER"]) {
