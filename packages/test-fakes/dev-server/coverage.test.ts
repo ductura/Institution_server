@@ -1242,6 +1242,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { appVersion: "1.4.0", errorClass: "type_error", kind: "error", page: "assignments" },
     },
   },
+  "csp.reports.post": {
+    request: {
+      path: "/api/v1/csp-reports",
+      body: '[{"type":"csp-violation","body":{"effectiveDirective":"img-src","disposition":"report"}}]',
+      headers: { "content-type": "application/reports+json" },
+    },
+  },
+  "csp.report-uri.post": {
+    request: {
+      path: "/api/v1/csp-report-uri",
+      body: '{"csp-report":{"effective-directive":"img-src","disposition":"report"}}',
+      headers: { "content-type": "application/csp-report" },
+    },
+  },
   "collaboration.comments.post": {
     before: [
       commit("izmisljena-transakcija-1", 0),

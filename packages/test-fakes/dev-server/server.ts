@@ -170,6 +170,9 @@ const BODY_ERRORS = [
   "bad_request",
   "invalid_json",
 ];
+// SIG-OTPORNOST-SRV: a browser's CSP report has no body schema; any
+// well-formed JSON is read leniently, as the real route does.
+const LENIENT_BODY_TYPES = new Set(["application/reports+json", "application/csp-report"]);
 const QUERY_ERRORS = ["invalid_input", "login_failed", "bad_request"];
 const NOT_FOUND = json(404, { error: "not_found" });
 
@@ -259,7 +262,8 @@ export async function answerDev(
     const refusal = pinsRefusal(body.value);
     if (refusal !== null) return errorAnswer(route, refusal) ?? NOT_FOUND;
   }
-  if (bodyType(route) !== null && !validPart(route, "body", body.value))
+  const type = bodyType(route);
+  if (type !== null && !LENIENT_BODY_TYPES.has(type) && !validPart(route, "body", body.value))
     return firstError(route, BODY_ERRORS) ?? NOT_FOUND;
   const handler = handlers[route] as ((ctx: Context<RouteId>) => Reply<RouteId>) | undefined;
   if (handler === undefined) return json(501, { error: "not_implemented" });
