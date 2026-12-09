@@ -175,7 +175,7 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
   return nodes;
 }
 
-function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader) {
+function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): DocumentNodeV4 {
   const heading = kind.kind === "heading";
   const children = inlineNodes(runs, reader, !heading);
   const id = newNodeId(reader.uuid);

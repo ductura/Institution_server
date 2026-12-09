@@ -298,6 +298,41 @@ describe("numbered list item (§2, P4)", () => {
   });
 });
 
+describe("list level (§2.3, UGOVOR-POPIS-LEVEL)", () => {
+  const item = (type: string, level?: unknown) => ({
+    type,
+    id: P,
+    ...(level === undefined ? {} : { level }),
+    children: [text("Stavka.")],
+  });
+
+  it("accepts level 0, 1 and 2 and an item without a level, keeping the field as written", () => {
+    for (const type of ["bulletItem", "orderedItem"]) {
+      for (const level of [undefined, 0, 1, 2]) {
+        const outcome = validateDocumentV4(doc(item(type, level)));
+        expect(outcome.ok).toBe(true);
+        expect(outcome.ok && outcome.doc.nodes[0]).toEqual(item(type, level));
+      }
+    }
+  });
+
+  it("refuses a level below 0, above 2, not an integer, -0, text and null", () => {
+    for (const type of ["bulletItem", "orderedItem"]) {
+      for (const level of [-1, 3, 1.5, -0, "1", null, true]) {
+        expect(errorsOf(doc(item(type, level)))).toEqual([
+          ["$.nodes[0].level", "LIST_LEVEL_INVALID"],
+        ]);
+      }
+    }
+  });
+
+  it("is a field of list items only", () => {
+    for (const type of ["paragraph", "quote", "codeBlock"]) {
+      expect(errorsOf(doc(item(type, 1)))).toEqual([["$.nodes[0].level", "UNKNOWN_FIELD"]]);
+    }
+  });
+});
+
 describe("untrusted input", () => {
   it("returns errors, never throws, and does not share the input", () => {
     const junk: unknown[] = [

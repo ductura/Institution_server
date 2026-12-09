@@ -41,8 +41,8 @@ Posljedica za slike: bajtovi slike nisu u dokumentu, ali njihov SHA-256 jest. Za
 | ------------- | --------------------------- | -------------- | ------------------------------------------------- |
 | `paragraph`   | tekstni blok                | `variantGroup` | inline čvorovi                                    |
 | `heading`     | tekstni blok, razina 1 do 3 | ne             | samo tekst (s oznakama)                           |
-| `bulletItem`  | tekstni blok                | ne             | inline čvorovi                                    |
-| `orderedItem` | tekstni blok                | da             | inline čvorovi (odjeljak 2.2)                     |
+| `bulletItem`  | tekstni blok                | `level`        | inline čvorovi (odjeljak 2.3)                     |
+| `orderedItem` | tekstni blok                | da, i `level`  | inline čvorovi (odjeljci 2.2 i 2.3)               |
 | `quote`       | tekstni blok                | ne             | inline čvorovi                                    |
 | `codeBlock`   | tekstni blok                | da             | samo tekst, bez oznaka (odjeljak 4.2)             |
 | `box`         | omotač                      | da             | jedan ili više blokova `paragraph` (odjeljak 4.3) |
@@ -77,12 +77,29 @@ Zajednička pravila blokova:
 
 ### 2.2 `orderedItem` (numerirani popis, prototip `olist`)
 
-Stavka numeriranog popisa je plosnat tekstni blok iste razine kao `bulletItem`, nikad omotač: uzastopne stavke su jedan popis. Nema polja osim `type`, `id` i `children`, i vrijede sva pravila tekstnog bloka (oznake iz odjeljka 3, inline atomi v3, prazna stavka je `children: []`).
+Stavka numeriranog popisa je plosnat tekstni blok iste razine kao `bulletItem`, nikad omotač: uzastopne stavke su jedan popis. Nema polja osim `type`, `id`, `children` i neobaveznog `level` (odjeljak 2.3), i vrijede sva pravila tekstnog bloka (oznake iz odjeljka 3, inline atomi v3, prazna stavka je `children: []`).
 
-- **Broj se ne sprema.** Broj stavke je njezin položaj u nizu uzastopnih blokova `orderedItem` (od 1); bilo koji drugi blok prekida niz, a sljedeća stavka opet počinje od 1. Zato isti sadržaj ima samo jedan zapis, a umetanje ili brisanje stavke ne mijenja druge blokove. Broj računaju prikaz i izvoz (odjeljak 8).
-- **Bez gniježđenja.** Stavka ne sadrži blok, a popis u popisu ne postoji. Blok u `children` daje postojeću šifru `INLINE_TYPE_INVALID`, nepoznato polje `UNKNOWN_FIELD`, a ponovljeni `id` `NODE_ID_DUPLICATE`. Nema nove šifre greške.
+- **Broj se ne sprema.** Broj stavke je njezin položaj u nizu uzastopnih blokova `orderedItem` (od 1), unutar njezine razine (odjeljak 2.3); bilo koji drugi blok prekida niz, a sljedeća stavka opet počinje od 1. Zato isti sadržaj ima samo jedan zapis, a umetanje ili brisanje stavke ne mijenja druge blokove. Broj računaju prikaz i izvoz (odjeljak 8).
+- **Bez gniježđenja.** Stavka ne sadrži blok, a popis u popisu ne postoji; dubinu daje polje `level` (odjeljak 2.3). Blok u `children` daje postojeću šifru `INLINE_TYPE_INVALID`, nepoznato polje `UNKNOWN_FIELD`, a ponovljeni `id` `NODE_ID_DUPLICATE`. Nema nove šifre greške.
 - **Samo v4.** Blok nije u shemama v1 do v3 (`NODE_TYPE_INVALID`). Promjena je MINOR i kompatibilna unatrag: dokument bez ovog bloka ostaje valjan i ima iste bajtove i hash.
 - Potrošači: brojanje riječi, normalizacija, usporedba dokumenata (`equality.ts`) i čitač teksta (`textBlocksOf`) tretiraju stavku kao svaki tekstni blok (odjeljak 11); `textBlocksOf` je daje kao `paragraph`. Usporedba po blokovima (`server/evidence/compare`) i vremenski stroj još ne čitaju nijedan v4 dokument (ni okvir ni blok koda daju `null`), a njihove odgovore ne proširujemo vrijednošću `orderedItem` jer enum `kind` u ugovorima ruta ne smije rasti (`contracts:breaking`); to je zasebna promjena ugovora i čeka Danielovu odluku. DOCX izvoz piše „1. ”, „2. ” ispred stavke, pa je sposobnost izvoza `degraded`, kao za `bulletItem`.
+
+### 2.3 Razina stavke popisa (`level`, UGOVOR-POPIS-LEVEL)
+
+Vlasnik 9. 12. 2026. (Ductus#2064, pitanje c.7557403855): razine u popisu (Tab i Shift+Tab, najviše tri) kao aditivno neobavezno polje, bez nove verzije sheme.
+
+```json
+{ "children": [], "id": "…", "level": 1, "type": "bulletItem" }
+```
+
+- Neobavezno polje na `bulletItem` i `orderedItem`: JSON cijeli broj `0`, `1` ili `2`. Odsutno znači `0` (prva razina).
+- Sve drugo daje novu šifru `LIST_LEVEL_INVALID` (dodana na kraj popisa šifri): `-1`, `3`, `1.5`, `-0`, `"1"`, `null`, `true`. Na drugom bloku je `UNKNOWN_FIELD`.
+- `level: 0` je valjan i ostaje zapisan kako je poslan, pa isti sadržaj ima dva zapisa (s poljem i bez njega). Izbor ugovora po vlasnikovoj odluci (valjano: 0, 1, 2 i bez polja); klijent ga ipak ne bi trebao pisati (odjeljak „Za klijenta”). Validator, normalizacija i replay polje ne dodaju i ne brišu, pa se bajtovi ne mijenjaju tiho; `documentsEqual` i `contentEqual` stavku s `level: 0` i stavku bez polja ne smatraju jednakima (odsutno nije jednako postojećem, odjeljak 11).
+- Razina je samo dubina prikaza. Stavka i dalje ne sadrži blok, a razina ne mora rasti za jedan: stavka razine 2 smije stajati iza stavke razine 0 ili na početku popisa.
+- **Kompatibilno unatrag, bez migracije.** Dokument bez polja ostaje valjan s istim bajtovima i hashem; nijedan rad se ne pretvara. Ovaj korak ne mijenja bazu, rute ni ugovore ruta (`contracts:breaking` nema što usporediti: polje nije u nijednoj shemi rute).
+- **Numeriranje po razini** (odjeljak 8): u nizu uzastopnih `orderedItem` svaka razina broji zasebno, od 1; stavka razine `n` vraća brojeve dubljih razina na početak. Oznaka je kao u Wordovu zadanom popisu s više razina: razina 0 „1.”, razina 1 „a.” (iza „z.” slijede „aa.”, „bb.”), razina 2 „i.” (mala rimska). Natuknice imaju „•”, „◦” i „▪”. Natuknica prekida numerirani niz kao i dosad.
+- **Izvoz** (DOCX, a PDF iz istog DOCX-a; Merlin PDF): uvlaka je 567 twipa plus 360 po razini, a ispred teksta je oznaka razine.
+- **Korak** (odjeljak 9): `level` je atribut čvora `bulletItem` i `orderedItem` u ProseMirroru, zadano `null`. `null` u koraku znači odsutno polje (kao `variantGroup`), pa ga projekcija u dokument izostavlja. Tab i Shift+Tab su `setNodeMarkup`, dakle `replaceAround`. Nevaljana razina u sliceu daje `invalid_value`, a `level` na drugom bloku `unknown_field`.
 
 ## 3. Oznake teksta v4
 
@@ -353,7 +370,7 @@ Isto načelo kao u v2 i v3: što se može izvesti iz hashiranih bajtova (ili iz 
 - Bibliografija, broj fusnote, broj poglavlja i tekst unakrsne poveznice: kao u v3, uz ciljeve iz odjeljka 6.
 - Brojevi tablica, slika, blok-formula, ispisa koda i numeriranih okvira: redom pojavljivanja, svaka vrsta (i svaka vrsta okvira) zasebno.
 - Broj inačice odlomka: redom unutar skupine `variantGroup`.
-- Broj stavke numeriranog popisa: položaj u nizu uzastopnih `orderedItem` (odjeljak 2.2).
+- Broj stavke numeriranog popisa: položaj u nizu uzastopnih `orderedItem` unutar razine (odjeljci 2.2 i 2.3); oznake razine „1.”, „a.”, „i.” i „•”, „◦”, „▪”.
 - „Tekst je kasnije mijenjan” uz `paste`: iz evidencije (odjeljak 3.1).
 - Naslovnica: odjeljak 7. Prijelomi stranica osim `pageBreak`: mjere se pri prikazu i izvozu.
 
@@ -450,6 +467,7 @@ Klase 1 do 45 iz ugovora v2 i v3 vrijede i za v4, uz zamjenu verzije. Novo:
 | 63    | korak v4: omatanje u okvir, skidanje okvira, promjena vrste okvira i jezika koda kao `replaceAround`; `coverSet` sa i bez starog hasha                                                | prihvat; `missing_field` ili `invalid_removed_hash`                                              |
 | 64    | format v4 nad v3 radom i obrnuto                                                                                                                                                      | odbijeno, ništa upisano                                                                          |
 | 65    | potrošači iz odjeljka 11 na v4 dokumentu sa svim blokovima, atomima i oznakama                                                                                                        | ishod iz tablice, bez iznimke                                                                    |
+| 66    | `level` na `bulletItem` i `orderedItem`: odsutan, `0`, `1`, `2`; `-1`, `3`, `1.5`, `-0`, `"1"`, `null`; na odlomku; u koraku `null` i `3`                                             | prihvat; `LIST_LEVEL_INVALID`; `UNKNOWN_FIELD`; prihvat i `invalid_value`                        |
 
 Uz to fast-check svojstva (a) do (g) iz ugovora v2 vrijede za validator i parser v4, uz generator koji umeće i briše blokove, atome i oznake v4. Generatori i vektori koriste samo sintetičke podatke: izmišljene gradove i tekstove, „Izvor 1”, adrese `https://primjer.invalid/…`, hash od nula i UUID-e oblika `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`. Nema stvarnih radova, osoba, slika ni podataka.
 
@@ -462,6 +480,7 @@ Uz to fast-check svojstva (a) do (g) iz ugovora v2 vrijede za validator i parser
   - `hl` → `highlight` (ključ u boju, odjeljak 3.2); `lang` s `xx` → `und`; `link` s adresom kakvu editor već dopunjuje (`https://`); `paste` → `pasteId` (novi UUID v4 po lijepljenju) i `sourceId`, bez `orig` i `ok`; `imported`;
   - `vg` → `variantGroup` (UUID v4 umjesto prototipnog `uid('v')`); `xref` s `kind` i `target` → `crossReference` s `targetId` bloka (bez `pid` i `rid`);
   - `S.cover` → `cover` samo sa `study`, `place` i `date`.
+- Razina stavke popisa (odjeljak 2.3): atribut `level` zadano `null`; razina 0 se ne piše (`null`), a 1 i 2 kao broj. Tab je najviše do 2, Shift+Tab najmanje do 0.
 - Klijent prije spremanja: obrezuje tekst polja koja traže uredan tekst, prijelom retka u formuli i ćeliji pretvara u razmak, izostavlja neobavezno polje koje bi bilo prazno, a formulu s praznim zapisom ne umeće.
 - Dok rad nije v4 (odjeljak 10), klijent šalje dokument i korake verzije revizije nula rada, a v4 čvorove i oznake ne šalje.
 - Brojevi, tekst poveznica, naslovnica, oblik stranice i napomena „tekst je kasnije mijenjan” računaju se pri prikazu (odjeljak 8).
@@ -472,7 +491,8 @@ Uz to fast-check svojstva (a) do (g) iz ugovora v2 vrijede za validator i parser
 - Ćelija tablice je običan tekst: nema oznaka, navoda ni fusnota u tablici. To traži novu verziju sheme.
 - Granica od 200 čvorova u `content` fusnote (odjeljak 3.3) je izbor ugovora, kao i to da navod ne pridonosi običnom obliku.
 - Okvir sadrži samo odlomke, kao u prototipu; popis ili formula u okviru traže novu verziju sheme.
-- Numerirani popis nema početni broj ni razinu: uvijek počinje od 1 i nije ugniježđen (odjeljak 2.2).
+- Numerirani popis nema početni broj: uvijek počinje od 1. Razina (0 do 2) je polje stavke, ne gniježđenje (odjeljak 2.3); dublje od tri razine nije moguće.
+- Uvoz DOCX-a i ODT-a ne čita razine izvornog popisa: uvezena stavka je bez `level`. Odgovor rute uvoza (`import.ts`, zatvorena shema) zato ostaje isti.
 - `lang` provjerava samo oblik oznake jezika, ne postoji li jezik.
 - Oznaka `aitext` nije u v4 (val 12).
 

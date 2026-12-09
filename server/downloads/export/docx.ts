@@ -97,9 +97,9 @@ function block(b: ExportBlock, links: Links, notes: Notes): string {
     case "paragraph":
       return `<w:p>${runs(b.runs, links, notes)}</w:p>`;
     case "bullet":
-      return `<w:p><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr>${run({ text: "• ", bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
     case "ordered":
-      return `<w:p><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr>${run({ text: `${b.number}. `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
+      // Each level (v4 §2.3) indents one more step of 360 twips, as Word's lists.
+      return `<w:p><w:pPr><w:ind w:left="${567 + 360 * b.level}" w:hanging="283"/></w:pPr>${run({ text: `${b.marker} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
     case "quote":
       return `<w:p><w:pPr><w:ind w:left="709" w:right="709"/></w:pPr>${runs(b.runs, links, notes)}</w:p>`;
     case "code":

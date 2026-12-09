@@ -1152,8 +1152,8 @@ type BlockRuleV4 = {
 const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ["paragraph", { required: [], optional: ["variantGroup"], content: "inline" }],
   ["heading", { required: ["level"], optional: [], content: "text" }],
-  ["bulletItem", { required: [], optional: [], content: "inline" }],
-  ["orderedItem", { required: [], optional: [], content: "inline" }],
+  ["bulletItem", { required: [], optional: ["level"], content: "inline" }],
+  ["orderedItem", { required: [], optional: ["level"], content: "inline" }],
   ["quote", { required: [], optional: [], content: "inline" }],
   ["codeBlock", { required: [], optional: ["caption", "language"], content: "text" }],
   ["box", { required: ["kind"], optional: [], content: "paragraphs" }],
@@ -1176,6 +1176,9 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
     },
   ],
 ]);
+
+/** The list items of v4, whose optional `level` (§2.3) ProseMirror writes as `null` when absent. */
+export const LIST_ITEM_TYPES: ReadonlySet<string> = new Set(["bulletItem", "orderedItem"]);
 
 /** The block types of v4 that are atoms (§2): one position, no content. */
 export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
@@ -1457,6 +1460,8 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   const block: Record<string, unknown> = { ...rest, id: id ?? nextId(), type: node.type };
   // ProseMirror materializes the optional paragraph variantGroup as null. Omit it only in the document projection.
   if (node.type === "paragraph" && block.variantGroup === null) delete block.variantGroup;
+  // Likewise the optional list level (§2.3): `null` is the absent level 0.
+  if (LIST_ITEM_TYPES.has(node.type) && block.level === null) delete block.level;
   const rule = BLOCKS_V4.get(node.type)!;
   if (rule.content === "paragraphs") {
     // A box without content is the wrapper of a `replaceAround`: one empty

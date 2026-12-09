@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
 import { xmlEscape } from "./docx.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
+import { orderedMarker } from "./model.ts";
 
 const LABELS: ExportLabels = {
   listing: "Listing",
@@ -89,6 +90,72 @@ describe("numbered list (contract v4 §2.2)", () => {
       block.kind === "ordered" ? block.number : block.kind,
     );
     expect(kinds).toEqual([1, 2, "paragraph", 1]);
+  });
+});
+
+describe("list levels (contract v4 §2.3)", () => {
+  const item = (type: "bulletItem" | "orderedItem", n: number, level?: 0 | 1 | 2) => ({
+    type,
+    id: id(n),
+    ...(level === undefined ? {} : { level }),
+    children: [t(`s${n}`)],
+  });
+  const levels: CanonicalDocumentV4 = {
+    schemaVersion: 4,
+    sources: [],
+    nodes: [
+      item("orderedItem", 31),
+      item("orderedItem", 32, 1),
+      item("orderedItem", 33, 1),
+      item("orderedItem", 34, 2),
+      item("orderedItem", 35, 0),
+      item("orderedItem", 36, 1),
+      item("bulletItem", 37),
+      item("bulletItem", 38, 1),
+      item("bulletItem", 39, 2),
+      item("orderedItem", 40, 1),
+    ],
+  };
+
+  it("numbers each level as Word's multilevel list and restarts the deeper levels", () => {
+    const markers = buildExportModel(levels, LABELS).blocks.map((block) =>
+      block.kind === "ordered" || block.kind === "bullet" ? `${block.level}:${block.marker}` : "",
+    );
+    expect(markers).toEqual([
+      "0:1.",
+      "1:a.",
+      "1:b.",
+      "2:i.",
+      "0:2.",
+      "1:a.",
+      "0:•",
+      "1:◦",
+      "2:▪",
+      // A bullet broke the numbered run: the next item starts again.
+      "1:a.",
+    ]);
+  });
+
+  it("counts letters and roman numerals past the first few", () => {
+    expect([1, 26, 27, 28].map((n) => orderedMarker(1, n))).toEqual(["a.", "z.", "aa.", "bb."]);
+    expect([1, 4, 9, 14, 40].map((n) => orderedMarker(2, n))).toEqual([
+      "i.",
+      "iv.",
+      "ix.",
+      "xiv.",
+      "xl.",
+    ]);
+  });
+
+  it("indents each level one step further in the DOCX", () => {
+    const xml = entries(renderDocx(buildExportModel(levels, LABELS), COVER)).get(
+      "word/document.xml",
+    )!;
+    expect(xml).toContain('<w:ind w:left="567" w:hanging="283"/>');
+    expect(xml).toContain('<w:ind w:left="927" w:hanging="283"/>');
+    expect(xml).toContain('<w:ind w:left="1287" w:hanging="283"/>');
+    expect(xml).toContain("i. </w:t>");
+    expect(xml).toContain("◦ </w:t>");
   });
 });
 

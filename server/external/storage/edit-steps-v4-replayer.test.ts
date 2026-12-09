@@ -254,6 +254,67 @@ describe("ductus-edit-steps-v4 replay (KR-V4-SRV)", () => {
     );
   });
 
+  it("replays list levels (§2.3): a new item, a level change and a split keep the level", () => {
+    const L1 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000011";
+    const L2 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000012";
+    let state = play(zero(), (tr) => {
+      const end = tr.doc.content.size;
+      tr.insert(end, schema.nodes.bulletItem!.create({ nodeId: null }, schema.text("Natuknica")));
+      tr.setNodeAttribute(end, "nodeId", L1);
+    }).state;
+    // Tab: the item goes one level deeper (setNodeMarkup, a replaceAround).
+    const tab = play(state, (tr) => {
+      const pos = before(tr.doc, L1);
+      tr.setNodeMarkup(pos, null, { ...tr.doc.nodeAt(pos)!.attrs, level: 2 });
+    });
+    expect(tab.steps[0]).toMatchObject({ stepType: "replaceAround", structure: true });
+    state = tab.state;
+    // Enter at the end: the new item takes the level of the one it was split from.
+    state = play(state, (tr) => {
+      const at = inside(tr.doc, L1) + "Natuknica".length;
+      tr.split(at, 1, [{ type: schema.nodes.bulletItem!, attrs: { nodeId: null, level: 2 } }]);
+      tr.setNodeAttribute(at + 1, "nodeId", L2);
+    }).state;
+    // Shift+Tab on the second item back to level 0, written as absent.
+    state = play(state, (tr) => {
+      const pos = before(tr.doc, L2);
+      tr.setNodeMarkup(pos, schema.nodes.orderedItem, { nodeId: L2, level: null });
+    }).state;
+    const canonical = replayer.toCanonical(state) as unknown as { nodes: unknown[] };
+    expect(validateVersionedDocument(canonical).ok).toBe(true);
+    expect(canonical.nodes.slice(1)).toEqual([
+      {
+        type: "bulletItem",
+        id: L1,
+        level: 2,
+        children: [{ type: "text", text: "Natuknica", marks: [] }],
+      },
+      { type: "orderedItem", id: L2, children: [] },
+    ]);
+    // A level out of range in a step is refused before anything is applied.
+    expect(() =>
+      replayer.apply(
+        state,
+        event([
+          {
+            stepType: "replace",
+            from: 1,
+            to: 1,
+            structure: true,
+            slice: {
+              openStart: 1,
+              openEnd: 1,
+              content: [
+                { type: "paragraph", attrs: { nodeId: P0 } },
+                { type: "bulletItem", attrs: { nodeId: null, level: 3 } },
+              ],
+            },
+          },
+        ]),
+      ),
+    ).toThrow();
+  });
+
   it("replays every v4 block, atom and mark from the v4 revision 0 to a valid document", () => {
     const state = buildRich();
     const canonical = replayer.toCanonical(state);

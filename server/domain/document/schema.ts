@@ -519,14 +519,33 @@ export type HeadingNodeV4 = {
   level: HeadingLevel;
   children: TextNodeV4[];
 };
-export type BulletItemNodeV4 = { type: "bulletItem"; id: NodeId; children: InlineNodeV4[] };
+/**
+ * Depth of a list item (v4 §2.3): 0 to 2, absent is 0. Optional and additive,
+ * so a document written before the field stays valid without migration.
+ */
+export type ListLevel = 0 | 1 | 2;
+/** A JSON integer 0, 1 or 2; `-0` is refused like everywhere in v4 (§1). */
+export function isListLevel(value: unknown): value is ListLevel {
+  return Object.is(value, 0) || value === 1 || value === 2;
+}
+export type BulletItemNodeV4 = {
+  type: "bulletItem";
+  id: NodeId;
+  level?: ListLevel;
+  children: InlineNodeV4[];
+};
 export type QuoteNodeV4 = { type: "quote"; id: NodeId; children: InlineNodeV4[] };
 /**
  * One item of a numbered list (v4 §2). A flat text block like `bulletItem`,
  * never a wrapper: the number is not stored, it is the position of the item in
- * the run of consecutive `orderedItem` blocks, counted at display.
+ * the run of consecutive `orderedItem` blocks at its `level`, counted at display.
  */
-export type OrderedItemNode = { type: "orderedItem"; id: NodeId; children: InlineNodeV4[] };
+export type OrderedItemNode = {
+  type: "orderedItem";
+  id: NodeId;
+  level?: ListLevel;
+  children: InlineNodeV4[];
+};
 /** Text only, every text node with `marks: []` (§4.2). */
 export type CodeBlockNode = {
   type: "codeBlock";
