@@ -19,6 +19,7 @@ import {
   MAX_FORMULA_TEX_CODE_POINTS,
   MAX_INLINE_FORMULA_TEX_CODE_POINTS,
   isHeadingLevel,
+  isListLevel,
   isNodeId,
   isSourceId,
   type BoxKind,
@@ -27,6 +28,7 @@ import {
   type DocumentNodeV4,
   type InlineNodeV4,
   type MarkV4,
+  type ListLevel,
   type NodeId,
   type ParagraphNodeV4,
   type TextNodeV4,
@@ -52,9 +54,9 @@ const DOCUMENT_FIELDS = new Set(["schemaVersion", "nodes", "sources", "cover"]);
 const BLOCK_FIELDS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["paragraph", new Set(["type", "id", "children", "variantGroup"])],
   ["heading", new Set(["type", "id", "level", "children"])],
-  ["bulletItem", new Set(["type", "id", "children"])],
+  ["bulletItem", new Set(["type", "id", "level", "children"])],
   ["quote", new Set(["type", "id", "children"])],
-  ["orderedItem", new Set(["type", "id", "children"])],
+  ["orderedItem", new Set(["type", "id", "level", "children"])],
   ["codeBlock", new Set(["type", "id", "children", "language", "caption"])],
   ["box", new Set(["type", "id", "kind", "children"])],
   ["formula", new Set(["type", "id", "tex"])],
@@ -157,6 +159,11 @@ function validateBlock(
   if (type === "heading" && !isHeadingLevel(raw.level)) {
     errors.push({ path: `${path}.level`, code: "HEADING_LEVEL_INVALID" });
   }
+  // Optional on a list item (§2.3): absent is level 0; any other value is refused.
+  const isListItem = type === "bulletItem" || type === "orderedItem";
+  if (isListItem && Object.hasOwn(raw, "level") && !isListLevel(raw.level)) {
+    errors.push({ path: `${path}.level`, code: "LIST_LEVEL_INVALID" });
+  }
   const language = raw.language;
   if (type === "codeBlock" && Object.hasOwn(raw, "language")) {
     if (!(CODE_LANGUAGES as readonly unknown[]).includes(language)) {
@@ -200,8 +207,16 @@ function validateBlock(
         children,
         ...(Object.hasOwn(raw, "variantGroup") ? { variantGroup: variantGroup as string } : {}),
       };
+    case "bulletItem":
+    case "orderedItem":
+      return {
+        type,
+        id,
+        ...(Object.hasOwn(raw, "level") ? { level: raw.level as ListLevel } : {}),
+        children,
+      };
     default:
-      return { type: type as "bulletItem" | "orderedItem" | "quote", id, children };
+      return { type: type as "quote", id, children };
   }
 }
 

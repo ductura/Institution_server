@@ -248,6 +248,31 @@ describe("ductus-edit-steps-v4 reader (§9)", () => {
     expect(refused(v4(split("not-a-uuid"), assignId))).toBe("invalid_value");
   });
 
+  it("reads the optional list level (§2.3) and refuses one out of range", () => {
+    const split = (type: string, level: unknown) => ({
+      ...insert(
+        [
+          { type, attrs: { nodeId: T1, level } },
+          { type, attrs: { nodeId: null, level } },
+        ],
+        { openStart: 1, openEnd: 1 },
+      ),
+      structure: true,
+    });
+    const assignId = { stepType: "attr", pos: 2, attr: "nodeId", value: P1 };
+    for (const type of ["bulletItem", "orderedItem"]) {
+      for (const level of [null, 0, 1, 2]) {
+        const replace = split(type, level);
+        expect(v4(replace, assignId)).toEqual({ ok: true, steps: [replace, assignId] });
+      }
+      for (const level of [-1, 3, 1.5, "1"]) {
+        expect(refused(v4(split(type, level), assignId))).toBe("invalid_value");
+      }
+    }
+    // Only list items have a level.
+    expect(refused(v4(split("quote", 1), assignId))).toBe("unknown_field");
+  });
+
   it("keeps the byte limit of every format", () => {
     const big = "a".repeat(2_097_152);
     expect(refused(v4(insert([{ type: "text", text: big }])))).toBe("too_large");

@@ -3,6 +3,7 @@ import { Step } from "@tiptap/pm/transform";
 
 import {
   BLOCK_ATOM_TYPES_V4,
+  LIST_ITEM_TYPES,
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
   EvidenceContentNotSupportedV2,
@@ -123,8 +124,8 @@ export function editStepsV4Schema(): Schema {
       doc: { content: "block+" },
       paragraph: textBlock("inline*", ["variantGroup"]),
       heading: { group: "block", content: "text*", attrs: attrsOf(["level"], []) },
-      bulletItem: textBlock("inline*"),
-      orderedItem: textBlock("inline*"),
+      bulletItem: textBlock("inline*", ["level"]),
+      orderedItem: textBlock("inline*", ["level"]),
       quote: textBlock("inline*"),
       codeBlock: {
         ...textBlock("text*", ["caption", "language"]),
@@ -476,10 +477,17 @@ function normalizeSliceParagraphVariant(
   node: EditStepBlockV4 | EditStepInlineV4,
 ): EditStepBlockV4 | EditStepInlineV4 {
   if (!("attrs" in node)) return node;
-  const { variantGroup, ...attrs } = node.attrs;
+  const { variantGroup, level, ...attrs } = node.attrs;
+  const dropVariant = node.type === "paragraph" && variantGroup === null;
+  // The optional list level (§2.3) comes back the same way.
+  const dropLevel = LIST_ITEM_TYPES.has(node.type) && level === null;
   return {
     ...node,
-    attrs: node.type === "paragraph" && variantGroup === null ? attrs : node.attrs,
+    attrs: {
+      ...attrs,
+      ...(dropVariant || variantGroup === undefined ? {} : { variantGroup }),
+      ...(dropLevel || level === undefined ? {} : { level }),
+    },
     ...(node.content && { content: node.content.map(normalizeSliceParagraphVariant) }),
   };
 }
