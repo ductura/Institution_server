@@ -417,7 +417,7 @@ Drugo pokretanje ne dodaje ništa (blokovi provjeravaju postojeće retke). `REVO
 
 Server potpisuje potvrdu KMS-om, a zatim je provjerava ključem iz registra (`evidence.signing_key`) evidencijske domene ustanove. Bez upisanog ključa `POST /api/v1/evidence/open` vraća prazan `receiptKeys`, a `POST /api/v1/evidence/commit` odgovara 503 `signing` iako `/ready` javlja `signing: ok`. Postupak (čitanje javnog ključa KMS-a `aws kms get-public-key` i upis jednog retka u `evidence.signing_key`) je jednokratan i na stagingu je izvršen 29. 11. 2026.; ključ u registru ostaje kroz prijelaz na `main`, pa ga ne treba ponavljati dok se KMS ključ ne zamijeni. Cjelovite naredbe su u `docs/STAGING.md` na grani `migracija/kopija-ductus-backend` (odjeljak 6b); na `main` ih nije prenio nitko jer su izvan trake ovog zadatka.
 
-**Administrator ustanove na stagingu je `demo-operater`.** Seed ga uz račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test` (koji staging pružatelj namjerno odbija, STG-OIDC) postavlja za drugog administratora `demo-fakultet` (i mrežnog inženjera), pa se na stagingu prijavljuje s ulogom `institution_admin`. Nastavnik je `demo-teacher`, studentica `demo-student`.
+**Administrator ustanove na stagingu je `demo-operater`.** Seed ga uz račun simulatora `sim:nastavnik:demo-admin@demo.ductus.test` (koji staging pružatelj namjerno odbija, STG-OIDC) postavlja za drugog administratora `demo-fakultet`, pa se na stagingu prijavljuje s ulogom `institution_admin`. Mrežni inženjer je zaseban račun `demo-mrezni-inzenjer` (gumb „Demo mrežni inženjer”): imenuje ga administrator, nije administrator i vidi samo ID-jeve i tehničke podatke, bez imena. Nastavnik je `demo-teacher`, studentica `demo-student`.
 
 ### 6c. Bogati demo za prezentaciju (DEMO-BOGATO)
 
