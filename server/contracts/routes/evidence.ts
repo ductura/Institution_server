@@ -528,6 +528,8 @@ export const MAX_REPLAY_PAGE_SEGMENTS = 256;
 
 /** EvidenceChainHeadV2: the last listed segment and how many there are. */
 const ReplayHead = closed({ segmentHash: Sha256, segmentCount: Positive });
+/** A whole UTC minute, the form of a receipt's acceptedAt. */
+const ReplayMinute = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$" });
 
 export const replay = defineRoute({
   id: "evidence.replay.post",
@@ -583,6 +585,29 @@ export const replay = defineRoute({
                 "the text of the committing device was kept over revision conflictBaseRevision. " +
                 "A segment without an entry resolved no conflict; the same for owner and teacher. " +
                 "Sent on every page since 1.193.0.",
+            },
+          ),
+        ),
+        // REPRO-SESIJE-SRV (D-239): the writing sessions of the whole record, first page only.
+        // Optional for clients of older versions; this server always sends it.
+        sessions: Type.Optional(
+          Type.Array(
+            closed({
+              number: Positive,
+              firstIndex: Count,
+              lastIndex: Count,
+              startedAt: ReplayMinute,
+              endedAt: ReplayMinute,
+            }),
+            {
+              description:
+                "The writing sessions of the record up to `head`, in chain order: a run of " +
+                "consecutive segments written in one opening of the work. `number` counts from 1; " +
+                "`firstIndex` and `lastIndex` are segment indices of the record (as `from`); " +
+                "`startedAt` and `endedAt` are the whole UTC minutes in which the server accepted " +
+                "the first and the last segment of the session. Filled on the first page only " +
+                "(empty on every later page and for a record without segments); the same for " +
+                "owner and teacher. Since 1.256.0.",
             },
           ),
         ),

@@ -8,6 +8,9 @@ import type {
   ReplayHead as EvidenceChainHeadV2,
   ReplayResolutionReader,
   ReplayResolutionsResult,
+  ReplaySegmentSession,
+  ReplaySessionReader,
+  ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
 } from "../database/index.ts";
@@ -38,6 +41,7 @@ import {
   isReplayDocumentId,
   readReplayPage,
   type ReplayPage,
+  sessionsOf,
 } from "./replay.ts";
 
 // Synthetic only: invented ids, people (Ana, Vesna) and Lorem ipsum.
@@ -49,6 +53,10 @@ const CHECKPOINT_TEXT =
 
 type Stored = { payloads: string[]; hashes: string[] };
 const docHash = (n: number) => n.toString(16).padStart(64, "0");
+/** REPRO-SESIJE-SRV: the acceptance minute of every built segment. */
+const MINUTE = "2026-10-14T10:00:00.000Z";
+/** Every built segment, in one session; a reader answers more rows than listed, as after growth. */
+const STORED_SESSIONS = new Map<string, ReplaySegmentSession>();
 
 /**
  * One segment per entry, chained. A segment starts from the document the one
@@ -100,7 +108,9 @@ async function buildRecord(
       evidenceProfileId: "standard-v1",
     });
     payloads.push(canonical);
-    hashes.push(await sha256WebCrypto(canonical));
+    const hash = await sha256WebCrypto(canonical);
+    hashes.push(hash);
+    STORED_SESSIONS.set(hash, { segmentHash: hash, sessionId: "session-1", acceptedAt: MINUTE });
     previousFinal = final;
   }
   return { payloads, hashes };
@@ -168,14 +178,38 @@ function resolutionsOf(answer: ReplayResolutionsResult) {
 }
 const NONE = resolutionsOf({ status: "found", marks: [] });
 
+/** REPRO-SESIJE-SRV: a reader that answers `answer`, or every built segment, for DOCUMENT only. */
+function sessionReaderOf(answer?: ReplaySessionsResult) {
+  return {
+    readSessions: vi.fn(async (documentId: string) =>
+      documentId !== DOCUMENT
+        ? ({ status: "found", segments: [] } as ReplaySessionsResult)
+        : answer === undefined
+          ? ({ status: "found", segments: [...STORED_SESSIONS.values()] } as ReplaySessionsResult)
+          : structuredClone(answer),
+    ),
+  } satisfies ReplaySessionReader;
+}
+const SESSIONS = sessionReaderOf();
+/** The one session of a first page of `count` built segments. */
+const oneSession = (count: number) => [
+  { number: 1, firstIndex: 0, lastIndex: count - 1, startedAt: MINUTE, endedAt: MINUTE },
+];
+
 async function page(
   source: ReplaySource,
   payloads: InstitutionEvidencePayloadReader,
   from = 0,
   pin: EvidenceChainHeadV2 | null = null,
   resolutions: ReplayResolutionReader = NONE,
+  sessions: ReplaySessionReader = SESSIONS,
 ) {
-  const result = await readReplayPage({ source, payloads, resolutions }, DOCUMENT, from, pin);
+  const result = await readReplayPage(
+    { source, payloads, resolutions, sessions },
+    DOCUMENT,
+    from,
+    pin,
+  );
   return result.status === "ok"
     ? { ...result, page: JSON.parse(result.body) as ReplayPage }
     : result;
@@ -198,6 +232,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
       segments: record.payloads,
       resumeDocuments: {},
       resolutions: {},
+      sessions: oneSession(3),
     });
     expect(source.readCheckpoints).not.toHaveBeenCalled();
     // No institution, package, receipt or reader in the page.
@@ -210,13 +245,23 @@ describe("readReplayPage (DAN-344 R3)", () => {
     const store = await storeOf(record);
     const texts = { [docHash(9)]: "unused" };
     const first = await readReplayPage(
-      { source: sourceOf(found(record.hashes), texts), payloads: store, resolutions: NONE },
+      {
+        source: sourceOf(found(record.hashes), texts),
+        payloads: store,
+        resolutions: NONE,
+        sessions: SESSIONS,
+      },
       DOCUMENT,
       0,
       null,
     );
     const second = await readReplayPage(
-      { source: sourceOf(found(record.hashes), texts), payloads: store, resolutions: NONE },
+      {
+        source: sourceOf(found(record.hashes), texts),
+        payloads: store,
+        resolutions: NONE,
+        sessions: SESSIONS,
+      },
       DOCUMENT,
       0,
       null,
@@ -301,7 +346,12 @@ describe("readReplayPage (DAN-344 R3)", () => {
     expect(await page(sourceOf(found([])), store, 1)).toStrictEqual({ status: "not_found" });
     expect(
       await readReplayPage(
-        { source: sourceOf(found(record.hashes)), payloads: store, resolutions: NONE },
+        {
+          source: sourceOf(found(record.hashes)),
+          payloads: store,
+          resolutions: NONE,
+          sessions: SESSIONS,
+        },
         " doc",
         0,
         null,
@@ -695,7 +745,12 @@ describe("isReplayDocumentId (DAN-818)", () => {
       const source = sourceOf(found([]));
       const payloads = { readImmutable: vi.fn() };
       expect(
-        await readReplayPage({ source, payloads, resolutions: NONE }, documentId, 0, null),
+        await readReplayPage(
+          { source, payloads, resolutions: NONE, sessions: SESSIONS },
+          documentId,
+          0,
+          null,
+        ),
       ).toStrictEqual({
         status: "not_found",
       });
@@ -910,5 +965,222 @@ describe("readReplayPage with the resolutions of the record (F4-EDI-R05-SRV B2)"
     };
     expect((await page(listed, await storeOf(record), 0, null, marks)).status).toBe("ok");
     expect(order).toStrictEqual(["source", "resolutions"]);
+  });
+});
+
+describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-SRV)", () => {
+  const row = (
+    segmentHash: string,
+    sessionId: string,
+    acceptedAt: string,
+  ): ReplaySegmentSession => ({
+    segmentHash,
+    sessionId,
+    acceptedAt,
+  });
+
+  it("starts a session at the first segment and wherever the client session changes", () => {
+    const hashes = [docHash(1), docHash(2), docHash(3), docHash(4), docHash(5)];
+    const rows = [
+      // Out of order and with a row past the listing: matched by hash, never by position.
+      row(docHash(3), "b", "2026-10-14T11:00:00.000Z"),
+      row(docHash(1), "a", "2026-10-14T09:00:00.000Z"),
+      row(docHash(2), "a", "2026-10-14T09:05:00.000Z"),
+      row(docHash(4), "b", "2026-10-14T11:20:00.000Z"),
+      row(docHash(5), "a", "2026-10-15T08:00:00.000Z"),
+      row(docHash(6), "c", "2026-10-16T08:00:00.000Z"),
+    ];
+    expect(sessionsOf(hashes, rows)).toStrictEqual([
+      {
+        number: 1,
+        firstIndex: 0,
+        lastIndex: 1,
+        startedAt: "2026-10-14T09:00:00.000Z",
+        endedAt: "2026-10-14T09:05:00.000Z",
+      },
+      {
+        number: 2,
+        firstIndex: 2,
+        lastIndex: 3,
+        startedAt: "2026-10-14T11:00:00.000Z",
+        endedAt: "2026-10-14T11:20:00.000Z",
+      },
+      // The same client session again after another is a new session.
+      {
+        number: 3,
+        firstIndex: 4,
+        lastIndex: 4,
+        startedAt: "2026-10-15T08:00:00.000Z",
+        endedAt: "2026-10-15T08:00:00.000Z",
+      },
+    ]);
+    expect(sessionsOf([], rows)).toStrictEqual([]);
+    expect(sessionsOf(hashes, rows.slice(1))).toBeNull();
+  });
+
+  it("names the sessions of the whole record on the first page only, the same for every reader", async () => {
+    const record = await buildRecord(
+      Array.from({ length: MAX_REPLAY_PAGE_SEGMENTS + 2 }, () => ({})),
+    );
+    const store = await storeOf(record);
+    const last = record.hashes.length - 1;
+    const answer: ReplaySessionsResult = {
+      status: "found",
+      segments: record.hashes.map((hash, index) =>
+        row(
+          hash,
+          index < 10 ? "first" : "second",
+          index < 10 ? MINUTE : "2026-10-15T07:59:00.000Z",
+        ),
+      ),
+    };
+    const first = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      sessionReaderOf(answer),
+    );
+    expect(first.status === "ok" && first.page.next).toBe(MAX_REPLAY_PAGE_SEGMENTS);
+    expect(first.status === "ok" && first.page.sessions).toStrictEqual([
+      { number: 1, firstIndex: 0, lastIndex: 9, startedAt: MINUTE, endedAt: MINUTE },
+      {
+        number: 2,
+        firstIndex: 10,
+        lastIndex: last,
+        startedAt: "2026-10-15T07:59:00.000Z",
+        endedAt: "2026-10-15T07:59:00.000Z",
+      },
+    ]);
+    const again = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      sessionReaderOf(answer),
+    );
+    expect(again).toStrictEqual(first);
+    const reader = sessionReaderOf(answer);
+    const second = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      MAX_REPLAY_PAGE_SEGMENTS,
+      headOf(record.hashes),
+      NONE,
+      reader,
+    );
+    expect(second.status === "ok" && second.page.sessions).toStrictEqual([]);
+    expect(reader.readSessions).not.toHaveBeenCalled();
+  });
+
+  it("names only the sessions up to the head the page is pinned to", async () => {
+    const record = await buildRecord([{}, {}, {}]);
+    const listed = record.hashes.slice(0, 2);
+    const answer: ReplaySessionsResult = {
+      status: "found",
+      segments: [
+        row(listed[0] as string, "a", MINUTE),
+        row(listed[1] as string, "a", MINUTE),
+        row(record.hashes[2] as string, "b", MINUTE),
+      ],
+    };
+    const result = await page(
+      sourceOf(found(listed)),
+      await storeOf(record),
+      0,
+      null,
+      NONE,
+      sessionReaderOf(answer),
+    );
+    expect(result.status === "ok" && result.page.sessions).toStrictEqual(oneSession(2));
+  });
+
+  it("does not read the sessions when access is refused or the record is empty", async () => {
+    const record = await buildRecord([{}]);
+    const store = await storeOf(record);
+    for (const refused of [{ status: "not_found" }, { status: "unauthenticated" }] as const) {
+      const reader = sessionReaderOf();
+      expect(await page(sourceOf(refused), store, 0, null, NONE, reader)).toStrictEqual(refused);
+      expect(reader.readSessions).not.toHaveBeenCalled();
+    }
+    const reader = sessionReaderOf();
+    const empty = await page(sourceOf(found([])), store, 0, null, NONE, reader);
+    expect(empty.status === "ok" && empty.page.sessions).toStrictEqual([]);
+    expect(reader.readSessions).not.toHaveBeenCalled();
+  });
+
+  it("fails the whole page, never a page without its sessions, when they cannot be read", async () => {
+    const record = await buildRecord([{}, {}]);
+    const store = await storeOf(record);
+    const read = (reader: ReplaySessionReader) =>
+      page(sourceOf(found(record.hashes)), store, 0, null, NONE, reader);
+    expect(await read(sessionReaderOf({ status: "unauthenticated" }))).toStrictEqual({
+      status: "unauthenticated",
+    });
+    expect(
+      await read(sessionReaderOf({ status: "unavailable", reason: "sessions_malformed" })),
+    ).toStrictEqual({ status: "unavailable", reason: "sessions_unavailable" });
+    expect(
+      await read({
+        readSessions: vi.fn(async () => {
+          throw new Error("connection lost");
+        }),
+      }),
+    ).toStrictEqual({ status: "unavailable", reason: "sessions_unavailable" });
+    // A listed segment without a row, the record still holding the head: unavailable.
+    const partial = sessionReaderOf({
+      status: "found",
+      segments: [row(record.hashes[0] as string, "a", MINUTE)],
+    });
+    expect(await read(partial)).toStrictEqual({
+      status: "unavailable",
+      reason: "sessions_unavailable",
+    });
+  });
+
+  it("answers record_changed when a segment has no row because the record no longer holds the head", async () => {
+    const record = await buildRecord([{}, {}]);
+    const source = sourceOf(found(record.hashes));
+    // The listing first, then a record cut below the head (a submission since).
+    source.readSource
+      .mockResolvedValueOnce(found(record.hashes))
+      .mockResolvedValueOnce(found(record.hashes.slice(0, 1)));
+    const partial = sessionReaderOf({
+      status: "found",
+      segments: [row(record.hashes[0] as string, "a", MINUTE)],
+    });
+    expect(await page(source, await storeOf(record), 0, null, NONE, partial)).toStrictEqual({
+      status: "record_changed",
+    });
+  });
+
+  it("reads the sessions after the listing and the resolutions", async () => {
+    const record = await buildRecord([{}]);
+    const order: string[] = [];
+    const source = sourceOf(found(record.hashes));
+    const readSource = source.readSource;
+    const listed = {
+      ...source,
+      readSource: vi.fn(async (documentId: string) => {
+        order.push("source");
+        return readSource(documentId);
+      }),
+    } satisfies ReplaySource;
+    const marks: ReplayResolutionReader = {
+      readResolutions: vi.fn(async () => {
+        order.push("resolutions");
+        return { status: "found", marks: [] } as ReplayResolutionsResult;
+      }),
+    };
+    const sessions: ReplaySessionReader = {
+      readSessions: vi.fn(async () => {
+        order.push("sessions");
+        return { status: "found", segments: [...STORED_SESSIONS.values()] } as ReplaySessionsResult;
+      }),
+    };
+    expect((await page(listed, await storeOf(record), 0, null, marks, sessions)).status).toBe("ok");
+    expect(order).toStrictEqual(["source", "resolutions", "sessions"]);
   });
 });

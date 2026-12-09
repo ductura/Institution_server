@@ -151,6 +151,83 @@ export function createReplayResolutionReader(
   };
 }
 
+/**
+ * REPRO-SESIJE-SRV: one segment of the record, with the writing session the
+ * client named in it and the whole UTC minute the server accepted it in.
+ */
+export type ReplaySegmentSession = { segmentHash: string; sessionId: string; acceptedAt: string };
+
+export type ReplaySessionsResult =
+  | { status: "found"; segments: readonly ReplaySegmentSession[] }
+  | { status: "unauthenticated" }
+  | { status: "unavailable"; reason: string };
+
+/**
+ * The sessions of one record, bound to one session: the same viewers and the
+ * same submission cut as the source. A refused or missing record has none, so
+ * refusal looks like absence. The replay route reads it through readReplayPage.
+ */
+export type ReplaySessionReader = {
+  readSessions(documentId: string): Promise<ReplaySessionsResult>;
+};
+
+const SESSIONS_SQL =
+  "SELECT segment_hash, session_id, accepted_at FROM app.read_replay_sessions($1)";
+/** The one form of a receipt's acceptedAt: a whole UTC minute (20261028000000). */
+const ACCEPTED_MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/;
+// C0, DEL and C1, as the CHECK on evidence.segment.session_id.
+const SESSION_CONTROL = /\p{Cc}/u;
+
+const isSessionId = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length >= 1 &&
+  value.length <= 256 &&
+  value.trim() === value &&
+  !SESSION_CONTROL.test(value);
+
+/** The rows of app.read_replay_sessions, checked before they leave this folder. */
+export function sessionsResult(rows: readonly Row[]): ReplaySessionsResult {
+  const segments: ReplaySegmentSession[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const hash = row.segment_hash;
+    const sessionId = row.session_id;
+    const acceptedAt = row.accepted_at;
+    if (
+      !isSha256Hex(hash) ||
+      seen.has(hash) ||
+      !isSessionId(sessionId) ||
+      typeof acceptedAt !== "string" ||
+      !ACCEPTED_MINUTE.test(acceptedAt) ||
+      Number.isNaN(Date.parse(acceptedAt))
+    ) {
+      return { status: "unavailable", reason: "sessions_malformed" };
+    }
+    seen.add(hash);
+    segments.push({ segmentHash: hash, sessionId, acceptedAt });
+  }
+  return { status: "found", segments };
+}
+
+/** The session reader of one session's token; the token is only presented, never a parameter. */
+export function createReplaySessionReader(
+  withActor: WithActor,
+  token: string,
+): ReplaySessionReader {
+  return {
+    async readSessions(documentId) {
+      let rows: Row[];
+      try {
+        rows = (await withActor(token, (tx) => tx.query<Row>(SESSIONS_SQL, [documentId]))).rows;
+      } catch (error) {
+        if (isUnauthenticated(error)) return { status: "unauthenticated" };
+        throw error;
+      }
+      return sessionsResult(rows);
+    },
+  };
+}
+
 /** The source of one session's token; the token is only presented, never a parameter. */
 export function createReplaySource(withActor: WithActor, token: string): ReplaySource {
   return {

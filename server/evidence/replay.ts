@@ -17,7 +17,23 @@
 // committed over a conflict, the earlier revision the conflict was against
 // (`resolutions`). They are read after the listing, through the same viewers
 // and the same submission cut, so a mark is shown only for a listed segment.
-import type { ReplayHead, ReplayResolutionReader, ReplaySource } from "../database/index.ts";
+//
+// REPRO-SESIJE-SRV (D-239; owner 9. 12. 2026): the first page also names the
+// writing sessions of the whole record up to its head (`sessions`). A session
+// is a run of consecutive segments that name the same client session (one
+// opening of the work); for each, its number, the first and the last segment
+// index, and the whole UTC minutes in which the server accepted its first and
+// its last segment. Derived only from what the record already holds
+// (evidence.segment), read through the same viewers and the same cut; nothing
+// of the record is written or changed, and the segment bytes are as stored.
+// No pace, pause or speed is derived from the times (D-239).
+import type {
+  ReplayHead,
+  ReplayResolutionReader,
+  ReplaySegmentSession,
+  ReplaySessionReader,
+  ReplaySource,
+} from "../database/index.ts";
 import {
   canonicalizeJcs,
   REVISION_ZERO_JCS,
@@ -66,10 +82,26 @@ export type ReplayReaderDeps = {
   readonly payloads: InstitutionEvidencePayloadReader;
   /** Bound to the same session as `source`; the resolutions of the record. */
   readonly resolutions: ReplayResolutionReader;
+  /** Bound to the same session as `source`; the writing session of each segment. */
+  readonly sessions: ReplaySessionReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
 export type ReplayResolution = { kind: "keep_local"; conflictBaseRevision: number };
+
+/**
+ * REPRO-SESIJE-SRV: one writing session of the record. `number` counts from
+ * 1 in chain order; `firstIndex` and `lastIndex` are segment indices of the
+ * record (as `from`); `startedAt` and `endedAt` are the whole UTC minutes in
+ * which the server accepted the first and the last of its segments.
+ */
+export type ReplaySession = {
+  number: number;
+  firstIndex: number;
+  lastIndex: number;
+  startedAt: string;
+  endedAt: string;
+};
 
 export type ReplayPage = {
   replayFormat: typeof REPLAY_FORMAT;
@@ -84,6 +116,8 @@ export type ReplayPage = {
   resumeDocuments: Record<string, string>;
   /** Per segment on this page that was committed over a conflict: what it resolved. */
   resolutions: Record<string, ReplayResolution>;
+  /** Only on the first page: every writing session of the record up to `head`; else empty. */
+  sessions: ReplaySession[];
 };
 
 export type ReplayUnavailableReason =
@@ -94,6 +128,7 @@ export type ReplayUnavailableReason =
   | "segment_mismatch"
   | "checkpoints_unavailable"
   | "resolutions_unavailable"
+  | "sessions_unavailable"
   | "start_missing";
 
 export type ReplayReadResult =
@@ -145,6 +180,39 @@ async function listing(source: ReplaySource, documentId: string) {
 }
 
 /**
+ * The sessions of the listed record, in chain order: a new one starts at the
+ * first segment and wherever a segment names another client session than the
+ * one before it. Null when a listed segment has no row.
+ */
+export function sessionsOf(
+  hashes: readonly string[],
+  rows: readonly ReplaySegmentSession[],
+): ReplaySession[] | null {
+  const byHash = new Map(rows.map((row) => [row.segmentHash, row]));
+  const sessions: ReplaySession[] = [];
+  let previous: string | null = null;
+  for (let index = 0; index < hashes.length; index++) {
+    const row = byHash.get(hashes[index] as string);
+    if (row === undefined) return null;
+    const last = sessions.at(-1);
+    if (last === undefined || row.sessionId !== previous) {
+      sessions.push({
+        number: sessions.length + 1,
+        firstIndex: index,
+        lastIndex: index,
+        startedAt: row.acceptedAt,
+        endedAt: row.acceptedAt,
+      });
+    } else {
+      last.lastIndex = index;
+      last.endedAt = row.acceptedAt;
+    }
+    previous = row.sessionId;
+  }
+  return sessions;
+}
+
+/**
  * `pin` is null for the first page and the head that page reported for every
  * later one; any other pairing is answered like an index that does not exist.
  */
@@ -181,6 +249,7 @@ export async function readReplayPage(
     segments: [],
     resumeDocuments: {},
     resolutions: {},
+    sessions: [],
   };
   if (hashes.length === 0) {
     return from === 0 ? { status: "ok", body: canonicalizeJcs(page) } : { status: "not_found" };
@@ -316,6 +385,29 @@ export async function readReplayPage(
         conflictBaseRevision: mark.conflictBaseRevision,
       };
     }
+  }
+
+  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only.
+  // Read after the listing, as the marks: a segment listed is still there
+  // unless a submission since cut it, and a record that no longer holds the
+  // head is a changed record, never a page with a session missing.
+  if (from === 0) {
+    let read;
+    try {
+      read = await deps.sessions.readSessions(documentId);
+    } catch {
+      return unavailable("sessions_unavailable");
+    }
+    if (read.status === "unauthenticated") return { status: "unauthenticated" };
+    if (read.status !== "found") return unavailable("sessions_unavailable");
+    const sessions = sessionsOf(hashes, read.segments);
+    if (sessions === null) {
+      const again = await listing(deps.source, documentId);
+      if (again.status !== "found") return again;
+      if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
+      return unavailable("sessions_unavailable");
+    }
+    page.sessions = sessions;
   }
   return { status: "ok", body: canonicalizeJcs(page) };
 }
