@@ -505,6 +505,20 @@ describe("dev fake server: review findings on #366", () => {
     expect((first.json as { segments: unknown[] }).segments).toHaveLength(256);
   });
 
+  it("REPRO-SESIJE-SRV: names the writing sessions on the first page only", async () => {
+    const state = createState();
+    const headers = await signIn(state, "student");
+    expect((await commit(state, headers, "izmisljena-1", 0)).status).toBe(200);
+    const first = await send(state, "/api/v1/evidence/replay", {
+      body: { documentId: IDS.document, from: 0 },
+      headers: { ...headers, ...EVIDENCE },
+    });
+    expect(contractProblems("evidence.replay.post", first)).toEqual([]);
+    const sessions = (first.json as { sessions: { startedAt: string }[] }).sessions;
+    expect(sessions).toMatchObject([{ number: 1, firstIndex: 0, lastIndex: 0 }]);
+    expect(sessions[0]?.startedAt).toMatch(/:00\.000Z$/);
+  });
+
   it("serves the submitted revision in the live view, even without a live snapshot", async () => {
     const state = createState();
     const headers = await signIn(state, "student");
