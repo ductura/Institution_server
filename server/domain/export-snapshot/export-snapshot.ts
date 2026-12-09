@@ -72,6 +72,7 @@ function capabilityMapFor(nodes: readonly DocumentNodeV4[]): CapabilityMap {
   let hasOrderedItem = false;
   let hasTable = false;
   let hasImage = false;
+  let hasFootnote = false;
   const pending: unknown[] = [...nodes];
   const visited = new WeakSet<object>();
   while (pending.length > 0) {
@@ -81,6 +82,7 @@ function capabilityMapFor(nodes: readonly DocumentNodeV4[]): CapabilityMap {
     if ("type" in node && node.type === "orderedItem") hasOrderedItem = true;
     if ("type" in node && node.type === "table") hasTable = true;
     if ("type" in node && node.type === "image") hasImage = true;
+    if ("type" in node && node.type === "footnote") hasFootnote = true;
     if (
       "type" in node &&
       typeof node.type === "string" &&
@@ -100,6 +102,9 @@ function capabilityMapFor(nodes: readonly DocumentNodeV4[]): CapabilityMap {
     // what it was. An image without usable bytes is printed as unavailable, hence degraded.
     ...(hasTable ? { table: "exported" as const } : {}),
     ...(hasImage ? { image: "degraded" as const } : {}),
+    // UGOVOR-FUSNOTA-CONTENT: the writer prints footnotes as Word footnotes, from `content`
+    // when there is one (v4 §3.3). Only a work with a footnote gets the new value.
+    ...(hasFootnote ? { footnote: "exported" as const } : {}),
     ...Object.fromEntries([...unknownTypes].map((type) => [type, "omitted"] as const)),
   };
 }

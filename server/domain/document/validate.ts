@@ -122,6 +122,9 @@ export const VALIDATION_ERROR_CODES = [
   "COVER_FIELD_INVALID",
   // List level (v4 §2.3), appended likewise.
   "LIST_LEVEL_INVALID",
+  // Footnote content of v4 (UGOVOR-FUSNOTA-CONTENT, v4 §3.3), appended likewise.
+  "FOOTNOTE_CONTENT_INVALID",
+  "FOOTNOTE_TEXT_MISMATCH",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
