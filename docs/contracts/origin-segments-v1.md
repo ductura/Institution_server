@@ -1,6 +1,6 @@
 # Rasponi podrijetla po odlomku v1
 
-Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.7140935386; NF-5 PG-2, karta podrijetla). Status: **aditivno, unatrag kompatibilno** (API 1.113.0). Ovisi o SRV-0910 (`work.origin-composition.get`, migracija `20261213100300`) i SRV-1230 (`work.assistant-match.*`, migracija `20261213100800`).
+Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.7140935386; NF-5 PG-2, karta podrijetla). Status: **aditivno, unatrag kompatibilno** (API 1.113.0; `unknownInput` od API 1.257.0, ORIG-VRSTA-SRV). Ovisi o SRV-0910 (`work.origin-composition.get`, migracija `20261213100300`) i SRV-1230 (`work.assistant-match.*`, migracija `20261213100800`).
 
 ## Zašto
 
@@ -10,6 +10,8 @@ Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.71
 
 - Raspon kaže **odakle je tekst došao, nikad tko ga je tipkao**. Nema automatskog zaključka o autorstvu, ni ocjene, ni rangiranja; prikaz uz kartu ostaje napomena „nije dokaz autorstva” (C-6, P-1).
 - Iste vrste kao `parts`, zatvoren popis istim redom: `typed`, `assistant_inserted`, `assistant_match`, `imported_file`, `pasted_known`, `pasted_unknown`.
+- **Izvor unosa nije potvrđen** (ORIG-VRSTA-SRV, Daniel 9. 12. 2026., API 1.257.0): tekst koji nije potvrđen kao tipkanje, lijepljenje, uvoz ni asistent ima `kind: "pasted_unknown"` i neobvezno `unknownInput: true`. To je novo neobvezno polje, a ne sedma vrijednost `kind`, jer bi ona slomila postojeće klijente (`contracts:breaking`). Klijent koji zna samo šest vrsta takav raspon čita kao neobjašnjeno lijepljenje, nikad kao `typed`. Baza ga čuva kao vrstu `unknown_input`, a na žici se `kind: "unknown_input"` nikad ne pojavljuje.
+- **Udjeli i pragovi:** `work.origin-composition.get` i pragovi broje samo `evidence.origin_change` i nikad ne čitaju raspone. Zato ih `unknownInput` ne mijenja: i dalje imaju točno šest vrsta. Posebna sedma vrsta u udjelima dolazi tek nakon F4.
 - Nema teksta, tipke, vremena unosa, brzine ni izvedene mjere.
 - Isti odgovor za studenta vlasnika i za čitatelje rada (nastavnik kolegija, nastavnik seminarske grupe, mentor), kao `work.origin-composition.get` (C-23, `app.origin_work_access`).
 
@@ -21,18 +23,19 @@ Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.71
 200 {
   revision: integer | null,            // revizija kojoj rasponi pripadaju; null kad nijedna nije zapisana
   segments: [                          // najviše 10000, redom kako su zapisani
-    { blockId, start, end, kind, segmentRef }
+    { blockId, start, end, kind, segmentRef, unknownInput? }
   ]
 }
 ```
 
-| Polje        | Značenje                                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `blockId`    | ID bloka revizije (`isNodeId`, UUID verzije 1 do 8)                                                               |
-| `start`      | prva točka (code point) raspona u tekstu bloka iz `textBlocksOf`, od 0                                            |
-| `end`        | točka iza zadnje (isključivo), veća od `start`, najviše 10 000 000                                                |
-| `kind`       | vrsta iz zatvorenog popisa; raspon vezan uz promjenu koju je student naknadno objasnio čita se kao `pasted_known` |
-| `segmentRef` | `segmentRef` koji je klijent poslao u `work.assistant-match.post` za taj tekst, inače `null`                      |
+| Polje          | Značenje                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `blockId`      | ID bloka revizije (`isNodeId`, UUID verzije 1 do 8)                                                               |
+| `start`        | prva točka (code point) raspona u tekstu bloka iz `textBlocksOf`, od 0                                            |
+| `end`          | točka iza zadnje (isključivo), veća od `start`, najviše 10 000 000                                                |
+| `kind`         | vrsta iz zatvorenog popisa; raspon vezan uz promjenu koju je student naknadno objasnio čita se kao `pasted_known` |
+| `segmentRef`   | `segmentRef` koji je klijent poslao u `work.assistant-match.post` za taj tekst, inače `null`                      |
+| `unknownInput` | samo `true`, uz `kind: "pasted_unknown"`: izvor unosa nije potvrđen (od API 1.257.0); inače polja nema            |
 
 - **Revizija:** bez `?revision` vraćaju se rasponi zadnje zapisane revizije; s `?revision=n` rasponi zadnje zapisane revizije koja je ≤ n. `revision` u odgovoru kaže koja je to revizija, pa klijent zna odgovaraju li rasponi tekstu koji prikazuje.
 - **Razrješavanje nalaza podudaranja:** nalaz iz `work.assistant-match.get` nosi `segmentRef`; svi rasponi s istim `segmentRef` su njegov položaj (jedan `segmentRef` može pokriti više blokova).
@@ -46,14 +49,14 @@ SRV-KARTA-RASPON-RUTA (Ductus#2055, varijanta A; API 1.115.0). `POST /api/v1/wor
 ```
 { revision: integer,                  // revizija koju je student spremio
   segments: [                         // 1 do 10000
-    { blockId, start, end, kind, segmentRef?, changeId? }
+    { blockId, start, end, kind, segmentRef?, unknownInput?, changeId? }
   ] }
 201 { revision, recorded }            // recorded = broj zapisanih raspona
 ```
 
 - Upisuje samo student vlasnik rada. Nastavnik, mentor i bilo tko drugi dobivaju 404 kao za nepoznat rad; rasponi se čitaju samo kroz `work.origin-segments.get`.
 - Jedan upis po reviziji; drugi upis iste revizije je 409 `conflict` i ništa ne mijenja.
-- 422 `invalid_input`: tijelo koje nije točno ovo, prazan raspon (`end` ≤ `start`), revizija koju student nije spremio, `pasted_known` bez `changeId` ili `changeId` druge vrste ili drugog rada, preklapanje raspona istog bloka.
+- 422 `invalid_input`: tijelo koje nije točno ovo, prazan raspon (`end` ≤ `start`), revizija koju student nije spremio, `pasted_known` bez `changeId` ili `changeId` druge vrste ili drugog rada, preklapanje raspona istog bloka, `unknownInput` uz vrstu koja nije `pasted_unknown` ili uz `changeId`.
 - Ostale greške: 401 `unauthorized`, 415, 400 `invalid_json`, 413, 408, 403 (zaštita mutacije), 503 `unavailable`.
 
 ## Pohrana
@@ -63,6 +66,7 @@ Migracija `20261218100000_origin_segments.sql`:
 - `evidence.origin_segment`: jedna snimka po (rad, revizija), samo dodavanje (okidač odbija `UPDATE`, `DELETE`, `TRUNCATE`), vlasnik uloga evidencije, `ENABLE` i `FORCE ROW LEVEL SECURITY`, nijedna druga uloga nema pravo na tablicu. Strani ključ na `evidence.document_revision`: raspon postoji samo za spremljenu reviziju.
 - `app.work_origin_segments_record(document, revision, segments jsonb)`: samo student vlasnik (`app.origin_work_access(…, true)`), jednom po reviziji (drugi put ZD409), za reviziju koju je on spremio. Element je zatvoren skup ključeva `{blockId, start, end, kind, segmentRef?, changeId?}`. `pasted_known` samo uz `changeId` promjene te vrste; `changeId` mora biti promjena istog rada iste vrste. Sve ostalo ZD422.
 - `app.work_origin_segments(document, revision)`: vlasnik i čitatelji, ZD403 za sve ostalo, ZD401 bez sesije.
+- Migracija `20261221810000_origin_segment_unknown_input.sql` (ORIG-VRSTA-SRV) proširuje provjeru vrste u `evidence.origin_segment` i popis vrsta u `app.origin_segments_add` na `unknown_input`. Postojeći retci ostaju valjani, a potpis i prava funkcije se ne mijenjaju. HTTP sloj preslikava `pasted_unknown` + `unknownInput: true` u `unknown_input` i natrag. `unknown_input` nikad ne ide uz `changeId`, jer nijedna promjena podrijetla nema tu vrstu.
 - pgTAP: `db/main/tests/246-origin-segments.sql` i retci u `030-institution-access-matrix.sql`.
 
 ## Poznate granice

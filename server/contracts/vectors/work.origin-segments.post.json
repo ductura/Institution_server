@@ -49,6 +49,86 @@
       }
     },
     {
+      "name": "recorded-unknown-input",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "body": {
+          "revision": 8,
+          "segments": [
+            {
+              "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+              "start": 0,
+              "end": 48,
+              "kind": "typed"
+            },
+            {
+              "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+              "start": 48,
+              "end": 90,
+              "kind": "pasted_unknown",
+              "unknownInput": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "body": {
+          "revision": 8,
+          "recorded": 2
+        }
+      }
+    },
+    {
+      "name": "unknown-input-with-another-kind",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "body": {
+          "revision": 8,
+          "segments": [
+            {
+              "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+              "start": 0,
+              "end": 48,
+              "kind": "typed",
+              "unknownInput": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000002002"
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",

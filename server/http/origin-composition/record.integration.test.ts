@@ -126,6 +126,55 @@ describe("work.origin-segments.post", () => {
     expect(((await got.json()) as { error: string }).error).toBe(error);
   });
 
+  // ORIG-VRSTA-SRV: pasted_unknown with unknownInput goes to the database as the kind
+  // unknown_input, and the key unknownInput itself never does.
+  it("hands pasted_unknown with unknownInput to the RPC as unknown_input", async () => {
+    answer = () => [{ recorded: 2 }];
+    const base = await start();
+    const got = await post(base, {
+      revision: 4,
+      segments: [
+        { blockId: BLOCK, start: 0, end: 9, kind: "typed" },
+        { blockId: BLOCK, start: 9, end: 20, kind: "pasted_unknown", unknownInput: true },
+      ],
+    });
+    expect(got.status).toBe(201);
+    expect(await got.json()).toEqual({ revision: 4, recorded: 2 });
+    expect(seen).toEqual([
+      [
+        "izmisljeni-rad-0001",
+        "4",
+        JSON.stringify([
+          { blockId: BLOCK, start: 0, end: 9, kind: "typed" },
+          { blockId: BLOCK, start: 9, end: 20, kind: "unknown_input" },
+        ]),
+      ],
+    ]);
+  });
+
+  it.each([
+    ["typed", { kind: "typed", unknownInput: true }],
+    ["pasted_known", { kind: "pasted_known", unknownInput: true }],
+    ["assistant_inserted", { kind: "assistant_inserted", unknownInput: true }],
+    ["assistant_match", { kind: "assistant_match", unknownInput: true }],
+    ["imported_file", { kind: "imported_file", unknownInput: true }],
+    [
+      "pasted_unknown with a changeId",
+      {
+        kind: "pasted_unknown",
+        unknownInput: true,
+        changeId: "0f1e2d3c-4b5a-4968-8776-655443322110",
+      },
+    ],
+    ["unknownInput false", { kind: "pasted_unknown", unknownInput: false }],
+    ["unknown_input as a kind", { kind: "unknown_input" }],
+  ])("unknownInput with %s is 422 and the database is not asked", async (_name, change) => {
+    const base = await start();
+    const got = await post(base, { ...BODY, segments: [{ ...BODY.segments[0], ...change }] });
+    expect(got.status).toBe(422);
+    expect(seen).toEqual([]);
+  });
+
   it("a malformed work is 404 without asking the database", async () => {
     const base = await start();
     const got = await post(base, BODY, "%00");
