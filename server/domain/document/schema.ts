@@ -12,6 +12,8 @@
  * are part of the canonical identity of a node, not a rendering detail.
  */
 
+import { isWhiteSpaceCodePoint } from "./forbidden.ts";
+
 /** Schema version stamped on every canonical document produced in F1. */
 export const DOCUMENT_SCHEMA_VERSION = 1;
 
@@ -474,8 +476,36 @@ export function markV4Type(mark: MarkV4): MarkV4Type {
 
 export type TextNodeV4 = { type: "text"; text: string; marks: MarkV4[] };
 export type InlineFormulaNode = { type: "inlineFormula"; tex: string };
+
+/**
+ * Formatted footnote content (v4 §3.3, UGOVOR-FUSNOTA-CONTENT): a flat run of
+ * text with `bold`, `italic` and `link`, and citations. Nothing in it nests,
+ * so its depth is one. `text` stays required and is its plain form
+ * (`footnotePlainText`); a reader without `content` shows `text`.
+ */
+export const FOOTNOTE_CONTENT_MARKS = ["bold", "italic", "link"] as const;
+/** Most nodes of one footnote's `content`. */
+export const MAX_FOOTNOTE_CONTENT_NODES = 200;
+export type FootnoteContentNode = TextNodeV4 | CitationNodeV3;
+export type FootnoteNodeV4 = FootnoteNode & { content?: FootnoteContentNode[] };
+
+/**
+ * The plain form of footnote content: its text in order, a citation adding no
+ * characters, without white space at either end. A footnote with `content`
+ * has exactly this as its `text`.
+ */
+export function footnotePlainText(content: readonly FootnoteContentNode[]): string {
+  const joined = content.map((node) => (node.type === "text" ? node.text : "")).join("");
+  // White space by the closed list of the text rules (v2 §2.3), never by \s.
+  let start = 0;
+  let end = joined.length;
+  while (start < end && isWhiteSpaceCodePoint(joined.charCodeAt(start))) start += 1;
+  while (end > start && isWhiteSpaceCodePoint(joined.charCodeAt(end - 1))) end -= 1;
+  return joined.slice(start, end);
+}
+
 export type InlineNodeV4 =
-  TextNodeV4 | CitationNodeV3 | FootnoteNode | CrossReferenceNode | InlineFormulaNode;
+  TextNodeV4 | CitationNodeV3 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
 
 export type ParagraphNodeV4 = {
   type: "paragraph";

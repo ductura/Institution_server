@@ -74,7 +74,8 @@ export type EditStepsV4Run = Generator<RemovedRangeClaim, EditStepsV4Document, v
 /** The inline atoms of v4 (v3 §3 and §4.1) and their attributes, required first. */
 const INLINE_ATOMS: Readonly<Record<string, { required: string[]; optional: string[] }>> = {
   citation: { required: ["sourceId"], optional: ["locator", "rq", "via"] },
-  footnote: { required: ["text"], optional: [] },
+  // `content` (v4 §3.3) is an attribute like any other: the run as the document writes it.
+  footnote: { required: ["text"], optional: ["content"] },
   crossReference: { required: ["targetId"], optional: [] },
   inlineFormula: { required: ["tex"], optional: [] },
 };

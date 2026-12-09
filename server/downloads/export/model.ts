@@ -6,6 +6,7 @@ import type {
   CodeLanguage,
   HeadingLevel,
   ImageCrop,
+  FootnoteNodeV4,
   InlineNodeV4,
   MarkV4,
   TableCellFill,
@@ -33,6 +34,12 @@ export type ExportRun = {
   readonly highlight?: string;
   readonly language?: string;
   readonly href?: string;
+  /**
+   * A footnote reference (v4 §3.3): the run has no text of its own. `number` is
+   * derived by order of appearance in the work (§8); `runs` is the note, from
+   * `content` when the footnote has it, otherwise its plain `text`.
+   */
+  readonly footnote?: { readonly number: number; readonly runs: readonly ExportRun[] };
 };
 
 export type ExportBlock =
@@ -108,12 +115,40 @@ function runOf(text: string, marks: readonly MarkV4[]): ExportRun {
   };
 }
 
-/** Citations, footnotes and cross references are resolved by later export steps (open item). */
-function runsOf(children: readonly InlineNodeV4[]): ExportRun[] {
+/** Footnotes of the work so far, numbered from 1 in order of appearance (§8). */
+type Notes = { count: number };
+
+/** The note of a footnote: its formatted `content`, or its plain `text` without it. */
+function noteRuns(footnote: FootnoteNodeV4): ExportRun[] {
+  if (footnote.content === undefined) return [runOf(footnote.text, [])];
+  // A citation is not printed yet (open item), so the note is the text runs of
+  // `content`. Their join is `text` with white space at the ends (v4 §3.3); that
+  // white space is cut off, so the printed note is exactly `text`.
+  const texts = footnote.content.filter((node) => node.type === "text");
+  const joined = texts.map((node) => node.text).join("");
+  let skip = joined.indexOf(footnote.text);
+  let keep = footnote.text.length;
+  const runs: ExportRun[] = [];
+  for (const node of texts) {
+    const from = Math.min(skip, node.text.length);
+    const part = node.text.slice(from, from + keep);
+    skip -= from;
+    keep -= part.length;
+    if (part !== "") runs.push(runOf(part, node.marks));
+  }
+  return runs;
+}
+
+/** Citations and cross references are resolved by later export steps (open item). */
+function runsOf(children: readonly InlineNodeV4[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
     else if (child.type === "inlineFormula") runs.push(runOf(child.tex, []));
+    else if (child.type === "footnote") {
+      notes.count += 1;
+      runs.push({ ...runOf("", []), footnote: { number: notes.count, runs: noteRuns(child) } });
+    }
   }
   return runs;
 }
@@ -131,6 +166,7 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
   let images = 0;
   // Position in the current run of consecutive numbered-list items (v4 §2).
   let orderedRun = 0;
+  const notes: Notes = { count: 0 };
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
@@ -140,7 +176,7 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
       case "heading": {
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
         for (let i = node.level; i < 3; i += 1) counters[i] = 0;
-        const runs = runsOf(node.children);
+        const runs = runsOf(node.children, notes);
         if (node.level === 1 && !titleSeen) {
           titleSeen = true;
           title = runs.map((r) => r.text).join("");
@@ -154,17 +190,17 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
         break;
       }
       case "paragraph":
-        blocks.push({ kind: "paragraph", runs: runsOf(node.children) });
+        blocks.push({ kind: "paragraph", runs: runsOf(node.children, notes) });
         break;
       case "bulletItem":
-        blocks.push({ kind: "bullet", runs: runsOf(node.children) });
+        blocks.push({ kind: "bullet", runs: runsOf(node.children, notes) });
         break;
       case "orderedItem":
         orderedRun += 1;
-        blocks.push({ kind: "ordered", number: orderedRun, runs: runsOf(node.children) });
+        blocks.push({ kind: "ordered", number: orderedRun, runs: runsOf(node.children, notes) });
         break;
       case "quote":
-        blocks.push({ kind: "quote", runs: runsOf(node.children) });
+        blocks.push({ kind: "quote", runs: runsOf(node.children, notes) });
         break;
       case "codeBlock": {
         listings += 1;
@@ -189,7 +225,7 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
         blocks.push({
           kind: "box",
           label,
-          paragraphs: node.children.map((p) => runsOf(p.children)),
+          paragraphs: node.children.map((p) => runsOf(p.children, notes)),
         });
         break;
       }

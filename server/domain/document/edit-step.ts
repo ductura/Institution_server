@@ -1084,10 +1084,16 @@ const FORMAT_VERSION: ReadonlyMap<unknown, 1 | 2 | 3> = new Map([
 export type EditStepMarkV4 = { attrs?: Record<string, string>; type: MarkV4Type };
 export type EditStepTextV4 = { marks?: EditStepMarkV4[]; text: string; type: "text" };
 export type EditStepInlineFormula = { tex: string; type: "inlineFormula" };
+/**
+ * A footnote of v4 (§3.3) in its document form: `content`, when present, is
+ * written as in the document (text with `marks` as strings and objects, and
+ * citations), like every atom of a slice (§9 t. 1).
+ */
+export type EditStepFootnoteV4 = EditStepFootnote & { content?: unknown[] };
 export type EditStepInlineV4 =
   | EditStepTextV4
   | EditStepCitationV3
-  | EditStepFootnote
+  | EditStepFootnoteV4
   | EditStepCrossReference
   | EditStepInlineFormula;
 /** A block of a v4 slice: `nodeId` and the block's own fields in `attrs`. */
@@ -1240,8 +1246,46 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     spend(budget, MIN_OBJECT_BYTES + own.tex.length, path);
     return { tex: own.tex, type: "inlineFormula" };
   }
+  if (type === "footnote" && isPlainObject(value) && Object.hasOwn(value, "content")) {
+    return footnoteV4(value, path, budget);
+  }
   if (ATOM_SINCE.has(type)) return inline(value, path, budget) as InlineV4;
   return reject("invalid_node", `${path}.type`);
+}
+
+/**
+ * A footnote of v4 with `content`. Read here only for its shape and size: the
+ * rules of §3.3 (allowed nodes and marks, the plain form) are judged by
+ * `validateDocumentV4` over the slice (`checkSliceFields`).
+ */
+function footnoteV4(value: unknown, path: string, budget: Budget): EditStepFootnoteV4 {
+  const own = fields(value, path, ["type", "text", "content"]);
+  const { text: plain } = footnote({ text: own.text, type: "footnote" }, path, budget);
+  const content = items(own.content, `${path}.content`, "invalid_value").map((item, i) => {
+    const at = `${path}.content[${i}]`;
+    const type = isPlainObject(item) && Object.hasOwn(item, "type") ? item.type : undefined;
+    if (type === "citation") return citation(item, at, budget);
+    if (type !== "text") return reject("invalid_node", `${at}.type`);
+    const run = fields(item, at, ["type", "text", "marks"]);
+    spend(budget, MIN_OBJECT_BYTES + textBytes(run.text, `${at}.text`), at);
+    if (!Array.isArray(run.marks) || run.marks.length > MAX_ITEMS) {
+      return reject("invalid_mark", `${at}.marks`);
+    }
+    const marks = Array.from(run.marks as unknown[]).map((mark, m) => {
+      if (typeof mark === "string") {
+        spend(budget, mark.length, `${at}.marks[${m}]`);
+        return mark;
+      }
+      const attrs = fields(mark, `${at}.marks[${m}]`, ["type"], ["href"]);
+      if (Object.values(attrs).some((attr) => typeof attr !== "string")) {
+        return reject("invalid_mark", `${at}.marks[${m}]`);
+      }
+      spend(budget, MIN_OBJECT_BYTES + String(attrs.href ?? "").length, `${at}.marks[${m}]`);
+      return sortKeys({ ...attrs });
+    });
+    return { marks, text: run.text as string, type: "text" };
+  });
+  return { content, text: plain, type: "footnote" };
 }
 
 function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
@@ -1357,6 +1401,7 @@ const NODE_ERROR_CODES: ReadonlySet<ValidationErrorCode> = new Set([
   "FOOTNOTE_NOT_ALLOWED",
   "CROSS_REFERENCE_NOT_ALLOWED",
   "INLINE_FORMULA_NOT_ALLOWED",
+  "FOOTNOTE_CONTENT_INVALID",
 ]);
 const MARK_ERROR_CODES: ReadonlySet<ValidationErrorCode> = new Set([
   "MARK_INVALID",
