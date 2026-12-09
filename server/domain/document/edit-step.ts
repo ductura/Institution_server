@@ -1492,10 +1492,9 @@ function checkSliceFields(parsed: SliceV4, path: string): void {
   const outcome = validateDocumentV4({ nodes, schemaVersion: 4, sources: [] });
   if (outcome.ok) return;
   const error = outcome.errors[0]!;
-  const at = inlineSlice
-    ? error.path.replace(/^\$\.nodes\[0\]\.children/, `${path}.content`)
-    : error.path.replace(/^\$\.nodes/, `${path}.content`);
-  reject(rejectionOf(error.code), stepPathOf(at));
+  // Only the part inside the slice is rewritten, never the step's own path.
+  const prefix = inlineSlice ? "$.nodes[0].children" : "$.nodes";
+  reject(rejectionOf(error.code), `${path}.content${stepPathOf(error.path.slice(prefix.length))}`);
 }
 
 /** A path of the document form written as the path of the step form. */

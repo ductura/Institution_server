@@ -1000,8 +1000,13 @@ describe("a deliberate difference fails the check (SRV-1512 acceptance 2)", () =
   it("in the DOCX: a footnote printed although an earlier snapshot omits it", async () => {
     const good = await channels();
     // A snapshot frozen before footnotes were printed declares them omitted.
-    const { canonicalJson: _json, sha256: _sha, ...payload } = good.snapshot;
-    const before = { ...payload, capabilityMap: { ...payload.capabilityMap, footnote: "omitted" } };
+    const payload = Object.fromEntries(
+      Object.entries(good.snapshot).filter(([key]) => key !== "canonicalJson" && key !== "sha256"),
+    );
+    const before = {
+      ...payload,
+      capabilityMap: { ...good.snapshot.capabilityMap, footnote: "omitted" },
+    };
     const canonicalJson = canonicalizeJcs(before);
     const sha256 = createHash("sha256").update(canonicalJson, "utf8").digest("hex");
     const snapshot = { ...before, canonicalJson, sha256 } as unknown as ExportSnapshot;
