@@ -16,7 +16,7 @@ import {
   type Route,
 } from "../index.ts";
 
-import { jpegTooLarge } from "../attachments/image.ts";
+import { jpegTooLarge } from "../attachments/index.ts";
 
 import { boundaryOf, parseMultipart } from "./multipart.ts";
 

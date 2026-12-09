@@ -17,6 +17,7 @@ import { logEvent, type LogEvent } from "../log/index.ts";
 
 import { readBodyWithLimit } from "./mutation-request.ts";
 import { sendProblem } from "./problem.ts";
+import { parseJson } from "./request-json.ts";
 import type { Route } from "./router.ts";
 import { refuse } from "./security-headers.ts";
 
@@ -67,15 +68,6 @@ const record = (value: unknown): Record<string, unknown> | undefined =>
   value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
-
-function parseJson(bytes: Uint8Array): { ok: true; value: unknown } | { ok: false } {
-  try {
-    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-    return { ok: true, value: JSON.parse(text) };
-  } catch {
-    return { ok: false };
-  }
-}
 
 /**
  * The violations of a Reporting API body: an array of reports, of which only

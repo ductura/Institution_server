@@ -5,8 +5,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { describe, expect, it } from "vitest";
 
-import { ROUTES } from "../contracts/index.ts";
-import { cspReportRoutes } from "../contracts/routes/csp-reports.ts";
+import { cspReportRoutes, ROUTES } from "../contracts/index.ts";
 
 import { CSP_REPORT_ROUTES, originLayer, SAFE_METHODS } from "./mutation-request.ts";
 

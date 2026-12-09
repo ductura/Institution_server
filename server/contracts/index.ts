@@ -336,6 +336,7 @@ export {
 export { sourceNotebookRoutes };
 export { teachingTeamRoutes };
 export { workTeamRoutes };
+export { cspReportRoutes };
 export { SourceProof, WORKING_CRITERION_IDS, WorkSourceRecord } from "./routes/index.ts";
 export {
   AssignmentRubricInput,
