@@ -33,9 +33,9 @@ export const ADDIN_SNAPSHOT_MAX_CHARACTERS = 1_000_000;
 /** The longest paste the add-in may report, in characters. */
 export const ADDIN_PASTE_MAX_CHARACTERS = 10_000_000;
 /**
- * The body of a record at most. It holds a snapshot of the longest text in ASCII or
- * two-byte UTF-8 (Croatian letters); text of wider characters or many JSON escapes
- * reaches this bound first and is refused with 413 before the code-point bound.
+ * The body of a record at most. The code-point bound is reachable for any text in
+ * unescaped UTF-8 (at most 4 bytes per code point), so a longer snapshot fits here and
+ * gets 422 invalid_input; only text with many JSON escapes reaches this bound first (413).
  */
 export const ADDIN_RECORD_MAX_BODY_BYTES = 4 * 1024 * 1024;
 /** The most records the list answers, newest first. */
