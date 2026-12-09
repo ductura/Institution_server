@@ -78,6 +78,58 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
     affiliation: STAFF,
     homeOrg: DEMO_HOME_ORG,
   }),
+  // DEMO-BOGATO: the teachers and students of db/main/local/demo-bogato.sql
+  // (the rich presentation demo of demo-fakultet). Same subjects and names as
+  // that file; no name contains another account's name.
+  "demo-profesor": Object.freeze({
+    name: "Demo profesor",
+    givenName: "Zoran",
+    familyName: "Kamenjak",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-docentica": Object.freeze({
+    name: "Demo docentica",
+    givenName: "Tea",
+    familyName: "Mrežić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-asistentica": Object.freeze({
+    name: "Demo asistentica",
+    givenName: "Nina",
+    familyName: "Pavlačić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-8": Object.freeze({
+    name: "Demo student 8",
+    givenName: "Ena",
+    familyName: "Brodarić",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-9": Object.freeze({
+    name: "Demo student 9",
+    givenName: "Filip",
+    familyName: "Mlinarić",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-10": Object.freeze({
+    name: "Demo student 10",
+    givenName: "Klara",
+    familyName: "Ožegović",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-11": Object.freeze({
+    name: "Demo student 11",
+    givenName: "Toma",
+    familyName: "Bilješko",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
   // DAN-483: the accounts of the second institution. Their names contain no
   // other account's name, so a button found by name is always one button.
   "demo-b-teacher": Object.freeze({
