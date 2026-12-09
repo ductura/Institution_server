@@ -179,6 +179,9 @@ export type {
   ReplayResolutionMark,
   ReplayResolutionReader,
   ReplayResolutionsResult,
+  ReplaySegmentSession,
+  ReplaySessionReader,
+  ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
 } from "./replay-source.ts";
@@ -377,7 +380,11 @@ export {
   type PendingReceiptObjectRead,
   type PendingReceiptObjectSource,
 } from "./receipts/index.ts";
-export { createReplayResolutionReader, createReplaySource } from "./replay-source.ts";
+export {
+  createReplayResolutionReader,
+  createReplaySessionReader,
+  createReplaySource,
+} from "./replay-source.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
