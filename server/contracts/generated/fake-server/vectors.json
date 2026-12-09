@@ -56386,7 +56386,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.256.0",
+        "apiVersion": "1.257.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -56402,7 +56402,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.256.0",
+        "apiVersion": "1.257.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -155053,6 +155053,14 @@
             "end": 95,
             "kind": "imported_file",
             "segmentRef": null
+          },
+          {
+            "blockId": "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62",
+            "start": 95,
+            "end": 120,
+            "kind": "pasted_unknown",
+            "segmentRef": null,
+            "unknownInput": true
           }
         ]
       }
@@ -155245,6 +155253,85 @@
       "body": {
         "revision": 7,
         "recorded": 3
+      }
+    }
+  },
+  {
+    "route": "work.origin-segments.post",
+    "name": "recorded-unknown-input",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "revision": 8,
+        "segments": [
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 48,
+            "kind": "typed"
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 48,
+            "end": 90,
+            "kind": "pasted_unknown",
+            "unknownInput": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "revision": 8,
+        "recorded": 2
+      }
+    }
+  },
+  {
+    "route": "work.origin-segments.post",
+    "name": "unknown-input-with-another-kind",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "revision": 8,
+        "segments": [
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 48,
+            "kind": "typed",
+            "unknownInput": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002002"
       }
     }
   },

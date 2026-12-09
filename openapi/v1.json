@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.256.0",
+    "version": "1.257.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -227157,6 +227157,11 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "unknownInput": {
+                            "description": "Since API 1.257.0: true marks a range of kind pasted_unknown whose source was not confirmed as typing, a paste, an import or the assistant; absent otherwise. Only with kind pasted_unknown and without changeId, otherwise 422.",
+                            "const": true,
+                            "type": "boolean"
                           }
                         }
                       }
@@ -227426,6 +227431,11 @@
                         "segmentRef": {
                           "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]{1,128}$",
                           "type": "string"
+                        },
+                        "unknownInput": {
+                          "description": "Since API 1.257.0: true marks a range of kind pasted_unknown whose source was not confirmed as typing, a paste, an import or the assistant; absent otherwise. Only with kind pasted_unknown and without changeId, otherwise 422.",
+                          "const": true,
+                          "type": "boolean"
                         },
                         "changeId": {
                           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",

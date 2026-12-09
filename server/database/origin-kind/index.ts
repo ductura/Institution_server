@@ -21,6 +21,9 @@ export const ORIGIN_KINDS = [
   "pasted_unknown",
 ] as const;
 export type OriginKindName = (typeof ORIGIN_KINDS)[number];
+/** The kinds of a range (ORIG-VRSTA-SRV): the six of the composition, then unknown_input. */
+export const ORIGIN_SEGMENT_KINDS = [...ORIGIN_KINDS, "unknown_input"] as const;
+export type OriginSegmentKindName = (typeof ORIGIN_SEGMENT_KINDS)[number];
 
 /** A share with the characters and the number of the recorded changes of its kind. */
 export type OriginPart = {
@@ -44,7 +47,7 @@ export type OriginSegment = {
   readonly blockId: string;
   readonly start: number;
   readonly end: number;
-  readonly kind: OriginKindName;
+  readonly kind: OriginSegmentKindName;
   readonly segmentRef: string | null;
 };
 /** A range as the owner records it; changeId links it to its origin change. */
@@ -52,7 +55,7 @@ export type OriginSegmentInput = {
   readonly blockId: string;
   readonly start: number;
   readonly end: number;
-  readonly kind: OriginKindName;
+  readonly kind: OriginSegmentKindName;
   readonly segmentRef?: string;
   readonly changeId?: string;
 };
@@ -165,7 +168,7 @@ function toSegments(rows: readonly Record<string, unknown>[]): {
   const segments = rows.map((row) => {
     const start = row.start;
     const end = row.end;
-    const kind = ORIGIN_KINDS.find((candidate) => candidate === row.kind);
+    const kind = ORIGIN_SEGMENT_KINDS.find((candidate) => candidate === row.kind);
     const ref = row.segmentRef;
     if (
       wholeOf(row.revision) !== revision ||

@@ -18,6 +18,7 @@ type Segment = {
   end: number;
   kind: string;
   segmentRef: string | null;
+  unknownInput?: true;
 };
 type Vector = {
   name: string;
@@ -46,14 +47,15 @@ let running: Running | undefined;
 const seen: (readonly unknown[] | undefined)[] = [];
 let answer: () => unknown = () => [];
 
-/** Rows as app.work_origin_segments returns them; the revision a bigint string. */
+/** Rows as app.work_origin_segments returns them; the revision a bigint string, and a
+ * range marked unknownInput stored as the kind unknown_input (ORIG-VRSTA-SRV). */
 const rowsOf = (revision: number, segments: readonly Segment[]) =>
   segments.map((s) => ({
     revision: String(revision),
     blockId: s.blockId,
     start: s.start,
     end: s.end,
-    kind: s.kind,
+    kind: s.unknownInput ? "unknown_input" : s.kind,
     segmentRef: s.segmentRef,
   }));
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
@@ -157,5 +159,42 @@ describe("work.origin-segments.get", () => {
     });
     expect(got.status).toBe(503);
     expect(await got.text()).not.toMatch(/dictated|Izmisljeni|odlomak/);
+  });
+
+  // ORIG-VRSTA-SRV: the stored kind unknown_input is read as pasted_unknown with
+  // unknownInput true, never as its own kind; a row without it keeps its old shape.
+  it("reads unknown_input as pasted_unknown with unknownInput, never as a kind", async () => {
+    answer = () => [
+      ...rowsOf(4, [{ blockId: BLOCK, start: 0, end: 9, kind: "typed", segmentRef: null }]),
+      {
+        ...rowsOf(4, [{ blockId: BLOCK, start: 9, end: 20, kind: "x", segmentRef: null }])[0],
+        kind: "unknown_input",
+      },
+      ...rowsOf(4, [
+        { blockId: BLOCK, start: 20, end: 30, kind: "pasted_unknown", segmentRef: null },
+      ]),
+    ];
+    const base = await start();
+    const got = await fetch(`${base}/works/izmisljeni-rad-0001/origin-segments`, {
+      headers: COOKIE,
+    });
+    expect(got.status).toBe(200);
+    const text = await got.text();
+    expect(text).not.toContain("unknown_input");
+    expect(JSON.parse(text)).toEqual({
+      revision: 4,
+      segments: [
+        { blockId: BLOCK, start: 0, end: 9, kind: "typed", segmentRef: null },
+        {
+          blockId: BLOCK,
+          start: 9,
+          end: 20,
+          kind: "pasted_unknown",
+          segmentRef: null,
+          unknownInput: true,
+        },
+        { blockId: BLOCK, start: 20, end: 30, kind: "pasted_unknown", segmentRef: null },
+      ],
+    });
   });
 });

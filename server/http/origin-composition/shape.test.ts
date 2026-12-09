@@ -56,8 +56,11 @@ describe("origin composition contract", () => {
       "end",
       "kind",
       "segmentRef",
+      // ORIG-VRSTA-SRV: only true, never a seventh kind.
+      "unknownInput",
     ]);
     const text = JSON.stringify(answer);
+    expect(text).not.toContain("unknown_input");
     expect(text).not.toMatch(
       /keycode|keystroke|\bkeys?\b|speed|wpm|average|median|velocity|profile|stddev|variance|author/i,
     );

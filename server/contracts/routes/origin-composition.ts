@@ -92,6 +92,22 @@ export const ORIGIN_SEGMENTS_MAX = 10_000;
 /** The end of a range, in code points of a block (exclusive). */
 export const ORIGIN_SEGMENT_END_MAX = 10_000_000;
 
+// ORIG-VRSTA-SRV (Daniel 9 Dec 2026): a range may mark text whose source was not
+// confirmed as typing, a paste, an import or the assistant: kind pasted_unknown
+// with unknownInput true, nothing else. A new optional field and not a seventh
+// kind, so a client that knows only the six kinds reads such a range as an
+// unexplained paste and never as typed (contracts:breaking). The database keeps
+// it as the kind unknown_input of evidence.origin_segment. Only ranges carry it:
+// the composition and the thresholds count evidence.origin_change, never ranges.
+
+/** Marks a pasted_unknown range whose source was not confirmed (since API 1.257.0). */
+const UnknownInput = Type.Optional(
+  Type.Literal(true, {
+    description:
+      "Since API 1.257.0: true marks a range of kind pasted_unknown whose source was not confirmed as typing, a paste, an import or the assistant; absent otherwise. Only with kind pasted_unknown and without changeId, otherwise 422.",
+  }),
+);
+
 /** A block of the document: its node id (isNodeId). */
 const BlockId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -107,6 +123,7 @@ const Segment = closed({
   kind: Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind))),
   /** The segmentRef of work.assistant-match.post for this text, or null. */
   segmentRef: Type.Union([SegmentRef, Type.Null()]),
+  unknownInput: UnknownInput,
 });
 
 export const originSegmentsGet = defineRoute({
@@ -155,6 +172,7 @@ const SegmentInput = closed({
   end: Type.Integer({ minimum: 1, maximum: ORIGIN_SEGMENT_END_MAX }),
   kind: Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind))),
   segmentRef: Type.Optional(SegmentRef),
+  unknownInput: UnknownInput,
   /** The origin change of this work the range comes from (same kind). */
   changeId: Type.Optional(
     Type.String({ pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" }),
