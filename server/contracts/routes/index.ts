@@ -451,6 +451,24 @@ export {
   workAccessGet,
 } from "./access-log.ts";
 export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";
+// PROC-DODATAK-SRV: the reception of the add-in for Word and LibreOffice.
+export {
+  ADDIN_PASTE_MAX_CHARACTERS,
+  ADDIN_RECORD_MAX_BODY_BYTES,
+  ADDIN_RECORDS_LIST_MAX,
+  ADDIN_SNAPSHOT_MAX_CHARACTERS,
+  ADDIN_TOKEN_PATTERN,
+  AddinLink,
+  addinLinkRoutes,
+  AddinPairInput,
+  AddinRecord,
+  AddinRecordInput,
+  AddinRecordSummary,
+  AddinSource,
+  PAIRING_CODE_ALPHABET,
+  PAIRING_CODE_LENGTH,
+  PAIRING_CODE_MINUTES,
+} from "./addin-link.ts";
 export {
   PRACTICE_ENTRIES_MAX,
   PRACTICE_PLACEMENTS_MAX,

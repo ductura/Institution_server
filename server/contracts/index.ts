@@ -143,6 +143,7 @@ import {
   thesisCommitteeRoutes,
   thesisOverviewRoutes,
   practiceJournalRoutes,
+  addinLinkRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -157,6 +158,20 @@ import {
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
 export { breakingChanges } from "./breaking.ts";
+// PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
+export {
+  ADDIN_RECORDS_LIST_MAX,
+  ADDIN_TOKEN_PATTERN,
+  AddinLink,
+  addinLinkRoutes,
+  AddinPairInput,
+  AddinRecord,
+  AddinRecordInput,
+  AddinRecordSummary,
+  AddinSource,
+  PAIRING_CODE_ALPHABET,
+  PAIRING_CODE_LENGTH,
+} from "./routes/index.ts";
 // SRV-ME-PINS: the rule of a pinned place, for server/me/pins.
 export {
   MePins,
@@ -573,6 +588,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...thesisCommitteeRoutes,
   ...thesisOverviewRoutes,
   ...practiceJournalRoutes,
+  ...addinLinkRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,
