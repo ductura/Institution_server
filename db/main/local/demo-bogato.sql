@@ -84,19 +84,30 @@ DECLARE
     'bachelor_thesis', 'master_thesis', 'bachelor_thesis', 'master_thesis', 'bachelor_thesis',
     'master_thesis', 'bachelor_thesis'];
   c_open_topic constant text[] := ARRAY[
-    'Izmišljeni kišni vrtovi u stambenom bloku', 'Izmišljena mreža biciklističkih staza',
-    'Izmišljeni zvučni zemljovid tržnice', 'Izmišljene klupe i boravak na trgu',
-    'Izmišljena javna rasvjeta i osjećaj sigurnosti', 'Izmišljeni krovni vrtovi škola',
-    'Izmišljene tržnice kao mjesta susreta', 'Izmišljeni pješački prijelazi uz škole',
-    'Izmišljene knjižnice kao dnevni boravak grada', 'Izmišljeni drvoredi i ljetna vrućina'];
+    'Zapis procesa pisanja kao potpora učenju', 'Ductura i prijava preko AAI@EduHr',
+    'Pregled radova nastavnika u Ducturi', 'Pravila o AI pomoćniku po kolegiju u Ducturi',
+    'Mentorstvo završnih radova u Ducturi', 'Predaja rada i potvrda primitka u Ducturi',
+    'Ankete u Ducturi kao alat nastave', 'Izvori i citiranje u uređivaču Ducture',
+    'Ductura na izmišljenom fakultetu: prvi semestar', 'Pristup iz odnosa: kolegij, zadatak i mentorstvo'];
   -- Thesis progress, by student index: topic title, target state.
   c_thesis_student constant integer[] := ARRAY[9, 13, 15, 18, 20, 10];
   c_thesis_target constant text[] := ARRAY['defense_scheduled', 'submitted_to_office', 'defended',
     'proposed', 'defense_scheduled', 'proposed'];
   c_thesis_title constant text[] := ARRAY[
-    'Krovni vrtovi triju izmišljenih škola', 'Kišni vrtovi izmišljenog stambenog bloka',
-    'Zvučni zemljovid izmišljene tržnice', 'Tržnica kao izmišljeno mjesto susreta',
-    'Knjižnica kao izmišljeni dnevni boravak grada', 'Izmišljeni parkovi uz rijeku i njihovi korisnici'];
+    'Ductura i zapis procesa pisanja studentskih radova', 'Mentorstvo završnog rada u Ducturi',
+    'Pravila o AI pomoćniku u Ducturi: od fakulteta do zadatka', 'Predaja i pregled radova u Ducturi',
+    'Ductura kao zajednički prostor studenta i mentora', 'Uvođenje Ducture na izmišljenom fakultetu'];
+  -- The assignment of each course: a paper about Ductura (odd: seminar paper,
+  -- even: short paper).
+  c_assignment_title constant text[] := ARRAY[
+    'Seminarski rad: jasna pravila o AI pomoćniku u zadatku', 'Kratki osvrt: prijava u Ducturu preko AAI@EduHr',
+    'Seminarski rad: zapis procesa pisanja u Ducturi', 'Kratki osvrt: predaja rada i potvrda primitka',
+    'Seminarski rad: kako nastavnik u Ducturi pregledava radove', 'Kratki osvrt: rokovi i produljenja u Ducturi',
+    'Seminarski rad: mentorstvo završnog rada u Ducturi', 'Kratki osvrt: izvori i citiranje u uređivaču Ducture',
+    'Seminarski rad: Ductura kao zajednički prostor studenta i nastavnika', 'Kratki osvrt: ankete u Ducturi',
+    'Seminarski rad: u Ducturi pristup nastaje iz odnosa, ne iz uloge', 'Kratki osvrt: uvoz teksta u uređivač Ducture',
+    'Seminarski rad: pravila fakulteta o AI pomoćniku u Ducturi', 'Kratki osvrt: komentari mentora i dorada rada',
+    'Seminarski rad: kako Ductura čuva podatke studenata', 'Kratki osvrt: prvi tjedan s Ducturom na kolegiju'];
   v_institution uuid;
   v_n integer;
   v_tokens text[] := ARRAY[]::text[];
@@ -191,8 +202,9 @@ BEGIN
     PERFORM set_config('app.session_token', v_tokens[c_holders[i]], true);
     v_assignments := v_assignments || institution.create_assignment(
       v_courses[i], ('b09a0000-0000-4000-8000-0000000000' || lpad(i::text, 2, '0'))::uuid,
-      CASE WHEN i % 2 = 0 THEN 'Kratki osvrt: ' ELSE 'Seminarski rad: ' END || lower(substr(c_courses[i], 12)),
-      'Napiši izmišljeni rad na temu kolegija i osloni se na najmanje dva izvora. '
+      c_assignment_title[i],
+      'Napiši rad o Ducturi na zadanu temu: što Ductura nudi studentima i nastavnicima i kako se '
+        || 'koristi na kolegiju. Osloni se na najmanje dva izvora. '
         || 'Kolegij, zadatak i tekst su izmišljeni i služe samo za demo.',
       CASE WHEN i % 2 = 0 THEN 'short_paper' ELSE 'seminar_paper' END,
       '2026-10-05 08:00:00+02',
@@ -206,8 +218,8 @@ BEGIN
   END LOOP;
   PERFORM set_config('app.session_token', v_tokens[2], true);
   PERFORM institution.create_assignment(
-    v_courses[1], 'b09a0000-0000-4000-8000-000000000101', 'Esej: izmišljeni grad za deset godina',
-    'Opiši kako bi izmišljeni grad mogao izgledati za deset godina. Tekst je izmišljen i služi samo za demo.',
+    v_courses[1], 'b09a0000-0000-4000-8000-000000000101', 'Esej: Ductura za deset godina',
+    'Opiši kako bi Ductura mogla izgledati i što bi mogla nuditi za deset godina. Tekst je izmišljen i služi samo za demo.',
     'seminar_paper', '2026-11-02 08:00:00+01', '2027-01-29 23:59:00+01', 'partially_allowed',
     ARRAY['proofreading'], 'basic', false, 2000, 3000, 1);
 
@@ -322,7 +334,8 @@ BEGIN
     IF v_state = 'none' THEN
       SELECT t.state, t.version INTO v_state, v_version
         FROM app.set_work_thesis_topic(v_document, c_thesis_title[i],
-               'Izmišljeni sažetak teme: rad opisuje izmišljeni primjer i služi samo za demo.') t;
+               'Izmišljeni sažetak teme: rad opisuje kako Ductura podržava pisanje, predaju i pregled '
+                 || 'radova; služi samo za demo.') t;
     END IF;
     IF c_thesis_target[i] <> 'proposed' THEN
       PERFORM set_config('app.session_token', v_tokens[v_mentor_index], true);
