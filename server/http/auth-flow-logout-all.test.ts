@@ -166,6 +166,24 @@ describe("POST /api/v1/auth/logout-all", () => {
     expect(errors).toHaveBeenCalledWith("login failed", "logout_all", "Error:57P01");
   });
 
+  // SIG-ODJAVA-SRV: local data is dropped with a sign-out that happened, never with a refusal.
+  it("SIG-ODJAVA-SRV: Clear-Site-Data only on the 303, not on 403 or 503; 503 queues no retry", async () => {
+    deps.retryClose = vi.fn();
+    const signedOut = await post();
+    expect(signedOut.status).toBe(303);
+    expect(signedOut.headers.get("clear-site-data")).toBe('"storage"');
+    const refused = await post({ origin: "https://napadac.test" });
+    expect(refused.status).toBe(403);
+    expect(refused.headers.get("clear-site-data")).toBeNull();
+    deps.closeAllSessions.mockRejectedValueOnce(
+      Object.assign(new Error("down"), { code: "ECONNREFUSED" }),
+    );
+    const unavailable = await post();
+    expect(unavailable.status).toBe(503);
+    expect(unavailable.headers.get("clear-site-data")).toBeNull();
+    expect(deps.retryClose).not.toHaveBeenCalled();
+  });
+
   it("without a session cookie runs no query and answers the same way", async () => {
     const response = await post(SAME_ORIGIN, null);
     expect(deps.closeAllSessions).not.toHaveBeenCalled();

@@ -31,6 +31,8 @@ Pet alarma (e-pošta i push) navodi §4.9; [OPERATIONS.md](../OPERATIONS.md) ih 
 
 Kanal 1 ne zamjenjuje nijedan od njih: javlja greške koda, ne stanje infrastrukture.
 
+Uz njih, zapisi razine `error` u logu koje treba pratiti dok ne dobiju svoj kanal (SIG-ODJAVA-SRV): `session_close_failed` (odjava nije zatvorila sesiju u bazi; slijedi ponovni pokušaj), `session_close_abandoned` (ponovni pokušaji su iscrpljeni) i `session_close_retry_dropped` (red ponovnih pokušaja je pun).
+
 ## 4. Što ostaje Danielu
 
 - račun GlitchTip EU ili Sentry i projekt;
