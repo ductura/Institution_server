@@ -777,6 +777,17 @@ export {
   type PassingRulesInput,
 } from "./course-passing-rules/index.ts";
 export {
+  type CourseWeek,
+  type CourseWeekInput,
+  type CourseWeekMaterialFile,
+  type CourseWeekMaterialFileResult,
+  type CourseWeekMaterialInput,
+  type CourseWeeklyPlan,
+  type CourseWeeklyPlanPort,
+  type CourseWeeklyPlanResult,
+  createCourseWeeklyPlanPort,
+} from "./course-weekly-plan/index.ts";
+export {
   createLateSubmissionPort,
   type LateSubmissionPort,
   type LateSubmissionSetting,
