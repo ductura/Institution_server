@@ -1002,6 +1002,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
   },
+  // SRV-INFRA-METRIKE (Daniel 10. 12. 2026.): the infrastructure view behind
+  // the permission infrastructure; no Ductus route.
+  "app/api/infrastructure/metrics/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602496949",
+  },
   // SRV-1906 (plan P-D6): the operator's pilot numbers; no Ductus route.
   "app/api/ops/pilot-metrics/route.ts": {
     methods: ["GET"],
@@ -1170,6 +1176,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/submissions/[submissionId]/portable-record/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7069253604",
+  },
+  // NF-S-EVID-IZVOZ-SRV (Ductus#2064 c.7600737949): the student's own evidence up to the last confirmed revision, any time; Ductus has no such route.
+  "app/api/student/works/[documentId]/evidence-export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7600737949",
   },
   // SRV-1807 (plan M8.6, Ductus#2052 c.7069763588): the 24 hour link to the export package and the confirmation for the registrar; Ductus has no such route.
   "app/api/student/submissions/[submissionId]/package-link/route.ts": {

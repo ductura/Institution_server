@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, HealthReport, WithActor } from "../../database/index.ts";
 import { createActionRecorder } from "../../log/index.ts";
+import { deviceLabel } from "../../session/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createNetworkToolsRoutesFor } from "./index.ts";
@@ -248,6 +249,8 @@ it("runs a connection check: recorded before the check, finished with the unreac
       subjectId: RUN_ID,
       requestId: REQUEST_ID,
       sessionId: null,
+      // KONZ-UREDJAJ-SRV: the device of the presented session, issued by the server.
+      deviceLabel: deviceLabel(TOKEN),
     },
   ]);
 });

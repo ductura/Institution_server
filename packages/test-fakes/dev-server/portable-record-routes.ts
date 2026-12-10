@@ -35,4 +35,27 @@ export const PORTABLE_RECORD_HANDLERS: Handlers = {
       },
     };
   },
+  // NF-S-EVID-IZVOZ-SRV: the evidence export of a work, only for the student
+  // who owns it; anyone else (a teacher of the work too) and an unknown work
+  // the same 404. The fake keeps no segments, so it answers the headers of the
+  // ZIP without its bytes; the real ZIP is built and checked by
+  // server/evidence/evidence-export.
+  "student.evidence-export.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.documentId === params.documentId && item.studentId === account.id,
+    );
+    if (work === undefined) return { error: "not_found" };
+    return {
+      status: 200,
+      headers: {
+        "content-type": "application/zip",
+        "content-disposition": 'attachment; filename="evidencija-rada.zip"',
+        "cache-control": "private, no-store",
+        "x-content-sha256": createHash("sha256")
+          .update(`evidencija-rada-${work.documentId}`)
+          .digest("hex"),
+      },
+    };
+  },
 };

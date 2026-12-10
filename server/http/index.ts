@@ -91,6 +91,11 @@ export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
+export {
+  createInfrastructureHostSampler,
+  createInfrastructureMetricsRoute,
+  createInfrastructureMetricsRouteFor,
+} from "./infrastructure-metrics/index.ts";
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
@@ -562,6 +567,10 @@ export {
 export {
   createPortableRecordRoute,
   createPortableRecordRouteFor,
+} from "./portable-record/index.ts";
+export {
+  createEvidenceExportRoute,
+  createEvidenceExportRouteFor,
 } from "./portable-record/index.ts";
 export { createWorkVersionRouteFor } from "./time-machine/index.ts";
 export { createWorkCompareRoute, createWorkCompareRouteFor } from "./work-compare/index.ts";

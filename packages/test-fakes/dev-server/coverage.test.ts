@@ -1980,6 +1980,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  // NF-S-EVID-IZVOZ-SRV: the owner's evidence export of the seeded work.
+  "student.evidence-export.get": {
+    request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
+  },
   // SRV-1807: the same pinned submission id; the link is asked for, then followed.
   "student.submission-package-link.post": {
     before: SUBMIT_STEPS,
@@ -2225,6 +2229,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
+  },
+  // SRV-INFRA-METRIKE: the same grant, then the view of the last hour.
+  "infrastructure.metrics.get": {
+    before: [
+      {
+        path: "/api/v1/ops/infrastructure-permissions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { userId: IDS.operator },
+      },
+    ],
+    request: { path: "/api/v1/infrastructure/metrics?range=1h", as: "operater" },
   },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {

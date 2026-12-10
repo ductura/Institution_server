@@ -32,7 +32,7 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder, LogWriter } from "../../log/index.ts";
-import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
+import { deviceLabel, liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
   INSTITUTION_BODY_TIMEOUT_MS,
@@ -272,6 +272,8 @@ function runRoute(options: NetworkToolsOptions): Route {
             subjectKind: "network_tool_run",
             subjectId: begun.runId,
             requestId: requestIdOf(response),
+            // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
+            deviceLabel: deviceLabel(read.token),
           });
           if (options.log !== undefined) {
             const log = options.log;

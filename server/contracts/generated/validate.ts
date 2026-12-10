@@ -495,6 +495,13 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "infrastructure.metrics.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['range'] !== undefined ? ((((value['range'] === '5m')) || ((value['range'] === '15m')) || ((value['range'] === '1h')))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['range'].includes(key))
+    )
+  }),
   "infrastructure.permission.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2947,6 +2954,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['code'] === 'string') &&
       value['code'].length <= 64 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.evidence-export.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      value['documentId'].length <= 256 &&
+      value['documentId'].length >= 1 &&
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
