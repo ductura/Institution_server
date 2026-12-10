@@ -20,6 +20,8 @@ const ACCOUNT = "00000000-0000-4000-8000-0000000000a1";
 const SUBJECT = "00000000-0000-4000-8000-0000000000b1";
 const REQUEST = "00000000-0000-4000-8000-0000000000c1";
 const SESSION = "00000000-0000-4000-8000-0000000000d1";
+// KONZ-UREDJAJ-SRV: the shape server/session deviceLabel gives (version 8).
+const DEVICE = "00000000-0000-8000-8000-0000000000e1";
 
 let fake: FakeLogDatabase;
 /** The logs database port as the server holds it: every query as ductus_logs_writer. */
@@ -98,5 +100,43 @@ describe("public.action_record through actionRecordStoreFor", () => {
     await expect(
       actionRecordStoreFor(asWriter).append({ ...unchecked, action: "login_succeeded" }),
     ).rejects.toThrow(/action_record_session/u);
+  });
+});
+
+describe("the device label of an action record (KONZ-UREDJAJ-SRV)", () => {
+  it("the writer stores it, the operator reads it next to the session, and the chain covers it", async () => {
+    const store = actionRecordStoreFor(asWriter);
+    const checked = checkActionRecord({ ...recordFor("logout"), deviceLabel: DEVICE });
+    expect(checked.ok).toBe(true);
+    await store.append((checked as { value: ActionRecordRow }).value);
+    const rows = await asReader<{ action: string; sessionId: string; deviceLabel: string | null }>(
+      `SELECT action, session_id AS "sessionId", device_label AS "deviceLabel" FROM ${window} ORDER BY seq`,
+    );
+    expect(rows.at(-1)).toEqual({ action: "logout", sessionId: SESSION, deviceLabel: DEVICE });
+    // Rows without a label (all earlier ones) keep their digest; the new one verifies.
+    expect(rows.some((row) => row.deviceLabel === null)).toBe(true);
+    expect(await asReader("SELECT * FROM public.action_record_chain_verify()")).toEqual([]);
+  });
+
+  it("the digest changes with the label, so a label cannot be swapped unseen", async () => {
+    // The body of the stored row, and of the same row with its label taken away.
+    const [row] = (
+      await fake.db.query<{ withLabel: string; withoutLabel: string }>(
+        `SELECT public.action_record_body(r)::text AS "withLabel",
+                public.action_record_body(ROW(r.id, r.at, r.actor_kind, r.actor_id, r.actor_role,
+                  r.system_job, r.action, r.subject_kind, r.subject_id, r.request_id, r.session_id,
+                  r.seq, r.prev_hash, r.hash, NULL)::public.action_record)::text AS "withoutLabel"
+           FROM public.action_record r WHERE r.device_label IS NOT NULL LIMIT 1`,
+      )
+    ).rows;
+    expect(row?.withLabel).toContain(DEVICE);
+    expect(row?.withoutLabel).not.toContain("deviceLabel");
+  });
+
+  it("the database refuses a label on a job of the system, which the checker never builds", async () => {
+    const job = (checkActionRecord(recordFor("job_completed")) as { value: ActionRecordRow }).value;
+    await expect(
+      actionRecordStoreFor(asWriter).append({ ...job, deviceLabel: DEVICE }),
+    ).rejects.toThrow(/action_record_device/u);
   });
 });

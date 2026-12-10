@@ -32,7 +32,7 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder, LogWriter } from "../../log/index.ts";
-import { liveSessionTokenFromCookie } from "../../session/index.ts";
+import { deviceLabel, liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
   INSTITUTION_BODY_TIMEOUT_MS,
@@ -211,6 +211,8 @@ function changeRoute(
             subjectKind: "infrastructure_permission",
             subjectId: result.permissionId,
             requestId: requestIdOf(response),
+            // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
+            deviceLabel: deviceLabel(read.token),
           });
         }
         if (sent && result.changed && result.permissionId !== null && options.log !== undefined) {
