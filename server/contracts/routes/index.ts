@@ -565,6 +565,20 @@ export {
   peerReviewRoutes,
   studentPeerReviewPost,
 } from "./peer-review.ts";
+// SRV-SLIKA: the signed-in person's own profile photo.
+export {
+  PROFILE_PHOTO_MAX_BASE64,
+  PROFILE_PHOTO_MAX_BODY_BYTES,
+  PROFILE_PHOTO_MAX_BYTES,
+  PROFILE_PHOTO_MAX_PIXELS,
+  PROFILE_PHOTO_PATH,
+  ProfilePhoto,
+  profilePhotoDelete,
+  profilePhotoGet,
+  profilePhotoImageGet,
+  profilePhotoPut,
+  profilePhotoRoutes,
+} from "./profile-photo.ts";
 // SRV-STANJE-APP: the application switch, read by anyone, switched by an operator.
 export {
   APP_STATE_CACHE_MS,
