@@ -7,11 +7,17 @@
 // and assignments) are used.
 import { readFileSync } from "node:fs";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import type { WithActor } from "../../database/index.ts";
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  type Running,
+  startServer,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createDeadlineExtensionRoutesFor } from "./index.ts";
 
@@ -41,6 +47,9 @@ type Body = { request: Request; requests: Request[] };
 let db: TestDatabase;
 let server: Running | undefined;
 let base = "";
+let recordTeaching = vi.fn<TeachingRecord>();
+const recorded = () => recordTeaching.mock.calls.map((call) => call.slice(2));
+const DEADLINE_CHANGED = ["deadline_changed", "assignment", Z1];
 
 // Fixture writes and reads share the rollback-only test transaction.
 const withActor: WithActor = async (token, run) => {
@@ -59,6 +68,7 @@ const withActor: WithActor = async (token, run) => {
 };
 
 beforeEach(async () => {
+  recordTeaching = vi.fn<TeachingRecord>();
   db = await createTestDatabase("main", { authority: true });
   await db.exec(institution);
   server = await startServer({
@@ -66,7 +76,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createDeadlineExtensionRoutesFor({ withActor }),
+    routes: createDeadlineExtensionRoutesFor({ withActor }, recordTeaching),
   });
   base = `http://127.0.0.1:${server.port}/api/v1`;
 });
@@ -172,6 +182,9 @@ describe("deadline requests over the real database", () => {
     expect(decided.status).toBe(200);
     expect(decided.body.request).toMatchObject({ state: "approved", response: "U redu." });
     expect(decided.body.request.recordId).toMatch(/^[0-9a-f-]{36}$/u);
+    // KONZ-NASTAVA-SRV: asking, listing and the approval: only the approval is recorded.
+    expect(recorded()).toEqual([DEADLINE_CHANGED]);
+    expect(recordTeaching.mock.calls[0]?.[0]).toEqual(expect.any(String));
 
     // The same record a manual extension makes: Ana's deadline moves, Dora's does not.
     expect(await dueOf("ana")).toBe(proposed);
@@ -191,6 +204,7 @@ describe("deadline requests over the real database", () => {
       409,
     );
     expect((await withdraw("ana", Z1, made.body.request.id)).status).toBe(409);
+    expect(recorded()).toEqual([DEADLINE_CHANGED]); // the refused decision adds nothing
   });
 
   it("a declined request changes nothing; a late-submission approval makes the exception", async () => {
@@ -215,12 +229,14 @@ describe("deadline requests over the real database", () => {
         .body.request,
     ).toMatchObject({ state: "declined", response: "Ne.", recordId: null });
     expect(await dueOf("ana")).toBe(await dueOf("dora"));
+    expect(recordTeaching).not.toHaveBeenCalled(); // a decline moves no deadline
 
     const approved = await decide("vesna", Z1, late.body.request.id, {
       decision: "approve",
       reasonId: "technical",
     });
     expect(approved.status).toBe(200);
+    expect(recorded()).toEqual([DEADLINE_CHANGED]);
     expect(await counts()).toEqual({ requests: 2, extensions: 0, exceptions: 1 });
     const exception = await call(
       "ana",
@@ -240,6 +256,7 @@ describe("deadline requests over the real database", () => {
       reasonId: "agreement",
     });
     expect(manual.status).toBe(201);
+    expect(recorded()).toEqual([DEADLINE_CHANGED]); // the manual extension
     expect(
       (
         await decide("vesna", Z1, made.body.request.id, {
@@ -248,6 +265,7 @@ describe("deadline requests over the real database", () => {
         })
       ).status,
     ).toBe(422);
+    expect(recorded()).toEqual([DEADLINE_CHANGED]); // the refused approval adds nothing
     expect((await own("ana", Z1)).body.requests[0]?.state).toBe("pending");
     expect(await counts()).toEqual({ requests: 1, extensions: 1, exceptions: 0 });
   });
@@ -263,6 +281,7 @@ describe("deadline requests over the real database", () => {
     expect(gone.body.request.decidedAt).not.toBeNull();
     expect((await withdraw("ana", Z1, made.body.request.id)).status).toBe(409);
     expect((await withdraw("ana", Z1, NONE)).status).toBe(404);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("everyone without the relation reads and changes nothing: the same 404", async () => {
@@ -301,6 +320,7 @@ describe("deadline requests over the real database", () => {
     expect((await decide("vesna", Z3, id, { decision: "decline" })).status).toBe(404);
     expect(await counts()).toEqual({ requests: 1, extensions: 0, exceptions: 0 });
     expect((await own("ana", Z1)).body.requests[0]?.state).toBe("pending");
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("bad input is 422 and writes nothing", async () => {
@@ -331,5 +351,6 @@ describe("deadline requests over the real database", () => {
       expect((await decide("vesna", Z1, made.body.request.id, bad)).status).toBe(422);
     }
     expect((await own("ana", Z1)).body.requests[0]?.state).toBe("pending");
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 });

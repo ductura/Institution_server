@@ -8,7 +8,13 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { CourseCopy } from "../../database/index.ts";
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  type Running,
+  startServer,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createCourseCopyRoute } from "./index.ts";
 
@@ -37,6 +43,11 @@ const COPY = VECTORS.find((v) => v.name === "copy")!;
 
 let running: Running | undefined;
 const calls: unknown[][] = [];
+// KONZ-NASTAVA-SRV: what the route handed the action record (action, kind, subjects).
+const recorded: unknown[][] = [];
+const recordTeaching: TeachingRecord = (...args) => {
+  recorded.push(args.slice(2));
+};
 let copy: () => Promise<unknown> = async () => ({ status: "not_found" });
 
 async function start(): Promise<string> {
@@ -48,13 +59,14 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: [createCourseCopyRoute(port)],
+    routes: [createCourseCopyRoute(port, recordTeaching)],
   });
   return `http://127.0.0.1:${running.port}/api/v1/teacher/courses`;
 }
 
 afterEach(async () => {
   calls.length = 0;
+  recorded.length = 0;
   copy = async () => ({ status: "not_found" });
   await running?.close();
   running = undefined;
@@ -111,8 +123,12 @@ describe("teacher.course-assignments-copy.post", () => {
     if (v.response.status < 300) {
       expect(body).toEqual(v.response.body);
       expect(got.headers.get("cache-control")).toBe("no-store");
+      // Each copy is a new assignment: one assignment_created per new id, none for no copy.
+      const ids = (v.response.body.copies as { id: string }[]).map(({ id }) => id);
+      expect(recorded).toEqual(ids.length > 0 ? [["assignment_created", "assignment", ids]] : []);
     } else {
       expect(body).toEqual({ ...v.response.body, requestId: got.headers.get("x-request-id") });
+      expect(recorded).toEqual([]);
     }
     if (BEFORE_PORT.includes(name) || v.response.status === 415 || v.response.status === 400) {
       expect(calls).toEqual([]);

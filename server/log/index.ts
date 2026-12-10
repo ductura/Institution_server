@@ -88,6 +88,8 @@ export {
   ACTION_RECORD_SESSION_ACTIONS,
   ACTION_RECORD_SUBJECT_KINDS,
   ACTION_RECORD_SYSTEM_JOBS,
+  ACTION_RECORD_TEACHING_ACTIONS,
+  ACTION_RECORD_TEACHING_SUBJECT_KINDS,
   actionRecorderFor,
   actionRecordStoreFor,
   checkActionRecord,
@@ -97,4 +99,6 @@ export {
   type ActionRecordResult,
   type ActionRecordRow,
   type ActionRecordStore,
+  type ActionRecordTeachingAction,
+  type ActionRecordTeachingSubjectKind,
 } from "./action-record.ts";

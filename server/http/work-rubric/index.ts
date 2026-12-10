@@ -17,6 +17,7 @@ import {
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -25,6 +26,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 const LIST = ROUTES.find((route) => route.id === "teacher.work-rubric.get")!;
@@ -70,7 +72,19 @@ function unavailable(response: Parameters<typeof sendProblem>[0], id: string, er
   sendProblem(response, 503, "unavailable");
 }
 
-export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
+/** grade_given for a first level, grade_changed for another or no level after one, else nothing. */
+export function gradeActionOf(
+  previous: WorkRubricLevel | null,
+  saved: WorkRubricLevel | null,
+): "grade_given" | "grade_changed" | null {
+  if (previous === saved) return null;
+  return previous === null ? "grade_given" : "grade_changed";
+}
+
+export function createWorkRubricRoutesFor(
+  { withActor }: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   const rubric = createWorkRubric(withActor);
   const publication = createExerciseRubricPublication(withActor);
   return [
@@ -149,6 +163,10 @@ export function createWorkRubricRoutesFor({ withActor }: { withActor: WithActor 
         }
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
+        // KONZ-NASTAVA-SRV: the first level of a criterion is a grade given; any later
+        // change or removal of it a grade changed; a note alone is no grade.
+        const gradeAction = gradeActionOf(result.previousLevel, saved);
+        if (gradeAction !== null) recordTeaching(token, response, gradeAction, "work", documentId);
       },
     },
     {
