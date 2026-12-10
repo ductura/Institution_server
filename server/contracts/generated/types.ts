@@ -1065,6 +1065,20 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "submission_received" | "revision_sent" | "mentorship_requested"; "targetId": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "ops.app-state.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "current": { "state": "running" | "stopped"; "message": string | null; "changedAt": string | null }; "changes": ({ "changeId": number; "state": "running" | "stopped"; "message": string | null; "reason": string; "changedAt": string; "actorId": string; "actorInstitutionId": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "ops.app-state.put": {
+    params: undefined;
+    query: undefined;
+    body: { "state": "running" | "stopped"; "reason": string; "message"?: string | null };
+    success: { status: 200; body: { "change": { "changeId": number; "state": "running" | "stopped"; "message": string | null; "reason": string; "changedAt": string; "actorId": string; "actorInstitutionId": string } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "unavailable";
+  };
   "ops.events.get": {
     params: undefined;
     query: { "from": string; "to": string; "after"?: string };
@@ -1148,6 +1162,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "allocations": ({ "reviewId": string | null; "reviewer": { "id": string; "givenName": string; "familyName": string }; "author": { "id": string; "givenName": string; "familyName": string }; "state": "pending" | "submitted" | "withdrawn" })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "platform.app-state.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "state": "running" | "stopped"; "message": string | null; "changedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "invalid_input" | "unavailable";
   };
   "platform.health.get": {
     params: undefined;

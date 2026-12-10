@@ -1,0 +1,155 @@
+{
+  "route": "ops.app-state.get",
+  "vectors": [
+    {
+      "name": "log",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "current": {
+            "state": "stopped",
+            "message": "Nadogradnja sustava, vraćamo se u 18:00.",
+            "changedAt": "2026-12-10T16:30:00.000Z"
+          },
+          "changes": [
+            {
+              "changeId": 2,
+              "state": "stopped",
+              "message": "Nadogradnja sustava, vraćamo se u 18:00.",
+              "reason": "Planirana nadogradnja baze.",
+              "changedAt": "2026-12-10T16:30:00.000Z",
+              "actorId": "0a000000-0000-4000-8000-000000000071",
+              "actorInstitutionId": "0a000000-0000-4000-8000-000000000001"
+            },
+            {
+              "changeId": 1,
+              "state": "running",
+              "message": null,
+              "reason": "Pokretanje pilota.",
+              "changedAt": "2026-12-01T08:00:00.000Z",
+              "actorId": "0a000000-0000-4000-8000-000000000071",
+              "actorInstitutionId": "0a000000-0000-4000-8000-000000000001"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty-log",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "current": {
+            "state": "running",
+            "message": null,
+            "changedAt": null
+          },
+          "changes": []
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0005a1000001"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0005a1000002"
+        }
+      }
+    },
+    {
+      "name": "query-refused",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "x": "1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0005a1000003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0005a1000004"
+        }
+      }
+    }
+  ]
+}
