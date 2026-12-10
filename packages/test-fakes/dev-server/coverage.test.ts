@@ -2930,6 +2930,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { kinds: ["deadline_reminder"] },
     },
   },
+  // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
+  "notifications.work-events.list.get": {
+    request: { path: "/api/v1/notifications/work-events", as: "nastavnik" },
+  },
+  "notifications.muted-kinds-all.get": {
+    request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
+  },
+  "notifications.muted-kinds-all.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/notifications/muted-kinds/all",
+      as: "nastavnik",
+      body: { kinds: ["submission_received", "deadline_reminder"] },
+    },
+  },
   "work.direct-edit.get": {
     before: [
       {

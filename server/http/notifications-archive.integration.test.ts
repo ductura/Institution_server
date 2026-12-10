@@ -44,6 +44,9 @@ const ROUTES = [
   { id: "notifications.snooze.post", method: "POST", path: (id = "") => `/${id}/snooze` },
   { id: "notifications.muted-kinds.get", method: "GET", path: () => "/muted-kinds" },
   { id: "notifications.muted-kinds.put", method: "PUT", path: () => "/muted-kinds" },
+  // NF-N-OBAV-SRV: the same pair over every kind.
+  { id: "notifications.muted-kinds-all.get", method: "GET", path: () => "/muted-kinds/all" },
+  { id: "notifications.muted-kinds-all.put", method: "PUT", path: () => "/muted-kinds/all" },
 ] as const;
 const ID = "00000000-0000-4000-8000-000000002301";
 const TOKEN = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
@@ -73,6 +76,8 @@ async function start(): Promise<string> {
       snooze: record("snooze"),
       mutedKinds: record("mutedKinds"),
       setMutedKinds: record("setMutedKinds"),
+      mutedKindsAll: record("mutedKindsAll"),
+      setMutedKindsAll: record("setMutedKindsAll"),
     } as never),
   });
   return `http://127.0.0.1:${running.port}/api/v1/notifications`;
@@ -246,5 +251,53 @@ describe("the muted kinds", () => {
     const base = await start();
     const got = await fetch(`${base}/muted-kinds`, { headers: HEADERS });
     expect(got.status).toBe(503);
+  });
+});
+
+// NF-N-OBAV-SRV: the published pair answers only the published kinds; the -all pair every kind.
+describe("the muted kinds over every kind", () => {
+  it("the -all pair goes to its own port and answers the newer kinds", async () => {
+    reply = async () => ({ status: "read", kinds: ["deadline_reminder", "revision_sent"] });
+    const base = await start();
+    const got = await fetch(`${base}/muted-kinds/all`, { headers: HEADERS });
+    expect(got.status).toBe(200);
+    expect(await got.json()).toEqual({ kinds: ["deadline_reminder", "revision_sent"] });
+    const put = await fetch(`${base}/muted-kinds/all`, {
+      method: "PUT",
+      headers: HEADERS,
+      body: JSON.stringify({ kinds: ["revision_sent", "deadline_reminder"] }),
+    });
+    expect(put.status).toBe(200);
+    expect(calls).toEqual([
+      ["mutedKindsAll", TOKEN],
+      ["setMutedKindsAll", TOKEN, ["revision_sent", "deadline_reminder"]],
+    ]);
+  });
+
+  it("the published pair refuses a newer kind before the port and never lets one out", async () => {
+    reply = async () => ({ status: "read", kinds: ["submission_received"] });
+    const base = await start();
+    const put = await fetch(`${base}/muted-kinds`, {
+      method: "PUT",
+      headers: HEADERS,
+      body: JSON.stringify({ kinds: ["submission_received"] }),
+    });
+    expect(put.status).toBe(422);
+    expect(calls).toEqual([]);
+    // An answer with a newer kind is outside the published contract: 503, never sent.
+    expect((await fetch(`${base}/muted-kinds`, { headers: HEADERS })).status).toBe(503);
+  });
+
+  it("the -all pair refuses an unknown kind and one named twice before the port", async () => {
+    const base = await start();
+    for (const kinds of [["email_digest"], ["revision_sent", "revision_sent"]]) {
+      const put = await fetch(`${base}/muted-kinds/all`, {
+        method: "PUT",
+        headers: HEADERS,
+        body: JSON.stringify({ kinds }),
+      });
+      expect(put.status).toBe(422);
+    }
+    expect(calls).toEqual([]);
   });
 });

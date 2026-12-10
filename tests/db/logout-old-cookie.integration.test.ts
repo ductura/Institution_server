@@ -648,6 +648,25 @@ const SESSION_ROUTES = {
     body: () => ({ kinds: [] }),
     live: 200,
   },
+  // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
+  "notifications.work-events.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/work-events",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds-all.get": {
+    method: "GET",
+    path: "/api/v1/notifications/muted-kinds/all",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds-all.put": {
+    method: "PUT",
+    path: "/api/v1/notifications/muted-kinds/all",
+    body: () => ({ kinds: [] }),
+    live: 200,
+  },
   // SRV-1703: a work it may not teach, a draft or an entry that is not its own, and a student asking for a bank are all 404.
   "work.comment-drafts.get": {
     method: "GET",

@@ -1868,6 +1868,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "notifications.muted-kinds-all.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['kinds']) &&
+      value['kinds'].length <= 14 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'comment_posted')) || ((value === 'assignment_version')) || ((value === 'submission_recorded')) || ((value === 'course_handover')) || ((value === 'deadline_reminder')) || ((value === 'returned_for_revision')) || ((value === 'mentorship_opened')) || ((value === 'message_posted')) || ((value === 'slot_requested')) || ((value === 'slot_proposed')) || ((value === 'questionnaire_opened')) || ((value === 'submission_received')) || ((value === 'revision_sent')) || ((value === 'mentorship_requested')))))) { return false }; return true; })(value['kinds']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "notifications.muted-kinds.put:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1938,6 +1947,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['until'] === 'string') &&
       local0.test(value['until']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "notifications.work-events.list.get:query": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['before'] !== undefined ? ((typeof value['before'] === 'string') && local0.test(value['before'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['before'].includes(key))
     )
   }
   })(),
