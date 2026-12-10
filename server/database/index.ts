@@ -559,6 +559,14 @@ export {
   type PortableRecordReader,
   type PortableRecordRows,
 } from "./portable-record/index.ts";
+// NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
+export {
+  createEvidenceExportReader,
+  type EvidenceExportReader,
+  type EvidenceExportSegmentRow,
+  type EvidenceExportSource,
+  type EvidenceExportSourceRead,
+} from "./evidence-export/index.ts";
 export {
   createConsultationRecords,
   isCalendarDate,

@@ -1,0 +1,298 @@
+// NF-S-EVID-IZVOZ-SRV acceptance: the export before a submission passes the
+// same signature check as the record after it (receipt v2 under the domain's
+// receipt keys) and the same offline chain check, which replays it to the
+// last segment's document (scripts/evidence-verify --chain); it says it is
+// not a submission; it carries no time finer than a minute and no time per
+// change (PRODUCT §5 rule 4, §9); and one changed byte, a foreign key or a
+// manifest that claims a submission fails. Invented data only
+// (export.fixture.ts).
+import { createHash } from "node:crypto";
+
+import { describe, expect, it } from "vitest";
+
+import { runChainVerify } from "../../../scripts/evidence-verify/chain.ts";
+import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
+
+import { buildEvidenceExport, type EvidenceExportInput } from "./build.ts";
+import { makeSigner, NOTICE, signedRecord } from "./export.fixture.ts";
+import { EVIDENCE_EXPORT_FILES as FILES, segmentFileName } from "./format.ts";
+import { readEvidenceExport, type EvidenceExportDeps } from "./service.ts";
+import { verifyEvidenceExport } from "./verify.ts";
+
+const utf8 = new TextEncoder();
+const NOTE = {
+  id: "00000000-0000-4000-8000-0000000e0001",
+  eventId: "pastes/0",
+  context: "own_notes",
+  text: "Izmisljeno objasnjenje.",
+  supersedes: null,
+  // Seconds and milliseconds as the database keeps them; the export keeps the minute.
+  createdAt: "2026-12-09T09:15:42.517Z",
+};
+
+async function input(over: Partial<EvidenceExportInput> = {}): Promise<EvidenceExportInput> {
+  const record = await signedRecord();
+  return {
+    documentId: record.documentId,
+    evidencePackageId: record.evidencePackageId,
+    segments: record.segments,
+    receipts: record.receipts,
+    keys: record.keys,
+    notes: [NOTE],
+    initialDocument: record.initialDocument,
+    notice: NOTICE,
+    ...over,
+  };
+}
+
+async function built(over: Partial<EvidenceExportInput> = {}) {
+  const result = await buildEvidenceExport(await input(over));
+  if (result.status !== "built") throw new Error(`refused: ${result.reason}`);
+  return new Map(result.files.map((file) => [file.name, file.data]));
+}
+
+const json = (bytes: Uint8Array | undefined) =>
+  JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+
+/** The chain package of an export as the offline CLI reads it, from memory. */
+function chainCheck(files: ReadonlyMap<string, Uint8Array>) {
+  return runChainVerify(["--chain", "izvoz", "--public-keys", `izvoz/${FILES.keys}`], {
+    readFile: async (path: string, max: number) => {
+      const bytes = files.get(path.replace(/^izvoz\//u, ""));
+      if (bytes === undefined) return null;
+      return bytes.byteLength > max ? ("too_large" as const) : bytes;
+    },
+    join: (directory: string, name: string) => `${directory}/${name}`,
+  });
+}
+
+describe("buildEvidenceExport", () => {
+  it("passes its own offline check and says it is not a submission", async () => {
+    const files = await built();
+    const record = await signedRecord();
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: true,
+      documentId: record.documentId,
+      segments: record.segments.length,
+      receiptKeyIds: ["nf-s-evid-izvoz-test-key"],
+    });
+    expect(json(files.get(FILES.manifest))).toMatchObject({
+      format: "ductura.evidence-export.v1",
+      submission: false,
+    });
+    const notice = new TextDecoder().decode(files.get(FILES.notice));
+    expect(notice).toContain(NOTICE.notSubmission);
+    expect(notice).toContain(NOTICE.integrity);
+  });
+
+  it("is replayed and its receipts verified by scripts/evidence-verify --chain", async () => {
+    const files = await built();
+    const record = await signedRecord();
+    const last = await verifyCanonicalEvidencePayloadV2(record.segments.at(-1)!);
+    if (!last.ok) throw new Error("fixture");
+    const outcome = await chainCheck(files);
+    expect(outcome).toMatchObject({
+      exitCode: 0,
+      summary: {
+        segments: record.segments.length,
+        receipts: record.receipts.length,
+        finalDocumentSha256: last.segment.finalDocumentHash,
+      },
+    });
+  });
+
+  it("gives the same bytes for the same record", async () => {
+    const first = await buildEvidenceExport(await input());
+    const second = await buildEvidenceExport(await input());
+    if (first.status !== "built" || second.status !== "built") throw new Error("refused");
+    expect(first.files.map((f) => f.name)).toEqual(second.files.map((f) => f.name));
+    // Receipts are signed afresh per fixture (Ed25519 is deterministic), segments are fixed.
+    first.files.forEach((file, i) => {
+      if (file.name.startsWith("potvrda-") || file.name === FILES.keys) return;
+      if (file.name === FILES.manifest || file.name === FILES.chain) return;
+      expect(Buffer.from(file.data).equals(Buffer.from(second.files[i]!.data))).toBe(true);
+    });
+  });
+
+  it("holds no time finer than a minute outside the key validity, and no time per change", async () => {
+    const files = await built();
+    const instant = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/u;
+    const found: string[] = [];
+    const walk = (value: unknown, path: string) => {
+      if (typeof value === "string" && instant.test(value)) found.push(`${path}=${value}`);
+      else if (Array.isArray(value)) value.forEach((v, i) => walk(v, `${path}[${i}]`));
+      else if (typeof value === "object" && value !== null) {
+        for (const [key, v] of Object.entries(value)) walk(v, `${path}.${key}`);
+      }
+    };
+    for (const [name, bytes] of files) {
+      if (name === FILES.notice || name === FILES.keys) continue;
+      walk(json(bytes), name);
+    }
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.filter((entry) => !/T\d{2}:\d{2}:00\.000Z$/u.test(entry))).toEqual([]);
+    // An event of a segment carries no time at all: only its order (`sequence`).
+    for (const [name, bytes] of files) {
+      if (!name.startsWith("odsjecak-")) continue;
+      const events = (json(bytes) as { events: Record<string, unknown>[] }).events;
+      for (const event of events) {
+        const times = Object.entries(event).filter(
+          ([key, v]) =>
+            /at$|time|offset|ms$/iu.test(key) || (typeof v === "string" && instant.test(v)),
+        );
+        expect(times).toEqual([]);
+      }
+    }
+    expect(json(files.get(FILES.notes))).toEqual([
+      { ...NOTE, createdAt: "2026-12-09T09:15:00.000Z" },
+    ]);
+  });
+
+  it("exports an empty record: no segments, a null head, still checked", async () => {
+    const files = await built({ segments: [], receipts: [], initialDocument: null, notes: [] });
+    expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true, head: null, segments: 0 });
+    expect(json(files.get(FILES.chain))).toMatchObject({ segments: [], receipts: [], head: null });
+    expect(files.has(FILES.initialDocument)).toBe(false);
+  });
+
+  it("refuses receipts signed by a key the export does not carry", async () => {
+    const other = makeSigner("izmisljeni-drugi-kljuc");
+    expect(await buildEvidenceExport(await input({ keys: [other.key] }))).toEqual({
+      status: "refused",
+      reason: "receipt_invalid",
+    });
+  });
+});
+
+describe("verifyEvidenceExport", () => {
+  it("fails on one changed byte of a segment, also when the manifest line is rewritten", async () => {
+    const files = new Map(await built());
+    const name = segmentFileName(0);
+    const text = new TextDecoder()
+      .decode(files.get(name))
+      .replace(/"sequenceFrom":(\d)/u, (_, d: string) => `"sequenceFrom":${(Number(d) + 1) % 10}`);
+    files.set(name, utf8.encode(text));
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: false,
+      problem: "file_mismatch",
+    });
+    // The manifest made to match the changed file: the chain and receipts still fail.
+    const manifest = json(files.get(FILES.manifest)) as {
+      files: { name: string; sha256: string; bytes: number }[];
+    };
+    const line = manifest.files.find((file) => file.name === name)!;
+    line.sha256 = createHash("sha256").update(files.get(name)!).digest("hex");
+    line.bytes = files.get(name)!.byteLength;
+    files.set(FILES.manifest, utf8.encode(canonicalizeJcs(manifest as never)));
+    const outcome = await verifyEvidenceExport(files);
+    expect(outcome.ok).toBe(false);
+    expect(["chain_invalid", "receipt_segment_mismatch"]).toContain(
+      outcome.ok ? null : outcome.problem,
+    );
+  });
+
+  it("fails when the manifest claims a submission", async () => {
+    const files = new Map(await built());
+    const manifest = json(files.get(FILES.manifest)) as Record<string, unknown>;
+    files.set(FILES.manifest, utf8.encode(JSON.stringify({ ...manifest, submission: true })));
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: false,
+      problem: "not_marked_as_not_submission",
+    });
+  });
+
+  it("fails on a file the manifest does not name", async () => {
+    const files = new Map(await built());
+    files.set("tipke.json", utf8.encode("[]"));
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: false,
+      problem: "file_unexpected",
+    });
+  });
+});
+
+describe("readEvidenceExport", () => {
+  async function deps(over: Partial<EvidenceExportDeps> = {}, signedUpTo?: number) {
+    const record = await signedRecord();
+    const hashes = await Promise.all(
+      record.segments.map(async (bytes) => {
+        const v = await verifyCanonicalEvidencePayloadV2(bytes);
+        if (!v.ok) throw new Error("fixture");
+        return v.sha256;
+      }),
+    );
+    const store = new Map(hashes.map((hash, i) => [hash, record.segments[i]!]));
+    const asked: string[] = [];
+    const value: EvidenceExportDeps = {
+      read: async () => ({
+        status: "found",
+        source: {
+          institutionId: "9d4f1a2b-6c3e-4b57-8a90-1e2f3c4d5b6a",
+          evidencePackageId: record.evidencePackageId,
+          keys: record.keys,
+          segments: hashes.map((segmentHash, i) => ({
+            segmentHash,
+            receipt:
+              signedUpTo !== undefined && i >= signedUpTo
+                ? null
+                : {
+                    payload: record.receipts[i]!.payload,
+                    signature: record.receipts[i]!.signature,
+                  },
+          })),
+        },
+      }),
+      documentAt: async (_token, _id, hash) => {
+        asked.push(hash);
+        return hash === record.initialDocumentHash ? record.initialDocument : null;
+      },
+      notes: async () => ({ status: "read", records: [] }),
+      payloads: {
+        readImmutable: async ({ segmentHash }) => {
+          const bytes = store.get(segmentHash);
+          return bytes === undefined ? { status: "not_found" } : { status: "found", bytes };
+        },
+      },
+      notice: NOTICE,
+      ...over,
+    };
+    return { value, asked, record };
+  }
+
+  it("ends at the last segment whose receipt is signed (the last confirmed revision)", async () => {
+    const length = (await signedRecord()).segments.length;
+    expect(length).toBeGreaterThan(1);
+    const { value, record } = await deps({}, length - 1);
+    const result = await readEvidenceExport(value, "t".repeat(43), record.documentId);
+    if (result.status !== "built") throw new Error(result.status);
+    expect(result.head?.segmentCount).toBe(record.segments.length - 1);
+    expect(result.files.some((f) => f.name === segmentFileName(record.segments.length - 1))).toBe(
+      false,
+    );
+  });
+
+  it("carries the starting document of a record that does not start at a revision 0", async () => {
+    const { value, asked, record } = await deps();
+    const result = await readEvidenceExport(value, "t".repeat(43), record.documentId);
+    if (result.status !== "built") throw new Error(result.status);
+    expect(asked).toEqual([record.initialDocumentHash]);
+    const files = new Map(result.files.map((f) => [f.name, f.data]));
+    expect(new TextDecoder().decode(files.get(FILES.initialDocument))).toBe(record.initialDocument);
+  });
+
+  it("passes not_found and unauthenticated through, and a missing object is unavailable", async () => {
+    const notFound = await deps({ read: async () => ({ status: "not_found" }) });
+    expect(await readEvidenceExport(notFound.value, "t".repeat(43), "x")).toEqual({
+      status: "not_found",
+    });
+    const anonymous = await deps({ read: async () => ({ status: "unauthenticated" }) });
+    expect(await readEvidenceExport(anonymous.value, "t".repeat(43), "x")).toEqual({
+      status: "unauthenticated",
+    });
+    const lost = await deps({ payloads: { readImmutable: async () => ({ status: "not_found" }) } });
+    expect(await readEvidenceExport(lost.value, "t".repeat(43), lost.record.documentId)).toEqual({
+      status: "unavailable",
+      reason: "storage_not_found",
+    });
+  });
+});

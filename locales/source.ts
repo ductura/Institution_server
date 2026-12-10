@@ -55,7 +55,8 @@ const NOUN_FINDING =
  * server/http/error-catalog.ts). `adminSettings`: the reasons the server
  * sends beside a code for the administrator's screens (SRV-ADMIN-3, NF-7).
  * `statusExport`: the words of the teacher's export of submission states
- * (NF-N-IZVOZ-SRV).
+ * (NF-N-IZVOZ-SRV). `evidenceExport`: the notice of the student's evidence
+ * export (NF-S-EVID-IZVOZ-SRV).
  */
 export const SOURCE_ADDITIONS: readonly string[] = [
   "errors",
@@ -63,6 +64,7 @@ export const SOURCE_ADDITIONS: readonly string[] = [
   "adminSettings",
   "slidesExport",
   "statusExport",
+  "evidenceExport",
 ];
 
 /**
