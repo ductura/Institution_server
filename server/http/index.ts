@@ -95,6 +95,8 @@ export {
 export {
   createAdminActionLogRoute,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRoute,
+  createAdminActionLogPageRouteFor,
 } from "./admin-action-log/index.ts";
 export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";

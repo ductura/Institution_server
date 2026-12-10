@@ -519,6 +519,21 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.admin-actions.page.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local2 = /^[1-9]\d{0,4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['action'] !== undefined ? ((((value['action'] === 'role_confirmed')) || ((value['action'] === 'role_revoked')) || ((value['action'] === 'rule_published')) || ((value['action'] === 'threshold_changed')) || ((value['action'] === 'hold_placed')) || ((value['action'] === 'hold_released')) || ((value['action'] === 'export_requested')) || ((value['action'] === 'export_approved')))) : true) &&
+      (value['from'] !== undefined ? ((typeof value['from'] === 'string') && local0.test(value['from'])) : true) &&
+      (value['to'] !== undefined ? ((typeof value['to'] === 'string') && local1.test(value['to'])) : true) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local2.test(value['page'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['action', 'from', 'to', 'page'].includes(key))
+    )
+  }
+  })(),
   "institution.admin-course-opening-resolution.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

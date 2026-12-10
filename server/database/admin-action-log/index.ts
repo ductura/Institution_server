@@ -4,6 +4,11 @@
 // it (ZD403 otherwise, ZD401 without a session). A row is a time, the acting
 // role, the kind of action, the role it concerns and the outcome; any other
 // value, or a row outside these sets, is "unavailable".
+//
+// NF-A-DNEVNIK-IMENA-SRV: each row also carries actorName, the name of the
+// account that acted (migration 20261221830000; null for the operator and
+// for an account without a name), and readPage reads one page of the log,
+// filtered by kind of action and period, with the count of all that match.
 import type { WithActor } from "../index.ts";
 
 const ACTIONS = [
@@ -31,17 +36,39 @@ export type AdminActionRow = {
   readonly action: (typeof ACTIONS)[number];
   readonly subjectRole: (typeof SUBJECT_ROLES)[number] | null;
   readonly outcome: "completed";
+  /** The name of the account that acted; null for the operator or without a name. */
+  readonly actorName: string | null;
 };
+
+/** What a page is cut from; every field already checked by the route. */
+export type AdminActionFilter = {
+  readonly action: (typeof ACTIONS)[number] | null;
+  /** Inclusive, as an ISO instant. */
+  readonly from: string | null;
+  /** Exclusive, as an ISO instant. */
+  readonly to: string | null;
+  /** Entries before this page (page − 1) × size. */
+  readonly offset: number;
+  readonly limit: number;
+};
+
+type Refused = { status: "unauthenticated" | "forbidden" | "unavailable" };
 
 export type AdminActionLog = {
   /** At most `limit` entries, newest first; `truncated` when more exist. */
   read(
     token: string,
     limit: number,
-  ): Promise<
-    | { status: "ok"; entries: AdminActionRow[]; truncated: boolean }
-    | { status: "unauthenticated" | "forbidden" | "unavailable" }
-  >;
+  ): Promise<{ status: "ok"; entries: AdminActionRow[]; truncated: boolean } | Refused>;
+  /**
+   * The entries of one page, newest first, and `total`, the number of all
+   * entries that match the filter (null when the page is past the last, as
+   * the count comes with the rows).
+   */
+  readPage(
+    token: string,
+    filter: AdminActionFilter,
+  ): Promise<{ status: "ok"; entries: AdminActionRow[]; total: number | null } | Refused>;
 };
 
 const member = <T extends string>(values: readonly T[], value: unknown): value is T =>
@@ -57,7 +84,14 @@ function entryOf(row: Record<string, unknown>): AdminActionRow | undefined {
     !(row.subjectRole === null || member(SUBJECT_ROLES, row.subjectRole)) ||
     // A role action names its role; nothing else does.
     ROLE_ACTIONS.includes(row.action) !== (row.subjectRole !== null) ||
-    row.outcome !== "completed"
+    row.outcome !== "completed" ||
+    // The operator is never named; a name is never empty.
+    !(
+      row.actorName === null ||
+      (typeof row.actorName === "string" &&
+        row.actorName.length >= 3 &&
+        row.actorRole !== "operator")
+    )
   ) {
     return undefined;
   }
@@ -67,6 +101,7 @@ function entryOf(row: Record<string, unknown>): AdminActionRow | undefined {
     action: row.action,
     subjectRole: row.subjectRole,
     outcome: "completed",
+    actorName: row.actorName,
   };
 }
 
@@ -75,9 +110,39 @@ function entryOf(row: Record<string, unknown>): AdminActionRow | undefined {
 // closed against a new kind of action (contracts:breaking), so they are left
 // out here until the owner decides how they are published (docs/contracts/
 // operator-admin-v1.md section 2).
-const SQL = `SELECT occurred_at AS "at", actor_role AS "actorRole", action, subject_role AS "subjectRole", outcome
+const COLUMNS = `occurred_at AS "at", actor_role AS "actorRole", action, subject_role AS "subjectRole", outcome,
+       actor_name AS "actorName"`;
+const SQL = `SELECT ${COLUMNS}
   FROM app.admin_action_log()
  WHERE action <> 'roster_import_confirmed' LIMIT $1`;
+
+// The function's own order, spelled out so LIMIT and OFFSET cut the same
+// sequence on every page; count(*) OVER () is taken before the cut.
+const PAGE_SQL = `SELECT ${COLUMNS}, count(*) OVER () AS "total"
+  FROM app.admin_action_log()
+ WHERE action <> 'roster_import_confirmed'
+   AND ($1::text IS NULL OR action = $1::text)
+   AND ($2::timestamptz IS NULL OR occurred_at >= $2::timestamptz)
+   AND ($3::timestamptz IS NULL OR occurred_at < $3::timestamptz)
+ ORDER BY occurred_at DESC, action, actor_role, subject_role NULLS FIRST, actor_name NULLS FIRST
+ LIMIT $4 OFFSET $5`;
+
+function refusalOf(error: unknown): Refused {
+  let code: unknown;
+  try {
+    code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined;
+  } catch {
+    code = undefined;
+  }
+  if (code === "ZD401") return { status: "unauthenticated" };
+  if (code === "ZD403") return { status: "forbidden" };
+  return { status: "unavailable" };
+}
+
+function totalOf(value: unknown): number | undefined {
+  const total = typeof value === "string" && /^\d{1,15}$/.test(value) ? Number(value) : value;
+  return typeof total === "number" && Number.isSafeInteger(total) && total >= 1 ? total : undefined;
+}
 
 export function createAdminActionLog(withActor: WithActor): AdminActionLog {
   return {
@@ -88,16 +153,7 @@ export function createAdminActionLog(withActor: WithActor): AdminActionLog {
           tx.query<Record<string, unknown>>(SQL, [limit + 1]),
         ));
       } catch (error) {
-        let code: unknown;
-        try {
-          code =
-            error !== null && typeof error === "object" && "code" in error ? error.code : undefined;
-        } catch {
-          code = undefined;
-        }
-        if (code === "ZD401") return { status: "unauthenticated" };
-        if (code === "ZD403") return { status: "forbidden" };
-        return { status: "unavailable" };
+        return refusalOf(error);
       }
       const entries: AdminActionRow[] = [];
       for (const row of rows.slice(0, limit)) {
@@ -106,6 +162,42 @@ export function createAdminActionLog(withActor: WithActor): AdminActionLog {
         entries.push(entry);
       }
       return { status: "ok", entries, truncated: rows.length > limit };
+    },
+    async readPage(token, filter) {
+      let rows: readonly Record<string, unknown>[];
+      try {
+        ({ rows } = await withActor(token, (tx) =>
+          tx.query<Record<string, unknown>>(PAGE_SQL, [
+            filter.action,
+            filter.from,
+            filter.to,
+            filter.limit,
+            filter.offset,
+          ]),
+        ));
+      } catch (error) {
+        return refusalOf(error);
+      }
+      if (rows.length > filter.limit) return { status: "unavailable" };
+      const entries: AdminActionRow[] = [];
+      let total: number | null = null;
+      for (const row of rows) {
+        const entry = entryOf(row);
+        const count = totalOf(row.total);
+        // Every row carries the same count, at least the rows up to it.
+        if (
+          entry === undefined ||
+          count === undefined ||
+          (total !== null && count !== total) ||
+          count < filter.offset + rows.length ||
+          (filter.action !== null && entry.action !== filter.action)
+        ) {
+          return { status: "unavailable" };
+        }
+        total = count;
+        entries.push(entry);
+      }
+      return { status: "ok", entries, total };
     },
   };
 }

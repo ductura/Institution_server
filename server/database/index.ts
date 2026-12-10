@@ -1202,6 +1202,7 @@ export {
 } from "./problem-report-inbox/index.ts";
 export {
   createAdminActionLog,
+  type AdminActionFilter,
   type AdminActionLog,
   type AdminActionRow,
 } from "./admin-action-log/index.ts";

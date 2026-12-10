@@ -94,4 +94,31 @@ export const SUPPORT_INBOX_HANDLERS: Handlers = {
       body: { entries: entries.slice(0, 500), truncated: entries.length > 500 },
     };
   },
+  // NF-A-DNEVNIK-IMENA-SRV: the same log by pages of 50, filtered by kind of
+  // action and period (the shape of the query is checked by the fake's
+  // validator), each entry with who acted; a page after the last is 404.
+  "institution.admin-actions.page.get": ({ state, account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const { action, from, to } = query;
+    if (from !== undefined && to !== undefined && Date.parse(from) >= Date.parse(to)) {
+      return { error: "invalid_input" };
+    }
+    const page = Number(query.page ?? "1");
+    const matching = [...state.adminActions]
+      .reverse()
+      .filter(
+        (entry) =>
+          (action === undefined || entry.action === action) &&
+          (from === undefined || Date.parse(entry.at) >= Date.parse(from)) &&
+          (to === undefined || Date.parse(entry.at) < Date.parse(to)),
+      );
+    const entries = matching
+      .slice((page - 1) * 50, page * 50)
+      .map((entry) => ({ ...entry, actorName: entry.actorName ?? null }));
+    if (page > 1 && entries.length === 0) return { error: "not_found" };
+    return { status: 200, body: { entries, page, pageSize: 50, total: matching.length } };
+  },
 };

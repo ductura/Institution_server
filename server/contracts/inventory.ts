@@ -926,6 +926,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116133441",
   },
+  // NF-A-DNEVNIK-IMENA-SRV (orchestrator 6. 12. 2026.): the log by pages, with
+  // who acted; no Ductus route.
+  "app/api/institution/admin-actions/page/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584924250",
+  },
   // SRV-1906 (plan P-D6): the operator's pilot numbers; no Ductus route.
   "app/api/ops/pilot-metrics/route.ts": {
     methods: ["GET"],

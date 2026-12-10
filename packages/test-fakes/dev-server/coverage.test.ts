@@ -2046,6 +2046,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
   },
+  "institution.admin-actions.page.get": {
+    request: {
+      path: "/api/v1/institution/admin-actions/page?action=role_confirmed&page=1",
+      as: "administrator",
+    },
+  },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestones`, as: "student" },

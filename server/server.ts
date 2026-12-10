@@ -118,6 +118,7 @@ import {
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -731,6 +732,8 @@ async function main(): Promise<void> {
       // state; the administrator's log of administrator and operator actions.
       ...createProblemReportInboxRoutesFor(databases.main),
       createAdminActionLogRouteFor(databases.main),
+      // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
+      createAdminActionLogPageRouteFor(databases.main),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.

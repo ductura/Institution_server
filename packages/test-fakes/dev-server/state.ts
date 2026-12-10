@@ -883,7 +883,7 @@ function seedProblemReports(): FakeProblemReport[] {
   ];
 }
 
-/** An invented log: the operator appointed the administrator, who then acted. */
+/** An invented log: the operator appointed the administrator, who then acted; invented names. */
 function seedAdminActions(): State["adminActions"] {
   return [
     {
@@ -892,6 +892,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "role_confirmed",
       subjectRole: "institution_admin",
       outcome: "completed",
+      actorName: null,
     },
     {
       at: "2026-10-02T09:00:00.000Z",
@@ -899,6 +900,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "role_confirmed",
       subjectRole: "teacher",
       outcome: "completed",
+      actorName: "Iva Izmišljena",
     },
     {
       at: "2026-10-05T10:00:00.000Z",
@@ -906,6 +908,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "rule_published",
       subjectRole: null,
       outcome: "completed",
+      actorName: "Iva Izmišljena",
     },
   ];
 }
