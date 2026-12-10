@@ -79,6 +79,17 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
     affiliation: STAFF,
     homeOrg: DEMO_HOME_ORG,
   }),
+  // DEMO-TEME-DUCTURA: the invented network engineer, kept apart from the
+  // administrator. Only a staff member here; db/main/local/seed.sql signs it in
+  // and the administrator appoints it network engineer (never administrator),
+  // so it sees ids and technical data, no names.
+  "demo-mrezni-inzenjer": Object.freeze({
+    name: "Demo mrežni inženjer",
+    givenName: "Iva",
+    familyName: "Kabelić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
   // DEMO-BOGATO: the teachers and students of db/main/local/demo-bogato.sql
   // (the rich presentation demo of demo-fakultet). Same subjects and names as
   // that file; no name contains another account's name.
