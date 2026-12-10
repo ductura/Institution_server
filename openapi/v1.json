@@ -21279,7 +21279,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -21550,6 +21551,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
@@ -21595,7 +21607,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -21866,6 +21879,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
@@ -77963,7 +77987,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -78234,6 +78259,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
@@ -78279,7 +78315,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -78550,6 +78587,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
@@ -102050,7 +102098,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -102321,6 +102370,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
@@ -102366,7 +102426,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -102637,6 +102698,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
@@ -160592,7 +160664,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -160863,6 +160936,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
@@ -160908,7 +160992,8 @@
                               "subjectKind",
                               "subjectId",
                               "requestId",
-                              "sessionId"
+                              "sessionId",
+                              "deviceLabel"
                             ],
                             "properties": {
                               "seq": {
@@ -161179,6 +161264,17 @@
                                 ]
                               },
                               "sessionId": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "deviceLabel": {
                                 "anyOf": [
                                   {
                                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",

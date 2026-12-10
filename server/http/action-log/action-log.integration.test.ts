@@ -119,6 +119,7 @@ const row = (seq: number, fields: Record<string, unknown>) => ({
   subjectId: WORK,
   requestId: null,
   sessionId: null,
+  deviceLabel: null,
   ...fields,
 });
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
@@ -136,7 +137,7 @@ describe("the administrator's view", () => {
   it("reads one page of the own institution, names the staff and records the read", async () => {
     scopeAnswer.mockReturnValue(scopeRow("institution_admin", [VIEWER, TEACHER], [INSTITUTION]));
     rowsAnswer.mockReturnValue([
-      row(7, { requestId: id("c1"), sessionId: id("d3") }),
+      row(7, { requestId: id("c1"), sessionId: id("d3"), deviceLabel: id("8b") }),
       row(9, {
         actorKind: "system",
         actorId: null,
@@ -168,6 +169,7 @@ describe("the administrator's view", () => {
           subjectId: WORK,
           requestId: id("c1"),
           sessionId: id("d3"),
+          deviceLabel: id("8b"),
         },
         {
           seq: 9,
@@ -182,6 +184,7 @@ describe("the administrator's view", () => {
           subjectId: null,
           requestId: null,
           sessionId: null,
+          deviceLabel: null,
         },
       ],
       next: null,
@@ -313,6 +316,12 @@ describe("the own view", () => {
     expect(namesAnswer).toHaveBeenCalledWith([TEACHER]);
     await settle();
     expect(appended).toEqual([]);
+  });
+
+  it("answers 503 for another's device label in the own view", async () => {
+    scopeAnswer.mockReturnValue(scopeRow("own", [VIEWER], [WORK]));
+    rowsAnswer.mockReturnValue([row(3, { deviceLabel: id("8c") })]);
+    expect((await get(PATHS.own)).status).toBe(503);
   });
 
   it("answers 503 when the database would name another student", async () => {

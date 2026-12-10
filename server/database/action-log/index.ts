@@ -120,6 +120,8 @@ export type ActionLogRow = {
   readonly subjectId: string | null;
   readonly requestId: string | null;
   readonly sessionId: string | null;
+  /** KONZ-UREDJAJ-SRV: the device label the server issued for the session. */
+  readonly deviceLabel: string | null;
 };
 
 export type ActorName = {
@@ -156,7 +158,7 @@ const NAMES_SQL = `SELECT user_id AS "userId", given_name AS "givenName", family
 const ROWS_SQL = `SELECT seq::text AS seq, at, actor_kind AS "actorKind", actor_id AS "actorId",
        actor_role AS "actorRole", system_job AS "systemJob", action,
        subject_kind AS "subjectKind", subject_id AS "subjectId",
-       request_id AS "requestId", session_id AS "sessionId"
+       request_id AS "requestId", session_id AS "sessionId", device_label AS "deviceLabel"
   FROM public.scoped_action_records($1::text, $2::uuid, $3::uuid[], $4::text[],
                                     $5::timestamptz, $6::timestamptz, $7::bigint)`;
 
@@ -237,7 +239,7 @@ function rowOf(
 ): ActionLogRow {
   if (!isPlainObject(raw)) invalid();
   const { seq: text, at, actorKind, actorId, actorRole, systemJob, action } = raw;
-  const { subjectKind, subjectId, requestId, sessionId } = raw;
+  const { subjectKind, subjectId, requestId, sessionId, deviceLabel } = raw;
   if (typeof text !== "string" || !DIGITS.test(text)) invalid();
   const seq = Number(text);
   if (!Number.isSafeInteger(seq)) invalid();
@@ -246,7 +248,8 @@ function rowOf(
   if (!oneOf(ACTION_LOG_ROW_ACTIONS, action)) invalid();
   if (!oneOf(ACTION_LOG_ROW_SUBJECT_KINDS, subjectKind)) invalid();
   const idOk = (value: unknown) => value === null || isUuid(value);
-  if (!idOk(actorId) || !idOk(requestId) || !idOk(sessionId)) invalid();
+  if (!idOk(actorId) || !idOk(requestId) || !idOk(sessionId) || !idOk(deviceLabel)) invalid();
+  if (deviceLabel !== null && actorKind !== "account") invalid();
   if (subjectKind === "none" ? subjectId !== null : typeof subjectId !== "string") invalid();
   if (
     typeof subjectId === "string" &&
@@ -270,7 +273,8 @@ function rowOf(
   // The masks of each view (scoped_action_records), held again here.
   const viewer = scope.viewerId;
   if (view === "course") {
-    if (requestId !== null || sessionId !== null || action === "access_denied") invalid();
+    if (requestId !== null || sessionId !== null || deviceLabel !== null) invalid();
+    if (action === "access_denied") invalid();
     const onCourse =
       subjectKind === "course" || subjectKind === "assignment" || subjectKind === "work";
     if (role === "student" || !onCourse) invalid();
@@ -280,7 +284,7 @@ function rowOf(
     if (mine) {
       if (!SESSION_ACTIONS.has(action)) invalid();
     } else {
-      if (sessionId !== null) invalid();
+      if (sessionId !== null || deviceLabel !== null) invalid();
       if (role === "student" && actorId !== null) invalid();
       const onMine =
         subjectKind === "account"
@@ -305,6 +309,7 @@ function rowOf(
     subjectId: subjectId as string | null,
     requestId: requestId as string | null,
     sessionId: sessionId as string | null,
+    deviceLabel: deviceLabel as string | null,
   };
 }
 

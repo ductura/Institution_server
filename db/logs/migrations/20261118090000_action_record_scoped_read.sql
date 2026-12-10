@@ -19,8 +19,10 @@
 -- own (any account, about itself): its own logins and sessions; and what
 --   another account or the system did to its account, its sessions or its
 --   works (p_subjects), refusals left out. Another student's id is hidden (a
---   peer reviewer stays anonymous, OP-V19-6); no request id; a session id only
---   for its own events.
+--   peer reviewer stays anonymous, OP-V19-6); no request id; a session id and
+--   a device label (KONZ-UREDJAJ-SRV, 20261118050000) only for its own events.
+-- The device label goes as the session id: whole in the institution's view,
+-- in the own view only for the reader's own events, never in the course's.
 --
 -- No view counts, ranks or marks anything: a page is rows in seq order. A
 -- window is finite and at most 31 days, a page at most 1000 rows, the next
@@ -53,7 +55,8 @@ CREATE FUNCTION public.scoped_action_records(
   p_from timestamptz, p_to timestamptz, p_after_seq bigint DEFAULT 0)
 RETURNS TABLE (
   seq bigint, at timestamptz, actor_kind text, actor_id uuid, actor_role text, system_job text,
-  action text, subject_kind text, subject_id text, request_id uuid, session_id uuid
+  action text, subject_kind text, subject_id text, request_id uuid, session_id uuid,
+  device_label uuid
 )
   LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
@@ -103,7 +106,9 @@ BEGIN
          s.actor_role, s.system_job, s.action, s.subject_kind, s.subject_id,
          CASE WHEN p_view = 'institution' THEN s.request_id END,
          CASE WHEN p_view = 'institution' OR p_view = 'own' AND s.actor_id OPERATOR(pg_catalog.=) p_viewer
-              THEN s.session_id END
+              THEN s.session_id END,
+         CASE WHEN p_view = 'institution' OR p_view = 'own' AND s.actor_id OPERATOR(pg_catalog.=) p_viewer
+              THEN s.device_label END
   FROM shown s
   ORDER BY s.seq LIMIT 1000;
 END

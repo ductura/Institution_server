@@ -30,7 +30,8 @@
               "subjectKind": "session",
               "subjectId": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
               "requestId": null,
-              "sessionId": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"
+              "sessionId": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+              "deviceLabel": "8a1b2c3d-4e5f-8a6b-9c7d-8e9f0a1b2c3d"
             },
             {
               "seq": 32,
@@ -47,7 +48,8 @@
               "subjectKind": "work",
               "subjectId": "4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f",
               "requestId": null,
-              "sessionId": null
+              "sessionId": null,
+              "deviceLabel": null
             },
             {
               "seq": 33,
@@ -61,7 +63,8 @@
               "subjectKind": "work",
               "subjectId": "4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f",
               "requestId": null,
-              "sessionId": null
+              "sessionId": null,
+              "deviceLabel": null
             }
           ],
           "next": null

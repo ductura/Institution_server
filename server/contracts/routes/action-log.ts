@@ -97,8 +97,9 @@ const NamePart = Type.String({ minLength: 1, maxLength: 255 });
  * One entry. actorKind account: actorId (null where the view hides another
  * student), actorRole and actorName (only for staff of the reader's own
  * institution, otherwise null); system: systemJob. requestId only in the
- * institution's and the operator's view; sessionId there, and in the own
- * view for the reader's own sessions.
+ * institution's and the operator's view; sessionId and deviceLabel (the
+ * label the server issued for the session, KONZ-UREDJAJ-SRV) there, and in
+ * the own view for the reader's own sessions.
  */
 export const ActionLogEntry = closed({
   seq: Seq,
@@ -113,6 +114,7 @@ export const ActionLogEntry = closed({
   subjectId: Type.Union([SubjectId, Type.Null()]),
   requestId: Type.Union([Id, Type.Null()]),
   sessionId: Type.Union([Id, Type.Null()]),
+  deviceLabel: Type.Union([Id, Type.Null()]),
 });
 export type ActionLogEntry = Static<typeof ActionLogEntry>;
 

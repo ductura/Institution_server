@@ -137,6 +137,7 @@ function createRoute(
           subjectId: row.subjectId,
           requestId: row.requestId,
           sessionId: row.sessionId,
+          deviceLabel: row.deviceLabel,
         }));
         const next = entries.length === ACTION_LOG_PAGE ? entries.at(-1)!.seq : null;
         const body = { entries, next };
