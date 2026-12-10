@@ -4,7 +4,7 @@
 // course's readers download the files. The holder or any member of the teaching team (a teacher of
 // only a seminar group included) reads the plan as a teacher. Everyone else: teacher writes 403
 // (404 for an unknown or malformed course), the reads and the download 404. The plan lives per fake state; the real rules
-// are in migration 20261221890000.
+// are in migration 20261221920000.
 import type { Handlers } from "./server.ts";
 import { type Account, type Course, courseTeachers, type State } from "./state.ts";
 

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7749);
+SELECT plan(7775);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1526,6 +1526,36 @@ FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- SRV-DOPUSTENJE-INFRA: the permission "infrastructure". Only the web role
+-- executes the five RPCs, the helpers are the owner's alone. No account of
+-- this file is an operator and none holds a grant, so every account with a
+-- session gets ZD403 (the administrators too), without a session ZD401. The
+-- operator, the grants, the log and the tables are in
+-- 334-infrastructure-permission.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_infrastructure_grant(uuid)', 'app.operator_infrastructure_revoke(uuid)',
+       'app.operator_infrastructure_holders(integer)', 'app.operator_infrastructure_events(integer)',
+       'app.my_infrastructure_permission()',
+       'identity.infrastructure_operator()', 'identity.infrastructure_eligible(uuid,uuid)',
+       'identity.infrastructure_viewer()', 'identity.infrastructure_permission_guard()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+       AND NOT (r.rolname = 'ductus_app' AND f LIKE 'app.%') $$,
+  'SRV-DOPUSTENJE-INFRA: only ductus_app executes the five RPCs, the helpers are private to their owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql), CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('SRV-DOPUSTENJE-INFRA: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_infrastructure_grant', $$ SELECT count(*)::text FROM app.operator_infrastructure_grant({boris}) $$),
+  ('app.operator_infrastructure_revoke', $$ SELECT count(*)::text FROM app.operator_infrastructure_revoke({boris}) $$),
+  ('app.operator_infrastructure_holders', $$ SELECT count(*)::text FROM app.operator_infrastructure_holders(10) $$),
+  ('app.operator_infrastructure_events', $$ SELECT count(*)::text FROM app.operator_infrastructure_events(10) $$),
+  ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
 -- three RPCs, the helpers are the owner's alone. No account of this file holds
 -- a network engineer appointment, so only the confirmed administrators (Iva,
@@ -3968,6 +3998,11 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- SRV-DOPUSTENJE-INFRA: the operator, every grant and log case and the holder's check are in
+  -- 334-infrastructure-permission.sql; the refusals of every other account are above.
+  ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
+  ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
+  ('app.my_infrastructure_permission()'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),

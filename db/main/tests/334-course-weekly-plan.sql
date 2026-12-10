@@ -1,5 +1,5 @@
 -- NF-KOL-TJEDNI-SRV kol-tjedni-plan-srv (Ductus#2064; Daniel 7 Dec 2026): the weekly plan of a course
--- (migration 20261221890000). The teacher writes weeks, adds presentations and literature (a stored
+-- (migration 20261221920000). The teacher writes weeks, adds presentations and literature (a stored
 -- file or a link) and links the course's assignments for the week's seminar; the students of the
 -- course read the plan and the files. Reading: an open student member, the open holder or a member of
 -- the teaching team; writing: the open holder or a teacher of the course itself; both within their

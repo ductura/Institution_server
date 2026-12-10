@@ -508,6 +508,10 @@ export type State = {
   adminActions: Operations["institution.admin-actions.get"]["success"]["body"]["entries"];
   /** MI-ALATI-SRV: the runs of the network tools, newest last. */
   networkToolRuns: Operations["support.network-tools.get"]["success"]["body"]["runs"];
+  /** SRV-DOPUSTENJE-INFRA: grants of the permission infrastructure by account id. */
+  infrastructureGrants: Map<string, { permissionId: string; grantedAt: string }>;
+  /** SRV-DOPUSTENJE-INFRA: the log of grants and revocations, newest last. */
+  infrastructureEvents: Operations["ops.infrastructure-permissions.get"]["success"]["body"]["events"];
   comments: Comment[];
   /** Thread id -> its state. */
   threads: Map<string, "open" | "answered" | "resolved">;
@@ -800,6 +804,8 @@ export function createState(
     problemReports: seedProblemReports(),
     adminActions: seedAdminActions(),
     networkToolRuns: [],
+    infrastructureGrants: new Map(),
+    infrastructureEvents: [],
     comments: [],
     threads: new Map(),
     confirmedThreads: new Set(),

@@ -1,5 +1,5 @@
 // NF-KOL-TJEDNI-SRV kol-tjedni-plan-srv (Ductus#2064; Daniel 7 Dec 2026): the weekly plan of a
-// course. Migration 20261221890000, port ../../database/course-weekly-plan.
+// course. Migration 20261221920000, port ../../database/course-weekly-plan.
 //
 //   GET    /api/v1/teacher/courses/{courseId}/weekly-plan                          teacher.course-weekly-plan.get
 //   PUT    /api/v1/teacher/courses/{courseId}/weekly-plan/weeks/{weekNumber}       teacher.course-week.put

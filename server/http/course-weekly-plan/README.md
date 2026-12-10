@@ -1,10 +1,10 @@
 # HTTP rute tjednog plana kolegija
 
-Tjedni plan nastave: po tjednima (1 do 60) nastavnik unosi naslov, prvi dan, bilješku, prezentacije i literaturu (datoteke ili https poveznice) te veže zadatke kolegija za tjedni seminar. Migracija `20261221890000`, adapter u `server/database/course-weekly-plan`.
+Tjedni plan nastave: po tjednima (1 do 60) nastavnik unosi naslov, prvi dan, bilješku, prezentacije i literaturu (datoteke ili https poveznice) te veže zadatke kolegija za tjedni seminar. Migracija `20261221920000`, adapter u `server/database/course-weekly-plan`.
 
 ## Rute
 
-- `GET /api/v1/teacher/courses/{courseId}/weekly-plan`: plan za nositelja ili nastavnika kolegija.
+- `GET /api/v1/teacher/courses/{courseId}/weekly-plan`: plan za nositelja i cijeli nastavnički tim kolegija (i nastavnika samo seminarske grupe).
 - `PUT /api/v1/teacher/courses/{courseId}/weekly-plan/weeks/{weekNumber}`: zamjenjuje cijeli tjedan (naslov, prvi dan, bilješka, zadaci); idempotentno.
 - `POST /api/v1/teacher/courses/{courseId}/weekly-plan/weeks/{weekNumber}/materials`: dodaje datoteku ili poveznicu (JSON, datoteka kao `fileBase64`).
 - `DELETE /api/v1/teacher/courses/{courseId}/weekly-plan/materials/{materialId}`: uklanja materijal.
