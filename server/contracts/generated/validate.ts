@@ -2043,6 +2043,23 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "ops.alarm-acknowledgments.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['alarmId'] === 'string') &&
+      local0.test(value['alarmId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "ops.alarms.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "ops.app-state.put:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2067,6 +2084,51 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local1.test(value['to']) &&
       (value['after'] !== undefined ? ((typeof value['after'] === 'string') && local2.test(value['after'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['from', 'to', 'after'].includes(key))
+    )
+  }
+  })(),
+  "ops.incident-updates.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  const local1 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
+  const local2 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['incidentId'] === 'string') &&
+      local0.test(value['incidentId']) &&
+      (((value['state'] === 'investigating')) || ((value['state'] === 'identified')) || ((value['state'] === 'monitoring')) || ((value['state'] === 'resolved'))) &&
+      (typeof value['note'] === 'string') &&
+      value['note'].length <= 2000 &&
+      value['note'].length >= 1 &&
+      local1.test(value['note']) &&
+      (((typeof value['publicMessage'] === 'string') && value['publicMessage'].length <= 500 && value['publicMessage'].length >= 1 && local2.test(value['publicMessage'])) || ((value['publicMessage'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 4
+    )
+  }
+  })(),
+  "ops.incidents.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "ops.incidents.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  const local2 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
+  const local3 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['institutionId'] === 'string') && local0.test(value['institutionId'])) || ((value['institutionId'] === null))) &&
+      (((typeof value['alarmId'] === 'string') && local1.test(value['alarmId'])) || ((value['alarmId'] === null))) &&
+      (((value['state'] === 'investigating')) || ((value['state'] === 'identified')) || ((value['state'] === 'monitoring'))) &&
+      (typeof value['note'] === 'string') &&
+      value['note'].length <= 2000 &&
+      value['note'].length >= 1 &&
+      local2.test(value['note']) &&
+      (((typeof value['publicMessage'] === 'string') && value['publicMessage'].length <= 500 && value['publicMessage'].length >= 1 && local3.test(value['publicMessage'])) || ((value['publicMessage'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 5
     )
   }
   })(),
@@ -2189,6 +2251,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['assignmentId'] === 'string') &&
       value['assignmentId'].length >= 1 &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "platform.service-notices.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
     )
   }),
   "practice.entries.get:params": (() => {

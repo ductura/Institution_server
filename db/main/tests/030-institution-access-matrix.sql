@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7855);
+SELECT plan(7891);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1605,6 +1605,38 @@ FROM (VALUES
   ('app.operator_infrastructure_holders', $$ SELECT count(*)::text FROM app.operator_infrastructure_holders(10) $$),
   ('app.operator_infrastructure_events', $$ SELECT count(*)::text FROM app.operator_infrastructure_events(10) $$),
   ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-ALARMI-SRV: the operator's board of alarms and incidents. Only the web
+-- role executes the seven RPCs, the helpers are the owner's alone. No account
+-- of this file is an operator, so every account with a session gets ZD403 from
+-- the six operator RPCs, without a session ZD401; the notices are read by any
+-- account with a session (none exist here). The operator, the journal and the
+-- notices of the own and the other institution are in 336-ops-alarm-board.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_ops_alarms(integer)', 'app.operator_ops_alarm_acknowledge(uuid)',
+       'app.operator_ops_incident_open(uuid,uuid,text,text,text)', 'app.operator_ops_incident_update(uuid,text,text,text)',
+       'app.operator_ops_incidents(integer)', 'app.operator_ops_journal(integer)', 'app.my_ops_notices()',
+       'identity.ops_incident_guard()', 'identity.ops_text_valid(text,integer)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-O-ALARMI-SRV: only ductus_app executes the seven RPCs, the helpers are private to their owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
+       WHEN q.fn = 'app.my_ops_notices' THEN '0' ELSE 'ZD403: forbidden' END,
+  format('NF-O-ALARMI-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_ops_alarms', $$ SELECT count(*)::text FROM app.operator_ops_alarms(10) $$),
+  ('app.operator_ops_alarm_acknowledge', $$ SELECT count(*)::text FROM app.operator_ops_alarm_acknowledge({nobody}) $$),
+  ('app.operator_ops_incident_open', $$ SELECT count(*)::text FROM app.operator_ops_incident_open({fak_a}, NULL, 'investigating', 'n', NULL) $$),
+  ('app.operator_ops_incident_update', $$ SELECT count(*)::text FROM app.operator_ops_incident_update({nobody}, 'monitoring', 'n', NULL) $$),
+  ('app.operator_ops_incidents', $$ SELECT count(*)::text FROM app.operator_ops_incidents(10) $$),
+  ('app.operator_ops_journal', $$ SELECT count(*)::text FROM app.operator_ops_journal(10) $$),
+  ('app.my_ops_notices', $$ SELECT count(*)::text FROM app.my_ops_notices() $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
@@ -4101,6 +4133,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
   ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
   ('app.my_infrastructure_permission()'),
+  -- NF-O-ALARMI-SRV: the operator, the journal and the notices of either institution are in
+  -- 336-ops-alarm-board.sql; the refusals of every other account are above.
+  ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),
+  ('app.operator_ops_incident_open(uuid,uuid,text,text,text)'), ('app.operator_ops_incident_update(uuid,text,text,text)'),
+  ('app.operator_ops_incidents(integer)'), ('app.operator_ops_journal(integer)'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),

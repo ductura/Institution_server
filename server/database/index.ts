@@ -1337,6 +1337,13 @@ export {
   type InfrastructurePermissionAction,
   type InfrastructurePermissions,
 } from "./infrastructure-permission/index.ts";
+// NF-O-ALARMI-SRV: the operator's board of alarms and incidents and the notices of an institution.
+export {
+  createOpsAlarmBoard,
+  OPS_BOARD_LIMIT,
+  type OpsAlarmBoard,
+  type OpsBoardRefusal,
+} from "./ops-alarm-board/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,

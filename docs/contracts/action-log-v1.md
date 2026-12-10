@@ -1,6 +1,6 @@
 # Ugovor: čitanje dnevnika radnji (action-log-v1)
 
-KONZ-CITANJE-SRV (Ductus#2064, nalog c.7602262170). Čitanje zapisa radnji operaterske konzole (`public.action_record` u bazi zapisa, KONZ-ZAPIS-SRV, #1415). API 1.278.0.
+KONZ-CITANJE-SRV (Ductus#2064, nalog c.7602262170). Čitanje zapisa radnji operaterske konzole (`public.action_record` u bazi zapisa, KONZ-ZAPIS-SRV, #1415). API 1.280.0.
 
 ## Rute
 
@@ -21,9 +21,9 @@ Zapis: `seq`, `at`, `actorKind` (`account` | `system`), `actorId`, `actorRole`, 
 - Filtar i maske su u bazi zapisa (`public.scoped_action_records`), a čitač ih ponovno provjerava; sumnjiv redak daje 503, nikad kraću stranicu.
 - Nije praćenje studenata: nema brojača, postotaka ni oznaka po osobi (D-105); radnja u ulozi studenta nikad nije u pogledu ustanove, operatera ni kolegija, a odbijeni pokušaji (`access_denied`) nisu ni u jednom pogledu osim ustanove za osoblje (P-4).
 - Svaki pogled u tuđe podatke i sam je zapis: operater, administrator i nastavnik nakon odgovora 200 dobivaju zapis `log_read` (predmet `institution` ili `course`); vlastiti pogled se ne bilježi.
-- Zatvoreni popis predmeta dobiva `assignment` (istim redom kao KONZ-NASTAVA-SRV, #1429) i `course` (migracija baze zapisa `20261118110000`).
+- Zatvoreni popis predmeta dobiva `course` (migracija baze zapisa `20261118110000`) iza `assignment` (KONZ-NASTAVA-SRV, #1429).
+- Popis radnji `action` jednak je popisu zapisa (`ACTION_RECORD_ACTIONS`), s radnjama nastave iz #1429 (zadatak, rok, mjerila, ocjena, vraćanje predaje); pogled kolegija ih pokazuje nad zadacima i radovima kolegija, a vlastiti pogled studentu nad njegovim radom (tko je dao ili mijenjao ocjenu).
 
 ## Otvoreno
 
-- Radnje nastave (ocjena, zadatak, rok) još se ne bilježe; pogled kolegija i vlastiti pogled pokazat će ih čim KONZ-NASTAVA-SRV počne pisati zapise s predmetom `work` (ID dokumenta) ili `course`.
 - Prijava i odjava još ne pišu zapise (vidi #1415, „Otvoreno za vlasnika”), pa su vlastite prijave zasad prazne.

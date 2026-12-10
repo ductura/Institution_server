@@ -55,6 +55,15 @@ export const ACTION_LOG_ROW_ACTIONS = [
   "network_tool_run",
   "job_completed",
   "job_failed",
+  "assignment_created",
+  "assignment_changed",
+  "deadline_changed",
+  "criteria_changed",
+  "grade_given",
+  "grade_changed",
+  "submission_returned",
+  "exam_mode_enabled",
+  "accommodation_approved",
 ] as const;
 export const ACTION_LOG_ROW_SUBJECT_KINDS = [
   "none",
