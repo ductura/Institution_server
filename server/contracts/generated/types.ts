@@ -267,6 +267,13 @@ export type Operations = {
     success: { status: 200; body: { "replayFormat": "ductus-evidence-replay-v1"; "segmentCount": number; "head": { "segmentHash": string; "segmentCount": number } | null; "from": number; "next": number | null; "startDocument": string | null; "segments": (string)[]; "resumeDocuments": { [key: string]: string }; "resolutions"?: { [key: string]: { "kind": "keep_local"; "conflictBaseRevision": number } }; "sessions"?: ({ "number": number; "firstIndex": number; "lastIndex": number; "startedAt": string; "endedAt": string })[] }; headers: {  } };
     errorCode: "forbidden" | "upgrade_required" | "unsupported_media_type" | "unauthenticated" | "too_large" | "timeout" | "bad_request" | "invalid" | "not_found" | "record_changed" | "unavailable";
   };
+  "infrastructure.metrics.get": {
+    params: undefined;
+    query: { "range"?: "5m" | "15m" | "1h" };
+    body: undefined;
+    success: { status: 200; body: { "permission": "infrastructure"; "at": string; "range": "5m" | "15m" | "1h"; "sampleIntervalSeconds": number; "cluster": { "serversReporting": number }; "host": { "cores": number | null; "coreLimit": number | null; "cpuBusyPercent": number | null; "load1": number | null; "load5": number | null; "load15": number | null; "memoryTotalBytes": number | null; "memoryAvailableBytes": number | null; "memoryLimitBytes": number | null; "memoryUsedBytes": number | null; "uptimeSeconds": number | null }; "process": { "uptimeSeconds": number; "residentBytes": number | null }; "connections": { "mainDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "logsDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "legalDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "storage": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "signing": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "queue": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno" }; "series": ({ "at": string; "cpuBusyPercent": number | null; "load1": number | null; "memoryUsedBytes": number | null; "residentBytes": number | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "infrastructure.permission.get": {
     params: undefined;
     query: { [key: string]: unknown };
