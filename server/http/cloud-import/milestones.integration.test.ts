@@ -58,6 +58,11 @@ const files = {
       versions: [
         { id: "izmisljena-2", time: "2026-11-20T10:15:42Z", bytes: fakeDocx("Druga verzija.") },
         { id: "izmisljena-1", time: "2026-11-18T09:00:07Z", bytes: fakeDocx("Prva verzija.") },
+        {
+          id: "izmisljena-0",
+          time: "2026-11-17T08:00:00Z",
+          bytes: new TextEncoder().encode("nije dokument"),
+        },
       ],
     },
   },
@@ -69,6 +74,20 @@ const rows = (list: Record<string, unknown>[]) => ({ rows: list, rowCount: list.
 let server: Running;
 let fake: ReturnType<typeof createFakeCloudProvider>;
 let logged: string[];
+/** Breaks the provider on purpose: the revoke answers 500 or throws, or reading throws. */
+let trouble: { revoke?: "refuse" | "throw"; read?: boolean };
+const troubled = (address: string, init: RequestInit): Promise<Response> => {
+  const url = new URL(address);
+  if (url.pathname === "/revoke" && trouble.revoke !== undefined) {
+    fake.calls.push({ url: address, init });
+    if (trouble.revoke === "throw") throw new Error(`pad opoziva ${FAKE_ACCESS_TOKEN}`);
+    return Promise.resolve(new Response(null, { status: 500 }));
+  }
+  if (trouble.read === true && url.hostname === "www.googleapis.com") {
+    throw new Error(`pad mreze ${FAKE_ACCESS_TOKEN}`);
+  }
+  return fake.fetch(address, init);
+};
 
 async function start(grantedScope?: string) {
   fake = createFakeCloudProvider({
@@ -86,7 +105,7 @@ async function start(grantedScope?: string) {
       milestones: createMilestoneCloudSources(withActor),
       actors,
       sources,
-      drive: createCloudDrive(cloudDriveConfigOf(ENV), fake.fetch),
+      drive: createCloudDrive(cloudDriveConfigOf(ENV), troubled),
       store: createCloudSessionStore(),
       appOrigin: ORIGIN,
       secret: () => `izmisljena-tajna-${String(++secrets).padStart(4, "0")}`,
@@ -97,6 +116,7 @@ async function start(grantedScope?: string) {
 beforeEach(async () => {
   query.mockReset();
   logged = [];
+  trouble = {};
   const keep = (...args: unknown[]) => {
     logged.push(args.map(String).join(" "));
   };
@@ -231,6 +251,51 @@ describe("a cloud import against a milestone", () => {
     expect(fake.revoked).toEqual([FAKE_ACCESS_TOKEN]);
   });
 
+  it("revokes the token when a version is not a usable document: 422", async () => {
+    await connect();
+    allowed();
+    const answer = await post(importPath(), { fileRef: FILE, versionIds: ["izmisljena-0"] });
+    expect(answer.status).toBe(422);
+    expect(await answer.json()).toMatchObject({ error: "invalid_document" });
+    expect(query.mock.calls.some(([sql]) => String(sql).includes("prepare_cloud"))).toBe(false);
+    expect(fake.revoked).toEqual([FAKE_ACCESS_TOKEN]);
+  });
+
+  it("is 503 and still revokes when the provider breaks while reading, with no token in a log", async () => {
+    await connect();
+    allowed();
+    trouble.read = true;
+    const answer = await post(importPath(), { fileRef: FILE, versionIds: ["izmisljena-2"] });
+    expect(answer.status).toBe(503);
+    expect(fake.revoked).toEqual([FAKE_ACCESS_TOKEN]);
+    expectNoTokenAnywhere([await answer.text()]);
+  });
+
+  for (const revoke of ["refuse", "throw"] as const) {
+    it(`keeps the answer when the revoke ${revoke === "throw" ? "throws" : "is refused"}, with no token in a log`, async () => {
+      await connect();
+      allowed();
+      prepared();
+      trouble.revoke = revoke;
+      const answer = await post(importPath(), { fileRef: FILE, versionIds: ["izmisljena-2"] });
+      expect(answer.status).toBe(201);
+      expect(fake.calls.filter((call) => new URL(call.url).pathname === "/revoke")).toHaveLength(1);
+      expectNoTokenAnywhere([await answer.text()]);
+    });
+  }
+
+  it("is 503 cloud_import_disabled for OneDrive, with no call to a provider", async () => {
+    const before = fake.calls.length;
+    allowed();
+    const answer = await post(
+      `/works/izmisljeni-rad/cloud-imports/microsoft/milestones/${MILESTONE}/versions`,
+      { fileRef: FILE, versionIds: ["izmisljena-2"] },
+    );
+    expect(answer.status).toBe(503);
+    expect(await answer.json()).toMatchObject({ error: "cloud_import_disabled" });
+    expect(fake.calls).toHaveLength(before);
+  });
+
   it("is 404 for another student's work with no call to the provider, and the token stays", async () => {
     await connect();
     const before = providerCalls().length;
@@ -268,6 +333,8 @@ describe("a grant wider than drive.file", () => {
     await start("https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive");
     const { back } = await connect();
     expect(back.headers.get("location")).toContain("cloudImport=failed");
+    // The over-broad token is revoked at Google at once, not only forgotten.
+    expect(fake.revoked).toEqual([FAKE_ACCESS_TOKEN]);
     allowed();
     const answer = await post(importPath(), { fileRef: FILE, versionIds: ["izmisljena-2"] });
     expect(answer.status).toBe(409);
