@@ -7,12 +7,13 @@
 // layers and are covered by their own tests. All values are invented.
 import { readFileSync } from "node:fs";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LateSubmissionPort } from "../database/index.ts";
 
 import { createDatabases, createLayers, type Running, startServer } from "./index.ts";
 import { createLateSubmissionRoutes } from "./late-submission.ts";
+import type { TeachingRecord } from "./teaching-record.ts";
 
 type Vector = {
   name: string;
@@ -50,6 +51,8 @@ const path = (scope: string, assignmentId: string) =>
   `/${scope}/assignments/${assignmentId}/late-submission`;
 
 let running: Running | undefined;
+const recordTeaching = vi.fn<TeachingRecord>();
+const recorded = () => recordTeaching.mock.calls.map((call) => call.slice(2));
 const calls: unknown[][] = [];
 let reply: () => Promise<unknown> = async () => ({ status: "not_found" });
 
@@ -64,12 +67,13 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createLateSubmissionRoutes(port),
+    routes: createLateSubmissionRoutes(port, recordTeaching),
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
 
 afterEach(async () => {
+  recordTeaching.mockClear();
   calls.length = 0;
   reply = async () => ({ status: "not_found" });
   await running?.close();
@@ -101,6 +105,14 @@ describe.each(ROUTES.map((r) => [r.id, r] as const))("%s", (id, route) => {
     const body = (await got.json()) as Record<string, unknown>;
     if (v.response.status < 300) expect(body).toEqual(v.response.body);
     else expect(body).toEqual({ ...v.response.body, requestId: got.headers.get("x-request-id") });
+    // KONZ-NASTAVA-SRV: only an accepted PUT is recorded; reads and refusals are not.
+    const accepted = route.method === "PUT" && v.response.status === 200;
+    expect(recorded()).toEqual(
+      accepted
+        ? [["deadline_changed", "assignment", v.request.params.assignmentId!.toLowerCase()]]
+        : [],
+    );
+    if (accepted) expect(recordTeaching.mock.calls[0]?.[0]).toEqual(expect.any(String));
   });
 });
 
@@ -125,6 +137,8 @@ describe("the teacher sets it", () => {
     expect(await got.json()).toEqual({ lateSubmissionAllowed: false });
     expect(got.headers.get("cache-control")).toBe("no-store");
     expect(calls).toEqual([["set", "izmisljeni-token-nastavnika-000000000000001", ID, false]]);
+    expect(recorded()).toEqual([["deadline_changed", "assignment", ID]]);
+    expect(recordTeaching.mock.calls[0]?.[0]).toBe("izmisljeni-token-nastavnika-000000000000001");
   });
 
   it.each([
@@ -136,12 +150,14 @@ describe("the teacher sets it", () => {
     const base = await start();
     expect((await put(base, ID, body)).status).toBe(422);
     expect(calls).toEqual([]);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("a malformed id is 404 without the port", async () => {
     const base = await start();
     expect((await put(base, "nije-uuid", '{"lateSubmissionAllowed":true}')).status).toBe(404);
     expect(calls).toEqual([]);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("another teacher's, a student's or an unknown assignment is 404, the same answer", async () => {
@@ -149,12 +165,14 @@ describe("the teacher sets it", () => {
     const got = await put(base, ID, '{"lateSubmissionAllowed":false}');
     expect(got.status).toBe(404);
     expect(((await got.json()) as { code: string }).code).toBe("not_found");
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("an answer outside the contract is 503, never sent", async () => {
     reply = async () => ({ status: "read", lateSubmissionAllowed: "da" });
     const base = await start();
     expect((await put(base, ID, '{"lateSubmissionAllowed":true}')).status).toBe(503);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 });
 
@@ -166,6 +184,7 @@ describe("a student of the course reads it", () => {
     expect(await got.json()).toEqual({ lateSubmissionAllowed: true });
     expect(got.headers.get("cache-control")).toBe("no-store");
     expect(calls).toEqual([["read", "izmisljeni-token-predaje-000000000000000000", ID]]);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("an assignment outside the student's courses is 404", async () => {
@@ -203,6 +222,7 @@ describe("the teacher of the assignment reads it back (F4-NAS-R01)", () => {
     expect(await got.json()).toEqual({ lateSubmissionAllowed: false });
     expect(got.headers.get("cache-control")).toBe("no-store");
     expect(calls).toEqual([["readAsTeacher", "izmisljeni-token-nastavnika-000000000000001", ID]]);
+    expect(recordTeaching).not.toHaveBeenCalled(); // a teacher's read is no action either
   });
 
   it("another teacher's, a student's or an unknown assignment is 404, the same answer", async () => {

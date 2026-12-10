@@ -16,6 +16,15 @@ type SomeSent = {
   reasonId: string;
 };
 
+/** Whether an answer of the route extended the deadline of at least one student. */
+export function anyExtended(body: unknown): boolean {
+  const items = (body as { items?: unknown } | null)?.items;
+  return (
+    Array.isArray(items) &&
+    items.some((item: unknown) => (item as { outcome?: unknown } | null)?.outcome === "extended")
+  );
+}
+
 const lower = (ids: readonly string[]) => ids.map((id) => id.toLowerCase());
 
 export function createDeadlineExtensionSomeRoute(
@@ -44,9 +53,12 @@ export function createDeadlineExtensionSomeRoute(
           return { status: 404, code: "not_found" };
       }
     },
-    // KONZ-NASTAVA-SRV: the due date of the assignment moved for the named students.
-    after(token, response, assignmentId) {
-      recordTeaching(token, response, "deadline_changed", "assignment", assignmentId);
+    // KONZ-NASTAVA-SRV: the due date of the assignment moved for at least one named student;
+    // an answer where every student was skipped (not_later) moved nothing and records nothing.
+    after(token, response, assignmentId, body) {
+      if (anyExtended(body)) {
+        recordTeaching(token, response, "deadline_changed", "assignment", assignmentId);
+      }
     },
   });
 }
