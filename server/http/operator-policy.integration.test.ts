@@ -24,9 +24,12 @@ const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const read = ROUTES.find((route) => route.id === "student.assignments.get");
 if (read === undefined) throw new Error("no contract student.assignments.get");
 
-// The paths of the contract under /api/v1/ops (none yet), filtered by the same
-// function as the layer, and probes the layer must read as operator paths.
-const FROM_ROUTES = ROUTES.filter((route) => isOpsPath(route.path)).map((route) => route.path);
+// The paths of the contract under /api/v1/ops, filtered by the same function
+// as the layer, each once (a GET and a PUT may share one, SRV-STANJE-APP), and
+// probes the layer must read as operator paths.
+const FROM_ROUTES = [
+  ...new Set(ROUTES.filter((route) => isOpsPath(route.path)).map((route) => route.path)),
+];
 const PROBES = [
   OPS,
   "/api/v1/ops",
