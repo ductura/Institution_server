@@ -30,10 +30,13 @@ beforeEach(() => {
 
 // The reader runs the aggregate query, then (for an available course) the insights query.
 const insightsSql = (sql: unknown) => String(sql).includes("read_work_milestone_states");
+const insightsOut = (sql: unknown) => String(sql).includes("current_setting('ductus.insights'");
 function mockCourse(main: unknown, insights: unknown[] = []) {
-  query.mockImplementation(async (_token: string, sql: string) =>
-    insightsSql(sql) ? { rows: insights } : { rows: [main] },
-  );
+  query.mockImplementation(async (_token: string, sql: string) => {
+    if (insightsOut(sql)) return { rows: [{ insights: JSON.stringify(insights) }] };
+    if (insightsSql(sql) || String(sql).includes("set_config")) return { rows: [] };
+    return { rows: [main] };
+  });
 }
 const EMPTY_INSIGHTS = { milestones: [], timeDistribution: { status: "suppressed" } };
 
@@ -82,7 +85,7 @@ it.each([
           },
     );
     expect(query).toHaveBeenCalledWith(TOKEN, expect.any(String), [ID]);
-    expect(query).toHaveBeenCalledTimes(2);
+    expect(query.mock.calls.filter(([, sql]) => insightsSql(sql))).toHaveLength(1);
   },
 );
 
@@ -126,6 +129,7 @@ it.each([
 );
 
 const row = (over: Record<string, unknown>) => ({
+  assignmentId: "00000000-0000-4000-8000-0000000000c1",
   id: "00000000-0000-4000-8000-0000000000b1",
   position: 1,
   title: "Izmišljena kontrolna točka",
@@ -149,6 +153,7 @@ it("publishes milestone sums and the time distribution without any student field
   const body = (await (await get()).json()) as { insights: unknown };
   expect(body.insights).toEqual({
     milestones: [1, 2].map((position) => ({
+      assignmentId: "00000000-0000-4000-8000-0000000000c1",
       position,
       title: "Izmišljena kontrolna točka",
       timing: { status: "available", onTime: 5, late: 5, notSubmitted: 0 },
@@ -174,4 +179,22 @@ it("suppresses a milestone block with a small nonempty cell and keeps it out of 
     lastTwoDays: 0,
     afterDue: 5,
   });
+});
+
+it("hides a milestone whose cohort differs from the course by one to four students", async () => {
+  mockCourse(OK, [row({ students: 8, onTime: 8, late: 0, notSubmitted: 0, revised: 0 })]);
+  const { insights } = (await (await get()).json()) as {
+    insights: { milestones: { timing: unknown; revision: unknown }[] };
+  };
+  expect(insights.milestones[0]).toMatchObject({
+    timing: { status: "suppressed" },
+    revision: { status: "suppressed" },
+  });
+});
+
+it("keeps the basic counts when the milestone reader leaves no insights", async () => {
+  mockCourse(OK, []);
+  const response = await get();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ status: "available", insights: EMPTY_INSIGHTS });
 });

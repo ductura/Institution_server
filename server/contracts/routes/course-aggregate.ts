@@ -13,7 +13,14 @@ const Count = Type.Integer({ minimum: 0 });
 // either published whole or replaced by `suppressed` (a nonempty cell below five).
 const Suppressible = <T extends TSchema>(shape: T) =>
   Type.Union([closed({ status: Type.Literal("suppressed") }), shape]);
+// Timing and the share of "revision requested" use the latest submission of a
+// milestone (a resubmission after a revision request replaces the earlier time)
+// and the current state of the revision request, not its history.
 const MilestoneInsight = closed({
+  // Assignment of the milestone: positions repeat between assignments.
+  assignmentId: Type.String({
+    pattern: "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![\\s\\S])",
+  }),
   position: Type.Integer({ minimum: 1 }),
   title: Type.String({ minLength: 1, maxLength: 200 }),
   timing: Suppressible(

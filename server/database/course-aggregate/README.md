@@ -4,4 +4,9 @@ Jedan SQL iskaz preko `withActor` koristi postojeće ovlasti kolegija, radova i 
 
 Kad nastavnik nema pristup obuhvatu svih radova, aktivnih je studenata manje od pet ili ijedna neprazna etapa ima manje od pet, čitač vraća samo `{ status: "suppressed" }`. Tako ni razlika objavljenih brojeva ne daje malu skupinu.
 
-Uz brojke čitač vraća zbirne uvide iz postojećih čitača (bez novih prava): po kontrolnoj točki koliko je predano na vrijeme, kasnije i nepredano te koliko je studenata dobilo zahtjev za doradu, te raspodjelu vremena predaje (ranije od 48 sati, zadnja 48 sata, nakon roka). Redoslijed je redoslijed kontrolnih točki, bez rangiranja. Blok s ijednom nepraznom ćelijom ispod pet je `suppressed`, a skriveni blok ne ulazi u zbroj raspodjele. Nema podataka po studentu ni AI pokazatelja. Zahtjev za doradu broji samo trenutno stanje.
+Uz brojke čitač vraća zbirne uvide iz postojećih čitača (bez novih prava): po kontrolnoj točki (uz `assignmentId` zadatka, jer se redni brojevi ponavljaju) koliko je predano na vrijeme, kasnije i nepredano te koliko je studenata trenutačno vraćeno na doradu, te raspodjelu vremena predaje (ranije od 48 sati, zadnja 48 sata, nakon roka). Redoslijed je redoslijed zadataka i točaka, bez rangiranja. Nema podataka po studentu ni AI pokazatelja.
+
+- Mjera je **zadnja predaja**: ponovna predaja nakon zahtjeva za doradu prepisuje vrijeme predaje, pa se student koji je predao na vrijeme, a nakon dorade poslije roka, broji kao kasno. Prva predaja nije dostupna kroz postojeće čitače. Dorada se broji samo kao trenutno stanje, ne kao povijest.
+- Blok s ijednom nepraznom ćelijom ispod pet je `suppressed`, a skriveni blok ne ulazi u zbroj raspodjele.
+- Svaki blok objavljuje vlastiti broj studenata (`n`). Točka čiji `n` se od ukupnog broja studenata kolegija ili od `n` druge točke razlikuje za 1 do 4 skrivena je cijela. Skupovi različitih točaka nisu ugniježđeni, pa razlika njihovih brojeva sama po sebi nije skupina; stroža tvrdnja iz prvog odlomka vrijedi za brojke po etapama.
+- Ako čitač kontrolnih točaka odbije rad (ZD404), uvidi su prazni i skriveni, a osnovne brojke ostaju. To hvata blok `DO` u jednom iskazu.
