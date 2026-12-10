@@ -1,13 +1,3 @@
-import {
-  ACTION_RECORD_ACTIONS,
-  ACTION_RECORD_ACTOR_ROLES,
-  ACTION_RECORD_SUBJECT_KINDS,
-  ACTION_RECORD_SYSTEM_JOBS,
-  type ActionRecordAction,
-  type ActionRecordJob,
-  type ActionRecordRole,
-  type ActionRecordSubjectKind,
-} from "../../log/index.ts";
 import type { WithActor } from "../index.ts";
 
 // KONZ-CITANJE-SRV: the reads of the action record (public.action_record of
@@ -24,6 +14,63 @@ import type { WithActor } from "../index.ts";
 //
 // Names come last, again over withActor (app.action_log_actor_names): only
 // staff of the caller's own institution are named.
+
+/**
+ * The closed lists of public.action_record (server/log/action-record.ts holds
+ * the writer's; action-log.integration.test.ts holds the two equal). Kept here
+ * so that the database area does not pull the log service into every job that
+ * imports it (scripts/ci/workflow.test.ts).
+ */
+export const ACTION_LOG_ROW_ACTOR_ROLES = [
+  "student",
+  "teacher",
+  "institution_admin",
+  "app_admin",
+  "network_engineer",
+  "registry_clerk",
+  "operator",
+] as const;
+export const ACTION_LOG_ROW_SYSTEM_JOBS = [
+  "signing",
+  "submission_verdict",
+  "reconstruction",
+  "chain_check",
+  "daily_root",
+  "backup",
+  "retention",
+] as const;
+export const ACTION_LOG_ROW_ACTIONS = [
+  "login_succeeded",
+  "logout",
+  "session_created",
+  "session_expired",
+  "session_revoked",
+  "access_denied",
+  "work_read",
+  "sessions_viewed",
+  "log_read",
+  "app_state_changed",
+  "infrastructure_permission_granted",
+  "infrastructure_permission_revoked",
+  "network_tool_run",
+  "job_completed",
+  "job_failed",
+] as const;
+export const ACTION_LOG_ROW_SUBJECT_KINDS = [
+  "none",
+  "account",
+  "session",
+  "institution",
+  "work",
+  "app_state_change",
+  "infrastructure_permission",
+  "network_tool_run",
+  "course",
+] as const;
+type ActionRecordRole = (typeof ACTION_LOG_ROW_ACTOR_ROLES)[number];
+type ActionRecordJob = (typeof ACTION_LOG_ROW_SYSTEM_JOBS)[number];
+type ActionRecordAction = (typeof ACTION_LOG_ROW_ACTIONS)[number];
+type ActionRecordSubjectKind = (typeof ACTION_LOG_ROW_SUBJECT_KINDS)[number];
 
 /** The views of the record: the database's, plus the operator over the institution's. */
 export const ACTION_LOG_VIEWS = ["institution", "operator", "course", "own"] as const;
@@ -195,8 +242,8 @@ function rowOf(
   if (!Number.isSafeInteger(seq)) invalid();
   if (!(at instanceof Date) || Number.isNaN(at.getTime())) invalid();
   if (at.getTime() < window.from.getTime() || at.getTime() >= window.to.getTime()) invalid();
-  if (!oneOf(ACTION_RECORD_ACTIONS, action)) invalid();
-  if (!oneOf(ACTION_RECORD_SUBJECT_KINDS, subjectKind)) invalid();
+  if (!oneOf(ACTION_LOG_ROW_ACTIONS, action)) invalid();
+  if (!oneOf(ACTION_LOG_ROW_SUBJECT_KINDS, subjectKind)) invalid();
   const idOk = (value: unknown) => value === null || isUuid(value);
   if (!idOk(actorId) || !idOk(requestId) || !idOk(sessionId)) invalid();
   if (subjectKind === "none" ? subjectId !== null : typeof subjectId !== "string") invalid();
@@ -209,10 +256,10 @@ function rowOf(
   let role: ActionRecordRole | null = null;
   let job: ActionRecordJob | null = null;
   if (actorKind === "account") {
-    if (!oneOf(ACTION_RECORD_ACTOR_ROLES, actorRole) || systemJob !== null) invalid();
+    if (!oneOf(ACTION_LOG_ROW_ACTOR_ROLES, actorRole) || systemJob !== null) invalid();
     role = actorRole;
   } else if (actorKind === "system") {
-    if (actorId !== null || actorRole !== null || !oneOf(ACTION_RECORD_SYSTEM_JOBS, systemJob)) {
+    if (actorId !== null || actorRole !== null || !oneOf(ACTION_LOG_ROW_SYSTEM_JOBS, systemJob)) {
       invalid();
     }
     job = systemJob;

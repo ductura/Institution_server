@@ -7,9 +7,25 @@
 import { createFakeLogDatabase, type FakeLogDatabase } from "@ductura/test-fakes";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { actionRecordStoreFor, checkActionRecord, type ActionRecordRow } from "../../log/index.ts";
+import {
+  ACTION_RECORD_ACTIONS,
+  ACTION_RECORD_ACTOR_ROLES,
+  ACTION_RECORD_SUBJECT_KINDS,
+  ACTION_RECORD_SYSTEM_JOBS,
+  actionRecordStoreFor,
+  checkActionRecord,
+  type ActionRecordRow,
+} from "../../log/index.ts";
 
-import { createActionLogReader, type ActionLogScope, type ActionLogView } from "./index.ts";
+import {
+  ACTION_LOG_ROW_ACTIONS,
+  ACTION_LOG_ROW_ACTOR_ROLES,
+  ACTION_LOG_ROW_SUBJECT_KINDS,
+  ACTION_LOG_ROW_SYSTEM_JOBS,
+  createActionLogReader,
+  type ActionLogScope,
+  type ActionLogView,
+} from "./index.ts";
 
 // Invented ids only.
 const id = (suffix: string) => `00000000-0000-4000-8000-0000000000${suffix}`;
@@ -97,6 +113,15 @@ const read = async (view: ActionLogView, s: ActionLogScope) =>
       `${row.action} ${row.actorId ?? "-"} ${row.subjectKind} r${row.requestId === null ? "-" : "+"} ` +
       `s${row.sessionId ?? "-"}`,
   );
+
+describe("the reader's closed lists", () => {
+  it("are the record's own", () => {
+    expect([...ACTION_LOG_ROW_ACTIONS]).toEqual([...ACTION_RECORD_ACTIONS]);
+    expect([...ACTION_LOG_ROW_ACTOR_ROLES]).toEqual([...ACTION_RECORD_ACTOR_ROLES]);
+    expect([...ACTION_LOG_ROW_SYSTEM_JOBS]).toEqual([...ACTION_RECORD_SYSTEM_JOBS]);
+    expect([...ACTION_LOG_ROW_SUBJECT_KINDS]).toEqual([...ACTION_RECORD_SUBJECT_KINDS]);
+  });
+});
 
 describe("createActionLogReader over public.scoped_action_records", () => {
   it("the institution's view: staff and the system, no student, no other institution", async () => {
