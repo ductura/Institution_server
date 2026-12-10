@@ -73,8 +73,8 @@
         },
         "query": {
           "action": "role_confirmed",
-          "from": "2026-11-01T00:00:00.000Z",
-          "to": "2026-12-01T00:00:00.000Z",
+          "since": "2026-11-01T00:00:00.000Z",
+          "until": "2026-12-01T00:00:00.000Z",
           "page": "2"
         }
       },
@@ -212,7 +212,7 @@
       }
     },
     {
-      "name": "from-not-before-to",
+      "name": "since-not-before-until",
       "kind": "error",
       "code": "invalid_input",
       "request": {
@@ -220,8 +220,8 @@
           "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
         },
         "query": {
-          "from": "2026-12-01T00:00:00.000Z",
-          "to": "2026-11-01T00:00:00.000Z"
+          "since": "2026-12-01T00:00:00.000Z",
+          "until": "2026-11-01T00:00:00.000Z"
         }
       },
       "response": {

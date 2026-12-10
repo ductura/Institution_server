@@ -108,7 +108,7 @@ it("passes the filter and the page to the database", async () => {
     ],
   });
   const response = await get(
-    `${PAGE_PATH}?action=role_confirmed&from=2026-11-01T00:00:00.000Z&to=2026-12-01T00:00:00.000Z&page=2`,
+    `${PAGE_PATH}?action=role_confirmed&since=2026-11-01T00:00:00.000Z&until=2026-12-01T00:00:00.000Z&page=2`,
   );
   expect(response.status).toBe(200);
   const body = (await response.json()) as { page: number; total: number; entries: unknown[] };
@@ -158,10 +158,10 @@ it.each([
   ["page 0", "page=0"],
   ["a page past the limit", "page=100000"],
   ["a page with a sign", "page=+2"],
-  ["a date without a time", "from=2026-11-01"],
-  ["an instant that does not exist", "from=2026-02-30T00:00:00.000Z"],
-  ["from after to", "from=2026-12-01T00:00:00.000Z&to=2026-11-01T00:00:00.000Z"],
-  ["from equal to to", "from=2026-12-01T00:00:00.000Z&to=2026-12-01T00:00:00.000Z"],
+  ["a date without a time", "since=2026-11-01"],
+  ["an instant that does not exist", "since=2026-02-30T00:00:00.000Z"],
+  ["since after until", "since=2026-12-01T00:00:00.000Z&until=2026-11-01T00:00:00.000Z"],
+  ["since equal to until", "since=2026-12-01T00:00:00.000Z&until=2026-12-01T00:00:00.000Z"],
 ])("is 422 for %s, before the database", async (_name, search) => {
   const response = await get(`${PAGE_PATH}?${search}`);
   expect(response.status).toBe(422);

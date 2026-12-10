@@ -20925,7 +20925,7 @@
     "/api/v1/institution/admin-actions/page": {
       "get": {
         "operationId": "institution.admin-actions.page.get",
-        "summary": "One page of the log of administrator and operator actions in the caller's institution, newest first, 50 entries a page: the same entries as institution.admin-actions.get, each with actorName, the name of the account that acted (null for the operator and for an account without a name); the student, work, case or role holder an action concerns is never named. Optional query: action (one kind of action), from and to (an instant as Date.toISOString; from inclusive, to exclusive, from before to) and page (1 to 99999, default 1). total counts the entries that match, so the pages are ceil(total / pageSize). A page after the last is 404 (page 1 of an empty log is 200 with no entries); a repeated, unknown or malformed parameter, or from not before to, is 422. Read only; a caller who is not a confirmed administrator is 403.",
+        "summary": "One page of the log of administrator and operator actions in the caller's institution, newest first, 50 entries a page: the same entries as institution.admin-actions.get, each with actorName, the name of the account that acted (null for the operator and for an account without a name); the student, work, case or role holder an action concerns is never named. Optional query: action (one kind of action), since and until (an instant as Date.toISOString; since inclusive, until exclusive, since before until) and page (1 to 99999, default 1). total counts the entries that match, so the pages are ceil(total / pageSize). A page after the last is 404 (page 1 of an empty log is 200 with no entries); a repeated, unknown or malformed parameter, or since not before until, is 422. Read only; a caller who is not a confirmed administrator is 403.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/admin-actions/page/route.ts",
         "parameters": [
@@ -20971,7 +20971,7 @@
             }
           },
           {
-            "name": "from",
+            "name": "since",
             "in": "query",
             "required": false,
             "schema": {
@@ -20980,7 +20980,7 @@
             }
           },
           {
-            "name": "to",
+            "name": "until",
             "in": "query",
             "required": false,
             "schema": {

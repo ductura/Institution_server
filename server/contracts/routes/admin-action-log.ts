@@ -121,12 +121,12 @@ export const adminActionsPageGet = defineRoute({
   inventory: "app/api/institution/admin-actions/page/route.ts",
   access: "institution_admin",
   summary:
-    "One page of the log of administrator and operator actions in the caller's institution, newest first, 50 entries a page: the same entries as institution.admin-actions.get, each with actorName, the name of the account that acted (null for the operator and for an account without a name); the student, work, case or role holder an action concerns is never named. Optional query: action (one kind of action), from and to (an instant as Date.toISOString; from inclusive, to exclusive, from before to) and page (1 to 99999, default 1). total counts the entries that match, so the pages are ceil(total / pageSize). A page after the last is 404 (page 1 of an empty log is 200 with no entries); a repeated, unknown or malformed parameter, or from not before to, is 422. Read only; a caller who is not a confirmed administrator is 403.",
+    "One page of the log of administrator and operator actions in the caller's institution, newest first, 50 entries a page: the same entries as institution.admin-actions.get, each with actorName, the name of the account that acted (null for the operator and for an account without a name); the student, work, case or role holder an action concerns is never named. Optional query: action (one kind of action), since and until (an instant as Date.toISOString; since inclusive, until exclusive, since before until) and page (1 to 99999, default 1). total counts the entries that match, so the pages are ceil(total / pageSize). A page after the last is 404 (page 1 of an empty log is 200 with no entries); a repeated, unknown or malformed parameter, or since not before until, is 422. Read only; a caller who is not a confirmed administrator is 403.",
   request: {
     query: closed({
       action: Type.Optional(literals(ADMIN_ACTION_KINDS)),
-      from: Type.Optional(Instant),
-      to: Type.Optional(Instant),
+      since: Type.Optional(Instant),
+      until: Type.Optional(Instant),
       page: Type.Optional(Type.String({ pattern: "^[1-9]\\d{0,4}$" })),
     }),
   },

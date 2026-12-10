@@ -115,9 +115,9 @@ it("pages and filters the log and names who acted, never whom", async () => {
       const revoked = await get(IVA, `${PATH}?action=role_revoked`);
       expect(revoked.body.entries.map((e) => e.action)).toEqual(["role_revoked"]);
       expect(revoked.body.total).toBe(1);
-      const future = await get(IVA, `${PATH}?from=2999-01-01T00:00:00.000Z`);
+      const future = await get(IVA, `${PATH}?since=2999-01-01T00:00:00.000Z`);
       expect([future.status, future.body.total, future.body.entries.length]).toEqual([200, 0, 0]);
-      const past = await get(IVA, `${PATH}?to=2000-01-01T00:00:00.000Z`);
+      const past = await get(IVA, `${PATH}?until=2000-01-01T00:00:00.000Z`);
       expect(past.body.total).toBe(0);
       expect((await get(IVA, `${PATH}?page=2`)).status).toBe(404);
 

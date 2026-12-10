@@ -102,7 +102,7 @@ export const SUPPORT_INBOX_HANDLERS: Handlers = {
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
-    const { action, from, to } = query;
+    const { action, since: from, until: to } = query;
     if (from !== undefined && to !== undefined && Date.parse(from) >= Date.parse(to)) {
       return { error: "invalid_input" };
     }

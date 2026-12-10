@@ -527,10 +527,10 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['action'] !== undefined ? ((((value['action'] === 'role_confirmed')) || ((value['action'] === 'role_revoked')) || ((value['action'] === 'rule_published')) || ((value['action'] === 'threshold_changed')) || ((value['action'] === 'hold_placed')) || ((value['action'] === 'hold_released')) || ((value['action'] === 'export_requested')) || ((value['action'] === 'export_approved')))) : true) &&
-      (value['from'] !== undefined ? ((typeof value['from'] === 'string') && local0.test(value['from'])) : true) &&
-      (value['to'] !== undefined ? ((typeof value['to'] === 'string') && local1.test(value['to'])) : true) &&
+      (value['since'] !== undefined ? ((typeof value['since'] === 'string') && local0.test(value['since'])) : true) &&
+      (value['until'] !== undefined ? ((typeof value['until'] === 'string') && local1.test(value['until'])) : true) &&
       (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local2.test(value['page'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['action', 'from', 'to', 'page'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['action', 'since', 'until', 'page'].includes(key))
     )
   }
   })(),

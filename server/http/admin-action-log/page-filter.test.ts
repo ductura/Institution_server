@@ -20,7 +20,7 @@ describe("pageFilterOf", () => {
   it("reads every parameter", () => {
     expect(
       pageFilterOf(
-        "action=hold_placed&from=2026-11-01T00:00:00.000Z&to=2026-11-02T00:00:00.000Z&page=3",
+        "action=hold_placed&since=2026-11-01T00:00:00.000Z&until=2026-11-02T00:00:00.000Z&page=3",
       ),
     ).toEqual({
       action: "hold_placed",
@@ -38,9 +38,9 @@ describe("pageFilterOf", () => {
     expect(pageFilterOf("action=")).toBeUndefined();
   });
 
-  it("takes from or to alone", () => {
-    expect(pageFilterOf("from=2026-11-01T00:00:00.000Z")?.to).toBeNull();
-    expect(pageFilterOf("to=2026-11-01T00:00:00.000Z")?.from).toBeNull();
+  it("takes since or until alone", () => {
+    expect(pageFilterOf("since=2026-11-01T00:00:00.000Z")?.to).toBeNull();
+    expect(pageFilterOf("until=2026-11-01T00:00:00.000Z")?.from).toBeNull();
   });
 
   it.each([
@@ -50,12 +50,14 @@ describe("pageFilterOf", () => {
     "page=1.5",
     "page=",
     "page=1&page=1",
-    "from=2026-11-01T00:00:00Z",
-    "from=2026-13-01T00:00:00.000Z",
-    "to=2026-02-29T00:00:00.000Z",
-    "from=2026-11-02T00:00:00.000Z&to=2026-11-01T00:00:00.000Z",
-    "from=2026-11-01T00:00:00.000Z&to=2026-11-01T00:00:00.000Z",
+    "since=2026-11-01T00:00:00Z",
+    "since=2026-13-01T00:00:00.000Z",
+    "until=2026-02-29T00:00:00.000Z",
+    "since=2026-11-02T00:00:00.000Z&until=2026-11-01T00:00:00.000Z",
+    "since=2026-11-01T00:00:00.000Z&until=2026-11-01T00:00:00.000Z",
     "before=2026-11-01T00:00:00.000Z",
+    "from=2026-11-01T00:00:00.000Z",
+    "to=2026-11-01T00:00:00.000Z",
     "toString=1",
     "__proto__=1",
   ])("refuses %s", (search) => {

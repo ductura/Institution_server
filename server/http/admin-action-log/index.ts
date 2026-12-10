@@ -8,8 +8,8 @@
 // GET /api/v1/institution/admin-actions/page (NF-A-DNEVNIK-IMENA-SRV;
 // contract institution.admin-actions.page.get): the same log by pages of 50,
 // filtered by kind of action and period, each entry with the name of the
-// account that acted. A repeated, unknown or malformed parameter, or from not
-// before to, is 422; a page after the last is 404.
+// account that acted. A repeated, unknown or malformed parameter, or since not
+// before until, is 422; a page after the last is 404.
 import { Value } from "@sinclair/typebox/value";
 
 import {
@@ -33,7 +33,7 @@ import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } fro
 const BODY = adminActionsGet.responses[0]!.body!;
 const PAGE_BODY = adminActionsPageGet.responses[0]!.body!;
 
-const QUERY_NAMES: ReadonlySet<string> = new Set(["action", "from", "to", "page"]);
+const QUERY_NAMES: ReadonlySet<string> = new Set(["action", "since", "until", "page"]);
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const PAGE = /^[1-9]\d{0,4}$/;
 
@@ -46,7 +46,7 @@ function instantOf(value: string): number | undefined {
 
 /**
  * The filter of the query after `?`, or undefined (422) for a repeated or
- * unknown name, a malformed value, or from not before to.
+ * unknown name, a malformed value, or since not before until.
  */
 export function pageFilterOf(search: string): AdminActionFilter | undefined {
   const params = new URLSearchParams(search);
@@ -59,8 +59,8 @@ export function pageFilterOf(search: string): AdminActionFilter | undefined {
   if (action !== undefined && !(ADMIN_ACTION_KINDS as readonly string[]).includes(action)) {
     return undefined;
   }
-  const from = seen.get("from");
-  const to = seen.get("to");
+  const from = seen.get("since");
+  const to = seen.get("until");
   const fromAt = from === undefined ? null : instantOf(from);
   const toAt = to === undefined ? null : instantOf(to);
   if (fromAt === undefined || toAt === undefined) return undefined;
