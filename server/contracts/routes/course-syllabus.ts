@@ -7,7 +7,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 
 // KOL-SILABUS-SRV (Ductus#2064, order "NALOG wnfkol-silabus-srv"): the syllabus of a course, its
 // whole plan of teaching (learning outcomes, content by unit, a note on grading), not only
-// the link links.syllabus of student.course.get. Migration 20261221920000: the table
+// the link links.syllabus of student.course.get. Migration 20261221970000: the table
 // institution.course_syllabus, the reader institution.read_course_syllabus and the writer
 // institution.set_course_syllabus.
 //

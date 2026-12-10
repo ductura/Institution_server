@@ -1,5 +1,5 @@
 // KOL-SILABUS-SRV (Ductus#2064, order "NALOG wnfkol-silabus-srv"): the syllabus of a course,
-// migration 20261221920000. A student of the course reads it; the holder or a member of the teaching
+// migration 20261221970000. A student of the course reads it; the holder or a member of the teaching
 // team reads and enters it.
 //
 // The database decides who may (C-23): institution.read_course_syllabus returns the caller's relation

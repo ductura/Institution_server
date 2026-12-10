@@ -63,6 +63,18 @@ export {
   type InstitutionConfigStore,
   type InstitutionConfigVersion,
 } from "./institution-config/index.ts";
+// SRV-SLIKA: the signed-in person's own profile photo.
+export {
+  createProfilePhotoStore,
+  type ProfilePhotoBytesOutcome,
+  type ProfilePhotoMediaType,
+  type ProfilePhotoPut,
+  type ProfilePhotoPutOutcome,
+  type ProfilePhotoReadOutcome,
+  type ProfilePhotoRemoveOutcome,
+  type ProfilePhotoStore,
+  type StoredProfilePhoto,
+} from "./profile-photo/index.ts";
 // SRV-USTANOVA-ZNAK: the display mark of the institution and its logo.
 export {
   createInstitutionBrandingStore,
@@ -783,6 +795,17 @@ export {
   type Syllabus,
   type SyllabusInput,
 } from "./course-syllabus/index.ts";
+export {
+  type CourseWeek,
+  type CourseWeekInput,
+  type CourseWeekMaterialFile,
+  type CourseWeekMaterialFileResult,
+  type CourseWeekMaterialInput,
+  type CourseWeeklyPlan,
+  type CourseWeeklyPlanPort,
+  type CourseWeeklyPlanResult,
+  createCourseWeeklyPlanPort,
+} from "./course-weekly-plan/index.ts";
 export {
   createLateSubmissionPort,
   type LateSubmissionPort,

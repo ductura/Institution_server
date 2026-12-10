@@ -432,6 +432,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2063",
   },
+  // SRV-SLIKA: the signed-in person's own profile photo, the account's own; Ductus has no such route.
+  "app/api/me/profile-photo/route.ts": {
+    methods: ["GET", "PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592503811",
+  },
+  "app/api/me/profile-photo/[hash]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592503811",
+  },
+  // SRV-STANJE: the presence of the signed-in person; Ductus has no such route.
+  "app/api/profile/presence/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064",
+  },
   // SRV-1403 (M1.3, DAN-304): the caller's own staff affiliation; Ductus has no such route.
   "app/api/me/staff-affiliation/route.ts": {
     methods: ["GET"],
@@ -1256,6 +1270,31 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/courses/[courseId]/syllabus/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592506718",
+  },
+  // NF-KOL-TJEDNI-SRV (Ductus#2064 c.7592495000; Daniel 7 Dec 2026): the weekly plan of a course; Ductus has no such routes.
+  "app/api/teacher/courses/[courseId]/weekly-plan/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/weeks/[weekNumber]/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/weeks/[weekNumber]/materials/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/student/courses/[courseId]/weekly-plan/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
   },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],

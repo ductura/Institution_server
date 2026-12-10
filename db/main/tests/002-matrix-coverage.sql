@@ -213,6 +213,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'platform_operator', '311-operator-sessions-live.sql'),
     ('identity', 'problem_report', '122-problem-report.sql'),
     ('identity', 'problem_report_status_event', '232-problem-report-routing.sql'),
+    ('identity', 'profile_photo', '335-profile-photo.sql'),
     ('identity', 'session', '020-identity-session.sql'),
     ('identity', 'staff_affiliation', '187-staff-affiliation.sql'),
     ('identity', 'student_affiliation', '297-student-affiliation.sql'),
@@ -220,6 +221,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'user_account', '020-identity-session.sql'),
     ('identity', 'user_pins', '315-me-pins.sql'),
     ('identity', 'user_preference', '128-interface-locale.sql'),
+    ('identity', 'user_presence', '334-user-presence.sql'),
     ('identity', 'webauthn_credential', '136-webauthn-credential.sql'),
     ('institution', 'assignment', '030-institution-access-matrix.sql'),
     ('institution', 'addin_link', '326-addin-link.sql'),
@@ -248,6 +250,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'course_profile', '030-institution-access-matrix.sql'),
     ('institution', 'course_required_source', '030-institution-access-matrix.sql'),
     ('institution', 'course_teaching_hours', '030-institution-access-matrix.sql'),
+    ('institution', 'course_week', '030-institution-access-matrix.sql'),
+    ('institution', 'course_week_assignment', '030-institution-access-matrix.sql'),
+    ('institution', 'course_week_material', '030-institution-access-matrix.sql'),
     ('institution', 'deadline_extension', '030-institution-access-matrix.sql'),
     ('institution', 'enrollment_attempt', '030-institution-access-matrix.sql'),
     ('institution', 'faculty_exam_term', '315-faculty-exam-term.sql'),
@@ -356,7 +361,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 260, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 265, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

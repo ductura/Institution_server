@@ -41,6 +41,8 @@ import {
   platformRoutes,
   profileRoutes,
   mePinsRoutes,
+  profilePhotoRoutes,
+  profilePresenceRoutes,
   staffAffiliationRoutes,
   isvuSyncRoutes,
   projectionRoutes,
@@ -131,6 +133,7 @@ import {
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
   courseSyllabusRoutes,
+  courseWeeklyPlanRoutes,
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
@@ -164,6 +167,17 @@ import {
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
 export { breakingChanges } from "./breaking.ts";
+// SRV-SLIKA: the signed-in person's own profile photo, for server/http/profile-photo.
+export {
+  PROFILE_PHOTO_MAX_BYTES,
+  PROFILE_PHOTO_MAX_PIXELS,
+  PROFILE_PHOTO_PATH,
+  ProfilePhoto,
+  profilePhotoDelete,
+  profilePhotoGet,
+  profilePhotoImageGet,
+  profilePhotoPut,
+} from "./routes/index.ts";
 // MI-ALATI-SRV: the network engineer's tools, for server/http/network-tools.
 export {
   NETWORK_CACHES,
@@ -202,6 +216,8 @@ export {
   MePins,
   mePinsGet,
   mePinsPut,
+  PRESENCE_STATUSES,
+  ProfilePresence,
   PIN_HREF_MAX_LENGTH,
   PIN_HREF_PATTERN,
   PIN_LABEL_PATTERN,
@@ -209,6 +225,18 @@ export {
   PINS_MAX_ITEMS,
 } from "./routes/index.ts";
 export { courseAggregateGet, CourseAggregateParams, type CourseAggregate } from "./routes/index.ts";
+// NF-KOL-TJEDNI-SRV: the weekly plan of a course.
+export {
+  COURSE_WEEK_MATERIAL_MAX_BYTES,
+  COURSE_WEEK_MATERIAL_TYPES,
+  courseWeeklyPlanMaterialGet,
+  courseWeeklyPlanRoutes,
+  studentCourseWeeklyPlanGet,
+  teacherCourseWeekMaterialDelete,
+  teacherCourseWeekMaterialPost,
+  teacherCourseWeekPut,
+  teacherCourseWeeklyPlanGet,
+} from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
   workPlanRoutes,
@@ -525,6 +553,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...webauthnRoutes,
   ...profileRoutes,
   ...mePinsRoutes,
+  ...profilePhotoRoutes,
+  ...profilePresenceRoutes,
   ...staffAffiliationRoutes,
   ...isvuSyncRoutes,
   ...evidenceRoutes,
@@ -628,6 +658,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
   ...courseSyllabusRoutes,
+  ...courseWeeklyPlanRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,

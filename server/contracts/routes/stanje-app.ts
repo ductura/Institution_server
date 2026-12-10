@@ -9,7 +9,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // message for the people who open the application. The entry screen of every
 // client reads it without a session; only an operator switches it, always
 // with a reason, and every switch is a row of the operator's log of actions
-// (migration 20261221920000_app_state.sql, identity.app_state_change). The
+// (migration 20261221880000_app_state.sql, identity.app_state_change). The
 // reason and who switched never reach the public read.
 //
 // The switch only records and publishes the state; what a client shows for

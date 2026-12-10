@@ -99,6 +99,7 @@ import {
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
   createCourseSyllabusRoutesFor,
+  createCourseWeeklyPlanRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
@@ -160,6 +161,8 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePhotoRoutesFor,
+  createProfilePresenceRoutesFor,
   createAddinLinkRoutesFor,
   ADDIN_ROUTES,
   createAssistantSettingRouteFor,
@@ -2218,6 +2221,54 @@ const SESSION_ROUTES = {
     body: () => ({ summary: null, outcomes: [], units: [], gradingNote: null }),
     live: 404,
   },
+  // NF-KOL-TJEDNI-SRV: a live session that is no teacher or student of such a course gets 404.
+  "teacher.course-weekly-plan.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-week.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/weeks/1`,
+    body: () => ({
+      title: "Uvod u ekologiju grada",
+      startsOn: "2026-10-05",
+      note: null,
+      assignmentIds: [],
+    }),
+    live: 404,
+  },
+  "teacher.course-week-materials.post": {
+    method: "POST",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/weeks/1/materials`,
+    body: () => ({
+      kind: "literature",
+      title: "Izmišljeni članak o kompostiranju",
+      fileName: null,
+      fileBase64: null,
+      url: "https://izmisljeno.example.invalid/clanak",
+    }),
+    live: 404,
+  },
+  "teacher.course-week-materials.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/materials/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.course-weekly-plan.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}/weekly-plan`,
+    body: () => undefined,
+    live: 404,
+  },
+  "course.weekly-plan-material.get": {
+    method: "GET",
+    path: `/api/v1/courses/${randomUUID()}/weekly-plan/materials/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-IZJAVA-PITANJE: a live session that teaches no such assignment gets 404 and changes nothing.
   "teacher.declaration-question.get": {
     method: "GET",
@@ -2732,6 +2783,47 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: "/api/v1/me/pins",
     body: () => ({ pins: [{ href: "/kolegiji", label: "Kolegiji" }] }),
+    live: 200,
+  },
+  // SRV-SLIKA: the signed-in person's own profile photo.
+  "me.profile-photo.get": {
+    method: "GET",
+    path: "/api/v1/me/profile-photo",
+    body: () => undefined,
+    live: 200,
+  },
+  "me.profile-photo-image.get": {
+    method: "GET",
+    path: `/api/v1/me/profile-photo/${"0".repeat(64)}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "me.profile-photo.put": {
+    method: "PUT",
+    path: "/api/v1/me/profile-photo",
+    body: () => ({
+      imageBase64:
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+    }),
+    live: 200,
+  },
+  "me.profile-photo.delete": {
+    method: "DELETE",
+    path: "/api/v1/me/profile-photo",
+    body: () => undefined,
+    live: 204,
+  },
+  // SRV-STANJE: the presence of the signed-in person, the account's own.
+  "profile.presence.get": {
+    method: "GET",
+    path: "/api/v1/profile/presence",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.presence.put": {
+    method: "PUT",
+    path: "/api/v1/profile/presence",
+    body: () => ({ status: "busy" }),
     live: 200,
   },
   // Ductus#2028 c.6993786629 §3.3: the signed-in account; it only reads.
@@ -3709,6 +3801,7 @@ const FACTORIES = [
   "createStudentCoursePageRouteFor",
   "createTeacherCoursePassingRulesRoutesFor",
   "createCourseSyllabusRoutesFor",
+  "createCourseWeeklyPlanRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
@@ -3870,6 +3963,8 @@ const FACTORIES = [
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
+  "createProfilePhotoRoutesFor",
+  "createProfilePresenceRoutesFor",
   "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
@@ -3921,6 +4016,7 @@ const MOUNTED = [
   createStudentCoursePageRouteFor(databases.main),
   ...createTeacherCoursePassingRulesRoutesFor(databases.main),
   ...createCourseSyllabusRoutesFor(databases.main),
+  ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
@@ -4092,6 +4188,8 @@ const MOUNTED = [
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
+  ...createProfilePhotoRoutesFor(databases.main),
+  ...createProfilePresenceRoutesFor(databases.main),
   // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
   ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
   createAssistantSettingRouteFor(databases.main),
@@ -4296,6 +4394,7 @@ afterAll(async () => {
   for (const table of [
     "user_preference",
     "user_pins",
+    "user_presence",
     "problem_report",
     "person_name",
     "teacher_eligibility",
@@ -4402,6 +4501,10 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
         id.startsWith("me.pins.") ||
+        id.startsWith("me.profile-photo") ||
+        id.startsWith("profile.presence.") ||
+        // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
+        id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-")

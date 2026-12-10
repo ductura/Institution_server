@@ -47,6 +47,8 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePhotoRoutesFor,
+  createProfilePresenceRoutesFor,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionConfigRoutesFor,
@@ -98,6 +100,7 @@ import {
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
+  createCourseWeeklyPlanRoutesFor,
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
@@ -590,6 +593,23 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createMePinsRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
+    // SRV-SLIKA: the signed-in person's own profile photo.
+    call: "...createProfilePhotoRoutesFor(databases.main)",
+    ids: [
+      "me.profile-photo.get",
+      "me.profile-photo-image.get",
+      "me.profile-photo.put",
+      "me.profile-photo.delete",
+    ],
+    routes: () => createProfilePhotoRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    // SRV-STANJE: the presence of the signed-in person.
+    call: "...createProfilePresenceRoutesFor(databases.main)",
+    ids: ["profile.presence.get", "profile.presence.put"],
+    routes: () => createProfilePresenceRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
     // PROC-DODATAK-SRV: the add-in for Word and LibreOffice (off in production).
     call: "...createAddinLinkRoutesFor(databases.main, { enabled: addinReceptionMounted(SECURITY) })",
     ids: [
@@ -1002,6 +1022,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: ["work.attachments.post", "work.attachments.get"],
     routes: () =>
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
+  },
+  {
+    call: "...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd())",
+    ids: [
+      "teacher.course-weekly-plan.get",
+      "teacher.course-week.put",
+      "teacher.course-week-materials.post",
+      "teacher.course-week-materials.delete",
+      "student.course-weekly-plan.get",
+      "course.weekly-plan-material.get",
+    ],
+    routes: () =>
+      createCourseWeeklyPlanRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
   },
   {
     call: "...createWorkMilestonesRoutesFor(databases.main)",
@@ -1434,6 +1467,12 @@ describe("routes the entry point mounts itself", () => {
       "institution.faculty-exam-term-proposals.reject.post",
       "me.pins.get",
       "me.pins.put",
+      "me.profile-photo.get",
+      "me.profile-photo-image.get",
+      "me.profile-photo.put",
+      "me.profile-photo.delete",
+      "profile.presence.get",
+      "profile.presence.put",
       "student.addin-link.post",
       "student.addin-link.get",
       "student.addin-link.delete",
@@ -1563,6 +1602,12 @@ describe("routes the entry point mounts itself", () => {
       "notifications.muted-kinds-all.put",
       "work.attachments.post",
       "work.attachments.get",
+      "teacher.course-weekly-plan.get",
+      "teacher.course-week.put",
+      "teacher.course-week-materials.post",
+      "teacher.course-week-materials.delete",
+      "student.course-weekly-plan.get",
+      "course.weekly-plan-material.get",
       "work.milestones.get",
       "work.milestones.patch",
       "work.milestones.delete",

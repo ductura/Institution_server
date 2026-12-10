@@ -73,6 +73,7 @@ import { ADDIN_LINK_HANDLERS } from "./addin-link-routes.ts";
 import { COURSE_PAGE_HANDLERS } from "./course-page-routes.ts";
 import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-rules-routes.ts";
 import { COURSE_SYLLABUS_HANDLERS } from "./course-syllabus-routes.ts";
+import { COURSE_WEEKLY_PLAN_HANDLERS } from "./course-weekly-plan-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -97,6 +98,7 @@ import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposa
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
 import { ASSISTANT_SETTING_HANDLERS } from "./assistant-setting-routes.ts";
 import { INSTITUTION_BRANDING_HANDLERS } from "./institution-branding-routes.ts";
+import { PROFILE_PHOTO_HANDLERS } from "./profile-photo-routes.ts";
 import { INSTITUTION_CONFIG_HANDLERS } from "./institution-config-routes.ts";
 import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
 import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
@@ -229,6 +231,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COURSE_PAGE_HANDLERS,
   ...TEACHER_COURSE_PASSING_RULES_HANDLERS,
   ...COURSE_SYLLABUS_HANDLERS,
+  ...COURSE_WEEKLY_PLAN_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
@@ -255,6 +258,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSISTANT_SETTING_HANDLERS,
   ...INSTITUTION_CONFIG_HANDLERS,
   ...INSTITUTION_BRANDING_HANDLERS,
+  ...PROFILE_PHOTO_HANDLERS,
   ...ACCESS_LOG_HANDLERS,
   "work.export-pdf.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

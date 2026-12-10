@@ -39,6 +39,14 @@ export {
   PIN_LABEL_MAX_LENGTH,
   PINS_MAX_ITEMS,
 } from "./me-pins.ts";
+// SRV-STANJE: the presence of the signed-in person.
+export {
+  PRESENCE_STATUSES,
+  ProfilePresence,
+  profilePresenceGet,
+  profilePresencePut,
+  profilePresenceRoutes,
+} from "./profile-presence.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
@@ -119,6 +127,18 @@ export { studentCoursePageRoutes } from "./student-course-page.ts";
 export { teacherCoursePassingRulesRoutes } from "./teacher-course-passing-rules.ts";
 // KOL-SILABUS-SRV: the syllabus of a course.
 export { courseSyllabusRoutes } from "./course-syllabus.ts";
+// NF-KOL-TJEDNI-SRV: the weekly plan of a course.
+export {
+  COURSE_WEEK_MATERIAL_MAX_BYTES,
+  COURSE_WEEK_MATERIAL_TYPES,
+  courseWeeklyPlanMaterialGet,
+  courseWeeklyPlanRoutes,
+  studentCourseWeeklyPlanGet,
+  teacherCourseWeekMaterialDelete,
+  teacherCourseWeekMaterialPost,
+  teacherCourseWeekPut,
+  teacherCourseWeeklyPlanGet,
+} from "./course-weekly-plan.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
@@ -547,6 +567,20 @@ export {
   peerReviewRoutes,
   studentPeerReviewPost,
 } from "./peer-review.ts";
+// SRV-SLIKA: the signed-in person's own profile photo.
+export {
+  PROFILE_PHOTO_MAX_BASE64,
+  PROFILE_PHOTO_MAX_BODY_BYTES,
+  PROFILE_PHOTO_MAX_BYTES,
+  PROFILE_PHOTO_MAX_PIXELS,
+  PROFILE_PHOTO_PATH,
+  ProfilePhoto,
+  profilePhotoDelete,
+  profilePhotoGet,
+  profilePhotoImageGet,
+  profilePhotoPut,
+  profilePhotoRoutes,
+} from "./profile-photo.ts";
 // SRV-STANJE-APP: the application switch, read by anyone, switched by an operator.
 export {
   APP_STATE_CACHE_MS,
