@@ -77,7 +77,7 @@ describe("port from Ductus", () => {
 
 describe("sections added after the port", () => {
   it.each(TABLES)(
-    "%s adds only the errors, clientErrors, adminSettings, slidesExport and statusExport sections at the top, signIn.redirecting and the two rules version texts",
+    "%s adds only the errors, clientErrors, adminSettings, slidesExport, statusExport and evidenceExport sections at the top, signIn.redirecting and the two rules version texts",
     (_language, table) => {
       expect(SOURCE_ADDITIONS).toEqual([
         "errors",
@@ -85,6 +85,7 @@ describe("sections added after the port", () => {
         "adminSettings",
         "slidesExport",
         "statusExport",
+        "evidenceExport",
       ]);
       expect(SOURCE_KEY_ADDITIONS).toEqual([
         "signIn.redirecting",

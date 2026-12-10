@@ -62,7 +62,7 @@ node scripts/evidence-verify/index.ts --chain <mapa> --public-keys kljucevi.json
 
 - `segments`: spremljeni bajtovi segmenata redom lanca; `head` je glava koju je poslužitelj zabilježio (`null` za prazan paket).
 - `receipts`: jedna potpisana potvrda v2 po segmentu, istim redom.
-- `initialDocument`: kanonski početni dokument; `null` znači reviziju 0 formata prvog segmenta (`ductus-edit-steps-v1` ili `-v3`), a za rad dokumenta v2 (prvi segment kreće od revizije 0 dokumenta v2, ili dani početni dokument ima `schemaVersion` 2) koraci `ductus-edit-steps-v1` čitaju se nad dokumentom v2 od njegove revizije 0 (SRV-33B-POTROSACI).
+- `initialDocument`: kanonski početni dokument; `null` znači reviziju 0 formata prvog segmenta (`ductus-edit-steps-v1`, `-v3` ili `-v4`; `-v4` se čita nad dokumentom v4 od njegove revizije 0, kao svaki tekstualni rad otvoren od migracije 20261221230000_open_work_v4.sql), a za rad dokumenta v2 (prvi segment kreće od revizije 0 dokumenta v2, ili dani početni dokument ima `schemaVersion` 2) koraci `ductus-edit-steps-v1` čitaju se nad dokumentom v2 od njegove revizije 0 (SRV-33B-POTROSACI).
 - `merkle` (neobavezno): `{ receiptId, index, treeSize, root, proof: [hex], leaves: [hex] | null }`; `leaves` su otisci potvrda tog dana redom zapisnika.
 - `kljucevi.json`: popis pouzdanih ključeva (`EvidenceDomainKey`: ključ, domena, svrha, valjanost, opoziv). Dolazi izvan paketa, od ustanove.
 
