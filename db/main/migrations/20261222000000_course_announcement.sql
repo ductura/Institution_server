@@ -34,8 +34,9 @@
 -- Errors carry no input: ZD401 no session, ZD403 no relation for posting, ZD404 no course, group or
 -- cursor, ZD422 invalid input or a bound reached.
 --
--- Contract: the kind is NOT added to notifications.list.get nor to the muted kinds (a wider
--- response enum breaks clients, contracts:breaking): clients read it from
+-- Contract: the kind is NOT added to notifications.list.get nor to the contract's muted kinds (a
+-- wider response enum breaks clients, contracts:breaking; notification_kind_order names it, at the
+-- end, as every kind of the store must be there): clients read it from
 -- notifications.course-announcements.list.get, mark it with notifications.read.post and may archive,
 -- snooze and restore it (own_notification_for_update names it; the list gives the state).
 SET LOCAL ROLE ductus_migrator;
@@ -100,6 +101,19 @@ ALTER TABLE institution.notification ADD CONSTRAINT notification_kind_check
                   'course_announcement')) NOT VALID;
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE institution.notification VALIDATE CONSTRAINT notification_kind_check;
+
+-- The new kind at the end: every set already stored keeps its order and stays valid. The contract's
+-- muted kinds (NOTIFICATION_KINDS_ALL) do not take it, so no stored set holds it yet.
+CREATE OR REPLACE FUNCTION institution.notification_kind_order() RETURNS text[]
+LANGUAGE sql IMMUTABLE SET search_path = ''
+AS $$
+  SELECT ARRAY['comment_posted', 'assignment_version', 'submission_recorded', 'course_handover',
+               'deadline_reminder', 'returned_for_revision', 'mentorship_opened',
+               'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
+               'submission_received', 'revision_sent', 'mentorship_requested',
+               'course_announcement']
+$$;
+REVOKE ALL ON FUNCTION institution.notification_kind_order() FROM PUBLIC;
 
 -- As 20261221840000, with the new kind: its list gives the state
 -- (notifications.course-announcements.list.get).
