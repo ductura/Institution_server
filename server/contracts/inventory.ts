@@ -1584,6 +1584,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7070817702",
   },
+  // NF-STUDENT-OBJASNJENJE (Ductus#2064 c.7598045933): the student's context to any timeline event or checkpoint, append-only with a trail; Ductus has no such route.
+  "app/api/works/[documentId]/event-explanations/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7598045933",
+  },
   // SRV-2001 (Ductus#2052; phase 3 web-server alignment): the faculty rules of an institution, read and published by its administrator; Ductus has no such route.
   "app/api/institution/faculty-rules/route.ts": {
     methods: ["GET", "POST"],

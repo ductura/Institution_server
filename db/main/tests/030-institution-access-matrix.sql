@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7841);
+SELECT plan(7843);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1209,6 +1209,27 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.add_work_event_dispute(text,text,text,text)', 'app.work_event_disputes(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-1315: only ductus_app and the owner execute the two work-keyed event record RPCs (cells in 187-event-dispute-by-work.sql)'
+);
+-- NF-STUDENT-OBJASNJENJE: a student's explanation of a timeline event or a
+-- checkpoint (evidence.event_explanation) only through the two work-keyed
+-- RPCs; the writer and the reader of the table are never the web role's. The
+-- cells per actor, the trail and the input are in 335-event-explanation.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_evidence'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'NF-STUDENT-OBJASNJENJE: event_explanation has forced RLS, the evidence owner and no privilege for another role')
+  FROM pg_class c WHERE c.oid = 'evidence.event_explanation'::regclass;
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.add_work_event_explanation(text,text,text,text,uuid)', 'app.work_event_explanations(text)',
+                             'app.event_explanation_append(uuid,uuid,text,text,text,uuid)', 'app.event_explanations_of(uuid,uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-STUDENT-OBJASNJENJE: no other role executes the explanation RPCs, writer or reader'
 );
 SELECT is(
   substr(pg_temp.ask('ana', format('SELECT ''ok'' FROM app.add_event_dispute({z1}, ''dispute'', ''pastes/0'', %L)',
@@ -4063,6 +4084,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.put_institution_branding(text,text,text,bytea,text,integer,integer,text,text)'),
   ('app.add_peer_review(uuid,jsonb,text)'), ('app.add_practice_entry(uuid,date,numeric,text,uuid)'),
   ('app.add_work_event_dispute(text,text,text,text)'),
+  -- NF-STUDENT-OBJASNJENJE: every actor and case is in 335-event-explanation.sql.
+  ('app.add_work_event_explanation(text,text,text,text,uuid)'), ('app.work_event_explanations(text)'),
   ('app.add_work_milestone(text,text,timestamp with time zone,text)'), ('app.allocate_peer_review(uuid)'),
   ('app.apply_milestone_template_to_work(text)'), ('app.approve_mentorship_request_once(uuid)'),
   ('app.approve_mentorship_request_with_work(uuid)'), ('app.approve_student_data_export(uuid,text)'),
