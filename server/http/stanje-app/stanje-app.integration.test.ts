@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import { APP_STATE_CACHE_MS } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { createActionRecorder } from "../../log/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createAppStateRoutesFor } from "./index.ts";
@@ -32,6 +33,12 @@ const withActor: WithActor = (token, run) =>
     },
   } as ActorTransaction);
 const log = vi.fn(async (_record: unknown) => ({ ok: true }) as never);
+// KONZ-ZAPIS-SRV: the real check of the action record over a fake store.
+const appended: unknown[] = [];
+const recordAction = createActionRecorder({ store: { append: (row) => appended.push(row) } });
+const REQUEST_ID = expect.stringMatching(
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u,
+);
 let clock = 0;
 let server: Running;
 let closed: Running;
@@ -67,7 +74,10 @@ async function start(layers: Parameters<typeof createLayers>[0]): Promise<Runnin
     port: 0,
     layers: createLayers(layers),
     databases: createDatabases(),
-    routes: createAppStateRoutesFor({ withActor }, { log, now: () => AT, monotonic: () => clock }),
+    routes: createAppStateRoutesFor(
+      { withActor },
+      { log, record: recordAction, now: () => AT, monotonic: () => clock },
+    ),
   });
 }
 
@@ -89,6 +99,7 @@ beforeEach(() => {
   statements.length = 0;
   answer.mockReset();
   log.mockClear();
+  appended.length = 0;
   // Every test starts past the cache of the one before.
   clock += APP_STATE_CACHE_MS * 10;
 });
@@ -256,6 +267,20 @@ it("the operator switches with a reason: one row of the log, one log event witho
     institutionId: FAK_A,
   });
   expect(JSON.stringify(record)).not.toContain("Planirana");
+  // One action record: the operator, the row of the log, never the reason.
+  expect(appended).toEqual([
+    {
+      actorKind: "account",
+      actorId: OPERATOR,
+      actorRole: "operator",
+      systemJob: null,
+      action: "app_state_changed",
+      subjectKind: "app_state_change",
+      subjectId: "7",
+      requestId: REQUEST_ID,
+      sessionId: null,
+    },
+  ]);
   // ...and this process forgets it at once: the next read asks the database.
   database({ state: "stopped", message: "Do 18:00.", changedAt: AT }, [], echo);
   const after = await get(server, PUBLIC, false);
