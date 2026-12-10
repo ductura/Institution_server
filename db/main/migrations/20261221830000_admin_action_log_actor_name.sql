@@ -28,10 +28,13 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app TO ductus_identity, ductus_evidence;
 
 SET LOCAL ROLE ductus_identity;
+-- The result gains a column, which CREATE OR REPLACE cannot do; made again below.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION app.admin_action_log();
 RESET ROLE;
 
 SET LOCAL ROLE ductus_evidence;
+-- squawk-ignore ban-drop-function
 DROP FUNCTION app.legal_hold_trail();
 -- The trail of the legal holds of the session's institution, without subject,
 -- case or reason; actor_id is the account that placed or released the hold,
