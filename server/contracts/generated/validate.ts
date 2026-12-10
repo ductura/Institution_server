@@ -519,6 +519,21 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.admin-actions.page.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local2 = /^[1-9]\d{0,4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['action'] !== undefined ? ((((value['action'] === 'role_confirmed')) || ((value['action'] === 'role_revoked')) || ((value['action'] === 'rule_published')) || ((value['action'] === 'threshold_changed')) || ((value['action'] === 'hold_placed')) || ((value['action'] === 'hold_released')) || ((value['action'] === 'export_requested')) || ((value['action'] === 'export_approved')))) : true) &&
+      (value['since'] !== undefined ? ((typeof value['since'] === 'string') && local0.test(value['since'])) : true) &&
+      (value['until'] !== undefined ? ((typeof value['until'] === 'string') && local1.test(value['until'])) : true) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local2.test(value['page'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['action', 'since', 'until', 'page'].includes(key))
+    )
+  }
+  })(),
   "institution.admin-course-opening-resolution.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1853,6 +1868,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "notifications.muted-kinds-all.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['kinds']) &&
+      value['kinds'].length <= 14 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'comment_posted')) || ((value === 'assignment_version')) || ((value === 'submission_recorded')) || ((value === 'course_handover')) || ((value === 'deadline_reminder')) || ((value === 'returned_for_revision')) || ((value === 'mentorship_opened')) || ((value === 'message_posted')) || ((value === 'slot_requested')) || ((value === 'slot_proposed')) || ((value === 'questionnaire_opened')) || ((value === 'submission_received')) || ((value === 'revision_sent')) || ((value === 'mentorship_requested')))))) { return false }; return true; })(value['kinds']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "notifications.muted-kinds.put:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1923,6 +1947,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['until'] === 'string') &&
       local0.test(value['until']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "notifications.work-events.list.get:query": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['before'] !== undefined ? ((typeof value['before'] === 'string') && local0.test(value['before'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['before'].includes(key))
     )
   }
   })(),
@@ -3927,6 +3961,20 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "teacher.deadline-calendar.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}$/;
+  const local1 = /^\d{4}-\d{2}-\d{2}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['from'] === 'string') &&
+      local0.test(value['from']) &&
+      (typeof value['to'] === 'string') &&
+      local1.test(value['to']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "teacher.deadline-extension.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

@@ -1787,6 +1787,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
   },
+  "teacher.deadline-calendar.get": {
+    request: {
+      path: "/api/v1/teacher/deadline-calendar?from=2026-01-01&to=2027-12-31",
+      as: "nastavnik",
+    },
+  },
   // EVID-KLIJENT-PROVJERA-SRV: the invented log of evidence-log-routes.ts.
   "evidence.log-inclusion.get": {
     request: {
@@ -2045,6 +2051,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
+  },
+  "institution.admin-actions.page.get": {
+    request: {
+      path: "/api/v1/institution/admin-actions/page?action=role_confirmed&page=1",
+      as: "administrator",
+    },
   },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
@@ -2916,6 +2928,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/notifications/muted-kinds",
       as: "student",
       body: { kinds: ["deadline_reminder"] },
+    },
+  },
+  // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
+  "notifications.work-events.list.get": {
+    request: { path: "/api/v1/notifications/work-events", as: "nastavnik" },
+  },
+  "notifications.muted-kinds-all.get": {
+    request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
+  },
+  "notifications.muted-kinds-all.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/notifications/muted-kinds/all",
+      as: "nastavnik",
+      body: { kinds: ["submission_received", "deadline_reminder"] },
     },
   },
   "work.direct-edit.get": {

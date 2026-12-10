@@ -102,6 +102,7 @@ import {
   courseAssistantRoutes,
   practiceFeedbackRoutes,
   upcomingDeadlinesRoutes,
+  teacherDeadlineCalendarRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
@@ -340,6 +341,13 @@ export {
   upcomingDeadlinesGet,
 } from "./routes/index.ts";
 export {
+  DEADLINE_CALENDAR_KINDS,
+  DEADLINE_CALENDAR_LIMITS,
+  DeadlineCalendarBody,
+  DeadlineCalendarItem,
+  teacherDeadlineCalendarGet,
+} from "./routes/index.ts";
+export {
   evidenceLogConsistencyGet,
   evidenceLogInclusionGet,
   evidenceLogKeysGet,
@@ -383,9 +391,12 @@ export {
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
+  WorkEventNotificationsPage,
   MutedNotificationKinds,
+  MutedNotificationKindsAll,
   NotificationSnoozeInput,
   NOTIFICATION_KINDS,
+  NOTIFICATION_KINDS_ALL,
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./routes/index.ts";
@@ -425,11 +436,16 @@ export {
 } from "./routes/index.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
+  ADMIN_ACTIONS_PAGE_SIZE,
+  ADMIN_ACTOR_NAME_MAX,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
+  AdminActionPageEntry,
   adminActionsGet,
+  adminActionsPageGet,
   PROBLEM_REPORTS_PAGE,
   problemReportStatusPost,
   problemReportsGet,
@@ -615,6 +631,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
   ...upcomingDeadlinesRoutes,
+  ...teacherDeadlineCalendarRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,

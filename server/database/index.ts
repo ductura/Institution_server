@@ -663,6 +663,18 @@ export {
   type UpcomingDeadlinesRead,
   type UpcomingDeadlinesReader,
 } from "./upcoming-deadlines.ts";
+// NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+export {
+  createDeadlineCalendarReader,
+  DEADLINE_CALENDAR_MAX_DAYS,
+  DEADLINE_CALENDAR_MAX_ITEMS,
+  DEADLINE_CALENDAR_SQL,
+  deadlineCalendarItemOf,
+  isDeadlineCalendarRange,
+  type DeadlineCalendarItem,
+  type DeadlineCalendarRead,
+  type DeadlineCalendarReader,
+} from "./teacher-deadline-calendar.ts";
 export type {
   StudentAssignmentRow,
   StudentAssignmentsRead,
@@ -1202,6 +1214,7 @@ export {
 } from "./problem-report-inbox/index.ts";
 export {
   createAdminActionLog,
+  type AdminActionFilter,
   type AdminActionLog,
   type AdminActionRow,
 } from "./admin-action-log/index.ts";

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7459);
+SELECT plan(7460);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -531,6 +531,7 @@ SELECT bag_eq(
         'peer_review_withdrawal: peer_review_withdrawal_append_only 27 O', 'peer_review_withdrawal: peer_review_withdrawal_no_truncate 34 O',
         'questionnaire: questionnaire_guard 27 O', 'questionnaire: questionnaire_no_truncate 34 O',
         'questionnaire: questionnaire_notify_insert 5 O', 'questionnaire: questionnaire_notify_update 17 O',
+        'mentorship_request: mentorship_request_notify 5 O',
         'questionnaire_question: questionnaire_question_guard 31 O', 'questionnaire_question: questionnaire_question_no_truncate 34 O',
         'questionnaire_response: questionnaire_response_append_only 27 O', 'questionnaire_response: questionnaire_response_no_truncate 34 O',
         'questionnaire_answer: questionnaire_answer_append_only 27 O', 'questionnaire_answer: questionnaire_answer_no_truncate 34 O',
@@ -909,6 +910,10 @@ SELECT bag_eq(
     'notify_consultation_slot() definer',
     'notify_questionnaire_opened() definer',
     'list_questionnaire_notifications(p_before uuid) definer app',
+    -- NF-N-OBAV-SRV: the teachers' notices of a submission, a revision and a mentorship request (331).
+    'notify_revision_sent() definer',
+    'notify_mentorship_requested() definer',
+    'list_work_event_notifications(p_before uuid) definer app',
     'insert_consultation_slot(p_document_id text, p_starts_at timestamp with time zone, p_topic text, p_preparation_text text, p_changed_paragraphs integer, p_resolved_comments integer)',
     'consultation_slot_details(p_document_id text) definer app',
     'request_consultation_slot_detail(p_document_id text, p_starts_at timestamp with time zone, p_topic text, p_preparation_text text, p_changed_paragraphs integer, p_resolved_comments integer) definer app',
@@ -978,6 +983,15 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.notify_submission_owner(uuid,uuid,uuid)', 'app.notify_bound_receipt()']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-1701: application and worker cannot directly produce a receipt notification'
+);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.submission_work_of(uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-N-OBAV-SRV: only its owner and the identity role read the work of a submission, never ductus_app'
 );
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
@@ -4022,6 +4036,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.invite_work_interview(text)'), ('institution.list_mentorship_notifications(uuid)'),
   ('institution.list_message_slot_notifications(uuid)'), ('institution.list_notifications(uuid,integer)'),
   ('institution.list_questionnaire_notifications(uuid)'),
+  -- NF-N-OBAV-SRV: every actor and case is in 331-notification-work-events.sql.
+  ('institution.list_work_event_notifications(uuid)'),
   ('institution.list_revision_notifications(uuid)'), ('institution.list_teacher_candidates()'),
   ('institution.list_teacher_courses()'), ('institution.mark_notice_read(uuid)'),
   ('institution.mark_work_interview_held(text,date)'), ('institution.merlin_package_status(uuid,uuid)'),
