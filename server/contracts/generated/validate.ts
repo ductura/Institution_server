@@ -2446,6 +2446,23 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['beforeId'] !== undefined ? ((typeof value['beforeId'] === 'string')) : true)
     )
   }),
+  "student.accommodation-kinds.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.accommodation-kinds.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['kinds']) &&
+      value['kinds'].length <= 4 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'dictation')) || ((value === 'screen_reader')) || ((value === 'dyslexia')) || ((value === 'non_native_language')))))) { return false }; return true; })(value['kinds']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "student.accommodation.get:params": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

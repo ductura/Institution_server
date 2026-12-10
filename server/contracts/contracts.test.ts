@@ -175,6 +175,7 @@ describe("route inventory", () => {
       "teacher.declaration-question.put: app/api/teacher/assignments/[assignmentId]/declaration-question/route.ts is not in the inventory",
       "student.accommodation.get: app/api/student/assignments/[assignmentId]/accommodation/route.ts is not in the inventory",
       "student.accommodation.put: app/api/student/assignments/[assignmentId]/accommodation/route.ts is not in the inventory",
+      "student.accommodation-kinds.put: app/api/student/assignments/[assignmentId]/accommodation/kinds/route.ts is not in the inventory",
       "teacher.student-accommodation.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/accommodation/route.ts is not in the inventory",
       "institution.origin-thresholds.get: app/api/institution/origin-thresholds/route.ts is not in the inventory",
       "institution.origin-threshold.put: app/api/institution/origin-thresholds/[origin]/route.ts is not in the inventory",

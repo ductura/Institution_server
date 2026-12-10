@@ -681,3 +681,5 @@ export {
   type ShutdownHook,
 } from "./shutdown.ts";
 export { createStatementRoutesFor } from "./statement/index.ts";
+// KONZ-ZAPIS-SRV: the operator console's action record, for server/server.ts.
+export { actionRecorderFor } from "../log/index.ts";

@@ -209,6 +209,7 @@ describe("fake server over HTTP", () => {
     // SRV-ED42-PRIJEDLOZI: the four suggestion routes five each.
     // SRV-F4-PM2-R15: work.plan.put five.
     // F4-PM2-R08-SRV: student.accommodation.put five.
+    // NF-PRAVEDNOST: student.accommodation-kinds.put five, as student.accommodation.put.
     // F4-PRE-R02-SRV: student.declaration-second.put five, as student.declaration.put.
     // SRV-1809: work.ai-transfer.post five; F4-MEN-R09-SRV: mentorship.working-style.put five.
     // AI-RECORDED-5000: student.declaration-third.put five, as student.declaration-second.put.
@@ -248,7 +249,7 @@ describe("fake server over HTTP", () => {
     // NF-KOL-TJEDNI-SRV: teacher.course-week.put, teacher.course-week-materials.post and .delete five each.
     // NF-N-SKUPNO-SRV: teacher.deadline-extension-some.post, teacher.returns-for-revision.post and
     // teacher.comments-publish.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1267);
+    expect(VECTORS.length - overHttp.length).toBe(1272);
     expect(
       VECTORS.filter(
         (v) =>
