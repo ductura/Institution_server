@@ -58,6 +58,12 @@ CREATE TABLE public.action_record (
   subject_id uuid,
   request_id uuid,
   session_id uuid,
+  -- The chain (below): seq, the digest of the row before and its own.
+  seq bigint NOT NULL CONSTRAINT action_record_seq_positive CHECK (seq >= 1),
+  prev_hash bytea NOT NULL CONSTRAINT action_record_prev_hash_size CHECK (pg_catalog.octet_length(prev_hash) = 32),
+  hash bytea NOT NULL CONSTRAINT action_record_hash_size CHECK (pg_catalog.octet_length(hash) = 32),
+  CONSTRAINT action_record_seq_unique UNIQUE (seq),
+  CONSTRAINT action_record_prev_hash_unique UNIQUE (prev_hash),
   CONSTRAINT action_record_actor CHECK (
     actor_kind = 'account' AND actor_id IS NOT NULL AND actor_role IS NOT NULL AND system_job IS NULL
     OR actor_kind = 'system' AND actor_id IS NULL AND actor_role IS NULL AND system_job IS NOT NULL
@@ -93,13 +99,6 @@ ALTER TABLE public.action_record ENABLE ALWAYS TRIGGER action_record_no_truncate
 -- SHA-256 over prev_hash, seq and id (8 bytes each), the epoch of at (as text,
 -- after its length as 4 bytes) and the text of one jsonb object of the other
 -- columns (jsonb prints one way; a NULL column is a JSON null).
-ALTER TABLE public.action_record
-  ADD COLUMN seq bigint NOT NULL CONSTRAINT action_record_seq_positive CHECK (seq >= 1),
-  ADD COLUMN prev_hash bytea NOT NULL CONSTRAINT action_record_prev_hash_size CHECK (pg_catalog.octet_length(prev_hash) = 32),
-  ADD COLUMN hash bytea NOT NULL CONSTRAINT action_record_hash_size CHECK (pg_catalog.octet_length(hash) = 32),
-  ADD CONSTRAINT action_record_seq_unique UNIQUE (seq),
-  ADD CONSTRAINT action_record_prev_hash_unique UNIQUE (prev_hash);
-
 CREATE TABLE public.action_record_chain_head (
   only_row boolean PRIMARY KEY DEFAULT true CONSTRAINT action_record_chain_head_one_row CHECK (only_row),
   seq bigint NOT NULL CONSTRAINT action_record_chain_head_seq CHECK (seq >= 0),
