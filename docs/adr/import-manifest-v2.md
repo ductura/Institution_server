@@ -55,7 +55,7 @@ Odgovori na komentare u PDF-u (anotacija s ključem `/IRT`) ne broje se zasebno:
 - **ODT**: tekst je tijelo `office:text` iz `content.xml`. U tekst ne ulaze sadržaj `office:annotation`, `text:tracked-changes` (dakle ni obrisani tekst) ni zaglavlja i podnožja. Umetnuti tekst ulazi kao dio dokumenta. `contentSha256` se računa nad tim tekstom istom normalizacijom kao za DOCX.
 - Točnu normalizaciju (razmaci, prijelomi odlomaka, Unicode) za oba formata ugovaraju Ductus i SRV u koraku 1, zajedno s golden vektorima. Bez njih ugovor odsječka v4 nije potpun i korak 1 se ne spaja.
 
-Ne čita se ništa od ovoga: autor (`dc:creator`, `/T`), datum (`dc:date`, `/M`, `/CreationDate`), sadržaj komentara (`/Contents`, tekst unutar `office:annotation`) ni naziv datoteke. Pravila M1, M15 i K8 vrijede i za nove formate.
+Ne čita se ništa od ovoga: autor (`dc:creator`, `/T`), datum (`dc:date`, `/M`, `/CreationDate`), sadržaj komentara (`/Contents`, tekst unutar `office:annotation`) ni naziv datoteke. Pravila M1, M15 i K8 vrijede i za nove formate. Iznimka (PROC-META-SRV, 10. 12. 2026.): za verziju etape poslužitelj, samo uz uključen prekidač ustanove, čita u zaseban zapis vrijeme stvaranja i zadnje izmjene i ostale tehničke činjenice iz [`import-file-facts-v1.md`](../contracts/import-file-facts-v1.md); manifest i njegovi hashevi ostaju bez njih, a autor se ne čita nikad.
 
 ### 3. B3 i kodovi odbijanja
 

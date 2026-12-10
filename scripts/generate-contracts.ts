@@ -165,7 +165,14 @@ function openapi(routes: RouteContract[]): unknown {
             },
             "x-max-body-bytes": r.request.maxBodyBytes,
           }
-        : {}),
+        : r.request.contentType
+          ? {
+              // A body read leniently, without a closed schema (SIG-OTPORNOST-SRV):
+              // only its media type and its cap are the contract.
+              requestBody: { required: true, content: { [r.request.contentType]: {} } },
+              "x-max-body-bytes": r.request.maxBodyBytes,
+            }
+          : {}),
       responses,
       "x-errors": r.errors.map(({ status, code }) => ({ status, code, key: v1Key(code) })),
     };

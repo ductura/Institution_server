@@ -506,6 +506,8 @@ export type State = {
   problemReports: FakeProblemReport[];
   /** SRV-ADMIN-1 (OA-3): the administrator's log of actions, newest last. */
   adminActions: Operations["institution.admin-actions.get"]["success"]["body"]["entries"];
+  /** MI-ALATI-SRV: the runs of the network tools, newest last. */
+  networkToolRuns: Operations["support.network-tools.get"]["success"]["body"]["runs"];
   comments: Comment[];
   /** Thread id -> its state. */
   threads: Map<string, "open" | "answered" | "resolved">;
@@ -797,6 +799,7 @@ export function createState(
     reports: new Map(),
     problemReports: seedProblemReports(),
     adminActions: seedAdminActions(),
+    networkToolRuns: [],
     comments: [],
     threads: new Map(),
     confirmedThreads: new Set(),
@@ -883,7 +886,7 @@ function seedProblemReports(): FakeProblemReport[] {
   ];
 }
 
-/** An invented log: the operator appointed the administrator, who then acted. */
+/** An invented log: the operator appointed the administrator, who then acted; invented names. */
 function seedAdminActions(): State["adminActions"] {
   return [
     {
@@ -892,6 +895,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "role_confirmed",
       subjectRole: "institution_admin",
       outcome: "completed",
+      actorName: null,
     },
     {
       at: "2026-10-02T09:00:00.000Z",
@@ -899,6 +903,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "role_confirmed",
       subjectRole: "teacher",
       outcome: "completed",
+      actorName: "Iva Izmišljena",
     },
     {
       at: "2026-10-05T10:00:00.000Z",
@@ -906,6 +911,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "rule_published",
       subjectRole: null,
       outcome: "completed",
+      actorName: "Iva Izmišljena",
     },
   ];
 }

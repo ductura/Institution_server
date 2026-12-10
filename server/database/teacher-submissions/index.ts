@@ -78,3 +78,14 @@ export function createTeacherSubmissionReader(withActor: WithActor): TeacherSubm
     };
   };
 }
+
+// NF-N-IZVOZ-SRV: the rows of the teacher's export of submission states.
+export {
+  createAssignmentStatusExportReader,
+  createCourseStatusExportReader,
+  statusExportOf,
+  type StatusExportFormat,
+  type StatusExportRead,
+  type StatusExportReader,
+  type StatusExportRow,
+} from "./status-export.ts";

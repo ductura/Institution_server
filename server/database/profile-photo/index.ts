@@ -2,7 +2,7 @@ import type { WithActor } from "../index.ts";
 
 /**
  * SRV-SLIKA: the database port of a person's own profile photo (migration
- * 20261221770000_profile_photo.sql). The account comes only from the session
+ * 20261221910000_profile_photo.sql). The account comes only from the session
  * behind the token; no call takes another, so nobody reaches another person's
  * photo, whatever the role.
  *

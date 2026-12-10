@@ -12,7 +12,11 @@ import {
   teacherDeclarationV3Get,
 } from "./teacher-declaration.ts";
 import { teacherAssignmentFollowUpGet } from "./teacher-follow-up.ts";
-import { teacherSubmissionDetailGet } from "./teacher-submissions.ts";
+import {
+  teacherAssignmentStatusExportGet,
+  teacherCourseStatusExportGet,
+  teacherSubmissionDetailGet,
+} from "./teacher-submissions.ts";
 
 // Literal port of Ductus 078c780: src/server/institution/teacher-courses.ts
 // (DAN-230), src/server/evidence/assignment-submissions.ts (DAN-332 R1) and
@@ -606,4 +610,6 @@ export const teacherRoutes = [
   teacherSubmissionConfirmationCodeGet,
   teacherMentorshipRequestsGet,
   teacherMentorshipRequestDecisionPost,
+  teacherAssignmentStatusExportGet,
+  teacherCourseStatusExportGet,
 ] as const;

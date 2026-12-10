@@ -48,7 +48,7 @@ Tri hasha:
 
 Pravila:
 
-- Zatvoren skup ključeva. Nepoznat ključ, uključujući `author`, `lastModifiedBy`, `fileName`, `email` i sam `manifestSha256`, odbija se (M1, M16).
+- Zatvoren skup ključeva. Nepoznat ključ, uključujući `author`, `lastModifiedBy`, `fileName`, `email` i sam `manifestSha256`, odbija se (M1, M16). **Izmjena 10. 12. 2026. (PROC-META-SRV, odluka vlasnika 8. 12., Ustav v1.13 C-14 t. 1):** tehničke činjenice koje datoteka sama navodi čitaju se u zaseban zatvoren zapis ([`import-file-facts-v1.md`](../contracts/import-file-facts-v1.md)), nikad u manifest ni u njegove hasheve; manifest odbija i svaki ključ tog zapisa.
 - `traces` je obvezan uz `docx` (može biti prazan), a uz `pdf` ga nema ni kao `[]` (M8, M9). Najviše tri traga, svaka vrsta jednom, `count` ≥ 1, redom `comment`, `deletion`, `insertion`. Ovo vrijedi za `ductus-import-manifest-v1`. Prijedlog v2 s tragovima uz `pdf` i `odt` je u [`import-manifest-v2.md`](import-manifest-v2.md) i v1 ne mijenja.
 - `savedAt` samo uz `cloud-version`, cijela UTC minuta (D-24, M10). `cloud-version` je samo `docx`.
 - Tekst manifesta mora biti točno JCS pročitane vrijednosti. Drugi razmaci, redoslijed ključeva, dupli ključ ili drugi zapis broja odbijaju se kodom `MANIFEST_NOT_CANONICAL`; nikad se ne prepisuju (B-8, M12). Pozivatelj bajtove prvo dekodira strogim UTF-8 koji čuva BOM (`decodeStrictUtf8` iz `server/domain/forensics`), pa je jednak tekst isto što i jednaki bajtovi. Ugovori ne dekodiraju bajtove i ne hashiraju; to radi servis SRV-1803.
@@ -139,24 +139,24 @@ Oznake M, N, P, E i L preuzete su iz Ductus #1911; Z, X, K i D su nove. Svaki re
 
 ### Manifest (M)
 
-| #   | Scenarij                                                                            | Očekivano                                          | Test                                            |
-| --- | ----------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------- |
-| M1  | Nepoznat ključ: `author`, `lastModifiedBy`, `w:author`, `rsid`, `fileName`, `email` | odbijeno, bez vrijednosti u grešci                 | `manifest.test.ts`                              |
-| M2  | Nedostaje bilo koji obvezni ključ                                                   | odbijeno                                           | `manifest.test.ts`                              |
-| M3  | `manifestSchema` drugog slučaja ili verzije                                         | odbijeno                                           | `manifest.test.ts`                              |
-| M4  | `importId`: velika slova, UUID v1, nil, bez crtica                                  | odbijeno                                           | `manifest.test.ts`                              |
-| M5  | Hash: velika slova, 63 ili 65 znakova, ne-hex                                       | odbijeno                                           | `manifest.test.ts`                              |
-| M6  | `rawByteLength`: 0, −1, 1.5, NaN, `"10"`, 2^53, granica i granica + 1               | 1 i granica prolaze                                | `manifest.test.ts`, `limits.test.ts`            |
-| M7  | `importKind`/`fileFormat` izvan skupa; `cloud-version` + `pdf`                      | odbijeno                                           | `manifest.test.ts`                              |
-| M8  | `traces` uz `docx`: izostanak, duplikat, `count` 0, četvrti element, krivi red      | odbijeno; `[]` prolazi                             | `manifest.test.ts`, `manifest.property.test.ts` |
-| M9  | `traces` uz `pdf`, i `[]`                                                           | odbijeno                                           | `manifest.test.ts`                              |
-| M10 | `savedAt` uz `file-upload`, sa sekundama, bez `Z`                                   | odbijeno; cijela minuta uz `cloud-version` prolazi | `manifest.test.ts`                              |
-| M11 | `null`, niz, broj, objekt s prototipom, `__proto__`, `constructor`                  | odbijeno, bez zagađenja prototipa                  | `manifest.test.ts`                              |
-| M12 | Drugi redoslijed ključeva, razmaci, dupli ključ, drugi zapis broja                  | `MANIFEST_NOT_CANONICAL`                           | golden vektori                                  |
-| M13 | Poznati `manifestSha256` za četiri izmišljena manifesta                             | hash izračunat izvan koda                          | golden vektori                                  |
-| M14 | `rawSha256`, `rawByteLength`, `contentSha256` ili tragovi se ne podudaraju          | cijeli uvoz odbijen, kod stalnim redom             | `manifest.test.ts`                              |
-| M15 | Kanonski tekst ne sadrži autora, naziv datoteke ni tekst dokumenta                  | nema pogotka                                       | `manifest.test.ts`                              |
-| M16 | `manifestSha256` u samom manifestu                                                  | nepoznat ključ                                     | golden vektori                                  |
+| #   | Scenarij                                                                                                                                      | Očekivano                                                                       | Test                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| M1  | Nepoznat ključ: `author`, `lastModifiedBy`, `w:author`, `rsid`, `fileName`, `email`; od PROC-META-SRV i svaki ključ zapisa činjenica datoteke | odbijeno, bez vrijednosti u grešci; činjenice samo u zapisu `ImportFileFactsV1` | `manifest.test.ts`                              |
+| M2  | Nedostaje bilo koji obvezni ključ                                                                                                             | odbijeno                                                                        | `manifest.test.ts`                              |
+| M3  | `manifestSchema` drugog slučaja ili verzije                                                                                                   | odbijeno                                                                        | `manifest.test.ts`                              |
+| M4  | `importId`: velika slova, UUID v1, nil, bez crtica                                                                                            | odbijeno                                                                        | `manifest.test.ts`                              |
+| M5  | Hash: velika slova, 63 ili 65 znakova, ne-hex                                                                                                 | odbijeno                                                                        | `manifest.test.ts`                              |
+| M6  | `rawByteLength`: 0, −1, 1.5, NaN, `"10"`, 2^53, granica i granica + 1                                                                         | 1 i granica prolaze                                                             | `manifest.test.ts`, `limits.test.ts`            |
+| M7  | `importKind`/`fileFormat` izvan skupa; `cloud-version` + `pdf`                                                                                | odbijeno                                                                        | `manifest.test.ts`                              |
+| M8  | `traces` uz `docx`: izostanak, duplikat, `count` 0, četvrti element, krivi red                                                                | odbijeno; `[]` prolazi                                                          | `manifest.test.ts`, `manifest.property.test.ts` |
+| M9  | `traces` uz `pdf`, i `[]`                                                                                                                     | odbijeno                                                                        | `manifest.test.ts`                              |
+| M10 | `savedAt` uz `file-upload`, sa sekundama, bez `Z`                                                                                             | odbijeno; cijela minuta uz `cloud-version` prolazi                              | `manifest.test.ts`                              |
+| M11 | `null`, niz, broj, objekt s prototipom, `__proto__`, `constructor`                                                                            | odbijeno, bez zagađenja prototipa                                               | `manifest.test.ts`                              |
+| M12 | Drugi redoslijed ključeva, razmaci, dupli ključ, drugi zapis broja                                                                            | `MANIFEST_NOT_CANONICAL`                                                        | golden vektori                                  |
+| M13 | Poznati `manifestSha256` za četiri izmišljena manifesta                                                                                       | hash izračunat izvan koda                                                       | golden vektori                                  |
+| M14 | `rawSha256`, `rawByteLength`, `contentSha256` ili tragovi se ne podudaraju                                                                    | cijeli uvoz odbijen, kod stalnim redom                                          | `manifest.test.ts`                              |
+| M15 | Kanonski tekst ne sadrži autora, naziv datoteke ni tekst dokumenta                                                                            | nema pogotka                                                                    | `manifest.test.ts`                              |
+| M16 | `manifestSha256` u samom manifestu                                                                                                            | nepoznat ključ                                                                  | golden vektori                                  |
 
 ### Naziv datoteke (N)
 

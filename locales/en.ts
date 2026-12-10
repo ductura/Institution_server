@@ -2113,6 +2113,9 @@ const en = {
     aiDisabled: "The assistant is not switched on at the moment. Contact your institution.",
     practiceFeedbackOff:
       "Assistant feedback is not switched on for this practice assignment at the moment.",
+    workNotSubmitted: "The work has not been submitted yet.",
+    aiBudgetExceeded:
+      "Today's limit of assistant requests has been reached. Try again tomorrow or contact your institution.",
   },
   // Texts of the error catalogue the server's contract does not answer (S-1M-c, DAN-802); added after the port.
   clientErrors: {
@@ -2133,6 +2136,26 @@ const en = {
   slidesExport: {
     slide: "Slide",
     presentation: "Presentation",
+  },
+  statusExport: {
+    header: {
+      assignment: "Assignment",
+      familyName: "Family name",
+      givenName: "Given name",
+      state: "Work state",
+      submittedAt: "Submitted at",
+      deadline: "Before or after the deadline",
+      extendedDue: "Extended deadline",
+      revisions: "Revision requests",
+    },
+    state: {
+      notStarted: "Not started",
+      inProgress: "In progress",
+      submitted: "Submitted",
+    },
+    beforeDeadline: "before the deadline",
+    afterDeadline: "after the deadline",
+    sheet: "Submission states",
   },
 } as const satisfies Messages;
 

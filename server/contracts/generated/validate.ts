@@ -2,6 +2,21 @@
 // Input validators compiled ahead of time from the request schemas.
 
 export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>) => boolean>> = {
+  "addin.pair.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['code'] === 'string') &&
+      value['code'].length <= 32 &&
+      value['code'].length >= 1 &&
+      (((value['application'] === 'word')) || ((value['application'] === 'libreoffice'))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "addin.records.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['kind'] === 'snapshot') && (((value['trigger'] === 'interval')) || ((value['trigger'] === 'save'))) && (typeof value['text'] === 'string') && value['text'].length <= 2000000 && Object.getOwnPropertyNames(value).length === 3) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['kind'] === 'paste') && (typeof value['characters'] === 'number' && Number.isInteger(value['characters'])) && value['characters'] <= 10000000 && value['characters'] >= 1 && Object.getOwnPropertyNames(value).length === 2))
+    )
+  }),
   "analysis.catalogue.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -504,6 +519,21 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.admin-actions.page.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local2 = /^[1-9]\d{0,4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['action'] !== undefined ? ((((value['action'] === 'role_confirmed')) || ((value['action'] === 'role_revoked')) || ((value['action'] === 'rule_published')) || ((value['action'] === 'threshold_changed')) || ((value['action'] === 'hold_placed')) || ((value['action'] === 'hold_released')) || ((value['action'] === 'export_requested')) || ((value['action'] === 'export_approved')))) : true) &&
+      (value['since'] !== undefined ? ((typeof value['since'] === 'string') && local0.test(value['since'])) : true) &&
+      (value['until'] !== undefined ? ((typeof value['until'] === 'string') && local1.test(value['until'])) : true) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local2.test(value['page'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['action', 'since', 'until', 'page'].includes(key))
+    )
+  }
+  })(),
   "institution.admin-course-opening-resolution.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1866,6 +1896,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "notifications.muted-kinds-all.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['kinds']) &&
+      value['kinds'].length <= 14 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'comment_posted')) || ((value === 'assignment_version')) || ((value === 'submission_recorded')) || ((value === 'course_handover')) || ((value === 'deadline_reminder')) || ((value === 'returned_for_revision')) || ((value === 'mentorship_opened')) || ((value === 'message_posted')) || ((value === 'slot_requested')) || ((value === 'slot_proposed')) || ((value === 'questionnaire_opened')) || ((value === 'submission_received')) || ((value === 'revision_sent')) || ((value === 'mentorship_requested')))))) { return false }; return true; })(value['kinds']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "notifications.muted-kinds.put:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1936,6 +1975,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['until'] === 'string') &&
       local0.test(value['until']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "notifications.work-events.list.get:query": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['before'] !== undefined ? ((typeof value['before'] === 'string') && local0.test(value['before'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['before'].includes(key))
     )
   }
   })(),
@@ -2361,6 +2410,52 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "student.addin-link.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.addin-link.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.addin-link.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "student.addin-link.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.addin-record.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      (typeof value['recordId'] === 'string') &&
+      value['recordId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "student.addin-record.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "student.assignment-assistant-requests.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2524,6 +2619,49 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }
   })(),
   "student.deadline-history.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.deadline-request.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      (typeof value['requestId'] === 'string') &&
+      value['requestId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "student.deadline-request.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.deadline-request.post:body": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^[^\u0000-\u0008\u000b-\u001f\u007f]*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['kind'] === 'extension')) || ((value['kind'] === 'late_exception'))) &&
+      (typeof value['proposedAt'] === 'string') &&
+      local0.test(value['proposedAt']) &&
+      (typeof value['reason'] === 'string') &&
+      value['reason'].length <= 500 &&
+      value['reason'].length >= 1 &&
+      local1.test(value['reason']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "student.deadline-requests.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['assignmentId'] === 'string') &&
@@ -3346,6 +3484,28 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 2
     )
   }),
+  "support.network-tool-runs.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['tool'] === 'string') &&
+      value['tool'].length <= 64 &&
+      value['tool'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "support.network-tool-runs.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['confirm'] === true) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "support.network-tools.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "support.problem-report-status.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3605,6 +3765,21 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "teacher.assignment-status-export.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.assignment-status-export.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['format'] === 'csv')) || ((value['format'] === 'xlsx'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "teacher.assignment-submissions.post:body": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -3864,6 +4039,21 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "teacher.course-status-export.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.course-status-export.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['format'] === 'csv')) || ((value['format'] === 'xlsx'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "teacher.course-students.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3872,6 +4062,20 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "teacher.deadline-calendar.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}$/;
+  const local1 = /^\d{4}-\d{2}-\d{2}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['from'] === 'string') &&
+      local0.test(value['from']) &&
+      (typeof value['to'] === 'string') &&
+      local1.test(value['to']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "teacher.deadline-extension.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3891,6 +4095,33 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }
   })(),
   "teacher.deadline-extensions.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.deadline-request-decision.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      (typeof value['requestId'] === 'string') &&
+      value['requestId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "teacher.deadline-request-decision.post:body": (() => {
+  const local0 = /^[^\u0000-\u0008\u000b-\u001f\u007f]*(?![\s\S])/;
+  const local1 = /^[^\u0000-\u0008\u000b-\u001f\u007f]*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'approve') && (((value['reasonId'] === 'justified')) || ((value['reasonId'] === 'technical')) || ((value['reasonId'] === 'agreement'))) && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local0.test(value['response'])) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'reasonId', 'response'].includes(key))) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'decline') && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local1.test(value['response'])) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'response'].includes(key))))
+    )
+  }
+  })(),
+  "teacher.deadline-requests.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['assignmentId'] === 'string') &&
@@ -5886,6 +6117,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.interview-question-suggestions.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "work.interview-questions.delete:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/;
@@ -6056,6 +6298,134 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.milestone-versions.compare.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.milestone-versions.compare.get:query": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['from'] === 'string') &&
+      local0.test(value['from']) &&
+      (typeof value['to'] === 'string') &&
+      local1.test(value['to']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.milestone-versions.confirm.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\s\S])/;
+  const local2 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['milestoneId'] === 'string') &&
+      local1.test(value['milestoneId']) &&
+      (typeof value['versionId'] === 'string') &&
+      local2.test(value['versionId']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "work.milestone-versions.confirm.post:body": (() => {
+  const local0 = /^[0-9a-f]{64}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['contentSha256'] === 'string') &&
+      local0.test(value['contentSha256']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.milestone-versions.file-facts.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['versionId'] === 'string') &&
+      local1.test(value['versionId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.milestone-versions.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.milestone-versions.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['milestoneId'] === 'string') &&
+      local1.test(value['milestoneId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.milestone-versions.post:body": (() => {
+  const local0 = /^[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['fileBase64'] === 'string') &&
+      value['fileBase64'].length <= 2796204 &&
+      value['fileBase64'].length >= 4 &&
+      local0.test(value['fileBase64']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.milestone-versions.share.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\s\S])/;
+  const local2 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['milestoneId'] === 'string') &&
+      local1.test(value['milestoneId']) &&
+      (typeof value['versionId'] === 'string') &&
+      local2.test(value['versionId']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "work.milestone-versions.share.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "work.milestones.approve.post:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   const local1 = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\s\S])/;
@@ -6249,7 +6619,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Array.isArray(value['segments']) &&
       value['segments'].length <= 10000 &&
       value['segments'].length >= 1 &&
-      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local0.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 9999999 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 1 && (((value['kind'] === 'typed')) || ((value['kind'] === 'assistant_inserted')) || ((value['kind'] === 'assistant_match')) || ((value['kind'] === 'imported_file')) || ((value['kind'] === 'pasted_known')) || ((value['kind'] === 'pasted_unknown'))) && (value['segmentRef'] !== undefined ? ((typeof value['segmentRef'] === 'string') && local1.test(value['segmentRef'])) : true) && (value['changeId'] !== undefined ? ((typeof value['changeId'] === 'string') && local2.test(value['changeId'])) : true) && Object.getOwnPropertyNames(value).every(key => ['blockId', 'start', 'end', 'kind', 'segmentRef', 'changeId'].includes(key))))) { return false }; return true; })(value['segments']) &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local0.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 9999999 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 1 && (((value['kind'] === 'typed')) || ((value['kind'] === 'assistant_inserted')) || ((value['kind'] === 'assistant_match')) || ((value['kind'] === 'imported_file')) || ((value['kind'] === 'pasted_known')) || ((value['kind'] === 'pasted_unknown'))) && (value['segmentRef'] !== undefined ? ((typeof value['segmentRef'] === 'string') && local1.test(value['segmentRef'])) : true) && (value['unknownInput'] !== undefined ? ((value['unknownInput'] === true)) : true) && (value['changeId'] !== undefined ? ((typeof value['changeId'] === 'string') && local2.test(value['changeId'])) : true) && Object.getOwnPropertyNames(value).every(key => ['blockId', 'start', 'end', 'kind', 'segmentRef', 'unknownInput', 'changeId'].includes(key))))) { return false }; return true; })(value['segments']) &&
       Object.getOwnPropertyNames(value).length === 2
     )
   }

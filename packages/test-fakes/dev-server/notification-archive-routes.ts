@@ -19,7 +19,15 @@ export const NOTIFICATION_KIND_ORDER = [
   "slot_proposed",
   "questionnaire_opened",
 ] as const;
-type Kind = (typeof NOTIFICATION_KIND_ORDER)[number];
+/** NF-N-OBAV-SRV: every kind, the teacher's work events at the end (notifications.muted-kinds-all.*). */
+export const NOTIFICATION_KIND_ORDER_ALL = [
+  ...NOTIFICATION_KIND_ORDER,
+  "submission_received",
+  "revision_sent",
+  "mentorship_requested",
+] as const;
+type Kind = (typeof NOTIFICATION_KIND_ORDER_ALL)[number];
+const PUBLISHED: ReadonlySet<string> = new Set(NOTIFICATION_KIND_ORDER);
 const SNOOZE_MAX_MS = 30 * 24 * 60 * 60 * 1000;
 
 type NotificationState = { archivedAt: string | null; snoozedUntil: string | null };
@@ -52,6 +60,11 @@ export function stateOf(state: State, id: string, now: Date = new Date()): Notif
 }
 
 let knownIds: ReadonlySet<string> = new Set();
+let knownTeacherIds: ReadonlySet<string> = new Set();
+/** NF-N-OBAV-SRV: the demo work-event notifications of the teacher (set by notification-routes.ts). */
+export function setKnownTeacherNotificationIds(ids: readonly string[]): void {
+  knownTeacherIds = new Set(ids);
+}
 /** The demo notifications whose state may change (set by notification-routes.ts). */
 export function setKnownNotificationIds(ids: readonly string[]): void {
   knownIds = new Set(ids);
@@ -64,6 +77,7 @@ export function setKnownNotificationIds(ids: readonly string[]): void {
 const own = (account: { id: string } | null, id: string, state: State) =>
   account !== null &&
   ((account.id === IDS.student && knownIds.has(id)) ||
+    (account.id === IDS.teacher && knownTeacherIds.has(id)) ||
     state.mentorshipOpenings.some(
       (opening) =>
         opening.notificationId === id &&
@@ -99,15 +113,38 @@ export const NOTIFICATION_ARCHIVE_HANDLERS: Handlers = {
     statesOf(state).set(id, { ...current, snoozedUntil: until.toISOString() });
     return { status: 204 };
   },
+  // The published pair neither shows nor drops the newer kinds; the -all pair covers every kind.
   "notifications.muted-kinds.get": ({ account, state }) => {
     if (account === null) return { error: "unauthorized" };
-    return { status: 200, body: { kinds: mutedOf(state).get(account.id) ?? [] } };
+    const kinds = (mutedOf(state).get(account.id) ?? []).filter(
+      (kind): kind is (typeof NOTIFICATION_KIND_ORDER)[number] => PUBLISHED.has(kind),
+    );
+    return { status: 200, body: { kinds } };
   },
   "notifications.muted-kinds.put": ({ account, body, state }) => {
     if (account === null) return { error: "unauthorized" };
     const wanted: readonly string[] = body.kinds;
     if (new Set(wanted).size !== wanted.length) return { error: "invalid_input" };
     const kinds = NOTIFICATION_KIND_ORDER.filter((kind) => wanted.includes(kind));
+    if (kinds.length !== wanted.length) return { error: "invalid_input" };
+    const kept = (mutedOf(state).get(account.id) ?? []).filter((kind) => !PUBLISHED.has(kind));
+    mutedOf(state).set(
+      account.id,
+      NOTIFICATION_KIND_ORDER_ALL.filter(
+        (kind) => (kinds as readonly string[]).includes(kind) || kept.includes(kind),
+      ),
+    );
+    return { status: 200, body: { kinds } };
+  },
+  "notifications.muted-kinds-all.get": ({ account, state }) => {
+    if (account === null) return { error: "unauthorized" };
+    return { status: 200, body: { kinds: mutedOf(state).get(account.id) ?? [] } };
+  },
+  "notifications.muted-kinds-all.put": ({ account, body, state }) => {
+    if (account === null) return { error: "unauthorized" };
+    const wanted: readonly string[] = body.kinds;
+    if (new Set(wanted).size !== wanted.length) return { error: "invalid_input" };
+    const kinds = NOTIFICATION_KIND_ORDER_ALL.filter((kind) => wanted.includes(kind));
     if (kinds.length !== wanted.length) return { error: "invalid_input" };
     mutedOf(state).set(account.id, kinds);
     return { status: 200, body: { kinds } };

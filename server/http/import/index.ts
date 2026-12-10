@@ -324,3 +324,13 @@ export function createImportRoutesFor(main: { withActor: WithActor }): Route[] {
     createImportPreviewRoute(imports),
   ];
 }
+
+export {
+  createMilestoneVersionCompareRoute,
+  createMilestoneVersionConfirmRoute,
+  createMilestoneVersionFileFactsRoute,
+  createMilestoneVersionListRoute,
+  createMilestoneVersionPostRoute,
+  createMilestoneVersionRoutesFor,
+  createMilestoneVersionShareRoute,
+} from "./milestone-versions.ts";

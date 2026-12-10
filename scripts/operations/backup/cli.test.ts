@@ -1,8 +1,22 @@
 // POG-BACKUP: the backup and restore commands refuse unusable settings with
 // exit 2 before any process starts or any file is written.
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHmac,
+  createPrivateKey,
+  createPublicKey,
+  diffieHellman,
+  generateKeyPairSync,
+  hkdfSync,
+  randomBytes,
+  type KeyObject,
+} from "node:crypto";
+import { EventEmitter } from "node:events";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PassThrough, Readable } from "node:stream";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -10,9 +24,17 @@ import {
   AGE_IDENTITY_ENV,
   AGE_RECIPIENT_ENV,
   RESTORE_CONFIRM_ENV,
+  ageEncryptor,
   type Launch,
+  type LaunchedProcess,
 } from "../../../server/backup/index.ts";
-import { BACKUP_DIR_ENV, main as backup, urlEnvOf } from "./backup.ts";
+import {
+  BACKUP_DIR_ENV,
+  backupEncryptor,
+  main as backup,
+  parseAgeRecipients,
+  urlEnvOf,
+} from "./backup.ts";
 import { splitPassword } from "./launch.ts";
 import { RESTORE_URL_ENV, main as restore } from "./restore.ts";
 
@@ -59,6 +81,12 @@ describe("backup:create", () => {
     ["DUCTURA_BACKUP_AGE_RECIPIENT", undefined],
     ["DUCTURA_BACKUP_AGE_RECIPIENT", ""],
     ["DUCTURA_BACKUP_AGE_RECIPIENT", "age1short"],
+    ["DUCTURA_BACKUP_AGE_RECIPIENT", " , "],
+    ["DUCTURA_BACKUP_AGE_RECIPIENT", `${RECIPIENT},age1short`],
+    ["DUCTURA_BACKUP_AGE_RECIPIENT", `${RECIPIENT},`],
+    ["DUCTURA_BACKUP_AGE_RECIPIENT", `${RECIPIENT},,${RECIPIENT.replace(/q$/, "p")}`],
+    ["DUCTURA_BACKUP_AGE_RECIPIENT", `${RECIPIENT}, ${RECIPIENT}`],
+    ["DUCTURA_BACKUP_AGE_RECIPIENT", `${RECIPIENT};${RECIPIENT.replace(/q$/, "p")}`],
     ["DUCTURA_BACKUP_DIR", undefined],
     ["DUCTURA_BACKUP_URL_LOGS", undefined],
     ["DUCTURA_BACKUP_URL_MAIN", "not a url"],
@@ -74,6 +102,286 @@ describe("backup:create", () => {
     expect(r.started).toEqual([]);
     expect(existsSync(directory)).toBe(false);
     expect(r.lines.join("\n")).not.toContain("secret-main");
+  });
+});
+
+// POGON-BACKUP-DVA-PRIMATELJA: a minimal age v1 (X25519) over node:crypto, so
+// the round trip runs where no age binary is installed (CI). Keys are made in
+// the test; none is stored in the repository.
+const BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+
+function bech32Polymod(values: readonly number[]): number {
+  const gen = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  let chk = 1;
+  for (const v of values) {
+    const top = chk >>> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((top >>> i) & 1) chk ^= gen[i] ?? 0;
+  }
+  return chk >>> 0;
+}
+
+function hrpExpand(hrp: string): number[] {
+  const codes = [...hrp].map((c) => c.charCodeAt(0));
+  return [...codes.map((c) => c >> 5), 0, ...codes.map((c) => c & 31)];
+}
+
+function convertBits(data: Iterable<number>, from: number, to: number, pad: boolean): number[] {
+  let acc = 0;
+  let bits = 0;
+  const out: number[] = [];
+  for (const value of data) {
+    acc = (acc << from) | value;
+    bits += from;
+    while (bits >= to) {
+      bits -= to;
+      out.push((acc >> bits) & ((1 << to) - 1));
+    }
+  }
+  if (pad && bits > 0) out.push((acc << (to - bits)) & ((1 << to) - 1));
+  return out;
+}
+
+function bech32Encode(hrp: string, bytes: Buffer): string {
+  const words = convertBits(bytes, 8, 5, true);
+  const mod = bech32Polymod([...hrpExpand(hrp), ...words, 0, 0, 0, 0, 0, 0]) ^ 1;
+  const checksum = [0, 1, 2, 3, 4, 5].map((i) => (mod >> (5 * (5 - i))) & 31);
+  return `${hrp}1${[...words, ...checksum].map((w) => BECH32[w]).join("")}`;
+}
+
+function bech32Decode(text: string, hrp: string): Buffer {
+  const lower = text.toLowerCase();
+  if (!lower.startsWith(`${hrp}1`)) throw new Error("wrong bech32 prefix");
+  const words = [...lower.slice(hrp.length + 1)].map((c) => BECH32.indexOf(c));
+  if (words.includes(-1) || bech32Polymod([...hrpExpand(hrp), ...words]) !== 1) {
+    throw new Error("bad bech32");
+  }
+  return Buffer.from(convertBits(words.slice(0, -6), 5, 8, false));
+}
+
+const PKCS8_X25519 = Buffer.from("302e020100300506032b656e04220420", "hex");
+const SPKI_X25519 = Buffer.from("302a300506032b656e032100", "hex");
+const privateOf = (raw: Buffer): KeyObject =>
+  createPrivateKey({ key: Buffer.concat([PKCS8_X25519, raw]), format: "der", type: "pkcs8" });
+const publicOf = (raw: Buffer): KeyObject =>
+  createPublicKey({ key: Buffer.concat([SPKI_X25519, raw]), format: "der", type: "spki" });
+const rawPublic = (key: KeyObject): Buffer =>
+  Buffer.from(createPublicKey(key).export({ format: "der", type: "spki" })).subarray(12);
+const rawPrivate = (key: KeyObject): Buffer =>
+  Buffer.from(key.export({ format: "der", type: "pkcs8" })).subarray(16);
+const hkdf = (ikm: Buffer, salt: Buffer, info: string): Buffer =>
+  Buffer.from(hkdfSync("sha256", ikm, salt, info, 32));
+const b64 = (bytes: Buffer): string => bytes.toString("base64").replace(/=+$/, "");
+
+function seal(key: Buffer, nonce: Buffer, plain: Buffer): Buffer {
+  const cipher = createCipheriv("chacha20-poly1305", key, nonce, { authTagLength: 16 });
+  return Buffer.concat([cipher.update(plain), cipher.final(), cipher.getAuthTag()]);
+}
+
+function open(key: Buffer, nonce: Buffer, sealed: Buffer): Buffer {
+  const decipher = createDecipheriv("chacha20-poly1305", key, nonce, { authTagLength: 16 });
+  decipher.setAuthTag(sealed.subarray(-16));
+  return Buffer.concat([decipher.update(sealed.subarray(0, -16)), decipher.final()]);
+}
+
+const X25519_INFO = "age-encryption.org/v1/X25519";
+const CHUNK = 64 * 1024;
+const chunkNonce = (i: number, last: boolean): Buffer => {
+  const nonce = Buffer.alloc(12);
+  nonce.writeUIntBE(i, 5, 6);
+  nonce[11] = last ? 1 : 0;
+  return nonce;
+};
+
+/** A test identity: the AGE-SECRET-KEY-1… line and its age1… recipient. */
+function newIdentity(): { identity: string; recipient: string } {
+  const { privateKey } = generateKeyPairSync("x25519");
+  return {
+    identity: bech32Encode("age-secret-key-", rawPrivate(privateKey)).toUpperCase(),
+    recipient: bech32Encode("age", rawPublic(privateKey)),
+  };
+}
+
+function ageEncrypt(recipients: readonly string[], plain: Buffer): Buffer {
+  const fileKey = randomBytes(16);
+  let header = "age-encryption.org/v1\n";
+  for (const recipient of recipients) {
+    const theirs = bech32Decode(recipient, "age");
+    const { privateKey } = generateKeyPairSync("x25519");
+    const share = rawPublic(privateKey);
+    const shared = diffieHellman({ privateKey, publicKey: publicOf(theirs) });
+    const wrapKey = hkdf(shared, Buffer.concat([share, theirs]), X25519_INFO);
+    header += `-> X25519 ${b64(share)}\n${b64(seal(wrapKey, Buffer.alloc(12), fileKey))}\n`;
+  }
+  header += "---";
+  const mac = createHmac("sha256", hkdf(fileKey, Buffer.alloc(0), "header")).update(header);
+  const nonce = randomBytes(16);
+  const payloadKey = hkdf(fileKey, nonce, "payload");
+  const chunks: Buffer[] = [];
+  const count = Math.max(1, Math.ceil(plain.length / CHUNK));
+  for (let i = 0; i < count; i++) {
+    const part = plain.subarray(i * CHUNK, (i + 1) * CHUNK);
+    chunks.push(seal(payloadKey, chunkNonce(i, i === count - 1), part));
+  }
+  return Buffer.concat([Buffer.from(`${header} ${b64(mac.digest())}\n`), nonce, ...chunks]);
+}
+
+function ageDecrypt(identity: string, file: Buffer): Buffer {
+  const mine = bech32Decode(identity, "age-secret-key-");
+  const privateKey = privateOf(mine);
+  const ownPublic = rawPublic(privateKey);
+  const end = file.indexOf("\n---") + 4;
+  const header = file.subarray(0, end).toString("latin1");
+  const macEnd = file.indexOf("\n", end);
+  const lines = header.split("\n");
+  let fileKey: Buffer | null = null;
+  for (let i = 1; i < lines.length - 1; i += 2) {
+    const [arrow, type, share] = (lines[i] ?? "").split(" ");
+    if (arrow !== "->" || type !== "X25519" || share === undefined) continue;
+    const theirs = Buffer.from(share, "base64");
+    const shared = diffieHellman({ privateKey, publicKey: publicOf(theirs) });
+    const wrapKey = hkdf(shared, Buffer.concat([theirs, ownPublic]), X25519_INFO);
+    try {
+      fileKey = open(wrapKey, Buffer.alloc(12), Buffer.from(lines[i + 1] ?? "", "base64"));
+      break;
+    } catch {
+      // not this recipient
+    }
+  }
+  if (fileKey === null) throw new Error("no identity matched");
+  const mac = createHmac("sha256", hkdf(fileKey, Buffer.alloc(0), "header")).update(header);
+  if (b64(mac.digest()) !== file.subarray(end + 1, macEnd).toString("latin1")) {
+    throw new Error("header MAC mismatch");
+  }
+  const nonce = file.subarray(macEnd + 1, macEnd + 17);
+  const body = file.subarray(macEnd + 17);
+  const payloadKey = hkdf(fileKey, nonce, "payload");
+  const parts: Buffer[] = [];
+  const count = Math.max(1, Math.ceil(body.length / (CHUNK + 16)));
+  for (let i = 0; i < count; i++) {
+    const sealed = body.subarray(i * (CHUNK + 16), (i + 1) * (CHUNK + 16));
+    parts.push(open(payloadKey, chunkNonce(i, i === count - 1), sealed));
+  }
+  return Buffer.concat(parts);
+}
+
+/** An `age` process for the Launch: `--encrypt --recipient …` and `--decrypt --identity`. */
+function testAge(calls: (readonly string[])[]): Launch {
+  return (_command, args) => {
+    calls.push(args);
+    const child = new EventEmitter() as EventEmitter & LaunchedProcess;
+    const stdin = new PassThrough();
+    const stdout = new PassThrough();
+    const stderr = new PassThrough();
+    Object.assign(child, { stdin, stdout, stderr });
+    const chunks: Buffer[] = [];
+    stdin.on("data", (chunk: Buffer) => chunks.push(chunk));
+    stdin.on("end", () => {
+      const input = Buffer.concat(chunks);
+      let output: Buffer;
+      let code = 0;
+      try {
+        if (args[0] === "--encrypt") {
+          const recipients = args.filter((_, i) => args[i - 1] === "--recipient");
+          if (args.length !== 1 + 2 * recipients.length) throw new Error("bad arguments");
+          output = ageEncrypt(recipients, input);
+        } else {
+          const identity = readFileSync(args[2] ?? "", "utf8").trim();
+          output = ageDecrypt(identity, input);
+        }
+      } catch {
+        output = Buffer.alloc(0);
+        code = 1;
+      }
+      stderr.end();
+      stdout.end(output);
+      stdout.on("end", () => child.emit("close", code));
+    });
+    return child;
+  };
+}
+
+function collect(): { sink: PassThrough; bytes: () => Buffer } {
+  const sink = new PassThrough();
+  const chunks: Buffer[] = [];
+  sink.on("data", (chunk: Buffer) => chunks.push(chunk));
+  return { sink, bytes: () => Buffer.concat(chunks) };
+}
+
+describe("backup:create with several age recipients (POGON-BACKUP-DVA-PRIMATELJA)", () => {
+  it("reads one or more comma-separated keys and refuses any bad, empty or repeated one", () => {
+    const a = newIdentity().recipient;
+    const b = newIdentity().recipient;
+    expect(parseAgeRecipients(a)).toEqual([a]);
+    expect(parseAgeRecipients(`${a},${b}`)).toEqual([a, b]);
+    expect(parseAgeRecipients(` ${a} ,\t${b} `)).toEqual([a, b]);
+    for (const bad of [`${a},`, `,${a}`, `${a},${a}`, `${a} ${b}`, `${a},${b.toUpperCase()}`]) {
+      expect(parseAgeRecipients(bad)).toBeNull();
+    }
+  });
+
+  it("goes past the recipient check with two valid keys", async () => {
+    const r = run();
+    const env = {
+      ...backupEnv("/unused"),
+      [BACKUP_DIR_ENV]: undefined,
+      [AGE_RECIPIENT_ENV]: `${newIdentity().recipient},${newIdentity().recipient}`,
+    };
+    expect(await backup(env, r.write, r.launch)).toBe(2);
+    expect(r.lines).toEqual([`backup refused: directory_missing (${BACKUP_DIR_ENV})`]);
+    expect(r.started).toEqual([]);
+  });
+
+  it("encrypts one copy that each of the two private keys restores on its own", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "backup-two-"));
+    dirs.push(dir);
+    const owner = newIdentity();
+    const emergency = newIdentity();
+    const stranger = newIdentity();
+    const files = { owner, emergency, stranger };
+    for (const [name, id] of Object.entries(files)) {
+      writeFileSync(join(dir, `${name}.txt`), `${id.identity}\n`, { mode: 0o600 });
+    }
+    const recipients = parseAgeRecipients(`${owner.recipient}, ${emergency.recipient}`);
+    expect(recipients).not.toBeNull();
+    const calls: (readonly string[])[] = [];
+    const launch = testAge(calls);
+    // More than one payload chunk, so the stream is exercised past 64 KiB.
+    const plain = Buffer.concat([
+      Buffer.from("izmisljena kopija demo-baze\n"),
+      randomBytes(70_000),
+    ]);
+    const target = join(dir, "main.dump.age");
+    await backupEncryptor(launch, recipients ?? []).encrypt(Readable.from([plain]), target);
+    expect(calls).toEqual([
+      ["--encrypt", "--recipient", owner.recipient, "--recipient", emergency.recipient],
+    ]);
+    expect(readFileSync(target).includes(plain.subarray(0, 24))).toBe(false);
+
+    for (const name of ["owner", "emergency"]) {
+      const out = collect();
+      await ageEncryptor({ launch, identityFile: join(dir, `${name}.txt`) }).decrypt(
+        target,
+        out.sink,
+      );
+      expect(out.bytes().equals(plain)).toBe(true);
+    }
+    const out = collect();
+    await expect(
+      ageEncryptor({ launch, identityFile: join(dir, "stranger.txt") }).decrypt(target, out.sink),
+    ).rejects.toMatchObject({ code: "decrypt_failed" });
+  });
+
+  it("keeps the single-key call unchanged", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "backup-one-"));
+    dirs.push(dir);
+    const only = newIdentity();
+    const calls: (readonly string[])[] = [];
+    await backupEncryptor(testAge(calls), [only.recipient]).encrypt(
+      Readable.from([Buffer.from("x")]),
+      join(dir, "c"),
+    );
+    expect(calls).toEqual([["--encrypt", "--recipient", only.recipient]]);
   });
 });
 

@@ -81,7 +81,9 @@ export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-r
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export { createPilotMetricsRouteFor } from "./pilot-metrics/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
+export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
+export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,
   ANALYSIS_LOCAL_VARIABLE,
@@ -95,6 +97,8 @@ export {
 export {
   createAdminActionLogRoute,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRoute,
+  createAdminActionLogPageRouteFor,
 } from "./admin-action-log/index.ts";
 export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
@@ -105,6 +109,7 @@ export {
 export { createFacultyExamTermProposalRoutesFor } from "./faculty-exam-term-proposals/index.ts";
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
 export { createProfilePhotoRoutesFor } from "./profile-photo/index.ts";
+export { addinReceptionMounted, createAddinLinkRoutesFor } from "./addin-link/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
 export { createInstitutionBrandingRoutesFor } from "./institution-branding/index.ts";
@@ -130,7 +135,10 @@ export {
   createCourseOpeningRoutesFor,
   createTeacherCourseOpeningRoute,
 } from "./course-openings/index.ts";
-export { createTeacherSubmissionDetailRouteFor } from "./teacher-submissions/index.ts";
+export {
+  createStatusExportRoutesFor,
+  createTeacherSubmissionDetailRouteFor,
+} from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationRouteFor,
   createTeacherDeclarationRouteFor,
@@ -146,6 +154,9 @@ export {
 export {
   createAssistantRoutes,
   createAssistantRoutesFor,
+  // PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
+  createInterviewQuestionSuggestionRoutes,
+  createInterviewQuestionSuggestionRoutesFor,
   // FUN-ASISTENT-POVRATNA-SRV: feedback of the assistant on a practice assignment.
   createPracticeFeedbackRoutes,
   createPracticeFeedbackRoutesFor,
@@ -173,6 +184,11 @@ export {
   type ClientError,
   type ClientErrorOptions,
 } from "./client-error.ts";
+export {
+  CSP_REPORT_LOG_MAX_PER_MINUTE,
+  createCspReportRoutes,
+  type CspReportOptions,
+} from "./csp-reports.ts";
 export { createDownloadsManifestRoute } from "./downloads-manifest.ts";
 export {
   createTeacherSubmissionsBulkRoutes,
@@ -336,6 +352,8 @@ export {
   type TeacherFastPathRouteOptions,
 } from "./teacher-fast-path.ts";
 export {
+  ADDIN_ROUTES,
+  CSP_REPORT_ROUTES,
   declaredLengthRefusal,
   readBodyWithLimit,
   type LimitedBodyResult,
@@ -503,6 +521,11 @@ export {
   createUpcomingDeadlinesRoute,
   createUpcomingDeadlinesRouteFor,
 } from "./upcoming-deadlines.ts";
+export {
+  calendarRangeOf,
+  createTeacherDeadlineCalendarRoute,
+  createTeacherDeadlineCalendarRouteFor,
+} from "./teacher-deadline-calendar.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export { createEvidenceLogRoutes, createEvidenceLogRoutesFor } from "./evidence-log.ts";
 export {
@@ -564,6 +587,7 @@ export {
   createImportListRoute,
   createImportPostRoute,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
 } from "./import/index.ts";
 export {
   cloudImportProblems,

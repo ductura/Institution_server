@@ -6,7 +6,9 @@ import type {
   CodeLanguage,
   HeadingLevel,
   ImageCrop,
+  FootnoteNodeV4,
   InlineNodeV4,
+  ListLevel,
   MarkV4,
   TableCellFill,
   TableMerge,
@@ -33,6 +35,12 @@ export type ExportRun = {
   readonly highlight?: string;
   readonly language?: string;
   readonly href?: string;
+  /**
+   * A footnote reference (v4 §3.3): the run has no text of its own. `number` is
+   * derived by order of appearance in the work (§8); `runs` is the note, from
+   * `content` when the footnote has it, otherwise its plain `text`.
+   */
+  readonly footnote?: { readonly number: number; readonly runs: readonly ExportRun[] };
 };
 
 export type ExportBlock =
@@ -42,8 +50,24 @@ export type ExportBlock =
       readonly number: string;
       readonly runs: readonly ExportRun[];
     }
-  | { readonly kind: "paragraph" | "bullet" | "quote"; readonly runs: readonly ExportRun[] }
-  | { readonly kind: "ordered"; readonly number: number; readonly runs: readonly ExportRun[] }
+  | { readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] }
+  | {
+      readonly kind: "bullet";
+      /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
+      readonly level: ListLevel;
+      /** "•", "◦" or "▪" by level, as Word's default bullet list. */
+      readonly marker: string;
+      readonly runs: readonly ExportRun[];
+    }
+  | {
+      readonly kind: "ordered";
+      readonly level: ListLevel;
+      /** Position among the items of its level since the last shallower item of the run (from 1). */
+      readonly number: number;
+      /** "1.", "a." or "i." by level, as Word's default multilevel list. */
+      readonly marker: string;
+      readonly runs: readonly ExportRun[];
+    }
   | {
       readonly kind: "code";
       readonly lines: readonly string[];
@@ -108,14 +132,85 @@ function runOf(text: string, marks: readonly MarkV4[]): ExportRun {
   };
 }
 
-/** Citations, footnotes and cross references are resolved by later export steps (open item). */
-function runsOf(children: readonly InlineNodeV4[]): ExportRun[] {
+/** Footnotes of the work so far, numbered from 1 in order of appearance (§8). */
+type Notes = { count: number };
+
+/** The note of a footnote: its formatted `content`, or its plain `text` without it. */
+function noteRuns(footnote: FootnoteNodeV4): ExportRun[] {
+  if (footnote.content === undefined) return [runOf(footnote.text, [])];
+  // A citation is not printed yet (open item), so the note is the text runs of
+  // `content`. Their join is `text` with white space at the ends (v4 §3.3); that
+  // white space is cut off, so the printed note is exactly `text`.
+  const texts = footnote.content.filter((node) => node.type === "text");
+  const joined = texts.map((node) => node.text).join("");
+  let skip = joined.indexOf(footnote.text);
+  let keep = footnote.text.length;
+  const runs: ExportRun[] = [];
+  for (const node of texts) {
+    const from = Math.min(skip, node.text.length);
+    const part = node.text.slice(from, from + keep);
+    skip -= from;
+    keep -= part.length;
+    if (part !== "") runs.push(runOf(part, node.marks));
+  }
+  return runs;
+}
+
+/** Citations and cross references are resolved by later export steps (open item). */
+function runsOf(children: readonly InlineNodeV4[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
     else if (child.type === "inlineFormula") runs.push(runOf(child.tex, []));
+    else if (child.type === "footnote") {
+      notes.count += 1;
+      runs.push({ ...runOf("", []), footnote: { number: notes.count, runs: noteRuns(child) } });
+    }
   }
   return runs;
+}
+
+const BULLETS = ["•", "◦", "▪"] as const;
+
+const LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
+/** Word's lowerLetter: a to z, then aa, bb and so on. */
+function letters(n: number): string {
+  const letter = LOWER_LETTERS[(n - 1) % 26] ?? "";
+  return letter.repeat(Math.floor((n - 1) / 26) + 1);
+}
+
+/** Word's lowerRoman. */
+function roman(n: number): string {
+  const digits: readonly [number, string][] = [
+    [1000, "m"],
+    [900, "cm"],
+    [500, "d"],
+    [400, "cd"],
+    [100, "c"],
+    [90, "xc"],
+    [50, "l"],
+    [40, "xl"],
+    [10, "x"],
+    [9, "ix"],
+    [5, "v"],
+    [4, "iv"],
+    [1, "i"],
+  ];
+  let out = "";
+  let rest = n;
+  for (const [value, text] of digits) {
+    while (rest >= value) {
+      out += text;
+      rest -= value;
+    }
+  }
+  return out;
+}
+
+/** "1.", "a." or "i.": the number of an item at its level (v4 §2.3). */
+export function orderedMarker(level: ListLevel, n: number): string {
+  return `${level === 0 ? String(n) : level === 1 ? letters(n) : roman(n)}.`;
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
@@ -129,18 +224,20 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
   let listings = 0;
   let tables = 0;
   let images = 0;
-  // Position in the current run of consecutive numbered-list items (v4 §2).
-  let orderedRun = 0;
+  // Positions in the current run of consecutive numbered-list items, one per
+  // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
+  const orderedRun = [0, 0, 0];
+  const notes: Notes = { count: 0 };
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
   for (const node of doc.nodes) {
-    if (node.type !== "orderedItem") orderedRun = 0;
+    if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
         for (let i = node.level; i < 3; i += 1) counters[i] = 0;
-        const runs = runsOf(node.children);
+        const runs = runsOf(node.children, notes);
         if (node.level === 1 && !titleSeen) {
           titleSeen = true;
           title = runs.map((r) => r.text).join("");
@@ -154,17 +251,34 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
         break;
       }
       case "paragraph":
-        blocks.push({ kind: "paragraph", runs: runsOf(node.children) });
+        blocks.push({ kind: "paragraph", runs: runsOf(node.children, notes) });
         break;
-      case "bulletItem":
-        blocks.push({ kind: "bullet", runs: runsOf(node.children) });
+      case "bulletItem": {
+        const level = node.level ?? 0;
+        blocks.push({
+          kind: "bullet",
+          level,
+          marker: BULLETS[level],
+          runs: runsOf(node.children, notes),
+        });
         break;
-      case "orderedItem":
-        orderedRun += 1;
-        blocks.push({ kind: "ordered", number: orderedRun, runs: runsOf(node.children) });
+      }
+      case "orderedItem": {
+        const level = node.level ?? 0;
+        const number = (orderedRun[level] ?? 0) + 1;
+        orderedRun[level] = number;
+        orderedRun.fill(0, level + 1);
+        blocks.push({
+          kind: "ordered",
+          level,
+          number,
+          marker: orderedMarker(level, number),
+          runs: runsOf(node.children, notes),
+        });
         break;
+      }
       case "quote":
-        blocks.push({ kind: "quote", runs: runsOf(node.children) });
+        blocks.push({ kind: "quote", runs: runsOf(node.children, notes) });
         break;
       case "codeBlock": {
         listings += 1;
@@ -189,7 +303,7 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
         blocks.push({
           kind: "box",
           label,
-          paragraphs: node.children.map((p) => runsOf(p.children)),
+          paragraphs: node.children.map((p) => runsOf(p.children, notes)),
         });
         break;
       }

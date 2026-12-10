@@ -9,7 +9,9 @@
 // `omitted` must leave no text in the DOCX, and a kind it marks `exported` or
 // `degraded` must print its text in the form written down below. A kind with
 // no written form is a difference too, so a writer that starts printing tables
-// or footnotes fails until its form is written down here. Everything lives in
+// or footnotes fails until its form is written down here. A footnote marked
+// `exported` (UGOVOR-FUSNOTA-CONTENT) is a reference run in the text and a note
+// in word/footnotes.xml, numbered in order, whose text is the footnote's `text`. Everything lives in
 // this one test file: the invented work holds Croatian, English and German
 // text, which server code outside tests may not (local/no-hardcoded-text).
 import { spawnSync } from "node:child_process";
@@ -32,6 +34,7 @@ import {
   type ExportSnapshotInput,
   type InlineNodeV4,
   type NodeId,
+  type SourceId,
 } from "../../domain/index.ts";
 import { convertDocx, VERAPDF_IMAGE } from "../../../spikes/pdf-a/index.ts";
 import {
@@ -83,7 +86,23 @@ const INVENTED_WORK: CanonicalDocumentV4 = {
       id: id(3),
       children: [
         { type: "text", text: FOREIGN.en, marks: [{ type: "lang", lang: "en" }] },
-        { type: "footnote", text: FOOTNOTE_TEXTS[1] },
+        // Formatted content (v4 §3.3): the note prints its text runs, `text` is their plain form.
+        {
+          type: "footnote",
+          text: FOOTNOTE_TEXTS[1],
+          content: [
+            { type: "text", text: "Druga ", marks: [] },
+            { type: "text", text: "izmišljena", marks: ["italic"] },
+            { type: "text", text: " bilješka o kvartu ", marks: [] },
+            { type: "citation", sourceId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" as SourceId },
+            {
+              type: "text",
+              text: "Sjeverni brijeg",
+              marks: ["bold", { type: "link", href: "https://primjer.invalid/kvart" }],
+            },
+            { type: "text", text: ".", marks: [] },
+          ],
+        },
       ],
     },
     {
@@ -195,7 +214,8 @@ const LABELS: ExportLabels = {
 // of word/document.xml. Only the markup the export writer emits is known;
 // anything else is reported instead of skipped, so no element hides text.
 
-type DocxRun = { readonly text: string; readonly lang?: string };
+/** `note`: the number of the Word footnote a reference run points at; such a run has no text. */
+type DocxRun = { readonly text: string; readonly lang?: string; readonly note?: number };
 type DocxParagraph = {
   readonly style?: string;
   readonly pageBreak: boolean;
@@ -206,6 +226,8 @@ const LOCAL_HEADER = 0x04034b50;
 const CENTRAL_HEADER = 0x02014b50;
 const END_RECORD = 0x06054b50;
 const DOCUMENT_PART = "word/document.xml";
+const NOTES_PART = "word/footnotes.xml";
+const NOTE_REFERENCE = /^<w:footnoteReference w:id="(\d+)"\/>$/u;
 
 /** The entries of a ZIP with stored (uncompressed) entries, each checked against its CRC-32. */
 function readStoredZip(bytes: Uint8Array): Map<string, Uint8Array> {
@@ -275,6 +297,9 @@ function runOf(inner: string): { run: DocxRun; pageBreak: boolean } {
   const props = /^<w:rPr>(.*?)<\/w:rPr>/s.exec(inner);
   const lang = props ? /<w:lang w:val="([^"]*)"\/>/.exec(props[1] ?? "")?.[1] : undefined;
   const content = inner.slice(props ? props[0].length : 0);
+  const reference = NOTE_REFERENCE.exec(content);
+  if (reference && props?.[1] === '<w:vertAlign w:val="superscript"/>')
+    return { run: { text: "", note: Number(reference[1]) }, pageBreak: false };
   let text = "";
   let pageBreak = false;
   RUN_PART.lastIndex = 0;
@@ -333,6 +358,39 @@ function docxParagraphs(docx: Uint8Array): DocxParagraph[] {
   return paragraphs;
 }
 
+/**
+ * The notes of word/footnotes.xml as id and text, after the two separators. A
+ * note is one paragraph: the note mark, one space, then its runs.
+ */
+function docxNotes(docx: Uint8Array): { id: number; text: string }[] {
+  const part = readStoredZip(docx).get(NOTES_PART);
+  if (part === undefined) return [];
+  const xml = new TextDecoder("utf-8", { fatal: true }).decode(part);
+  const notes: { id: number; text: string }[] = [];
+  const note = /<w:footnote w:id="(\d+)"><w:p>(.*?)<\/w:p><\/w:footnote>/gs;
+  let match: RegExpExecArray | null;
+  while ((match = note.exec(xml)) !== null) {
+    const content = (match[2] ?? "")
+      .replace(/^<w:pPr><w:pStyle w:val="FootnoteText"\/><\/w:pPr>/u, "")
+      .replace(/<\/?w:hyperlink[^>]*>/g, "");
+    const mark =
+      '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>';
+    if (!content.startsWith(mark)) throw new Error(`docx: note ${match[1]} has no note mark`);
+    let text = "";
+    const run = /<w:r>(.*?)<\/w:r>/gsy;
+    run.lastIndex = mark.length;
+    let runMatch: RegExpExecArray | null;
+    let end = mark.length;
+    while ((runMatch = run.exec(content)) !== null) {
+      text += runOf(runMatch[1] ?? "").run.text;
+      end = run.lastIndex;
+    }
+    if (end !== content.length) throw new Error(`docx: unknown note content ${content.slice(end)}`);
+    notes.push({ id: Number(match[1]), text });
+  }
+  return notes;
+}
+
 // ---------------------------------------------------------------------------
 // The comparison of the three channels.
 
@@ -365,7 +423,13 @@ type Expected =
   /** After a table: the source line, or an empty paragraph that keeps two tables apart. */
   | { readonly at: string; readonly source: string };
 
-type Reading = { expected: Expected[]; omittedTexts: string[]; problems: string[] };
+type Reading = {
+  expected: Expected[];
+  omittedTexts: string[];
+  problems: string[];
+  /** The text of each exported footnote, in order: note n is `notes[n - 1]`. */
+  notes: string[];
+};
 
 const TEXT_BLOCKS = new Set(["heading", "paragraph", "bulletItem", "quote", "codeBlock"]);
 
@@ -408,7 +472,11 @@ function readInline(
       const lang = child.marks.find((mark) => typeof mark !== "string" && mark.type === "lang");
       runs.push({ text: child.text, ...(lang && "lang" in lang ? { lang: lang.lang } : {}) });
     } else if (child.type === "inlineFormula") runs.push({ text: child.tex });
-    else reading.problems.push(`${where}: marked ${capability}, but no DOCX form is written down`);
+    else if (child.type === "footnote") {
+      reading.notes.push(child.text);
+      runs.push({ text: "", note: reading.notes.length });
+    } else
+      reading.problems.push(`${where}: marked ${capability}, but no DOCX form is written down`);
   });
   return runs;
 }
@@ -545,7 +613,7 @@ function coverOf(snapshot: ExportSnapshot): Expected[] {
 }
 
 const sameRun = (a: DocxRun | undefined, b: DocxRun | undefined): boolean =>
-  a !== undefined && b !== undefined && a.text === b.text && a.lang === b.lang;
+  a !== undefined && b !== undefined && a.text === b.text && a.lang === b.lang && a.note === b.note;
 
 /** A block formula prints as its TeX, a tab and its number in brackets (degraded). */
 function formulaLine(tex: string, text: string): boolean {
@@ -656,15 +724,22 @@ async function compareDisplayChannels(channels: DisplayChannels): Promise<string
     ),
   );
 
-  const reading: Reading = { expected: coverOf(snapshot), omittedTexts: [], problems: [] };
+  const reading: Reading = {
+    expected: coverOf(snapshot),
+    omittedTexts: [],
+    problems: [],
+    notes: [],
+  };
   snapshot.document.nodes.forEach((node, i) =>
     readBlock(node as DocumentNodeV4, `node ${i} (${node.type})`, snapshot, reading),
   );
   problems.push(...reading.problems.map((problem) => `docx ${problem}`));
 
   let paragraphs: DocxParagraph[];
+  let notes: { id: number; text: string }[];
   try {
     paragraphs = docxParagraphs(channels.docx);
+    notes = docxNotes(channels.docx);
   } catch (error) {
     return [...problems, `docx: ${error instanceof Error ? error.message : "unreadable"}`];
   }
@@ -677,8 +752,16 @@ async function compareDisplayChannels(channels: DisplayChannels): Promise<string
     if (problem !== undefined) problems.push(`docx ${problem}`);
   });
 
+  // Each exported footnote is the Word note with its number, with exactly its text.
+  const wanted = reading.notes.map((text, i) => ({ id: i + 1, text }));
+  if (JSON.stringify(notes) !== JSON.stringify(wanted))
+    problems.push(`docx: notes ${JSON.stringify(notes)}, expected ${JSON.stringify(wanted)}`);
+
   // Text the snapshot declares omitted must not reach the DOCX in any form.
-  const printed = paragraphs.map((p) => p.runs.map((run) => run.text).join("")).join("\n");
+  const printed = [
+    ...paragraphs.map((p) => p.runs.map((run) => run.text).join("")),
+    ...notes.map((note) => note.text),
+  ].join("\n");
   for (const text of new Set(reading.omittedTexts)) {
     if (text.trim() !== "" && printed.includes(text))
       problems.push(`docx: prints ${JSON.stringify(text)}, which the snapshot marks omitted`);
@@ -764,9 +847,12 @@ describe("display equality of API, export snapshot and DOCX (R-07)", () => {
     expect(runs).toContainEqual({ text: FOREIGN.de, lang: "de" });
   });
 
-  it("keeps footnotes out of every channel, as the snapshot declares", async () => {
+  // UGOVOR-FUSNOTA-CONTENT: the snapshot declares footnotes exported and the DOCX prints
+  // them as Word notes; in the body text of every channel a footnote adds no characters.
+  it("prints footnotes as Word notes only, as the snapshot declares", async () => {
     const { api, snapshot, docx } = await channels();
-    expect(snapshot.capabilityMap.footnote).toBe("omitted");
+    expect(snapshot.capabilityMap.footnote).toBe("exported");
+    expect(docxNotes(docx)).toEqual(FOOTNOTE_TEXTS.map((text, i) => ({ id: i + 1, text })));
     const printed = JSON.stringify([api, docxParagraphs(docx)]);
     for (const text of FOOTNOTE_TEXTS) expect(printed).not.toContain(text);
   });
@@ -787,11 +873,23 @@ if (process.env.PDF_EXPORT_CI === "1") {
     const input = await channels();
     expect(await compareDisplayChannels(input)).toEqual([]);
     const normalize = (text: string) => text.normalize("NFC").replace(/\s+/gu, " ").trim();
-    const expected = normalize(
-      docxParagraphs(input.docx)
-        .map((p) => p.runs.map((r) => r.text).join(""))
-        .join("\n"),
-    );
+    // A footnote reference prints its number, and the notes of a page print at its foot,
+    // before the next page break: the body of the invented work up to its page break
+    // fits one page, so both notes stand there (UGOVOR-FUSNOTA-CONTENT).
+    const noteText = new Map(docxNotes(input.docx).map((note) => [note.id, note.text]));
+    const lines: string[] = [];
+    let pending: number[] = [];
+    const flush = () => {
+      for (const n of pending) lines.push(`${n} ${noteText.get(n) ?? ""}`);
+      pending = [];
+    };
+    for (const p of docxParagraphs(input.docx)) {
+      if (p.pageBreak) flush();
+      lines.push(p.runs.map((r) => (r.note === undefined ? r.text : String(r.note))).join(""));
+      pending.push(...p.runs.flatMap((r) => (r.note === undefined ? [] : [r.note])));
+    }
+    flush();
+    const expected = normalize(lines.join("\n"));
     const convert = async (docx: Buffer, mode: "archive" | "plain") => {
       expect(docx).toEqual(Buffer.from(input.docx));
       return (await convertDocx(docx, mode === "archive" ? "pdf-a-2b" : "plain")).pdf;
@@ -911,24 +1009,55 @@ describe("a deliberate difference fails the check (SRV-1512 acceptance 2)", () =
     ]);
   });
 
-  it("in the DOCX: a footnote or table cell printed although the snapshot omits it", async () => {
+  it("in the DOCX: a footnote printed although an earlier snapshot omits it", async () => {
     const good = await channels();
-    const extra = (text: string) =>
-      docxOf(good.snapshot, (m) => ({
-        ...m,
-        blocks: [
-          ...m.blocks,
-          {
-            kind: "paragraph",
-            runs: [{ text, bold: false, italic: false, superscript: false, subscript: false }],
-          },
-        ],
-      }));
-    for (const text of [FOOTNOTE_TEXTS[0]]) {
-      expect(await compareDisplayChannels({ ...good, docx: extra(text) })).toContain(
+    // A snapshot frozen before footnotes were printed declares them omitted.
+    const payload = Object.fromEntries(
+      Object.entries(good.snapshot).filter(([key]) => key !== "canonicalJson" && key !== "sha256"),
+    );
+    const before = {
+      ...payload,
+      capabilityMap: { ...good.snapshot.capabilityMap, footnote: "omitted" },
+    };
+    const canonicalJson = canonicalizeJcs(before);
+    const sha256 = createHash("sha256").update(canonicalJson, "utf8").digest("hex");
+    const snapshot = { ...before, canonicalJson, sha256 } as unknown as ExportSnapshot;
+    const problems = await compareDisplayChannels({ ...good, snapshot });
+    for (const text of FOOTNOTE_TEXTS)
+      expect(problems).toContain(
         `docx: prints ${JSON.stringify(text)}, which the snapshot marks omitted`,
       );
-    }
+  });
+
+  it("in the DOCX: a footnote changed, lost or numbered wrongly", async () => {
+    const good = await channels();
+    type Run = Extract<Model["blocks"][number], { runs: unknown }>["runs"][number];
+    type Note = NonNullable<Run["footnote"]>;
+    // The DOCX of the model with each note passed through `edit`; `null` drops the note.
+    const notes = (edit: (note: Note) => Note | null) =>
+      docxOf(good.snapshot, (m) => ({
+        ...m,
+        blocks: m.blocks.map((block) => {
+          if (!("runs" in block)) return block;
+          const runs = block.runs.flatMap((run) => {
+            if (run.footnote === undefined) return [run];
+            const note = edit(run.footnote);
+            return note === null ? [] : [{ ...run, footnote: note }];
+          });
+          return { ...block, runs } as typeof block;
+        }),
+      }));
+    const changed = notes((note) => ({
+      ...note,
+      runs: note.runs.map((r) => ({ ...r, text: r.text.replace("bilješka", "biljeska") })),
+    }));
+    const lost = notes((note) => (note.number === 1 ? null : note));
+    const renumbered = notes((note) => ({ ...note, number: note.number + 1 }));
+    for (const docx of [changed, lost, renumbered])
+      expect(await compareDisplayChannels({ ...good, docx })).not.toEqual([]);
+    expect(await compareDisplayChannels({ ...good, docx: changed })).toContainEqual(
+      expect.stringMatching(/^docx: notes .*biljeska/u),
+    );
   });
 
   it("reads a table with merged cells: the same text in all channels", async () => {

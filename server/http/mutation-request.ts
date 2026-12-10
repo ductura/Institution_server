@@ -98,6 +98,32 @@ export const SERVER_TO_SERVER_ROUTES: ReadonlySet<string> = new Set([
   "POST /internal/v1/institutions",
 ]);
 
+/**
+ * PROC-DODATAK-SRV (Ustav v1.13 C-14): the two routes of the add-in for Word and the
+ * extension for LibreOffice, by method and exact path, as SERVER_TO_SERVER_ROUTES. The
+ * LibreOffice extension is no browser and sends no Origin; neither route reads a cookie
+ * (the pairing code, then the link token, is the proof, checked by the route), so a
+ * cross-site request gains nothing a direct one would not. A closed list, held to the
+ * contracts by mutation-request-addin.test.ts.
+ */
+export const ADDIN_ROUTES: ReadonlySet<string> = new Set([
+  "POST /api/v1/addin/pair",
+  "POST /api/v1/addin/records",
+]);
+
+/**
+ * SIG-OTPORNOST-SRV: the two routes the browser posts Content-Security-Policy
+ * reports to, by method and exact path, as ADDIN_ROUTES. The browser sends a
+ * report without a reliable Origin; neither route reads a cookie or changes
+ * anything but one closed log line, so a cross-site report gains nothing a
+ * direct one would not. A closed list, held to the contracts by
+ * mutation-request-csp.test.ts.
+ */
+export const CSP_REPORT_ROUTES: ReadonlySet<string> = new Set([
+  "POST /api/v1/csp-reports",
+  "POST /api/v1/csp-report-uri",
+]);
+
 /** Step 7 of the pipeline; null refuses every state-changing request. */
 export function originLayer(
   expectedOrigin: string | null,
@@ -112,6 +138,14 @@ export function originLayer(
     }
     // Server-to-server routes of Aplication_server, each by name (F4S-15).
     if (SERVER_TO_SERVER_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
+      return "next";
+    }
+    // The add-in's two routes, each by name (PROC-DODATAK-SRV).
+    if (ADDIN_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
+      return "next";
+    }
+    // The browser's CSP reports, each by name (SIG-OTPORNOST-SRV).
+    if (CSP_REPORT_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
       return "next";
     }
     const check = checkMutationRequest(request, expectedOrigin);

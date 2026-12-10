@@ -22,6 +22,7 @@ import {
 
 import { SIGN_IN_FAILURE, type SignInFailureCode } from "../contracts/index.ts";
 import type { OpenSession } from "../database/index.ts";
+import { logEvent } from "../log/index.ts";
 import {
   clearedSessionSetCookie,
   DEFAULT_RETURN_TO,
@@ -43,6 +44,11 @@ export type AuthDeps = {
    * one included (DAN-296); nothing when the token names no live session.
    */
   closeAllSessions: (token: string) => Promise<void>;
+  /**
+   * Keeps a token whose logout close failed for another close later
+   * (SIG-ODJAVA-SRV, server/http/session-close-retry.ts); absent: none.
+   */
+  retryClose?: (token: string) => void;
 };
 
 /** The pending login attempt: state, nonce, PKCE verifier and where to go after. */
@@ -77,6 +83,16 @@ if (LOGIN_COOKIE_MAX_AGE > SIGNED_OUT_COOKIE_MAX_AGE) {
 const AUTH_ROUTES_PATH = "/api/v1/auth";
 
 const NO_STORE = { "cache-control": "no-store", "referrer-policy": "no-referrer" };
+
+/**
+ * Sent with a sign-out that succeeded, never with a refusal (SIG-ODJAVA-SRV):
+ * the browser drops this origin's HTTP cache, so no page of the signed-out
+ * person is shown from it to the next one on the same device. Only "cache",
+ * never "storage": that would also wipe local storage and IndexedDB, and with
+ * them the notes kept on the device for their owner (Daniel 9. 12.) and work
+ * not yet sent. What the web stores locally the web clears itself.
+ */
+export const CLEAR_SITE_DATA = '"cache"';
 
 function cookie(name: string, value: string, attributes: string): string {
   // __Host-: Secure, Path=/ and no Domain, so the cookie belongs to this host alone.
@@ -451,8 +467,9 @@ export async function logoutAll(request: Request, deps: AuthDeps): Promise<Respo
 /**
  * Closes on the server first, then clears the cookie and goes to the
  * provider; the answer is the same whether a session existed or not. When the
- * database fails, logout clears the cookie all the same and the session ends
- * at expiry or idle (Ductus DAN-99); logout-all answers 503 and keeps the
+ * database fails, logout clears the cookie all the same (Ductus DAN-99), writes
+ * an error event and keeps the token for another close (`retryClose`), so the
+ * session does not live on until expiry (SIG-ODJAVA-SRV); logout-all answers 503 and keeps the
  * cookie, so it never reports a sign-out while the account's other sessions
  * live, and the browser can send it again (Ductus contract addendum on #1091,
  * item 3). As Ductus endSessions in src/server/auth/flow.ts at 393b8e0.
@@ -475,6 +492,8 @@ async function endSessions(
     } catch (error) {
       logFailure(stage, errorCode(error));
       if (onCloseFailure === "keep") return failurePage(503);
+      logEvent("error", "session_close_failed", { stage });
+      deps.retryClose?.(token);
     }
   }
   // Only then the provider (DAN-212), also without a live session: its own
@@ -489,9 +508,11 @@ async function endSessions(
   } catch (error) {
     logFailure("end_session", errorCode(error));
   }
-  return redirect(location, [
+  const signedOut = redirect(location, [
     clearedSessionSetCookie(),
     signedOutSetCookie(),
     clearedLoginCookie(),
   ]);
+  signedOut.headers.set("clear-site-data", CLEAR_SITE_DATA);
+  return signedOut;
 }

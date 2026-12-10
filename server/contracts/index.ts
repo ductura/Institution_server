@@ -4,10 +4,12 @@ import {
   statementRoutes,
   authRoutes,
   clientRoutes,
+  cspReportRoutes,
   collaborationRoutes,
   consultationSlotRoutes,
   workInterviewRoutes,
   workInterviewPdfRoutes,
+  workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -101,6 +103,7 @@ import {
   courseAssistantRoutes,
   practiceFeedbackRoutes,
   upcomingDeadlinesRoutes,
+  teacherDeadlineCalendarRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
@@ -130,6 +133,7 @@ import {
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
+  milestoneVersionRoutes,
   cloudImportRoutes,
   workMilestonesRoutes,
   milestoneTemplateRoutes,
@@ -142,6 +146,8 @@ import {
   thesisCommitteeRoutes,
   thesisOverviewRoutes,
   practiceJournalRoutes,
+  addinLinkRoutes,
+  networkToolsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -166,6 +172,30 @@ export {
   profilePhotoGet,
   profilePhotoImageGet,
   profilePhotoPut,
+} from "./routes/index.ts";
+// MI-ALATI-SRV: the network engineer's tools, for server/http/network-tools.
+export {
+  NETWORK_CACHES,
+  NETWORK_CHECK_COMPONENTS,
+  NETWORK_TOOL_RUNS_PAGE,
+  NETWORK_TOOLS,
+  networkToolRunsPost,
+  networkToolsGet,
+  RUNNABLE_NETWORK_TOOLS,
+} from "./routes/index.ts";
+// PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
+export {
+  ADDIN_RECORDS_LIST_MAX,
+  ADDIN_TOKEN_PATTERN,
+  AddinLink,
+  addinLinkRoutes,
+  AddinPairInput,
+  AddinRecord,
+  AddinRecordInput,
+  AddinRecordSummary,
+  AddinSource,
+  PAIRING_CODE_ALPHABET,
+  PAIRING_CODE_LENGTH,
 } from "./routes/index.ts";
 // SRV-ME-PINS: the rule of a pinned place, for server/me/pins.
 export {
@@ -232,7 +262,7 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsEventsGet } from "./routes/index.ts";
+export { opsEventsGet, opsStatus } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
 export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";
@@ -323,6 +353,13 @@ export {
   upcomingDeadlinesGet,
 } from "./routes/index.ts";
 export {
+  DEADLINE_CALENDAR_KINDS,
+  DEADLINE_CALENDAR_LIMITS,
+  DeadlineCalendarBody,
+  DeadlineCalendarItem,
+  teacherDeadlineCalendarGet,
+} from "./routes/index.ts";
+export {
   evidenceLogConsistencyGet,
   evidenceLogInclusionGet,
   evidenceLogKeysGet,
@@ -330,6 +367,7 @@ export {
 export { sourceNotebookRoutes };
 export { teachingTeamRoutes };
 export { workTeamRoutes };
+export { cspReportRoutes };
 export { SourceProof, WORKING_CRITERION_IDS, WorkSourceRecord } from "./routes/index.ts";
 export {
   AssignmentRubricInput,
@@ -365,9 +403,12 @@ export {
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
+  WorkEventNotificationsPage,
   MutedNotificationKinds,
+  MutedNotificationKindsAll,
   NotificationSnoozeInput,
   NOTIFICATION_KINDS,
+  NOTIFICATION_KINDS_ALL,
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./routes/index.ts";
@@ -407,11 +448,16 @@ export {
 } from "./routes/index.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
+  ADMIN_ACTIONS_PAGE_SIZE,
+  ADMIN_ACTOR_NAME_MAX,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
+  AdminActionPageEntry,
   adminActionsGet,
+  adminActionsPageGet,
   PROBLEM_REPORTS_PAGE,
   problemReportStatusPost,
   problemReportsGet,
@@ -423,6 +469,8 @@ export {
   CLIENT_APP_VERSION_PATTERN,
   CLIENT_CONTEXT_VALUES,
   CLIENT_ERROR_VALUES,
+  CSP_REPORT_DIRECTIVES,
+  CSP_REPORT_MAX_BODY_BYTES,
   MAX_COMMIT_BODY_BYTES,
 } from "./routes/index.ts";
 export { checkInventory } from "./check.ts";
@@ -456,6 +504,7 @@ export {
 export const ROUTES: readonly RouteContract[] = [
   ...platformRoutes,
   ...clientRoutes,
+  ...cspReportRoutes,
   ...authRoutes,
   ...webauthnRoutes,
   ...profileRoutes,
@@ -519,6 +568,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...consultationSlotRoutes,
   ...workInterviewRoutes,
   ...workInterviewPdfRoutes,
+  ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -564,6 +614,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,
+  ...milestoneVersionRoutes,
   ...cloudImportRoutes,
   ...consultationRecordsRoutes,
   ...eventDisputesRoutes,
@@ -582,6 +633,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...thesisCommitteeRoutes,
   ...thesisOverviewRoutes,
   ...practiceJournalRoutes,
+  ...addinLinkRoutes,
+  ...networkToolsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,
@@ -591,6 +644,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
   ...upcomingDeadlinesRoutes,
+  ...teacherDeadlineCalendarRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,

@@ -48,6 +48,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: [
       "server/collaboration/live-route.ts",
       "server/database/live-state.ts",
+      "server/database/interview-question-suggestions/index.ts",
       "server/database/suggestions/suggestions.ts",
       "server/database/teacher-submitted-version/index.ts",
       "server/http/collaboration-comments/store.ts",
@@ -102,6 +103,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/289-evidence-revision-resolution.sql",
+    callers: ["server/database/replay-source.ts"],
+  },
+  {
+    // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
+    fn: "app.read_replay_sessions",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/327-replay-sessions.sql",
     callers: ["server/database/replay-source.ts"],
   },
   {

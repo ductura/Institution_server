@@ -44,6 +44,15 @@ export const FAKE_ORIGIN_SEGMENTS = [
   { blockId: BLOCK_B, start: 30, end: 90, kind: "imported_file", segmentRef: null },
   { blockId: BLOCK_B, start: 90, end: 120, kind: "assistant_inserted", segmentRef: null },
   { blockId: BLOCK_B, start: 120, end: 132, kind: "pasted_unknown", segmentRef: null },
+  // ORIG-VRSTA-SRV: a range whose source was not confirmed reads pasted_unknown with unknownInput.
+  {
+    blockId: BLOCK_B,
+    start: 132,
+    end: 150,
+    kind: "pasted_unknown",
+    segmentRef: null,
+    unknownInput: true,
+  },
 ] as const;
 
 type Recorded = { documentId: string; revision: number; segments: Segment[] };
@@ -53,6 +62,7 @@ type Segment = {
   end: number;
   kind: (typeof FAKE_ORIGIN_SHARES)[number]["kind"];
   segmentRef: string | null;
+  unknownInput?: true;
 };
 const RECORDED = new WeakMap<object, Recorded[]>();
 
@@ -107,9 +117,18 @@ export const ORIGIN_HANDLERS: Handlers = {
     }
     const input = body as {
       revision: number;
-      segments: (Omit<Segment, "segmentRef"> & { segmentRef?: string })[];
+      segments: (Omit<Segment, "segmentRef"> & { segmentRef?: string; changeId?: string })[];
     };
     if (input.segments.some((s) => s.end <= s.start)) return { error: "invalid_input" };
+    // As the server: unknownInput only with pasted_unknown and without a change.
+    if (
+      input.segments.some(
+        (s) =>
+          s.unknownInput !== undefined && (s.kind !== "pasted_unknown" || s.changeId !== undefined),
+      )
+    ) {
+      return { error: "invalid_input" };
+    }
     const all = RECORDED.get(state) ?? [];
     if (all.some((r) => r.documentId === work.documentId && r.revision === input.revision)) {
       return { error: "conflict" };
@@ -123,6 +142,7 @@ export const ORIGIN_HANDLERS: Handlers = {
         end: s.end,
         kind: s.kind,
         segmentRef: s.segmentRef ?? null,
+        ...(s.unknownInput === true ? { unknownInput: true as const } : {}),
       })),
     });
     RECORDED.set(state, all);

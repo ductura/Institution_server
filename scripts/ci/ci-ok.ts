@@ -5,7 +5,7 @@ import { jobsFor, type Profile } from "./scope.ts";
 
 /** Text for every error code, printed in the CI log. */
 export const CI_OK_MESSAGES = Object.freeze({
-  profileInvalid: "Profil CI-ja nije „docs” ni „full”.",
+  profileInvalid: "Profil CI-ja nije „docs”, „nodb” ni „full”.",
   needsInvalid: "Rezultati poslova nisu ispravan JSON objekt poslova.",
   jobMissing: "Potrebni posao nema rezultat.",
   jobUnexpected: "Nepoznat posao u rezultatima; ci-ok ga mora izričito poznavati.",
@@ -16,7 +16,7 @@ export type CiOkCode = keyof typeof CI_OK_MESSAGES;
 export type CiOkError = { code: CiOkCode; job?: string; result?: string };
 export type CiOkVerdict = { ok: true } | { ok: false; error: CiOkError };
 
-const PROFILES: ReadonlySet<string> = new Set<Profile>(["docs", "full"]);
+const PROFILES: ReadonlySet<string> = new Set<Profile>(["docs", "nodb", "full"]);
 const ALL_JOBS = ["scope", ...jobsFor("full")];
 
 function fail(code: CiOkCode, job?: string, result?: string): CiOkVerdict {
@@ -46,7 +46,8 @@ function parseResults(needsJson: string): Map<string, string> | null {
 
 /**
  * The verdict of the aggregate `ci-ok` job from `toJSON(needs)`. Every job must
- * be known and successful; only `database` may be skipped, and only for docs.
+ * be known and successful; only `database` may be skipped, and only when scope
+ * left it out by name (docs or nodb). A missing or unknown profile requires all.
  */
 export function evaluateCiOk(profile: unknown, needsJson: string): CiOkVerdict {
   if (typeof profile !== "string" || !PROFILES.has(profile)) return fail("profileInvalid");

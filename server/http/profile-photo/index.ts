@@ -7,7 +7,7 @@
 //   DELETE /api/v1/me/profile-photo          me.profile-photo.delete
 //
 // The person comes only from the session and the database keeps the row to
-// its owner (forced RLS, migration 20261221770000); no route names another
+// its owner (forced RLS, migration 20261221910000); no route names another
 // account. The PUT image is read from its bytes as a whole PNG or JPEG
 // (server/http/attachments, the same reading as work attachments), bounded
 // to 4096 pixels a side, and kept without its location and other metadata.

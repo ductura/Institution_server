@@ -108,7 +108,9 @@ export function contractProblems(
   const bare =
     typeof type === "string" &&
     type.startsWith("text/csv") &&
-    !contract.responses.some((s) => s.status === answer.status && s.contentType === "text/csv");
+    !contract.responses.some(
+      (s) => s.status === answer.status && [s.contentType].flat().includes("text/csv"),
+    );
   const vector = {
     name: "lazni",
     kind: code === undefined ? "success" : "error",

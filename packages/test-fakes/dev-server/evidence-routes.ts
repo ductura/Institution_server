@@ -161,6 +161,49 @@ const commitEvidence: Handlers["evidence.commit.post"] = ({
   };
 };
 
+/**
+ * REPRO-SESIJE-SRV: the writing sessions of the record, on the first page only,
+ * from the receipts this fake keeps (session and acceptance minute per segment).
+ * A seeded segment without a receipt leaves the optional field out.
+ */
+function replaySessions(work: Work, from: number) {
+  if (from !== 0) return { sessions: [] };
+  const byHash = new Map(
+    [...work.transactions.values()].map(({ receipt }) => [
+      receipt.payload.segmentHash,
+      receipt.payload,
+    ]),
+  );
+  const sessions: {
+    number: number;
+    firstIndex: number;
+    lastIndex: number;
+    startedAt: string;
+    endedAt: string;
+  }[] = [];
+  let previous: string | null = null;
+  for (const [index, text] of work.segments.entries()) {
+    const receipt = byHash.get(sha256(text));
+    if (receipt === undefined) return {};
+    const last = sessions.at(-1);
+    if (last === undefined || receipt.sessionId !== previous) {
+      const at = receipt.acceptedAt;
+      sessions.push({
+        number: sessions.length + 1,
+        firstIndex: index,
+        lastIndex: index,
+        startedAt: at,
+        endedAt: at,
+      });
+    } else {
+      last.lastIndex = index;
+      last.endedAt = receipt.acceptedAt;
+    }
+    previous = receipt.sessionId;
+  }
+  return { sessions };
+}
+
 export const EVIDENCE_HANDLERS: Handlers = {
   "evidence.open.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthenticated" };
@@ -244,6 +287,7 @@ export const EVIDENCE_HANDLERS: Handlers = {
           head === null ? null : Buffer.from(work.revisionZero, "base64").toString("utf8"),
         segments: work.segments.slice(body.from, body.from + REPLAY_PAGE),
         resumeDocuments: {},
+        ...replaySessions(work, body.from),
       },
     };
   },

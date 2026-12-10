@@ -9,24 +9,33 @@
  */
 
 import { isPlainObject } from "../json/index.ts";
-import { isAllowedTrimmedText } from "./forbidden.ts";
+import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import {
   BOX_KINDS,
   CODE_LANGUAGES,
   DOCUMENT_SCHEMA_VERSION_V3,
   DOCUMENT_SCHEMA_VERSION_V4,
+  FOOTNOTE_CONTENT_MARKS,
   MAX_CODE_CAPTION_CODE_POINTS,
+  MAX_FOOTNOTE_CONTENT_NODES,
+  MAX_FOOTNOTE_TEXT_CODE_POINTS,
   MAX_FORMULA_TEX_CODE_POINTS,
   MAX_INLINE_FORMULA_TEX_CODE_POINTS,
   isHeadingLevel,
+  isListLevel,
   isNodeId,
+  footnotePlainText,
   isSourceId,
+  markV4Type,
   type BoxKind,
   type CanonicalDocumentV4,
   type CodeLanguage,
   type DocumentNodeV4,
+  type FootnoteContentNode,
+  type FootnoteNodeV4,
   type InlineNodeV4,
   type MarkV4,
+  type ListLevel,
   type NodeId,
   type ParagraphNodeV4,
   type TextNodeV4,
@@ -52,9 +61,9 @@ const DOCUMENT_FIELDS = new Set(["schemaVersion", "nodes", "sources", "cover"]);
 const BLOCK_FIELDS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["paragraph", new Set(["type", "id", "children", "variantGroup"])],
   ["heading", new Set(["type", "id", "level", "children"])],
-  ["bulletItem", new Set(["type", "id", "children"])],
+  ["bulletItem", new Set(["type", "id", "level", "children"])],
   ["quote", new Set(["type", "id", "children"])],
-  ["orderedItem", new Set(["type", "id", "children"])],
+  ["orderedItem", new Set(["type", "id", "level", "children"])],
   ["codeBlock", new Set(["type", "id", "children", "language", "caption"])],
   ["box", new Set(["type", "id", "kind", "children"])],
   ["formula", new Set(["type", "id", "tex"])],
@@ -64,6 +73,7 @@ const BLOCK_FIELDS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 ]);
 const TEXT_FIELDS = new Set(["type", "text", "marks"]);
 const INLINE_FORMULA_FIELDS = new Set(["type", "tex"]);
+const FOOTNOTE_FIELDS = new Set(["type", "text", "content"]);
 
 /** The inline atoms of v4 and the code for one in a heading (§3.1 of v3, §4.1). */
 const ATOMS: ReadonlyMap<string, ValidationErrorCode> = new Map([
@@ -157,6 +167,11 @@ function validateBlock(
   if (type === "heading" && !isHeadingLevel(raw.level)) {
     errors.push({ path: `${path}.level`, code: "HEADING_LEVEL_INVALID" });
   }
+  // Optional on a list item (§2.3): absent is level 0; any other value is refused.
+  const isListItem = type === "bulletItem" || type === "orderedItem";
+  if (isListItem && Object.hasOwn(raw, "level") && !isListLevel(raw.level)) {
+    errors.push({ path: `${path}.level`, code: "LIST_LEVEL_INVALID" });
+  }
   const language = raw.language;
   if (type === "codeBlock" && Object.hasOwn(raw, "language")) {
     if (!(CODE_LANGUAGES as readonly unknown[]).includes(language)) {
@@ -200,8 +215,16 @@ function validateBlock(
         children,
         ...(Object.hasOwn(raw, "variantGroup") ? { variantGroup: variantGroup as string } : {}),
       };
+    case "bulletItem":
+    case "orderedItem":
+      return {
+        type,
+        id,
+        ...(Object.hasOwn(raw, "level") ? { level: raw.level as ListLevel } : {}),
+        children,
+      };
     default:
-      return { type: type as "bulletItem" | "orderedItem" | "quote", id, children };
+      return { type: type as "quote", id, children };
   }
 }
 
@@ -324,7 +347,7 @@ function isProvenanceMark(mark: MarkV4): boolean {
 }
 
 function validateAtom(raw: Raw, path: string, errors: ValidationError[]): InlineNodeV4 | null {
-  if (raw.type === "footnote") return validateFootnote(raw, path, errors);
+  if (raw.type === "footnote") return validateFootnoteV4(raw, path, errors);
   if (raw.type === "crossReference") return validateCrossReference(raw, path, errors);
   if (raw.type === "citation")
     return validateCitation(raw, path, DOCUMENT_SCHEMA_VERSION_V3, errors);
@@ -365,4 +388,82 @@ function validateText(raw: unknown, path: string, errors: ValidationError[]): Te
   }
   const marks = validateMarksV4(raw.marks, `${path}.marks`, errors);
   return ok && marks ? { type: "text", text: raw.text as string, marks } : null;
+}
+
+/**
+ * A footnote of v4 (§3.3): the footnote of v3 and, optionally, `content`, a
+ * flat run of 1 to `MAX_FOOTNOTE_CONTENT_NODES` text nodes with `bold`,
+ * `italic` and `link` and citations. Whatever else stands in it (an atom, a
+ * node with children, another mark) is FOOTNOTE_CONTENT_INVALID, so content
+ * never nests. With `content`, `text` is exactly its plain form
+ * (`footnotePlainText`), or FOOTNOTE_TEXT_MISMATCH.
+ */
+function validateFootnoteV4(
+  raw: Raw,
+  path: string,
+  errors: ValidationError[],
+): FootnoteNodeV4 | null {
+  if (!Object.hasOwn(raw, "content")) return validateFootnote(raw, path, errors);
+  checkUnknownFields(raw, FOOTNOTE_FIELDS, path, errors);
+  const before = errors.length;
+  const text = raw.text;
+  if (!isAllowedTrimmedText(text, MAX_FOOTNOTE_TEXT_CODE_POINTS)) {
+    errors.push({ path: `${path}.text`, code: "FOOTNOTE_TEXT_INVALID" });
+  }
+  const content = validateFootnoteContent(raw.content, `${path}.content`, errors);
+  if (content === null || errors.length > before) return null;
+  if (footnotePlainText(content) !== text) {
+    errors.push({ path: `${path}.text`, code: "FOOTNOTE_TEXT_MISMATCH" });
+    return null;
+  }
+  return { type: "footnote", text: text as string, content };
+}
+
+function validateFootnoteContent(
+  raw: unknown,
+  path: string,
+  errors: ValidationError[],
+): FootnoteContentNode[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_FOOTNOTE_CONTENT_NODES) {
+    errors.push({ path, code: "FOOTNOTE_CONTENT_INVALID" });
+    return null;
+  }
+  const before = errors.length;
+  const content: FootnoteContentNode[] = [];
+  let previous: TextNodeV4 | null = null;
+  Array.from(raw as unknown[]).forEach((item, index) => {
+    const itemPath = `${path}[${index}]`;
+    const type = isPlainObject(item) ? item.type : undefined;
+    if (type === "citation") {
+      previous = null;
+      const citation = validateCitation(item as Raw, itemPath, DOCUMENT_SCHEMA_VERSION_V3, errors);
+      if (citation) content.push(citation);
+      return;
+    }
+    if (type !== "text") {
+      errors.push({ path: itemPath, code: "FOOTNOTE_CONTENT_INVALID" });
+      return;
+    }
+    const text = validateText(item, itemPath, errors);
+    if (!text) return;
+    // The plain form drops white space at the ends, so every run is held to the
+    // text rules itself: nothing forbidden may hide where `text` cannot show it.
+    if (!isAllowedText(text.text, MAX_FOOTNOTE_TEXT_CODE_POINTS)) {
+      errors.push({ path: `${itemPath}.text`, code: "FOOTNOTE_CONTENT_INVALID" });
+      return;
+    }
+    const outside = text.marks.findIndex(
+      (mark) => !(FOOTNOTE_CONTENT_MARKS as readonly string[]).includes(markV4Type(mark)),
+    );
+    if (outside >= 0) {
+      errors.push({ path: `${itemPath}.marks[${outside}]`, code: "FOOTNOTE_CONTENT_INVALID" });
+      return;
+    }
+    if (previous && marksV4Key(previous.marks) === marksV4Key(text.marks)) {
+      errors.push({ path: itemPath, code: "ADJACENT_TEXT_SAME_MARKS" });
+    }
+    previous = text;
+    content.push(text);
+  });
+  return errors.length > before ? null : content;
 }

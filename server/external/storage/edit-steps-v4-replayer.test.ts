@@ -254,6 +254,67 @@ describe("ductus-edit-steps-v4 replay (KR-V4-SRV)", () => {
     );
   });
 
+  it("replays list levels (§2.3): a new item, a level change and a split keep the level", () => {
+    const L1 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000011";
+    const L2 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000012";
+    let state = play(zero(), (tr) => {
+      const end = tr.doc.content.size;
+      tr.insert(end, schema.nodes.bulletItem!.create({ nodeId: null }, schema.text("Natuknica")));
+      tr.setNodeAttribute(end, "nodeId", L1);
+    }).state;
+    // Tab: the item goes one level deeper (setNodeMarkup, a replaceAround).
+    const tab = play(state, (tr) => {
+      const pos = before(tr.doc, L1);
+      tr.setNodeMarkup(pos, null, { ...tr.doc.nodeAt(pos)!.attrs, level: 2 });
+    });
+    expect(tab.steps[0]).toMatchObject({ stepType: "replaceAround", structure: true });
+    state = tab.state;
+    // Enter at the end: the new item takes the level of the one it was split from.
+    state = play(state, (tr) => {
+      const at = inside(tr.doc, L1) + "Natuknica".length;
+      tr.split(at, 1, [{ type: schema.nodes.bulletItem!, attrs: { nodeId: null, level: 2 } }]);
+      tr.setNodeAttribute(at + 1, "nodeId", L2);
+    }).state;
+    // Shift+Tab on the second item back to level 0, written as absent.
+    state = play(state, (tr) => {
+      const pos = before(tr.doc, L2);
+      tr.setNodeMarkup(pos, schema.nodes.orderedItem, { nodeId: L2, level: null });
+    }).state;
+    const canonical = replayer.toCanonical(state) as unknown as { nodes: unknown[] };
+    expect(validateVersionedDocument(canonical).ok).toBe(true);
+    expect(canonical.nodes.slice(1)).toEqual([
+      {
+        type: "bulletItem",
+        id: L1,
+        level: 2,
+        children: [{ type: "text", text: "Natuknica", marks: [] }],
+      },
+      { type: "orderedItem", id: L2, children: [] },
+    ]);
+    // A level out of range in a step is refused before anything is applied.
+    expect(() =>
+      replayer.apply(
+        state,
+        event([
+          {
+            stepType: "replace",
+            from: 1,
+            to: 1,
+            structure: true,
+            slice: {
+              openStart: 1,
+              openEnd: 1,
+              content: [
+                { type: "paragraph", attrs: { nodeId: P0 } },
+                { type: "bulletItem", attrs: { nodeId: null, level: 3 } },
+              ],
+            },
+          },
+        ]),
+      ),
+    ).toThrow();
+  });
+
   it("replays every v4 block, atom and mark from the v4 revision 0 to a valid document", () => {
     const state = buildRich();
     const canonical = replayer.toCanonical(state);
@@ -586,5 +647,59 @@ describe("ductus-edit-steps-v4 refusals of structure and identity (review of #11
     expect(() =>
       replayer.toCanonical(replayer.apply(upper, event(newBlock(upper, P2)))),
     ).not.toThrow();
+  });
+});
+
+// UGOVOR-FUSNOTA-CONTENT (v4 §3.3): `content` is an attribute of the footnote
+// atom, carried by the step, the replay and the canonical document unchanged.
+describe("ductus-edit-steps-v4 footnote content", () => {
+  const content = [
+    { marks: [], text: "Usp. ", type: "text" },
+    { sourceId: S1, type: "citation" },
+    {
+      marks: ["italic", { href: "https://primjer.invalid/izvor", type: "link" }],
+      text: "izmišljeni pregled",
+      type: "text",
+    },
+    { marks: [], text: ".", type: "text" },
+  ];
+  const withText = () =>
+    play(zero(), (tr) => tr.insert(1, schema.text("Odlomak s bilješkom."))).state;
+
+  it("replays a footnote with content as ProseMirror writes it, and keeps it in the document", () => {
+    const { steps, state } = play(withText(), (tr) =>
+      tr.insert(
+        inside(tr.doc, P0) + tr.doc.nodeAt(0)!.content.size,
+        schema.nodes.footnote!.create({ text: "Usp. izmišljeni pregled.", content }),
+      ),
+    );
+    expect(JSON.stringify(steps)).toContain('"content":[');
+    const canonical = replayer.toCanonical(state) as { nodes: { children: unknown[] }[] };
+    expect(canonical.nodes[0]!.children.at(-1)).toEqual({
+      content,
+      text: "Usp. izmišljeni pregled.",
+      type: "footnote",
+    });
+    // Changing a run of the note is a replace of the atom's one position (§9 t. 3).
+    const changed = play(state, (tr) => {
+      const pos = inside(tr.doc, P0) + tr.doc.nodeAt(0)!.content.size - 1;
+      tr.setNodeMarkup(pos, null, {
+        text: "Usp. drugi pregled.",
+        content: [content[0], content[1], { ...content[2], text: "drugi pregled" }, content[3]],
+      });
+    }).state;
+    expect(JSON.stringify(replayer.toCanonical(changed))).toContain('"text":"drugi pregled"');
+  });
+
+  it("refuses a footnote whose text is not the plain form of its content", () => {
+    const state = withText();
+    const end = inside(state.doc, P0) + state.doc.nodeAt(0)!.content.size;
+    const step = {
+      stepType: "replace",
+      from: end,
+      to: end,
+      slice: { content: [{ content, text: "Drukčiji tekst.", type: "footnote" }] },
+    };
+    expect(() => replayer.apply(state, event([step]))).toThrow(/invalid_value/);
   });
 });

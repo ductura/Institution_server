@@ -226,3 +226,84 @@ describe("image (contract v4 §5.2)", () => {
     expect(sha(a)).toBe(sha(b));
   });
 });
+
+// UGOVOR-FUSNOTA-CONTENT (document v4 §3.3): footnotes print as Word notes,
+// numbered in order, from `content` when the footnote has it.
+describe("footnotes in the export", () => {
+  const LINK = { href: "https://primjer.invalid/izvor", type: "link" as const };
+  const doc: CanonicalDocumentV4 = {
+    schemaVersion: 4,
+    sources: [],
+    nodes: [
+      {
+        type: "paragraph",
+        id: id(1),
+        children: [
+          { type: "text", text: "Prvi odlomak", marks: [] },
+          { type: "footnote", text: "Obična bilješka." },
+          { type: "text", text: " i dalje.", marks: [] },
+        ],
+      },
+      {
+        type: "quote",
+        id: id(2),
+        children: [
+          { type: "text", text: "Citat", marks: [] },
+          {
+            type: "footnote",
+            text: "Usp. izmišljeni pregled.",
+            content: [
+              {
+                type: "citation",
+                sourceId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" as never,
+              },
+              { type: "text", text: " Usp. ", marks: [] },
+              { type: "text", text: "izmišljeni pregled", marks: ["bold", "italic", LINK] },
+              { type: "text", text: ".", marks: [] },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  it("numbers footnotes in order and builds the note from content, trimmed to its text", () => {
+    const model = buildExportModel(doc, LABELS);
+    const notes = model.blocks.flatMap((b) =>
+      "runs" in b ? b.runs.flatMap((r) => (r.footnote ? [r.footnote] : [])) : [],
+    );
+    expect(notes.map((n) => n.number)).toEqual([1, 2]);
+    expect(notes[0]!.runs.map((r) => r.text)).toEqual(["Obična bilješka."]);
+    expect(notes[1]!.runs.map((r) => r.text).join("")).toBe("Usp. izmišljeni pregled.");
+    expect(notes[1]!.runs[1]).toMatchObject({ bold: true, italic: true, href: LINK.href });
+  });
+
+  it("writes word/footnotes.xml with the formatted note, its link and the references", () => {
+    const parts = entries(renderDocx(buildExportModel(doc, LABELS), COVER));
+    const body = parts.get("word/document.xml")!;
+    expect(body).toContain('<w:footnoteReference w:id="1"/>');
+    expect(body).toContain('<w:footnoteReference w:id="2"/>');
+    expect(body).not.toContain("bilješka");
+    const notes = parts.get("word/footnotes.xml")!;
+    expect(notes).toContain('<w:footnote w:id="1">');
+    expect(notes).toContain("Obična bilješka.");
+    expect(notes).toContain(
+      '<w:hyperlink r:id="rIdF1"><w:r><w:rPr><w:b/><w:i/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">izmišljeni pregled</w:t></w:r></w:hyperlink>',
+    );
+    expect(parts.get("word/_rels/footnotes.xml.rels")).toContain(
+      `Id="rIdF1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${LINK.href}"`,
+    );
+    expect(parts.get("word/_rels/document.xml.rels")).toContain('Target="footnotes.xml"');
+    expect(parts.get("[Content_Types].xml")).toContain('PartName="/word/footnotes.xml"');
+  });
+
+  it("writes no footnote part for a work without footnotes, byte for byte as before", () => {
+    const plain: CanonicalDocumentV4 = {
+      ...doc,
+      nodes: [{ type: "paragraph", id: id(1), children: [{ type: "text", text: "A", marks: [] }] }],
+    };
+    const parts = entries(renderDocx(buildExportModel(plain, LABELS), COVER));
+    expect([...parts.keys()].some((name) => name.includes("footnotes"))).toBe(false);
+    expect(parts.get("word/styles.xml")).not.toContain("FootnoteText");
+  });
+});

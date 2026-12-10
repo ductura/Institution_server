@@ -81,6 +81,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('assistant', 'assignment_tool_setting', '173-assistant-tools.sql'),
     ('assistant', 'budget_counter', '170-assistant-access.sql'),
     ('assistant', 'conversation', '170-assistant-access.sql'),
+    ('assistant', 'interview_suggestion_request', '326-interview-question-suggestion.sql'),
     ('assistant', 'cost_config_version', '170-assistant-access.sql'),
     ('assistant', 'cost_ledger', '170-assistant-access.sql'),
     ('assistant', 'message', '170-assistant-access.sql'),
@@ -106,6 +107,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'mentorship_event', '104-mentorship-request.sql'),
     ('audit', 'network_engineer_event', '133-network-engineer-appointment.sql'),
     ('audit', 'origin_threshold_event', '224-faculty-thresholds.sql'),
+    ('audit', 'status_export_event', '328-status-export.sql'),
     ('audit', 'notification_state_event', '316-notification-archive.sql'),
     ('audit', 'profile_tools_event', '314-profile-tools.sql'),
     ('audit', 'teacher_course_event', '306-teacher-open-course.sql'),
@@ -126,7 +128,12 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'exercise_rubric_publication', '307-exercise-rubric-publication.sql'),
     ('collaboration', 'import_confirmation', '208-import-event.sql'),
     ('collaboration', 'import_event', '208-import-event.sql'),
+    ('collaboration', 'import_file_facts_setting', '332-milestone-file-facts.sql'),
     ('collaboration', 'live_state', '051-collaboration-live-state.sql'),
+    ('collaboration', 'milestone_file_facts', '332-milestone-file-facts.sql'),
+    ('collaboration', 'milestone_version', '326-milestone-version.sql'),
+    ('collaboration', 'milestone_version_confirmation', '326-milestone-version.sql'),
+    ('collaboration', 'milestone_version_share', '326-milestone-version.sql'),
     ('collaboration', 'revision_request', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_request_version', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_response', '110-collaboration-revision-request.sql'),
@@ -198,11 +205,12 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'network_engineer_appointment', '130-account-kinds.sql'),
     ('identity', 'ops_alarm', '128-ops-alarm.sql'),
     ('identity', 'ops_alarm_fault', '128-ops-alarm.sql'),
+    ('identity', 'network_tool_run', '328-network-tools.sql'),
     ('identity', 'person_name', '084-person-name.sql'),
     ('identity', 'platform_operator', '311-operator-sessions-live.sql'),
     ('identity', 'problem_report', '122-problem-report.sql'),
     ('identity', 'problem_report_status_event', '232-problem-report-routing.sql'),
-    ('identity', 'profile_photo', '326-profile-photo.sql'),
+    ('identity', 'profile_photo', '335-profile-photo.sql'),
     ('identity', 'session', '020-identity-session.sql'),
     ('identity', 'staff_affiliation', '187-staff-affiliation.sql'),
     ('identity', 'student_affiliation', '297-student-affiliation.sql'),
@@ -212,6 +220,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'user_preference', '128-interface-locale.sql'),
     ('identity', 'webauthn_credential', '136-webauthn-credential.sql'),
     ('institution', 'assignment', '030-institution-access-matrix.sql'),
+    ('institution', 'addin_link', '326-addin-link.sql'),
+    ('institution', 'addin_record', '326-addin-link.sql'),
+    ('institution', 'deadline_request', '328-deadline-request.sql'),
     ('institution', 'assignment_group', '030-institution-access-matrix.sql'),
     ('institution', 'branding', '313-institution-branding.sql'),
     ('institution', 'assignment_code_tests', '030-institution-access-matrix.sql'),
@@ -342,7 +353,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 246, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 257, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

@@ -22,6 +22,7 @@ import {
   createAuthRoutes,
   createClientContextRoute,
   createClientErrorRoute,
+  createCspReportRoutes,
   createCollaborationCommentsRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
@@ -78,6 +79,7 @@ import {
   createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
@@ -105,6 +107,7 @@ import {
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentConversationsRouteFor,
@@ -131,6 +134,7 @@ import {
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
+  createStatusExportRoutesFor,
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
@@ -141,9 +145,12 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
+  createNetworkToolsRoutesFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -151,6 +158,8 @@ import {
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
+  createAddinLinkRoutesFor,
+  ADDIN_ROUTES,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -170,6 +179,7 @@ import {
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   createStatementRoutesFor,
   createTeacherMentorshipRequestRoutesFor,
   createWebAuthnRoutesFor,
@@ -640,6 +650,25 @@ const SESSION_ROUTES = {
     body: () => ({ kinds: [] }),
     live: 200,
   },
+  // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
+  "notifications.work-events.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/work-events",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds-all.get": {
+    method: "GET",
+    path: "/api/v1/notifications/muted-kinds/all",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds-all.put": {
+    method: "PUT",
+    path: "/api/v1/notifications/muted-kinds/all",
+    body: () => ({ kinds: [] }),
+    live: 200,
+  },
   // SRV-1703: a work it may not teach, a draft or an entry that is not its own, and a student asking for a bank are all 404.
   "work.comment-drafts.get": {
     method: "GET",
@@ -774,6 +803,41 @@ const SESSION_ROUTES = {
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
+    live: 404,
+  },
+  // PROC-KT-SRV: a version of a work it does not own is 404 before any read of the file.
+  "work.milestone-versions.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions`,
+    body: () => ({ fileBase64: "UEsDBA==" }),
+    live: 404,
+  },
+  "work.milestone-versions.confirm.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions/${IMPORT_ID}/confirm`,
+    body: () => ({ contentSha256: "0".repeat(64) }),
+    live: 404,
+  },
+  "work.milestone-versions.share.post": {
+    path: `/api/v1/works/${randomUUID()}/milestones/${randomUUID()}/versions/${IMPORT_ID}/share`,
+    body: () => ({}),
+    live: 404,
+  },
+  "work.milestone-versions.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.milestone-versions.compare.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/compare?from=${IMPORT_ID}&to=${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  // PROC-META-SRV: the file facts of a version of a work the caller has no part in are 404.
+  "work.milestone-versions.file-facts.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/${IMPORT_ID}/file-facts`,
+    body: () => undefined,
     live: 404,
   },
   // F4-PM2-R21-SRV: the cloud import; a work it may not import into is 404 before the
@@ -1505,6 +1569,14 @@ const SESSION_ROUTES = {
     path: "/api/v1/me/upcoming-deadlines",
     body: () => undefined,
     live: 200,
+  },
+  // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+  "teacher.deadline-calendar.get": {
+    method: "GET",
+    path: "/api/v1/teacher/deadline-calendar?from=2027-01-01&to=2027-01-31",
+    body: () => undefined,
+    // The live actor of this test is no teacher: 403, never a calendar of someone else.
+    live: 403,
   },
   // EVID-KLIJENT-PROVJERA-SRV: a day not yet closed has no checkpoint (404, nothing read); the
   // keys are the process signer's, and this test's environment configures no signing key (503).
@@ -2294,6 +2366,14 @@ const SESSION_ROUTES = {
   // database itself checks the operator (identity.platform_operator) and the
   // actor is not on it, so a live session is 403 and the old cookie still 401;
   // the institution's door is the database's, and the actor is no administrator.
+  // NF-O-VERZIJA-SRV: step 8 lets every account through here; the handler
+  // asks only for a live session, so it is 200 and the old cookie 401.
+  "ops.status.get": {
+    method: "GET",
+    path: "/api/v1/ops/status",
+    body: () => undefined,
+    live: 200,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -2579,6 +2659,32 @@ const SESSION_ROUTES = {
     body: () => ({ locale: "en" }),
     live: 200,
   },
+  // PROC-DODATAK-SRV: the add-in link of a work; a live session that is no student of
+  // the (unknown) assignment gets 404.
+  "student.addin-link.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-link`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.addin-link.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-link`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.addin-link.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-link`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.addin-record.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/addin-records/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-ME-PINS: the signed-in person's pinned places, the account's own.
   "me.pins.get": {
     method: "GET",
@@ -2758,6 +2864,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-N-IZVOZ-SRV: an unknown assignment and course of the caller's institution are 404.
+  "teacher.assignment-status-export.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/status-export?format=csv`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-status-export.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/status-export?format=xlsx`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.course-students.get": {
     method: "GET",
     path: `/api/v1/teacher/courses/${ASSIGNMENT}/students`,
@@ -2809,9 +2928,28 @@ const SESSION_ROUTES = {
     body: () => ({ status: "resolved" }),
     live: 403,
   },
+  // MI-ALATI-SRV: a live session without a network engineer appointment
+  // lists no tools and runs none.
+  "support.network-tools.get": {
+    method: "GET",
+    path: "/api/v1/network-tools",
+    body: () => undefined,
+    live: 403,
+  },
+  "support.network-tool-runs.post": {
+    path: "/api/v1/network-tools/connection_check/runs",
+    body: () => ({ confirm: true }),
+    live: 403,
+  },
   "institution.admin-actions.get": {
     method: "GET",
     path: "/api/v1/institution/admin-actions",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-actions.page.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin-actions/page",
     body: () => undefined,
     live: 403,
   },
@@ -2902,6 +3040,35 @@ const SESSION_ROUTES = {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/deadline-extensions`,
     body: () => undefined,
+    live: 404,
+  },
+  // NF-S-PRODULJ-SRV: a live session that studies or teaches no such assignment gets 404.
+  "student.deadline-requests.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/deadline-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.deadline-request.post": {
+    path: `/api/v1/student/assignments/${randomUUID()}/deadline-requests`,
+    body: () => ({ kind: "extension", proposedAt: "2030-01-01T12:00:00.000Z", reason: "Razlog." }),
+    live: 404,
+  },
+  "student.deadline-request.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${randomUUID()}/deadline-requests/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.deadline-requests.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.deadline-request-decision.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-requests/${randomUUID()}/decision`,
+    body: () => ({ decision: "decline" }),
     live: 404,
   },
   // SRV-1903: a live session that is not a student or teacher of such an assignment gets 404.
@@ -3027,6 +3194,12 @@ const SESSION_ROUTES = {
     live: 404,
   },
   // FUN-ASISTENT-POVRATNA-SRV: an assignment nobody is a student of is 404.
+  // PROC-RAZGOVOR-SRV: a work nobody can reach is 404 before the provider.
+  "work.interview-question-suggestions.post": {
+    path: `/api/v1/works/${randomUUID()}/interview/question-suggestions`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.practice-feedback.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/practice-feedback`,
     headers: { "idempotency-key": randomUUID() },
@@ -3497,6 +3670,7 @@ const FACTORIES = [
   "createStatusRouteFor",
   "createClientContextRoute",
   "createClientErrorRoute",
+  "createCspReportRoutes",
   "createEvidenceOpenRoute",
   "createStudentAssignmentWorkRouteFor",
   "createStudentMyAssignmentsRouteFor",
@@ -3558,6 +3732,7 @@ const FACTORIES = [
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
+  "createMilestoneVersionRoutesFor",
   "createCloudImportRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
@@ -3629,6 +3804,7 @@ const FACTORIES = [
   "createStudentAssignmentsRouteFor",
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
+  "createTeacherDeadlineCalendarRouteFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
   "createStudentWriteRoutesFor",
@@ -3637,6 +3813,7 @@ const FACTORIES = [
   "createIsvuSyncRouteFor",
   "createTeacherReadRoutesFor",
   "createTeacherSubmissionDetailRouteFor",
+  "createStatusExportRoutesFor",
   "createTeacherDeclarationRouteFor",
   "createTeacherDeclarationV2RouteFor",
   "createTeacherDeclarationV3RouteFor",
@@ -3646,9 +3823,12 @@ const FACTORIES = [
   "createPilotMetricsRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
+  "createOpsStatusRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
+  "createAdminActionLogPageRouteFor",
+  "createNetworkToolsRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
@@ -3656,6 +3836,7 @@ const FACTORIES = [
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
   "createProfilePhotoRoutesFor",
+  "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
   "createInstitutionBrandingRoutesFor",
@@ -3675,6 +3856,7 @@ const FACTORIES = [
   "createTeacherSubmissionsBulkRoutesFor",
   "createAssistantRoutesFor",
   "createPracticeFeedbackRoutesFor",
+  "createInterviewQuestionSuggestionRoutesFor",
   "createStudentConversationsRouteFor",
   "createStatementRoutesFor",
   "createTeacherMentorshipRequestRoutesFor",
@@ -3698,6 +3880,7 @@ const MOUNTED = [
   ),
   createClientContextRoute(),
   createClientErrorRoute(),
+  ...createCspReportRoutes(),
   createEvidenceOpenRoute(databases.main),
   createStudentAssignmentWorkRouteFor(databases.main),
   createStudentMyAssignmentsRouteFor(databases.main),
@@ -3757,6 +3940,7 @@ const MOUNTED = [
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
+  ...createMilestoneVersionRoutesFor(databases.main),
   ...createCloudImportRoutesFor(databases.main, ENV, {
     fetch: () => Promise.reject(new Error("no provider in this test")),
     appOrigin: ORIGIN,
@@ -3832,6 +4016,7 @@ const MOUNTED = [
   createStudentAssignmentsRouteFor(databases.main),
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
+  createTeacherDeadlineCalendarRouteFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),
   ...createStudentWriteRoutesFor(databases.main),
@@ -3840,6 +4025,7 @@ const MOUNTED = [
   createIsvuSyncRouteFor(databases.main),
   ...createTeacherReadRoutesFor(databases.main),
   createTeacherSubmissionDetailRouteFor(databases.main),
+  ...createStatusExportRoutesFor(databases.main),
   createTeacherDeclarationRouteFor(databases.main),
   createTeacherDeclarationV2RouteFor(databases.main),
   createTeacherDeclarationV3RouteFor(databases.main),
@@ -3851,9 +4037,16 @@ const MOUNTED = [
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.
   createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),
+  createOpsStatusRouteFor(databases.main, {
+    serverVersion: "0.0.0",
+    release: { tag: null, commit: null, builtAt: null },
+  }),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
+  createAdminActionLogPageRouteFor(databases.main),
+  // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
+  ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
@@ -3861,6 +4054,8 @@ const MOUNTED = [
   ...createFacultyExamTermProposalRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
   ...createProfilePhotoRoutesFor(databases.main),
+  // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
+  ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
   ...createInstitutionBrandingRoutesFor(databases.main),
@@ -3880,6 +4075,7 @@ const MOUNTED = [
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),
   ...createAssistantRoutesFor(databases.main),
   ...createPracticeFeedbackRoutesFor(databases.main),
+  ...createInterviewQuestionSuggestionRoutesFor(databases.main),
   createStudentConversationsRouteFor(databases.main),
   ...createStatementRoutesFor(databases.main),
   ...createTeacherMentorshipRequestRoutesFor(databases.main),
@@ -4093,8 +4289,16 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
       "internal.institutions.post",
       "internal.institution.get",
     ]);
+    // The add-in's records route (PROC-DODATAK-SRV) reads no cookie either: its 401 is a
+    // missing, wrong or revoked link token.
+    const addin = (r: (typeof MOUNTED)[number]) =>
+      ADDIN_ROUTES.has(`${r.contract.method} ${r.contract.path}`);
+    expect(MOUNTED.filter(addin).map((r) => r.contract.id)).toEqual([
+      "addin.pair.post",
+      "addin.records.post",
+    ]);
     const with401 = MOUNTED.filter(
-      (r) => !internal(r) && r.contract.errors.some((e) => e.status === 401),
+      (r) => !internal(r) && !addin(r) && r.contract.errors.some((e) => e.status === 401),
     );
     expect(with401.map((r) => r.contract.id).sort()).toEqual([...SESSION_IDS].sort());
   });
@@ -4138,6 +4342,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-reports.post" ||
         id === "support.problem-reports.get" ||
         id === "support.problem-report-status.post" ||
+        id === "support.network-tools.get" ||
+        id === "support.network-tool-runs.post" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||
         id === "course.aggregate.get" ||

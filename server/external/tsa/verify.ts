@@ -338,6 +338,29 @@ const OID_ECDSA_PREFIX = "1.2.840.10045.4.";
 
 const OID_EC_PUBLIC_KEY = "1.2.840.10045.2.1";
 
+/**
+ * The group order n of each named curve WebCrypto verifies (SEC 2 §2.4.2,
+ * §2.5.1, §2.6.1). r and s must lie in [1, n - 1] (SEC 1 §4.1.4): WebCrypto
+ * reads a DER integer by its last bytes only, so a longer or larger one would
+ * verify with other bytes.
+ */
+const CURVE_ORDERS: Readonly<Record<string, bigint>> = {
+  "1.2.840.10045.3.1.7": 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n,
+  "1.3.132.0.34":
+    0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973n,
+  "1.3.132.0.35": BigInt(
+    `0x01${"f".repeat(65)}a51868783bf2f966b7fcc0148f709a5d03bb5c9b8899c47aebb6fb71e91386409`,
+  ),
+};
+
+/** The group order of an EC public key's named curve, or null for any other key. */
+export function curveOrder(key: pkijs.PublicKeyInfo): bigint | null {
+  if (key.algorithm.algorithmId !== OID_EC_PUBLIC_KEY) return null;
+  const params = key.algorithm.algorithmParams as unknown;
+  if (!(params instanceof asn1js.ObjectIdentifier)) return null;
+  return CURVE_ORDERS[params.valueBlock.toString()] ?? null;
+}
+
 /** A DER length of one or two bytes, minimally encoded; null for anything else. */
 function derLength(bytes: Uint8Array, at: number): { length: number; next: number } | null {
   const first = bytes[at];
@@ -348,8 +371,16 @@ function derLength(bytes: Uint8Array, at: number): { length: number; next: numbe
   return { length: second, next: at + 2 };
 }
 
-/** One positive, minimally encoded DER INTEGER at `at`: the offset after it, or null. */
-function derPositiveInteger(bytes: Uint8Array, at: number, end: number): number | null {
+/**
+ * One positive, minimally encoded DER INTEGER at `at` below `order`: the
+ * offset after it, or null.
+ */
+function derPositiveInteger(
+  bytes: Uint8Array,
+  at: number,
+  end: number,
+  order: bigint,
+): number | null {
   if (bytes[at] !== 0x02) return null;
   const header = derLength(bytes, at + 1);
   if (header === null || header.length === 0) return null;
@@ -358,26 +389,42 @@ function derPositiveInteger(bytes: Uint8Array, at: number, end: number): number 
   const lead = bytes[header.next] ?? 0;
   if (lead >= 0x80) return null;
   if (lead === 0 && (header.length === 1 || (bytes[header.next + 1] ?? 0) < 0x80)) return null;
-  return next;
+  const value = BigInt(`0x${Buffer.from(bytes.subarray(header.next, next)).toString("hex")}`);
+  return value >= 1n && value < order ? next : null;
 }
 
 /**
  * ECDSA-Sig-Value (RFC 3279 §2.2.3) in DER, read byte by byte: the SEQUENCE
- * tag 0x30, two INTEGER tags 0x02, minimal lengths and integers, positive
- * values and nothing after them.
+ * tag 0x30, two INTEGER tags 0x02, minimal lengths and integers, values in
+ * [1, n - 1] of the signing key's curve and nothing after them. A key of
+ * another curve has no such check here, so its signature is refused.
  */
-function strictEcdsaSignature(bytes: Uint8Array): boolean {
-  if (bytes[0] !== 0x30) return false;
+export function strictEcdsaSignature(bytes: Uint8Array, order: bigint | null): boolean {
+  if (order === null || bytes[0] !== 0x30) return false;
   const header = derLength(bytes, 1);
   if (header === null || header.next + header.length !== bytes.byteLength) return false;
-  const r = derPositiveInteger(bytes, header.next, bytes.byteLength);
-  const s = r === null ? null : derPositiveInteger(bytes, r, bytes.byteLength);
+  const r = derPositiveInteger(bytes, header.next, bytes.byteLength, order);
+  const s = r === null ? null : derPositiveInteger(bytes, r, bytes.byteLength, order);
   return s === bytes.byteLength;
 }
 
-function canonicalSignatureBytes(certificate: pkijs.Certificate): boolean {
-  if (!certificate.signatureAlgorithm.algorithmId.startsWith(OID_ECDSA_PREFIX)) return true;
-  return strictEcdsaSignature(bytesOf(certificate.signatureValue.valueBlock.valueHexView));
+/** Above every curve order: the DER form alone, for an anchor whose issuer is not in the path. */
+const ANY_ORDER = 1n << 528n;
+
+function canonicalSignatureBytes(
+  certificate: pkijs.Certificate,
+  issuer: pkijs.Certificate | null,
+): boolean {
+  const ecdsa =
+    certificate.signatureAlgorithm.algorithmId.startsWith(OID_ECDSA_PREFIX) ||
+    issuer?.subjectPublicKeyInfo.algorithm.algorithmId === OID_EC_PUBLIC_KEY;
+  return (
+    !ecdsa ||
+    strictEcdsaSignature(
+      bytesOf(certificate.signatureValue.valueBlock.valueHexView),
+      issuer === null ? ANY_ORDER : curveOrder(issuer.subjectPublicKeyInfo),
+    )
+  );
 }
 
 /** The same strict form for the signer's signature over the signed attributes. */
@@ -388,13 +435,27 @@ function canonicalSignerSignature(
   const ecdsa =
     signerInfo.signatureAlgorithm.algorithmId.startsWith(OID_ECDSA_PREFIX) ||
     signer.subjectPublicKeyInfo.algorithm.algorithmId === OID_EC_PUBLIC_KEY;
-  return !ecdsa || strictEcdsaSignature(bytesOf(signerInfo.signature.valueBlock.valueHexView));
+  return (
+    !ecdsa ||
+    strictEcdsaSignature(
+      bytesOf(signerInfo.signature.valueBlock.valueHexView),
+      curveOrder(signer.subjectPublicKeyInfo),
+    )
+  );
 }
 
-function canonicalCertificate(certificate: pkijs.Certificate): boolean {
+/**
+ * `issuer` is the next certificate of the path, or for the last one, the
+ * anchor, itself when self-issued and otherwise null: an anchor comes from the
+ * trust material, not from the response.
+ */
+function canonicalCertificate(
+  certificate: pkijs.Certificate,
+  issuer: pkijs.Certificate | null,
+): boolean {
   return (
     certificate.signatureValue.valueBlock.unusedBits === 0 &&
-    canonicalSignatureBytes(certificate) &&
+    canonicalSignatureBytes(certificate, issuer) &&
     equalBytes(
       algorithmBytes(certificate.signatureAlgorithm),
       algorithmBytes(certificate.signature),
@@ -525,7 +586,12 @@ async function verifyChecked(
     path.length < 2 ||
     !leaf ||
     !equalBytes(certificateDer(leaf), signerDer) ||
-    !path.every(canonicalCertificate)
+    !path.every((certificate, i) =>
+      canonicalCertificate(
+        certificate,
+        path[i + 1] ?? (certificate.issuer.isEqual(certificate.subject) ? certificate : null),
+      ),
+    )
   )
     return fail("TSA_CHAIN");
 

@@ -12,6 +12,7 @@
 // importKind cloud-version and evidence kind imported, and is confirmed with
 // work.imports.confirm.post.
 import { randomBytes } from "node:crypto";
+import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -40,7 +41,9 @@ import {
   createCloudDrive,
   type CloudDrive,
   type CloudDriveFetch,
+  readInstitutionImportSources,
   type CloudRefusal,
+  type InstitutionImportSources,
 } from "../../external/cloud-drive/index.ts";
 import { prepareDocxImport } from "../../import/index.ts";
 import { hashSessionToken, liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -81,7 +84,9 @@ const CALLBACK_PAGE = '<!doctype html><html lang="hr"><title>Ductura</title></ht
 export type CloudImportDeps = {
   readonly imports: Imports;
   /** Whether the session is live, for the routes without a work (app.current_actor()). */
-  readonly actors: Pick<ActorReader, "currentActor">;
+  readonly actors: Pick<ActorReader, "currentActor" | "currentActorWithInstitution">;
+  /** The institution's own switch per source (default off); a source needs it and the client. */
+  readonly sources: InstitutionImportSources;
   readonly drive: CloudDrive;
   readonly store: CloudSessionStore;
   /** APP_ORIGIN: the redirect URI is built from it; without it every provider is off. */
@@ -145,6 +150,11 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
   const secret = deps.secret ?? (() => randomBytes(32).toString("base64url"));
   const enabled = (provider: CloudImportProvider) =>
     deps.appOrigin !== null && deps.drive.enabled(provider);
+  /** The institution of the live session turned the source on; false for a closed session. */
+  const institutionAllows = async (token: string, provider: CloudImportProvider) => {
+    const actor = await deps.actors.currentActorWithInstitution(token);
+    return actor.userId !== null && deps.sources.isOn(actor.institutionSlug, provider);
+  };
   const redirectUri = (provider: CloudImportProvider) =>
     `${deps.appOrigin ?? ""}/api/v1/cloud-imports/${provider}/callback`;
 
@@ -233,12 +243,16 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       if (token === undefined) return;
       try {
         const sessionKey = sessionKeyOf(token);
+        const actor = await deps.actors.currentActorWithInstitution(token);
+        const on = (provider: CloudImportProvider) =>
+          enabled(provider) &&
+          actor.userId !== null &&
+          deps.sources.isOn(actor.institutionSlug, provider);
         return sendJson(response, 200, {
           providers: CLOUD_IMPORT_PROVIDERS.map((provider) => ({
             provider,
-            enabled: enabled(provider),
-            connected:
-              enabled(provider) && deps.store.token(sessionKey, provider, now()) !== undefined,
+            enabled: on(provider),
+            connected: on(provider) && deps.store.token(sessionKey, provider, now()) !== undefined,
           })),
         });
       } catch (error) {
@@ -260,7 +274,8 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       if (returnPath === null) return sendProblem(response, 422, "invalid_input");
       try {
         if (!(await gate(response, scope.token, scope.documentId))) return;
-        if (!enabled(scope.provider)) return sendProblem(response, 503, "cloud_import_disabled");
+        if (!enabled(scope.provider) || !(await institutionAllows(scope.token, scope.provider)))
+          return sendProblem(response, 503, "cloud_import_disabled");
         const state = secret();
         const codeVerifier = secret();
         const expiresAt = now() + CLOUD_CONNECT_LIFETIME_MS;
@@ -317,6 +332,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
           return back("/", "failed");
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         const live = token !== undefined && (await deps.actors.currentActor(token)).userId !== null;
+        const allowed = live && (await institutionAllows(token, provider));
         const code = query.code;
         if (
           pending.provider !== provider ||
@@ -327,7 +343,8 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
           code === undefined ||
           code.length === 0 ||
           code.length > 4096 ||
-          !enabled(provider)
+          !enabled(provider) ||
+          !allowed
         ) {
           return back(pending.returnPath, "failed");
         }
@@ -371,7 +388,8 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       const fileRef = query.fileRef ?? "";
       try {
         if (!(await gate(response, scope.token, scope.documentId))) return;
-        if (!enabled(scope.provider)) return sendProblem(response, 503, "cloud_import_disabled");
+        if (!enabled(scope.provider) || !(await institutionAllows(scope.token, scope.provider)))
+          return sendProblem(response, 503, "cloud_import_disabled");
         const sessionKey = sessionKeyOf(scope.token);
         const accessToken = deps.store.token(sessionKey, scope.provider, now());
         if (accessToken === undefined) return sendProblem(response, 409, "cloud_not_connected");
@@ -400,7 +418,8 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       if (body === undefined) return;
       try {
         if (!(await gate(response, scope.token, scope.documentId))) return;
-        if (!enabled(scope.provider)) return sendProblem(response, 503, "cloud_import_disabled");
+        if (!enabled(scope.provider) || !(await institutionAllows(scope.token, scope.provider)))
+          return sendProblem(response, 503, "cloud_import_disabled");
         const sessionKey = sessionKeyOf(scope.token);
         const accessToken = deps.store.token(sessionKey, scope.provider, now());
         if (accessToken === undefined) return sendProblem(response, 409, "cloud_not_connected");
@@ -497,11 +516,17 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
 export function createCloudImportRoutesFor(
   main: { withActor: WithActor },
   env: Readonly<Record<string, string | undefined>>,
-  options: { readonly fetch: CloudDriveFetch; readonly appOrigin: string | null },
+  options: {
+    readonly fetch: CloudDriveFetch;
+    readonly appOrigin: string | null;
+    /** The institutions' switches; read from config/faculties when not given (tests give theirs). */
+    readonly sources?: InstitutionImportSources;
+  },
 ): Route[] {
   return createCloudImportRoutes({
     imports: createImports(main.withActor),
     actors: createActorReader(main.withActor),
+    sources: options.sources ?? readInstitutionImportSources(resolve("config/faculties")),
     drive: createCloudDrive(cloudDriveConfigOf(env), options.fetch),
     store: createCloudSessionStore(),
     appOrigin: options.appOrigin,

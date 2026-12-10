@@ -27,6 +27,7 @@ test("the local stack files are all there", () => {
   assert.deepEqual(SQL, [
     "db/main/local/app-login.sql",
     "db/main/local/auth-login.sql",
+    "db/main/local/demo-bogato.sql",
     "db/main/local/demo-k3.sql",
     "db/main/local/evidence-signing-key.sql",
     "db/main/local/migrator.sql",

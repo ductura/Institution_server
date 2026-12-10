@@ -54,12 +54,15 @@ const NOUN_FINDING =
  * error catalogue's texts the contract does not answer (S-1M-c, DAN-802,
  * server/http/error-catalog.ts). `adminSettings`: the reasons the server
  * sends beside a code for the administrator's screens (SRV-ADMIN-3, NF-7).
+ * `statusExport`: the words of the teacher's export of submission states
+ * (NF-N-IZVOZ-SRV).
  */
 export const SOURCE_ADDITIONS: readonly string[] = [
   "errors",
   "clientErrors",
   "adminSettings",
   "slidesExport",
+  "statusExport",
 ];
 
 /**

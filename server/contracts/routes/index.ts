@@ -9,6 +9,11 @@ export {
   CLIENT_ERROR_VALUES,
   clientRoutes,
 } from "./client.ts";
+export {
+  CSP_REPORT_DIRECTIVES,
+  CSP_REPORT_MAX_BODY_BYTES,
+  cspReportRoutes,
+} from "./csp-reports.ts";
 export { evidenceRoutes, MAX_COMMIT_BODY_BYTES } from "./evidence.ts";
 export {
   ERROR_CATALOG_DATA,
@@ -95,10 +100,13 @@ export {
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
+  WorkEventNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
+  MutedNotificationKindsAll,
   NotificationSnoozeInput,
   NOTIFICATION_KINDS,
+  NOTIFICATION_KINDS_ALL,
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
@@ -112,6 +120,7 @@ export { teacherCoursePassingRulesRoutes } from "./teacher-course-passing-rules.
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
+export { MAX_LISTED_MILESTONE_VERSIONS, milestoneVersionRoutes } from "./milestone-versions.ts";
 export {
   CLOUD_CONNECT_LIFETIME_MS,
   CLOUD_IMPORT_PROVIDERS,
@@ -188,12 +197,17 @@ export {
 } from "./problem-report.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
+  ADMIN_ACTIONS_PAGE_SIZE,
+  ADMIN_ACTOR_NAME_MAX,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
+  AdminActionPageEntry,
   adminActionLogRoutes,
   adminActionsGet,
+  adminActionsPageGet,
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
 export {
@@ -207,6 +221,7 @@ export { liveRoutes } from "./live.ts";
 export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
 export { opsEventsGet, opsRoutes } from "./ops.ts";
+export { opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
 export { consultationRecordsRoutes } from "./consultation-records.ts";
@@ -238,6 +253,15 @@ export {
   upcomingDeadlinesGet,
   upcomingDeadlinesRoutes,
 } from "./upcoming-deadlines.ts";
+// NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+export {
+  DEADLINE_CALENDAR_KINDS,
+  DEADLINE_CALENDAR_LIMITS,
+  DeadlineCalendarBody,
+  DeadlineCalendarItem,
+  teacherDeadlineCalendarGet,
+  teacherDeadlineCalendarRoutes,
+} from "./teacher-deadline-calendar.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export {
   evidenceLogConsistencyGet,
@@ -382,6 +406,11 @@ export {
   workInterviewRoutes,
 } from "./work-interview.ts";
 export { workInterviewPdfRoutes } from "./work-interview-pdf.ts";
+// PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
+export {
+  INTERVIEW_SUGGESTION_MAX_QUESTIONS,
+  workInterviewQuestionSuggestionRoutes,
+} from "./interview-question-suggestions.ts";
 export { mentorshipRoutes } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 export {
@@ -445,6 +474,36 @@ export {
   workAccessGet,
 } from "./access-log.ts";
 export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";
+// PROC-DODATAK-SRV: the reception of the add-in for Word and LibreOffice.
+export {
+  ADDIN_PASTE_MAX_CHARACTERS,
+  ADDIN_RECORD_MAX_BODY_BYTES,
+  ADDIN_RECORDS_LIST_MAX,
+  ADDIN_SNAPSHOT_MAX_CHARACTERS,
+  ADDIN_TOKEN_PATTERN,
+  AddinLink,
+  addinLinkRoutes,
+  AddinPairInput,
+  AddinRecord,
+  AddinRecordInput,
+  AddinRecordSummary,
+  AddinSource,
+  PAIRING_CODE_ALPHABET,
+  PAIRING_CODE_LENGTH,
+  PAIRING_CODE_MINUTES,
+} from "./addin-link.ts";
+export {
+  NETWORK_CACHES,
+  NETWORK_CHECK_COMPONENTS,
+  NETWORK_TOOL_RUNS_PAGE,
+  NETWORK_TOOLS,
+  NetworkTool,
+  NetworkToolRun,
+  networkToolRunsPost,
+  networkToolsGet,
+  networkToolsRoutes,
+  RUNNABLE_NETWORK_TOOLS,
+} from "./network-tools.ts";
 export {
   PRACTICE_ENTRIES_MAX,
   PRACTICE_PLACEMENTS_MAX,

@@ -191,6 +191,9 @@ export type {
   ReplayResolutionMark,
   ReplayResolutionReader,
   ReplayResolutionsResult,
+  ReplaySegmentSession,
+  ReplaySessionReader,
+  ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
 } from "./replay-source.ts";
@@ -389,7 +392,11 @@ export {
   type PendingReceiptObjectRead,
   type PendingReceiptObjectSource,
 } from "./receipts/index.ts";
-export { createReplayResolutionReader, createReplaySource } from "./replay-source.ts";
+export {
+  createReplayResolutionReader,
+  createReplaySessionReader,
+  createReplaySource,
+} from "./replay-source.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
@@ -452,6 +459,19 @@ export {
   type DeadlineExtensionList,
   type DeadlineExtensions,
 } from "./deadline-extensions/index.ts";
+export {
+  createDeadlineRequests,
+  type DeadlineDecision,
+  type DeadlineDecisionInput,
+  type DeadlineRequest,
+  type DeadlineRequestCreate,
+  type DeadlineRequestInput,
+  type DeadlineRequestList,
+  type DeadlineRequests,
+  type DeadlineRequestWithdraw,
+  type OwnDeadlineRequest,
+  type OwnDeadlineRequestList,
+} from "./deadline-requests/index.ts";
 export {
   createEventDisputes,
   EVENT_DISPUTE_KINDS,
@@ -593,6 +613,16 @@ export {
   type AssignmentTemplateSetResult,
   type FrozenAssignmentTemplate,
 } from "./assignment-template/index.ts";
+// PROC-DODATAK-SRV: the add-in for Word and LibreOffice.
+export {
+  createAddinLinkStore,
+  type AddinLinkRow,
+  type AddinLinkStore,
+  type AddinRecordRow,
+  type AddinRecordToAdd,
+  type AddinRecordWithText,
+  type AddinSourceValue,
+} from "./addin-link/index.ts";
 export { createReturnForRevision } from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
@@ -602,6 +632,11 @@ export { createAssignmentSubmissionsReader, submissionOf } from "./assignment-su
 export {
   createTeacherSubmissionReader,
   type TeacherSubmissionReader,
+  createAssignmentStatusExportReader,
+  createCourseStatusExportReader,
+  type StatusExportFormat,
+  type StatusExportReader,
+  type StatusExportRow,
 } from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationReader,
@@ -658,6 +693,18 @@ export {
   type UpcomingDeadlinesRead,
   type UpcomingDeadlinesReader,
 } from "./upcoming-deadlines.ts";
+// NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+export {
+  createDeadlineCalendarReader,
+  DEADLINE_CALENDAR_MAX_DAYS,
+  DEADLINE_CALENDAR_MAX_ITEMS,
+  DEADLINE_CALENDAR_SQL,
+  deadlineCalendarItemOf,
+  isDeadlineCalendarRange,
+  type DeadlineCalendarItem,
+  type DeadlineCalendarRead,
+  type DeadlineCalendarReader,
+} from "./teacher-deadline-calendar.ts";
 export type {
   StudentAssignmentRow,
   StudentAssignmentsRead,
@@ -689,6 +736,14 @@ export {
   type SubmittedVersionOutcome,
   type TeacherSubmittedVersion,
 } from "./teacher-submitted-version/index.ts";
+// PROC-RAZGOVOR-SRV: the suggested conversation questions of a submitted work.
+export {
+  createInterviewQuestionSuggestions,
+  type InterviewQuestionSuggestions,
+  type InterviewSubmittedText,
+  type InterviewSuggestionBegin,
+  type InterviewSuggestionFinish,
+} from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
   type OriginCompositionOutcome,
@@ -1173,6 +1228,17 @@ export {
   type Imports,
   type PrepareImportInput,
 } from "./import/index.ts";
+export {
+  createMilestoneVersions,
+  type MilestoneVersions,
+  type MilestoneVersionRefusal,
+} from "./milestone-versions/index.ts";
+export {
+  createMilestoneFileFacts,
+  type MilestoneFileFacts,
+  type MilestoneFileFactsRefusal,
+  type MilestoneFileFactsRow,
+} from "./milestone-file-facts/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export { createPilotMetricsReader, type PilotMetricsResult } from "./pilot-metrics/index.ts";
@@ -1184,9 +1250,18 @@ export {
 } from "./problem-report-inbox/index.ts";
 export {
   createAdminActionLog,
+  type AdminActionFilter,
   type AdminActionLog,
   type AdminActionRow,
 } from "./admin-action-log/index.ts";
+export {
+  createNetworkToolTrail,
+  type NetworkToolActorRole,
+  type NetworkToolId,
+  type NetworkToolOutcome,
+  type NetworkToolRunRow,
+  type NetworkToolTrail,
+} from "./network-tools/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,

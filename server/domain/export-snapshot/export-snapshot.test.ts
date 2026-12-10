@@ -5,7 +5,7 @@ import { freezeExportSnapshot, type ExportSnapshotInput } from "./index.ts";
 const PARAGRAPH_ID = "00000000-0000-4000-8000-000000000001" as NodeId;
 const GOLDEN_JSON =
   '{"capabilityMap":{"box":"degraded","bulletItem":"degraded","citation":"omitted",' +
-  '"codeBlock":"degraded","crossReference":"omitted","footnote":"omitted","formula":"degraded",' +
+  '"codeBlock":"degraded","crossReference":"omitted","footnote":"exported","formula":"degraded",' +
   '"heading":"exported","image":"omitted","inlineFormula":"degraded","pageBreak":"exported",' +
   '"paragraph":"exported","quote":"exported","table":"omitted","text":"exported"},' +
   '"cover":{"institution":"Demo učilište Oblak","mentor":"demo-mentor","student":"demo-student",' +
@@ -59,7 +59,7 @@ describe("freezeExportSnapshot", () => {
     const snapshot = freezeExportSnapshot(input);
     expect(snapshot.canonicalJson).toBe(GOLDEN_JSON);
     expect(snapshot.sha256).toBe(
-      "89a7e17c9b2bc073f8ad321376e827d03527067462ceda6412a5c54a8982a1bf",
+      "c77fa694a4530fde3615c3c525b1b9cd7a211ae857cbca99d7840a8985bfb684",
     );
     expect(freezeExportSnapshot(revision())).toEqual(snapshot);
     expect(
@@ -128,6 +128,20 @@ describe("freezeExportSnapshot", () => {
     expect(snapshot.pageSetup).toEqual(revision().pageSetup);
   });
 
+  it("declares footnotes exported only for a work that has one", () => {
+    const input = revision();
+    const plain = {
+      ...input,
+      document: {
+        ...input.document,
+        nodes: [{ ...input.document.nodes[0]!, children: [input.document.nodes[0]!.children[0]!] }],
+      },
+    };
+    // Without a footnote the map, and so the fingerprint of the export, is as before.
+    expect(freezeExportSnapshot(plain).capabilityMap.footnote).toBe("omitted");
+    expect(freezeExportSnapshot(input).capabilityMap.footnote).toBe("exported");
+  });
+
   it.each(["futureInline", "__proto__"])("records an unknown node type %s as omitted", (type) => {
     // Exercise version skew at runtime despite the closed CanonicalDocumentV4 union.
     const futureNode = {
@@ -139,7 +153,8 @@ describe("freezeExportSnapshot", () => {
     expect(Object.hasOwn(snapshot.capabilityMap, type)).toBe(true);
     expect(snapshot.capabilityMap[type]).toBe("omitted");
     expect(snapshot.capabilityMap.futureLeaf).toBe("omitted");
-    expect(snapshot.capabilityMap.footnote).toBe("omitted");
+    // The writer prints footnotes (UGOVOR-FUSNOTA-CONTENT), so a work with one declares it.
+    expect(snapshot.capabilityMap.footnote).toBe("exported");
     expect(snapshot.capabilityMap.inlineFormula).toBe("degraded");
     expect(snapshot.capabilityMap.paragraph).toBe("exported");
     expect(snapshot.document).toEqual(input.document);

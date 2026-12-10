@@ -305,3 +305,84 @@ it("never lets a questionnaire row outside its contract out (a kind of another l
   });
   expect((await get("/questionnaires")).status).toBe(503);
 });
+
+// NF-N-OBAV-SRV: a submission, a revision sent for review and a mentorship request, for the
+// teacher told. Invented identifiers only.
+const STUDENT = "00000000-0000-4000-8000-000000001799";
+const KINDS = ["submission_received", "revision_sent", "mentorship_requested"] as const;
+const workEventRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: KINDS[i % 3]!,
+  targetId: ID,
+  studentId: STUDENT,
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+
+it("leaves the three work-event kinds out of the inbox but counts them in the page", async () => {
+  const row = (i: number, kind: string) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    targetId: ID,
+    kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  });
+  const rows = [...KINDS.map((kind, i) => row(i + 1, kind)), row(9, "comment_posted")];
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get();
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as { notifications: { id: string }[] };
+  expect(body.notifications.map((n) => n.id)).toEqual([rows[3]?.id]);
+});
+
+it("lists the work-event notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => {
+    const { archivedAt, snoozedUntil, ...row } = workEventRow(i);
+    expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+    return { ...row, createdAt: new Date(AT) };
+  });
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/work-events?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => workEventRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_work_event_notifications($1)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the work-events list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/work-events"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/work-events${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/work-events?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD401" }));
+  expect((await get("/work-events")).status).toBe(401);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/work-events")).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect(await (await get("/work-events")).json()).toEqual({ notifications: [], nextBefore: null });
+});
+
+it("never lets a work-event row outside its contract out (another kind, no student)", async () => {
+  const { archivedAt, snoozedUntil, ...row } = workEventRow(1);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  query.mockResolvedValueOnce({
+    rows: [{ ...row, kind: "comment_posted", createdAt: new Date(AT) }],
+    rowCount: 1,
+  });
+  expect((await get("/work-events")).status).toBe(503);
+  query.mockResolvedValueOnce({
+    rows: [{ ...row, studentId: null, createdAt: new Date(AT) }],
+    rowCount: 1,
+  });
+  expect((await get("/work-events")).status).toBe(503);
+});

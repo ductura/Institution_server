@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   createReplayResolutionReader,
+  createReplaySessionReader,
   createReplaySource,
   resolutionsResult,
+  sessionsResult,
   sourceResult,
 } from "./replay-source.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
@@ -202,5 +204,94 @@ describe("createReplayResolutionReader", () => {
     });
     const other = new Error("izmisljeni kvar");
     await expect(readerWith(() => other).reader.readResolutions(DOC)).rejects.toBe(other);
+  });
+});
+
+describe("sessionsResult (REPRO-SESIJE-SRV)", () => {
+  const MINUTE = "2026-10-12T08:03:00.000Z";
+  // Column names are the database's; built from pairs, as in server/http tests.
+  const row = (hash: unknown, session: unknown, minute: unknown): Record<string, unknown> =>
+    Object.fromEntries([
+      ["segment_hash", hash],
+      ["session_id", session],
+      ["accepted_at", minute],
+    ]);
+
+  it("keeps the rows in their order, camelCase", () => {
+    expect(sessionsResult([row(B, "sesija-2", MINUTE), row(A, "sesija-1", MINUTE)])).toEqual({
+      status: "found",
+      segments: [
+        { segmentHash: B, sessionId: "sesija-2", acceptedAt: MINUTE },
+        { segmentHash: A, sessionId: "sesija-1", acceptedAt: MINUTE },
+      ],
+    });
+    expect(sessionsResult([])).toEqual({ status: "found", segments: [] });
+  });
+
+  it.each([
+    ["a hash that is no SHA-256", row("A".repeat(64), "s", MINUTE)],
+    ["no session", row(A, null, MINUTE)],
+    ["an empty session", row(A, "", MINUTE)],
+    ["a session with a blank at its edge", row(A, " s", MINUTE)],
+    ["a session with a control character", row(A, "s\u0085", MINUTE)],
+    ["a session over 256 characters", row(A, "s".repeat(257), MINUTE)],
+    ["a time with seconds", row(A, "s", "2026-10-12T08:03:07.000Z")],
+    ["a time not in UTC", row(A, "s", "2026-10-12T08:03:00.000+01:00")],
+    ["a time that is no date", row(A, "s", "2026-13-40T08:03:00.000Z")],
+    ["a time as a Date", row(A, "s", new Date(MINUTE))],
+  ])("refuses %s as unavailable, never a partial list", (_label, bad) => {
+    expect(sessionsResult([row(B, "s", MINUTE), bad])).toEqual({
+      status: "unavailable",
+      reason: "sessions_malformed",
+    });
+  });
+
+  it("refuses the same segment twice", () => {
+    expect(sessionsResult([row(A, "s", MINUTE), row(A, "t", MINUTE)])).toMatchObject({
+      status: "unavailable",
+    });
+  });
+});
+
+describe("createReplaySessionReader", () => {
+  function readerWith(answer: () => Record<string, unknown>[] | Error) {
+    const seen: { text: string; values: readonly unknown[] | undefined; token: unknown }[] = [];
+    const withActor = (async (token, fn) =>
+      fn({
+        async query(text, values) {
+          seen.push({ text, values, token });
+          const rows = answer();
+          if (rows instanceof Error) throw rows;
+          return { rows: rows as never[], rowCount: rows.length };
+        },
+      })) as WithActor;
+    return { reader: createReplaySessionReader(withActor, TOKEN), seen };
+  }
+
+  it("reads through app.read_replay_sessions with only the document id as a parameter", async () => {
+    const minute = "2026-10-12T08:03:00.000Z";
+    const { reader, seen } = readerWith(() => [
+      Object.fromEntries([
+        ["segment_hash", A],
+        ["session_id", "sesija-1"],
+        ["accepted_at", minute],
+      ]),
+    ]);
+    await expect(reader.readSessions(DOC)).resolves.toEqual({
+      status: "found",
+      segments: [{ segmentHash: A, sessionId: "sesija-1", acceptedAt: minute }],
+    });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.text).toContain("app.read_replay_sessions($1)");
+    expect(seen[0]?.values).toEqual([DOC]);
+    expect(seen[0]?.token).toBe(TOKEN);
+  });
+
+  it("answers unauthenticated for ZD401 and rethrows anything else", async () => {
+    await expect(readerWith(zd401).reader.readSessions(DOC)).resolves.toEqual({
+      status: "unauthenticated",
+    });
+    const other = new Error("izmisljeni kvar");
+    await expect(readerWith(() => other).reader.readSessions(DOC)).rejects.toBe(other);
   });
 });

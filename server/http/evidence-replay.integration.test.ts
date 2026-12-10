@@ -51,6 +51,15 @@ const mark = (hash: string, base: unknown): Row =>
     ["segment_hash", hash],
     ["conflict_base_revision", base],
   ]);
+// REPRO-SESIJE-SRV: what app.read_replay_sessions answers for this session.
+let sessions: Row[] | Error = [];
+const sessionRow = (hash: string, session: unknown, minute: unknown): Row =>
+  Object.fromEntries([
+    ["segment_hash", hash],
+    ["session_id", session],
+    ["accepted_at", minute],
+  ]);
+const MINUTE = "2026-10-12T08:03:00.000Z";
 const queries: { text: string; values: readonly unknown[] | undefined; token: unknown }[] = [];
 // A row of app.read_replay_source; its column names are the database's, which
 // only server/database names in code, so the row is built from pairs here.
@@ -69,6 +78,10 @@ const withActor = (async (token, fn) => {
         const asked = (values?.[1] ?? []) as string[];
         const rows = checkpoints.filter((r) => asked.includes(r.content_hash as string));
         return { rows: rows as never[], rowCount: rows.length };
+      }
+      if (text.includes("read_replay_sessions")) {
+        if (sessions instanceof Error) throw sessions;
+        return { rows: sessions as never[], rowCount: sessions.length };
       }
       if (text.includes("read_replay_resolutions")) {
         if (resolutions instanceof Error) throw resolutions;
@@ -93,6 +106,7 @@ function reset() {
   reads.mockClear();
   checkpoints = [{ content_hash: sha(page.startDocument), body: page.startDocument }];
   resolutions = [];
+  sessions = [sessionRow(HASH, "sesija-izmisljena-zv-1", MINUTE)];
   sources = {
     [DOC]: found([HASH]),
     "dokument-izmisljeni-zv-2": found([]),
@@ -187,11 +201,14 @@ describe("every vector of evidence.replay.post", () => {
 describe("A. access comes from the session and the database only", () => {
   it("the token goes only to withActor; the RPC gets only the document id", async () => {
     await post(JSON.stringify({ documentId: DOC, from: 0 }));
-    expect(queries.map((q) => q.token)).toEqual([TOKEN, TOKEN, TOKEN]);
+    expect(queries.map((q) => q.token)).toEqual([TOKEN, TOKEN, TOKEN, TOKEN]);
     expect(queries[0]?.values).toEqual([DOC]);
     // F4-EDI-R05-SRV (B2): the resolutions are read last, by the document id only.
     expect(queries[2]?.text).toContain("read_replay_resolutions");
     expect(queries[2]?.values).toEqual([DOC]);
+    // REPRO-SESIJE-SRV: the sessions after them, by the document id only.
+    expect(queries[3]?.text).toContain("read_replay_sessions");
+    expect(queries[3]?.values).toEqual([DOC]);
     for (const q of queries) expect(JSON.stringify(q.values)).not.toContain(TOKEN);
   });
 
@@ -366,6 +383,62 @@ describe("F4-EDI-R05-SRV (B2): the resolutions of the record on the page", () =>
 
   it("a throw from the resolutions is 503 context", async () => {
     resolutions = new Error("izmisljeno");
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(503);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+  });
+});
+
+describe("REPRO-SESIJE-SRV: the writing sessions of the record on the first page", () => {
+  it("names each session with its index range and server minutes, as the JCS text", async () => {
+    sessions = [
+      sessionRow(HASH, "sesija-izmisljena-zv-1", MINUTE),
+      // A row past the listing (the record grew since) is not named.
+      sessionRow("e".repeat(64), "sesija-izmisljena-zv-2", "2026-10-13T08:00:00.000Z"),
+    ];
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body.sessions).toEqual([
+      { number: 1, firstIndex: 0, lastIndex: 0, startedAt: MINUTE, endedAt: MINUTE },
+    ]);
+    expect(answer.body).toBe(JSON.stringify(body));
+    // The client session id stays on the server; only the boundaries go out.
+    expect(answer.body.split("sesija-izmisljena-zv-1").length).toBe(2);
+    expect(answer.body).not.toContain("sesija-izmisljena-zv-2");
+  });
+
+  it("an empty record has no session and reads none", async () => {
+    const answer = await post(JSON.stringify({ documentId: "dokument-izmisljeni-zv-2", from: 0 }));
+    expect(answer.status).toBe(200);
+    expect((JSON.parse(answer.body) as Record<string, unknown>).sessions).toEqual([]);
+    expect(queries.some((q) => q.text.includes("read_replay_sessions"))).toBe(false);
+  });
+
+  for (const [label, rows] of [
+    ["a minute with seconds", [sessionRow(HASH, "s", "2026-10-12T08:03:07.000Z")]],
+    ["a session id with a control character", [sessionRow(HASH, "s\u0001", MINUTE)]],
+    ["a malformed hash", [sessionRow("X".repeat(64), "s", MINUTE)]],
+    ["the same segment twice", [sessionRow(HASH, "s", MINUTE), sessionRow(HASH, "t", MINUTE)]],
+    ["no row for a listed segment", []],
+  ] as const) {
+    it(`${label} is 503 context, never a page without its sessions`, async () => {
+      sessions = [...rows];
+      const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+      expect(answer.status).toBe(503);
+      expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+    });
+  }
+
+  it("ZD401 from the sessions is 401", async () => {
+    sessions = Object.assign(new Error("izmisljeno"), { code: "ZD401" });
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(401);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unauthenticated" });
+  });
+
+  it("a throw from the sessions is 503 context", async () => {
+    sessions = new Error("izmisljeno");
     const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
     expect(answer.status).toBe(503);
     expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });

@@ -32,6 +32,8 @@ const NS =
 const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
 type Links = string[];
+/** The notes of `word/footnotes.xml` and the targets of their links (own part, own relationships). */
+type Notes = { xml: string[]; links: Links };
 
 /** A line feed is a break and a tab a tab stop; a literal one in `w:t` is not rendered (§4.2 allows both). */
 function textParts(text: string): string {
@@ -61,31 +63,45 @@ function run(r: ExportRun, extra = ""): string {
   return `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ""}${textParts(r.text)}</w:r>`;
 }
 
-function runs(items: readonly ExportRun[], links: Links): string {
+function runs(items: readonly ExportRun[], links: Links, notes?: Notes, prefix = "rIdL"): string {
   return items
     .map((r) => {
+      if (r.footnote !== undefined && notes !== undefined) return noteReference(r.footnote, notes);
       if (r.href === undefined) return run(r);
       links.push(r.href);
-      return `<w:hyperlink r:id="rIdL${links.length}">${run(r, '<w:u w:val="single"/>')}</w:hyperlink>`;
+      return `<w:hyperlink r:id="${prefix}${links.length}">${run(r, '<w:u w:val="single"/>')}</w:hyperlink>`;
     })
     .join("");
+}
+
+/**
+ * A footnote (document v4 §3.3) as a Word footnote: the reference in the text
+ * and the note, with its bold, italic and links, in `word/footnotes.xml`. Ids
+ * -1 and 0 are the separators, so the note numbered n has id n.
+ */
+function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): string {
+  const sup = '<w:rPr><w:vertAlign w:val="superscript"/></w:rPr>';
+  notes.xml.push(
+    `<w:footnote w:id="${note.number}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r>${sup}<w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>${runs(note.runs, notes.links, undefined, "rIdF")}</w:p></w:footnote>`,
+  );
+  return `<w:r>${sup}<w:footnoteReference w:id="${note.number}"/></w:r>`;
 }
 
 const plain = (text: string, style?: string, jc?: string): string =>
   `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${run({ text, bold: false, italic: false, superscript: false, subscript: false })}</w:p>`;
 
-function block(b: ExportBlock, links: Links): string {
+function block(b: ExportBlock, links: Links, notes: Notes): string {
   switch (b.kind) {
     case "heading":
-      return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${run({ text: `${b.number} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links)}</w:p>`;
+      return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${run({ text: `${b.number} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
     case "paragraph":
-      return `<w:p>${runs(b.runs, links)}</w:p>`;
+      return `<w:p>${runs(b.runs, links, notes)}</w:p>`;
     case "bullet":
-      return `<w:p><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr>${run({ text: "• ", bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links)}</w:p>`;
     case "ordered":
-      return `<w:p><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr>${run({ text: `${b.number}. `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links)}</w:p>`;
+      // Each level (v4 §2.3) indents one more step of 360 twips, as Word's lists.
+      return `<w:p><w:pPr><w:ind w:left="${567 + 360 * b.level}" w:hanging="283"/></w:pPr>${run({ text: `${b.marker} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
     case "quote":
-      return `<w:p><w:pPr><w:ind w:left="709" w:right="709"/></w:pPr>${runs(b.runs, links)}</w:p>`;
+      return `<w:p><w:pPr><w:ind w:left="709" w:right="709"/></w:pPr>${runs(b.runs, links, notes)}</w:p>`;
     case "code":
       return (
         b.lines
@@ -98,7 +114,7 @@ function block(b: ExportBlock, links: Links): string {
     case "box":
       return (
         `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="808080"/></w:pBdr></w:pPr>${run({ text: b.label, bold: true, italic: false, superscript: false, subscript: false })}</w:p>` +
-        b.paragraphs.map((p) => `<w:p>${runs(p, links)}</w:p>`).join("")
+        b.paragraphs.map((p) => `<w:p>${runs(p, links, notes)}</w:p>`).join("")
       );
     case "formula":
       return plain(`${b.tex}\t(${b.number})`, undefined, "center");
@@ -154,6 +170,7 @@ export function renderDocx(
   images?: ExportImages,
 ): Uint8Array {
   const links: Links = [];
+  const notes: Notes = { xml: [], links: [] };
   const parts: ImagePart[] = [];
   // A landscape table or image stands in its own section: the properties of a section sit in
   // the last paragraph of that section, so each change of orientation closes the section before.
@@ -170,7 +187,7 @@ export function renderDocx(
         ? tableXml(b, width)
         : b.kind === "image"
           ? imageXml(b, images, width, parts)
-          : block(b, links),
+          : block(b, links, notes),
     );
   }
   const first = model.blocks[0];
@@ -178,10 +195,26 @@ export function renderDocx(
   const sect = sectionOf(page, landscape);
   const mainBody = cover0 + body.join("");
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  // Parts for footnotes only when the work has one, so a work without stays byte-equal.
+  const hasNotes = notes.xml.length > 0;
+  const separators =
+    '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>';
+  const noteParts: [string, string][] = hasNotes
+    ? [
+        [
+          "word/footnotes.xml",
+          `${head}<w:footnotes ${NS}>${separators}${notes.xml.join("")}</w:footnotes>`,
+        ],
+        [
+          "word/_rels/footnotes.xml.rels",
+          `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${notes.links.map((href, i) => `<Relationship Id="rIdF${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}</Relationships>`,
+        ],
+      ]
+    : [];
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${props}</w:style>`;
-  const stylesXml = `${head}<w:styles ${NS}>${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}</w:styles>`;
-  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
+  const stylesXml = `${head}<w:styles ${NS}>${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}</w:styles>`;
+  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")
       ? '<Default Extension="png" ContentType="image/png"/>'
@@ -194,7 +227,7 @@ export function renderDocx(
     [
       [
         "[Content_Types].xml",
-        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`,
+        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}</Types>`,
       ],
       [
         "_rels/.rels",
@@ -206,6 +239,7 @@ export function renderDocx(
         "word/document.xml",
         `${head}<w:document ${NS}><w:body>${mainBody}${sect}</w:body></w:document>`,
       ],
+      ...noteParts,
     ]
       .map(([name, xml]): ZipEntry => ({ name: name!, data: enc.encode(xml) }))
       .concat(parts.map((p): ZipEntry => ({ name: `word/media/${p.name}`, data: p.bytes }))),

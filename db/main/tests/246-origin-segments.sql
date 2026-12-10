@@ -11,11 +11,11 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 SELECT no_plan();
 
--- Saved revisions 1 to 3 of Ana's work (stand-in hashes).
+-- Saved revisions 1 to 5 of Ana's work (stand-in hashes).
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-SELECT 'doc-a', pg_temp.id('fak_a'), r, r - 1, pg_temp.id('ana'), pg_temp.h(chr(100 + r)) FROM generate_series(1, 3) r;
+SELECT 'doc-a', pg_temp.id('fak_a'), r, r - 1, pg_temp.id('ana'), pg_temp.h(chr(100 + r)) FROM generate_series(1, 5) r;
 RESET ROLE;
 SET CONSTRAINTS ALL IMMEDIATE;
 
@@ -146,7 +146,33 @@ SELECT is(pg_temp.record('ana', 3, jsonb_build_array(pg_temp.seg((SELECT a FROM 
     pg_temp.seg((SELECT a FROM b), 10, 20, 'imported_file'), pg_temp.seg((SELECT c FROM b), 0, 10, 'typed'))),
   '3', 'ranges that touch, and ranges of another block at the same place, are fine');
 
--- 8. A range is never rewritten or removed, not even by the owner of the table.
+-- 8. ORIG-VRSTA-SRV (20261221810000): unknown_input, a source not confirmed as
+-- typing, a paste, an import or the assistant. Recorded and read back as it is;
+-- never with a change, since no origin change has that kind; the ranges recorded
+-- before read as they did.
+SELECT is(pg_temp.record('ana', 4, jsonb_build_array(pg_temp.seg((SELECT a FROM b), 0, 10, 'typed'),
+    pg_temp.seg((SELECT a FROM b), 10, 25, 'unknown_input'))),
+  '2', 'Ana records a range of unconfirmed source in revision 4');
+SELECT is(pg_temp.read('vesna', '4'),
+  format('4:%1$s:0:10:typed:-,4:%1$s:10:25:unknown_input:-', (SELECT a FROM b)),
+  'the teacher reads it back as unknown_input');
+SELECT is(pg_temp.read('ana', '4'), pg_temp.read('vesna', '4'), 'Ana reads the same');
+SELECT matches(pg_temp.record('ana', 5, jsonb_build_array(pg_temp.seg((SELECT a FROM b), 0, 5, 'unknown_input',
+    jsonb_build_object('changeId', (SELECT id FROM chg))))), '^ZD422',
+  'unknown_input never comes with a change');
+SELECT is((SELECT count(*) FROM evidence.origin_segment WHERE revision = 5), 0::bigint, 'nothing of revision 5 was recorded');
+SELECT is(pg_temp.read('ana', '2'),
+  format('2:%1$s:0:40:typed:-,2:%1$s:40:120:assistant_match:odlomak-1,2:%2$s:0:30:pasted_known:-,2:%2$s:30:50:imported_file:-',
+         (SELECT a FROM b), (SELECT c FROM b)),
+  'the ranges of revision 2 read as before');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'evidence.origin_segment'::regclass
+    AND conname = 'origin_segment_kind_check' AND convalidated
+    AND pg_get_constraintdef(oid) LIKE '%unknown_input%'),
+  'the kind check is validated and lists unknown_input');
+SELECT ok(NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE'),
+  'after 20261221810000 the evidence role keeps no CREATE on the schema');
+
+-- 9. A range is never rewritten or removed, not even by the owner of the table.
 SELECT is(pg_temp.ask_as('ductus_evidence', 'anon', v.statement), 'ZD403: origin segment is append-only', v.what)
 FROM (VALUES
   ('no range is deleted', $$ DELETE FROM evidence.origin_segment $$),

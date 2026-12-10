@@ -70,12 +70,76 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
   // SEED-OIDC-OPERATER: the invented local operator. Only a staff member here;
   // db/main/local/seed.sql signs this subject in and appoints it a second
   // administrator of demo-fakultet, the stand-in for the operator (the model
-  // has no operator role of its own). The affiliation grants nothing.
+  // has no operator role of its own). The affiliation grants nothing. The
+  // button says what the account is (QA-DEMO-CISTO): the subject stays.
   "demo-operater": Object.freeze({
-    name: "Demo operater",
+    name: "Demo administrator ustanove",
     givenName: "Oto",
     familyName: "Operić",
     affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  // DEMO-TEME-DUCTURA: the invented network engineer, kept apart from the
+  // administrator. Only a staff member here; db/main/local/seed.sql signs it in
+  // and the administrator appoints it network engineer (never administrator),
+  // so it sees ids and technical data, no names.
+  "demo-mrezni-inzenjer": Object.freeze({
+    name: "Demo mrežni inženjer",
+    givenName: "Iva",
+    familyName: "Kabelić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  // DEMO-BOGATO: the teachers and students of db/main/local/demo-bogato.sql
+  // (the rich presentation demo of demo-fakultet). Same subjects and names as
+  // that file; no name contains another account's name.
+  "demo-profesor": Object.freeze({
+    name: "Demo profesor",
+    givenName: "Zoran",
+    familyName: "Kamenjak",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-docentica": Object.freeze({
+    name: "Demo docentica",
+    givenName: "Tea",
+    familyName: "Mrežić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-asistentica": Object.freeze({
+    name: "Demo asistentica",
+    givenName: "Nina",
+    familyName: "Pavlačić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-8": Object.freeze({
+    name: "Demo student 8",
+    givenName: "Ena",
+    familyName: "Brodarić",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-9": Object.freeze({
+    name: "Demo student 9",
+    givenName: "Filip",
+    familyName: "Mlinarić",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-10": Object.freeze({
+    name: "Demo student 10",
+    givenName: "Klara",
+    familyName: "Ožegović",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
+  "demo-student-11": Object.freeze({
+    name: "Demo student 11",
+    givenName: "Toma",
+    familyName: "Bilješko",
+    affiliation: STUDENT,
     homeOrg: DEMO_HOME_ORG,
   }),
   // DAN-483: the accounts of the second institution. Their names contain no

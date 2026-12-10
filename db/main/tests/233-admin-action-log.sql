@@ -27,11 +27,11 @@ SELECT is_empty(
   'the trail of legal holds is private to the two owners');
 SELECT is(pg_get_function_result('app.admin_action_log()'::regprocedure),
   'TABLE(occurred_at timestamp with time zone, actor_role text, action text, subject_role text, outcome text,'
-  ' course_id uuid, enrolled_count integer, already_enrolled_count integer, skipped_count integer)',
-  'a row has a time, a role, an action, the role it concerns, the outcome and the counts of an import (240-); nothing names a person');
+  ' course_id uuid, enrolled_count integer, already_enrolled_count integer, skipped_count integer, actor_name text)',
+  'a row has a time, a role, an action, the role it concerns, the outcome, the counts of an import (240-) and the name of who acted (328-); nothing names the subject');
 SELECT is(pg_get_function_result('app.legal_hold_trail()'::regprocedure),
-  'TABLE(occurred_at timestamp with time zone, action text, by_operator boolean)',
-  'the trail of holds carries no subject, case or reason');
+  'TABLE(occurred_at timestamp with time zone, action text, by_operator boolean, actor_id uuid)',
+  'the trail of holds carries the acting account (328-) and no subject, case or reason');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE') AND NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE'),
   'after the migration no owner keeps CREATE on app');
 

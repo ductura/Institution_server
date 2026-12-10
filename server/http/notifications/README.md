@@ -5,3 +5,5 @@
 Prva stranica može dodati podsjetnik na najbliži otvoreni rok u iduća 24 sata. Studentu vrijedi njegov produljeni rok, a nastavniku rok za sve. Nakon zahtjeva za predaju studentu se za taj zadatak više ne dodaje podsjetnik. `DUCTURA_NOTIFICATION_REMINDER_INTERVAL_SECONDS` određuje razmak između podsjetnika po korisniku. Zadana vrijednost i donja granica su 300 sekundi (P-03).
 
 Rute koriste kolačić sesije i pokreću pripadajući RPC kroz `withActor`. Odredište se otvara kroz njegovu redovitu rutu, koja provjerava pristup.
+
+Obavijesti nastavniku (NF-N-OBAV-SRV): `GET /api/v1/notifications/work-events` vraća vlastite obavijesti o predaji rada, doradi poslanoj na pregled i zahtjevu za mentorstvo, s vrstom, ciljem (zadatak ili zahtjev) i studentom, bez sadržaja rada. Opći popis te vrste izostavlja. Utišavanje svih vrsta je na `/api/v1/notifications/muted-kinds/all`; objavljeni par `muted-kinds` novije vrste ne prikazuje i ne briše.

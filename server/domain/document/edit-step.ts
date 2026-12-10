@@ -1084,10 +1084,16 @@ const FORMAT_VERSION: ReadonlyMap<unknown, 1 | 2 | 3> = new Map([
 export type EditStepMarkV4 = { attrs?: Record<string, string>; type: MarkV4Type };
 export type EditStepTextV4 = { marks?: EditStepMarkV4[]; text: string; type: "text" };
 export type EditStepInlineFormula = { tex: string; type: "inlineFormula" };
+/**
+ * A footnote of v4 (§3.3) in its document form: `content`, when present, is
+ * written as in the document (text with `marks` as strings and objects, and
+ * citations), like every atom of a slice (§9 t. 1).
+ */
+export type EditStepFootnoteV4 = EditStepFootnote & { content?: unknown[] };
 export type EditStepInlineV4 =
   | EditStepTextV4
   | EditStepCitationV3
-  | EditStepFootnote
+  | EditStepFootnoteV4
   | EditStepCrossReference
   | EditStepInlineFormula;
 /** A block of a v4 slice: `nodeId` and the block's own fields in `attrs`. */
@@ -1146,8 +1152,8 @@ type BlockRuleV4 = {
 const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ["paragraph", { required: [], optional: ["variantGroup"], content: "inline" }],
   ["heading", { required: ["level"], optional: [], content: "text" }],
-  ["bulletItem", { required: [], optional: [], content: "inline" }],
-  ["orderedItem", { required: [], optional: [], content: "inline" }],
+  ["bulletItem", { required: [], optional: ["level"], content: "inline" }],
+  ["orderedItem", { required: [], optional: ["level"], content: "inline" }],
   ["quote", { required: [], optional: [], content: "inline" }],
   ["codeBlock", { required: [], optional: ["caption", "language"], content: "text" }],
   ["box", { required: ["kind"], optional: [], content: "paragraphs" }],
@@ -1170,6 +1176,9 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
     },
   ],
 ]);
+
+/** The list items of v4, whose optional `level` (§2.3) ProseMirror writes as `null` when absent. */
+export const LIST_ITEM_TYPES: ReadonlySet<string> = new Set(["bulletItem", "orderedItem"]);
 
 /** The block types of v4 that are atoms (§2): one position, no content. */
 export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
@@ -1240,8 +1249,46 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     spend(budget, MIN_OBJECT_BYTES + own.tex.length, path);
     return { tex: own.tex, type: "inlineFormula" };
   }
+  if (type === "footnote" && isPlainObject(value) && Object.hasOwn(value, "content")) {
+    return footnoteV4(value, path, budget);
+  }
   if (ATOM_SINCE.has(type)) return inline(value, path, budget) as InlineV4;
   return reject("invalid_node", `${path}.type`);
+}
+
+/**
+ * A footnote of v4 with `content`. Read here only for its shape and size: the
+ * rules of §3.3 (allowed nodes and marks, the plain form) are judged by
+ * `validateDocumentV4` over the slice (`checkSliceFields`).
+ */
+function footnoteV4(value: unknown, path: string, budget: Budget): EditStepFootnoteV4 {
+  const own = fields(value, path, ["type", "text", "content"]);
+  const { text: plain } = footnote({ text: own.text, type: "footnote" }, path, budget);
+  const content = items(own.content, `${path}.content`, "invalid_value").map((item, i) => {
+    const at = `${path}.content[${i}]`;
+    const type = isPlainObject(item) && Object.hasOwn(item, "type") ? item.type : undefined;
+    if (type === "citation") return citation(item, at, budget);
+    if (type !== "text") return reject("invalid_node", `${at}.type`);
+    const run = fields(item, at, ["type", "text", "marks"]);
+    spend(budget, MIN_OBJECT_BYTES + textBytes(run.text, `${at}.text`), at);
+    if (!Array.isArray(run.marks) || run.marks.length > MAX_ITEMS) {
+      return reject("invalid_mark", `${at}.marks`);
+    }
+    const marks = Array.from(run.marks as unknown[]).map((mark, m) => {
+      if (typeof mark === "string") {
+        spend(budget, mark.length, `${at}.marks[${m}]`);
+        return mark;
+      }
+      const attrs = fields(mark, `${at}.marks[${m}]`, ["type"], ["href"]);
+      if (Object.values(attrs).some((attr) => typeof attr !== "string")) {
+        return reject("invalid_mark", `${at}.marks[${m}]`);
+      }
+      spend(budget, MIN_OBJECT_BYTES + String(attrs.href ?? "").length, `${at}.marks[${m}]`);
+      return sortKeys({ ...attrs });
+    });
+    return { marks, text: run.text as string, type: "text" };
+  });
+  return { content, text: plain, type: "footnote" };
 }
 
 function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
@@ -1357,6 +1404,7 @@ const NODE_ERROR_CODES: ReadonlySet<ValidationErrorCode> = new Set([
   "FOOTNOTE_NOT_ALLOWED",
   "CROSS_REFERENCE_NOT_ALLOWED",
   "INLINE_FORMULA_NOT_ALLOWED",
+  "FOOTNOTE_CONTENT_INVALID",
 ]);
 const MARK_ERROR_CODES: ReadonlySet<ValidationErrorCode> = new Set([
   "MARK_INVALID",
@@ -1412,6 +1460,8 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   const block: Record<string, unknown> = { ...rest, id: id ?? nextId(), type: node.type };
   // ProseMirror materializes the optional paragraph variantGroup as null. Omit it only in the document projection.
   if (node.type === "paragraph" && block.variantGroup === null) delete block.variantGroup;
+  // Likewise the optional list level (§2.3): `null` is the absent level 0.
+  if (LIST_ITEM_TYPES.has(node.type) && block.level === null) delete block.level;
   const rule = BLOCKS_V4.get(node.type)!;
   if (rule.content === "paragraphs") {
     // A box without content is the wrapper of a `replaceAround`: one empty
@@ -1447,10 +1497,9 @@ function checkSliceFields(parsed: SliceV4, path: string): void {
   const outcome = validateDocumentV4({ nodes, schemaVersion: 4, sources: [] });
   if (outcome.ok) return;
   const error = outcome.errors[0]!;
-  const at = inlineSlice
-    ? error.path.replace(/^\$\.nodes\[0\]\.children/, `${path}.content`)
-    : error.path.replace(/^\$\.nodes/, `${path}.content`);
-  reject(rejectionOf(error.code), stepPathOf(at));
+  // Only the part inside the slice is rewritten, never the step's own path.
+  const prefix = inlineSlice ? "$.nodes[0].children" : "$.nodes";
+  reject(rejectionOf(error.code), `${path}.content${stepPathOf(error.path.slice(prefix.length))}`);
 }
 
 /** A path of the document form written as the path of the step form. */

@@ -66,6 +66,20 @@ describe("createIdleMinutesFor", () => {
     expect(calls.map((c) => c.token)).toEqual([TOKEN_A, TOKEN_B, TOKEN_A]);
   });
 
+  it("clear() empties the cache, gives how many entries it held, and the next read asks again (MI-ALATI-SRV)", async () => {
+    let stored = 60;
+    const { withActor, calls } = fakeWithActor(() => ({ rows: [{ minutes: stored }] }));
+    const read = createIdleMinutesFor(withActor, { now: () => 0 });
+    expect(read.clear()).toBe(0);
+    await read(TOKEN_A);
+    await read(TOKEN_B);
+    stored = 90;
+    expect(read.clear()).toBe(2);
+    expect(read.clear()).toBe(0);
+    expect(await read(TOKEN_A)).toBe(90);
+    expect(calls).toHaveLength(3);
+  });
+
   it("caches a stored null, but never a failure", async () => {
     let answer: Answer = new Error("database down");
     const { withActor, calls } = fakeWithActor(() => answer);

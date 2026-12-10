@@ -1,5 +1,8 @@
 // Ported from Ductus infra/fake-oidc/accounts.test.mjs (DAN-729): the same
 // cases, node:test replaced by vitest.
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { expect, test } from "vitest";
 
 import {
@@ -23,6 +26,10 @@ test("fake OIDC provides two distinct synthetic student accounts", () => {
   expect(students.map(([id]) => id)).toStrictEqual([
     "demo-student",
     "demo-student-2",
+    "demo-student-8",
+    "demo-student-9",
+    "demo-student-10",
+    "demo-student-11",
     "demo-b-student",
   ]);
   expect(new Set(students.map(([, account]) => account.name)).size).toBe(students.length);
@@ -75,13 +82,55 @@ test("the second synthetic teacher is another staff member of the same home orga
 test("the invented local operator is a staff member of the first institution", () => {
   expect(demoAccountClaims("demo-operater")).toStrictEqual({
     sub: "demo-operater",
-    name: "Demo operater",
+    name: "Demo administrator ustanove",
     given_name: "Oto",
     family_name: "Operić",
     hrEduPersonUniqueID: [`demo-operater@${DEMO_HOME_ORG}`],
     hrEduPersonHomeOrg: [DEMO_HOME_ORG],
     hrEduPersonAffiliation: ["djelatnik"],
   });
+});
+
+// DEMO-TEME-DUCTURA: the network engineer of db/main/local/seed.sql is its own
+// staff account, not the administrator's.
+test("the invented network engineer is a separate staff member of the first institution", () => {
+  expect(demoAccountClaims("demo-mrezni-inzenjer")).toStrictEqual({
+    sub: "demo-mrezni-inzenjer",
+    name: "Demo mrežni inženjer",
+    given_name: "Iva",
+    family_name: "Kabelić",
+    hrEduPersonUniqueID: [`demo-mrezni-inzenjer@${DEMO_HOME_ORG}`],
+    hrEduPersonHomeOrg: [DEMO_HOME_ORG],
+    hrEduPersonAffiliation: ["djelatnik"],
+  });
+});
+
+// DEMO-BOGATO: db/main/local/demo-bogato.sql signs in these accounts with the
+// same subjects and names; they belong to the first institution, the staff
+// carry only the staff affiliation and the students only the student one.
+test("the accounts of the rich demo match db/main/local/demo-bogato.sql", () => {
+  const sql = readFileSync(
+    fileURLToPath(new URL("../../../db/main/local/demo-bogato.sql", import.meta.url)),
+    "utf8",
+  );
+  const list = (name: string): string[] => {
+    const match = new RegExp(`${name} constant text\\[\\] := ARRAY\\[([^\\]]*)\\]`, "u").exec(sql);
+    if (!match?.[1]) throw new Error(`no ${name} in demo-bogato.sql`);
+    return [...match[1].matchAll(/'([^']*)'/gu)].map((m) => m[1] ?? "");
+  };
+  const subjects = list("c_subjects");
+  const given = list("c_given");
+  const family = list("c_family");
+  expect(subjects).toHaveLength(12);
+  subjects.forEach((id, index) => {
+    const claims = claimsOf(id);
+    expect(claims.given_name, id).toBe(given[index]);
+    expect(claims.family_name, id).toBe(family[index]);
+    expect(claims.hrEduPersonHomeOrg, id).toStrictEqual([DEMO_HOME_ORG]);
+    expect(claims.hrEduPersonAffiliation, id).toStrictEqual([index < 6 ? "djelatnik" : "student"]);
+  });
+  // The list students have no account: nobody signs in as them.
+  expect(Object.keys(DEMO_ACCOUNTS).filter((id) => id.startsWith("demo-popis"))).toStrictEqual([]);
 });
 
 // DAN-483: the AAI@EduHr shape, one institution per account, and a second

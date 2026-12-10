@@ -248,6 +248,21 @@ export const EVENT_CATALOG = {
       userId: ID,
     },
   },
+  // MI-ALATI-SRV: one run of a network engineer's tool, by the engineer or the
+  // institution's administrator, after its outcome is recorded in the database
+  // (identity.network_tool_run). userId names the account that ran it, runId the run; never a name, an address or a value
+  // the tool read.
+  "operator.network_tool_run": {
+    actors: ["network_engineer", "institution_admin"],
+    fields: {
+      tool: code("connection_check", "cache_clear"),
+      outcome: code("completed", "failed"),
+      institutionId: ID,
+      userId: ID,
+      runId: ID,
+      resultCount: int(0, 1_000_000_000),
+    },
+  },
   // SRV-OP-SESIJE-UZIVO: a read of the live sessions, by the institution's
   // administrator (scope institution) or by the operator (scope all, behind
   // step 8). The operator is no account kind (D-172 is open), so its record
@@ -302,6 +317,23 @@ export const EVENT_CATALOG = {
         ...["institution", "institution_courses", "institution_users", "institution_rules"],
         "other",
       ),
+    },
+  },
+  // What the web's Content-Security-Policy blocked (SIG-OTPORNOST-SRV): the
+  // directive and the disposition only, never an address, sample or policy.
+  // The directive list equals CSP_REPORT_DIRECTIVES of server/contracts plus
+  // "other" (checked in http).
+  "csp.violation_reported": {
+    actors: ANYONE,
+    fields: {
+      directive: code(
+        ...["base_uri", "connect_src", "default_src", "font_src", "form_action"],
+        ...["frame_ancestors", "frame_src", "img_src", "manifest_src", "media_src"],
+        ...["object_src", "require_trusted_types_for", "script_src", "script_src_attr"],
+        ...["script_src_elem", "style_src", "style_src_attr", "style_src_elem"],
+        ...["trusted_types", "worker_src", "other"],
+      ),
+      disposition: code("enforce", "report", "other"),
     },
   },
   // Legal texts (D-301).

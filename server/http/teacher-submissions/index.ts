@@ -40,3 +40,11 @@ export function createTeacherSubmissionDetailRoute(read: TeacherSubmissionReader
 export function createTeacherSubmissionDetailRouteFor(main: { withActor: WithActor }): Route {
   return createTeacherSubmissionDetailRoute(createTeacherSubmissionReader(main.withActor));
 }
+
+// NF-N-IZVOZ-SRV: the teacher's export of submission states, CSV or XLSX.
+export {
+  createAssignmentStatusExportRoute,
+  createCourseStatusExportRoute,
+  createStatusExportRoutesFor,
+  exportFormatOf,
+} from "./status-export.ts";

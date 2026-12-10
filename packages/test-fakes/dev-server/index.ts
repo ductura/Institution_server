@@ -38,6 +38,7 @@ import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
 import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
+import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
@@ -68,18 +69,23 @@ import { RETURN_FOR_REVISION_HANDLERS } from "./return-for-revision-routes.ts";
 import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.ts";
 import { DECLARATION_REQUIRED_HANDLERS } from "./declaration-required-routes.ts";
 import { PROFILE_TOOLS_HANDLERS } from "./profile-tools-routes.ts";
+import { ADDIN_LINK_HANDLERS } from "./addin-link-routes.ts";
 import { COURSE_PAGE_HANDLERS } from "./course-page-routes.ts";
 import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-rules-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
+import { DEADLINE_REQUEST_HANDLERS } from "./deadline-request-routes.ts";
 import { LATE_SUBMISSION_HANDLERS } from "./late-submission-routes.ts";
 import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
 import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
+import { INTERVIEW_QUESTION_SUGGESTION_HANDLERS } from "./interview-question-suggestions-routes.ts";
 import { UPCOMING_DEADLINES_HANDLERS } from "./upcoming-deadlines-routes.ts";
+import { DEADLINE_CALENDAR_HANDLERS } from "./deadline-calendar-routes.ts";
 import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.ts";
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
+import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
@@ -190,6 +196,7 @@ export const DEV_HANDLERS: Handlers = {
   ...TEACHER_NOTES_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
+  ...MILESTONE_VERSION_HANDLERS,
   ...CLOUD_IMPORT_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
@@ -217,19 +224,25 @@ export const DEV_HANDLERS: Handlers = {
   ...SUBMISSION_WITHDRAWAL_HANDLERS,
   ...DECLARATION_REQUIRED_HANDLERS,
   ...PROFILE_TOOLS_HANDLERS,
+  ...ADDIN_LINK_HANDLERS,
   ...COURSE_PAGE_HANDLERS,
   ...TEACHER_COURSE_PASSING_RULES_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
   ...LATE_SUBMISSION_HANDLERS,
+  // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission.
+  ...DEADLINE_REQUEST_HANDLERS,
   ...COURSE_ASSISTANT_HANDLERS,
   ...PRACTICE_FEEDBACK_HANDLERS,
+  ...INTERVIEW_QUESTION_SUGGESTION_HANDLERS,
   ...UPCOMING_DEADLINES_HANDLERS,
+  ...DEADLINE_CALENDAR_HANDLERS,
   ...QUALITATIVE_MATERIALS_HANDLERS,
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,
   ...SUPPORT_INBOX_HANDLERS,
+  ...NETWORK_TOOLS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,

@@ -1,7 +1,12 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createOriginKind, type OriginSegmentInput, type WithActor } from "../../database/index.ts";
+import {
+  createOriginKind,
+  type OriginSegment,
+  type OriginSegmentInput,
+  type WithActor,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -37,7 +42,30 @@ const RECORD = ROUTES.find((route) => route.id === "work.origin-segments.post")!
 const RECORD_BODY = RECORD.responses.find((response) => response.status === 201)!.body!;
 const BODY_TIMEOUT_MS = 5_000;
 
-type RecordInput = { revision: number; segments: OriginSegmentInput[] };
+type WireSegmentInput = Omit<OriginSegmentInput, "kind"> & {
+  kind: Exclude<OriginSegmentInput["kind"], "unknown_input">;
+  unknownInput?: true;
+};
+type RecordInput = { revision: number; segments: WireSegmentInput[] };
+
+// ORIG-VRSTA-SRV: on the wire a range of unconfirmed source is kind
+// pasted_unknown with unknownInput true; the database keeps it as the kind
+// unknown_input. unknownInput with any other kind or with a changeId is 422.
+
+/** The range as the database records it, or null when unknownInput does not fit. */
+function toStored(segment: WireSegmentInput): OriginSegmentInput | null {
+  const { unknownInput, ...rest } = segment;
+  if (unknownInput === undefined) return rest;
+  if (rest.kind !== "pasted_unknown" || rest.changeId !== undefined) return null;
+  return { ...rest, kind: "unknown_input" };
+}
+
+/** The range as the wire reads it: unknown_input never leaves as a kind. */
+function toWire(segment: OriginSegment) {
+  return segment.kind === "unknown_input"
+    ? { ...segment, kind: "pasted_unknown" as const, unknownInput: true as const }
+    : segment;
+}
 
 /** The revision asked for: null when absent, undefined when the query is not exactly ?revision=n. */
 function revisionOf(url: string | undefined): number | null | undefined {
@@ -103,7 +131,7 @@ export function createOriginCompositionRoutesFor({ withActor }: { withActor: Wit
           if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
           return unavailable(response, new Error("origin segments unavailable"), SEGMENTS.id);
         }
-        const body = { revision: result.revision, segments: result.segments };
+        const body = { revision: result.revision, segments: result.segments.map(toWire) };
         if (!Value.Check(SEGMENTS_BODY, body)) {
           return unavailable(response, new Error("invalid origin segments"), SEGMENTS.id);
         }
@@ -133,13 +161,17 @@ export function createOriginCompositionRoutesFor({ withActor }: { withActor: Wit
         if (input.segments.some((segment) => segment.end <= segment.start)) {
           return sendProblem(response, 422, "invalid_input");
         }
+        const stored = input.segments.map(toStored);
+        if (stored.some((segment) => segment === null)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
         const documentId = workIdFromPath(params?.documentId ?? "");
         if (documentId === null) return sendProblem(response, 404, "not_found");
         const result = await origin.recordSegments(
           token,
           documentId,
           input.revision,
-          input.segments,
+          stored as OriginSegmentInput[],
         );
         if (result.status !== "ok") {
           if (result.status === "unauthenticated")

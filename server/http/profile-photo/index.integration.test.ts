@@ -4,7 +4,7 @@
 // refused body never reaches the store, that the type and size come from the
 // bytes, that the location is dropped before the bytes are kept, and 503 for
 // a throw. That each person reaches only their own photo is the database's
-// (db/main/tests/326-profile-photo.sql and profile-photo.pg.integration.test.ts).
+// (db/main/tests/335-profile-photo.sql and profile-photo.pg.integration.test.ts).
 // Every image and value is invented.
 import { readFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";

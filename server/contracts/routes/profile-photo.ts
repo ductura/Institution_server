@@ -11,7 +11,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // account, so nobody else can reach it, whatever the role. The image is PNG
 // or JPEG, at most 2 MiB and 4096 pixels a side; the server reads its type and
 // size from the bytes and drops the location and other metadata before it
-// keeps them (migration 20261221770000, identity.profile_photo). Its address
+// keeps them (migration 20261221910000, identity.profile_photo). Its address
 // carries its SHA-256, so a cached copy never changes.
 
 /** The largest photo in bytes (2 MiB); the table refuses more. */

@@ -23,6 +23,7 @@ import {
   AREA_NAMES,
   createAcknowledgmentRouteFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
   createAssignmentCopyRouteFor,
@@ -36,6 +37,7 @@ import {
   createAssistantMatchRoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
+  createInterviewQuestionSuggestionRoutesFor,
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createAuthRoutes,
@@ -45,6 +47,7 @@ import {
   createCommentConfirmationRouteFor,
   createCommentPlaceRouteFor,
   createCommentRoutesFor,
+  createCspReportRoutes,
   createConsultationRecordRoutesFor,
   createConsultationSlotRoutesFor,
   createCourseAggregateRouteFor,
@@ -72,9 +75,11 @@ import {
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
+  createAddinLinkRoutesFor,
   createFacultyThresholdRoutesFor,
   createHealthRoute,
   createImportRoutesFor,
+  createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
   createInputRhythmRoutesFor,
   createInstitutionAssignmentRoutesFor,
@@ -119,9 +124,11 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
   createProblemReportInboxRoutesFor,
+  createNetworkToolsRoutesFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createProcessSummaryDetailsRouteFor,
@@ -160,6 +167,7 @@ import {
   createStudentDeadlineHistoryRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentNotesRoutesFor,
   createStudentNoticeRouteFor,
@@ -182,6 +190,7 @@ import {
   createTeacherRosterRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherSubmissionDetailRouteFor,
+  createStatusExportRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createWorkRevisionDueRoutesFor,
@@ -216,6 +225,8 @@ import {
   routesOf,
   type SecondFactor,
   createWorkAccommodationRoutesFor,
+  ADDIN_ROUTES,
+  CSP_REPORT_ROUTES,
 } from "../../server/http/index.ts";
 import { checkEvent } from "../../server/log/index.ts";
 import { newSessionToken, sessionTokenFromCookie } from "../../server/session/index.ts";
@@ -580,6 +591,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createStatusRouteFor", () => [createStatusRouteFor(STAND_IN, STAND_IN, STAND_IN)]],
   ["createClientContextRoute", () => [createClientContextRoute()]],
   ["createClientErrorRoute", () => [createClientErrorRoute()]],
+  ["createCspReportRoutes", () => createCspReportRoutes()],
   ["createEvidenceOpenRoute", () => [createEvidenceOpenRoute(STAND_IN)]],
   ["createStudentAssignmentWorkRouteFor", () => [createStudentAssignmentWorkRouteFor(STAND_IN)]],
   ["createStudentMyAssignmentsRouteFor", () => [createStudentMyAssignmentsRouteFor(STAND_IN)]],
@@ -653,6 +665,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
   ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
   ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],
+  ["createMilestoneVersionRoutesFor", () => createMilestoneVersionRoutesFor(STAND_IN)],
   // F4-PM2-R21-SRV: the cloud import; no OAuth client here, so both providers are off.
   [
     "createCloudImportRoutesFor",
@@ -749,6 +762,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createUpcomingDeadlinesRouteFor", () => [createUpcomingDeadlinesRouteFor(STAND_IN)]],
   [
+    "createTeacherDeadlineCalendarRouteFor",
+    () => [createTeacherDeadlineCalendarRouteFor(STAND_IN)],
+  ],
+  [
     "createEvidenceLogRoutesFor",
     () => createEvidenceLogRoutesFor(STAND_IN, { payloads: {}, signer: STAND_IN }),
   ],
@@ -762,6 +779,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createTeacherSubmissionDetailRouteFor",
     () => [createTeacherSubmissionDetailRouteFor(STAND_IN)],
   ],
+  ["createStatusExportRoutesFor", () => createStatusExportRoutesFor(STAND_IN)],
   ["createTeacherDeclarationRouteFor", () => [createTeacherDeclarationRouteFor(STAND_IN)]],
   ["createTeacherDeclarationV2RouteFor", () => [createTeacherDeclarationV2RouteFor(STAND_IN)]],
   ["createTeacherDeclarationV3RouteFor", () => [createTeacherDeclarationV3RouteFor(STAND_IN)]],
@@ -774,9 +792,23 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
   ["createSessionsLiveRoutesFor", () => createSessionsLiveRoutesFor(STAND_IN)],
   ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],
+  [
+    "createOpsStatusRouteFor",
+    () => [
+      createOpsStatusRouteFor(STAND_IN, {
+        serverVersion: "0.0.0",
+        release: { tag: null, commit: null, builtAt: null },
+      }),
+    ],
+  ],
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
+  ["createAdminActionLogPageRouteFor", () => [createAdminActionLogPageRouteFor(STAND_IN)]],
+  [
+    "createNetworkToolsRoutesFor",
+    () => createNetworkToolsRoutesFor(STAND_IN, { health: STAND_IN, caches: [] }),
+  ],
   ["createRetentionRouteFor", () => [createRetentionRouteFor(STAND_IN)]],
   ["createFacultyRuleRoutesFor", () => createFacultyRuleRoutesFor(STAND_IN)],
   ["createFacultyExamTermRoutesFor", () => createFacultyExamTermRoutesFor(STAND_IN)],
@@ -787,6 +819,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createMePinsRoutesFor", () => createMePinsRoutesFor(STAND_IN)],
   ["createProfilePhotoRoutesFor", () => createProfilePhotoRoutesFor(STAND_IN)],
+  ["createAddinLinkRoutesFor", () => createAddinLinkRoutesFor(STAND_IN)],
   ["createAssistantSettingRouteFor", () => [createAssistantSettingRouteFor(STAND_IN)]],
   ["createInstitutionConfigRoutesFor", () => createInstitutionConfigRoutesFor(STAND_IN)],
   ["createInstitutionBrandingRoutesFor", () => createInstitutionBrandingRoutesFor(STAND_IN)],
@@ -815,6 +848,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createAssistantRoutesFor", () => createAssistantRoutesFor(STAND_IN)],
   ["createPracticeFeedbackRoutesFor", () => createPracticeFeedbackRoutesFor(STAND_IN)],
+  [
+    "createInterviewQuestionSuggestionRoutesFor",
+    () => createInterviewQuestionSuggestionRoutesFor(STAND_IN),
+  ],
   ["createStudentConversationsRouteFor", () => [createStudentConversationsRouteFor(STAND_IN)]],
   ["createStatementRoutesFor", () => createStatementRoutesFor(STAND_IN)],
   [
@@ -1001,7 +1038,11 @@ describe("answerable, for every route of the inventory", () => {
   it.each(ROUTES.map((r) => [r.id, r] as const))("%s", async (_id, route) => {
     expect(inventoried(route.inventory)).toBe(true);
     const ops = isOpsPath(route.path);
-    const provider = route.access === "identity_provider";
+    // The provider's back-channel, the add-in's two routes (PROC-DODATAK-SRV) and the two
+    // CSP report routes (SIG-OTPORNOST-SRV) are not checked for origin on their own method.
+    const key = `${route.method} ${route.path}`;
+    const provider =
+      route.access === "identity_provider" || ADDIN_ROUTES.has(key) || CSP_REPORT_ROUTES.has(key);
     const onPath = MOUNTED.filter((r) => r.path === route.path);
     const methods = new Set<string>(onPath.map((r) => r.method));
     for (const method of [...SAFE, "POST", "PUT", "PATCH", "DELETE", "OTHER"]) {

@@ -6,6 +6,7 @@ Provizija i lokalni podaci glavne baze, samo za lokalni stog i CI, nikad za prod
 - `app-login.sql`, `worker-login.sql`, `auth-login.sql`: po jedna prijava, član točno jedne grupne uloge. Samo `app-login.sql` ima lozinku u repou (`ductus-app-local-only`); ostale je dobivaju iz okoline. Sve odbijaju TCP vezu.
 - `seed.sql`, `demo-k3.sql`, `provision-demo-teacher.sql`, `evidence-signing-key.sql`: izmišljene ustanove i demo podaci.
 - `psql-target.ts`, `demo-k3.ts`: gdje skripte pokreću psql (compose ili nativni socket) i učitavanje K-3 demo podataka. Ductus: `psql-target.mjs`, `demo-k3.mjs`. Runneri `evidence-signing-key.mjs` i `evidence-storage-domain.mjs` dolaze sa S-0.19 jer uvoze adaptere potpisa i pohrane.
+- `demo-bogato.sql`, `demo-bogato.ts` (DEMO-BOGATO): bogati izmišljeni demo ustanove demo-fakultet za prezentaciju (16 kolegija, 6 studenata s prijavom i 80 bez nje, veliki kolegij s četiri grupe, ispitni rokovi, mentorstva i završni radovi). Učitava se nakon `seed.sql`: lokalno `node db/main/local/demo-bogato.ts`, na stagingu korakom 6c u `docs/STAGING.md`. Nije dio `pnpm db:seed` ni `pnpm local:up`; ponovno pokretanje dodaje samo zatvorene sesije.
 - `roles.ts`: popis uloga iz Ductusa koji provjeravaju `roles.test.ts` (SQL datoteke) i `tests/db/local-roles.integration.test.ts` (prava baza).
 - `index.ts`: javno sučelje mape.
 

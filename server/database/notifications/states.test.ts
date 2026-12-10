@@ -95,14 +95,18 @@ describe("the changes", () => {
 
   it("the muted kinds come back in the kept order; another answer is thrown", async () => {
     const kinds = ["deadline_reminder", "questionnaire_opened"];
+    // NF-N-OBAV-SRV: the published put reads the set in force first (none muted here).
     expect(
-      await fake([{ kinds }]).notifications.setMutedKinds("token", [
+      await fake([], [{ kinds: [] }], [{ kinds }]).notifications.setMutedKinds("token", [
         "questionnaire_opened",
         "deadline_reminder",
       ]),
     ).toEqual({ status: "read", kinds });
     await expect(
-      fake([{ kinds: ["deadline_reminder"] }]).notifications.setMutedKinds("token", kinds),
+      fake([], [{ kinds: [] }], [{ kinds: ["deadline_reminder"] }]).notifications.setMutedKinds(
+        "token",
+        kinds,
+      ),
     ).rejects.toThrow("unconfirmed");
     await expect(
       fake([{ kinds: ["email_digest"] }]).notifications.mutedKinds("token"),
@@ -113,5 +117,53 @@ describe("the changes", () => {
     expect(await fake(refusal("ZD401")).notifications.mutedKinds("token")).toEqual({
       status: "unauthorized",
     });
+  });
+});
+
+// NF-N-OBAV-SRV: the published pair (notifications.muted-kinds.*) neither shows nor drops the kinds
+// of the work-events list; the -all pair reads and writes every kind.
+describe("the muted kinds over the newer kinds", () => {
+  const newer = ["submission_received", "mentorship_requested"];
+  const all = ["deadline_reminder", "submission_received", "mentorship_requested"];
+
+  it("the published read leaves the newer kinds out; the -all read gives them", async () => {
+    expect(await fake([{ kinds: all }]).notifications.mutedKinds("token")).toEqual({
+      status: "read",
+      kinds: ["deadline_reminder"],
+    });
+    expect(await fake([{ kinds: all }]).notifications.mutedKindsAll("token")).toEqual({
+      status: "read",
+      kinds: all,
+    });
+  });
+
+  it("the published write keeps the newer kinds muted and answers without them", async () => {
+    const { notifications, query } = fake(
+      [],
+      [{ kinds: ["deadline_reminder", ...newer] }],
+      [{ kinds: ["questionnaire_opened", ...newer] }],
+    );
+    expect(await notifications.setMutedKinds("token", ["questionnaire_opened"])).toEqual({
+      status: "read",
+      kinds: ["questionnaire_opened"],
+    });
+    // First the lock of the account's set, then the read, then the write.
+    expect(String(query.mock.calls[0]?.[0])).toContain("pg_advisory_xact_lock");
+    expect(query.mock.calls[2]).toEqual([
+      "SELECT institution.set_muted_notification_kinds($1::text[]) AS kinds",
+      [["questionnaire_opened", ...newer]],
+    ]);
+  });
+
+  it("the -all write replaces every kind in one query", async () => {
+    const { notifications, query } = fake([{ kinds: ["revision_sent"] }]);
+    expect(await notifications.setMutedKindsAll("token", ["revision_sent"])).toEqual({
+      status: "read",
+      kinds: ["revision_sent"],
+    });
+    expect(query).toHaveBeenCalledTimes(1);
+    await expect(
+      fake([{ kinds: [] }]).notifications.setMutedKindsAll("token", newer),
+    ).rejects.toThrow("unconfirmed");
   });
 });

@@ -19,8 +19,10 @@ import {
 } from "./index.ts";
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
+import { plantAddinLink } from "./addin-link-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
+import { fakeMilestoneVersionIds, fakeMilestoneVersionRead } from "./milestone-version-routes.ts";
 import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
@@ -31,6 +33,7 @@ import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { plantRosterImport } from "./roster-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
+import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
 // Every route of the contract answers on the dev fake server, and the answer
@@ -51,6 +54,8 @@ type Scenario = {
   readonly refused?: string;
 };
 
+const ADDIN_RECORD = "00000000-0000-4000-8000-0000000ad001";
+const ADDIN_TOKEN = "T".repeat(43);
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
 const PROPOSAL_SOURCE = "https://fakultet.example.invalid/akademski-kalendar.pdf";
@@ -311,6 +316,35 @@ const FIRST_IMPORT = (() => {
   if (!prepared.ok) throw new Error("the invented DOCX must read");
   return { importId: ids.importId, manifestSha256: prepared.preview.manifestSha256 };
 })();
+// PROC-KT-SRV: a version of the work uploaded against its milestone, confirmed and sent.
+const MILESTONE_VERSIONS = `/api/v1/works/${IDS.document}/milestones/${IDS.milestone}/versions`;
+const POST_MILESTONE_VERSION: Step = {
+  path: MILESTONE_VERSIONS,
+  as: "student",
+  headers: ORIGIN,
+  body: { fileBase64: DOCX_BASE64 },
+};
+const milestoneVersion = (n: number) => {
+  const ids = fakeMilestoneVersionIds(n);
+  const read = fakeMilestoneVersionRead(
+    new Uint8Array(Buffer.from(DOCX_BASE64, "base64")),
+    ids.uuid,
+  );
+  if (read === null) throw new Error("the invented DOCX must read");
+  return { versionId: ids.versionId, contentSha256: read.sha256 };
+};
+const confirmMilestoneVersion = (n: number): Step => ({
+  path: `${MILESTONE_VERSIONS}/${milestoneVersion(n).versionId}/confirm`,
+  as: "student",
+  headers: ORIGIN,
+  body: { contentSha256: milestoneVersion(n).contentSha256 },
+});
+const shareMilestoneVersion = (n: number): Step => ({
+  path: `${MILESTONE_VERSIONS}/${milestoneVersion(n).versionId}/share`,
+  as: "student",
+  headers: ORIGIN,
+  body: {},
+});
 const CLOUD_VERSIONS = `/api/v1/works/${IDS.document}/cloud-imports/google/versions`;
 const CLOUD_FILE = "1izmisljeniDatoteka-0001";
 const CLOUD_CONNECT: Step = {
@@ -533,6 +567,14 @@ const SUBMIT: Step = {
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
 const PORTABLE_SUBMISSION = "c1312000-0000-4000-8000-000000000001";
+// NF-S-PRODULJ-SRV: a pending request of the fake student, for the withdrawal and the decision.
+const PENDING_REQUEST = {
+  id: "d2e00000-0000-4000-8000-000000000001",
+  assignmentId: IDS.assignment,
+  studentId: IDS.student,
+  kind: "extension" as const,
+  proposedAt: "2030-01-01T12:00:00.000Z",
+};
 const pinPortableSubmission = (state: State) => {
   const receipt = state.works.find((work) => work.submissionReceipt !== null)?.submissionReceipt;
   if (receipt) Object.assign(receipt.payload, { submissionId: PORTABLE_SUBMISSION });
@@ -1060,6 +1102,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.interview-invite.post": { before: [ADD_QUESTION], request: INVITE },
+  // PROC-RAZGOVOR-SRV: no provider in the dev server, so the teacher reads ai_disabled.
+  "work.interview-question-suggestions.post": {
+    request: { path: `${INTERVIEW}/question-suggestions`, as: "nastavnik", headers: ORIGIN },
+    refused: "ai_disabled",
+  },
   "work.interview-appointment.put": {
     request: {
       path: `${INTERVIEW}/appointment`,
@@ -1202,6 +1249,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/client-error",
       body: { appVersion: "1.4.0", errorClass: "type_error", kind: "error", page: "assignments" },
+    },
+  },
+  "csp.reports.post": {
+    request: {
+      path: "/api/v1/csp-reports",
+      body: '[{"type":"csp-violation","body":{"effectiveDirective":"img-src","disposition":"report"}}]',
+      headers: { "content-type": "application/reports+json" },
+    },
+  },
+  "csp.report-uri.post": {
+    request: {
+      path: "/api/v1/csp-report-uri",
+      body: '{"csp-report":{"effective-directive":"img-src","disposition":"report"}}',
+      headers: { "content-type": "application/csp-report" },
     },
   },
   "collaboration.comments.post": {
@@ -1712,12 +1773,62 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-submissions.get": {
     request: { path: "/api/v1/student/assignment-submissions", as: "student" },
   },
+  // PROC-DODATAK-SRV: the add-in link of a work, its records, pairing and sending.
+  "student.addin-link.post": {
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-link`, as: "student", method: "POST" },
+  },
+  "student.addin-link.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-link`, as: "student", method: "GET" },
+  },
+  "student.addin-link.delete": {
+    prepare: (state) =>
+      plantAddinLink(state, { assignmentId: IDS.assignment, studentId: IDS.student }),
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-link`, as: "student", method: "DELETE" },
+  },
+  "student.addin-record.get": {
+    prepare: (state) =>
+      plantAddinLink(state, {
+        assignmentId: IDS.assignment,
+        studentId: IDS.student,
+        token: ADDIN_TOKEN,
+        recordId: ADDIN_RECORD,
+      }),
+    request: { path: `${STUDENT_ASSIGNMENT}/addin-records/${ADDIN_RECORD}`, as: "student" },
+  },
+  "addin.pair.post": {
+    prepare: (state) =>
+      plantAddinLink(state, {
+        assignmentId: IDS.assignment,
+        studentId: IDS.student,
+        code: "ABCD2345",
+      }),
+    request: { path: "/api/v1/addin/pair", body: { code: "abcd-2345", application: "word" } },
+  },
+  "addin.records.post": {
+    prepare: (state) =>
+      plantAddinLink(state, {
+        assignmentId: IDS.assignment,
+        studentId: IDS.student,
+        token: ADDIN_TOKEN,
+      }),
+    request: {
+      path: "/api/v1/addin/records",
+      headers: { authorization: `Bearer ${ADDIN_TOKEN}` },
+      body: { kind: "snapshot", trigger: "save", text: "Izmišljeni tekst dokumenta." },
+    },
+  },
   "student.assignments.get": { request: { path: "/api/v1/student/assignments", as: "student" } },
   "student.mentored-assignments.get": {
     request: { path: "/api/v1/student/mentored-assignments", as: "student" },
   },
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
+  "teacher.deadline-calendar.get": {
+    request: {
+      path: "/api/v1/teacher/deadline-calendar?from=2026-01-01&to=2027-12-31",
+      as: "nastavnik",
+    },
   },
   // EVID-KLIJENT-PROVJERA-SRV: the invented log of evidence-log-routes.ts.
   "evidence.log-inclusion.get": {
@@ -1977,6 +2088,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
+  },
+  "institution.admin-actions.page.get": {
+    request: {
+      path: "/api/v1/institution/admin-actions/page?action=role_confirmed&page=1",
+      as: "administrator",
+    },
+  },
+  // MI-ALATI-SRV: the administrator stands in for the network engineer.
+  "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
+  "support.network-tool-runs.post": {
+    request: {
+      path: "/api/v1/network-tools/connection_check/runs",
+      as: "administrator",
+      body: { confirm: true },
+    },
   },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {
@@ -2841,6 +2967,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { kinds: ["deadline_reminder"] },
     },
   },
+  // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
+  "notifications.work-events.list.get": {
+    request: { path: "/api/v1/notifications/work-events", as: "nastavnik" },
+  },
+  "notifications.muted-kinds-all.get": {
+    request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
+  },
+  "notifications.muted-kinds-all.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/notifications/muted-kinds/all",
+      as: "nastavnik",
+      body: { kinds: ["submission_received", "deadline_reminder"] },
+    },
+  },
   "work.direct-edit.get": {
     before: [
       {
@@ -2861,6 +3002,41 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.imports.post": { request: POST_IMPORT },
+  "work.milestone-versions.post": { request: POST_MILESTONE_VERSION },
+  "work.milestone-versions.confirm.post": {
+    before: [POST_MILESTONE_VERSION],
+    request: confirmMilestoneVersion(1),
+  },
+  "work.milestone-versions.share.post": {
+    before: [POST_MILESTONE_VERSION, confirmMilestoneVersion(1)],
+    request: shareMilestoneVersion(1),
+  },
+  "work.milestone-versions.get": {
+    before: [POST_MILESTONE_VERSION, confirmMilestoneVersion(1), shareMilestoneVersion(1)],
+    request: { path: `/api/v1/works/${IDS.document}/milestone-versions`, as: "nastavnik" },
+  },
+  "work.milestone-versions.compare.get": {
+    before: [
+      POST_MILESTONE_VERSION,
+      confirmMilestoneVersion(1),
+      shareMilestoneVersion(1),
+      POST_MILESTONE_VERSION,
+      confirmMilestoneVersion(2),
+      shareMilestoneVersion(2),
+    ],
+    request: {
+      path: `/api/v1/works/${IDS.document}/milestone-versions/compare?from=${milestoneVersion(1).versionId}&to=${milestoneVersion(2).versionId}`,
+      as: "nastavnik",
+    },
+  },
+  // PROC-META-SRV: the teacher reads the facts of a version sent for review.
+  "work.milestone-versions.file-facts.get": {
+    before: [POST_MILESTONE_VERSION, confirmMilestoneVersion(1), shareMilestoneVersion(1)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/milestone-versions/${milestoneVersion(1).versionId}/file-facts`,
+      as: "nastavnik",
+    },
+  },
   // UVOZ-DOCX-FUSNOTE-SRV: the same file read as document v4 for review.
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
   "work.imports.get": {
@@ -3210,6 +3386,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
@@ -3521,6 +3698,48 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  // NF-S-PRODULJ-SRV: the student asks and withdraws; the teacher lists and decides.
+  "student.deadline-request.post": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/deadline-requests`,
+      as: "student",
+      body: {
+        kind: "extension",
+        proposedAt: "2030-01-01T12:00:00.000Z",
+        reason: "Izmišljeni razlog.",
+      },
+    },
+  },
+  "student.deadline-requests.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/deadline-requests`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.deadline-request.delete": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/deadline-requests/${PENDING_REQUEST.id}`,
+      as: "student",
+      method: "DELETE",
+    },
+  },
+  "teacher.deadline-requests.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.deadline-request-decision.post": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-requests/${PENDING_REQUEST.id}/decision`,
+      as: "nastavnik",
+      body: { decision: "approve", reasonId: "justified" },
+    },
+  },
   // SRV-1903: the student submits, then withdraws before the deadline.
   "student.submission-withdrawal.post": {
     before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
@@ -3725,6 +3944,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.merlin-roster-csv.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/merlin/csv`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  // NF-N-IZVOZ-SRV: the teacher exports the submission states of an assignment and of the course.
+  "teacher.assignment-status-export.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/status-export?format=csv`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.course-status-export.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/status-export?format=xlsx`,
       as: "nastavnik",
       method: "GET",
     },

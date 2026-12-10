@@ -34,6 +34,7 @@ import { readBodyWithLimit } from "./mutation-request.ts";
 import { sendBareRefusal, sendHtmlProblem } from "./problem.ts";
 import type { Route } from "./router.ts";
 import { noteLoginAttempt } from "./rate-limit/index.ts";
+import { createCloseRetry } from "./session-close-retry.ts";
 
 type Flow = (request: Request, deps: AuthDeps) => Promise<Response>;
 
@@ -54,17 +55,21 @@ function contractOf(id: string): RouteContract {
  */
 export function loadAuthDeps(env: Readonly<Record<string, string | undefined>>): AuthDeps {
   const config = loadAuthConfig({ ...env, NODE_ENV: env.NODE_ENV });
+  const closeSession = (token: string) =>
+    withActor(token, async (tx) => {
+      const { rows } = await tx.query<{ closed: boolean }>(
+        "SELECT identity.close_current_session() AS closed",
+      );
+      return rows[0]?.closed === true;
+    });
+  // One queue for the routes of createAuthRoutes, which load these deps once.
+  const retry = createCloseRetry({ close: closeSession });
   return {
     config,
     oidc: createOidcClient(config),
     openSession,
-    closeSession: (token) =>
-      withActor(token, async (tx) => {
-        const { rows } = await tx.query<{ closed: boolean }>(
-          "SELECT identity.close_current_session() AS closed",
-        );
-        return rows[0]?.closed === true;
-      }),
+    closeSession,
+    retryClose: (token) => void retry.schedule(token),
     closeAllSessions: (token) =>
       withActor(token, async (tx) => {
         await tx.query("SELECT identity.close_all_sessions_for_identity()");

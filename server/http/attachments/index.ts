@@ -21,6 +21,7 @@ import { attachmentStorage } from "./storage.ts";
 // SRV-SLIKA: the same reading of an uploaded image for the profile photo.
 export { imageDetails } from "./image.ts";
 export { withoutMetadata } from "./metadata.ts";
+export { jpegTooLarge } from "./image.ts";
 
 const BODY_TIMEOUT_MS = 10_000;
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
