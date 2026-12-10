@@ -5,15 +5,19 @@
 // after the work is submitted. The teacher sees only what was sent for review (C-19, D-202);
 // the comparison is the block difference of SRV-9E over the two contents. The real record is
 // the RPCs of 20261221770000; this fake keeps versions in memory.
+// PROC-META-SRV: the fake is the demo with invented people only, so the institution's switch
+// of the file facts is on here (the database default is off); the facts are read at upload by
+// the real reader (server/import/file-facts) and shown by the rule of the real read.
 import { createHash } from "node:crypto";
 
 import {
   IMPORT_PENDING_LIFETIME_MS,
   IMPORT_READ_LIMITS,
   MAX_IMPORT_RAW_BYTES,
+  type ImportFileFactsV1,
 } from "../../../server/contracts/index.ts";
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../../server/evidence/index.ts";
-import { importFormatOf, readDocx, readOdt } from "../../../server/import/index.ts";
+import { importFormatOf, readDocx, readFileFacts, readOdt } from "../../../server/import/index.ts";
 
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
@@ -26,6 +30,7 @@ type Version = {
   readonly canonical: string;
   readonly contentSha256: string;
   readonly preparedAt: number;
+  readonly facts: ImportFileFactsV1;
   confirmedAt: number | null;
   sharedAt: number | null;
 };
@@ -98,6 +103,7 @@ export const MILESTONE_VERSION_HANDLERS: Handlers = {
       canonical: read.canonical,
       contentSha256: read.sha256,
       preparedAt,
+      facts: readFileFacts(new Uint8Array(bytes), read.format, IMPORT_READ_LIMITS),
       confirmedAt: null,
       sharedAt: null,
     });
@@ -221,6 +227,29 @@ export const MILESTONE_VERSION_HANDLERS: Handlers = {
     return {
       status: 200,
       body: { from: query.from, to: query.to, blocks: diffBlocks(before, after) },
+    };
+  },
+  "work.milestone-versions.file-facts.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    const reader = readerOf(state, work, account);
+    if (work === undefined || reader === null) return { error: "not_found" };
+    const version = versionsOf(state).get(params.versionId);
+    if (
+      version === undefined ||
+      version.documentId !== work.documentId ||
+      (reader !== "owner" && version.sharedAt === null)
+    ) {
+      return { error: "not_found" };
+    }
+    return {
+      status: 200,
+      body: {
+        versionId: params.versionId,
+        source: "import",
+        statedBy: "file",
+        facts: version.facts,
+      },
     };
   },
 };

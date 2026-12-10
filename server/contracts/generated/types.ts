@@ -3256,6 +3256,13 @@ export type Operations = {
     success: { status: 200; body: { "versionId": string; "confirmedMinute": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "import_not_found" | "import_manifest_mismatch" | "import_expired" | "import_not_allowed" | "unavailable";
   };
+  "work.milestone-versions.file-facts.get": {
+    params: { "documentId": string; "versionId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "versionId": string; "source": "import"; "statedBy": "file"; "facts": { "createdAt": string | null; "modifiedAt": string | null; "editingMinutes": number | null; "revisionCount": number | null; "application": "Microsoft Word" | "LibreOffice" | "Apache OpenOffice" | "ONLYOFFICE" | "WPS Office" | "Apple Pages" | "Google Docs" | "other" | null; "applicationVersion": string | null; "trackedChangeCount": number | null; "rsidCount": number | null } }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "work.milestone-versions.get": {
     params: { "documentId": string };
     query: undefined;

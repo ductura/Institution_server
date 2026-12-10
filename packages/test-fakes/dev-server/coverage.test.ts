@@ -3001,6 +3001,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  // PROC-META-SRV: the teacher reads the facts of a version sent for review.
+  "work.milestone-versions.file-facts.get": {
+    before: [POST_MILESTONE_VERSION, confirmMilestoneVersion(1), shareMilestoneVersion(1)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/milestone-versions/${milestoneVersion(1).versionId}/file-facts`,
+      as: "nastavnik",
+    },
+  },
   // UVOZ-DOCX-FUSNOTE-SRV: the same file read as document v4 for review.
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
   "work.imports.get": {
