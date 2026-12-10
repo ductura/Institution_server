@@ -143,6 +143,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
@@ -2327,6 +2328,14 @@ const SESSION_ROUTES = {
   // database itself checks the operator (identity.platform_operator) and the
   // actor is not on it, so a live session is 403 and the old cookie still 401;
   // the institution's door is the database's, and the actor is no administrator.
+  // NF-O-VERZIJA-SRV: step 8 lets every account through here; the handler
+  // asks only for a live session, so it is 200 and the old cookie 401.
+  "ops.status.get": {
+    method: "GET",
+    path: "/api/v1/ops/status",
+    body: () => undefined,
+    live: 200,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -3698,6 +3707,7 @@ const FACTORIES = [
   "createPilotMetricsRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
+  "createOpsStatusRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
@@ -3907,6 +3917,10 @@ const MOUNTED = [
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.
   createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),
+  createOpsStatusRouteFor(databases.main, {
+    serverVersion: "0.0.0",
+    release: { tag: null, commit: null, builtAt: null },
+  }),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
