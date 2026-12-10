@@ -2,7 +2,7 @@
 // submission (student.deadline-requests.get, student.deadline-request.post,
 // student.deadline-request.delete, teacher.deadline-requests.get,
 // teacher.deadline-request-decision.post). The HTTP edge only; the rules are the database's
-// (server/database/deadline-requests, migration 20261221830000). The origin layer checks a
+// (server/database/deadline-requests, migration 20261221860000). The origin layer checks a
 // state-changing request before it gets here. A malformed, refused or unknown id is the same 404
 // (C-23); a body the contract does not accept is 422; a pending request of the kind or a request
 // that is no longer pending is 409; an answer outside the contract, or a throw, is 503 and the

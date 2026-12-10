@@ -57,14 +57,16 @@ SELECT is(
                              'institution.deadline_requests(uuid)',
                              'institution.decide_deadline_request(uuid,uuid,text,text,text)',
                              'institution.deadline_request_student(uuid)',
-                             'institution.deadline_request_guard()']) f
+                             'institution.deadline_request_guard()',
+                             'app.delete_deadline_requests(uuid,uuid)']) f
     WHERE has_function_privilege(r, f, 'EXECUTE')),
   'ductus_app institution.deadline_requests(uuid), '
     || 'ductus_app institution.decide_deadline_request(uuid,uuid,text,text,text), '
     || 'ductus_app institution.request_deadline_change(uuid,text,timestamptz,text), '
     || 'ductus_app institution.student_deadline_requests(uuid), '
-    || 'ductus_app institution.withdraw_deadline_request(uuid,uuid)',
-  'the five RPCs are for the web role only; the helpers for nobody');
+    || 'ductus_app institution.withdraw_deadline_request(uuid,uuid), '
+    || 'ductus_retention app.delete_deadline_requests(uuid,uuid)',
+  'the five RPCs are for the web role only, the delete for the retention role only; the helpers for nobody');
 
 -- 2. Asking: only a student of the assignment; one answer for every refusal.
 INSERT INTO req SELECT 'a_ext', pg_temp.ask_for('ana', '{z1}', 'extension', 40, '  Bolest u obitelji.  ');
@@ -217,12 +219,37 @@ SELECT throws_ok(format($$ UPDATE institution.deadline_request SET state = 'pend
 SELECT throws_ok($$ DELETE FROM institution.deadline_request $$, 'ZD403', NULL, 'a request cannot be removed');
 SELECT throws_ok($$ TRUNCATE institution.deadline_request $$, 'ZD403', NULL, 'the table cannot be truncated');
 
--- 8. PRODUCT §5 rule 3: nothing of a request reaches the process summary, the evidence or the submission.
+-- 8. Retention (D-12): the student's reasons go with the work, only through the retention role.
+SELECT matches(pg_temp.ask('ana', $$ SELECT app.delete_deadline_requests({z1}, {ana}) $$), '^42501',
+  'the web role cannot call the retention delete');
+SET LOCAL ROLE ductus_retention;
+SELECT app.delete_deadline_requests(pg_temp.id('z3'), pg_temp.id('ana'));
+SELECT app.delete_deadline_requests(pg_temp.id('z1'), '00000000-0000-4000-8000-00000000ffff');
+SELECT app.delete_deadline_requests('00000000-0000-4000-8000-00000000ffff', NULL);
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM institution.deadline_request), 5,
+  'a delete of another assignment, another student or an unknown assignment removes nothing');
+SET LOCAL ROLE ductus_retention;
+SELECT app.delete_deadline_requests(pg_temp.id('z1'), pg_temp.id('ana'));
+RESET ROLE;
+SELECT is((SELECT string_agg(DISTINCT p.name, ',') FROM institution.deadline_request r JOIN person p ON p.id = r.student_id),
+  'dora', 'Ana''s requests are gone, approved ones included; Dora''s stay');
+SELECT is((SELECT count(*)::int FROM institution.deadline_extension WHERE student_id = pg_temp.id('ana')), 1,
+  'the extension an approval made stays: it holds no text of the student');
+SELECT is(current_setting('ductus.deadline_request_purge', true), '', 'the delete leaves no mark in the transaction');
+SELECT throws_ok($$ DELETE FROM institution.deadline_request $$, 'ZD403', NULL, 'after it a plain delete is refused again');
+SET LOCAL ROLE ductus_retention;
+SELECT app.delete_deadline_requests(pg_temp.id('z1'), NULL);
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM institution.deadline_request), 0, 'with no student every request of the assignment goes');
+
+-- 9. PRODUCT §5 rule 3: nothing of a request reaches the process summary, the evidence or the submission.
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure FROM pg_proc p
       WHERE p.pronamespace IN ('evidence'::regnamespace, 'app'::regnamespace)
-        AND p.prosrc LIKE '%deadline_request%' $$,
-  'no function of the evidence or the app schema reads the requests');
+        AND p.prosrc LIKE '%deadline_request%'
+        AND p.oid <> 'app.delete_deadline_requests(uuid,uuid)'::regprocedure $$,
+  'no function of the evidence or the app schema reads the requests; the retention delete only removes them');
 
 SELECT * FROM finish();
 ROLLBACK;

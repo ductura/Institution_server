@@ -7,13 +7,14 @@
 --
 --   institution.deadline_request            the requests; forced RLS, owner only. A row changes
 --                                           once, from pending to approved, declined or
---                                           withdrawn, and is never removed (trigger).
+--                                           withdrawn; only the retention role removes it (trigger).
 --   institution.request_deadline_change     the student asks; at most one pending request of a
 --                                           kind per student and assignment (ZD409)
 --   institution.student_deadline_requests   the caller's own requests, oldest first
 --   institution.withdraw_deadline_request   the student withdraws an own pending request
 --   institution.deadline_requests           the requests of an assignment, for its teacher
 --   institution.decide_deadline_request     the teacher approves or declines one
+--   app.delete_deadline_requests            the retention role removes a work's requests (D-12)
 --
 -- An approval goes the existing way to the deadline, in the same transaction: it calls
 -- institution.extend_assignment_deadline (kind extension) or
@@ -40,7 +41,7 @@
 -- already exists or the request is no longer pending, ZD422 invalid input.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
-GRANT CREATE ON SCHEMA institution TO ductus_identity;
+GRANT CREATE ON SCHEMA institution, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
 CREATE TABLE institution.deadline_request (
@@ -90,12 +91,16 @@ ALTER TABLE institution.deadline_request FORCE ROW LEVEL SECURITY;
 CREATE POLICY deadline_request_owner ON institution.deadline_request TO ductus_identity
   USING (true) WITH CHECK (true);
 
--- A request changes once, out of pending, and only its state, response, author, time and record;
--- it is never removed.
+-- A request changes once, out of pending, and only its state, response, author, time and record.
+-- It is removed only by app.delete_deadline_requests, the retention role's delete, which
+-- marks its own transaction for that one statement; nothing else removes a row, and TRUNCATE never.
 CREATE FUNCTION institution.deadline_request_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = ''
 AS $$
 BEGIN
+  IF TG_OP = 'DELETE' AND current_setting('ductus.deadline_request_purge', true) = 'on' THEN
+    RETURN OLD;
+  END IF;
   IF TG_OP = 'UPDATE' AND OLD.state = 'pending' AND NEW.state <> 'pending'
      AND (NEW.id, NEW.seq, NEW.institution_id, NEW.assignment_id, NEW.student_id, NEW.kind, NEW.proposed_at,
           NEW.reason, NEW.created_at)
@@ -310,7 +315,27 @@ BEGIN
 END
 $$;
 
+-- For the retention role only (D-12), as collaboration.delete_work_messages: called in the same
+-- transaction as deleting a work under its retention rule or on a student's withdrawal, so the
+-- student's reasons go with the work. p_student_id null: every request of the assignment (the
+-- assignment itself goes). No institution is an input (U1): the assignment's id names one row of
+-- one institution. No rows: nothing happens. Takes and returns no text; the extensions and exceptions an approval made stay,
+-- as they hold no free text.
+CREATE FUNCTION app.delete_deadline_requests(p_assignment_id uuid, p_student_id uuid) RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  PERFORM set_config('ductus.deadline_request_purge', 'on', true);
+  DELETE FROM institution.deadline_request r
+   WHERE r.assignment_id = p_assignment_id
+     AND (p_student_id IS NULL OR r.student_id = p_student_id);
+  PERFORM set_config('ductus.deadline_request_purge', '', true);
+END
+$$;
+
 REVOKE ALL ON FUNCTION institution.deadline_request_guard() FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.delete_deadline_requests(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.delete_deadline_requests(uuid, uuid) TO ductus_retention;
 REVOKE ALL ON FUNCTION institution.deadline_request_student(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION institution.request_deadline_change(uuid, text, timestamptz, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION institution.student_deadline_requests(uuid) FROM PUBLIC;
@@ -325,13 +350,14 @@ GRANT EXECUTE ON FUNCTION institution.decide_deadline_request(uuid, uuid, text, 
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
 
 -- migrate:down
 -- Local only; staging and production only go forward (docs/BACKEND.md §6).
 SET LOCAL ROLE ductus_migrator;
-GRANT CREATE ON SCHEMA institution TO ductus_identity;
+GRANT CREATE ON SCHEMA institution, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+DROP FUNCTION app.delete_deadline_requests(uuid, uuid);
 DROP FUNCTION institution.decide_deadline_request(uuid, uuid, text, text, text);
 DROP FUNCTION institution.deadline_requests(uuid);
 DROP FUNCTION institution.withdraw_deadline_request(uuid, uuid);
@@ -342,4 +368,4 @@ DROP TABLE institution.deadline_request;
 DROP FUNCTION institution.deadline_request_guard();
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;

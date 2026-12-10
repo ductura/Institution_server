@@ -247,7 +247,7 @@ export const studentLateExceptionsGet = defineRoute({
 // The reason is read only by the student and the teacher of the assignment. A request and its
 // decision are not part of the process summary, the evidence or the submission (PRODUCT §5 rule
 // 3); nothing declines a request but a teacher (§11). Database: institution.deadline_request and
-// its five RPCs (20261221830000).
+// its five RPCs (20261221860000).
 
 /** The kinds of a request. */
 export const DEADLINE_REQUEST_KINDS = ["extension", "late_exception"] as const;
