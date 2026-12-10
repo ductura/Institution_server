@@ -317,7 +317,7 @@ const ownOnly =
 // archive and snooze too. contracts:breaking counts a changed summary as breaking, so the summary
 // above stays as published and the description, an annotation, states the rule in force.
 const ownOnlyNow =
-  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. Since 1.236.0 every kind is accepted, the notice of an opened mentorship too (this replaces the summary's sentence about it): each list gives archivedAt and snoozedUntil, notifications.mentorship-opened.list.get included. Since 1.259.0 the three kinds of notifications.work-events.list.get (submission_received, revision_sent, mentorship_requested) are accepted too: that list gives archivedAt and snoozedUntil. A kind added later is refused with the same 404 until its list gives the state.";
+  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. Since 1.236.0 every kind is accepted, the notice of an opened mentorship too (this replaces the summary's sentence about it): each list gives archivedAt and snoozedUntil, notifications.mentorship-opened.list.get included. Since 1.260.0 the three kinds of notifications.work-events.list.get (submission_received, revision_sent, mentorship_requested) are accepted too: that list gives archivedAt and snoozedUntil. A kind added later is refused with the same 404 until its list gives the state.";
 
 export const notificationArchivePost = defineRoute({
   id: "notifications.archive.post",

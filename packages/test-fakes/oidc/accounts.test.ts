@@ -91,6 +91,20 @@ test("the invented local operator is a staff member of the first institution", (
   });
 });
 
+// DEMO-TEME-DUCTURA: the network engineer of db/main/local/seed.sql is its own
+// staff account, not the administrator's.
+test("the invented network engineer is a separate staff member of the first institution", () => {
+  expect(demoAccountClaims("demo-mrezni-inzenjer")).toStrictEqual({
+    sub: "demo-mrezni-inzenjer",
+    name: "Demo mrežni inženjer",
+    given_name: "Iva",
+    family_name: "Kabelić",
+    hrEduPersonUniqueID: [`demo-mrezni-inzenjer@${DEMO_HOME_ORG}`],
+    hrEduPersonHomeOrg: [DEMO_HOME_ORG],
+    hrEduPersonAffiliation: ["djelatnik"],
+  });
+});
+
 // DEMO-BOGATO: db/main/local/demo-bogato.sql signs in these accounts with the
 // same subjects and names; they belong to the first institution, the staff
 // carry only the staff affiliation and the students only the student one.

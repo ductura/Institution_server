@@ -935,6 +935,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116133441",
   },
+  // MI-ALATI-SRV (Daniel 10. 12. 2026.): the network engineer's tools and their
+  // trail; no Ductus route.
+  "app/api/network-tools/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7569271017",
+  },
+  "app/api/network-tools/[tool]/runs/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7569271017",
+  },
   // SRV-1906 (plan P-D6): the operator's pilot numbers; no Ductus route.
   "app/api/ops/pilot-metrics/route.ts": {
     methods: ["GET"],
