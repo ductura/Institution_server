@@ -3902,6 +3902,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { marked: true },
     },
   },
+  "student.accommodation-kinds.put": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/accommodation/kinds`,
+      as: "student",
+      method: "PUT",
+      body: { kinds: ["dictation"] },
+    },
+  },
   "teacher.student-accommodation.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/accommodation`,
