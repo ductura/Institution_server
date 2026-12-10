@@ -69,6 +69,7 @@ const rows = (ids: string[], version: number, set: Marks = {}) =>
 it("reads the marks of the latest version in order and saves, replaces and clears one", async () => {
   const state: Marks = {};
   const { list, one, spy, recordTeaching } = await fixture(async (sql, values) => {
+    if (sql.includes("pg_advisory_xact_lock(")) return [{}];
     if (sql.includes("list_work_rubric(")) {
       const all = rows(["tema", "ton"], 3, state);
       return sql.includes("WHERE criterion_id") ? all.filter((r) => r.id === values?.[1]) : all;
@@ -116,6 +117,12 @@ it("reads the marks of the latest version in order and saves, replaces and clear
     DOCUMENT,
     "ton",
   ]);
+  // The lock of the author, work and criterion comes before the read of the level before.
+  const calls = spy.mock.calls.map(([sql]) => sql);
+  const lockAt = calls.findIndex((sql) => sql.includes("pg_advisory_xact_lock("));
+  expect(lockAt).toBeGreaterThan(-1);
+  expect(calls[lockAt + 1]).toContain("WHERE criterion_id = $2");
+  expect(spy.mock.calls[lockAt]?.[1]).toEqual([DOCUMENT, "ton"]);
   expect(recordTeaching.mock.calls.map((call) => call.slice(2))).toEqual([
     ["grade_given", "work", DOCUMENT],
     ["grade_given", "work", DOCUMENT],

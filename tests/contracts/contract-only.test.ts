@@ -759,13 +759,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-1904 (P-D4): copying an assignment over the main database.
-    call: "createAssignmentCopyRouteFor(databases.main)",
+    call: "createAssignmentCopyRouteFor(databases.main, recordTeaching)",
     ids: ["teacher.assignment-copy.post"],
     routes: () => [createAssignmentCopyRouteFor(NO_ACTOR).contract.id],
   },
   {
     // FUN-KOPIJA-SRV: copying the assignments of a course over the main database.
-    call: "createCourseCopyRouteFor(databases.main)",
+    call: "createCourseCopyRouteFor(databases.main, recordTeaching)",
     ids: ["teacher.course-assignments-copy.post"],
     routes: () => [createCourseCopyRouteFor(NO_ACTOR).contract.id],
   },
@@ -1079,7 +1079,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createAssignmentRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createAssignmentMilestonesRoutesFor(databases.main)",
+    call: "...createAssignmentMilestonesRoutesFor(databases.main, recordTeaching)",
     ids: ["teacher.assignment-milestones.get", "teacher.assignment-milestones.put"],
     routes: () => createAssignmentMilestonesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },

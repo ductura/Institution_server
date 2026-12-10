@@ -7,6 +7,8 @@ import type {
   ActionRecordTeachingSubjectKind,
 } from "../log/index.ts";
 
+import { deviceLabel } from "../session/index.ts";
+
 import { requestIdOf } from "./request-id.ts";
 
 /**
@@ -30,7 +32,8 @@ export type TeachingRecord = (
   response: ServerResponse,
   action: ActionRecordTeachingAction,
   subjectKind: ActionRecordTeachingSubjectKind,
-  subjectId: string,
+  /** One subject, or the subjects of one bulk action: one row each, the account read once. */
+  subjectIds: string | readonly string[],
 ) => void;
 
 /** Records nothing: where the logs database is not set, and in tests that do not look. */
@@ -42,21 +45,28 @@ export function teachingRecordFor(
   record: ActionRecorder | undefined,
 ): TeachingRecord {
   if (record === undefined) return NO_TEACHING_RECORD;
-  return (token, response, action, subjectKind, subjectId) => {
+  return (token, response, action, subjectKind, subjectIds) => {
+    const subjects = typeof subjectIds === "string" ? [subjectIds] : [...new Set(subjectIds)];
+    if (subjects.length === 0) return;
     const requestId = requestIdOf(response);
+    // KONZ-UREDJAJ-SRV: from where, the device of this session, as for the console's actions.
+    const device = deviceLabel(token);
     void Promise.resolve()
       .then(() => actors.currentActor(token))
       .then(({ userId }) => {
         if (userId === null) return;
-        record({
-          actorKind: "account",
-          actorId: userId.toLowerCase(),
-          actorRole: "teacher",
-          action,
-          subjectKind,
-          subjectId,
-          requestId,
-        });
+        for (const subjectId of subjects) {
+          record({
+            actorKind: "account",
+            actorId: userId.toLowerCase(),
+            actorRole: "teacher",
+            action,
+            subjectKind,
+            subjectId,
+            requestId,
+            deviceLabel: device,
+          });
+        }
       })
       .catch(() => undefined);
   };

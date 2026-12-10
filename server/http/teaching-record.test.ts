@@ -3,6 +3,7 @@ import type { ServerResponse } from "node:http";
 import { describe, expect, it, vi } from "vitest";
 
 import { checkActionRecord, type ActionRecorder } from "../log/index.ts";
+import { deviceLabel } from "../session/index.ts";
 
 import { REQUEST_ID_HEADER } from "./request-id.ts";
 import { NO_TEACHING_RECORD, teachingRecordFor } from "./teaching-record.ts";
@@ -42,6 +43,8 @@ describe("teachingRecordFor", () => {
       subjectKind: "assignment",
       subjectId: ASSIGNMENT,
       requestId: expect.stringMatching(/^[0-9a-f-]{36}$/u),
+      // KONZ-UREDJAJ-SRV: the device of the session, derived from the token, never the token.
+      deviceLabel: deviceLabel(TOKEN),
     });
     expect(record.mock.results[0]?.value).toMatchObject({ ok: true });
     // Nothing of the session reaches the row: no token, no cookie.
@@ -96,5 +99,23 @@ describe("teachingRecordFor", () => {
     const header = response.getHeader(REQUEST_ID_HEADER);
     expect(header).toEqual(expect.stringMatching(/^[0-9a-f-]{36}$/u));
     expect((record.mock.calls[0]![0] as { requestId: string }).requestId).toBe(header);
+  });
+
+  it("records each subject of a bulk action once, reading the account once", async () => {
+    const record = vi.fn<ActionRecorder>((input) => checkActionRecord(input));
+    const currentActor = vi.fn(async () => ({ userId: TEACHER, institutionId: null }));
+    const recordTeaching = teachingRecordFor({ currentActor }, record);
+    const OTHER = "00000000-0000-4000-8000-00000000b0b2";
+    recordTeaching(TOKEN, fakeResponse(), "assignment_created", "assignment", [
+      ASSIGNMENT,
+      OTHER,
+      ASSIGNMENT,
+    ]);
+    recordTeaching(TOKEN, fakeResponse(), "submission_returned", "work", []);
+    await settle();
+    expect(currentActor).toHaveBeenCalledTimes(1);
+    const rows = record.mock.calls.map(([input]) => input as Record<string, unknown>);
+    expect(rows.map((row) => row.subjectId)).toEqual([ASSIGNMENT, OTHER]);
+    expect(new Set(rows.map((row) => row.requestId)).size).toBe(1);
   });
 });

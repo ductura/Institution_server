@@ -76,8 +76,9 @@ export function createReturnsForRevisionRoute(
     },
     // KONZ-NASTAVA-SRV: each work returned now is one submission returned.
     after(token, response, _assignmentId, body) {
-      for (const documentId of returnedWorksOf(body)) {
-        recordTeaching(token, response, "submission_returned", "work", documentId);
+      const returned = returnedWorksOf(body);
+      if (returned.length > 0) {
+        recordTeaching(token, response, "submission_returned", "work", returned);
       }
     },
   });

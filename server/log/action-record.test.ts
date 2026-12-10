@@ -70,7 +70,7 @@ describe("checkActionRecord: the actions of teaching (KONZ-NASTAVA-SRV)", () => 
   )("takes %s by a teacher on a %s", (action, subjectKind) => {
     expect(checkActionRecord({ ...grade, action, subjectKind })).toEqual({
       ok: true,
-      value: { ...grade, action, subjectKind, systemJob: null, sessionId: null },
+      value: { ...grade, action, subjectKind, systemJob: null, sessionId: null, deviceLabel: null },
     });
   });
 

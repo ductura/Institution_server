@@ -599,7 +599,7 @@ async function main(): Promise<void> {
       ...createMilestoneTemplateRoutesFor(databases.main),
       // SRV-V17-RUBRIC-DEF: the rubric of an assignment (teacher defines, student reads).
       ...createAssignmentRubricRoutesFor(databases.main, recordTeaching),
-      ...createAssignmentMilestonesRoutesFor(databases.main),
+      ...createAssignmentMilestonesRoutesFor(databases.main, recordTeaching),
       // SRV-V21-KOD-TESTOVI-RUTA: the code tests of an assignment (teacher writes, both read).
       ...createAssignmentCodeTestsRoutesFor(databases.main),
       // SRV-V18-UPITNIK-AUTOR: the questionnaires of a course (teacher makes, edits a draft, opens, closes).
@@ -830,9 +830,9 @@ async function main(): Promise<void> {
       // signed with the same signer as the submission receipt.
       ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
       // SRV-1904 (P-D4): the teacher copies an assignment into a course they teach.
-      createAssignmentCopyRouteFor(databases.main),
+      createAssignmentCopyRouteFor(databases.main, recordTeaching),
       // FUN-KOPIJA-SRV: the teacher copies the assignments of a course into another they teach.
-      createCourseCopyRouteFor(databases.main),
+      createCourseCopyRouteFor(databases.main, recordTeaching),
       // NAS-KOLEGIJ-SRV: a teacher opens a course as a fallback; the administrator keeps or merges it.
       ...createCourseOpeningRoutesFor(databases.main),
       // SRV-1109: the Merlin roster of an assignment and its CSV, for its teacher.

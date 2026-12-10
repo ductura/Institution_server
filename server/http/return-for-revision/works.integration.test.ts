@@ -120,7 +120,7 @@ describe("teacher.returns-for-revision.post", () => {
       "2026-12-20T12:00:00+01:00",
     );
     // KONZ-NASTAVA-SRV: one record for the returned work only, not for the skipped one.
-    expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", "doc-a"]]);
+    expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", ["doc-a"]]]);
     expect(recordTeaching.mock.calls[0]?.[0]).toBe(TOKEN);
   });
 
@@ -147,7 +147,7 @@ describe("teacher.returns-for-revision.post", () => {
     expect((await post("returns-for-revision", { ...body, comment: "Drugo." })).status).toBe(409);
     expect(returnWorks).toHaveBeenCalledTimes(1);
     // The replay and the conflicting body record nothing more.
-    expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", "doc-a"]]);
+    expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", ["doc-a"]]]);
     expect((await post("returns-for-revision", body, { token: OTHER_TOKEN })).status).toBe(200);
     expect(returnWorks).toHaveBeenCalledTimes(2);
     expect(recordedOf(recordTeaching)).toHaveLength(2);
@@ -183,9 +183,9 @@ describe("teacher.returns-for-revision.post", () => {
       documentIds: ["doc-a", "doc-b", "doc-c"],
     });
     expect(response.status).toBe(200);
+    // One call per request with every work returned now: the account is read once.
     expect(recordedOf(recordTeaching)).toEqual([
-      ["submission_returned", "work", "doc-a"],
-      ["submission_returned", "work", "doc-c"],
+      ["submission_returned", "work", ["doc-a", "doc-c"]],
     ]);
     const skipped = await serve({
       returns: async () => ({
