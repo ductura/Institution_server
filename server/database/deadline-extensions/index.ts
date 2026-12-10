@@ -15,3 +15,11 @@ export {
   type OwnLateException,
   type OwnLateExceptionList,
 } from "./late-exceptions.ts";
+export {
+  createDeadlineExtensionsSome,
+  DEADLINE_EXTENSION_SOME_LIMIT,
+  type DeadlineExtensionSomeInput,
+  type DeadlineExtensionSomeItem,
+  type DeadlineExtensionSomeResult,
+  type DeadlineExtensionsSome,
+} from "./some.ts";

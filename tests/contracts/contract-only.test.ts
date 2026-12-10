@@ -706,6 +706,8 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.deadline-request.delete",
       "teacher.deadline-requests.get",
       "teacher.deadline-request-decision.post",
+      // NF-N-SKUPNO-SRV: the extension for hand-picked students over the same database.
+      "teacher.deadline-extension-some.post",
     ],
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1129,7 +1131,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createReturnForRevisionRoutesFor(databases.main)",
-    ids: ["work.return-for-revision.post"],
+    // NF-N-SKUPNO-SRV: the return and the publishing of drafts on several works of one assignment.
+    ids: [
+      "work.return-for-revision.post",
+      "teacher.returns-for-revision.post",
+      "teacher.comments-publish.post",
+    ],
     routes: () => createReturnForRevisionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1512,6 +1519,7 @@ describe("routes the entry point mounts itself", () => {
       "student.deadline-request.delete",
       "teacher.deadline-requests.get",
       "teacher.deadline-request-decision.post",
+      "teacher.deadline-extension-some.post",
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
@@ -1653,6 +1661,8 @@ describe("routes the entry point mounts itself", () => {
       "student.assignment-template.get",
       "student.assignment-format-rules.get",
       "work.return-for-revision.post",
+      "teacher.returns-for-revision.post",
+      "teacher.comments-publish.post",
       "work.source-notes.get",
       "work.source-notes.post",
       "work.source-notes.patch",

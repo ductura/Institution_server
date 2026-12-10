@@ -460,6 +460,10 @@ export {
   type DeadlineExtensions,
 } from "./deadline-extensions/index.ts";
 export {
+  createDeadlineExtensionsSome,
+  type DeadlineExtensionsSome,
+} from "./deadline-extensions/index.ts";
+export {
   createDeadlineRequests,
   type DeadlineDecision,
   type DeadlineDecisionInput,
@@ -631,7 +635,11 @@ export {
   type AddinRecordWithText,
   type AddinSourceValue,
 } from "./addin-link/index.ts";
-export { createReturnForRevision } from "./return-for-revision/index.ts";
+export {
+  createReturnForRevision,
+  createReturnsForRevision,
+  type ReturnsForRevision,
+} from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
@@ -1131,6 +1139,10 @@ export {
   type CommentDelayResult,
   type CommentDraft,
   type WorkReviewState,
+} from "./comment-delay/index.ts";
+export {
+  createCommentsPublishOnWorks,
+  type CommentsPublishOnWorks,
 } from "./comment-delay/index.ts";
 export {
   createWorkMessages,
