@@ -26,6 +26,7 @@ import {
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -34,6 +35,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -86,6 +88,7 @@ function routeFor(
   store: AssignmentMilestonesStore,
   withActor: WithActor | undefined,
   contract: Contract,
+  recordTeaching: TeachingRecord,
 ): Route {
   const write = contract.method === "PUT";
   return {
@@ -141,6 +144,11 @@ function routeFor(
       if (write && withActor !== undefined) {
         void recordActivity(token, withActor).catch(() => undefined);
       }
+      // KONZ-NASTAVA-SRV: a PUT replaces the milestones with their due dates (a removed
+      // milestone takes its per-work dates with it), so it is a change of the assignment's dates.
+      if (write) {
+        recordTeaching(token, response, "deadline_changed", "assignment", assignmentId);
+      }
     },
   };
 }
@@ -149,14 +157,21 @@ function routeFor(
 export function createAssignmentMilestonesRoutes(
   store: AssignmentMilestonesStore,
   withActor?: WithActor,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
 ): Route[] {
-  return assignmentMilestonesRoutes.map((contract) => routeFor(store, withActor, contract));
+  return assignmentMilestonesRoutes.map((contract) =>
+    routeFor(store, withActor, contract, recordTeaching),
+  );
 }
 
 /** Both routes over main's application withActor. */
-export function createAssignmentMilestonesRoutesFor(main: { withActor: WithActor }): Route[] {
+export function createAssignmentMilestonesRoutesFor(
+  main: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   return createAssignmentMilestonesRoutes(
     createAssignmentMilestonesStore(main.withActor),
     main.withActor,
+    recordTeaching,
   );
 }

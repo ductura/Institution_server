@@ -13,6 +13,7 @@ import { createAssignmentCopy, type AssignmentCopy, type WithActor } from "../..
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -21,6 +22,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -30,7 +32,10 @@ const ID = "teacher.assignment-copy.post";
 type Sent = { requestKey: string; courseId: string; opensAt?: string; dueAt?: string };
 
 /** The route over one port. */
-export function createAssignmentCopyRoute(port: AssignmentCopy): Route {
+export function createAssignmentCopyRoute(
+  port: AssignmentCopy,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route {
   const contract = ROUTES.find((route) => route.id === ID);
   const body = contract?.responses.find((r) => r.status === 201)?.body;
   const input = contract?.request.body;
@@ -76,7 +81,12 @@ export function createAssignmentCopyRoute(port: AssignmentCopy): Route {
             return sendProblem(response, 422, "invalid_input");
           case "copied": {
             const answer = { id: result.id, versionNo: 1 };
-            if (Value.Check(body, answer)) return sendJson(response, 201, answer);
+            if (Value.Check(body, answer)) {
+              sendJson(response, 201, answer);
+              // KONZ-NASTAVA-SRV: the copy is a new assignment (version 1).
+              recordTeaching(token, response, "assignment_created", "assignment", result.id);
+              return;
+            }
             reportServerError(
               "route",
               new Error("answer outside the contract"),
@@ -94,6 +104,9 @@ export function createAssignmentCopyRoute(port: AssignmentCopy): Route {
 }
 
 /** The route over main's application withActor. */
-export function createAssignmentCopyRouteFor(main: { withActor: WithActor }): Route {
-  return createAssignmentCopyRoute(createAssignmentCopy(main.withActor));
+export function createAssignmentCopyRouteFor(
+  main: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route {
+  return createAssignmentCopyRoute(createAssignmentCopy(main.withActor), recordTeaching);
 }

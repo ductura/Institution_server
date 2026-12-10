@@ -6,10 +6,16 @@
 // covered by their own tests. All values are invented.
 import { readFileSync } from "node:fs";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DeadlineExtensions } from "../../database/index.ts";
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  type Running,
+  startServer,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createDeadlineExtensionRoutes } from "./index.ts";
 
@@ -36,6 +42,8 @@ const ORIGIN = "https://ductura.example.invalid";
 const A = "00000000-0000-4000-8000-0000000000a1";
 
 let running: Running | undefined;
+const recordTeaching = vi.fn<TeachingRecord>();
+const recorded = () => recordTeaching.mock.calls.map((call) => call.slice(2));
 const calls: unknown[][] = [];
 let list: () => Promise<unknown> = async () => ({ status: "read", extensions: [] });
 let add: () => Promise<unknown> = async () => ({ status: "not_found" });
@@ -50,12 +58,13 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createDeadlineExtensionRoutes(port),
+    routes: createDeadlineExtensionRoutes(port, recordTeaching),
   });
   return `http://127.0.0.1:${running.port}/api/v1/teacher/assignments`;
 }
 
 afterEach(async () => {
+  recordTeaching.mockClear();
   calls.length = 0;
   list = async () => ({ status: "read", extensions: [] });
   add = async () => ({ status: "not_found" });
@@ -82,6 +91,7 @@ describe("teacher.deadline-extensions.get", () => {
       v.request.headers === undefined ? {} : { headers: v.request.headers },
     );
     await expectAnswer(got, v);
+    expect(recordTeaching).not.toHaveBeenCalled(); // a read records nothing
   });
 
   it("a refusal of the database reads 404", async () => {
@@ -126,6 +136,14 @@ describe("teacher.deadline-extension.post", () => {
       body: v.request.rawBody ?? JSON.stringify(v.request.body),
     });
     await expectAnswer(got, v);
+    // KONZ-NASTAVA-SRV: only the added extension is recorded; every refusal and failure is not.
+    expect(recorded()).toEqual(
+      v.response.status === 201
+        ? [["deadline_changed", "assignment", v.request.params.assignmentId.toLowerCase()]]
+        : [],
+    );
+    if (v.response.status === 201)
+      expect(recordTeaching.mock.calls[0]?.[0]).toEqual(expect.any(String));
   });
 
   it("sends the scope as a student id or null, in lower case", async () => {
@@ -167,6 +185,7 @@ describe("teacher.deadline-extension.post", () => {
       body: JSON.stringify(one.request.body),
     });
     expect(got.status).toBe(503);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 });
 
@@ -188,7 +207,7 @@ describe("late-submission exception routes", () => {
       port: 0,
       databases: createDatabases(),
       layers: createLayers({ expectedOrigin: ORIGIN }),
-      routes: createDeadlineExtensionRoutes(port),
+      routes: createDeadlineExtensionRoutes(port, recordTeaching),
     });
     return `http://127.0.0.1:${running.port}/api/v1`;
   }
@@ -218,6 +237,7 @@ describe("late-submission exception routes", () => {
       v.request.headers === undefined ? {} : { headers: v.request.headers },
     );
     await expectAnswer(got, v);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it.each(OWN.map((v) => [v.name, v] as const))("student own vector %s", async (_n, v) => {
@@ -231,6 +251,7 @@ describe("late-submission exception routes", () => {
       v.request.headers === undefined ? {} : { headers: v.request.headers },
     );
     await expectAnswer(got, v);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   const SHAPED = LATE_ADD.filter((v) =>
@@ -263,6 +284,13 @@ describe("late-submission exception routes", () => {
       },
     );
     await expectAnswer(got, v);
+    expect(recorded()).toEqual(
+      v.response.status === 201
+        ? [["deadline_changed", "assignment", v.request.params.assignmentId.toLowerCase()]]
+        : [],
+    );
+    if (v.response.status === 201)
+      expect(recordTeaching.mock.calls[0]?.[0]).toEqual(expect.any(String));
   });
 
   it("a malformed assignment id is 404 before the port, on all three routes", async () => {
@@ -282,6 +310,7 @@ describe("late-submission exception routes", () => {
     });
     expect(got.status).toBe(404);
     expect(calls).toEqual([]);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("sends the ids in lower case and nothing but what the contract names", async () => {
@@ -318,5 +347,6 @@ describe("late-submission exception routes", () => {
       body: JSON.stringify(grant.request.body),
     });
     expect(got.status).toBe(503);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 });

@@ -256,6 +256,7 @@ import {
   trafficLogFor,
   createWorkAccommodationRoutesFor,
   actionRecorderFor,
+  teachingRecordFor,
 } from "./http/index.ts";
 import {
   deploymentProblems,
@@ -424,6 +425,8 @@ async function main(): Promise<void> {
         record: actionRecorderFor(databases.metricSamples),
       }
     : {};
+  // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
+  const recordTeaching = teachingRecordFor(databases.main.actorReader, consoleLog.record);
   // F4-PM2-R11 (D-316): OpenAI behind the assistant port; null without a key and
   // prices, so ai_disabled. Only metadata is logged, never text, key or identity.
   // The address is checked above, so it is never null here; Europe by default.
@@ -525,7 +528,7 @@ async function main(): Promise<void> {
       // The guidance of a teacher on sources (SRV-1605, WEB-2133).
       ...createTeacherSourceRoutesFor(databases.main),
       // The teacher's private working criteria of a work (SRV-1107, B-9).
-      ...createTeacherWorkingCriteriaRoutesFor(databases.main),
+      ...createTeacherWorkingCriteriaRoutesFor(databases.main, recordTeaching),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       createSourceLookupRouteFor(databases.main, process.env),
@@ -549,7 +552,7 @@ async function main(): Promise<void> {
       // SRV-ULOGA-POTVRDA-OPOZIV: the administrator confirms and revokes a teacher role (Ductus#2058).
       ...createTeacherRoleRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
-      ...createInstitutionAssignmentRoutesFor(databases.main),
+      ...createInstitutionAssignmentRoutesFor(databases.main, recordTeaching),
       createAssignmentCurrentVersionRouteFor(databases.main),
       createAssignmentGradeRouteFor(databases.main),
       // A course's seminar groups and their teachers (SRV-15, Ductus#2028).
@@ -604,14 +607,14 @@ async function main(): Promise<void> {
       ...createWorkMilestonesRoutesFor(databases.main),
       ...createMilestoneTemplateRoutesFor(databases.main),
       // SRV-V17-RUBRIC-DEF: the rubric of an assignment (teacher defines, student reads).
-      ...createAssignmentRubricRoutesFor(databases.main),
-      ...createAssignmentMilestonesRoutesFor(databases.main),
+      ...createAssignmentRubricRoutesFor(databases.main, recordTeaching),
+      ...createAssignmentMilestonesRoutesFor(databases.main, recordTeaching),
       // SRV-V21-KOD-TESTOVI-RUTA: the code tests of an assignment (teacher writes, both read).
       ...createAssignmentCodeTestsRoutesFor(databases.main),
       // SRV-V18-UPITNIK-AUTOR: the questionnaires of a course (teacher makes, edits a draft, opens, closes).
       ...createQuestionnaireRoutesFor(databases.main),
       // SRV-V17-RUBRIC-LEVEL: the teacher's mark of a level per rubric criterion on a work.
-      ...createWorkRubricRoutesFor(databases.main),
+      ...createWorkRubricRoutesFor(databases.main, recordTeaching),
       // SRV-V17-TEMPLATE-ADMIN: the work template of the institution per work type.
       ...createWorkTemplateRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ASSIGN: the work template frozen on an assignment.
@@ -619,7 +622,7 @@ async function main(): Promise<void> {
       // SRV-V17-FORMAT-RULES: the format rules of an assignment for the check before submission.
       ...createFormatRulesRoutesFor(databases.main),
       // SRV-1606: the teacher returns the whole submitted work for revision.
-      ...createReturnForRevisionRoutesFor(databases.main),
+      ...createReturnForRevisionRoutesFor(databases.main, recordTeaching),
       // The student acknowledges the assignment notice shown by the browser (DAN-306).
       createAcknowledgmentRouteFor(databases.main),
       // WebAuthn as the second factor of operators, never a way to sign in (S-1E-g, DAN-840; D-09).
@@ -699,7 +702,7 @@ async function main(): Promise<void> {
       // SRV-IZJAVA-PITANJE: the teacher's optional question with the declaration.
       ...createDeclarationQuestionRoutesFor(databases.main),
       // SRV-NF4-KASNA-POLJE: whether a submission after the deadline is allowed.
-      ...createLateSubmissionRoutesFor(databases.main),
+      ...createLateSubmissionRoutesFor(databases.main, recordTeaching),
       ...createSubmissionReconstructionRoutesFor(databases.main),
       // SRV-ASIST-PREKIDAC: the assistant switch per course and its availability.
       ...createCourseAssistantRoutesFor(databases.main, assistantProvider),
@@ -835,7 +838,7 @@ async function main(): Promise<void> {
       ...createTeacherRosterRoutesFor(databases.main),
       ...createInstitutionReadRoutesFor(databases.main),
       // SRV-1108: the deadline extensions of an assignment for its teacher.
-      ...createDeadlineExtensionRoutesFor(databases.main),
+      ...createDeadlineExtensionRoutesFor(databases.main, recordTeaching),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),
@@ -844,9 +847,9 @@ async function main(): Promise<void> {
       // signed with the same signer as the submission receipt.
       ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
       // SRV-1904 (P-D4): the teacher copies an assignment into a course they teach.
-      createAssignmentCopyRouteFor(databases.main),
+      createAssignmentCopyRouteFor(databases.main, recordTeaching),
       // FUN-KOPIJA-SRV: the teacher copies the assignments of a course into another they teach.
-      createCourseCopyRouteFor(databases.main),
+      createCourseCopyRouteFor(databases.main, recordTeaching),
       // NAS-KOLEGIJ-SRV: a teacher opens a course as a fallback; the administrator keeps or merges it.
       ...createCourseOpeningRoutesFor(databases.main),
       // SRV-1109: the Merlin roster of an assignment and its CSV, for its teacher.

@@ -9,7 +9,13 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AssignmentCopy } from "../../database/index.ts";
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  type Running,
+  startServer,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createAssignmentCopyRoute } from "./index.ts";
 
@@ -38,6 +44,11 @@ const COPY = VECTORS.find((v) => v.name === "copy")!;
 
 let running: Running | undefined;
 const calls: unknown[][] = [];
+// KONZ-NASTAVA-SRV: what the route handed the action record (action, kind, subject).
+const recorded: unknown[][] = [];
+const recordTeaching: TeachingRecord = (...args) => {
+  recorded.push(args.slice(2));
+};
 let copy: () => Promise<unknown> = async () => ({ status: "not_found" });
 
 async function start(): Promise<string> {
@@ -49,13 +60,14 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: [createAssignmentCopyRoute(port)],
+    routes: [createAssignmentCopyRoute(port, recordTeaching)],
   });
   return `http://127.0.0.1:${running.port}/api/v1/teacher/assignments`;
 }
 
 afterEach(async () => {
   calls.length = 0;
+  recorded.length = 0;
   copy = async () => ({ status: "not_found" });
   await running?.close();
   running = undefined;
@@ -105,7 +117,10 @@ describe("teacher.assignment-copy.post", () => {
     if (v.response.status < 300) {
       expect(body).toEqual(v.response.body);
       expect(got.headers.get("cache-control")).toBe("no-store");
+      // The copy is a new assignment: one assignment_created on its new id.
+      expect(recorded).toEqual([["assignment_created", "assignment", v.response.body.id]]);
     } else {
+      expect(recorded).toEqual([]);
       expect(body).toEqual({ ...v.response.body, requestId: got.headers.get("x-request-id") });
     }
   });
