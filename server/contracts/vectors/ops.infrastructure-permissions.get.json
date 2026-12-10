@@ -1,0 +1,177 @@
+{
+  "route": "ops.infrastructure-permissions.get",
+  "vectors": [
+    {
+      "name": "list",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "permission": "infrastructure",
+          "grants": [
+            {
+              "permissionId": "00000000-0000-4000-8000-00000000d101",
+              "userId": "00000000-0000-4000-8000-00000000c0e1",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "grantedAt": "2026-12-10T09:00:00.000Z",
+              "inForce": true
+            },
+            {
+              "permissionId": "00000000-0000-4000-8000-00000000d102",
+              "userId": "00000000-0000-4000-8000-00000000c0a1",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a02",
+              "grantedAt": "2026-12-10T09:05:00.000Z",
+              "inForce": false
+            }
+          ],
+          "events": [
+            {
+              "eventId": "00000000-0000-4000-8000-00000000d203",
+              "action": "granted",
+              "permissionId": "00000000-0000-4000-8000-00000000d102",
+              "userId": "00000000-0000-4000-8000-00000000c0a1",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a02",
+              "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+              "at": "2026-12-10T09:05:00.000Z"
+            },
+            {
+              "eventId": "00000000-0000-4000-8000-00000000d202",
+              "action": "granted",
+              "permissionId": "00000000-0000-4000-8000-00000000d101",
+              "userId": "00000000-0000-4000-8000-00000000c0e1",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+              "at": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "eventId": "00000000-0000-4000-8000-00000000d201",
+              "action": "revoked",
+              "permissionId": "00000000-0000-4000-8000-00000000d100",
+              "userId": "00000000-0000-4000-8000-00000000c0e1",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+              "at": "2026-12-09T16:00:00.000Z"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "permission": "infrastructure",
+          "grants": [],
+          "events": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000d501"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000d502"
+        }
+      }
+    },
+    {
+      "name": "query",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        },
+        "query": {
+          "ustanova": "fak-a"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000d503"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000d504"
+        }
+      }
+    }
+  ]
+}

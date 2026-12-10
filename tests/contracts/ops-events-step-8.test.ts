@@ -128,6 +128,7 @@ import {
   createPortableRecordRouteFor,
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
+  createInfrastructurePermissionRoutesFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createProcessSummaryDetailsRouteFor,
@@ -807,6 +808,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   [
     "createNetworkToolsRoutesFor",
     () => createNetworkToolsRoutesFor(STAND_IN, { health: STAND_IN, caches: [] }),
+  ],
+  [
+    "createInfrastructurePermissionRoutesFor",
+    () => createInfrastructurePermissionRoutesFor(STAND_IN),
   ],
   ["createRetentionRouteFor", () => [createRetentionRouteFor(STAND_IN)]],
   ["createFacultyRuleRoutesFor", () => createFacultyRuleRoutesFor(STAND_IN)],

@@ -505,6 +505,18 @@ export {
   RUNNABLE_NETWORK_TOOLS,
 } from "./network-tools.ts";
 export {
+  INFRASTRUCTURE_PERMISSION,
+  INFRASTRUCTURE_PERMISSION_ACTIONS,
+  INFRASTRUCTURE_PERMISSIONS_PAGE,
+  InfrastructureGrant,
+  InfrastructurePermissionEvent,
+  infrastructurePermissionGet,
+  infrastructurePermissionRoutes,
+  opsInfrastructurePermissionsGet,
+  opsInfrastructurePermissionsPost,
+  opsInfrastructureRevocationsPost,
+} from "./infrastructure-permission.ts";
+export {
   PRACTICE_ENTRIES_MAX,
   PRACTICE_PLACEMENTS_MAX,
   PRACTICE_SIGNOFFS_MAX,

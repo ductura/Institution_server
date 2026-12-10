@@ -2076,6 +2076,37 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { confirm: true },
     },
   },
+  // SRV-DOPUSTENJE-INFRA: an administrator stands in for the operator and is the account granted.
+  "ops.infrastructure-permissions.get": {
+    request: { path: "/api/v1/ops/infrastructure-permissions", as: "administrator" },
+  },
+  "ops.infrastructure-permissions.post": {
+    request: {
+      path: "/api/v1/ops/infrastructure-permissions",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { userId: IDS.operator },
+    },
+  },
+  "ops.infrastructure-revocations.post": {
+    request: {
+      path: "/api/v1/ops/infrastructure-permissions/revocations",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { userId: IDS.operator },
+    },
+  },
+  "infrastructure.permission.get": {
+    before: [
+      {
+        path: "/api/v1/ops/infrastructure-permissions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { userId: IDS.operator },
+      },
+    ],
+    request: { path: "/api/v1/infrastructure/permission", as: "operater" },
+  },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestones`, as: "student" },

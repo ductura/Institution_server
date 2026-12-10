@@ -171,8 +171,9 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'institution.roster_import_ineligible(uuid,uuid) network_engineer_appointment reads',
         'identity.problem_report_reader() network_engineer_appointment reads',
         'identity.live_session_rows(boolean) network_engineer_appointment reads',
-        'identity.network_tool_actor() network_engineer_appointment reads'],
-  'only settings.set_value, since DAN-809 (133) the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328), which only read it, name a new table, and none names app_admin');
+        'identity.network_tool_actor() network_engineer_appointment reads',
+        'identity.infrastructure_eligible(uuid,uuid) network_engineer_appointment reads'],
+  'only settings.set_value, since DAN-809 (133) the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333), which only read it, name a new table, and none names app_admin');
 SELECT is_empty('SELECT found FROM pg_temp.dynamic_definer',
   'no SECURITY DEFINER function runs dynamic SQL');
 CREATE FUNCTION identity.test_atomic_write(p_institution uuid, p_user uuid, p_by uuid) RETURNS void
@@ -199,6 +200,7 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.problem_report_reader() network_engineer_appointment reads',
         'identity.live_session_rows(boolean) network_engineer_appointment reads',
         'identity.network_tool_actor() network_engineer_appointment reads',
+        'identity.infrastructure_eligible(uuid,uuid) network_engineer_appointment reads',
         'identity.test_atomic_write(uuid,uuid,uuid) network_engineer_appointment writes',
         'identity.test_plain_read() app_admin reads',
         'identity.test_plain_write() network_engineer_appointment writes'],

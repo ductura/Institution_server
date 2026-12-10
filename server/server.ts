@@ -117,6 +117,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
+  createInfrastructurePermissionRoutesFor,
   createOpsEventsRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
@@ -759,6 +760,14 @@ async function main(): Promise<void> {
         caches: [{ cache: "session_idle_limits", clear: () => idleMinutesFor.clear() }],
         ...(logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {}),
       }),
+      // SRV-DOPUSTENJE-INFRA: the permission infrastructure, granted and
+      // revoked by the operator behind step 8 and logged in the database;
+      // each change is also logged as operator.infrastructure_permission_changed
+      // when the logs database is set. The holder's check is a signed-in route.
+      ...createInfrastructurePermissionRoutesFor(
+        databases.main,
+        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
+      ),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.
