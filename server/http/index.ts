@@ -44,6 +44,10 @@ export {
   createConsultationRecordRoutesFor,
 } from "./consultation-records/index.ts";
 export { createEventDisputeRoutes, createEventDisputeRoutesFor } from "./event-disputes/index.ts";
+export {
+  createEventExplanationRoutes,
+  createEventExplanationRoutesFor,
+} from "./event-explanations/index.ts";
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export {
   createStudentDataExportRoutes,
@@ -678,3 +682,5 @@ export {
   type ShutdownHook,
 } from "./shutdown.ts";
 export { createStatementRoutesFor } from "./statement/index.ts";
+// KONZ-ZAPIS-SRV: the operator console's action record, for server/server.ts.
+export { actionRecorderFor } from "../log/index.ts";

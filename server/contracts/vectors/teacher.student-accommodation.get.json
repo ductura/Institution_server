@@ -20,7 +20,9 @@
           "cache-control": "no-store"
         },
         "body": {
-          "marked": true
+          "marked": true,
+          "kinds": ["screen_reader", "dyslexia"],
+          "considerations": ["long_pauses", "many_revisions"]
         }
       }
     },
@@ -43,7 +45,9 @@
           "cache-control": "no-store"
         },
         "body": {
-          "marked": false
+          "marked": false,
+          "kinds": [],
+          "considerations": []
         }
       }
     },

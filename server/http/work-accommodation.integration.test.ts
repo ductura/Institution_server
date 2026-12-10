@@ -1,6 +1,7 @@
-// The accommodation mark (F4-PM2-R08-SRV) on a real server with the real
-// pipeline, over a fake port: the success and refusal vectors of the three
-// contracts, a body that is not exactly {marked} refused before the port, the
+// The accommodation mark (F4-PM2-R08-SRV) and its kinds (NF-PRAVEDNOST) on a
+// real server with the real pipeline, over a fake port: the success and refusal
+// vectors of the four contracts, a body that is not exactly {marked} or
+// {kinds} refused before the port, the
 // port never asked for a malformed id, and 503 for an answer outside the
 // contract. The framing vectors (origin, size, stream) belong to the shared
 // layers and are covered by their own tests. All values are invented.
@@ -44,6 +45,11 @@ const ROUTES = [
   { id: "student.accommodation.get", method: "GET", path: studentPath },
   { id: "student.accommodation.put", method: "PUT", path: studentPath },
   {
+    id: "student.accommodation-kinds.put",
+    method: "PUT",
+    path: (p: Record<string, string>) => `${studentPath(p)}/kinds`,
+  },
+  {
     id: "teacher.student-accommodation.get",
     method: "GET",
     path: (p: Record<string, string>) =>
@@ -80,11 +86,13 @@ afterEach(async () => {
 
 function portAnswer(v: Vector): unknown {
   const { status, body } = v.response;
-  if (status === 200) return { kind: "ok", ...body };
+  // The port answers the mark and its kinds; the considerations are the edge's.
+  if (status === 200) return { kind: "ok", marked: body.marked, kinds: body.kinds };
   if (status === 401) return { kind: "unauthorized" };
   if (status === 403) return { kind: "forbidden" };
   if (status === 404) return { kind: "notFound" };
   if (status === 409) return { kind: "conflict" };
+  if (status === 422) return { kind: "invalidInput" };
   return { kind: "unavailable" };
 }
 
@@ -125,9 +133,14 @@ describe("the mark", () => {
     });
 
   it("each port call gets only the token and the ids from the path, in lower case", async () => {
-    reply = async () => ({ kind: "ok", marked: true });
+    reply = async () => ({ kind: "ok", marked: true, kinds: [] });
     const base = await start();
     await put(base, ID.toUpperCase(), '{"marked":true}');
+    await fetch(`${base}/student/assignments/${ID.toUpperCase()}/accommodation/kinds`, {
+      method: "PUT",
+      headers: student,
+      body: '{"kinds":["dyslexia","dictation"]}',
+    });
     await fetch(`${base}/student/assignments/${ID}/accommodation`, { headers: student });
     await fetch(
       `${base}/teacher/assignments/${ID}/students/${STUDENT.toUpperCase()}/accommodation`,
@@ -137,6 +150,8 @@ describe("the mark", () => {
     );
     expect(calls).toEqual([
       ["set", TOKEN, ID, true],
+      // The kinds go to the database as sent: it orders them and refuses a repeat.
+      ["set", TOKEN, ID, true, ["dyslexia", "dictation"]],
       ["readOwn", TOKEN, ID],
       ["read", TOKEN, ID, STUDENT],
     ]);
@@ -146,15 +161,75 @@ describe("the mark", () => {
     ["a text value", '{"marked":"da"}'],
     ["a reason", '{"marked":true,"reason":"x"}'],
     ["no value", "{}"],
+    ["kinds on the mark", '{"marked":true,"kinds":["dictation"]}'],
   ])("a body with %s is 422 and the port is not asked", async (_name, body) => {
     const base = await start();
     expect((await put(base, ID, body)).status).toBe(422);
     expect(calls).toEqual([]);
   });
 
+  it.each([
+    ["an unknown kind", '{"kinds":["diagnosis"]}'],
+    ["a reason", '{"kinds":[],"reason":"x"}'],
+    ["a mark", '{"kinds":[],"marked":false}'],
+    [
+      "five kinds",
+      '{"kinds":["dictation","screen_reader","dyslexia","non_native_language","dictation"]}',
+    ],
+    ["a text instead of a list", '{"kinds":"dictation"}'],
+    ["no list", "{}"],
+  ])("a kinds body with %s is 422 and the port is not asked", async (_name, body) => {
+    const base = await start();
+    const got = await fetch(`${base}/student/assignments/${ID}/accommodation/kinds`, {
+      method: "PUT",
+      headers: student,
+      body,
+    });
+    expect(got.status).toBe(422);
+    expect(calls).toEqual([]);
+  });
+
+  it("answers the kinds with the signals they explain, for every reader", async () => {
+    reply = async () => ({ kind: "ok", marked: true, kinds: ["dictation", "non_native_language"] });
+    const base = await start();
+    const expected = {
+      marked: true,
+      kinds: ["dictation", "non_native_language"],
+      considerations: ["large_insertions", "uniform_rhythm", "long_pauses", "many_revisions"],
+    };
+    for (const got of [
+      await fetch(`${base}/student/assignments/${ID}/accommodation`, { headers: student }),
+      await fetch(`${base}/teacher/assignments/${ID}/students/${STUDENT}/accommodation`, {
+        headers: student,
+      }),
+      await put(base, ID, '{"marked":true}'),
+    ]) {
+      expect(got.status).toBe(200);
+      expect(await got.json()).toEqual(expected);
+    }
+  });
+
   it("a malformed id is refused without the port", async () => {
     const base = await start();
     expect((await put(base, "nije-uuid", '{"marked":true}')).status).toBe(403);
+    expect(
+      (
+        await fetch(`${base}/student/assignments/nije-uuid/accommodation/kinds`, {
+          method: "PUT",
+          headers: student,
+          body: '{"kinds":["diagnosis"]}',
+        })
+      ).status,
+    ).toBe(422);
+    expect(
+      (
+        await fetch(`${base}/student/assignments/nije-uuid/accommodation/kinds`, {
+          method: "PUT",
+          headers: student,
+          body: '{"kinds":["dictation"]}',
+        })
+      ).status,
+    ).toBe(403);
     expect(
       (await fetch(`${base}/student/assignments/nije-uuid/accommodation`, { headers: student }))
         .status,
@@ -169,8 +244,12 @@ describe("the mark", () => {
     expect(calls).toEqual([]);
   });
 
-  it("an answer outside the contract is 503, never sent", async () => {
-    reply = async () => ({ kind: "ok", marked: "da" });
+  it.each([
+    ["a text mark", { kind: "ok", marked: "da", kinds: [] }],
+    ["an unknown kind", { kind: "ok", marked: true, kinds: ["diagnosis"] }],
+    ["no kinds", { kind: "ok", marked: true }],
+  ])("an answer with %s is 503, never sent", async (_name, answer) => {
+    reply = async () => answer;
     const base = await start();
     const got = await fetch(`${base}/student/assignments/${ID}/accommodation`, {
       headers: student,

@@ -861,6 +861,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7205801182",
   },
+  // NF-PRAVEDNOST (Ductus#2064): the student sets the kinds of the accommodation of their own work.
+  "app/api/student/assignments/[assignmentId]/accommodation/kinds/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7598047430",
+  },
   // SRV-ED-PROFIL-ALATI (ED-CIJELI B64, Ductus#2063 c.7391293641): the extra editor tools of an
   // assignment's profile, set by its teacher and read by its student; Ductus has no such routes.
   "app/api/teacher/assignments/[assignmentId]/profile-tools/route.ts": {
@@ -1587,6 +1592,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/event-disputes/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7070817702",
+  },
+  // NF-STUDENT-OBJASNJENJE (Ductus#2064 c.7598045933): the student's context to any timeline event or checkpoint, append-only with a trail; Ductus has no such route.
+  "app/api/works/[documentId]/event-explanations/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7598045933",
   },
   // SRV-2001 (Ductus#2052; phase 3 web-server alignment): the faculty rules of an institution, read and published by its administrator; Ductus has no such route.
   "app/api/institution/faculty-rules/route.ts": {

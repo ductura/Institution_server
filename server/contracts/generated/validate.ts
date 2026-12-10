@@ -2446,6 +2446,23 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['beforeId'] !== undefined ? ((typeof value['beforeId'] === 'string')) : true)
     )
   }),
+  "student.accommodation-kinds.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.accommodation-kinds.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['kinds']) &&
+      value['kinds'].length <= 4 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'dictation')) || ((value === 'screen_reader')) || ((value === 'dyslexia')) || ((value === 'non_native_language')))))) { return false }; return true; })(value['kinds']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "student.accommodation.get:params": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -5915,6 +5932,44 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['text'] === 'string') &&
       local1.test(value['text']) &&
       Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "work.event-explanations.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.event-explanations.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.event-explanations.post:body": (() => {
+  const local0 = /^[a-z][a-z0-9_.:/-]{0,127}$/;
+  const local1 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,1000}(?![\s\S])/;
+  const local2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['eventId'] === 'string') &&
+      local0.test(value['eventId']) &&
+      (((value['context'] === 'own_notes')) || ((value['context'] === 'dictated')) || ((value['context'] === 'own_earlier_text')) || ((value['context'] === 'moved_within_work')) || ((value['context'] === 'other'))) &&
+      (value['text'] !== undefined ? ((((typeof value['text'] === 'string') && local1.test(value['text'])) || ((value['text'] === null)))) : true) &&
+      (value['supersedes'] !== undefined ? ((((typeof value['supersedes'] === 'string') && local2.test(value['supersedes'])) || ((value['supersedes'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['eventId', 'context', 'text', 'supersedes'].includes(key))
     )
   }
   })(),

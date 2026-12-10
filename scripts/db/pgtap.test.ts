@@ -33,6 +33,7 @@ test("every database has a pgTAP directory with at least one test file, which pg
       "db/logs/tests/030-metric-sample.sql",
       "db/logs/tests/040-operator-log.sql",
       "db/logs/tests/050-log-owner-separation.sql",
+      "db/logs/tests/060-action-record.sql",
     ],
     legal: ["db/legal/tests/010-legal-text-version.sql"],
   };

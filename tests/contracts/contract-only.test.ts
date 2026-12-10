@@ -97,6 +97,7 @@ import {
   createRevisionRequestsRouteFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
+  createEventExplanationRoutesFor,
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
@@ -643,12 +644,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createPilotMetricsRouteFor(NO_ACTOR).contract.id],
   },
   {
-    call: "...createSessionsLiveRoutesFor(\n        databases.main,",
+    call: "...createSessionsLiveRoutesFor(databases.main, consoleLog)",
     ids: ["ops.sessions-live.get", "institution.sessions-live.get"],
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
-    call: "...createAppStateRoutesFor(\n        databases.main,",
+    call: "...createAppStateRoutesFor(databases.main, consoleLog)",
     ids: ["platform.app-state.get", "ops.app-state.get", "ops.app-state.put"],
     routes: () => createAppStateRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
@@ -991,6 +992,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createEventDisputeRoutesFor(databases.main)",
     ids: ["work.event-disputes.get", "work.event-disputes.post"],
     routes: () => createEventDisputeRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "...createEventExplanationRoutesFor(databases.main)",
+    ids: ["work.event-explanations.get", "work.event-explanations.post"],
+    routes: () => createEventExplanationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createNotificationsRoutesFor(databases.main, reminderCooldown)",
@@ -1587,6 +1593,8 @@ describe("routes the entry point mounts itself", () => {
       "work.consultation-confirmation.post",
       "work.event-disputes.get",
       "work.event-disputes.post",
+      "work.event-explanations.get",
+      "work.event-explanations.post",
       "notifications.list.get",
       "notifications.returned-for-revision.list.get",
       "notifications.messages-and-slots.list.get",

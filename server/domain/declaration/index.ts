@@ -58,3 +58,13 @@ export {
   type DeclarationFormFile,
   type FormFileParse,
 } from "./form.ts";
+export {
+  EVENT_EXPLANATION_CONTEXTS,
+  MAX_EVENT_EXPLANATION_CODE_POINTS,
+  isEventExplanationContext,
+  isEventExplanationEventId,
+  isEventExplanationText,
+  parseEventExplanationBody,
+  type EventExplanationContext,
+  type EventExplanationInput,
+} from "./event-explanation.ts";
