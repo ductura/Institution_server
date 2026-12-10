@@ -107,7 +107,10 @@ export const COURSE_ANNOUNCEMENT_HANDLERS: Handlers = {
   "teacher.course-announcements.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     const course = findCourse(state, params.courseId);
-    if (course === undefined) return { error: "not_found" };
+    // Another's is the same as none: without a relation to the course, 404; a member of the
+    // course without the right to post, 403.
+    if (course === undefined || !(inTeam(course, account) || isOpenStudent(course, account)))
+      return { error: "not_found" };
     const groupId = body.groupId ?? null;
     if (groupId === null) {
       if (!teachesCourse(course, account)) return { error: "forbidden" };

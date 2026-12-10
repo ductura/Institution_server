@@ -2914,8 +2914,8 @@ FROM (VALUES
 ) AS c (actor, course, material, result);
 
 -- 1i2e. NF-N-OBJAVA-SRV: announcements of a course (institution.course_announcement) only through
--- its definers. The holder or a teacher of the course itself posts to the whole course; anyone else
--- of the institution is ZD403, a course outside it ZD404. The holder or the teaching team reads every
+-- its definers. The holder or a teacher of the course itself posts to the whole course; a student of
+-- the course is ZD403, anyone without a relation to it (another's is the same as none) ZD404. The holder or the teaching team reads every
 -- announcement; an open student member reads the course's (and their group's); anyone else, the
 -- administrator included, is ZD404. The rest is in 336-course-announcement.sql.
 SELECT is(
@@ -2924,8 +2924,8 @@ SELECT is(
     c.course)), ':', 1),
   c.result, format('NF-N-OBJAVA-SRV: %s posts to %s: %s', c.actor, c.course, c.result))
 FROM (VALUES
-  ('vesna', 'k1', 'true'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
-  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('vesna', 'k1', 'true'), ('marko', 'k1', 'ZD404'), ('iva', 'k1', 'ZD404'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD404'), ('nina', 'k1', 'ZD404'), ('tomo', 'k1', 'ZD404'),
   ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('vesna', 'nobody', 'ZD404'),
   ('petra', 'k3', 'true')
 ) AS c (actor, course, result);

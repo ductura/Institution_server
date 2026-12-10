@@ -113,10 +113,20 @@ SELECT ok(NOT (pg_temp.titles('dora', 'student') ~ 'Seminar grupe'), 'Dora, outs
 SELECT is((SELECT count(*)::int FROM institution.notification
             WHERE kind = 'course_announcement' AND target_id = pg_temp.id('ag')), 1, 'only the group student is told');
 SELECT is(pg_temp.post('vesna', 'k1', '{g2}', 'Tuđa grupa', 'Tekst.'), 'ZD404', 'a group of another course is not found');
+SELECT is(pg_temp.post('vesna', 'k2', 'NULL', 'Tuđi kolegij', 'Tekst.'), 'ZD404',
+  'a teacher of another course of the same institution reads no such course');
+SELECT is(pg_temp.post('boris', 'k1', 'NULL', 'Bez odnosa', 'Tekst.'), 'ZD404', 'a student in no course reads no such course');
 SELECT is(pg_temp.post('vesna', 'k1', quote_literal(pg_temp.id('nobody')), 'Nema grupe', 'Tekst.'), 'ZD404',
   'an unknown group is not found');
 SELECT is(pg_temp.post('ana', 'k1', '{g1}', 'Student', 'Tekst.'), 'ZD403', 'a student posts to no group');
-SELECT is(pg_temp.post('iva', 'k1', '{g1}', 'Administrator', 'Tekst.'), 'ZD403', 'an administrator posts to no group');
+SELECT is(pg_temp.post('iva', 'k1', '{g1}', 'Administrator', 'Tekst.'), 'ZD404',
+  'an administrator has no relation to the course: posting to a group is not found');
+SELECT is(pg_temp.post('iva', 'k1', 'NULL', 'Administrator', 'Tekst.'), 'ZD404',
+  'nor to the whole course: another''s is the same as none');
+SELECT is(pg_temp.post('marko', 'k2', '{g1}', 'Kroz drugi kolegij', 'Tekst.'), 'ZD404',
+  'a group of K1 through K2 is not found');
+SELECT is(pg_temp.post('ana', 'k1', 'NULL', 'Student', 'Tekst.'), 'ZD403',
+  'a student of the course has a relation but posts nothing');
 SELECT is(pg_temp.post('petra', 'k1', '{g1}', 'Druga ustanova', 'Tekst.'), 'ZD404',
   'a teacher of another institution reads no such course');
 

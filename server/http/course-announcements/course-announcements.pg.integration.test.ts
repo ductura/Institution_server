@@ -165,11 +165,14 @@ it("a teacher's announcement reaches exactly its audience, and tells them once",
       ]);
       expect((await read("student", "E", K1, `?before=${second.announcementId}`)).status).toBe(404);
 
-      // 6. Posting without the relation: a student, another course's teacher and a foreign group
-      // are refused and write nothing; bad input is 422.
+      // 6. Posting: a student of the course has a relation without the right (403); another
+      // course's teacher, the administrator, an outsider and a foreign group have none and read
+      // 404 (another's is the same as none). Nothing is written; bad input is 422.
       expect((await send("D", K1, { title: "T", body: "x" })).status).toBe(403);
-      expect((await send("B", K1, { title: "T", body: "x" })).status).toBe(403);
-      expect((await send("A", K2, { title: "T", body: "x" })).status).toBe(403);
+      expect((await send("B", K1, { title: "T", body: "x" })).status).toBe(404);
+      expect((await send("C", K1, { title: "T", body: "x" })).status).toBe(404);
+      expect((await send("F", K1, { title: "T", body: "x" })).status).toBe(404);
+      expect((await send("A", K2, { title: "T", body: "x" })).status).toBe(404);
       expect(
         (
           await send("A", K1, {

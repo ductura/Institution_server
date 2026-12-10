@@ -111822,7 +111822,7 @@
   },
   {
     "route": "teacher.course-announcements.post",
-    "name": "forbidden-no-relation",
+    "name": "forbidden-group-teacher-to-course",
     "request": {
       "params": {
         "courseId": "00000000-0000-4000-8000-0000000000c1"
@@ -112050,13 +112050,13 @@
       }
     },
     "response": {
-      "status": 422,
+      "status": 404,
       "contentType": "application/json",
       "body": {
-        "error": "invalid_input",
-        "code": "invalid_input",
-        "messageKey": "errors.invalidInput",
-        "status": 422,
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
         "requestId": "00000000-0000-4000-8000-000001900111"
       }
     }

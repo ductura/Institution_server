@@ -144,6 +144,11 @@ describe("course announcements", () => {
     const admin = await signIn(state, "administrator");
     expect((await send(state, TEACHER_PATH, { headers: admin })).status).toBe(404);
     expect((await send(state, STUDENT_PATH, { headers: admin })).status).toBe(404);
+    // Posting: a student of the course is a member without the right (403); the administrator
+    // and a student of no course have no relation to it (404, another's is the same as none).
+    expect((await post({ ...student, ...ORIGIN })).status).toBe(403);
+    expect((await post({ ...admin, ...ORIGIN })).status).toBe(404);
+    expect((await post({ ...stranger, ...ORIGIN })).status).toBe(404);
   });
 
   it("tells the student in the notification list, which read marks", async () => {

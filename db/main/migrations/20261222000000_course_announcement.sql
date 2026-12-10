@@ -31,8 +31,9 @@
 -- fails the post (C-42): the insert runs in its own subtransaction.
 --
 -- Bounds: 50 announcements a course in 24 hours (the notice to every student must not be a flood).
--- Errors carry no input: ZD401 no session, ZD403 no relation for posting, ZD404 no course, group or
--- cursor, ZD422 invalid input or a bound reached.
+-- Errors carry no input: ZD401 no session, ZD403 a relation to the course without the right to post,
+-- ZD404 no relation to the course (another's is the same as none), no group or cursor, ZD422 invalid
+-- input or a bound reached.
 --
 -- Contract: the kind is NOT added to notifications.list.get nor to the contract's muted kinds (a
 -- wider response enum breaks clients, contracts:breaking; notification_kind_order names it, at the
@@ -169,19 +170,22 @@ DECLARE
   v_user uuid;
   v_institution uuid;
   v_row institution.course_announcement;
+  v_relation text;
 BEGIN
   SELECT r.user_id, r.institution_id INTO v_user, v_institution FROM institution.require_actor() r;
+  -- Another's is the same as none (ZD404): anyone without a relation to the course (an
+  -- administrator, a teacher of another course, another institution's, an unknown or a null course).
+  -- A student of the course, or a teacher of only a seminar group posting to the whole course, has a
+  -- relation but no right to post: ZD403.
+  v_relation := institution.course_page_relation(v_user, p_course_id);
+  IF v_relation IS NULL THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
   IF p_group_id IS NULL THEN
-    -- ZD404 for a course outside the user's institution, ZD403 for anyone but the holder or a
-    -- teacher of the course itself.
+    -- ZD403 for anyone but the holder or a teacher of the course itself.
     PERFORM institution.course_rules_role(v_user, p_course_id);
   ELSE
-    IF p_course_id IS NULL OR NOT EXISTS (
-         SELECT 1 FROM institution.course c
-          WHERE c.id = p_course_id AND c.institution_id = v_institution) THEN
-      RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
-    END IF;
-    IF institution.course_page_relation(v_user, p_course_id) IS DISTINCT FROM 'teacher' THEN
+    IF v_relation <> 'teacher' THEN
       RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
     END IF;
     -- Only the teaching team learns whether a group exists.
