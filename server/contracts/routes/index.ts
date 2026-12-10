@@ -507,6 +507,18 @@ export {
   RUNNABLE_NETWORK_TOOLS,
 } from "./network-tools.ts";
 export {
+  INFRASTRUCTURE_PERMISSION,
+  INFRASTRUCTURE_PERMISSION_ACTIONS,
+  INFRASTRUCTURE_PERMISSIONS_PAGE,
+  InfrastructureGrant,
+  InfrastructurePermissionEvent,
+  infrastructurePermissionGet,
+  infrastructurePermissionRoutes,
+  opsInfrastructurePermissionsGet,
+  opsInfrastructurePermissionsPost,
+  opsInfrastructureRevocationsPost,
+} from "./infrastructure-permission.ts";
+export {
   PRACTICE_ENTRIES_MAX,
   PRACTICE_PLACEMENTS_MAX,
   PRACTICE_SIGNOFFS_MAX,
@@ -535,3 +547,20 @@ export {
   peerReviewRoutes,
   studentPeerReviewPost,
 } from "./peer-review.ts";
+// SRV-STANJE-APP: the application switch, read by anyone, switched by an operator.
+export {
+  APP_STATE_CACHE_MS,
+  APP_STATE_CHANGES_PAGE,
+  APP_STATE_MESSAGE_MAX,
+  APP_STATE_REASON_MAX,
+  APP_STATE_REASON_MIN,
+  APP_STATES,
+  AppStateChange,
+  AppStateInput,
+  appStateGet,
+  appStateRoutes,
+  type AppStateValue,
+  opsAppStateGet,
+  opsAppStatePut,
+  PublicAppState,
+} from "./stanje-app.ts";

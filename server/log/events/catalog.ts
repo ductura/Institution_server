@@ -277,6 +277,22 @@ export const EVENT_CATALOG = {
       returned: int(0, 100),
     },
   },
+  // SRV-DOPUSTENJE-INFRA: the operator granted or revoked the permission
+  // infrastructure (identity.infrastructure_permission, logged in
+  // audit.infrastructure_permission_event). The operator is no account kind,
+  // so the record says anonymous, as operator.sessions_viewed; operatorId
+  // names the operator's account, userId the account it is about,
+  // institutionId that account's institution. Only a change is recorded.
+  "operator.infrastructure_permission_changed": {
+    actors: ANONYMOUS,
+    fields: {
+      action: code("granted", "revoked"),
+      institutionId: ID,
+      userId: ID,
+      operatorId: ID,
+      permissionId: ID,
+    },
+  },
   // Metrics.
   "metrics.collected": {
     actors: ANONYMOUS,

@@ -25,6 +25,7 @@ import {
   institutionBrandingRoutes,
   pilotMetricsGet,
   sessionsLiveRoutes,
+  appStateRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -148,6 +149,7 @@ import {
   practiceJournalRoutes,
   addinLinkRoutes,
   networkToolsRoutes,
+  infrastructurePermissionRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -171,6 +173,15 @@ export {
   networkToolRunsPost,
   networkToolsGet,
   RUNNABLE_NETWORK_TOOLS,
+} from "./routes/index.ts";
+// SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
+export {
+  INFRASTRUCTURE_PERMISSION,
+  INFRASTRUCTURE_PERMISSIONS_PAGE,
+  infrastructurePermissionGet,
+  opsInfrastructurePermissionsGet,
+  opsInfrastructurePermissionsPost,
+  opsInfrastructureRevocationsPost,
 } from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
@@ -252,6 +263,22 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsEventsGet, opsStatus } from "./routes/index.ts";
+// SRV-STANJE-APP: the application switch, for server/http/stanje-app.
+export {
+  APP_STATE_CACHE_MS,
+  APP_STATE_CHANGES_PAGE,
+  APP_STATE_MESSAGE_MAX,
+  APP_STATE_REASON_MAX,
+  APP_STATE_REASON_MIN,
+  APP_STATES,
+  AppStateChange,
+  AppStateInput,
+  appStateGet,
+  type AppStateValue,
+  opsAppStateGet,
+  opsAppStatePut,
+  PublicAppState,
+} from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
 export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";
@@ -530,6 +557,7 @@ export const ROUTES: readonly RouteContract[] = [
   courseAggregateGet,
   pilotMetricsGet,
   ...sessionsLiveRoutes,
+  ...appStateRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,
@@ -624,6 +652,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...practiceJournalRoutes,
   ...addinLinkRoutes,
   ...networkToolsRoutes,
+  ...infrastructurePermissionRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,

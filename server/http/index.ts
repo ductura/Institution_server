@@ -82,6 +82,11 @@ export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export { createPilotMetricsRouteFor } from "./pilot-metrics/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
+export {
+  createInfrastructurePermissionRoutes,
+  createInfrastructurePermissionRoutesFor,
+} from "./infrastructure-permission/index.ts";
+export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {

@@ -1258,6 +1258,13 @@ export {
   type NetworkToolTrail,
 } from "./network-tools/index.ts";
 export {
+  createInfrastructurePermissions,
+  type InfrastructureEventRow,
+  type InfrastructureGrantRow,
+  type InfrastructurePermissionAction,
+  type InfrastructurePermissions,
+} from "./infrastructure-permission/index.ts";
+export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,
   LIVE_SESSIONS_PAGE,
@@ -1269,6 +1276,16 @@ export {
   type LiveSessionsRead,
   type LiveSessionsReader,
 } from "./sessions-live/index.ts";
+export {
+  APP_STATE_LOG_LIMIT,
+  APP_STATE_VALUES,
+  createAppStateStore,
+  type AppStateLogResult,
+  type AppStateLogRow,
+  type AppStateRead,
+  type AppStateStore,
+  type AppStateSwitchResult,
+} from "./stanje-app/index.ts";
 export {
   classesAwaitingDecision,
   createRetentionDryRunReader,

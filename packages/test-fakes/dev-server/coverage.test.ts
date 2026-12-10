@@ -2096,6 +2096,37 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { confirm: true },
     },
   },
+  // SRV-DOPUSTENJE-INFRA: an administrator stands in for the operator and is the account granted.
+  "ops.infrastructure-permissions.get": {
+    request: { path: "/api/v1/ops/infrastructure-permissions", as: "administrator" },
+  },
+  "ops.infrastructure-permissions.post": {
+    request: {
+      path: "/api/v1/ops/infrastructure-permissions",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { userId: IDS.operator },
+    },
+  },
+  "ops.infrastructure-revocations.post": {
+    request: {
+      path: "/api/v1/ops/infrastructure-permissions/revocations",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { userId: IDS.operator },
+    },
+  },
+  "infrastructure.permission.get": {
+    before: [
+      {
+        path: "/api/v1/ops/infrastructure-permissions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { userId: IDS.operator },
+      },
+    ],
+    request: { path: "/api/v1/infrastructure/permission", as: "operater" },
+  },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestones`, as: "student" },
@@ -3378,6 +3409,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "platform.app-state.get": { request: { path: "/api/v1/app-state" } },
+  "ops.app-state.get": { request: { path: "/api/v1/ops/app-state", as: "administrator" } },
+  "ops.app-state.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/ops/app-state",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { state: "stopped", reason: "Planirano održavanje", message: "Vraćamo se uskoro." },
+    },
+  },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {

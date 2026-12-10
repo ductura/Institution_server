@@ -965,6 +965,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7569271017",
   },
+  // SRV-DOPUSTENJE-INFRA (Daniel 10. 12. 2026.): the permission infrastructure,
+  // granted and revoked by the operator, and the holder's check; no Ductus route.
+  "app/api/ops/infrastructure-permissions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
+  "app/api/ops/infrastructure-permissions/revocations/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
+  "app/api/infrastructure/permission/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
   // SRV-1906 (plan P-D6): the operator's pilot numbers; no Ductus route.
   "app/api/ops/pilot-metrics/route.ts": {
     methods: ["GET"],
@@ -979,6 +993,16 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/sessions/live/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
+  },
+  // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
+  // switch, read by anyone and switched by an operator; no Ductus route.
+  "app/api/app-state/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592320079",
+  },
+  "app/api/ops/app-state/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592320079",
   },
   // NF-O-VERZIJA-SRV (Ductus#2064): the operator's read of the build and its
   // release; no Ductus route.

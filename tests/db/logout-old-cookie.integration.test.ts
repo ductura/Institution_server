@@ -150,6 +150,8 @@ import {
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
+  createInfrastructurePermissionRoutesFor,
+  createAppStateRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
@@ -2405,6 +2407,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-STANJE-APP: step 8 lets every account through here, but the database
+  // itself checks the operator (identity.platform_operator) and the actor is
+  // not on it, so a live session is 403 and the old cookie still 401.
+  "ops.app-state.get": {
+    method: "GET",
+    path: "/api/v1/ops/app-state",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.app-state.put": {
+    method: "PUT",
+    path: "/api/v1/ops/app-state",
+    body: () => ({ state: "stopped", reason: "Provjera odjave." }),
+    live: 403,
+  },
   // DAN-843-2: the log is an empty stub (MOUNTED below); the route asks the
   // main database whether the session is live, so the old cookie is its 401.
   "ops.events.get": {
@@ -2917,6 +2934,30 @@ const SESSION_ROUTES = {
   "support.problem-report-status.post": {
     path: "/api/v1/problem-reports/PR-0A1B2C3D4E/status",
     body: () => ({ status: "resolved" }),
+    live: 403,
+  },
+  // SRV-DOPUSTENJE-INFRA: a live session that is no operator lists, grants and
+  // revokes nothing, and without a grant in force the holder's check is 403.
+  "ops.infrastructure-permissions.get": {
+    method: "GET",
+    path: "/api/v1/ops/infrastructure-permissions",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.infrastructure-permissions.post": {
+    path: "/api/v1/ops/infrastructure-permissions",
+    body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
+  "ops.infrastructure-revocations.post": {
+    path: "/api/v1/ops/infrastructure-permissions/revocations",
+    body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
+  "infrastructure.permission.get": {
+    method: "GET",
+    path: "/api/v1/infrastructure/permission",
+    body: () => undefined,
     live: 403,
   },
   // MI-ALATI-SRV: a live session without a network engineer appointment
@@ -3821,6 +3862,8 @@ const FACTORIES = [
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
+  "createInfrastructurePermissionRoutesFor",
+  "createAppStateRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
@@ -4039,6 +4082,10 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
+  // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
+  ...createInfrastructurePermissionRoutesFor(databases.main),
+  // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
+  ...createAppStateRoutesFor(databases.main),
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
@@ -4335,6 +4382,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-report-status.post" ||
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
+        id === "infrastructure.permission.get" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||
         id === "course.aggregate.get" ||
