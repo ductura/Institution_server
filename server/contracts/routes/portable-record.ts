@@ -41,4 +41,37 @@ export const studentPortableRecordGet = defineRoute({
   ],
 });
 
-export const portableRecordRoutes = [studentPortableRecordGet] as const;
+// NF-S-EVID-IZVOZ-SRV (PRODUCT §6 Student 11): the student exports their own
+// evidence at any time, before a submission too, in the form of the portable
+// record: a deterministic ZIP whose manifest names every file with its
+// SHA-256, checked offline with scripts/evidence-verify. It is not a
+// submission and says so. Only the evidence class goes in (PRODUCT §5 rule 4,
+// §9): segments with whole-minute times, never the per-change timing class
+// or the student's own history of the work (rule 7).
+export const studentEvidenceExportGet = defineRoute({
+  id: "student.evidence-export.get",
+  method: "GET",
+  path: "/api/v1/student/works/{documentId}/evidence-export",
+  inventory: "app/api/student/works/[documentId]/evidence-export/route.ts",
+  access: "student_owner",
+  summary:
+    "Download the evidence of the caller's own work up to its last confirmed revision (the last segment whose receipt is signed) as application/zip (evidencija-rada.zip), at any time and before a submission too. It is not a submission: manifest.json (format ductura.evidence-export.v1) says submission false and procitaj-me.txt says so in words, with what the hash and the signatures do and do not show. manifest.json names every other file with its size and SHA-256: paket.json (the chain package of scripts/evidence-verify --chain, format ductura-evidence-chain-v1), odsjecak-NNNNN.json (the stored bytes of each segment in chain order: its events with their author source, pastes, imports and AI transfers, and its device times to the whole minute), potvrda-NNNNN.json (the signed receipt v2 of each segment, the minute the server accepted it), kljucevi-potvrda.json (the receipt keys of the work's evidence domain), napomene.json (the student's explanations of events, to the minute) and, when the record does not start at a revision 0, dokument-0.json. No per-change time, live view or own history of the work is included. The same record gives the same bytes; X-Content-SHA256 is the SHA-256 of the ZIP. Another's, an unknown or a malformed work returns 404, also for a teacher of the work.",
+  request: {
+    params: closed({ documentId: Type.String({ minLength: 1, maxLength: 256 }) }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "ZIP bytes (application/zip); the contract format has no binary body",
+      headers: ["content-disposition", "cache-control", "x-content-sha256"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const portableRecordRoutes = [studentPortableRecordGet, studentEvidenceExportGet] as const;
