@@ -246,6 +246,7 @@ export { webauthnRoutes } from "./webauthn.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
 export { consultationRecordsRoutes } from "./consultation-records.ts";
 export { eventDisputesRoutes } from "./event-disputes.ts";
+export { eventExplanationsRoutes } from "./event-explanations.ts";
 export { teacherSourcesRoutes } from "./teacher-sources.ts";
 export { teacherWorkRoutes } from "./teacher-work.ts";
 export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
