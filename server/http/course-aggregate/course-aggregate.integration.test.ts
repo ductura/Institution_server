@@ -28,6 +28,18 @@ beforeEach(() => {
   query.mockReset();
 });
 
+// The reader runs the aggregate query, then (for an available course) the insights query.
+const insightsSql = (sql: unknown) => String(sql).includes("read_work_milestone_states");
+const insightsOut = (sql: unknown) => String(sql).includes("current_setting('ductus.insights'");
+function mockCourse(main: unknown, insights: unknown[] = []) {
+  query.mockImplementation(async (_token: string, sql: string) => {
+    if (insightsOut(sql)) return { rows: [{ insights: JSON.stringify(insights) }] };
+    if (insightsSql(sql) || String(sql).includes("set_config")) return { rows: [] };
+    return { rows: [main] };
+  });
+}
+const EMPTY_INSIGHTS = { milestones: [], timeDistribution: { status: "suppressed" } };
+
 function get(path = PATH, headers: Record<string, string> = { cookie: COOKIE }) {
   return fetch(`http://127.0.0.1:${server.port}${path}`, { headers });
 }
@@ -49,18 +61,14 @@ it.each([
 ] as const)(
   "protects the partition (%i, %i, %i)",
   async (notStarted, inProgress, submitted, hidden) => {
-    query.mockResolvedValue({
-      rows: [
-        {
-          status: "ok",
-          covered: true,
-          notStarted,
-          inProgress,
-          submitted,
-          studentId: "izmisljeni-student",
-          name: "Izmišljeno ime",
-        },
-      ],
+    mockCourse({
+      status: "ok",
+      covered: true,
+      notStarted,
+      inProgress,
+      submitted,
+      studentId: "izmisljeni-student",
+      name: "Izmišljeno ime",
     });
     const response = await get();
     expect(response.status).toBe(200);
@@ -73,9 +81,11 @@ it.each([
             started: inProgress + submitted,
             submitted,
             stages: { notStarted, inProgress, submitted },
+            insights: EMPTY_INSIGHTS,
           },
     );
-    expect(query).toHaveBeenCalledExactlyOnceWith(TOKEN, expect.any(String), [ID]);
+    expect(query).toHaveBeenCalledWith(TOKEN, expect.any(String), [ID]);
+    expect(query.mock.calls.filter(([, sql]) => insightsSql(sql))).toHaveLength(1);
   },
 );
 
@@ -117,3 +127,107 @@ it.each([
     expect(query).not.toHaveBeenCalled();
   },
 );
+
+const row = (over: Record<string, unknown>) => ({
+  assignmentId: "00000000-0000-4000-8000-0000000000c1",
+  id: "00000000-0000-4000-8000-0000000000b1",
+  position: 1,
+  title: "Izmišljena kontrolna točka",
+  students: 10,
+  onTime: 5,
+  late: 5,
+  notSubmitted: 0,
+  revised: 5,
+  earlier: 2,
+  lastTwoDays: 3,
+  afterDue: 5,
+  ...over,
+});
+const OK = { status: "ok", covered: true, notStarted: 0, inProgress: 5, submitted: 5 };
+
+it("publishes milestone sums and the time distribution without any student field", async () => {
+  mockCourse(OK, [
+    row({ earlier: 5, lastTwoDays: 0 }),
+    row({ position: 2, earlier: 5, lastTwoDays: 0 }),
+  ]);
+  const body = (await (await get()).json()) as { insights: unknown };
+  expect(body.insights).toEqual({
+    milestones: [1, 2].map((position) => ({
+      assignmentId: "00000000-0000-4000-8000-0000000000c1",
+      position,
+      title: "Izmišljena kontrolna točka",
+      timing: { status: "available", onTime: 5, late: 5, notSubmitted: 0 },
+      revision: { status: "available", students: 5, ofStudents: 10 },
+    })),
+    timeDistribution: { status: "available", earlier: 10, lastTwoDays: 0, afterDue: 10 },
+  });
+});
+
+it("suppresses a milestone block with a small nonempty cell and keeps it out of the total", async () => {
+  mockCourse(OK, [
+    row({ onTime: 7, late: 3, revised: 2, earlier: 5, lastTwoDays: 2, afterDue: 3 }),
+    row({ position: 2, earlier: 5, lastTwoDays: 0 }),
+  ]);
+  const { insights } = (await (await get()).json()) as {
+    insights: { milestones: { timing: unknown; revision: unknown }[]; timeDistribution: unknown };
+  };
+  expect(insights.milestones[0]!.timing).toEqual({ status: "suppressed" });
+  expect(insights.milestones[0]!.revision).toEqual({ status: "suppressed" });
+  expect(insights.timeDistribution).toEqual({
+    status: "available",
+    earlier: 5,
+    lastTwoDays: 0,
+    afterDue: 5,
+  });
+});
+
+it("hides a milestone whose cohort differs from the course by one to four students", async () => {
+  mockCourse(OK, [row({ students: 8, onTime: 8, late: 0, notSubmitted: 0, revised: 0 })]);
+  const { insights } = (await (await get()).json()) as {
+    insights: { milestones: { timing: unknown; revision: unknown }[] };
+  };
+  expect(insights.milestones[0]).toMatchObject({
+    timing: { status: "suppressed" },
+    revision: { status: "suppressed" },
+  });
+});
+
+it("keeps the basic counts when the milestone reader leaves no insights", async () => {
+  mockCourse(OK, []);
+  const response = await get();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ status: "available", insights: EMPTY_INSIGHTS });
+});
+
+it("hides a milestone whose cohort is a small step below the started count", async () => {
+  // Started 15 of 20; the only milestone covers 13: two students started elsewhere.
+  mockCourse({ status: "ok", covered: true, notStarted: 5, inProgress: 5, submitted: 10 }, [
+    row({ students: 13, onTime: 13, late: 0, notSubmitted: 0, revised: 0 }),
+  ]);
+  const { insights } = (await (await get()).json()) as {
+    insights: { milestones: { timing: unknown }[] };
+  };
+  expect(insights.milestones[0]!.timing).toEqual({ status: "suppressed" });
+});
+
+it("hides revisions that would leave one to four submitted students without one", async () => {
+  mockCourse({ status: "ok", covered: true, notStarted: 0, inProgress: 15, submitted: 0 }, [
+    row({
+      students: 15,
+      onTime: 5,
+      late: 5,
+      notSubmitted: 5,
+      revised: 7,
+      earlier: 0,
+      lastTwoDays: 5,
+      afterDue: 5,
+    }),
+  ]);
+  const { insights } = (await (await get()).json()) as {
+    insights: { milestones: { timing: unknown; revision: unknown }[] };
+  };
+  expect(insights.milestones[0]).toMatchObject({
+    timing: { status: "available", onTime: 5, late: 5, notSubmitted: 5 },
+    revision: { status: "suppressed" }, // 10 submitted, 7 revised: 3 without
+  });
+});

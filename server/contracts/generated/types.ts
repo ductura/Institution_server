@@ -187,7 +187,7 @@ export type Operations = {
     params: { "id": string };
     query: { [key: string]: unknown };
     body: undefined;
-    success: { status: 200; body: { "status": "suppressed" } | { "status": "available"; "started": number; "submitted": number; "stages": { "notStarted": number; "inProgress": number; "submitted": number } }; headers: {  } };
+    success: { status: 200; body: { "status": "suppressed" } | { "status": "available"; "started": number; "submitted": number; "stages": { "notStarted": number; "inProgress": number; "submitted": number }; "insights"?: { "milestones": ({ "assignmentId": string; "position": number; "title": string; "timing": { "status": "suppressed" } | { "status": "available"; "onTime": number; "late": number; "notSubmitted": number }; "revision": { "status": "suppressed" } | { "status": "available"; "students": number; "ofStudents": number } })[]; "timeDistribution": { "status": "suppressed" } | { "status": "available"; "earlier": number; "lastTwoDays": number; "afterDue": number } } }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "course.weekly-plan-material.get": {
