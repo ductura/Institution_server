@@ -2226,6 +2226,46 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
   },
+  // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
+  // starts with one open alarm and one open incident.
+  "ops.alarms.get": { request: { path: "/api/v1/ops/alarms", as: "administrator" } },
+  "ops.alarm-acknowledgments.post": {
+    request: {
+      path: "/api/v1/ops/alarms/acknowledgments",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { alarmId: "00000000-0000-4000-8000-a1a100000001" },
+    },
+  },
+  "ops.incidents.get": { request: { path: "/api/v1/ops/incidents", as: "administrator" } },
+  "ops.incidents.post": {
+    request: {
+      path: "/api/v1/ops/incidents",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        institutionId: null,
+        alarmId: null,
+        state: "identified",
+        note: "Održavanje mreže.",
+        publicMessage: "Kratki prekidi rada.",
+      },
+    },
+  },
+  "ops.incident-updates.post": {
+    request: {
+      path: "/api/v1/ops/incidents/updates",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        incidentId: "00000000-0000-4000-8000-c1c100000001",
+        state: "resolved",
+        note: "Riješeno.",
+        publicMessage: "Rad je ponovno uredan.",
+      },
+    },
+  },
+  "platform.service-notices.get": { request: { path: "/api/v1/service-notices", as: "student" } },
   // SRV-INFRA-METRIKE: the same grant, then the view of the last hour.
   "infrastructure.metrics.get": {
     before: [
