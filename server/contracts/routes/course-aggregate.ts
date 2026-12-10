@@ -37,7 +37,7 @@ const MilestoneInsight = closed({
 });
 const CourseInsights = closed({
   // Milestones in the order the teacher set them, not sorted by any count.
-  milestones: Type.Array(MilestoneInsight, { maxItems: 500 }),
+  milestones: Type.Array(MilestoneInsight),
   // When submitted milestones were sent, relative to their due time.
   timeDistribution: Suppressible(
     closed({

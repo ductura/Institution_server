@@ -198,3 +198,36 @@ it("keeps the basic counts when the milestone reader leaves no insights", async 
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ status: "available", insights: EMPTY_INSIGHTS });
 });
+
+it("hides a milestone whose cohort is a small step below the started count", async () => {
+  // Started 15 of 20; the only milestone covers 13: two students started elsewhere.
+  mockCourse({ status: "ok", covered: true, notStarted: 5, inProgress: 5, submitted: 10 }, [
+    row({ students: 13, onTime: 13, late: 0, notSubmitted: 0, revised: 0 }),
+  ]);
+  const { insights } = (await (await get()).json()) as {
+    insights: { milestones: { timing: unknown }[] };
+  };
+  expect(insights.milestones[0]!.timing).toEqual({ status: "suppressed" });
+});
+
+it("hides revisions that would leave one to four submitted students without one", async () => {
+  mockCourse({ status: "ok", covered: true, notStarted: 0, inProgress: 15, submitted: 0 }, [
+    row({
+      students: 15,
+      onTime: 5,
+      late: 5,
+      notSubmitted: 5,
+      revised: 7,
+      earlier: 0,
+      lastTwoDays: 5,
+      afterDue: 5,
+    }),
+  ]);
+  const { insights } = (await (await get()).json()) as {
+    insights: { milestones: { timing: unknown; revision: unknown }[] };
+  };
+  expect(insights.milestones[0]).toMatchObject({
+    timing: { status: "available", onTime: 5, late: 5, notSubmitted: 5 },
+    revision: { status: "suppressed" }, // 10 submitted, 7 revised: 3 without
+  });
+});

@@ -99,7 +99,7 @@ DO $insights$
 BEGIN
   PERFORM set_config('ductus.insights',
     coalesce((SELECT json_agg(q)::text FROM (${INSIGHTS_SQL.trim()}) q), '[]'), true);
-EXCEPTION WHEN OTHERS THEN
+EXCEPTION WHEN SQLSTATE 'ZD404' THEN
   PERFORM set_config('ductus.insights', '[]', true);
 END
 $insights$`;
@@ -160,7 +160,7 @@ const partitionIsSafe = (cells: number[]) =>
   cells.reduce((a, b) => a + b, 0) >= MIN_STUDENTS &&
   cells.every((count) => count === 0 || count >= MIN_STUDENTS);
 
-function buildInsights(rows: InsightRow[], roster: number): CourseInsights {
+function buildInsights(rows: InsightRow[], published: number[]): CourseInsights {
   const checked = rows.map((row) => {
     const { assignmentId, position, title, students, onTime, late, notSubmitted, revised } = row;
     const { earlier, lastTwoDays, afterDue } = row;
@@ -191,9 +191,10 @@ function buildInsights(rows: InsightRow[], roster: number): CourseInsights {
     };
   });
   // Each block publishes its own cohort n. Two published cohorts that differ by
-  // one to four students (or one that differs so from the whole course) would
-  // name a small group by subtraction, so such a milestone is hidden whole.
-  const cohorts = [roster, ...checked.map((m) => m.n)];
+  // one to four students would name a small group by subtraction: that holds for
+  // every published course number (the stages, started, the whole course) and
+  // for the cohorts of other milestones, so such a milestone is hidden whole.
+  const cohorts = [...published, ...checked.map((m) => m.n)];
   const apart = (n: number) =>
     cohorts.every((other) => other === n || Math.abs(other - n) >= MIN_STUDENTS);
   const milestones: CourseInsights["milestones"] = [];
@@ -208,8 +209,12 @@ function buildInsights(rows: InsightRow[], roster: number): CourseInsights {
       timing: timing
         ? { status: "available", onTime: m.on, late: m.lt, notSubmitted: m.ns }
         : SUPPRESSED,
+      // A revision request exists only after a submission, so with the timing
+      // published the submitted students without one are a published difference too.
       revision:
-        open && partitionIsSafe([m.rv, m.n - m.rv])
+        open &&
+        partitionIsSafe([m.rv, m.n - m.rv]) &&
+        (!timing || m.on + m.lt - m.rv === 0 || m.on + m.lt - m.rv >= MIN_STUDENTS)
           ? { status: "available", students: m.rv, ofStudents: m.n }
           : SUPPRESSED,
     });
@@ -281,7 +286,13 @@ export function createCourseAggregateReader(withActor: WithActor) {
       notStarted,
       inProgress,
       submitted,
-      insights: buildInsights(insightRows, notStarted + inProgress + submitted),
+      insights: buildInsights(insightRows, [
+        notStarted + inProgress + submitted,
+        notStarted,
+        inProgress,
+        submitted,
+        inProgress + submitted,
+      ]),
     };
   };
 }

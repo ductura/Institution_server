@@ -14749,7 +14749,6 @@
                           ],
                           "properties": {
                             "milestones": {
-                              "maxItems": 500,
                               "type": "array",
                               "items": {
                                 "additionalProperties": false,
