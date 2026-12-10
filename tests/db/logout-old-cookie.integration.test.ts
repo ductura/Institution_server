@@ -149,6 +149,7 @@ import {
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
+  createInfrastructurePermissionRoutesFor,
   createAppStateRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
@@ -2944,6 +2945,30 @@ const SESSION_ROUTES = {
     body: () => ({ status: "resolved" }),
     live: 403,
   },
+  // SRV-DOPUSTENJE-INFRA: a live session that is no operator lists, grants and
+  // revokes nothing, and without a grant in force the holder's check is 403.
+  "ops.infrastructure-permissions.get": {
+    method: "GET",
+    path: "/api/v1/ops/infrastructure-permissions",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.infrastructure-permissions.post": {
+    path: "/api/v1/ops/infrastructure-permissions",
+    body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
+  "ops.infrastructure-revocations.post": {
+    path: "/api/v1/ops/infrastructure-permissions/revocations",
+    body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
+  "infrastructure.permission.get": {
+    method: "GET",
+    path: "/api/v1/infrastructure/permission",
+    body: () => undefined,
+    live: 403,
+  },
   // MI-ALATI-SRV: a live session without a network engineer appointment
   // lists no tools and runs none.
   "support.network-tools.get": {
@@ -3845,6 +3870,7 @@ const FACTORIES = [
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
+  "createInfrastructurePermissionRoutesFor",
   "createAppStateRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
@@ -4064,6 +4090,8 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
+  // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
+  ...createInfrastructurePermissionRoutesFor(databases.main),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
   ...createAppStateRoutesFor(databases.main),
   createRetentionRouteFor(databases.main),
@@ -4363,6 +4391,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-report-status.post" ||
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
+        id === "infrastructure.permission.get" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||
         id === "course.aggregate.get" ||

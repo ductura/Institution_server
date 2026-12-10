@@ -1263,6 +1263,13 @@ export {
   type NetworkToolTrail,
 } from "./network-tools/index.ts";
 export {
+  createInfrastructurePermissions,
+  type InfrastructureEventRow,
+  type InfrastructureGrantRow,
+  type InfrastructurePermissionAction,
+  type InfrastructurePermissions,
+} from "./infrastructure-permission/index.ts";
+export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,
   LIVE_SESSIONS_PAGE,

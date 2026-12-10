@@ -149,6 +149,7 @@ import {
   practiceJournalRoutes,
   addinLinkRoutes,
   networkToolsRoutes,
+  infrastructurePermissionRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -183,6 +184,15 @@ export {
   networkToolRunsPost,
   networkToolsGet,
   RUNNABLE_NETWORK_TOOLS,
+} from "./routes/index.ts";
+// SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
+export {
+  INFRASTRUCTURE_PERMISSION,
+  INFRASTRUCTURE_PERMISSIONS_PAGE,
+  infrastructurePermissionGet,
+  opsInfrastructurePermissionsGet,
+  opsInfrastructurePermissionsPost,
+  opsInfrastructureRevocationsPost,
 } from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
@@ -653,6 +663,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...practiceJournalRoutes,
   ...addinLinkRoutes,
   ...networkToolsRoutes,
+  ...infrastructurePermissionRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,

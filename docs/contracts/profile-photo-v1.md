@@ -1,6 +1,6 @@
 # Vlastita slika profila v1
 
-Zadatak: SRV-SLIKA (nalog orkestratora na Ductus#2064, c.7592503811). Status: **aditivno, unatrag kompatibilno** (API 1.253.0). Baza je `20261221910000_profile_photo.sql` (tablica `identity.profile_photo`, RPC `identity.my_profile_photo`, `identity.my_profile_photo_bytes`, `identity.set_my_profile_photo`, `identity.delete_my_profile_photo`); rute su montirane iz `server/http/profile-photo/` (`createProfilePhotoRoutesFor(databases.main)`). Lažni dev server ih odgovara iz memorije.
+Zadatak: SRV-SLIKA (nalog orkestratora na Ductus#2064, c.7592503811). Status: **aditivno, unatrag kompatibilno** (API 1.253.0). Baza je `20261221920000_profile_photo.sql` (tablica `identity.profile_photo`, RPC `identity.my_profile_photo`, `identity.my_profile_photo_bytes`, `identity.set_my_profile_photo`, `identity.delete_my_profile_photo`); rute su montirane iz `server/http/profile-photo/` (`createProfilePhotoRoutesFor(databases.main)`). Lažni dev server ih odgovara iz memorije.
 
 ## Načela
 
