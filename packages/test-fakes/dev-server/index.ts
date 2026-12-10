@@ -83,6 +83,7 @@ import { UPCOMING_DEADLINES_HANDLERS } from "./upcoming-deadlines-routes.ts";
 import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.ts";
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
+import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
@@ -235,6 +236,7 @@ export const DEV_HANDLERS: Handlers = {
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,
   ...SUPPORT_INBOX_HANDLERS,
+  ...NETWORK_TOOLS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
