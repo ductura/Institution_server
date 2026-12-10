@@ -13,7 +13,7 @@ KONZ-CITANJE-SRV (Ductus#2064, nalog c.7602262170). Čitanje zapisa radnji opera
 
 Upit: `from`, `to` (UTC, `from` < `to`, najviše 31 dan), `after` (seq, zadano 0). Stranica: najviše 1000 zapisa redom `seq`; `next` je zadnji `seq` pune stranice, inače `null`. Neispravan prozor ili nepoznat/ponovljen parametar: 422 bez čitanja.
 
-Zapis: `seq`, `at`, `actorKind` (`account` | `system`), `actorId`, `actorRole`, `actorName` (`{givenName, familyName}` samo za osoblje vlastite ustanove), `systemJob`, `action`, `subjectKind`, `subjectId`, `requestId`, `sessionId`. Sve su kodovi zatvorenih popisa, ID-evi ili vrijeme; tekst rada nema mjesto.
+Zapis: `seq`, `at`, `actorKind` (`account` | `system`), `actorId`, `actorRole`, `actorName` (`{givenName, familyName}` samo za osoblje vlastite ustanove), `systemJob`, `action`, `subjectKind`, `subjectId`, `requestId`, `sessionId`, `deviceLabel` (oznaka uređaja koju je poslužitelj izdao za sesiju, KONZ-UREDJAJ-SRV; maskira se kao `sessionId`). Sve su kodovi zatvorenih popisa, ID-evi ili vrijeme; tekst rada nema mjesto.
 
 ## Pravila
 
