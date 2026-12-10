@@ -227,7 +227,7 @@ export const studentWorkSourceCheckPost = defineRoute({
     "Asks a public catalogue (Crossref for a DOI, Open Library for an ISBN) whether one source of the caller's work exists, and compares title, author and year with the record: found, not_found, mismatch (with the parts that differ) or no_identifier (the source has neither DOI nor ISBN). Only the DOI or ISBN of the source leaves the server, never the work or its author. Nothing is stored. An inaccessible work, a source that is not there and a malformed id answer 404; a catalogue that does not answer is 503 (unavailable or timeout), and a second call within a second is 429 with Retry-After.",
   request: { params: sourceParams },
   responses: [{ status: 200, description: "the fact about the source", body: SourceExistence }],
-  errors: [...MUTATION_GUARD, ...READ_ERRORS, error(503, "timeout")],
+  errors: [...MUTATION_GUARD, ...READ_ERRORS, error(403, "forbidden"), error(503, "timeout")],
 });
 
 export const studentSourcesRoutes = [

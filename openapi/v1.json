@@ -137250,7 +137250,7 @@
             }
           },
           "403": {
-            "description": "origin_missing, origin_mismatch, cross_site",
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -137330,6 +137330,35 @@
                         },
                         "messageKey": {
                           "const": "errors.crossSite",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 403,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "const": "forbidden",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "forbidden",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.forbidden",
                           "type": "string"
                         },
                         "status": {
@@ -137580,6 +137609,11 @@
             "status": 503,
             "code": "unavailable",
             "key": "errors.unavailable"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
           },
           {
             "status": 503,
