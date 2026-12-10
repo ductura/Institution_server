@@ -11,11 +11,17 @@
 // transaction back (some.test.ts in server/database shows that the refusal ends it).
 import { readFileSync } from "node:fs";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import type { WithActor } from "../../database/index.ts";
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  type Running,
+  startServer,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createDeadlineExtensionRoutesFor } from "./index.ts";
 
@@ -39,6 +45,9 @@ type Item = {
 let db: TestDatabase;
 let server: Running | undefined;
 let base = "";
+let recordTeaching = vi.fn<TeachingRecord>();
+const recorded = () => recordTeaching.mock.calls.map((call) => call.slice(2));
+const DEADLINE_CHANGED = ["deadline_changed", "assignment", Z1];
 
 const withActor: WithActor = async (token, run) => {
   await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
@@ -56,6 +65,7 @@ const withActor: WithActor = async (token, run) => {
 };
 
 beforeEach(async () => {
+  recordTeaching = vi.fn<TeachingRecord>();
   db = await createTestDatabase("main", { authority: true });
   await db.exec(institution);
   server = await startServer({
@@ -63,7 +73,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createDeadlineExtensionRoutesFor({ withActor }),
+    routes: createDeadlineExtensionRoutesFor({ withActor }, recordTeaching),
   });
   base = `http://127.0.0.1:${server.port}/api/v1`;
 });
@@ -126,6 +136,9 @@ describe("the extension for some students over the real database", () => {
       { studentId: dora, dueAt },
       { studentId: ana, dueAt },
     ]);
+    // KONZ-NASTAVA-SRV: one request is one change of the deadline, not one per student.
+    expect(recorded()).toEqual([DEADLINE_CHANGED]);
+    expect(recordTeaching.mock.calls[0]?.[0]).toEqual(expect.any(String));
   });
 
   it("a student whose deadline in force is not earlier is skipped and reported, the others extended", async () => {
@@ -143,6 +156,7 @@ describe("the extension for some students over the real database", () => {
       { studentId: ana, dueAt: later },
       { studentId: dora, dueAt },
     ]);
+    expect(recorded()).toEqual([DEADLINE_CHANGED, DEADLINE_CHANGED]); // two accepted requests
   });
 
   it("a time not later than the assignment's deadline skips every student and writes nothing", async () => {
@@ -158,6 +172,8 @@ describe("the extension for some students over the real database", () => {
       },
     });
     expect(await records()).toEqual([]);
+    // KONZ-NASTAVA-SRV: no due date moved, so no action of teaching.
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("a student of another course refuses the whole request with 404 and writes nothing", async () => {
@@ -166,6 +182,7 @@ describe("the extension for some students over the real database", () => {
     expect(refused.status).toBe(404);
     expect(refused.body.code).toBe("not_found");
     expect(await records()).toEqual([]);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("another teacher, a student and an unknown assignment read the same 404", async () => {
@@ -179,6 +196,7 @@ describe("the extension for some students over the real database", () => {
       expect(refused.status).toBe(404);
     }
     expect(await records()).toEqual([]);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("a repeated id, in any case, is 422 and writes nothing", async () => {
@@ -189,6 +207,7 @@ describe("the extension for some students over the real database", () => {
     });
     expect(refused.status).toBe(422);
     expect(await records()).toEqual([]);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("the same requestKey answers the same items without writing; another body under it is 409", async () => {
@@ -199,8 +218,11 @@ describe("the extension for some students over the real database", () => {
     expect(first.status).toBe(200);
     expect(again).toEqual(first);
     expect(await records()).toHaveLength(2);
+    // The cached answer of the replay is not a second action.
+    expect(recorded()).toEqual([DEADLINE_CHANGED]);
     const other = await some("vesna", Z1, { studentIds: [ana], dueAt });
     expect(other.status).toBe(409);
     expect(await records()).toHaveLength(2);
+    expect(recorded()).toEqual([DEADLINE_CHANGED]);
   });
 });

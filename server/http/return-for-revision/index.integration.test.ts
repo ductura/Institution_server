@@ -1,7 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
-import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  startServer,
+  type Running,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createReturnForRevisionRoutesFor } from "./index.ts";
 
@@ -29,6 +35,7 @@ const RETURNED = {
 
 async function serve(answer: object[] | Error) {
   await running?.close();
+  const recordTeaching = vi.fn<TeachingRecord>();
   const query = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
     if (answer instanceof Error) throw answer;
     return answer;
@@ -47,7 +54,7 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createReturnForRevisionRoutesFor({ withActor }),
+    routes: createReturnForRevisionRoutesFor({ withActor }, recordTeaching),
   });
   const post = (body: unknown, { origin = ORIGIN, cookie = COOKIE, work = "doc%3Aa" } = {}) =>
     fetch(`http://127.0.0.1:${running!.port}/api/v1/works/${work}/return-for-revision`, {
@@ -55,11 +62,11 @@ async function serve(answer: object[] | Error) {
       headers: { origin, cookie, "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-  return { post, query };
+  return { post, query, recordTeaching };
 }
 
 it("returns the work with the comment and the new revision due date", async () => {
-  const { post, query } = await serve([RETURNED]);
+  const { post, query, recordTeaching } = await serve([RETURNED]);
   const response = await post({ comment: "Doradi uvod.", revisionDueAt: DUE });
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({
@@ -74,6 +81,11 @@ it("returns the work with the comment and the new revision due date", async () =
     expect.stringContaining("app.return_work_for_revision($1, $2, $3)"),
     ["doc:a", "Doradi uvod.", DUE],
   );
+  // KONZ-NASTAVA-SRV: the accepted return is one action on the work, the session token first.
+  expect(recordTeaching.mock.calls.map((call) => call.slice(2))).toEqual([
+    ["submission_returned", "work", "doc:a"],
+  ]);
+  expect(recordTeaching.mock.calls[0]?.[0]).toBe(TOKEN);
 });
 
 it("takes the revision due date as optional", async () => {
@@ -85,7 +97,7 @@ it("takes the revision due date as optional", async () => {
 });
 
 it("refuses bodies and requests the contract does not accept before the database", async () => {
-  const { post, query } = await serve([RETURNED]);
+  const { post, query, recordTeaching } = await serve([RETURNED]);
   expect((await post({})).status).toBe(422);
   expect((await post({ comment: "" })).status).toBe(422);
   expect((await post({ comment: "x".repeat(2001) })).status).toBe(422);
@@ -97,6 +109,7 @@ it("refuses bodies and requests the contract does not accept before the database
   expect((await post({ comment: "a" }, { cookie: "" })).status).toBe(401);
   expect((await post({ comment: "a" }, { work: "%00" })).status).toBe(404);
   expect(query).not.toHaveBeenCalled();
+  expect(recordTeaching).not.toHaveBeenCalled();
 });
 
 it.each([
@@ -106,10 +119,11 @@ it.each([
   ["forbidden", 403, "forbidden"],
   ["not_submitted", 409, "conflict"],
 ])("maps the outcome %s to %i", async (outcome, status, code) => {
-  const { post } = await serve([{ outcome }]);
+  const { post, recordTeaching } = await serve([{ outcome }]);
   const response = await post({ comment: "Doradi uvod." });
   expect(response.status).toBe(status);
   expect(await response.json()).toMatchObject({ code });
+  expect(recordTeaching).not.toHaveBeenCalled();
 });
 
 it("answers 503 on a throw and on an answer the database does not complete", async () => {
@@ -119,4 +133,7 @@ it("answers 503 on a throw and on an answer the database does not complete", asy
   expect((await empty.post({ comment: "a" })).status).toBe(503);
   const odd = await serve([{ outcome: "something-else" }]);
   expect((await odd.post({ comment: "a" })).status).toBe(503);
+  for (const { recordTeaching } of [thrown, empty, odd]) {
+    expect(recordTeaching).not.toHaveBeenCalled();
+  }
 });

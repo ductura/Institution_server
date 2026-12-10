@@ -6,7 +6,7 @@
 // uncalled. All values are invented.
 import { readFileSync } from "node:fs";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AssignmentContent,
@@ -19,6 +19,7 @@ import { createDatabases } from "./databases.ts";
 import { createInstitutionAssignmentRoutes } from "./institution-assignments.ts";
 import { createLayers } from "./pipeline.ts";
 import { type Running, startServer } from "./start.ts";
+import type { TeachingRecord } from "./teaching-record.ts";
 
 type Vector = {
   name: string;
@@ -56,10 +57,12 @@ const PORT_REFUSAL: ReadonlyMap<string, string> = new Map([
 let server: Running | undefined;
 const calls: unknown[][] = [];
 const activity: string[] = [];
+let recordTeaching = vi.fn<TeachingRecord>();
 let createAnswer: () => AssignmentCreateOutcome;
 let publishAnswer: () => AssignmentPublishOutcome;
 
 async function start(origin: string) {
+  recordTeaching = vi.fn<TeachingRecord>();
   const assignments = {
     createAssignment: async (...args: unknown[]) => {
       calls.push(["create", ...args]);
@@ -81,6 +84,7 @@ async function start(origin: string) {
         activity.push(token);
       },
       timeoutMs: 300,
+      recordTeaching,
     }),
   });
 }
@@ -127,6 +131,8 @@ describe.each([
     success: (v: Vector) => {
       createAnswer = () => ({ status: "created", id: v.response.body.id as string });
     },
+    action: "assignment_created",
+    subject: (v: Vector) => (v.response.body.id as string).toLowerCase(),
     refuse: (status: string) => {
       createAnswer = () => ({ status, reason: "database_error" }) as AssignmentCreateOutcome;
     },
@@ -142,11 +148,13 @@ describe.each([
         versionNo: v.response.body.versionNo as number,
       });
     },
+    action: "assignment_changed",
+    subject: (v: Vector) => v.request.params.assignmentId!.toLowerCase(),
     refuse: (status: string) => {
       publishAnswer = () => ({ status, reason: "database_error" }) as AssignmentPublishOutcome;
     },
   },
-])("$route", ({ vectors, path, success, refuse }) => {
+])("$route", ({ vectors, path, success, refuse, action, subject }) => {
   const origin = vectors[0]!.request.headers.origin!;
 
   it.each(vectors.filter((v) => !framed(v)).map((v) => [v.name, v] as const))(
@@ -167,6 +175,11 @@ describe.each([
       const guarded = ["origin_missing", "origin_mismatch", "cross_site"].includes(v.code ?? "");
       expect(calls.length).toBe(asked && signedIn && !guarded ? 1 : 0);
       expect(activity).toEqual(v.kind === "success" ? [tokenOf(v)] : []);
+      // KONZ-NASTAVA-SRV: only an accepted action is recorded, with the session token first.
+      expect(recordTeaching.mock.calls.map((call) => call.slice(2))).toEqual(
+        v.kind === "success" ? [[action, "assignment", subject(v)]] : [],
+      );
+      if (v.kind === "success") expect(recordTeaching.mock.calls[0]?.[0]).toBe(tokenOf(v));
     },
   );
 });
