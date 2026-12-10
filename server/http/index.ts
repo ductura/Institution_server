@@ -134,7 +134,10 @@ export {
   createCourseOpeningRoutesFor,
   createTeacherCourseOpeningRoute,
 } from "./course-openings/index.ts";
-export { createTeacherSubmissionDetailRouteFor } from "./teacher-submissions/index.ts";
+export {
+  createStatusExportRoutesFor,
+  createTeacherSubmissionDetailRouteFor,
+} from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationRouteFor,
   createTeacherDeclarationRouteFor,

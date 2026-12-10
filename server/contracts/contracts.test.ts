@@ -336,6 +336,8 @@ describe("route inventory", () => {
       "teacher.submission-confirmation-code.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/confirmation-code/route.ts is not in the inventory",
       "teacher.mentorship-requests.get: app/api/teacher/mentorship-requests/route.ts is not in the inventory",
       "teacher.mentorship-request-decision.post: app/api/teacher/mentorship-requests/decision/route.ts is not in the inventory",
+      "teacher.assignment-status-export.get: app/api/teacher/assignments/[assignmentId]/status-export/route.ts is not in the inventory",
+      "teacher.course-status-export.get: app/api/teacher/courses/[courseId]/status-export/route.ts is not in the inventory",
       "teacher.submission-notes.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-notes/route.ts is not in the inventory",
       "settings.catalogue.get: app/api/settings/catalogue/route.ts is not in the inventory",
       "settings.values.get: app/api/settings/values/route.ts is not in the inventory",

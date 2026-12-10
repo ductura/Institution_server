@@ -4,6 +4,8 @@
 
 import { createHash, randomUUID } from "node:crypto";
 
+import { messagesHr } from "../../../locales/index.ts";
+import { writeZip } from "../../../server/downloads/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
 import type { Handlers } from "./server.ts";
@@ -30,6 +32,165 @@ function taught(state: State, account: Account | null, assignmentId: string): As
     teachesCourse(course, account)
     ? assignment
     : null;
+}
+
+/** The format of a status export: exactly one query key, `format`, csv or xlsx. */
+function statusFormat(query: Record<string, string | undefined>): "csv" | "xlsx" | null {
+  const keys = Object.keys(query);
+  const format = query.format;
+  return keys.length === 1 && (format === "csv" || format === "xlsx") ? format : null;
+}
+
+/** The rows of a status export of one assignment, for the students the caller may see. */
+function statusRows(state: State, account: Account, assignment: Assignment, order: number) {
+  const course = state.courses.find((c) => c.id === assignment.courseId);
+  if (course === undefined) return [];
+  return visibleStudents(course, account).map((studentId) => {
+    const student = state.accounts.find((a) => a.id === studentId);
+    const work = state.works.find(
+      (w) => w.assignmentId === assignment.id && w.studentId === studentId,
+    );
+    const submitted = work?.submittedAt != null;
+    return {
+      assignmentTitle: assignment.content.title,
+      assignmentOrder: order,
+      studentId,
+      givenName: student?.givenName ?? null,
+      familyName: student?.familyName ?? null,
+      workState: submitted
+        ? ("submitted" as const)
+        : work === undefined
+          ? ("not_started" as const)
+          : ("in_progress" as const),
+      submittedMinute: submitted ? (work.submittedAt ?? null) : null,
+      afterDeadline: submitted ? false : null,
+      extendedDueAt: null,
+      revisionCount: 0,
+    };
+  });
+}
+
+const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+type StatusRow = ReturnType<typeof statusRows>[number];
+
+/** One cell of the fake file: text a spreadsheet could read as a formula gets an apostrophe. */
+function csvCell(value: string | number): string {
+  let text = String(value);
+  if (/^[=+\-@\t\r]/u.test(text)) text = `'${text}`;
+  return /[";\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function xmlText(text: string): string {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+/** A tiny stand-in for the real file: the header words and one line per student. */
+function statusTable(rows: StatusRow[], course: boolean): (string | number)[][] {
+  const h = messagesHr.statusExport.header;
+  const s = messagesHr.statusExport.state;
+  const header = [
+    h.familyName,
+    h.givenName,
+    h.state,
+    h.submittedAt,
+    h.deadline,
+    h.extendedDue,
+    h.revisions,
+  ];
+  const text = (state: StatusRow["workState"]) =>
+    state === "not_started" ? s.notStarted : state === "in_progress" ? s.inProgress : s.submitted;
+  const sorted = [...rows].sort(
+    (a, b) =>
+      (a.familyName ?? "").localeCompare(b.familyName ?? "", "hr") ||
+      (a.givenName ?? "").localeCompare(b.givenName ?? "", "hr") ||
+      a.assignmentOrder - b.assignmentOrder,
+  );
+  return [
+    course ? [h.assignment, ...header] : header,
+    ...sorted.map((r) => {
+      const cells = [
+        r.familyName ?? "",
+        r.givenName ?? "",
+        text(r.workState),
+        r.submittedMinute === null
+          ? ""
+          : `${r.submittedMinute.slice(0, 10)} ${r.submittedMinute.slice(11, 16)} UTC`,
+        r.afterDeadline === null
+          ? ""
+          : r.afterDeadline
+            ? messagesHr.statusExport.afterDeadline
+            : messagesHr.statusExport.beforeDeadline,
+        "",
+        r.revisionCount,
+      ];
+      return course ? [r.assignmentTitle, ...cells] : cells;
+    }),
+  ];
+}
+
+function tableXlsx(table: (string | number)[][]): Uint8Array {
+  const column = (i: number) => String.fromCharCode(65 + i);
+  const rows = table
+    .map(
+      (row, r) =>
+        `<row r="${r + 1}">${row
+          .map((v, c) =>
+            typeof v === "number"
+              ? `<c r="${column(c)}${r + 1}"><v>${v}</v></c>`
+              : `<c r="${column(c)}${r + 1}" t="inlineStr"><is><t>${xmlText(v)}</t></is></c>`,
+          )
+          .join("")}</row>`,
+    )
+    .join("");
+  const main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const pkg = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const encoder = new TextEncoder();
+  return writeZip(
+    [
+      {
+        name: "[Content_Types].xml",
+        xml: `${xml}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+      },
+      {
+        name: "_rels/.rels",
+        xml: `${xml}<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+      },
+      {
+        name: "xl/workbook.xml",
+        xml: `${xml}<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="${xmlText(messagesHr.statusExport.sheet)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      },
+      {
+        name: "xl/_rels/workbook.xml.rels",
+        xml: `${xml}<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+      },
+      {
+        name: "xl/worksheets/sheet1.xml",
+        xml: `${xml}<worksheet xmlns="${main}"><sheetData>${rows}</sheetData></worksheet>`,
+      },
+    ].map(({ name, xml: part }) => ({ name, data: encoder.encode(part) })),
+  );
+}
+
+/** The 200 of a status export: the file of the rows, as a Blob, never cached. */
+function statusFile(rows: StatusRow[], format: "csv" | "xlsx", course: boolean, name: string) {
+  const table = statusTable(rows, course);
+  const csv = format === "csv";
+  const bytes = csv
+    ? new TextEncoder().encode(
+        `\uFEFF${table.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`,
+      )
+    : tableXlsx(table);
+  return {
+    status: 200,
+    headers: {
+      "cache-control": "private, no-store",
+      "content-disposition": `attachment; filename="${name}.${format}"`,
+    },
+    body: new Blob([bytes], { type: csv ? "text/csv" : XLSX_TYPE }),
+  } as const;
 }
 
 /** Students of the assignment's course whose works the caller may see. */
@@ -709,6 +870,30 @@ export const TEACHER_HANDLERS: Handlers = {
             "content-disposition": 'attachment; filename="merlin-popis.csv"',
           },
         },
+  // NF-N-IZVOZ-SRV: the submission states of one assignment as a CSV or XLSX file.
+  "teacher.assignment-status-export.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const format = statusFormat(query);
+    if (format === null) return { error: "invalid_input" };
+    const assignment = state.assignments.find((a) => a.id === params.assignmentId.toLowerCase());
+    if (assignment === undefined || assignment.content.isPractice === true)
+      return { error: "not_found" };
+    if (taught(state, account, assignment.id) === null) return { error: "forbidden" };
+    return statusFile(statusRows(state, account, assignment, 0), format, false, "stanje-predaja");
+  },
+  // NF-N-IZVOZ-SRV: the same for every assignment of a course, a practice one left out.
+  "teacher.course-status-export.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const format = statusFormat(query);
+    if (format === null) return { error: "invalid_input" };
+    const course = state.courses.find((c) => c.id === params.courseId.toLowerCase());
+    if (course === undefined) return { error: "not_found" };
+    if (!teachesCourse(course, account)) return { error: "forbidden" };
+    const rows = state.assignments
+      .filter((a) => a.courseId === course.id && a.content.isPractice !== true)
+      .flatMap((a, order) => statusRows(state, account, a, order));
+    return statusFile(rows, format, true, "stanje-predaja-kolegij");
+  },
   // SRV-1110: the Merlin package without state. The id comes from the caller,
   // the assignment and the key, so the same key is the same package; every
   // package of a taught assignment reads as built, with a stand-in
