@@ -241,7 +241,8 @@ describe("fake server over HTTP", () => {
     // SRV-STANJE-APP: ops.app-state.put five.
     // NF-N-OBAV-SRV: notifications.muted-kinds-all.put five.
     // NF-S-PRODULJ-SRV: student.deadline-request.post, .delete and teacher.deadline-request-decision.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1207);
+    // SRV-DOPUSTENJE-INFRA: ops.infrastructure-permissions.post and ops.infrastructure-revocations.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1217);
     expect(
       VECTORS.filter(
         (v) =>
