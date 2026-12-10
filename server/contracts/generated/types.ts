@@ -1527,6 +1527,27 @@ export type Operations = {
     success: { status: 200; body: { "extensions": ({ "id": string; "scope": "one" | "all"; "previousDueAt": string; "dueAt": string; "reasonId": "justified" | "technical" | "agreement" | "all"; "createdAt": string })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.deadline-request.delete": {
+    params: { "assignmentId": string; "requestId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "request": { "id": string; "kind": "extension" | "late_exception"; "proposedAt": string; "reason": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unavailable";
+  };
+  "student.deadline-request.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "kind": "extension" | "late_exception"; "proposedAt": string; "reason": string };
+    success: { status: 201; body: { "request": { "id": string; "kind": "extension" | "late_exception"; "proposedAt": string; "reason": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
+  "student.deadline-requests.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "requests": ({ "id": string; "kind": "extension" | "late_exception"; "proposedAt": string; "reason": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.declaration-attachments.post": {
     params: { "assignmentId": string };
     query: undefined;
@@ -2267,6 +2288,20 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "extensions": ({ "id": string; "scope": "one" | "all"; "studentId": string | null; "previousDueAt": string; "dueAt": string; "reasonId": "justified" | "technical" | "agreement" | "all" | null; "createdBy": string; "createdAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.deadline-request-decision.post": {
+    params: { "assignmentId": string; "requestId": string };
+    query: undefined;
+    body: { "decision": "approve"; "reasonId": "justified" | "technical" | "agreement"; "response"?: string } | { "decision": "decline"; "response"?: string };
+    success: { status: 200; body: { "request": { "id": string; "studentId": string; "kind": "extension" | "late_exception"; "proposedAt": string; "reason": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "decidedBy": string | null; "createdAt": string; "decidedAt": string | null; "recordId": string | null } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
+  "teacher.deadline-requests.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "requests": ({ "id": string; "studentId": string; "kind": "extension" | "late_exception"; "proposedAt": string; "reason": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "decidedBy": string | null; "createdAt": string; "decidedAt": string | null; "recordId": string | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "teacher.declaration-conversation.get": {

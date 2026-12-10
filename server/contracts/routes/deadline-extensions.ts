@@ -240,6 +240,204 @@ export const studentLateExceptionsGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// NF-S-PRODULJ-SRV (Ductus#2064): the student asks the teacher of the assignment for a longer
+// deadline (kind extension) or a late submission (kind late_exception), with a proposed time and a
+// short reason; the teacher approves or declines. An approval makes the extension or the exception
+// through the existing commands above, in the same transaction; a decline changes nothing else.
+// The reason is read only by the student and the teacher of the assignment. A request and its
+// decision are not part of the process summary, the evidence or the submission (PRODUCT §5 rule
+// 3); nothing declines a request but a teacher (§11). Database: institution.deadline_request and
+// its five RPCs (20261221860000).
+
+/** The kinds of a request. */
+export const DEADLINE_REQUEST_KINDS = ["extension", "late_exception"] as const;
+/** The states of a request; it leaves pending once. */
+export const DEADLINE_REQUEST_STATES = ["pending", "approved", "declined", "withdrawn"] as const;
+/** The longest reason or response, in characters. */
+export const DEADLINE_REQUEST_TEXT_MAX = 500;
+
+/** 1 to 500 characters, no control character but a line break or a tab. */
+const RequestText = Type.String({
+  minLength: 1,
+  maxLength: DEADLINE_REQUEST_TEXT_MAX,
+  pattern: "^[^\\u0000-\\u0008\\u000b-\\u001f\\u007f]*(?![\\s\\S])",
+});
+const RequestKind = literals(DEADLINE_REQUEST_KINDS);
+const RequestState = literals(DEADLINE_REQUEST_STATES);
+
+const OwnDeadlineRequest = closed({
+  id: Uuid,
+  kind: RequestKind,
+  proposedAt: Instant,
+  reason: Type.String(),
+  state: RequestState,
+  /** The teacher's response, or null. */
+  response: Type.Union([Type.String(), Type.Null()]),
+  createdAt: Instant,
+  /** When it was approved, declined or withdrawn; null while pending. */
+  decidedAt: Type.Union([Instant, Type.Null()]),
+});
+
+const DeadlineRequest = closed({
+  id: Uuid,
+  studentId: Uuid,
+  kind: RequestKind,
+  proposedAt: Instant,
+  reason: Type.String(),
+  state: RequestState,
+  response: Type.Union([Type.String(), Type.Null()]),
+  /** The teacher who decided; null while pending and on a withdrawn request. */
+  decidedBy: Type.Union([Uuid, Type.Null()]),
+  createdAt: Instant,
+  decidedAt: Type.Union([Instant, Type.Null()]),
+  /** The extension or the exception an approval made; null otherwise. */
+  recordId: Type.Union([Uuid, Type.Null()]),
+});
+
+const RequestParams = closed({
+  assignmentId: Type.String({ minLength: 1 }),
+  requestId: Type.String({ minLength: 1 }),
+});
+const C23_REQUEST =
+  "An inaccessible, unknown or malformed assignment or request id returns 404, the same for another student's request and another teacher's assignment.";
+
+export const studentDeadlineRequestsGet = defineRoute({
+  id: "student.deadline-requests.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/deadline-requests",
+  inventory: "app/api/student/assignments/[assignmentId]/deadline-requests/route.ts",
+  access: "student_enrolled",
+  summary: `The caller's own requests for a longer deadline or a late submission on the assignment, oldest first, with their state and the teacher's response. Nothing of another student. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the student's requests, possibly none",
+      body: closed({ requests: Type.Array(OwnDeadlineRequest) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const studentDeadlineRequestPost = defineRoute({
+  id: "student.deadline-request.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/deadline-requests",
+  inventory: "app/api/student/assignments/[assignmentId]/deadline-requests/route.ts",
+  access: "student_enrolled",
+  summary: `A student of the assignment asks its teacher for a longer deadline (kind extension) or a late submission (kind late_exception) until proposedAt, with a reason of 1 to ${DEADLINE_REQUEST_TEXT_MAX} characters (trimmed; no document is asked for). proposedAt must be later than now and than the deadline that holds for the student, for a late submission also than the student's latest exception (422). At most one pending request of a kind: a second is 409. The request changes no deadline until the teacher approves it. ${C23_REQUEST}`,
+  request: {
+    params: AssignmentParams,
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: closed({ kind: RequestKind, proposedAt: Instant, reason: RequestText }),
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the pending request",
+      body: closed({ request: OwnDeadlineRequest }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const studentDeadlineRequestDelete = defineRoute({
+  id: "student.deadline-request.delete",
+  method: "DELETE",
+  path: "/api/v1/student/assignments/{assignmentId}/deadline-requests/{requestId}",
+  inventory: "app/api/student/assignments/[assignmentId]/deadline-requests/[requestId]/route.ts",
+  access: "student_enrolled",
+  summary: `The student withdraws an own pending request; it is kept as withdrawn and changes nothing else. A request that is no longer pending is 409. ${C23_REQUEST}`,
+  request: { params: RequestParams },
+  responses: [
+    {
+      status: 200,
+      description: "the withdrawn request",
+      body: closed({ request: OwnDeadlineRequest }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherDeadlineRequestsGet = defineRoute({
+  id: "teacher.deadline-requests.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/deadline-requests",
+  inventory: "app/api/teacher/assignments/[assignmentId]/deadline-requests/route.ts",
+  access: "course_teacher",
+  summary: `The requests for a longer deadline or a late submission of the assignment's students inside the teacher's boundary, oldest first, with their reasons. recordId is the extension or the exception an approval made. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the requests, possibly none",
+      body: closed({ requests: Type.Array(DeadlineRequest) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherDeadlineRequestDecisionPost = defineRoute({
+  id: "teacher.deadline-request-decision.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/deadline-requests/{requestId}/decision",
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/deadline-requests/[requestId]/decision/route.ts",
+  access: "course_teacher",
+  summary: `The teacher of the assignment decides a pending request. approve, with a reason from the closed list: the extension (teacher.deadline-extension.post) or the exception (teacher.late-exception.post) is made until proposedAt in the same transaction, exactly as by hand; if that command refuses (the time is no longer later than the deadline in force) the answer is 422 and the request stays pending. decline: nothing else changes. An optional response of 1 to ${DEADLINE_REQUEST_TEXT_MAX} characters is shown to the student. A request that is no longer pending is 409. Success follows the database commit. ${C23_REQUEST}`,
+  request: {
+    params: RequestParams,
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: Type.Union([
+      closed({
+        decision: Type.Literal("approve"),
+        reasonId: ExceptionReasonId,
+        response: Type.Optional(RequestText),
+      }),
+      closed({ decision: Type.Literal("decline"), response: Type.Optional(RequestText) }),
+    ]),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the decided request",
+      body: closed({ request: DeadlineRequest }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const deadlineExtensionRoutes = [
   teacherDeadlineExtensionsGet,
   teacherDeadlineExtensionPost,
@@ -247,4 +445,9 @@ export const deadlineExtensionRoutes = [
   teacherLateExceptionsGet,
   teacherLateExceptionPost,
   studentLateExceptionsGet,
+  studentDeadlineRequestsGet,
+  studentDeadlineRequestPost,
+  studentDeadlineRequestDelete,
+  teacherDeadlineRequestsGet,
+  teacherDeadlineRequestDecisionPost,
 ] as const;
