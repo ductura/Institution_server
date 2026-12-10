@@ -1697,6 +1697,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584921421",
   },
+  // NF-N-SKUPNO-SRV (Ductus#2064): the teacher's actions on hand-picked students or works of one
+  // assignment; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/deadline-extensions/some/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7598043037",
+  },
+  "app/api/teacher/assignments/[assignmentId]/returns-for-revision/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7598043037",
+  },
+  "app/api/teacher/assignments/[assignmentId]/comments-publish/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7598043037",
+  },
   // SRV-1306 (plan M10.3): legal holds of the institution; Ductus has no such route.
   "app/api/institution/legal-holds/route.ts": {
     methods: ["GET", "POST"],

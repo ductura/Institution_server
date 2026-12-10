@@ -1,0 +1,173 @@
+// NF-N-SKUPNO-SRV (Ductus#2064): the teacher of an assignment returns several submitted works of
+// it for revision with the same comment and due date. No new database object: each work goes
+// through app.return_work_for_revision, as work.return-for-revision.post, and gets a return
+// record of its own. The whole request is one transaction:
+//
+//   1. requireWorksOf: app.teacher_work_get names the assignment and the state of each work for a
+//      teacher of the course, and collaboration.list_comment_drafts refuses (ZD403) anybody who is
+//      not the teacher of the work by collaboration.actor_role, within the boundary of a seminar
+//      group (F4S-PRISTUP, 20261221010000); a work of another assignment, unknown, or of another
+//      teacher is not_found and nothing is written;
+//   2. each work is returned in the order sent. A work never submitted (state nije_predano) is
+//      skipped with not_submitted: the command would answer not_found for it, as it tells nobody
+//      whether such a work exists. The command answers with an outcome row and raises nothing, so
+//      one transaction holds them all: not_submitted (no live submission) skips the work;
+//      not_found and forbidden roll the whole request back as not_found, invalid as invalid.
+import type { ActorTransaction, WithActor } from "../index.ts";
+
+import type { WorkReturn } from "./index.ts";
+
+/** The most works of one request. */
+export const RETURNS_FOR_REVISION_LIMIT = 200;
+
+export type WorkReturnItem =
+  | { readonly documentId: string; readonly outcome: "returned"; readonly return: WorkReturn }
+  | { readonly documentId: string; readonly outcome: "skipped"; readonly reason: "not_submitted" };
+
+export type WorkReturnsResult =
+  | { readonly status: "returned"; readonly items: readonly WorkReturnItem[] }
+  | { readonly status: "unauthorized" | "invalid" | "not_found" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+const WORK_SQL =
+  'SELECT assignment_id::text AS "assignmentId", state FROM app.teacher_work_get($1)';
+// The relation probe: raises ZD403 unless the caller is the teacher of the work (actor_role).
+const TEACHER_SQL = "SELECT count(*)::int AS drafts FROM collaboration.list_comment_drafts($1)";
+const RETURN_SQL = `SELECT outcome, return_id AS id, attempt, comment, revision_due_at AS "revisionDueAt",
+        returned_at AS "returnedAt"
+   FROM app.return_work_for_revision($1, $2, $3)`;
+
+type Row = {
+  outcome: string;
+  id: string | null;
+  attempt: number | null;
+  comment: string | null;
+  revisionDueAt: Date | null;
+  returnedAt: Date | null;
+};
+
+/** Thrown inside the transaction to roll the whole request back with this answer. */
+export class WorkBatchRefused extends Error {
+  constructor(readonly status: "unauthorized" | "invalid" | "not_found") {
+    super(status);
+  }
+}
+
+function codeOf(thrown: unknown): unknown {
+  try {
+    return thrown && typeof thrown === "object" && "code" in thrown ? thrown.code : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Every work is of the assignment and the caller is its teacher, or the request is refused
+ * (ZD403 from the probe, or not_found). Answers the state of each work as teacher_work_get reads
+ * it (nije_predano: never submitted, or the submission withdrawn).
+ */
+export async function requireWorksOf(
+  tx: ActorTransaction,
+  assignmentId: string,
+  documentIds: readonly string[],
+): Promise<Map<string, string>> {
+  const states = new Map<string, string>();
+  for (const documentId of documentIds) {
+    const { rows } = await tx.query<{ assignmentId: unknown; state: unknown }>(WORK_SQL, [
+      documentId,
+    ]);
+    const row = rows[0];
+    if (rows.length !== 1 || row?.assignmentId !== assignmentId) {
+      throw new WorkBatchRefused("not_found");
+    }
+    if (typeof row.state !== "string") throw new Error("A work without its state");
+    await tx.query(TEACHER_SQL, [documentId]);
+    states.set(documentId, row.state);
+  }
+  return states;
+}
+
+/** The ids are 1 to limit distinct, and the assignment a lowercase UUID. */
+export function validBatch(assignmentId: string, ids: readonly string[], limit: number): boolean {
+  return (
+    UUID.test(assignmentId) &&
+    ids.length >= 1 &&
+    ids.length <= limit &&
+    ids.every((id) => typeof id === "string" && id.length > 0) &&
+    new Set(ids).size === ids.length
+  );
+}
+
+function returnOf(row: Row): WorkReturn {
+  if (row.id === null || row.attempt === null || row.comment === null || row.returnedAt === null) {
+    throw new Error("A return without its fields");
+  }
+  return {
+    id: row.id,
+    round: row.attempt,
+    comment: row.comment,
+    revisionDueAt: row.revisionDueAt?.toISOString() ?? null,
+    returnedAt: row.returnedAt.toISOString(),
+  };
+}
+
+export function createReturnsForRevision(withActor: WithActor) {
+  return {
+    /** The teacher of the assignment returns each of the named works for revision. */
+    async returnWorks(
+      token: string,
+      assignmentId: string,
+      documentIds: readonly string[],
+      comment: string,
+      revisionDueAt: string | undefined,
+    ): Promise<WorkReturnsResult> {
+      if (!validBatch(assignmentId, documentIds, RETURNS_FOR_REVISION_LIMIT)) {
+        return { status: "not_found" };
+      }
+      try {
+        const items = await withActor(token, async (tx) => {
+          const states = await requireWorksOf(tx, assignmentId, documentIds);
+          const out: WorkReturnItem[] = [];
+          for (const documentId of documentIds) {
+            if (states.get(documentId) === "nije_predano") {
+              out.push({ documentId, outcome: "skipped", reason: "not_submitted" });
+              continue;
+            }
+            const { rows } = await tx.query<Row>(RETURN_SQL, [
+              documentId,
+              comment,
+              revisionDueAt ?? null,
+            ]);
+            const [row] = rows;
+            if (rows.length !== 1 || row === undefined) throw new Error("Expected one outcome");
+            switch (row.outcome) {
+              case "returned":
+                out.push({ documentId, outcome: "returned", return: returnOf(row) });
+                break;
+              case "not_submitted":
+                out.push({ documentId, outcome: "skipped", reason: "not_submitted" });
+                break;
+              case "unauthorized":
+              case "invalid":
+              case "not_found":
+                throw new WorkBatchRefused(row.outcome);
+              case "forbidden":
+                throw new WorkBatchRefused("not_found");
+              default:
+                throw new Error(`Unknown outcome ${row.outcome}`);
+            }
+          }
+          return out;
+        });
+        return { status: "returned", items };
+      } catch (error) {
+        if (error instanceof WorkBatchRefused) return { status: error.status };
+        if (codeOf(error) === "ZD401") return { status: "unauthorized" };
+        if (codeOf(error) === "ZD403") return { status: "not_found" };
+        throw error;
+      }
+    },
+  };
+}
+
+export type ReturnsForRevision = ReturnType<typeof createReturnsForRevision>;
