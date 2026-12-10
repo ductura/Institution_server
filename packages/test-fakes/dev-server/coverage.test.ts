@@ -22,7 +22,11 @@ import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
-import { fakeMilestoneVersionIds, fakeMilestoneVersionRead } from "./milestone-version-routes.ts";
+import {
+  fakeMilestoneVersionIds,
+  fakeMilestoneVersionRead,
+  registerFakeCloudMilestoneVersion,
+} from "./milestone-version-routes.ts";
 import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
@@ -3176,15 +3180,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.milestone-versions.cloud-source.get": {
-    prepare: (state) => fakeCloudConnect(state, "google"),
-    before: [
-      {
-        path: `/api/v1/works/${IDS.document}/cloud-imports/google/milestones/${IDS.milestone}/versions`,
-        as: "student",
-        headers: ORIGIN,
-        body: { fileRef: CLOUD_FILE, versionIds: ["izmisljena-verzija-0002"] },
-      },
-    ],
+    prepare: (state) => {
+      registerFakeCloudMilestoneVersion(state, {
+        documentId: IDS.document,
+        milestoneId: IDS.milestone.toLowerCase(),
+        provider: "google",
+        providerSavedAt: "2026-11-20T10:15:00.000Z",
+        rawByteLength: 1024,
+        preparedAt: Date.parse("2026-11-21T09:00:00.000Z"),
+        content: () => ({ schemaVersion: 2, nodes: [], sources: [] }),
+      });
+    },
     request: {
       path: `/api/v1/works/${IDS.document}/milestone-versions/${milestoneVersion(1).versionId}/cloud-source`,
       as: "student",
