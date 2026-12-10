@@ -18,7 +18,7 @@ const URL_LITERAL = /https:\/\/[a-z0-9.-]+/giu;
 
 describe("no network in the cloud-drive port", () => {
   it("scans every source file of the port", () => {
-    expect(own.sort()).toEqual(["config.ts", "drive.ts", "index.ts"]);
+    expect(own.sort()).toEqual(["config.ts", "drive.ts", "index.ts", "institution-sources.ts"]);
   });
 
   it("imports no network module, reaches no global fetch and reads no environment", () => {
