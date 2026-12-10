@@ -55592,6 +55592,704 @@
     }
   },
   {
+    "route": "ops.app-state.get",
+    "name": "log",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "current": {
+          "state": "stopped",
+          "message": "Nadogradnja sustava, vraćamo se u 18:00.",
+          "changedAt": "2026-12-10T16:30:00.000Z"
+        },
+        "changes": [
+          {
+            "changeId": 2,
+            "state": "stopped",
+            "message": "Nadogradnja sustava, vraćamo se u 18:00.",
+            "reason": "Planirana nadogradnja baze.",
+            "changedAt": "2026-12-10T16:30:00.000Z",
+            "actorId": "0a000000-0000-4000-8000-000000000071",
+            "actorInstitutionId": "0a000000-0000-4000-8000-000000000001"
+          },
+          {
+            "changeId": 1,
+            "state": "running",
+            "message": null,
+            "reason": "Pokretanje pilota.",
+            "changedAt": "2026-12-01T08:00:00.000Z",
+            "actorId": "0a000000-0000-4000-8000-000000000071",
+            "actorInstitutionId": "0a000000-0000-4000-8000-000000000001"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.get",
+    "name": "empty-log",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "current": {
+          "state": "running",
+          "message": null,
+          "changedAt": null
+        },
+        "changes": []
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.get",
+    "name": "unauthenticated",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0005a1000001"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0005a1000002"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.get",
+    "name": "query-refused",
+    "request": {
+      "query": {
+        "x": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0005a1000003"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0005a1000004"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "stop",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "change": {
+          "changeId": 2,
+          "state": "stopped",
+          "message": "Nadogradnja sustava, vraćamo se u 18:00.",
+          "reason": "Planirana nadogradnja baze.",
+          "changedAt": "2026-12-10T16:30:00.000Z",
+          "actorId": "0a000000-0000-4000-8000-000000000071",
+          "actorInstitutionId": "0a000000-0000-4000-8000-000000000001"
+        }
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "start-without-message",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "running",
+        "reason": "Nadogradnja gotova."
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "change": {
+          "changeId": 3,
+          "state": "running",
+          "message": null,
+          "reason": "Nadogradnja gotova.",
+          "changedAt": "2026-12-10T18:05:00.000Z",
+          "actorId": "0a000000-0000-4000-8000-000000000071",
+          "actorInstitutionId": "0a000000-0000-4000-8000-000000000001"
+        }
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0005a2000001"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0005a2000002"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0005a2000003"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "rawBody": "{\"state\":\"stopped\",\"reason\":\"Planirana nadogradnja baze.\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0005a2000004"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "64"
+      },
+      "rawBody": "{\"state\":\"stopped\",\""
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0005a2000005"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0005a2000006"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0005a2000007"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "64"
+      },
+      "rawBody": "{\"state\":\"stopped\",\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0005a2000008"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "unauthenticated",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0005a2000009"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0005a200000a"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"state\":\"stopped\",\"reason\":\"Planirana nadogradnja baze.\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-0005a200000b"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"state\":"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0005a200000c"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "no-reason",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0005a200000d"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "reason-too-short",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "ok"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0005a200000e"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "unknown-state",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "paused",
+        "reason": "Planirana nadogradnja baze."
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0005a200000f"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "unknown-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "force": true
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0005a2000010"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "no-change",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-0005a2000011"
+      }
+    }
+  },
+  {
+    "route": "ops.app-state.put",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "state": "stopped",
+        "reason": "Planirana nadogradnja baze.",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00."
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0005a2000012"
+      }
+    }
+  },
+  {
     "route": "ops.events.get",
     "name": "page",
     "request": {
@@ -58634,6 +59332,93 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-00000000702b"
+      }
+    }
+  },
+  {
+    "route": "platform.app-state.get",
+    "name": "running-before-any-switch",
+    "request": {},
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "running",
+        "message": null,
+        "changedAt": null
+      }
+    }
+  },
+  {
+    "route": "platform.app-state.get",
+    "name": "stopped-with-message",
+    "request": {},
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "stopped",
+        "message": "Nadogradnja sustava, vraćamo se u 18:00.",
+        "changedAt": "2026-12-10T16:30:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "platform.app-state.get",
+    "name": "running-again",
+    "request": {},
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "running",
+        "message": null,
+        "changedAt": "2026-12-10T18:05:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "platform.app-state.get",
+    "name": "query-refused",
+    "request": {
+      "query": {
+        "x": "1"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0005a0000001"
+      }
+    }
+  },
+  {
+    "route": "platform.app-state.get",
+    "name": "unavailable",
+    "request": {},
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0005a0000002"
       }
     }
   },

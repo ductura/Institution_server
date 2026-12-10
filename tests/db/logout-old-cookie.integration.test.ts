@@ -149,6 +149,7 @@ import {
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
+  createAppStateRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
@@ -2386,6 +2387,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-STANJE-APP: step 8 lets every account through here, but the database
+  // itself checks the operator (identity.platform_operator) and the actor is
+  // not on it, so a live session is 403 and the old cookie still 401.
+  "ops.app-state.get": {
+    method: "GET",
+    path: "/api/v1/ops/app-state",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.app-state.put": {
+    method: "PUT",
+    path: "/api/v1/ops/app-state",
+    body: () => ({ state: "stopped", reason: "Provjera odjave." }),
+    live: 403,
+  },
   // DAN-843-2: the log is an empty stub (MOUNTED below); the route asks the
   // main database whether the session is live, so the old cookie is its 401.
   "ops.events.get": {
@@ -3829,6 +3845,7 @@ const FACTORIES = [
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
+  "createAppStateRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
@@ -4047,6 +4064,8 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
+  // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
+  ...createAppStateRoutesFor(databases.main),
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),

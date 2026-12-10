@@ -85,5 +85,6 @@ Ovaj inventar ništa od navedenog ne odlučuje.
 - D-30: rokovi čuvanja su PRIJEDLOG, otvoreno; inventar ne navodi rok ni za jedan tok.
 - D-55, D-142 i D-143: pravno mišljenje i ocjena vremena po promjeni prije pilota sa stvarnim studentima, otvoreno.
 - D-29: otvoreno, ide u paket za FPZG (Q-3).
+- Pristup podrške sadržaju rada (D-199 t. 3, D-288): tok ne postoji u kodu; postupak je PRIJEDLOG u [ADR-u](../adr/support-access.md) i ulazi u DPIA (D-257).
 - Strukturirani dnevnik poslužitelja (DAN-586) nije na `main`; što će bilježiti i koliko dugo, otvoreno.
 - Pozadinski posao potpisa i potpis u KMS-u (D-92) nisu spojeni; tok digesta prema AWS KMS-u i njegov dobavljač (Q-2), otvoreno.

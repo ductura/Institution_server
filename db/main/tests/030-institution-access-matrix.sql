@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7527);
+SELECT plan(7544);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1567,6 +1567,37 @@ FROM (VALUES
 SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
                                     (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('iva')))),
   '1', 'MI-ALATI-SRV: the administrator finishes its own run');
+-- SRV-STANJE-APP: the application switch. Only the web role executes the
+-- three RPCs, the helpers are the owner's alone. Anyone reads the state, no
+-- session needed; only an operator (identity.platform_operator: Petra, made
+-- one above) switches it and reads its log, every other account ZD403,
+-- without a session ZD401. Shapes, the log and its layers are in
+-- 333-app-state.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.app_state()', 'app.set_app_state(text,text,text)', 'app.app_state_changes()',
+       'identity.app_state_operator()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-STANJE-APP: only ductus_app and the owner execute the switch'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT state FROM app.app_state()'), 'running',
+  format('SRV-STANJE-APP: %s reads the state of the application', c.actor))
+FROM (VALUES ('anon'), ('closed'), ('ana'), ('iva')) AS c (actor);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.set_app_state('stopped', 'matrix check', NULL) $$), c.result,
+  format('SRV-STANJE-APP: %s stops the application: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated'),
+  ('petra', '1')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.app_state_changes()'), c.result,
+  format('SRV-STANJE-APP: %s reads the log of the switch: %s', c.actor, c.result))
+FROM (VALUES
+  ('petra', '1'), ('iva', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-1304 (plan M10.2, M10.7): the dry run of the data classes. Only the web
 -- role executes it, with no institution from the caller; only the administrator
 -- of the session's institution gets
