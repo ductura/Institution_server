@@ -18,7 +18,7 @@ const bogato = read("demo-bogato.sql");
 const SNAPSHOT = `
 WITH f AS (SELECT id FROM identity.institution WHERE slug = 'demo-fakultet'),
 big AS (SELECT c.id FROM institution.course c, f
-         WHERE c.institution_id = f.id AND c.name = 'Izmišljeni uvod u gradske studije'),
+         WHERE c.institution_id = f.id AND c.name = 'Uvod u gradske studije'),
 -- The sixteen courses: those of the file's fixed assignment request ids.
 bc AS (SELECT DISTINCT a.course_id AS id FROM institution.assignment a
         WHERE a.request_id::text LIKE 'b09a0000-%'),
