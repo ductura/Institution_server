@@ -2,7 +2,9 @@
 // scripts/db/databases.ts (POG-BACKUP, DAN-1016; docs/pogon/backup.md).
 //
 //   DUCTURA_BACKUP_DIR              directory of the backup sets (required)
-//   DUCTURA_BACKUP_AGE_RECIPIENT    age public key (required)
+//   DUCTURA_BACKUP_AGE_RECIPIENT    age public keys, comma-separated (required;
+//                                   POGON-BACKUP-DVA-PRIMATELJA: the owner's
+//                                   key and the emergency key)
 //   DUCTURA_BACKUP_URL_MAIN|LOGS|LEGAL  postgres:// URL of each database (required)
 //   DUCTURA_BACKUP_RETENTION_DAYS   days a set is kept (default 30)
 //   DUCTURA_PG_BIN_DIR              directory of pg_dump and psql (default PATH)
@@ -12,7 +14,8 @@
 // Exit 0: the set is written and expired sets removed. Exit 1: the backup
 // failed and its set was removed, or the offsite copy failed and the local
 // set is kept. Exit 2: unusable setting; nothing is started
-// and nothing is written, in particular no copy without a recipient. Only a
+// and nothing is written, in particular no copy without a recipient and no
+// copy while any listed recipient is malformed or repeated. Only a
 // closed code, names, sizes, hashes and durations are printed, never a URL.
 import { pathToFileURL } from "node:url";
 
@@ -26,6 +29,7 @@ import {
   isAgeRecipient,
   s3OffsiteFromEnv,
   uploadBackupSet,
+  type Encryptor,
   type Launch,
   type UploadBackupSetOptions,
 } from "../../../server/backup/index.ts";
@@ -42,18 +46,57 @@ export function urlEnvOf(name: string): string {
 
 type Env = Readonly<Record<string, string | undefined>>;
 
+/**
+ * The recipients of DUCTURA_BACKUP_AGE_RECIPIENT: one or more age public keys
+ * separated by commas, blanks around a key ignored. Null when any entry is
+ * empty, not an age recipient, or repeated: the copy is then refused, never
+ * made for a subset of the keys.
+ */
+export function parseAgeRecipients(value: string): readonly string[] | null {
+  const recipients = value.split(",").map((entry) => entry.trim());
+  if (!recipients.every((recipient) => isAgeRecipient(recipient))) return null;
+  return new Set(recipients).size === recipients.length ? recipients : null;
+}
+
+/**
+ * The age adapter of server/backup encrypting to every recipient: its single
+ * `--recipient` argument becomes one per key. Any other encrypt call fails
+ * (encrypt_failed), so a copy is never made for fewer keys than configured.
+ */
+export function backupEncryptor(launch: Launch, recipients: readonly string[]): Encryptor {
+  const [first] = recipients;
+  if (first === undefined || recipients.length === 1) {
+    return ageEncryptor({ launch, recipient: first });
+  }
+  const expected = ["--encrypt", "--recipient", first];
+  return ageEncryptor({
+    recipient: first,
+    launch: (command, args, env) => {
+      if (args.length !== expected.length || args.some((arg, i) => arg !== expected[i])) {
+        throw new Error("unexpected age arguments");
+      }
+      return launch(
+        command,
+        ["--encrypt", ...recipients.flatMap((recipient) => ["--recipient", recipient])],
+        env,
+      );
+    },
+  });
+}
+
 export async function main(
   env: Env,
   write: (line: string) => void,
   launch: Launch = processLaunch(env["PATH"]),
   offsiteOptions: Pick<UploadBackupSetOptions, "fetch" | "retryDelaysMs" | "now"> = {},
 ): Promise<number> {
-  const recipient = env[AGE_RECIPIENT_ENV];
-  if (recipient === undefined || recipient === "") {
+  const recipientList = env[AGE_RECIPIENT_ENV];
+  if (recipientList === undefined || recipientList.trim() === "") {
     write(`backup refused: recipient_missing (${AGE_RECIPIENT_ENV})`);
     return 2;
   }
-  if (!isAgeRecipient(recipient)) {
+  const recipients = parseAgeRecipients(recipientList);
+  if (recipients === null) {
     write(`backup refused: recipient_invalid (${AGE_RECIPIENT_ENV})`);
     return 2;
   }
@@ -95,7 +138,7 @@ export async function main(
         password: db.password,
       })),
       directory,
-      encryptor: ageEncryptor({ launch, recipient }),
+      encryptor: backupEncryptor(launch, recipients),
       launch,
       retentionDays,
       pgBinDir: env[PG_BIN_DIR_ENV],
