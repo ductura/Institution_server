@@ -301,6 +301,8 @@ export {
   OPEN_WORK_NOT_STARTED,
   OPEN_WORK_ROW_MALFORMED,
   OPEN_WORK_UNAUTHENTICATED,
+  // NF-S-EVID-IZVOZ-SRV: the evidence export reads the work's receipt keys as the open route does.
+  receiptKeys,
 } from "./open-work.ts";
 export {
   ACCESS_LOG_PAGE,
@@ -563,6 +565,14 @@ export {
   type PortableRecordReader,
   type PortableRecordRows,
 } from "./portable-record/index.ts";
+// NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
+export {
+  createEvidenceExportReader,
+  type EvidenceExportReader,
+  type EvidenceExportSegmentRow,
+  type EvidenceExportSource,
+  type EvidenceExportSourceRead,
+} from "./evidence-export/index.ts";
 export {
   createConsultationRecords,
   isCalendarDate,
