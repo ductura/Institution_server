@@ -265,7 +265,9 @@ SELECT bag_eq(
         -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
         'branding',
         -- PROC-DODATAK-SRV: the add-in link and what it sent; cells in 326-addin-link.sql.
-        'addin_link', 'addin_record'],
+        'addin_link', 'addin_record',
+        -- NF-S-PRODULJ-SRV: a student's request for a longer deadline; cells in 328-deadline-request.sql.
+        'deadline_request'],
   'the institution schema holds exactly the tables of this matrix'
 );
 SELECT is_empty(
@@ -450,7 +452,9 @@ SELECT bag_eq(
     'branding: branding_read SELECT to ductus_app',
     -- PROC-DODATAK-SRV: owner only, no policy for ductus_app (326-addin-link.sql).
     'addin_link: addin_link_owner ALL to ductus_identity',
-    'addin_record: addin_record_owner ALL to ductus_identity'
+    'addin_record: addin_record_owner ALL to ductus_identity',
+    -- NF-S-PRODULJ-SRV: owner only, no policy for ductus_app (328-deadline-request.sql).
+    'deadline_request: deadline_request_owner ALL to ductus_identity'
   ],
   'policies: the owner on every table and ductus_app for SELECT on its readable tables'
 );
@@ -489,6 +493,8 @@ SELECT bag_eq(
         -- PROC-DODATAK-SRV: a link changes only pending -> paired -> revoked, a record never (326-addin-link.sql).
         'addin_link: addin_link_guard 27 O', 'addin_link: addin_link_no_truncate 34 O',
         'addin_record: addin_record_append_only 27 O', 'addin_record: addin_record_no_truncate 34 O',
+        -- NF-S-PRODULJ-SRV: a request leaves pending once; only app.delete_deadline_requests (ductus_retention) removes it, TRUNCATE never (328-deadline-request.sql).
+        'deadline_request: deadline_request_guard 27 O', 'deadline_request: deadline_request_no_truncate 34 O',
         'course_member: course_member_not_on_merged_course 7 O',
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
@@ -942,7 +948,15 @@ SELECT bag_eq(
     'addin_record_guard()',
     'addin_is_student(p_assignment_id uuid, p_student_id uuid)',
     'addin_work_actor(p_assignment_id uuid, OUT user_id uuid, OUT institution_id uuid)',
-    'addin_link_state(p_link institution.addin_link)'
+    'addin_link_state(p_link institution.addin_link)',
+    -- NF-S-PRODULJ-SRV: a student's request for a longer deadline (328-deadline-request.sql).
+    'deadline_request_guard()',
+    'deadline_request_student(p_assignment_id uuid, OUT user_id uuid, OUT institution_id uuid)',
+    'request_deadline_change(p_assignment_id uuid, p_kind text, p_proposed_at timestamp with time zone, p_reason text) definer app',
+    'student_deadline_requests(p_assignment_id uuid) definer app',
+    'withdraw_deadline_request(p_assignment_id uuid, p_request_id uuid) definer app',
+    'deadline_requests(p_assignment_id uuid) definer app',
+    'decide_deadline_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -3850,6 +3864,10 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
+  ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
+  ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
+  ('institution.deadline_requests(uuid)'), ('institution.decide_deadline_request(uuid,uuid,text,text,text)'),
   -- PROC-DODATAK-SRV: every actor and case is in 326-addin-link.sql.
   ('app.addin_link_create(uuid,text)'), ('app.addin_link_current(uuid)'), ('app.addin_link_revoke(uuid)'),
   ('app.addin_records(uuid,integer)'), ('app.addin_record_read(uuid,uuid)'), ('app.addin_pair(text,text,text)'),

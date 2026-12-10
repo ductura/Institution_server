@@ -3006,6 +3006,35 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-S-PRODULJ-SRV: a live session that studies or teaches no such assignment gets 404.
+  "student.deadline-requests.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/deadline-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.deadline-request.post": {
+    path: `/api/v1/student/assignments/${randomUUID()}/deadline-requests`,
+    body: () => ({ kind: "extension", proposedAt: "2030-01-01T12:00:00.000Z", reason: "Razlog." }),
+    live: 404,
+  },
+  "student.deadline-request.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${randomUUID()}/deadline-requests/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.deadline-requests.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.deadline-request-decision.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-requests/${randomUUID()}/decision`,
+    body: () => ({ decision: "decline" }),
+    live: 404,
+  },
   // SRV-1903: a live session that is not a student or teacher of such an assignment gets 404.
   "student.submission-withdrawal.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/submission/withdrawal`,
