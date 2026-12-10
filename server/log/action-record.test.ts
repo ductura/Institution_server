@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -9,6 +9,8 @@ import {
   ACTION_RECORD_SESSION_ACTIONS,
   ACTION_RECORD_SUBJECT_KINDS,
   ACTION_RECORD_SYSTEM_JOBS,
+  ACTION_RECORD_TEACHING_ACTIONS,
+  ACTION_RECORD_TEACHING_SUBJECT_KINDS,
   actionRecordStoreFor,
   checkActionRecord,
   createActionRecorder,
@@ -48,7 +50,64 @@ const job = {
   subjectKind: "none",
 };
 
+const grade = {
+  actorKind: "account",
+  actorId: ACCOUNT,
+  actorRole: "teacher",
+  action: "grade_changed",
+  subjectKind: "work",
+  subjectId: SUBJECT,
+  requestId: REQUEST,
+};
+
 const REFUSED = { ok: false, error: { code: "ACTION_RECORD_REFUSED" } };
+
+describe("checkActionRecord: the actions of teaching (KONZ-NASTAVA-SRV)", () => {
+  it.each(
+    ACTION_RECORD_TEACHING_ACTIONS.flatMap((action) =>
+      ACTION_RECORD_TEACHING_SUBJECT_KINDS.map((subjectKind) => [action, subjectKind] as const),
+    ),
+  )("takes %s by a teacher on a %s", (action, subjectKind) => {
+    expect(checkActionRecord({ ...grade, action, subjectKind })).toEqual({
+      ok: true,
+      value: { ...grade, action, subjectKind, systemJob: null, sessionId: null, deviceLabel: null },
+    });
+  });
+
+  it.each([
+    ["a student", { ...grade, actorRole: "student" }],
+    ["an operator", { ...grade, actorRole: "operator" }],
+    ["an administrator of the institution", { ...grade, actorRole: "institution_admin" }],
+    [
+      "a job of the system",
+      {
+        actorKind: "system",
+        systemJob: "backup",
+        action: "grade_given",
+        subjectKind: "work",
+        subjectId: SUBJECT,
+      },
+    ],
+    ["a subject that is an account", { ...grade, subjectKind: "account" }],
+    ["a subject that is a session", { ...grade, subjectKind: "session" }],
+    ["no subject", { ...grade, subjectKind: "none", subjectId: null }],
+    ["no request", { ...grade, requestId: null }],
+    ["a grade as free text", { ...grade, action: "ocjena 5" }],
+    ["the grade itself as a key", { ...grade, level: 2 }],
+  ])("refuses a teaching action by or on %s", (_why, input) => {
+    expect(checkActionRecord(input)).toEqual(REFUSED);
+  });
+
+  it("adds assignment to the subject kinds and every teaching action to the actions", () => {
+    expect(
+      checkActionRecord({ ...operatorSwitch, subjectKind: "assignment", subjectId: SUBJECT }),
+    ).toMatchObject({ ok: true });
+    expect(ACTION_RECORD_SUBJECT_KINDS).toContain("assignment");
+    for (const action of ACTION_RECORD_TEACHING_ACTIONS) {
+      expect(ACTION_RECORD_ACTIONS).toContain(action);
+    }
+  });
+});
 
 describe("checkActionRecord", () => {
   it("takes an operator action, a login with its session and a job of the system", () => {
@@ -160,17 +219,23 @@ describe("checkActionRecord", () => {
 });
 
 describe("the lists are the migration's", () => {
-  const migration = readFileSync(
-    new URL("../../db/logs/migrations/20261118040000_action_record.sql", import.meta.url),
-    "utf8",
-  ).split("-- migrate:down")[0]!;
-  /** The quoted codes of the first IN list of one named CHECK of the migration, in order. */
+  // The up part of every logs migration, oldest first: a later ALTER that
+  // drops and adds a CHECK again (20261118100000) holds its newest list.
+  const directory = new URL("../../db/logs/migrations/", import.meta.url);
+  const migrations = readdirSync(directory)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .map((name) => readFileSync(new URL(name, directory), "utf8").split("-- migrate:down")[0]!);
+  /** The quoted codes of the first IN list of the newest definition of one named CHECK, in order. */
   const codesOf = (constraint: string, column: string): string[] => {
-    const start = migration.indexOf(`CONSTRAINT ${constraint} CHECK (`);
-    expect(start).toBeGreaterThan(-1);
-    const list = migration.indexOf(`${column} IN (`, start);
+    const migration = migrations.findLast((text) =>
+      text.includes(`CONSTRAINT ${constraint} CHECK (`),
+    );
+    expect(migration).toBeDefined();
+    const start = migration!.indexOf(`CONSTRAINT ${constraint} CHECK (`);
+    const list = migration!.indexOf(`${column} IN (`, start);
     expect(list).toBeGreaterThan(start);
-    const body = migration.slice(list, migration.indexOf(")", list));
+    const body = migration!.slice(list, migration!.indexOf(")", list));
     return [...body.matchAll(/'([a-z_]+)'/gu)].map((m) => m[1]!);
   };
 
@@ -180,6 +245,8 @@ describe("the lists are the migration's", () => {
     ["action_record_action", "action", ACTION_RECORD_ACTIONS],
     ["action_record_subject_kind", "subject_kind", ACTION_RECORD_SUBJECT_KINDS],
     ["action_record_session", "action NOT", ACTION_RECORD_SESSION_ACTIONS],
+    ["action_record_teaching", "action NOT", ACTION_RECORD_TEACHING_ACTIONS],
+    ["action_record_teaching", "subject_kind", ACTION_RECORD_TEACHING_SUBJECT_KINDS],
   ])("%s holds the same codes", (constraint, column, list) => {
     expect(codesOf(constraint, column)).toEqual([...list]);
   });

@@ -16,6 +16,7 @@ import type { DeadlineRequests } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -24,6 +25,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -31,7 +33,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 type Params = Readonly<Record<string, string>> | undefined;
 type Problem = { readonly problem: readonly [number, string] };
-type Answer = { readonly body: unknown } | Problem;
+/** An answer of the contract; `after` runs once it is sent (KONZ-NASTAVA-SRV: the action record). */
+type Answer = { readonly body: unknown; readonly after?: () => void } | Problem;
 
 const PROBLEMS: ReadonlyMap<string, readonly [number, string]> = new Map([
   ["unauthorized", [401, "unauthorized"]],
@@ -70,7 +73,11 @@ function route(
         const answer = await respond(request, response, params);
         if (answer === undefined) return;
         if ("problem" in answer) return sendProblem(response, ...answer.problem);
-        if (Value.Check(body, answer.body)) return sendJson(response, status, answer.body);
+        if (Value.Check(body, answer.body)) {
+          sendJson(response, status, answer.body);
+          answer.after?.();
+          return;
+        }
         reportServerError(
           "route",
           new Error("answer outside the contract"),
@@ -142,7 +149,10 @@ const idOf = (params: Params, name: string): string | undefined => {
 };
 
 /** The five request routes over one port. */
-export function createDeadlineRequestRoutes(port: DeadlineRequests): Route[] {
+export function createDeadlineRequestRoutes(
+  port: DeadlineRequests,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   const askContract = contractOf("student.deadline-request.post").contract;
   const decideContract = contractOf("teacher.deadline-request-decision.post").contract;
 
@@ -222,7 +232,15 @@ export function createDeadlineRequestRoutes(port: DeadlineRequests): Route[] {
         response: sent.response ?? null,
       });
       if (result.status !== "decided") return problemOf(result.status);
-      return { body: { request: result.request } };
+      return {
+        body: { request: result.request },
+        // KONZ-NASTAVA-SRV: an approved request moves the due date; a declined one moves nothing.
+        after: () => {
+          if (sent.decision === "approve") {
+            recordTeaching(token, response, "deadline_changed", "assignment", assignmentId);
+          }
+        },
+      };
     },
   );
 

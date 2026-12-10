@@ -16,6 +16,7 @@ import {
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -24,6 +25,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 import { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
@@ -32,6 +34,7 @@ const BODY_TIMEOUT_MS = 5_000;
 
 export function createReturnForRevisionRoutes(
   port: ReturnType<typeof createReturnForRevision>,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
 ): Route[] {
   const contract = ROUTES.find((route) => route.id === "work.return-for-revision.post");
   const input = contract?.request.body;
@@ -79,7 +82,12 @@ export function createReturnForRevisionRoutes(
               return sendProblem(response, 409, "conflict");
             case "returned": {
               const answer = { ...result.value, state: "returned_for_revision" };
-              if (Value.Check(answerSchema, answer)) return sendJson(response, 200, answer);
+              if (Value.Check(answerSchema, answer)) {
+                sendJson(response, 200, answer);
+                // KONZ-NASTAVA-SRV: the submission of the work returned to its student.
+                recordTeaching(token, response, "submission_returned", "work", documentId);
+                return;
+              }
               reportServerError(
                 "route",
                 new Error("answer outside the contract"),
@@ -101,10 +109,13 @@ export function createReturnForRevisionRoutes(
  * The route over main's application withActor, with the teacher's actions on several works of
  * one assignment (NF-N-SKUPNO-SRV): their return for revision and the publishing of the drafts.
  */
-export function createReturnForRevisionRoutesFor(main: { withActor: WithActor }): Route[] {
+export function createReturnForRevisionRoutesFor(
+  main: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   return [
-    ...createReturnForRevisionRoutes(createReturnForRevision(main.withActor)),
-    createReturnsForRevisionRoute(createReturnsForRevision(main.withActor)),
+    ...createReturnForRevisionRoutes(createReturnForRevision(main.withActor), recordTeaching),
+    createReturnsForRevisionRoute(createReturnsForRevision(main.withActor), recordTeaching),
     createCommentsPublishRoute(createCommentsPublishOnWorks(main.withActor)),
   ];
 }

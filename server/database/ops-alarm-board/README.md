@@ -1,0 +1,3 @@
+# ops-alarm-board
+
+Ploča alarma i incidenata operatera (NF-O-ALARMI-SRV, migracija `20261221990000_ops_alarm_board.sql`): popis alarma sustava s potvrdom, potvrda alarma, otvaranje i ažuriranje incidenta s bilješkom, stanjem i vremenom, operaterski dnevnik (`audit.ops_journal`) i javne poruke ustanovama. Tko smije, odlučuje baza (operater s retkom u `identity.platform_operator`; poruku čita račun sa sesijom samo za svoju ustanovu i za sve). Adapter prije poziva provjerava ulaz istim pravilima kao baza (`server/domain/ops/alarm-board.ts`), greške baze postaju odbijanja, a red izvan svog oblika je „unavailable”. Alarm je samo vrsta sustava; redak nikad ne imenuje osobu, rad ni predaju.

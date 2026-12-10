@@ -92,6 +92,10 @@ export {
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
 export {
+  createOpsAlarmBoardRoutes,
+  createOpsAlarmBoardRoutesFor,
+} from "./ops-alarm-board/index.ts";
+export {
   createInfrastructureHostSampler,
   createInfrastructureMetricsRoute,
   createInfrastructureMetricsRouteFor,
@@ -416,6 +420,7 @@ export {
   type WorkerProcess,
 } from "./worker-composition.ts";
 export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
+export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";

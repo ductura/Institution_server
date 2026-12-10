@@ -53,6 +53,27 @@ export const ACTION_RECORD_SESSION_ACTIONS = Object.freeze([
 /** Only a job of the system completes or fails a job. */
 export const ACTION_RECORD_JOB_ACTIONS = Object.freeze(["job_completed", "job_failed"] as const);
 
+/**
+ * KONZ-NASTAVA-SRV (db/logs/migrations/20261118100000_action_record_teaching.sql):
+ * the actions of teaching. Always an account acting as a teacher, on an
+ * assignment or a work. exam_mode_enabled and accommodation_approved are part
+ * of the form already; no route does either yet.
+ */
+export const ACTION_RECORD_TEACHING_ACTIONS = Object.freeze([
+  "assignment_created",
+  "assignment_changed",
+  "deadline_changed",
+  "criteria_changed",
+  "grade_given",
+  "grade_changed",
+  "submission_returned",
+  "exam_mode_enabled",
+  "accommodation_approved",
+] as const);
+
+/** The subjects a teaching action may be on. */
+export const ACTION_RECORD_TEACHING_SUBJECT_KINDS = Object.freeze(["assignment", "work"] as const);
+
 export const ACTION_RECORD_ACTIONS = Object.freeze([
   ...ACTION_RECORD_SESSION_ACTIONS,
   "sessions_viewed",
@@ -62,6 +83,7 @@ export const ACTION_RECORD_ACTIONS = Object.freeze([
   "infrastructure_permission_revoked",
   "network_tool_run",
   ...ACTION_RECORD_JOB_ACTIONS,
+  ...ACTION_RECORD_TEACHING_ACTIONS,
 ] as const);
 
 export const ACTION_RECORD_SUBJECT_KINDS = Object.freeze([
@@ -73,12 +95,15 @@ export const ACTION_RECORD_SUBJECT_KINDS = Object.freeze([
   "app_state_change",
   "infrastructure_permission",
   "network_tool_run",
+  "assignment",
 ] as const);
 
 export type ActionRecordRole = (typeof ACTION_RECORD_ACTOR_ROLES)[number];
 export type ActionRecordJob = (typeof ACTION_RECORD_SYSTEM_JOBS)[number];
 export type ActionRecordAction = (typeof ACTION_RECORD_ACTIONS)[number];
 export type ActionRecordSubjectKind = (typeof ACTION_RECORD_SUBJECT_KINDS)[number];
+export type ActionRecordTeachingAction = (typeof ACTION_RECORD_TEACHING_ACTIONS)[number];
+export type ActionRecordTeachingSubjectKind = (typeof ACTION_RECORD_TEACHING_SUBJECT_KINDS)[number];
 
 /** A checked record: one row of public.action_record, without id, time and chain. */
 export type ActionRecordRow = {
@@ -209,6 +234,13 @@ export function checkActionRecord(input: unknown): ActionRecordResult {
     if (requestId === null || isJob) return REFUSED;
     const isSession = (ACTION_RECORD_SESSION_ACTIONS as readonly string[]).includes(action);
     if (isSession && sessionId === null) return REFUSED;
+    // action_record_teaching: a teacher, on an assignment or a work.
+    if (
+      (ACTION_RECORD_TEACHING_ACTIONS as readonly string[]).includes(action) &&
+      (role !== "teacher" || !oneOf(ACTION_RECORD_TEACHING_SUBJECT_KINDS, subjectKind))
+    ) {
+      return REFUSED;
+    }
   } else if (actorKind === "system") {
     if (actorId !== null || role !== null || !oneOf(ACTION_RECORD_SYSTEM_JOBS, job)) return REFUSED;
     if (sessionId !== null || deviceLabel !== null || !isJob) return REFUSED;
