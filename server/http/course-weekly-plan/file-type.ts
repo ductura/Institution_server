@@ -52,5 +52,9 @@ export function materialMediaType(fileName: string, bytes: Buffer): string | und
 export function attachmentDisposition(fileName: string): string {
   const ascii = fileName.replace(/[^A-Za-z0-9._-]/gu, "_");
   if (ascii === fileName) return `attachment; filename="${ascii}"`;
-  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
+  const exact = encodeURIComponent(fileName).replace(
+    /['()*!]/gu,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${exact}`;
 }

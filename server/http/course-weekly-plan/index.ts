@@ -38,7 +38,7 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
-import { type AttachmentStorage, attachmentStorage } from "../attachments/storage.ts";
+import { type AttachmentStorage, attachmentStorage } from "../attachments/index.ts";
 import {
   parseJson,
   readBodyWithLimit,

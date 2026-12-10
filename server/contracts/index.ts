@@ -203,12 +203,13 @@ export {
   COURSE_WEEK_MATERIAL_MAX_BYTES,
   COURSE_WEEK_MATERIAL_TYPES,
   courseWeeklyPlanMaterialGet,
+  courseWeeklyPlanRoutes,
   studentCourseWeeklyPlanGet,
   teacherCourseWeekMaterialDelete,
   teacherCourseWeekMaterialPost,
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
-} from "./routes/course-weekly-plan.ts";
+} from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
   workPlanRoutes,
