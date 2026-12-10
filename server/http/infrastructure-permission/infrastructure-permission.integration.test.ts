@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createActionRecorder } from "../../log/index.ts";
+import { deviceLabel } from "../../session/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createInfrastructurePermissionRoutesFor } from "./index.ts";
@@ -213,6 +214,8 @@ it("grants the permission, answers the grant and logs who granted it", async () 
       subjectId: GRANT_ID,
       requestId: REQUEST_ID,
       sessionId: null,
+      // KONZ-UREDJAJ-SRV: the device of the presented session, issued by the server.
+      deviceLabel: deviceLabel(TOKEN),
     },
   ]);
 });

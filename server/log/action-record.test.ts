@@ -19,6 +19,8 @@ const ACCOUNT = "00000000-0000-4000-8000-0000000000a1";
 const SUBJECT = "00000000-0000-4000-8000-0000000000b1";
 const REQUEST = "00000000-0000-4000-8000-0000000000c1";
 const SESSION = "00000000-0000-4000-8000-0000000000d1";
+// The shape server/session deviceLabel gives: version 8, RFC 9562 variant.
+const DEVICE = "00000000-0000-8000-8000-0000000000e1";
 
 const operatorSwitch = {
   actorKind: "account",
@@ -52,7 +54,13 @@ describe("checkActionRecord", () => {
   it("takes an operator action, a login with its session and a job of the system", () => {
     expect(checkActionRecord(operatorSwitch)).toEqual({
       ok: true,
-      value: { ...operatorSwitch, subjectId: "7", systemJob: null, sessionId: null },
+      value: {
+        ...operatorSwitch,
+        subjectId: "7",
+        systemJob: null,
+        sessionId: null,
+        deviceLabel: null,
+      },
     });
     expect(checkActionRecord(login)).toMatchObject({ ok: true, value: { sessionId: SESSION } });
     expect(checkActionRecord(job)).toEqual({
@@ -64,7 +72,19 @@ describe("checkActionRecord", () => {
         subjectId: null,
         requestId: null,
         sessionId: null,
+        deviceLabel: null,
       },
+    });
+  });
+
+  it("takes the device label of an account action as the server issued it", () => {
+    expect(checkActionRecord({ ...operatorSwitch, deviceLabel: DEVICE })).toMatchObject({
+      ok: true,
+      value: { deviceLabel: DEVICE, sessionId: null },
+    });
+    expect(checkActionRecord({ ...login, deviceLabel: DEVICE })).toMatchObject({
+      ok: true,
+      value: { deviceLabel: DEVICE, sessionId: SESSION },
     });
   });
 
@@ -97,6 +117,15 @@ describe("checkActionRecord", () => {
     ["a job outside the list", { ...job, systemJob: "cleanup" }],
     ["a system job with an account", { ...job, actorId: ACCOUNT }],
     ["a system job with a session", { ...job, sessionId: SESSION }],
+    ["a system job with a device", { ...job, deviceLabel: DEVICE }],
+    ["a device label that is a random uuid (version 4)", { ...login, deviceLabel: SESSION }],
+    ["a device label in upper case", { ...login, deviceLabel: DEVICE.toUpperCase() }],
+    [
+      "a device label of the wrong variant",
+      { ...login, deviceLabel: DEVICE.replace("-8000-8", "-8000-c") },
+    ],
+    ["a device name from the client", { ...login, deviceLabel: "Anin laptop" }],
+    ["a device label as a number", { ...login, deviceLabel: 1 }],
     ["a system job doing an account action", { ...job, action: "log_read" }],
     ["a key outside the record (free text)", { ...operatorSwitch, note: "slobodan tekst" }],
     ["a password key", { ...login, password: "tajna" }],
@@ -177,7 +206,7 @@ describe("createActionRecorder", () => {
     await Promise.resolve();
     expect(append).toHaveBeenCalledTimes(1);
     expect(append.mock.calls[0]).toEqual([
-      { ...operatorSwitch, subjectId: "7", systemJob: null, sessionId: null },
+      { ...operatorSwitch, subjectId: "7", systemJob: null, sessionId: null, deviceLabel: null },
     ]);
   });
 
@@ -199,7 +228,7 @@ describe("createActionRecorder", () => {
 });
 
 describe("actionRecordStoreFor", () => {
-  it("inserts the nine columns of the writer as parameters, never as SQL text", () => {
+  it("inserts the ten columns of the writer as parameters, never as SQL text", () => {
     const query = vi.fn();
     actionRecordStoreFor({ query }).append({
       actorKind: "account",
@@ -211,11 +240,12 @@ describe("actionRecordStoreFor", () => {
       subjectId: SESSION,
       requestId: REQUEST,
       sessionId: SESSION,
+      deviceLabel: DEVICE,
     });
     expect(query).toHaveBeenCalledTimes(1);
     const [text, values] = query.mock.calls[0] as [string, unknown[]];
     expect(text).toMatch(
-      /^INSERT INTO public\.action_record \(actor_kind, actor_id, actor_role, system_job, action, subject_kind, subject_id, request_id, session_id\) VALUES \(\$1/u,
+      /^INSERT INTO public\.action_record \(actor_kind, actor_id, actor_role, system_job, action, subject_kind, subject_id, request_id, session_id, device_label\) VALUES \(\$1/u,
     );
     expect(text).not.toContain(ACCOUNT);
     expect(values).toEqual([
@@ -228,6 +258,7 @@ describe("actionRecordStoreFor", () => {
       SESSION,
       REQUEST,
       SESSION,
+      DEVICE,
     ]);
   });
 });
