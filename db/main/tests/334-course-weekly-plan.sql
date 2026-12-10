@@ -165,8 +165,32 @@ SELECT is((SELECT count(*)::int FROM institution.course_week_material
 -- 7. Other institutions and relations.
 SELECT is(pg_temp.code(pg_temp.plan('tomo')), 'ZD404', 'a student of another institution reads no plan of K1');
 SELECT is(pg_temp.code(pg_temp.plan('boris')), 'ZD404', 'a student in no course reads no plan');
-SELECT is(pg_temp.code(pg_temp.plan('marko')), 'ZD404', 'a teacher of another course reads no plan');
+SELECT is(pg_temp.code(pg_temp.plan('petra')), 'ZD404', 'a teacher of another institution reads no plan');
 SELECT is(pg_temp.plan('tomo', 'k3'), '[]', 'K3 has its own, empty plan');
+
+-- 7b. A teacher of only a seminar group of K1 (Marko, teacher of K2) is in the teaching team: he reads
+-- the plan and its files as a teacher, one rule for both, but writes nothing (course_rules_role).
+INSERT INTO ref VALUES ('plan-g1', '00000000-0000-4000-8000-000000334b01');
+INSERT INTO ref VALUES ('mfile2', '00000000-0000-4000-8000-000000334f02');
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('plan-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Grupa plana', pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+VALUES (pg_temp.id('plan-g1'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('vesna'));
+INSERT INTO institution.course_week_material
+  (id, institution_id, course_id, week_id, kind, title, file_name, media_type, byte_size, sha256, storage_ref, added_by)
+SELECT pg_temp.id('mfile2'), w.institution_id, w.course_id, w.id, 'presentation', 'Predavanje grupe', 'grupa.pdf',
+       'application/pdf', 10, repeat('c', 64), '00000000-0000-4000-8000-000000334f02', pg_temp.id('vesna')
+  FROM institution.course_week w WHERE w.course_id = pg_temp.id('k1') AND w.week_number = 1;
+SELECT is(pg_temp.ask('marko', 'SELECT relation FROM institution.course_weekly_plan({k1})'), 'teacher',
+  'a teacher of only a seminar group of K1 reads its plan as a teacher');
+SELECT ok(pg_temp.plan('marko') ~ 'grupa.pdf', 'and sees its materials');
+SELECT is(pg_temp.ask('marko', 'SELECT sha256 FROM institution.read_course_week_material({k1}, {mfile2})'), repeat('c', 64),
+  'and reads its files, under the same rule as the plan');
+SELECT is(pg_temp.week('marko', 7, NULL, NULL, NULL, '''{}''::uuid[]'), 'ZD403', 'but writes no week');
+SELECT is(pg_temp.add('marko', 7, 'literature', 'Članak', NULL, NULL, NULL, NULL, NULL,
+  'https://izmisljeno.example.invalid/g'), 'ZD403', 'adds no material');
+SELECT is(pg_temp.code(pg_temp.ask('marko', 'SELECT institution.remove_course_week_material({k1}, {mfile2})::text')),
+  'ZD403', 'and removes none');
 
 -- 8. Tables only through the definers; the helper is not the web process's.
 SELECT is(pg_temp.code(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.course_week')), '42501',

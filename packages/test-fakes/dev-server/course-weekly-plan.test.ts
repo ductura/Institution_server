@@ -100,9 +100,20 @@ describe("weekly plan of a course", () => {
     const { state, teacher } = await setUp();
     expect((await send(state, PLAN)).status).toBe(401);
     const student = { ...(await signIn(state, "student")), ...ORIGIN };
-    expect((await send(state, PLAN, { headers: student })).status).toBe(403);
+    // Reading is one rule with the files: a student of the course is 404 on the teacher side, a
+    // teacher of only a seminar group is in the team and reads the plan.
+    expect((await send(state, PLAN, { headers: student })).status).toBe(404);
     const groupOnly = { ...(await signIn(state, "nastavnik-2")), ...ORIGIN };
-    expect((await send(state, PLAN, { headers: groupOnly })).status).toBe(403);
+    expect((await send(state, PLAN, { headers: groupOnly })).status).toBe(200);
+    expect(
+      (
+        await send(state, `${PLAN}/weeks/1`, {
+          method: "PUT",
+          headers: groupOnly,
+          body: { title: null, startsOn: null, note: null, assignmentIds: [] },
+        })
+      ).status,
+    ).toBe(403);
     expect((await send(state, STUDENT_PLAN, { headers: teacher })).status).toBe(404);
     const other = await signIn(state, "student-2");
     expect((await send(state, STUDENT_PLAN, { headers: other })).status).toBe(404);

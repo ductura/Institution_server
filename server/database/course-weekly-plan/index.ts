@@ -3,8 +3,8 @@
 // linked for the week's seminar.
 //
 // The database decides who may (C-23). Reading (institution.course_weekly_plan): an open student
-// member of the course, its open holder or a member of its teaching team; the port serves one side
-// at a time, so a teacher on the student side and a student on the teacher side read not_found.
+// member of the course, its open holder or a member of its teaching team (a teacher of only a
+// seminar group included), one rule for the plan and its files; the port serves one side at a time, so a teacher on the student side and a student on the teacher side read not_found.
 // Writing (set_course_week, add_course_week_material, remove_course_week_material): the open
 // holder or a teacher of the course itself (institution.course_rules_role). Refusals are
 // outcomes, never thrown: ZD401 unauthorized, ZD403 forbidden, ZD404 not_found, ZD422
@@ -83,7 +83,7 @@ export type CourseWeekMaterialFileResult =
   | { readonly status: "unauthorized" | "not_found" };
 
 export type CourseWeeklyPlanPort = {
-  /** The plan of a course the caller holds or teaches. */
+  /** The plan for the course's holder or a member of its teaching team; anyone else not_found. */
   readAsTeacher(token: string, courseId: string): Promise<CourseWeeklyPlanResult>;
   /** The plan of a course the caller is an open student member of; anyone else not_found. */
   readAsStudent(token: string, courseId: string): Promise<CourseWeeklyPlanResult>;
@@ -121,7 +121,6 @@ export type CourseWeeklyPlanPort = {
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const PLAN_SQL = "SELECT relation, weeks FROM institution.course_weekly_plan($1::uuid)";
-const EDITOR_SQL = "SELECT institution.course_rules_editor($1::uuid) AS role";
 const WRITE_WEEK_SQL =
   "SELECT institution.set_course_week($1::uuid, $2::integer, $3::text, $4::date, $5::text, $6::uuid[]) AS changed";
 const ADD_SQL = `SELECT institution.add_course_week_material($1::uuid, $2::integer, $3::text, $4::text,
@@ -163,12 +162,6 @@ async function planOf(tx: Tx, courseId: string, side: Side): Promise<CourseWeekl
   return { status: "read", plan: { courseId, weeks: row.weeks as CourseWeek[] } };
 }
 
-async function requireEditor(tx: Tx, courseId: string): Promise<void> {
-  const { rows } = await tx.query<Row>(EDITOR_SQL, [courseId]);
-  const role = rows.length === 1 ? rows[0]?.role : undefined;
-  if (role !== "holder" && role !== "teacher") throw invalid();
-}
-
 export function createCourseWeeklyPlanPort(withActor: WithActor): CourseWeeklyPlanPort {
   const run = async (
     token: string,
@@ -190,8 +183,7 @@ export function createCourseWeeklyPlanPort(withActor: WithActor): CourseWeeklyPl
     }
   };
   return {
-    readAsTeacher: (token, courseId) =>
-      run(token, courseId, "teacher", false, (tx) => requireEditor(tx, courseId)),
+    readAsTeacher: (token, courseId) => run(token, courseId, "teacher", false, async () => {}),
     readAsStudent: (token, courseId) => run(token, courseId, "student", false, async () => {}),
     writeWeek: (token, courseId, weekNumber, week) =>
       run(token, courseId, "teacher", true, async (tx) => {

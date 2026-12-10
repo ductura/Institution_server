@@ -117,7 +117,7 @@ export const teacherCourseWeeklyPlanGet = defineRoute({
   inventory: TEACHER_INVENTORY,
   access: "course_teacher",
   summary:
-    "The open holder or a teacher of the course reads its weekly plan: the weeks entered, by week number, each with its title, first day, note, materials (presentations and literature, files or links) and the assignments of the course linked for the week's seminar. Anyone else of the caller's institution returns 403; a course of another institution, an unknown and a malformed id return 404.",
+    "The open holder or a member of the teaching team of the course (a teacher of only a seminar group included) reads its weekly plan: the weeks entered, by week number, each with its title, first day, note, materials (presentations and literature, files or links) and the assignments of the course linked for the week's seminar. A student of the course, anyone else, a course of another institution, an unknown and a malformed id return 404; a cross-site request returns 403.",
   request: { params: CourseParams },
   responses: [
     {

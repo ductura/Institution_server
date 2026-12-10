@@ -96,13 +96,15 @@ const LINK: CourseWeekMaterialInput = {
 };
 
 describe("createCourseWeeklyPlanPort reads", () => {
-  it("the teacher side asks the gate, then the plan", async () => {
+  it("the teacher side reads the plan without the writers' gate, so the whole team reads", async () => {
     const { port, seen } = over();
     expect(await port.readAsTeacher("t", COURSE)).toEqual(READ);
-    expect(seen.map((s) => [s.token, s.kind, s.values])).toEqual([
-      ["t", "editor", [COURSE]],
-      ["t", "plan", [COURSE]],
-    ]);
+    expect(seen.map((s) => [s.token, s.kind, s.values])).toEqual([["t", "plan", [COURSE]]]);
+  });
+
+  it("a student on the teacher side is not_found", async () => {
+    const { port } = over({ plan: [{ relation: "student", weeks: WEEKS }] });
+    expect(await port.readAsTeacher("t", COURSE)).toEqual({ status: "not_found" });
   });
 
   it("the student side reads the plan without a gate", async () => {
@@ -212,8 +214,8 @@ describe("createCourseWeeklyPlanPort refusals", () => {
     ["ZD404", "not_found"],
     ["ZD422", "invalid_input"],
   ])("%s of the database is %s on every read and write", async (code, status) => {
-    const on = (k: "editor" | "plan") => over({ fail: { on: k, error: refusal(code) } }).port;
-    expect(await on("editor").readAsTeacher("t", COURSE)).toEqual({ status });
+    const on = (k: "plan") => over({ fail: { on: k, error: refusal(code) } }).port;
+    expect(await on("plan").readAsTeacher("t", COURSE)).toEqual({ status });
     expect(await on("plan").readAsStudent("t", COURSE)).toEqual({ status });
     for (const [name, write] of Object.entries(writes)) {
       const kind = name === "writeWeek" ? "write" : name === "addMaterial" ? "add" : "remove";
@@ -238,7 +240,7 @@ describe("createCourseWeeklyPlanPort refusals", () => {
   );
 
   it("any other error of the database is thrown", async () => {
-    const { port } = over({ fail: { on: "editor", error: refusal("57014") } });
+    const { port } = over({ fail: { on: "plan", error: refusal("57014") } });
     await expect(port.readAsTeacher("t", COURSE)).rejects.toThrow("odbijeno");
   });
 
@@ -318,8 +320,7 @@ describe("createCourseWeeklyPlanPort invalid answers", () => {
         ],
       },
     ],
-    ["an unknown role from the gate", { editor: [{ role: "student" }] }],
-    ["no row from the gate", { editor: [] }],
+    ["no plan row", { plan: [] }],
   ])("%s is an error", async (_name, answers) => {
     const { port } = over(answers);
     await expect(port.readAsTeacher("t", COURSE)).rejects.toThrow();

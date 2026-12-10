@@ -15,7 +15,12 @@ Sve pisane rute odgovaraju cijelim planom.
 
 ## Tko smije (C-23)
 
-Pristup nastaje iz odnosa, ne iz uloge, a odlučuje ga baza. Pisati smije samo nositelj kolegija ili nastavnik tog kolegija; ostali iz ustanove dobivaju 403. Čitati smiju nositelj, nastavnički tim i student otvoreni član kolegija. Svaka strana ima svoju rutu: nastavnik na studentskoj i student na nastavničkoj ruti dobivaju 404, kao i kolegij druge ustanove, nepoznat ili neispravan id. Neispravan broj tjedna (izvan 1 do 60) je 404. GET iz druge stranice (`sec-fetch-site`) je 403.
+Pristup nastaje iz odnosa, ne iz uloge, a odlučuje ga baza.
+
+- Pisanje (PUT tjedna, POST i DELETE materijala) smiju samo nositelj kolegija ili nastavnik samog kolegija (`institution.course_rules_role`). Svi ostali iz ustanove, i student kolegija i nastavnik samo seminarske grupe, dobivaju 403.
+- Čitanje plana i preuzimanje datoteka imaju jedno pravilo (`institution.course_page_relation`). Kao nastavnik čitaju nositelj i cijeli nastavnički tim, uključujući nastavnika samo seminarske grupe; kao student čita otvoreni član kolegija.
+- Svaka strana čitanja ima svoju rutu: nastavnik na studentskoj i student na nastavničkoj ruti za čitanje dobivaju 404, kao i svatko bez odnosa, kolegij druge ustanove, nepoznat ili neispravan id.
+- Neispravan broj tjedna (izvan 1 do 60) je 404. GET s druge stranice (`sec-fetch-site`) je 403.
 
 ## Datoteke
 

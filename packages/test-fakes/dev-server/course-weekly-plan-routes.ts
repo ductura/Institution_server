@@ -1,11 +1,12 @@
 // KOL-TJEDNI-SRV: the weekly plan of a course in the dev fake server. The holder or a teacher of the
 // course team writes weeks (title, first day, note, linked assignments) and adds or removes
 // materials (a pdf/pptx/docx file or an https link); an open student member reads the plan and the
-// course's readers download the files. Everyone else: teacher routes 403 (404 for an unknown or
-// malformed course), student route and download 404. The plan lives per fake state; the real rules
+// course's readers download the files. The holder or any member of the teaching team (a teacher of
+// only a seminar group included) reads the plan as a teacher. Everyone else: teacher writes 403
+// (404 for an unknown or malformed course), the reads and the download 404. The plan lives per fake state; the real rules
 // are in migration 20261221890000.
 import type { Handlers } from "./server.ts";
-import type { Account, Course, State } from "./state.ts";
+import { type Account, type Course, courseTeachers, type State } from "./state.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const MAX_MATERIALS = 30;
@@ -45,6 +46,10 @@ const weeksOf = (state: State, courseId: string): Map<number, Week> => {
 const teaches = (course: Course, account: Account): boolean =>
   account.roles.includes("teacher") &&
   (course.holderId === account.id || (course.teacherIds ?? []).includes(account.id));
+
+/** Reads the plan as a teacher, as institution.course_page_relation: the holder or any member of the teaching team, a teacher of only a seminar group included. */
+const readsAsTeacher = (course: Course, account: Account): boolean =>
+  account.roles.includes("teacher") && courseTeachers(course).includes(account.id);
 
 const isOpenStudent = (course: Course, account: Account): boolean =>
   account.roles.includes("student") &&
@@ -126,12 +131,13 @@ function recognise(fileName: string, bytes: Uint8Array): string | null {
 
 export const COURSE_WEEKLY_PLAN_HANDLERS: Handlers = {
   "teacher.course-weekly-plan.get": ({ state, account, params }) => {
-    const found = editable(state, account, params.courseId);
-    if ("error" in found) return { error: found.error };
+    if (account === null) return { error: "unauthorized" };
+    const course = findCourse(state, params.courseId);
+    if (course === undefined || !readsAsTeacher(course, account)) return { error: "not_found" };
     return {
       status: 200,
       headers: { "cache-control": "private, no-store" },
-      body: planOf(state, found.course.id),
+      body: planOf(state, course.id),
     } as never;
   },
   "teacher.course-week.put": ({ state, account, params, body }) => {
@@ -232,7 +238,10 @@ export const COURSE_WEEKLY_PLAN_HANDLERS: Handlers = {
   "course.weekly-plan-material.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const course = findCourse(state, params.courseId);
-    if (course === undefined || !(isOpenStudent(course, account) || teaches(course, account)))
+    if (
+      course === undefined ||
+      !(isOpenStudent(course, account) || readsAsTeacher(course, account))
+    )
       return { error: "not_found" };
     const id = params.materialId.toLowerCase();
     const material = UUID.test(id)
