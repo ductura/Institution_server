@@ -22,3 +22,13 @@ export {
   type PinsOutcome,
   type PinsRefusal,
 } from "./pins.ts";
+// SRV-STANJE: the presence of the signed-in person.
+export {
+  isPresenceBody,
+  isPresenceStatus,
+  PRESENCE_STATUSES,
+  readPresence,
+  writePresence,
+  type PresenceOutcome,
+  type PresenceStatus,
+} from "./presence.ts";

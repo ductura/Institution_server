@@ -1261,6 +1261,20 @@ export type Operations = {
     success: { status: 200; body: { "institution": { "slug": string; "displayName": string | null }; "roles": ("student" | "teacher" | "network_engineer" | "institution_admin")[]; "displayName": string | null; "journalScope": string; "sessionTag": string }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
+  "profile.presence.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "status": "online" | "busy" | "away" | null }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "profile.presence.put": {
+    params: undefined;
+    query: undefined;
+    body: { "status": "online" | "busy" | "away" | null };
+    success: { status: 200; body: { "status": "online" | "busy" | "away" | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "profile.self-note-key-checked.delete": {
     params: { "keyId": string };
     query: { "ifVersion"?: string };
