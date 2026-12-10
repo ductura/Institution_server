@@ -2,7 +2,7 @@
 -- (20261222010000). app.action_log_scope gives, from the caller's own
 -- relations only (Constitution C-23), whom the caller reads as and over which
 -- accounts and subjects; the logs database then filters the rows
--- (db/logs/tests/070-action-record-scoped-read.sql). Acceptance: (1) only the
+-- (db/logs/tests/080-action-record-scoped-read.sql). Acceptance: (1) only the
 -- application executes the two functions, only the identity role the helper;
 -- (2) an administrator reads the own institution, nobody else; (3) an
 -- operator of the institution reads the same scope, nobody else; (4) a

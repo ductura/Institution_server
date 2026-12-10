@@ -181,7 +181,7 @@ SELECT set_eq(
         'action_record_body false false false false', 'action_record_chain false false false true',
         'action_record_chain_head_guard false false false false',
         'action_record_chain_verify true false false true', 'operator_action_records true false false true',
-        -- KONZ-CITANJE-SRV (20261118090000): the scoped read, held in 070-action-record-scoped-read.sql.
+        -- KONZ-CITANJE-SRV (20261118110000): the scoped read, held in 080-action-record-scoped-read.sql.
         'scoped_action_records true false false true'],
   'only the reader executes, and only the three reads; the chain trigger and the reads run as the owner');
 

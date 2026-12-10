@@ -154,6 +154,7 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
@@ -3096,6 +3097,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-INFRA-METRIKE: without a grant in force the view is 403, like the holder's check.
+  "infrastructure.metrics.get": {
+    method: "GET",
+    path: "/api/v1/infrastructure/metrics",
+    body: () => undefined,
+    live: 403,
+  },
   // MI-ALATI-SRV: a live session without a network engineer appointment
   // lists no tools and runs none.
   "support.network-tools.get": {
@@ -4025,6 +4033,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
+  "createInfrastructureMetricsRouteFor",
   "createAppStateRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
@@ -4253,6 +4262,8 @@ const MOUNTED = [
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
+  // SRV-INFRA-METRIKE: no sampler here; the session is asked of the real database.
+  createInfrastructureMetricsRouteFor(databases.main, { health: databases.health }),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
   ...createAppStateRoutesFor(databases.main),
   createRetentionRouteFor(databases.main),
@@ -4555,6 +4566,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||
+        id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||
         id === "course.aggregate.get" ||

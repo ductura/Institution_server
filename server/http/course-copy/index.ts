@@ -12,6 +12,7 @@ import { createCourseCopy, type CourseCopy, type WithActor } from "../../databas
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -20,6 +21,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -29,7 +31,10 @@ const ID = "teacher.course-assignments-copy.post";
 type Sent = { requestKey: string; targetCourseId: string; shiftDays: number };
 
 /** The route over one port. */
-export function createCourseCopyRoute(port: CourseCopy): Route {
+export function createCourseCopyRoute(
+  port: CourseCopy,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route {
   const contract = ROUTES.find((route) => route.id === ID);
   const body = contract?.responses.find((r) => r.status === 201)?.body;
   const input = contract?.request.body;
@@ -76,7 +81,21 @@ export function createCourseCopyRoute(port: CourseCopy): Route {
             const answer = {
               copies: result.copies.map(({ sourceId, id }) => ({ sourceId, id })),
             };
-            if (Value.Check(body, answer)) return sendJson(response, 201, answer);
+            if (Value.Check(body, answer)) {
+              sendJson(response, 201, answer);
+              // KONZ-NASTAVA-SRV: each copy is a new assignment of the target course; a course
+              // without assignments copies nothing and records nothing.
+              if (answer.copies.length > 0) {
+                recordTeaching(
+                  token,
+                  response,
+                  "assignment_created",
+                  "assignment",
+                  answer.copies.map(({ id }) => id),
+                );
+              }
+              return;
+            }
             reportServerError(
               "route",
               new Error("answer outside the contract"),
@@ -94,6 +113,9 @@ export function createCourseCopyRoute(port: CourseCopy): Route {
 }
 
 /** The route over main's application withActor. */
-export function createCourseCopyRouteFor(main: { withActor: WithActor }): Route {
-  return createCourseCopyRoute(createCourseCopy(main.withActor));
+export function createCourseCopyRouteFor(
+  main: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route {
+  return createCourseCopyRoute(createCourseCopy(main.withActor), recordTeaching);
 }

@@ -21,7 +21,7 @@ Zapis: `seq`, `at`, `actorKind` (`account` | `system`), `actorId`, `actorRole`, 
 - Filtar i maske su u bazi zapisa (`public.scoped_action_records`), a čitač ih ponovno provjerava; sumnjiv redak daje 503, nikad kraću stranicu.
 - Nije praćenje studenata: nema brojača, postotaka ni oznaka po osobi (D-105); radnja u ulozi studenta nikad nije u pogledu ustanove, operatera ni kolegija, a odbijeni pokušaji (`access_denied`) nisu ni u jednom pogledu osim ustanove za osoblje (P-4).
 - Svaki pogled u tuđe podatke i sam je zapis: operater, administrator i nastavnik nakon odgovora 200 dobivaju zapis `log_read` (predmet `institution` ili `course`); vlastiti pogled se ne bilježi.
-- Zatvoreni popis predmeta dobiva `assignment` (istim redom kao KONZ-NASTAVA-SRV, #1429) i `course` (migracija baze zapisa `20261118090000`).
+- Zatvoreni popis predmeta dobiva `assignment` (istim redom kao KONZ-NASTAVA-SRV, #1429) i `course` (migracija baze zapisa `20261118110000`).
 
 ## Otvoreno
 

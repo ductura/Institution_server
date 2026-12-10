@@ -5,7 +5,7 @@
 -- work: the server asks the main database for the scope of the caller first
 -- (app.action_log_scope, main 20261222010000, from the caller's own relations
 -- only) and passes it here. What a view shows of a row, and which rows it
--- never shows, is decided here, so pgTAP holds it (060, 070):
+-- never shows, is decided here, so pgTAP holds it (060, 080):
 --
 -- institution (the institution's administrator and the operator of the
 --   institution): actions of the staff and logins and sessions of the staff
@@ -28,9 +28,9 @@
 -- window is finite and at most 31 days, a page at most 1000 rows, the next
 -- after the last seq, as operator_action_records. A row has no text of a work.
 --
--- The subject kinds `assignment` (the actions of teaching, KONZ-NASTAVA-SRV,
--- write it in the same order) and `course` (a teacher's read of the log of a
--- course is itself a record about that course) join the closed list.
+-- The subject kind `course` (a teacher's read of the log of a course is
+-- itself a record about that course) joins the closed list after `assignment`
+-- (the actions of teaching, KONZ-NASTAVA-SRV, logs 20261118100000).
 DO $$
 BEGIN
   IF current_user <> 'ductus_logs_migrator' OR current_database() <> 'ductus_logs' THEN
@@ -126,4 +126,4 @@ ALTER TABLE public.action_record DROP CONSTRAINT action_record_subject_kind;
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE public.action_record ADD CONSTRAINT action_record_subject_kind CHECK (subject_kind IN (
     'none', 'account', 'session', 'institution', 'work', 'app_state_change',
-    'infrastructure_permission', 'network_tool_run'));
+    'infrastructure_permission', 'network_tool_run', 'assignment'));

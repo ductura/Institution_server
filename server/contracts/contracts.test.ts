@@ -541,6 +541,7 @@ describe("route inventory", () => {
       "ops.infrastructure-permissions.post: app/api/ops/infrastructure-permissions/route.ts is not in the inventory",
       "ops.infrastructure-revocations.post: app/api/ops/infrastructure-permissions/revocations/route.ts is not in the inventory",
       "infrastructure.permission.get: app/api/infrastructure/permission/route.ts is not in the inventory",
+      "infrastructure.metrics.get: app/api/infrastructure/metrics/route.ts is not in the inventory",
       "peer-review.round.put: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
       "peer-review.round.get: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
       "peer-review.allocate.post: app/api/teacher/assignments/[assignmentId]/peer-review/allocations/route.ts is not in the inventory",

@@ -1,4 +1,4 @@
--- KONZ-CITANJE-SRV: public.scoped_action_records (20261118090000), the
+-- KONZ-CITANJE-SRV: public.scoped_action_records (20261118110000), the
 -- reads of the action record over a scope the main database gives
 -- (app.action_log_scope). This file holds who may execute it (the reader
 -- only), what it refuses (an unknown view, a missing scope, a NULL in a

@@ -4,7 +4,7 @@
 -- relations only (Constitution C-23): the logs database knows no account,
 -- institution, course or work, so the server first asks this database for
 -- the scope of the caller and then passes it to public.scoped_action_records
--- (logs 20261118090000), which decides there what each view shows.
+-- (logs 20261118110000), which decides there what each view shows.
 --
 -- app.action_log_scope(p_view, p_course_id): one row, or an error. ZD401
 -- without a session before anything; ZD422 for an unknown view.

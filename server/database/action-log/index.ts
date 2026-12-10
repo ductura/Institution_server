@@ -6,7 +6,7 @@ import type { WithActor } from "../index.ts";
 // 1. scope: app.action_log_scope (main 20261222010000) over withActor says,
 //    from the caller's own relations only, whom the caller reads as and over
 //    which accounts and subjects; an error of the database is the answer.
-// 2. rows: public.scoped_action_records (logs 20261118090000) on the reader
+// 2. rows: public.scoped_action_records (logs 20261118110000) on the reader
 //    pool (ductus_logs_reader) filters and masks the rows of the window for
 //    the view; the reader checks every row again and refuses the whole page
 //    on any doubt (a row of another view's shape, a seq out of order, a time

@@ -91,6 +91,11 @@ export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
+export {
+  createInfrastructureHostSampler,
+  createInfrastructureMetricsRoute,
+  createInfrastructureMetricsRouteFor,
+} from "./infrastructure-metrics/index.ts";
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
@@ -412,6 +417,7 @@ export {
   type WorkerProcess,
 } from "./worker-composition.ts";
 export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
+export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";

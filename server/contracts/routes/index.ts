@@ -553,6 +553,22 @@ export {
   opsInfrastructureRevocationsPost,
 } from "./infrastructure-permission.ts";
 export {
+  INFRASTRUCTURE_CONNECTION_STATES,
+  INFRASTRUCTURE_DEFAULT_RANGE,
+  INFRASTRUCTURE_RANGE_MS,
+  INFRASTRUCTURE_RANGES,
+  INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
+  INFRASTRUCTURE_SERIES_MAX,
+  InfrastructureConnections,
+  InfrastructureHost,
+  InfrastructureMetrics,
+  InfrastructurePoint,
+  infrastructureMetricsGet,
+  infrastructureMetricsRoutes,
+  type InfrastructureConnectionState,
+  type InfrastructureRange,
+} from "./infrastructure-metrics.ts";
+export {
   PRACTICE_ENTRIES_MAX,
   PRACTICE_PLACEMENTS_MAX,
   PRACTICE_SIGNOFFS_MAX,
