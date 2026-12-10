@@ -107,6 +107,7 @@ import {
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentConversationsRouteFor,
@@ -148,6 +149,7 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -643,6 +645,25 @@ const SESSION_ROUTES = {
   "notifications.muted-kinds.put": {
     method: "PUT",
     path: "/api/v1/notifications/muted-kinds",
+    body: () => ({ kinds: [] }),
+    live: 200,
+  },
+  // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
+  "notifications.work-events.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/work-events",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds-all.get": {
+    method: "GET",
+    path: "/api/v1/notifications/muted-kinds/all",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.muted-kinds-all.put": {
+    method: "PUT",
+    path: "/api/v1/notifications/muted-kinds/all",
     body: () => ({ kinds: [] }),
     live: 200,
   },
@@ -1539,6 +1560,14 @@ const SESSION_ROUTES = {
     path: "/api/v1/me/upcoming-deadlines",
     body: () => undefined,
     live: 200,
+  },
+  // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+  "teacher.deadline-calendar.get": {
+    method: "GET",
+    path: "/api/v1/teacher/deadline-calendar?from=2027-01-01&to=2027-01-31",
+    body: () => undefined,
+    // The live actor of this test is no teacher: 403, never a calendar of someone else.
+    live: 403,
   },
   // EVID-KLIJENT-PROVJERA-SRV: a day not yet closed has no checkpoint (404, nothing read); the
   // keys are the process signer's, and this test's environment configures no signing key (503).
@@ -2868,6 +2897,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  "institution.admin-actions.page.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin-actions/page",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -3719,6 +3754,7 @@ const FACTORIES = [
   "createStudentAssignmentsRouteFor",
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
+  "createTeacherDeadlineCalendarRouteFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
   "createStudentWriteRoutesFor",
@@ -3740,6 +3776,7 @@ const FACTORIES = [
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
+  "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
@@ -3927,6 +3964,7 @@ const MOUNTED = [
   createStudentAssignmentsRouteFor(databases.main),
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
+  createTeacherDeadlineCalendarRouteFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),
   ...createStudentWriteRoutesFor(databases.main),
@@ -3953,6 +3991,7 @@ const MOUNTED = [
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
+  createAdminActionLogPageRouteFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   createRetentionRouteFor(databases.main),

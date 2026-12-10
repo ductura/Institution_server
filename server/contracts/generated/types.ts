@@ -278,8 +278,15 @@ export type Operations = {
     params: undefined;
     query: { [key: string]: unknown };
     body: undefined;
-    success: { status: 200; body: { "entries": ({ "at": string; "actorRole": "institution_admin" | "registry_clerk" | "operator"; "action": "role_confirmed" | "role_revoked" | "rule_published" | "threshold_changed" | "hold_placed" | "hold_released" | "export_requested" | "export_approved"; "subjectRole": "teacher" | "institution_admin" | "network_engineer" | "registry_clerk" | null; "outcome": "completed" })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "entries": ({ "at": string; "actorRole": "institution_admin" | "registry_clerk" | "operator"; "action": "role_confirmed" | "role_revoked" | "rule_published" | "threshold_changed" | "hold_placed" | "hold_released" | "export_requested" | "export_approved"; "subjectRole": "teacher" | "institution_admin" | "network_engineer" | "registry_clerk" | null; "outcome": "completed"; "actorName"?: string | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.admin-actions.page.get": {
+    params: undefined;
+    query: { "action"?: "role_confirmed" | "role_revoked" | "rule_published" | "threshold_changed" | "hold_placed" | "hold_released" | "export_requested" | "export_approved"; "since"?: string; "until"?: string; "page"?: string };
+    body: undefined;
+    success: { status: 200; body: { "entries": ({ "at": string; "actorRole": "institution_admin" | "registry_clerk" | "operator"; "action": "role_confirmed" | "role_revoked" | "rule_published" | "threshold_changed" | "hold_placed" | "hold_released" | "export_requested" | "export_approved"; "subjectRole": "teacher" | "institution_admin" | "network_engineer" | "registry_clerk" | null; "outcome": "completed"; "actorName": string | null })[]; "page": number; "pageSize": 50; "total": number }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "institution.admin-course-opening-resolution.post": {
     params: { "courseId": string };
@@ -981,6 +988,20 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "message_posted" | "slot_requested" | "slot_proposed"; "targetId": string; "documentId": string; "slotId": string | null; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "notifications.muted-kinds-all.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "kinds": ("comment_posted" | "assignment_version" | "submission_recorded" | "course_handover" | "deadline_reminder" | "returned_for_revision" | "mentorship_opened" | "message_posted" | "slot_requested" | "slot_proposed" | "questionnaire_opened" | "submission_received" | "revision_sent" | "mentorship_requested")[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "notifications.muted-kinds-all.put": {
+    params: undefined;
+    query: undefined;
+    body: { "kinds": ("comment_posted" | "assignment_version" | "submission_recorded" | "course_handover" | "deadline_reminder" | "returned_for_revision" | "mentorship_opened" | "message_posted" | "slot_requested" | "slot_proposed" | "questionnaire_opened" | "submission_received" | "revision_sent" | "mentorship_requested")[] };
+    success: { status: 200; body: { "kinds": ("comment_posted" | "assignment_version" | "submission_recorded" | "course_handover" | "deadline_reminder" | "returned_for_revision" | "mentorship_opened" | "message_posted" | "slot_requested" | "slot_proposed" | "questionnaire_opened" | "submission_received" | "revision_sent" | "mentorship_requested")[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "notifications.muted-kinds.get": {
     params: undefined;
     query: undefined;
@@ -1029,6 +1050,13 @@ export type Operations = {
     body: { "until": string };
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
+  "notifications.work-events.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "submission_received" | "revision_sent" | "mentorship_requested"; "targetId": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
   "ops.events.get": {
     params: undefined;
@@ -2226,6 +2254,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "courses": ({ "id": string; "name": string; "academicYear": string; "aiPolicy": "prohibited" | "partially_allowed" | "encouraged"; "assignments": ({ "id": string; "title": string; "workType": "short_paper" | "essay" | "seminar_paper" | "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "opensAt": string; "dueAt": string; "currentVersion": number; "enrolledStudents": number; "requestKey"?: string | null })[] })[] }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "teacher.deadline-calendar.get": {
+    params: undefined;
+    query: { "from": string; "to": string };
+    body: undefined;
+    success: { status: 200; body: { "items": ({ "kind": "assignment_due" | "milestone_due" | "extension" | "late_exception" | "consultation" | "mentorship_due" | "mentorship_milestone"; "at": string; "day": string; "title": string; "label": string | null; "state": "requested" | "countered" | "confirmed" | null; "assignmentId": string; "courseId": string | null; "courseName": string | null; "mentorshipId": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "teacher.deadline-extension.post": {
     params: { "assignmentId": string };

@@ -1,12 +1,19 @@
 import type { Handlers } from "./server.ts";
 import { FILL_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
-import { setKnownNotificationIds, stateOf } from "./notification-archive-routes.ts";
+import {
+  setKnownNotificationIds,
+  setKnownTeacherNotificationIds,
+  stateOf,
+} from "./notification-archive-routes.ts";
 import { IDS, type State } from "./state.ts";
 
 export const DEMO_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001701";
 export const DEMO_REVISION_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001711";
 export const DEMO_MESSAGE_SLOT_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001721";
 export const DEMO_QUESTIONNAIRE_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001731";
+// NF-N-OBAV-SRV: the demo student submitted the demo work; the demo teacher is told.
+export const DEMO_WORK_EVENT_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001741";
+setKnownTeacherNotificationIds([DEMO_WORK_EVENT_NOTIFICATION_ID]);
 // SRV-OBAV-ARHIVA: the demo notifications whose archive and snooze the student may change.
 setKnownNotificationIds([
   DEMO_NOTIFICATION_ID,
@@ -17,6 +24,7 @@ setKnownNotificationIds([
 const readAt = new WeakMap<State, string>();
 const messageSlotReadAt = new WeakMap<State, string>();
 const questionnaireReadAt = new WeakMap<State, string>();
+const workEventReadAt = new WeakMap<State, string>();
 
 export const NOTIFICATION_HANDLERS: Handlers = {
   "notifications.list.get": ({ account, state, query, now }) => {
@@ -123,6 +131,32 @@ export const NOTIFICATION_HANDLERS: Handlers = {
       },
     };
   },
+  // NF-N-OBAV-SRV: the demo student submitted the demo work, told to its teacher here.
+  "notifications.work-events.list.get": ({ account, state, query, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const owns = account.id === IDS.teacher;
+    if (
+      query.before !== undefined &&
+      (!owns || query.before.toLowerCase() !== DEMO_WORK_EVENT_NOTIFICATION_ID)
+    )
+      return { error: "not_found" };
+    const notification = {
+      id: DEMO_WORK_EVENT_NOTIFICATION_ID,
+      kind: "submission_received" as const,
+      targetId: IDS.assignment,
+      studentId: IDS.student,
+      createdAt: "2026-12-06T09:00:00.000Z",
+      readAt: workEventReadAt.get(state) ?? null,
+      ...stateOf(state, DEMO_WORK_EVENT_NOTIFICATION_ID, now),
+    };
+    return {
+      status: 200,
+      body: {
+        notifications: owns && query.before === undefined ? [notification] : [],
+        nextBefore: null,
+      },
+    };
+  },
   "notifications.read.post": ({ account, params, state, now }) => {
     if (account === null) return { error: "unauthorized" };
     const id = params.id.toLowerCase();
@@ -135,6 +169,11 @@ export const NOTIFICATION_HANDLERS: Handlers = {
           : id === DEMO_QUESTIONNAIRE_NOTIFICATION_ID
             ? questionnaireReadAt
             : undefined;
+    if (id === DEMO_WORK_EVENT_NOTIFICATION_ID) {
+      if (account.id !== IDS.teacher) return { error: "not_found" };
+      if (!workEventReadAt.has(state)) workEventReadAt.set(state, now.toISOString());
+      return { status: 204 };
+    }
     if (account.id !== IDS.student || store === undefined) return { error: "not_found" };
     if (!store.has(state)) store.set(state, now.toISOString());
     return { status: 204 };

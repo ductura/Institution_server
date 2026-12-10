@@ -100,10 +100,13 @@ export {
   RevisionNotificationsPage,
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
+  WorkEventNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
+  MutedNotificationKindsAll,
   NotificationSnoozeInput,
   NOTIFICATION_KINDS,
+  NOTIFICATION_KINDS_ALL,
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
@@ -194,12 +197,17 @@ export {
 } from "./problem-report.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
+  ADMIN_ACTIONS_PAGE_SIZE,
+  ADMIN_ACTOR_NAME_MAX,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
+  AdminActionPageEntry,
   adminActionLogRoutes,
   adminActionsGet,
+  adminActionsPageGet,
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
 export {
@@ -245,6 +253,15 @@ export {
   upcomingDeadlinesGet,
   upcomingDeadlinesRoutes,
 } from "./upcoming-deadlines.ts";
+// NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+export {
+  DEADLINE_CALENDAR_KINDS,
+  DEADLINE_CALENDAR_LIMITS,
+  DeadlineCalendarBody,
+  DeadlineCalendarItem,
+  teacherDeadlineCalendarGet,
+  teacherDeadlineCalendarRoutes,
+} from "./teacher-deadline-calendar.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export {
   evidenceLogConsistencyGet,

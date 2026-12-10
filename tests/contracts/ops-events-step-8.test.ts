@@ -23,6 +23,7 @@ import {
   AREA_NAMES,
   createAcknowledgmentRouteFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
   createAssignmentCopyRouteFor,
@@ -165,6 +166,7 @@ import {
   createStudentDeadlineHistoryRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentNotesRoutesFor,
   createStudentNoticeRouteFor,
@@ -758,6 +760,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createUpcomingDeadlinesRouteFor", () => [createUpcomingDeadlinesRouteFor(STAND_IN)]],
   [
+    "createTeacherDeadlineCalendarRouteFor",
+    () => [createTeacherDeadlineCalendarRouteFor(STAND_IN)],
+  ],
+  [
     "createEvidenceLogRoutesFor",
     () => createEvidenceLogRoutesFor(STAND_IN, { payloads: {}, signer: STAND_IN }),
   ],
@@ -795,6 +801,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
+  ["createAdminActionLogPageRouteFor", () => [createAdminActionLogPageRouteFor(STAND_IN)]],
   [
     "createNetworkToolsRoutesFor",
     () => createNetworkToolsRoutesFor(STAND_IN, { health: STAND_IN, caches: [] }),

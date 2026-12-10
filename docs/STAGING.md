@@ -461,8 +461,21 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
 3. `<APP_ORIGIN>/aplikacija` otvara prijavu; u staging načinu svaki odgovor nosi oznaku stagea (STG-PRIJAVA), a stranica „Demo prijava” na adresi `ductura-fake-oidc-staging` zaglavlje `X-Ductura-Deployment: staging`.
 4. Prijava kao `demo-student` vodi natrag na `/aplikacija`, odjava na `/`.
 
+### 8. Ključevi sigurnosne kopije: dva primatelja
+
+Odluka POGON-KLJUC-ODLUKA (10. 12. 2026.): kopija iz `pnpm backup:create` šifrira se za dva `age` primatelja, Danielov ključ i ključ za hitne slučajeve. Oba javna ključa idu u istu varijablu, odvojena zarezom (razmaci oko zareza su dopušteni):
+
+```
+DUCTURA_BACKUP_AGE_RECIPIENT=age1…(Daniel),age1…(hitni slučaj)
+```
+
+- Svaki ključ mora biti oblika `age1…`. Prazan unos (npr. zarez na kraju), neispravan ključ ili isti ključ dvaput odbijaju kopiju (`recipient_invalid`, izlaz 2) prije nego što se išta pokrene ili napiše. Kopija se nikad ne radi samo za dio ključeva.
+- Kopija se vraća sa **svakim** od dva privatna ključa zasebno (`DUCTURA_BACKUP_AGE_IDENTITY_FILE` na jedan od njih, [pogon/backup.md](pogon/backup.md)). Privatni ključevi nikad nisu na serveru ni u repou; čuvaju se odvojeno, svaki kod svog nositelja.
+- `pnpm release:migrate` dijeli istu varijablu, ali zasad prima samo jedan ključ: s popisom stane u preflightu (`recipient_invalid`, izlaz 2, ništa nije promijenjeno). Dok to ne riješi zaseban zadatak (pod „Otvoreno”), za `release:migrate` postavi samo jedan ključ.
+
 ## Otvoreno
 
+- **Dva primatelja u `release:migrate`** (POGON-BACKUP-DVA-PRIMATELJA): kopija prije migracije (`scripts/operations/release-migrate/`) i dalje šifrira za jedan ključ i odbija popis odvojen zarezom. Preuzimanje `parseAgeRecipients` i `backupEncryptor` iz `scripts/operations/backup` je zaseban zadatak; `docs/pogon/backup.md` i `docs/OPERATIONS.md` opisuju jedan ključ dok se ne usklade.
 - **Postojeća pravna baza na stagingu** (B0.1, PROD-PRAVNA-MIGR): baza postavljena jednokratnim `scripts/staging/pravna-baza.sh` (grana `migracija/kopija-ductus-backend`) ne može primiti novu pravnu migraciju, jer vlasnik nije član `ductus_legal_migrator` i nema ADMIN nad njim. Za novu pravnu migraciju na stagingu pravnu bazu treba postaviti iznova standardnim postupkom iz koraka 4; uklanjanje starih pravnih uloga bez superusera traži vlasnikovu odluku (npr. nova instanca). Produkcija kreće odmah sa standardnim postupkom.
 - **Prvi administrator ustanove bez superusera** (B0.1): `appoint_institution_admin` radi samo za ulogu s `BYPASSRLS`. Vlasnik na Renderu ima `rolbypassrls = f`; staging seed to rješava privremenim pravilom u jednoj transakciji (korak 6). Za produkciju način postavljanja prvog administratora i dalje traži vlasnikovu odluku.
 - **Seed `v4` provjera** (DEMO-SRV-MAIN): provjera u demo bloku `db/main/local/seed.sql` čita `evidence.document_checkpoint` i pada za vlasnika bez superusera; korak 6 je zaobilazi izmjenom u cjevovodu. Trajno rješenje je izmjena seeda (zaseban zadatak, datoteka nije u traci ovog zadatka).

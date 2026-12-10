@@ -50,6 +50,7 @@ import {
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentWriteRoutesFor,
@@ -121,6 +122,7 @@ import {
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -697,6 +699,8 @@ async function main(): Promise<void> {
       createStudentMentoredAssignmentsRouteFor(databases.main),
       // FUN-ROKOVI-LJUSKA-SRV: the nearest deadlines of the shell, one statement per read.
       createUpcomingDeadlinesRouteFor(databases.main),
+      // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor, one statement per read.
+      createTeacherDeadlineCalendarRouteFor(databases.main),
       // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the
       // public signing keys; the checkpoint from the evidence storage, the keys from the signer.
       ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
@@ -742,6 +746,8 @@ async function main(): Promise<void> {
       // state; the administrator's log of administrator and operator actions.
       ...createProblemReportInboxRoutesFor(databases.main),
       createAdminActionLogRouteFor(databases.main),
+      // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
+      createAdminActionLogPageRouteFor(databases.main),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.
