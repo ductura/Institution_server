@@ -192,6 +192,7 @@ export {
   mePinsGet,
   mePinsPut,
   PRESENCE_STATUSES,
+  ProfilePresence,
   PIN_HREF_MAX_LENGTH,
   PIN_HREF_PATTERN,
   PIN_LABEL_PATTERN,

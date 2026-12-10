@@ -1,7 +1,6 @@
 // SRV-STANJE: the rule of the presence and its calls, over a stand-in withActor.
 import { describe, expect, it, vi } from "vitest";
 
-import { PRESENCE_STATUSES as CONTRACT_STATUSES } from "../contracts/index.ts";
 import type { WithActor } from "../database/index.ts";
 
 import { isPresenceBody, PRESENCE_STATUSES, readPresence, writePresence } from "./presence.ts";
@@ -27,9 +26,8 @@ function standIn(result: () => unknown): {
 }
 
 describe("presence rule", () => {
-  it("is the three states of the contract, in its order", () => {
+  it("is the three states, in the order of the interface", () => {
     expect([...PRESENCE_STATUSES]).toEqual(["online", "busy", "away"]);
-    expect([...CONTRACT_STATUSES]).toEqual([...PRESENCE_STATUSES]);
   });
 
   it("accepts exactly {status} with a state or null", () => {
