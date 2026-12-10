@@ -5,16 +5,21 @@
 // not a submission; it carries no time finer than a minute and no time per
 // change (PRODUCT §5 rule 4, §9); and one changed byte, a foreign key or a
 // manifest that claims a submission fails. Invented data only
-// (export.fixture.ts).
+// (test-support/evidence-export).
 import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { runChainVerify } from "../../../scripts/evidence-verify/chain.ts";
+import { runChainVerify } from "../../../scripts/evidence-verify/index.ts";
+import {
+  KEY_ID,
+  makeSigner,
+  NOTICE,
+  signedRecord,
+} from "../../../test-support/evidence-export/index.ts";
 import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
 
 import { buildEvidenceExport, type EvidenceExportInput } from "./build.ts";
-import { makeSigner, NOTICE, signedRecord } from "./export.fixture.ts";
 import { EVIDENCE_EXPORT_FILES as FILES, segmentFileName } from "./format.ts";
 import { readEvidenceExport, type EvidenceExportDeps } from "./service.ts";
 import { verifyEvidenceExport } from "./verify.ts";
@@ -39,7 +44,7 @@ async function input(over: Partial<EvidenceExportInput> = {}): Promise<EvidenceE
     receipts: record.receipts,
     keys: record.keys,
     notes: [NOTE],
-    initialDocument: record.initialDocument,
+    initialDocument: null,
     notice: NOTICE,
     ...over,
   };
@@ -74,7 +79,7 @@ describe("buildEvidenceExport", () => {
       ok: true,
       documentId: record.documentId,
       segments: record.segments.length,
-      receiptKeyIds: ["nf-s-evid-izvoz-test-key"],
+      receiptKeyIds: [KEY_ID],
     });
     expect(json(files.get(FILES.manifest))).toMatchObject({
       format: "ductura.evidence-export.v1",
@@ -88,15 +93,13 @@ describe("buildEvidenceExport", () => {
   it("is replayed and its receipts verified by scripts/evidence-verify --chain", async () => {
     const files = await built();
     const record = await signedRecord();
-    const last = await verifyCanonicalEvidencePayloadV2(record.segments.at(-1)!);
-    if (!last.ok) throw new Error("fixture");
     const outcome = await chainCheck(files);
     expect(outcome).toMatchObject({
       exitCode: 0,
       summary: {
         segments: record.segments.length,
         receipts: record.receipts.length,
-        finalDocumentSha256: last.segment.finalDocumentHash,
+        finalDocumentSha256: record.finalDocumentHash,
       },
     });
   });
@@ -244,7 +247,7 @@ describe("readEvidenceExport", () => {
       }),
       documentAt: async (_token, _id, hash) => {
         asked.push(hash);
-        return hash === record.initialDocumentHash ? record.initialDocument : null;
+        return null;
       },
       notes: async () => ({ status: "read", records: [] }),
       payloads: {
@@ -271,13 +274,12 @@ describe("readEvidenceExport", () => {
     );
   });
 
-  it("carries the starting document of a record that does not start at a revision 0", async () => {
+  it("asks for no starting document when the record starts at a revision 0", async () => {
     const { value, asked, record } = await deps();
     const result = await readEvidenceExport(value, "t".repeat(43), record.documentId);
     if (result.status !== "built") throw new Error(result.status);
-    expect(asked).toEqual([record.initialDocumentHash]);
-    const files = new Map(result.files.map((f) => [f.name, f.data]));
-    expect(new TextDecoder().decode(files.get(FILES.initialDocument))).toBe(record.initialDocument);
+    expect(asked).toEqual([]);
+    expect(result.files.some((f) => f.name === FILES.initialDocument)).toBe(false);
   });
 
   it("passes not_found and unauthenticated through, and a missing object is unavailable", async () => {

@@ -21,8 +21,7 @@ import {
   type EvidenceReceiptPayloadV2,
   type SignatureEnvelope,
 } from "../../domain/index.ts";
-import { receiptKeys } from "../open-work.ts";
-import type { WithActor } from "../with-actor.ts";
+import { receiptKeys, type WithActor } from "../index.ts";
 
 /** The most segments one read lists; one more makes the read too large. */
 export const MAX_EXPORT_SEGMENT_ROWS = 10_000;

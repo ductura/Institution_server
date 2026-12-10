@@ -565,7 +565,7 @@ export {
 export {
   createEvidenceExportRoute,
   createEvidenceExportRouteFor,
-} from "./portable-record/evidence-export.ts";
+} from "./portable-record/index.ts";
 export { createWorkVersionRouteFor } from "./time-machine/index.ts";
 export { createWorkCompareRoute, createWorkCompareRouteFor } from "./work-compare/index.ts";
 export {

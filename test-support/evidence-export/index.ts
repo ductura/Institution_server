@@ -1,10 +1,12 @@
-// NF-S-EVID-IZVOZ-SRV: an invented signed record for the export tests. The
-// segments are the golden vectors' invented chain; the receipts are signed
-// here with an ephemeral key, bound to each segment as the server binds them
+// NF-S-EVID-IZVOZ-SRV: an invented signed record for the evidence export
+// tests. The segments are the invented v2 work of test-support/v2-work (its
+// steps replay with the server's own replayer); the receipts are signed here
+// with an ephemeral key and bound to each segment as the server binds them
 // (as scripts/evidence-verify/chain.test.ts does). No person, institution or
 // text in it is real.
 import { generateKeyPairSync, sign } from "node:crypto";
 
+import type { EvidenceExportNotice } from "../../server/evidence/index.ts";
 import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
@@ -13,35 +15,37 @@ import {
   type EvidenceReceiptPayloadV2,
   type JcsJsonValue,
   type SignedEvidenceReceiptV2,
-} from "../../domain/index.ts";
-import { fromHex, loadGoldenVectors } from "../../domain/forensics/golden-vectors/index.ts";
-
-import type { EvidenceExportNotice } from "./format.ts";
+} from "../../server/domain/index.ts";
+import { buildV2Work } from "../v2-work/index.ts";
 
 // Random version 4 UUIDs drawn for these tests; they name no institution and no person.
 export const DOMAIN = "5e2b7c91-3f4a-4d68-9b1e-7a2c4f6d8e10";
 export const INSTITUTION = "9d4f1a2b-6c3e-4b57-8a90-1e2f3c4d5b6a";
 export const PRINCIPAL = "2a7e9c41-8b5d-4f36-a1c2-3d4e5f6a7b8c";
-const KEY_ID = "nf-s-evid-izvoz-test-key";
+export const PACKAGE = "paket-izmisljeni-izvoz";
+export const KEY_ID = "nf-s-evid-izvoz-test-key";
 
-/** An invented notice, so the tests do not depend on the catalogue's words. */
+/** A stand-in notice, so the tests do not depend on the catalogue's words. */
 export const NOTICE: EvidenceExportNotice = {
-  notSubmission: "Izmisljena napomena: ovo nije predaja.",
-  integrity: "Izmisljena napomena o potpisima.",
-  times: "Izmisljena napomena o vremenu.",
-  contents: "Izmisljena napomena o sadrzaju.",
-  check: "Izmisljena napomena o provjeri.",
+  notSubmission: "notice-not-submission",
+  integrity: "notice-integrity",
+  times: "notice-times",
+  contents: "notice-contents",
+  check: "notice-check",
 };
 
 export type SignedRecord = {
   readonly documentId: string;
   readonly evidencePackageId: string;
   readonly segments: Uint8Array[];
+  /** The SHA-256 of each segment, in chain order. */
+  readonly segmentHashes: string[];
   readonly receipts: SignedEvidenceReceiptV2[];
+  /** The stored text of each receipt payload: its own JCS. */
+  readonly receiptPayloadTexts: string[];
   readonly keys: EvidenceDomainKey[];
-  /** The canonical document the golden chain starts from (not a revision 0). */
-  readonly initialDocument: string;
-  readonly initialDocumentHash: string;
+  /** The SHA-256 of the canonical document after the last segment. */
+  readonly finalDocumentHash: string;
 };
 
 /** A key pair whose public half is a receipt key of DOMAIN. */
@@ -62,25 +66,26 @@ export function makeSigner(keyId = KEY_ID) {
   return { privateKey, key };
 }
 
-/** The golden chain with a signed receipt v2 for each segment. */
+/** The invented v2 work with a signed receipt v2 for each segment. */
 export async function signedRecord(signer = makeSigner()): Promise<SignedRecord> {
-  const { chain } = loadGoldenVectors();
-  const segments = chain.segments.map((s) => fromHex(s.canonicalUtf8Hex));
+  const work = await buildV2Work();
+  const encoder = new TextEncoder();
+  const segments = work.segments.map((text) => encoder.encode(text));
   const receipts: SignedEvidenceReceiptV2[] = [];
   let previous: { hash: string; receiptId: string } | null = null;
   let documentId = "";
-  let initialDocumentHash = "";
+  let finalDocumentHash = "";
   for (const [index, bytes] of segments.entries()) {
     const verified = await verifyCanonicalEvidencePayloadV2(bytes);
     if (!verified.ok) throw new Error("test segment is not canonical");
     const segment = verified.segment;
-    if (index === 0) initialDocumentHash = segment.initialDocumentHash;
     documentId = segment.documentId;
+    finalDocumentHash = segment.finalDocumentHash;
     const payload: EvidenceReceiptPayloadV2 = {
       receiptSchema: "ductus-evidence-receipt-v2",
       receiptId: `potvrda-izmisljena-${index + 1}`,
       evidenceDomainId: DOMAIN,
-      evidencePackageId: chain.evidencePackageId,
+      evidencePackageId: PACKAGE,
       documentId: segment.documentId,
       revision: index + 1,
       clientTransactionId: `tx-izmisljena-${index + 1}`,
@@ -116,11 +121,12 @@ export async function signedRecord(signer = makeSigner()): Promise<SignedRecord>
   }
   return {
     documentId,
-    evidencePackageId: chain.evidencePackageId,
+    evidencePackageId: PACKAGE,
     segments,
+    segmentHashes: work.hashes,
     receipts,
+    receiptPayloadTexts: receipts.map((r) => canonicalizeJcs(r.payload as unknown as JcsJsonValue)),
     keys: [signer.key],
-    initialDocument: canonicalizeJcs(chain.documentStates[0]!.value as JcsJsonValue),
-    initialDocumentHash,
+    finalDocumentHash,
   };
 }

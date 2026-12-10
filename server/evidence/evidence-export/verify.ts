@@ -77,11 +77,9 @@ const hasExactly = (value: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
 
 function text(bytes: Uint8Array): string | undefined {
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    return undefined;
-  }
+  // Strict UTF-8: a byte sequence that does not come back the same is not text.
+  const decoded = Buffer.from(bytes).toString("utf8");
+  return Buffer.from(decoded, "utf8").equals(Buffer.from(bytes)) ? decoded : undefined;
 }
 
 function parseJson(bytes: Uint8Array): unknown {

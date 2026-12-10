@@ -4,22 +4,21 @@
 // checked ZIP every time, before any submission; another student, a teacher
 // of the work and an unknown work get the same 404 (C-23); an owner's empty
 // work is a checked export with no segments. Every token, id and text is
-// invented (server/evidence/evidence-export/export.fixture.ts).
+// invented (test-support/evidence-export).
 import { createHash } from "node:crypto";
 
 import { afterEach, describe, expect, it } from "vitest";
 
 import { messagesHr } from "../../../locales/index.ts";
-import { unzipStored } from "../../../test-support/portable-record/index.ts";
-import type { ActorTransaction, WithActor } from "../../database/index.ts";
-import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
-import { EVIDENCE_EXPORT_FILES, verifyEvidenceExport } from "../../evidence/index.ts";
 import {
   DOMAIN,
   INSTITUTION,
   signedRecord,
   type SignedRecord,
-} from "../../evidence/evidence-export/export.fixture.ts";
+} from "../../../test-support/evidence-export/index.ts";
+import { unzipStored } from "../../../test-support/portable-record/index.ts";
+import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { EVIDENCE_EXPORT_FILES, verifyEvidenceExport } from "../../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -36,22 +35,12 @@ const PATH = (id: string) => `/api/v1/student/works/${encodeURIComponent(id)}/ev
 
 type Row = Record<string, unknown>;
 
-async function hashes(record: SignedRecord): Promise<string[]> {
-  return Promise.all(
-    record.segments.map(async (bytes) => {
-      const verified = await verifyCanonicalEvidencePayloadV2(bytes);
-      if (!verified.ok) throw new Error("fixture");
-      return verified.sha256;
-    }),
-  );
-}
-
 /**
  * The reads as PostgreSQL answers them under the web role: RLS shows each
  * session only its own packages, segments and receipts, so only OWNER sees
  * the work; the others are signed in and see nothing of it.
  */
-function fakeDatabase(record: SignedRecord, segmentHashes: readonly string[]): WithActor {
+function fakeDatabase(record: SignedRecord): WithActor {
   return (async (token, fn) => {
     const tx: ActorTransaction = {
       async query(sql, values) {
@@ -69,29 +58,28 @@ function fakeDatabase(record: SignedRecord, segmentHashes: readonly string[]): W
           }
         } else if (sql.includes("FROM evidence.segment")) {
           if (token === OWNER && values?.[0] === record.evidencePackageId) {
-            rows = segmentHashes.map((segmentHash, i) => ({
+            rows = record.segmentHashes.map((segmentHash, i) => ({
               segmentHash,
-              payload: canonicalizeJcs(record.receipts[i]!.payload as never),
+              payload: record.receiptPayloadTexts[i],
               signature: record.receipts[i]!.signature,
             }));
           }
         } else if (sql.includes("FROM evidence.signing_key")) {
           if (token === OWNER) {
-            rows = record.keys.map((key) => ({
-              key_id: key.keyId,
-              key_version: key.keyVersion,
-              evidence_domain_id: key.evidenceDomainId,
-              purpose: key.purpose,
-              algorithm: key.algorithm,
-              key_base64url: key.keyBase64Url,
-              valid_from: key.validFrom,
-              valid_to: key.validTo,
-              revoked_at: key.revokedAt,
-            }));
-          }
-        } else if (sql.includes("app.read_replay_checkpoints")) {
-          if (token === OWNER && values?.[1] === record.initialDocumentHash) {
-            rows = [{ body: record.initialDocument }];
+            // The columns as the open route's key read names them (open-work.ts).
+            rows = record.keys.map((key) =>
+              Object.fromEntries([
+                ["key_id", key.keyId],
+                ["key_version", key.keyVersion],
+                ["evidence_domain_id", key.evidenceDomainId],
+                ["purpose", key.purpose],
+                ["algorithm", key.algorithm],
+                ["key_base64url", key.keyBase64Url],
+                ["valid_from", key.validFrom],
+                ["valid_to", key.validTo],
+                ["revoked_at", key.revokedAt],
+              ]),
+            );
           }
         } else if (sql.includes("app.work_event_explanations")) {
           rows = [];
@@ -105,11 +93,8 @@ function fakeDatabase(record: SignedRecord, segmentHashes: readonly string[]): W
   }) as WithActor;
 }
 
-function storeOf(
-  record: SignedRecord,
-  segmentHashes: readonly string[],
-): InstitutionEvidencePayloadReader {
-  const objects = new Map(segmentHashes.map((hash, i) => [hash, record.segments[i]!]));
+function storeOf(record: SignedRecord): InstitutionEvidencePayloadReader {
+  const objects = new Map(record.segmentHashes.map((hash, i) => [hash, record.segments[i]!]));
   return {
     readImmutable: async ({ institutionId, evidencePackageId, segmentHash }) => {
       const bytes = objects.get(segmentHash);
@@ -126,7 +111,6 @@ let running: Running | undefined;
 
 async function start() {
   const record = await signedRecord();
-  const segmentHashes = await hashes(record);
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -134,8 +118,8 @@ async function start() {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     routes: [
       createEvidenceExportRouteFor(
-        { withActor: fakeDatabase(record, segmentHashes) },
-        { payloads: storeOf(record, segmentHashes) },
+        { withActor: fakeDatabase(record) },
+        { payloads: storeOf(record) },
       ),
     ],
   });
@@ -172,7 +156,7 @@ describe("student.evidence-export.get", () => {
     const notice = new TextDecoder().decode(files.get(EVIDENCE_EXPORT_FILES.notice));
     expect(notice).toContain(messagesHr.evidenceExport.notSubmission);
     expect(notice).toContain(messagesHr.evidenceExport.integrity);
-    expect(files.has(EVIDENCE_EXPORT_FILES.initialDocument)).toBe(true);
+    expect(files.has(EVIDENCE_EXPORT_FILES.initialDocument)).toBe(false);
   });
 
   it("answers another student, a teacher of the work and an unknown work with the same 404", async () => {
