@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as area from "./index.ts";
 
 describe("server/profile public interface", () => {
-  it("exports the service factory, its errors and the pinned places (SRV-ME-PINS)", () => {
+  it("exports the service factory, its errors and the pinned places (SRV-ME-PINS) and the presence (SRV-STANJE)", () => {
     expect(Object.keys(area).sort()).toEqual([
       "INTERFACE_LOCALE_INVALID_BODY",
       "INTERFACE_LOCALE_INVALID_JSON",
@@ -12,13 +12,18 @@ describe("server/profile public interface", () => {
       "PIN_HREF_MAX",
       "PIN_HREF_SOURCE",
       "PIN_LABEL_MAX",
+      "PRESENCE_STATUSES",
       "PROFILE_ERRORS",
       "createProfileService",
       "isPinHref",
       "isPinLabel",
+      "isPresenceBody",
+      "isPresenceStatus",
       "pinsRefusal",
       "readPins",
+      "readPresence",
       "writePins",
+      "writePresence",
     ]);
   });
 });

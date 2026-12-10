@@ -441,6 +441,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592503811",
   },
+  // SRV-STANJE: the presence of the signed-in person; Ductus has no such route.
+  "app/api/profile/presence/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064",
+  },
   // SRV-1403 (M1.3, DAN-304): the caller's own staff affiliation; Ductus has no such route.
   "app/api/me/staff-affiliation/route.ts": {
     methods: ["GET"],

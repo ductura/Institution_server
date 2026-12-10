@@ -100,6 +100,8 @@ describe("route inventory", () => {
       "me.profile-photo-image.get: app/api/me/profile-photo/[hash]/route.ts is not in the inventory",
       "me.profile-photo.put: app/api/me/profile-photo/route.ts is not in the inventory",
       "me.profile-photo.delete: app/api/me/profile-photo/route.ts is not in the inventory",
+      "profile.presence.get: app/api/profile/presence/route.ts is not in the inventory",
+      "profile.presence.put: app/api/profile/presence/route.ts is not in the inventory",
       "profile.staff-affiliation.get: app/api/me/staff-affiliation/route.ts is not in the inventory",
       "profile.isvu-sync.get: app/api/me/isvu-sync/route.ts is not in the inventory",
       "evidence.commit-four.post: app/api/evidence/commit/v4/route.ts is not in the inventory",

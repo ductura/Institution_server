@@ -48,6 +48,7 @@ import {
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
+  createProfilePresenceRoutesFor,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionConfigRoutesFor,
@@ -600,6 +601,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "me.profile-photo.delete",
     ],
     routes: () => createProfilePhotoRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    // SRV-STANJE: the presence of the signed-in person.
+    call: "...createProfilePresenceRoutesFor(databases.main)",
+    ids: ["profile.presence.get", "profile.presence.put"],
+    routes: () => createProfilePresenceRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     // PROC-DODATAK-SRV: the add-in for Word and LibreOffice (off in production).
@@ -1450,6 +1457,8 @@ describe("routes the entry point mounts itself", () => {
       "me.profile-photo-image.get",
       "me.profile-photo.put",
       "me.profile-photo.delete",
+      "profile.presence.get",
+      "profile.presence.put",
       "student.addin-link.post",
       "student.addin-link.get",
       "student.addin-link.delete",

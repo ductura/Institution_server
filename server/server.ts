@@ -133,6 +133,7 @@ import {
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
+  createProfilePresenceRoutesFor,
   addinReceptionMounted,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
@@ -791,6 +792,7 @@ async function main(): Promise<void> {
       ...createFacultyExamTermProposalRoutesFor(databases.main),
       ...createMePinsRoutesFor(databases.main),
       ...createProfilePhotoRoutesFor(databases.main),
+      ...createProfilePresenceRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only
       // with invented data until the legal opinion and the DPIA: on in local, CI and
       // staging builds, off (404, no database) in production.
