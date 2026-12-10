@@ -98,6 +98,7 @@ import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposa
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
 import { ASSISTANT_SETTING_HANDLERS } from "./assistant-setting-routes.ts";
 import { INSTITUTION_BRANDING_HANDLERS } from "./institution-branding-routes.ts";
+import { PROFILE_PHOTO_HANDLERS } from "./profile-photo-routes.ts";
 import { INSTITUTION_CONFIG_HANDLERS } from "./institution-config-routes.ts";
 import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
 import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
@@ -258,6 +259,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSISTANT_SETTING_HANDLERS,
   ...INSTITUTION_CONFIG_HANDLERS,
   ...INSTITUTION_BRANDING_HANDLERS,
+  ...PROFILE_PHOTO_HANDLERS,
   ...ACCESS_LOG_HANDLERS,
   "work.export-pdf.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

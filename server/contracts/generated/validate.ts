@@ -1717,6 +1717,34 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "me.profile-photo-image.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['hash'] === 'string') &&
+      value['hash'].length <= 64 &&
+      value['hash'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "me.profile-photo.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "me.profile-photo.put:body": (() => {
+  const local0 = /^[A-Za-z0-9+/]+={0,2}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['imageBase64'] === 'string') &&
+      value['imageBase64'].length <= 2796204 &&
+      value['imageBase64'].length >= 4 &&
+      local0.test(value['imageBase64']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "mentorship.key-dates.get:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

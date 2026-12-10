@@ -47,6 +47,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
@@ -590,6 +591,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createMePinsRoutesFor(databases.main)",
     ids: ["me.pins.get", "me.pins.put"],
     routes: () => createMePinsRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    // SRV-SLIKA: the signed-in person's own profile photo.
+    call: "...createProfilePhotoRoutesFor(databases.main)",
+    ids: [
+      "me.profile-photo.get",
+      "me.profile-photo-image.get",
+      "me.profile-photo.put",
+      "me.profile-photo.delete",
+    ],
+    routes: () => createProfilePhotoRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     // SRV-STANJE: the presence of the signed-in person.
@@ -1462,6 +1474,10 @@ describe("routes the entry point mounts itself", () => {
       "institution.faculty-exam-term-proposals.reject.post",
       "me.pins.get",
       "me.pins.put",
+      "me.profile-photo.get",
+      "me.profile-photo-image.get",
+      "me.profile-photo.put",
+      "me.profile-photo.delete",
       "profile.presence.get",
       "profile.presence.put",
       "student.addin-link.post",

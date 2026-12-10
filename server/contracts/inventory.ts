@@ -432,6 +432,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2063",
   },
+  // SRV-SLIKA: the signed-in person's own profile photo, the account's own; Ductus has no such route.
+  "app/api/me/profile-photo/route.ts": {
+    methods: ["GET", "PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592503811",
+  },
+  "app/api/me/profile-photo/[hash]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592503811",
+  },
   // SRV-STANJE: the presence of the signed-in person; Ductus has no such route.
   "app/api/profile/presence/route.ts": {
     methods: ["GET", "PUT"],
