@@ -1,0 +1,60 @@
+import type { ServerResponse } from "node:http";
+
+import type { ActorReader } from "../database/index.ts";
+import type {
+  ActionRecorder,
+  ActionRecordTeachingAction,
+  ActionRecordTeachingSubjectKind,
+} from "../log/index.ts";
+
+import { requestIdOf } from "./request-id.ts";
+
+/**
+ * KONZ-NASTAVA-SRV: an accepted action of teaching as one row of the action
+ * record (public.action_record, KONZ-ZAPIS-SRV), after its answer is sent.
+ *
+ * The routes of teaching know the session token, not the account: the account
+ * is read from app.current_actor() for the same token (the session the action
+ * was just accepted for), the role is teacher (every such route is the
+ * teacher's of the course, access course_teacher) and the request id is the
+ * response's. The answer never waits for the record and a failure never
+ * reaches the caller: a session closed in between, a failed read or a failed
+ * store loses only that row, as for the operator console. Nothing of the
+ * action's content (a grade, a date, a text) enters the row.
+ */
+export type TeachingRecord = (
+  token: string,
+  response: ServerResponse,
+  action: ActionRecordTeachingAction,
+  subjectKind: ActionRecordTeachingSubjectKind,
+  subjectId: string,
+) => void;
+
+/** Records nothing: where the logs database is not set, and in tests that do not look. */
+export const NO_TEACHING_RECORD: TeachingRecord = () => undefined;
+
+/** The record of teaching over the session's actor and the action recorder; none without one. */
+export function teachingRecordFor(
+  actors: Pick<ActorReader, "currentActor">,
+  record: ActionRecorder | undefined,
+): TeachingRecord {
+  if (record === undefined) return NO_TEACHING_RECORD;
+  return (token, response, action, subjectKind, subjectId) => {
+    const requestId = requestIdOf(response);
+    void Promise.resolve()
+      .then(() => actors.currentActor(token))
+      .then(({ userId }) => {
+        if (userId === null) return;
+        record({
+          actorKind: "account",
+          actorId: userId.toLowerCase(),
+          actorRole: "teacher",
+          action,
+          subjectKind,
+          subjectId: subjectId.toLowerCase(),
+          requestId,
+        });
+      })
+      .catch(() => undefined);
+  };
+}
