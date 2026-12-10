@@ -2213,6 +2213,13 @@ export type Operations = {
     success: { status: 200; body: { "courses": ({ "id": string; "name": string; "academicYear": string; "aiPolicy": "prohibited" | "partially_allowed" | "encouraged"; "assignments": ({ "id": string; "title": string; "workType": "short_paper" | "essay" | "seminar_paper" | "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "opensAt": string; "dueAt": string; "currentVersion": number; "enrolledStudents": number; "requestKey"?: string | null })[] })[] }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
   };
+  "teacher.deadline-calendar.get": {
+    params: undefined;
+    query: { "from": string; "to": string };
+    body: undefined;
+    success: { status: 200; body: { "items": ({ "kind": "assignment_due" | "milestone_due" | "extension" | "late_exception" | "consultation" | "mentorship_due" | "mentorship_milestone"; "at": string; "day": string; "title": string; "label": string | null; "state": "requested" | "countered" | "confirmed" | null; "assignmentId": string; "courseId": string | null; "courseName": string | null; "mentorshipId": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "teacher.deadline-extension.post": {
     params: { "assignmentId": string };
     query: undefined;

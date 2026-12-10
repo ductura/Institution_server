@@ -1787,6 +1787,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
   },
+  "teacher.deadline-calendar.get": {
+    request: {
+      path: "/api/v1/teacher/deadline-calendar?from=2026-01-01&to=2027-12-31",
+      as: "nastavnik",
+    },
+  },
   // EVID-KLIJENT-PROVJERA-SRV: the invented log of evidence-log-routes.ts.
   "evidence.log-inclusion.get": {
     request: {

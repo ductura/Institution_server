@@ -250,6 +250,15 @@ export {
   upcomingDeadlinesGet,
   upcomingDeadlinesRoutes,
 } from "./upcoming-deadlines.ts";
+// NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+export {
+  DEADLINE_CALENDAR_KINDS,
+  DEADLINE_CALENDAR_LIMITS,
+  DeadlineCalendarBody,
+  DeadlineCalendarItem,
+  teacherDeadlineCalendarGet,
+  teacherDeadlineCalendarRoutes,
+} from "./teacher-deadline-calendar.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export {
   evidenceLogConsistencyGet,

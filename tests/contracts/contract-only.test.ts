@@ -129,6 +129,7 @@ import {
   createStudentAccessLogRouteFor,
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
@@ -1202,6 +1203,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createUpcomingDeadlinesRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+    call: "createTeacherDeadlineCalendarRouteFor(databases.main)",
+    ids: ["teacher.deadline-calendar.get"],
+    routes: () => [createTeacherDeadlineCalendarRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
     call: "...createEvidenceLogRoutesFor(databases.main, evidenceDeps)",
     ids: ["evidence.log-inclusion.get", "evidence.log-consistency.get", "evidence.log-keys.get"],
@@ -1595,6 +1602,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.fast-path.post",
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
+      "teacher.deadline-calendar.get",
       "evidence.log-inclusion.get",
       "evidence.log-consistency.get",
       "evidence.log-keys.get",

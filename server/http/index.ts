@@ -517,6 +517,11 @@ export {
   createUpcomingDeadlinesRoute,
   createUpcomingDeadlinesRouteFor,
 } from "./upcoming-deadlines.ts";
+export {
+  calendarRangeOf,
+  createTeacherDeadlineCalendarRoute,
+  createTeacherDeadlineCalendarRouteFor,
+} from "./teacher-deadline-calendar.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export { createEvidenceLogRoutes, createEvidenceLogRoutesFor } from "./evidence-log.ts";
 export {
