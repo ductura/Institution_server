@@ -34,6 +34,8 @@ export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.
 export * from "./assistant-match/index.ts";
 export * from "./retention/index.ts";
+// NF-O-ALARMI-SRV: the alarms of the system and the rules of the operator's board.
+export * from "./ops/index.ts";
 export { zagrebWall, type ZagrebWall } from "./time/index.ts";
 // SRV-V18-UPITNIK-BAZA: the definition, the answers and the export of a questionnaire.
 export * from "./questionnaire/index.ts";

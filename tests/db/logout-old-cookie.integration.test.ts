@@ -154,6 +154,7 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createOpsAlarmBoardRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createAdminActionLogRouteFor,
@@ -3096,6 +3097,47 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // NF-O-ALARMI-SRV: a live session that is no operator lists, acknowledges,
+  // opens and updates nothing; its institution's notices it reads.
+  "ops.alarms.get": { method: "GET", path: "/api/v1/ops/alarms", body: () => undefined, live: 403 },
+  "ops.alarm-acknowledgments.post": {
+    path: "/api/v1/ops/alarms/acknowledgments",
+    body: () => ({ alarmId: "00000000-0000-4000-8000-00000000a1a1" }),
+    live: 403,
+  },
+  "ops.incidents.get": {
+    method: "GET",
+    path: "/api/v1/ops/incidents",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.incidents.post": {
+    path: "/api/v1/ops/incidents",
+    body: () => ({
+      institutionId: null,
+      alarmId: null,
+      state: "investigating",
+      note: "Izmišljena bilješka.",
+      publicMessage: null,
+    }),
+    live: 403,
+  },
+  "ops.incident-updates.post": {
+    path: "/api/v1/ops/incidents/updates",
+    body: () => ({
+      incidentId: "00000000-0000-4000-8000-00000000c1c1",
+      state: "monitoring",
+      note: "Izmišljena bilješka.",
+      publicMessage: null,
+    }),
+    live: 403,
+  },
+  "platform.service-notices.get": {
+    method: "GET",
+    path: "/api/v1/service-notices",
+    body: () => undefined,
+    live: 200,
+  },
   // SRV-INFRA-METRIKE: without a grant in force the view is 403, like the holder's check.
   "infrastructure.metrics.get": {
     method: "GET",
@@ -4032,6 +4074,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
+  "createOpsAlarmBoardRoutesFor",
   "createInfrastructureMetricsRouteFor",
   "createAppStateRoutesFor",
   "createRetentionRouteFor",
@@ -4260,6 +4303,8 @@ const MOUNTED = [
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
+  // NF-O-ALARMI-SRV: the session is asked of the real database.
+  ...createOpsAlarmBoardRoutesFor(databases.main),
   // SRV-INFRA-METRIKE: no sampler here; the session is asked of the real database.
   createInfrastructureMetricsRouteFor(databases.main, { health: databases.health }),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
@@ -4564,6 +4609,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||
+        id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||

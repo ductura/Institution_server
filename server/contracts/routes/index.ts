@@ -254,7 +254,17 @@ export { projectionRoutes } from "./projection.ts";
 export { liveRoutes } from "./live.ts";
 export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
-export { opsEventsGet, opsRoutes } from "./ops.ts";
+export {
+  OPS_BOARD_PAGE,
+  opsAlarmAcknowledgmentsPost,
+  opsAlarmsGet,
+  opsEventsGet,
+  opsIncidentsGet,
+  opsIncidentsPost,
+  opsIncidentUpdatesPost,
+  opsRoutes,
+  serviceNoticesGet,
+} from "./ops.ts";
 export { opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
