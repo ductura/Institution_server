@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7483);
+SELECT plan(7505);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3771,6 +3771,22 @@ ORDER BY a.k;
 SELECT is(pg_temp.ask(a.actor, $$ SELECT identity.set_my_pins('[{"href": "/kolegiji", "label": "Kolegiji"}]')::text $$),
   CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '[{"href": "/kolegiji", "label": "Kolegiji"}]' END,
   format('F4S-PRISTUP: identity.set_my_pins, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- 8b2. 334-user-presence.sql (SRV-STANJE): the presence is each person's own.
+-- Every signed-in person reads and sets only their own, so each reads none
+-- first and then keeps one state; without a session ZD401.
+SELECT is(pg_temp.ask(a.actor, 'SELECT coalesce(identity.my_presence(), ''none'')'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'none' END,
+  format('F4S-PRISTUP: identity.my_presence, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, $$ SELECT identity.set_my_presence('busy') $$),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'busy' END,
+  format('F4S-PRISTUP: identity.set_my_presence, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;

@@ -1655,6 +1655,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { pins: [{ href: "/kolegiji", label: "Kolegiji" }] },
     },
   },
+  // SRV-STANJE: the presence of the signed-in person.
+  "profile.presence.get": { request: { path: "/api/v1/profile/presence", as: "student" } },
+  "profile.presence.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/profile/presence",
+      as: "student",
+      headers: ORIGIN,
+      body: { status: "busy" },
+    },
+  },
   "profile.isvu-sync.get": { request: { path: "/api/v1/me/isvu-sync", as: "student" } },
   "profile.me.get": { request: { path: "/api/v1/me", as: "administrator" } },
   "profile.staff-affiliation.get": {

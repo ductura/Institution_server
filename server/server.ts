@@ -130,6 +130,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePresenceRoutesFor,
   addinReceptionMounted,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
@@ -771,6 +772,7 @@ async function main(): Promise<void> {
       // SRV-ROK-PRIJEDLOZI: exam term proposals loaded from a calendar document, confirmed with one click or rejected.
       ...createFacultyExamTermProposalRoutesFor(databases.main),
       ...createMePinsRoutesFor(databases.main),
+      ...createProfilePresenceRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only
       // with invented data until the legal opinion and the DPIA: on in local, CI and
       // staging builds, off (404, no database) in production.
