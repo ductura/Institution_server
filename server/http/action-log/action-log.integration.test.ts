@@ -246,10 +246,15 @@ describe("the operator's view", () => {
 
 describe("the course's view", () => {
   it("reads the course it teaches and records the read on the course", async () => {
-    scopeAnswer.mockReturnValue(scopeRow("teacher", [], [COURSE, WORK]));
-    rowsAnswer.mockReturnValue([row(2, {})]);
+    scopeAnswer.mockReturnValue(scopeRow("teacher", [], [COURSE, id("a9"), WORK]));
+    rowsAnswer.mockReturnValue([
+      row(2, {}),
+      row(3, { action: "log_read", subjectKind: "assignment", subjectId: id("a9") }),
+    ]);
     const response = await get(PATHS.course);
     expect(response.status).toBe(200);
+    const body = (await response.json()) as ActionLogPage;
+    expect(body.entries.map((entry) => entry.subjectKind)).toEqual(["work", "assignment"]);
     expect(scopeAnswer).toHaveBeenCalledWith("course", COURSE);
     await settle();
     expect(appended).toEqual([

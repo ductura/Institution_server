@@ -1,13 +1,13 @@
 -- KONZ-CITANJE-SRV (Ductus#2064): the scope of the reads of the action record
--- (20261221980000). app.action_log_scope gives, from the caller's own
+-- (20261222010000). app.action_log_scope gives, from the caller's own
 -- relations only (Constitution C-23), whom the caller reads as and over which
 -- accounts and subjects; the logs database then filters the rows
 -- (db/logs/tests/070-action-record-scoped-read.sql). Acceptance: (1) only the
 -- application executes the two functions, only the identity role the helper;
 -- (2) an administrator reads the own institution, nobody else; (3) an
 -- operator of the institution reads the same scope, nobody else; (4) a
--- teacher reads a course it teaches (the course and the works of its
--- assignments), any other course is the same 404; (5) any account reads
+-- teacher reads a course it teaches (the course, its assignments and their
+-- works), any other course is the same 404; (5) any account reads
 -- itself: its sessions and works, never another's; (6) names are given only
 -- for staff of the caller's own institution.
 -- Personas of institution.inc; everything is invented.
@@ -104,10 +104,10 @@ UPDATE identity.platform_operator SET revoked_at = now() WHERE user_id = pg_temp
 SELECT is(pg_temp.scope_of('petra', 'operator', NULL), 'ZD403: forbidden', '3: a revoked operator reads nothing');
 
 -- (4) The course's view.
-SELECT is(pg_temp.scope_of('vesna', 'course', 'k1'), 'teacher fak_a accounts=0 subjects=k1,doc01',
-  '4: Vesna reads K1 and Ana''s work on Z1');
-SELECT is(pg_temp.scope_of('marko', 'course', 'k2'), 'teacher fak_a accounts=0 subjects=k2',
-  '4: Marko reads K2, which has no work');
+SELECT is(pg_temp.scope_of('vesna', 'course', 'k1'), 'teacher fak_a accounts=0 subjects=z1,k1,doc01',
+  '4: Vesna reads K1, its assignment Z1 and Ana''s work on it');
+SELECT is(pg_temp.scope_of('marko', 'course', 'k2'), 'teacher fak_a accounts=0 subjects=z2,k2',
+  '4: Marko reads K2 and Z2, which has no work');
 SELECT is(pg_temp.scope_of(c.actor, 'course', c.course), 'ZD404: not found', format('4: %s on %s is not found', c.actor, c.course))
 FROM (VALUES ('marko', 'k1'), ('ana', 'k1'), ('iva', 'k1'), ('vesna', 'k3'), ('petra', 'k1'), ('vesna', 'nobody'),
              ('nina', 'k1')) AS c (actor, course);

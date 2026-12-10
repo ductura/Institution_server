@@ -21518,6 +21518,10 @@
                                     "type": "string"
                                   },
                                   {
+                                    "const": "assignment",
+                                    "type": "string"
+                                  },
+                                  {
                                     "const": "course",
                                     "type": "string"
                                   }
@@ -21827,6 +21831,10 @@
                                   },
                                   {
                                     "const": "network_tool_run",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "assignment",
                                     "type": "string"
                                   },
                                   {
@@ -78194,6 +78202,10 @@
                                     "type": "string"
                                   },
                                   {
+                                    "const": "assignment",
+                                    "type": "string"
+                                  },
+                                  {
                                     "const": "course",
                                     "type": "string"
                                   }
@@ -78503,6 +78515,10 @@
                                   },
                                   {
                                     "const": "network_tool_run",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "assignment",
                                     "type": "string"
                                   },
                                   {
@@ -102273,6 +102289,10 @@
                                     "type": "string"
                                   },
                                   {
+                                    "const": "assignment",
+                                    "type": "string"
+                                  },
+                                  {
                                     "const": "course",
                                     "type": "string"
                                   }
@@ -102582,6 +102602,10 @@
                                   },
                                   {
                                     "const": "network_tool_run",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "assignment",
                                     "type": "string"
                                   },
                                   {
@@ -160286,7 +160310,7 @@
     "/api/v1/teacher/courses/{courseId}/action-log": {
       "get": {
         "operationId": "teacher.course-action-log.get",
-        "summary": "A teacher's read of the action record of a course the teacher teaches: what the staff and the system did to the course and to the works of its assignments. No action taken as a student, no refusal, no request or session id. The read is itself recorded (log_read on the course). 401 without a live session; a course of another institution, one the caller does not teach, and one that does not exist are the same 404. from and to are UTC instants of the calendar, the window is from inclusive to exclusive, from before to and at most 31 days apart (exactly 31 allowed); after is the seq the page starts after (0 by default), a decimal of 0 to 2^53-1 without a leading zero. A repeated or unknown parameter, or a window outside these bounds, is 422 and reads nothing. Entries come in seq order, at most 1000 a page; next is the seq of the last entry when the page is full, to pass as after, and may then lead to an empty page; null when the page is shorter. An entry the read cannot vouch for makes the whole answer 503, never a shorter page. No count, percentage or mark about a person.",
+        "summary": "A teacher's read of the action record of a course the teacher teaches: what the staff and the system did to the course, its assignments and their works. No action taken as a student, no refusal, no request or session id. The read is itself recorded (log_read on the course). 401 without a live session; a course of another institution, one the caller does not teach, and one that does not exist are the same 404. from and to are UTC instants of the calendar, the window is from inclusive to exclusive, from before to and at most 31 days apart (exactly 31 allowed); after is the seq the page starts after (0 by default), a decimal of 0 to 2^53-1 without a leading zero. A repeated or unknown parameter, or a window outside these bounds, is 422 and reads nothing. Entries come in seq order, at most 1000 a page; next is the seq of the last entry when the page is full, to pass as after, and may then lead to an empty page; null when the page is shorter. An entry the read cannot vouch for makes the whole answer 503, never a shorter page. No count, percentage or mark about a person.",
         "x-access": "signed_in",
         "x-inventory": "app/api/teacher/courses/[courseId]/action-log/route.ts",
         "parameters": [
@@ -160599,6 +160623,10 @@
                                     "type": "string"
                                   },
                                   {
+                                    "const": "assignment",
+                                    "type": "string"
+                                  },
+                                  {
                                     "const": "course",
                                     "type": "string"
                                   }
@@ -160908,6 +160936,10 @@
                                   },
                                   {
                                     "const": "network_tool_run",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "assignment",
                                     "type": "string"
                                   },
                                   {

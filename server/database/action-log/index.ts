@@ -3,10 +3,10 @@ import type { WithActor } from "../index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record (public.action_record of
 // the logs database). Two steps, two databases:
 //
-// 1. scope: app.action_log_scope (main 20261221980000) over withActor says,
+// 1. scope: app.action_log_scope (main 20261222010000) over withActor says,
 //    from the caller's own relations only, whom the caller reads as and over
 //    which accounts and subjects; an error of the database is the answer.
-// 2. rows: public.scoped_action_records (logs 20261118050000) on the reader
+// 2. rows: public.scoped_action_records (logs 20261118090000) on the reader
 //    pool (ductus_logs_reader) filters and masks the rows of the window for
 //    the view; the reader checks every row again and refuses the whole page
 //    on any doubt (a row of another view's shape, a seq out of order, a time
@@ -65,6 +65,7 @@ export const ACTION_LOG_ROW_SUBJECT_KINDS = [
   "app_state_change",
   "infrastructure_permission",
   "network_tool_run",
+  "assignment",
   "course",
 ] as const;
 type ActionRecordRole = (typeof ACTION_LOG_ROW_ACTOR_ROLES)[number];
@@ -270,7 +271,9 @@ function rowOf(
   const viewer = scope.viewerId;
   if (view === "course") {
     if (requestId !== null || sessionId !== null || action === "access_denied") invalid();
-    if (role === "student" || !(subjectKind === "course" || subjectKind === "work")) invalid();
+    const onCourse =
+      subjectKind === "course" || subjectKind === "assignment" || subjectKind === "work";
+    if (role === "student" || !onCourse) invalid();
   } else if (view === "own") {
     if (requestId !== null || action === "access_denied") invalid();
     const mine = actorKind === "account" && actorId === viewer;

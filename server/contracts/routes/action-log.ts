@@ -14,7 +14,7 @@ import { AFTER, Instant, QueryInstant, Seq } from "./ops.ts";
 //   both: what the staff of the institution did (logins and sessions too) and
 //   the jobs of the system, never an action taken as a student;
 // - teacher.course-action-log.get: a teacher of the course: what the staff
-//   and the system did to the course and its works;
+//   and the system did to the course, its assignments and their works;
 // - student.action-log.get: any account about itself: its own logins and
 //   sessions, and who else opened or changed its works, account or sessions.
 //
@@ -74,6 +74,7 @@ export const ACTION_LOG_SUBJECT_KINDS = [
   "app_state_change",
   "infrastructure_permission",
   "network_tool_run",
+  "assignment",
   "course",
 ] as const;
 
@@ -180,7 +181,7 @@ export const teacherCourseActionLogGet = defineRoute({
   path: "/api/v1/teacher/courses/{courseId}/action-log",
   inventory: "app/api/teacher/courses/[courseId]/action-log/route.ts",
   access: "signed_in",
-  summary: `A teacher's read of the action record of a course the teacher teaches: what the staff and the system did to the course and to the works of its assignments. No action taken as a student, no refusal, no request or session id. The read is itself recorded (log_read on the course). 401 without a live session; a course of another institution, one the caller does not teach, and one that does not exist are the same 404. ${WINDOW}`,
+  summary: `A teacher's read of the action record of a course the teacher teaches: what the staff and the system did to the course, its assignments and their works. No action taken as a student, no refusal, no request or session id. The read is itself recorded (log_read on the course). 401 without a live session; a course of another institution, one the caller does not teach, and one that does not exist are the same 404. ${WINDOW}`,
   request: { params: closed({ courseId: Id }), query },
   responses: page("a page of entries, possibly none"),
   errors: [

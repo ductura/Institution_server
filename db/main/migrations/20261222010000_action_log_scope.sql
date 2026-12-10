@@ -4,7 +4,7 @@
 -- relations only (Constitution C-23): the logs database knows no account,
 -- institution, course or work, so the server first asks this database for
 -- the scope of the caller and then passes it to public.scoped_action_records
--- (logs 20261118050000), which decides there what each view shows.
+-- (logs 20261118090000), which decides there what each view shows.
 --
 -- app.action_log_scope(p_view, p_course_id): one row, or an error. ZD401
 -- without a session before anything; ZD422 for an unknown view.
@@ -15,8 +15,8 @@
 --   course       a teacher of that course of the own institution
 --                (institution.actor_course_role = 'teacher'); a course of
 --                another institution, one the caller does not teach and no
---                course at all are the same ZD404. Subjects: the course and
---                the works of its assignments (evidence.document ids).
+--                course at all are the same ZD404. Subjects: the course, its
+--                assignments and the works of them (evidence.document ids).
 --   own          any account: itself, the ids of its sessions and of its works.
 -- No institution, course or account is ever taken from the caller beyond the
 -- one course it names, and that one only through its own relation.
@@ -97,7 +97,10 @@ BEGIN
       RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
     END IF;
     RETURN QUERY SELECT v_user, 'teacher'::text, v_institution, ARRAY[]::uuid[],
-      ARRAY[p_course_id::text] || ARRAY(
+      ARRAY[p_course_id::text]
+      || ARRAY(SELECT s.id::text FROM institution.assignment s
+                WHERE s.course_id = p_course_id AND s.institution_id = v_institution ORDER BY s.id)
+      || ARRAY(
         SELECT x FROM collaboration.action_log_documents(v_institution, NULL,
           ARRAY(SELECT s.id FROM institution.assignment s
                  WHERE s.course_id = p_course_id AND s.institution_id = v_institution)) x);

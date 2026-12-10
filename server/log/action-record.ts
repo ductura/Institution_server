@@ -73,7 +73,9 @@ export const ACTION_RECORD_SUBJECT_KINDS = Object.freeze([
   "app_state_change",
   "infrastructure_permission",
   "network_tool_run",
-  // KONZ-CITANJE-SRV (logs 20261118050000): a teacher's read of a course's log.
+  // KONZ-CITANJE-SRV (logs 20261118090000): an assignment (the actions of
+  // teaching, KONZ-NASTAVA-SRV) and a course (a teacher's read of its log).
+  "assignment",
   "course",
 ] as const);
 

@@ -1553,7 +1553,7 @@ FROM (VALUES
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- KONZ-CITANJE-SRV: the scope of the reads of the action record
--- (20261221980000). Only the web role executes the two RPCs; each view is
+-- (20261222010000). Only the web role executes the two RPCs; each view is
 -- decided by the caller's own relation (administrator, operator, teacher of
 -- the course, the account itself). The rest is in 336-action-log-scope.sql.
 SELECT is_empty(

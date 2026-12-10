@@ -1,4 +1,4 @@
--- KONZ-CITANJE-SRV: public.scoped_action_records (20261118050000), the
+-- KONZ-CITANJE-SRV: public.scoped_action_records (20261118090000), the
 -- reads of the action record over a scope the main database gives
 -- (app.action_log_scope). This file holds who may execute it (the reader
 -- only), what it refuses (an unknown view, a missing scope, a NULL in a
@@ -7,7 +7,7 @@
 --   institution: staff of the institution and the system, never an action
 --     taken as a student, never another institution's staff or a job on
 --     another institution;
---   course: staff and system on the course and its works, no student, no
+--   course: staff and system on the course, its assignments and works, no student, no
 --     refusal, no request or session id;
 --   own: the reader's own logins and sessions and what others did to its
 --     account, sessions and works; another student unnamed, no refusal, no
@@ -95,7 +95,7 @@ $$;
 -- Invented ids. Accounts: b1 the student who reads her own view, b2 another
 -- student (a peer reviewer), b3 a teacher, b4 an administrator, b5 staff of
 -- another institution. e1 the institution, e2 another. f1 the course, f2 a
--- work of b1 in it, f3 a work outside. d1 a session of b1, d3 of b3, d4 of b4.
+-- work of b1 in it, f3 a work outside, a1 an assignment of f1. d1 a session of b1, d3 of b3, d4 of b4.
 CREATE FUNCTION pg_temp.id(suffix text) RETURNS uuid
   LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-8000-0000000000' || suffix)::uuid $$;
 
@@ -126,8 +126,10 @@ SELECT is(pg_temp.try_as('ductus_logs_writer', $$
    ('account', pg_temp.id('b1'), 'student', 'work_read', 'work', pg_temp.id('f2')::text, pg_temp.id('ca'), pg_temp.id('d1'));
   INSERT INTO public.action_record (actor_kind, system_job, action, subject_kind, subject_id)
   VALUES ('system', 'chain_check', 'job_completed', 'none', NULL),
-         ('system', 'backup', 'job_completed', 'institution', pg_temp.id('e2')::text) $$),
-  'ok', 'the writer appends twelve invented rows, one of them on a course');
+         ('system', 'backup', 'job_completed', 'institution', pg_temp.id('e2')::text);
+  INSERT INTO public.action_record (actor_kind, actor_id, actor_role, action, subject_kind, subject_id, request_id)
+  VALUES ('account', pg_temp.id('b3'), 'teacher', 'log_read', 'assignment', pg_temp.id('a1')::text, pg_temp.id('cc')) $$),
+  'ok', 'the writer appends thirteen invented rows, on a course and on an assignment too');
 SELECT is(pg_temp.try_as('ductus_logs_writer', $$
   INSERT INTO public.action_record (actor_kind, actor_id, actor_role, action, subject_kind, subject_id, request_id)
   VALUES ('account', pg_temp.id('b3'), 'teacher', 'log_read', 'kolegij', pg_temp.id('f1')::text, pg_temp.id('cb')) $$),
@@ -155,12 +157,15 @@ SELECT is(pg_temp.seen('institution', pg_temp.id('b4'),
             ARRAY[pg_temp.id('b1'), pg_temp.id('b2'), pg_temp.id('b3'), pg_temp.id('b4')], ARRAY[pg_temp.id('e1')::text]),
   ARRAY['work_read b3 teacher work:f2 r+ sd3', 'session_revoked b4 institution_admin session:d1 r+ sd4',
         'log_read b3 teacher course:f1 r+ s-', 'log_read b4 institution_admin institution:e1 r+ s-',
-        'work_read b3 teacher work:f3 r+ sd3', 'job_completed - chain_check none:- r- s-'],
+        'work_read b3 teacher work:f3 r+ sd3', 'job_completed - chain_check none:- r- s-',
+        'log_read b3 teacher assignment:a1 r+ s-'],
   'the institution sees its staff and the system, never a student''s action, another institution''s staff or job');
 
 -- 4. The course's view.
-SELECT is(pg_temp.seen('course', pg_temp.id('b3'), '{}', ARRAY[pg_temp.id('f1')::text, pg_temp.id('f2')::text]),
-  ARRAY['work_read b3 teacher work:f2 r- s-', 'log_read b3 teacher course:f1 r- s-'],
+SELECT is(pg_temp.seen('course', pg_temp.id('b3'), '{}',
+            ARRAY[pg_temp.id('f1')::text, pg_temp.id('a1')::text, pg_temp.id('f2')::text]),
+  ARRAY['work_read b3 teacher work:f2 r- s-', 'log_read b3 teacher course:f1 r- s-',
+        'log_read b3 teacher assignment:a1 r- s-'],
   'the course sees staff on the course and its works, no student, no refusal, no request or session id');
 
 -- 5. The own view.
@@ -177,7 +182,7 @@ SELECT is(pg_temp.seen('course', pg_temp.id('b3'), '{}', '{}'),
 -- 6. The page goes on after the last seq.
 SELECT is((SELECT count(*)::int FROM pg_temp.window_args w, public.scoped_action_records('institution', pg_temp.id('b4'),
             ARRAY[pg_temp.id('b3'), pg_temp.id('b4')], ARRAY[pg_temp.id('e1')::text], w.f, w.t, w.after + 5) r),
-  4, 'p_after_seq is honoured');
+  5, 'p_after_seq is honoured');
 
 -- 7. What it refuses.
 SELECT is(pg_temp.try_as('ductus_logs_reader', w.sql), '22023', 'the read refuses: ' || w.why)

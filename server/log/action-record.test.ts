@@ -132,11 +132,11 @@ describe("checkActionRecord", () => {
 
 describe("the lists are the migrations'", () => {
   // The up parts of the logs migrations that define the record's CHECKs, in
-  // order: a later one (20261118050000 widens the subject kinds) replaces an
+  // order: a later one (20261118090000 widens the subject kinds) replaces an
   // earlier definition, so each list is read from its last definition.
   const migration = [
     "20261118040000_action_record.sql",
-    "20261118050000_action_record_scoped_read.sql",
+    "20261118090000_action_record_scoped_read.sql",
   ]
     .map(
       (name) =>

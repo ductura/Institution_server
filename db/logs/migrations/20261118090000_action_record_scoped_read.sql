@@ -3,7 +3,7 @@
 -- the operator's whole-log read, each over what the main database says the
 -- reader may see. The logs database knows no account, institution, course or
 -- work: the server asks the main database for the scope of the caller first
--- (app.action_log_scope, main 20261221980000, from the caller's own relations
+-- (app.action_log_scope, main 20261222010000, from the caller's own relations
 -- only) and passes it here. What a view shows of a row, and which rows it
 -- never shows, is decided here, so pgTAP holds it (060, 070):
 --
@@ -14,7 +14,7 @@
 --   institution. An action an account took as a student never shows, so no
 --   view lists a student's logins, refusals or reads (D-105, P-4).
 -- course (a teacher of the course): actions of the staff and of the system on
---   the course or a work of it (p_subjects); no action taken as a student, no
+--   the course, an assignment of it or a work of it (p_subjects); no action taken as a student, no
 --   refusal, no request or session id.
 -- own (any account, about itself): its own logins and sessions; and what
 --   another account or the system did to its account, its sessions or its
@@ -26,8 +26,9 @@
 -- window is finite and at most 31 days, a page at most 1000 rows, the next
 -- after the last seq, as operator_action_records. A row has no text of a work.
 --
--- The subject kind `course` joins the closed list (a teacher's read of the
--- log of a course is itself a record about that course).
+-- The subject kinds `assignment` (the actions of teaching, KONZ-NASTAVA-SRV,
+-- write it in the same order) and `course` (a teacher's read of the log of a
+-- course is itself a record about that course) join the closed list.
 DO $$
 BEGIN
   IF current_user <> 'ductus_logs_migrator' OR current_database() <> 'ductus_logs' THEN
@@ -45,7 +46,7 @@ ALTER TABLE public.action_record DROP CONSTRAINT action_record_subject_kind;
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE public.action_record ADD CONSTRAINT action_record_subject_kind CHECK (subject_kind IN (
     'none', 'account', 'session', 'institution', 'work', 'app_state_change',
-    'infrastructure_permission', 'network_tool_run', 'course'));
+    'infrastructure_permission', 'network_tool_run', 'assignment', 'course'));
 
 CREATE FUNCTION public.scoped_action_records(
   p_view text, p_viewer uuid, p_accounts uuid[], p_subjects text[],
@@ -85,7 +86,7 @@ BEGIN
           AND (w.subject_kind = 'none'
                OR w.subject_kind = 'institution' AND w.subject_id OPERATOR(pg_catalog.=) ANY (p_subjects))
       WHEN 'course' THEN
-        w.subject_kind IN ('course', 'work') AND w.subject_id OPERATOR(pg_catalog.=) ANY (p_subjects)
+        w.subject_kind IN ('course', 'assignment', 'work') AND w.subject_id OPERATOR(pg_catalog.=) ANY (p_subjects)
           AND (w.actor_kind = 'system' OR w.actor_role <> 'student')
           AND w.action <> 'access_denied'
       ELSE
