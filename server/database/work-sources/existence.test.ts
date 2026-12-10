@@ -68,6 +68,21 @@ describe("compareWithCatalogue", () => {
     expect(compareWithCatalogue(org, answer).status).toBe("found");
   });
 
+  it("compares an organization on word boundaries: a short name is not a part of a longer word", () => {
+    const org = (name: string): StoredSource => ({
+      ...stored,
+      record: { ...stored.record, authors: [{ kind: "organization", name }] },
+    });
+    const answer = { ...catalogue, authors: [{ name: "Eurostat" }] };
+    expect(compareWithCatalogue(org("EU"), answer)).toEqual({
+      status: "mismatch",
+      differences: ["author"],
+    });
+    expect(compareWithCatalogue(org("Eurostat"), answer).status).toBe("found");
+    const several = { ...catalogue, authors: [{ name: "European Commission EU" }] };
+    expect(compareWithCatalogue(org("EU"), several).status).toBe("found");
+  });
+
   it("normalizes accents, case and punctuation", () => {
     expect(normalizeForComparison("  Đurđević, M.-A. ")).toBe("durdevic m a");
   });
