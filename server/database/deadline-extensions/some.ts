@@ -58,8 +58,10 @@ export type DeadlineExtensionSomeResult =
 
 /** Thrown inside the transaction: the deadline in force for this student is not earlier than dueAt. */
 class NotLater extends Error {
-  constructor(readonly studentId: string) {
+  readonly studentId: string;
+  constructor(studentId: string) {
     super("deadline in force not earlier");
+    this.studentId = studentId;
   }
 }
 

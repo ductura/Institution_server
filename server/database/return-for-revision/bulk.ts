@@ -48,8 +48,10 @@ type Row = {
 
 /** Thrown inside the transaction to roll the whole request back with this answer. */
 export class WorkBatchRefused extends Error {
-  constructor(readonly status: "unauthorized" | "invalid" | "not_found") {
+  readonly status: "unauthorized" | "invalid" | "not_found";
+  constructor(status: "unauthorized" | "invalid" | "not_found") {
     super(status);
+    this.status = status;
   }
 }
 
