@@ -13,6 +13,10 @@ Port popisa izvora rada studenta (SRV-7B; migracije `20261120180000_work_source.
 
 Zapis se provjerava cijelim `validateSources` prije baze; DOI mora biti malim slovima, a ISBN samo znamenke s ispravnom kontrolnom znamenkom (`isWorkSourceDoi`, `isWorkSourceIsbn`). Ishodi su vrijednosti, ne iznimke: ZD401 `unauthorized`, ZD403 `not_found` (jedan odgovor za svako odbijanje, C-23), ZD422 `invalid_input`; sve ostalo se baca. Spremljeni redak potvrđuje se unutar transakcije, pa pogrešan odgovor poništava upis. Testovi: `work-sources.test.ts`; ovlasti i oblik u bazi pokrivaju `db/main/tests/149-work-source.sql` i `150-work-source-teacher.sql`.
 
+## Provjera postojanja izvora (NF-IZVORI-PROVJERA)
+
+`compareWithCatalogue(izvor, zapis)` je čista usporedba spremljenog izvora sa zapisom kataloga: `found`, `not_found` ili `mismatch` s popisom dijelova koji se ne podudaraju (`title`, `author`, `year`). Naslov se uspoređuje bez dijakritika, velikih slova i interpunkcije (naslov s podnaslovom i bez njega je isti), autori po prezimenu ili nazivu ustanove, godina samo kad izvor nije „b. g.” i katalog je navodi. Katalog bez autora ne tvrdi razliku u autorima. To je činjenica, ne presuda i ne postotak (C-6..C-9); isti odgovor vidi student i nastavnik. Ruta `POST .../sources/{sourceId}/check` (`server/http/work-sources/check.ts`) prema Crossrefu (DOI) ili Open Libraryju (ISBN) šalje samo DOI ili ISBN izvora, nikad naslov, rad ni podatke studenta; ništa se ne sprema. Vrata su ista kao kod Brzog izvora (D-201, D-232): lokalni lažni OIDC, `demo-fakultet`, student, dok DPIA ne kaže drugačije. Izvor bez DOI-ja i ISBN-a daje `no_identifier` bez odlaznog poziva. Pretraga kataloga po naslovu i nastavnička ruta nisu u ovom koraku.
+
 ## Tko ga zove
 
 Ruta izvora rada (sljedeći korak, traka ugovora) preko `server/database/index.ts`.
