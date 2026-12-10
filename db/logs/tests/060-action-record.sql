@@ -178,8 +178,10 @@ SELECT set_eq(
   ARRAY['action_record_refuse_change false false false false', 'action_record_digest false false false false',
         'action_record_body false false false false', 'action_record_chain false false false true',
         'action_record_chain_head_guard false false false false',
-        'action_record_chain_verify true false false true', 'operator_action_records true false false true'],
-  'only the reader executes, and only the two reads; the chain trigger and the reads run as the owner');
+        'action_record_chain_verify true false false true', 'operator_action_records true false false true',
+        -- KONZ-CITANJE-SRV (20261118050000): the scoped read, held in 070-action-record-scoped-read.sql.
+        'scoped_action_records true false false true'],
+  'only the reader executes, and only the three reads; the chain trigger and the reads run as the owner');
 
 -- 2. The writer appends; the database gives the time and the chain.
 SELECT is(pg_temp.try_as('ductus_logs_writer', $$

@@ -73,6 +73,8 @@ export const ACTION_RECORD_SUBJECT_KINDS = Object.freeze([
   "app_state_change",
   "infrastructure_permission",
   "network_tool_run",
+  // KONZ-CITANJE-SRV (logs 20261118050000): a teacher's read of a course's log.
+  "course",
 ] as const);
 
 export type ActionRecordRole = (typeof ACTION_RECORD_ACTOR_ROLES)[number];

@@ -130,14 +130,24 @@ describe("checkActionRecord", () => {
   });
 });
 
-describe("the lists are the migration's", () => {
-  const migration = readFileSync(
-    new URL("../../db/logs/migrations/20261118040000_action_record.sql", import.meta.url),
-    "utf8",
-  ).split("-- migrate:down")[0]!;
-  /** The quoted codes of the first IN list of one named CHECK of the migration, in order. */
+describe("the lists are the migrations'", () => {
+  // The up parts of the logs migrations that define the record's CHECKs, in
+  // order: a later one (20261118050000 widens the subject kinds) replaces an
+  // earlier definition, so each list is read from its last definition.
+  const migration = [
+    "20261118040000_action_record.sql",
+    "20261118050000_action_record_scoped_read.sql",
+  ]
+    .map(
+      (name) =>
+        readFileSync(new URL(`../../db/logs/migrations/${name}`, import.meta.url), "utf8").split(
+          "-- migrate:down",
+        )[0]!,
+    )
+    .join("\n");
+  /** The quoted codes of the first IN list of the last definition of one named CHECK, in order. */
   const codesOf = (constraint: string, column: string): string[] => {
-    const start = migration.indexOf(`CONSTRAINT ${constraint} CHECK (`);
+    const start = migration.lastIndexOf(`CONSTRAINT ${constraint} CHECK (`);
     expect(start).toBeGreaterThan(-1);
     const list = migration.indexOf(`${column} IN (`, start);
     expect(list).toBeGreaterThan(start);

@@ -93,6 +93,7 @@ export {
 } from "./infrastructure-permission/index.ts";
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
+export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,

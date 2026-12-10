@@ -39,6 +39,7 @@ import {
   createSessionsLiveRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
@@ -659,6 +660,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [
       createOpsEventsRouteFor(NO_OPERATOR_LOG, { actorReader: NO_READER }).contract.id,
     ],
+  },
+  {
+    call: "...createActionLogRoutesFor(databases.main, databases.logsReader, consoleLog)",
+    ids: [
+      "ops.action-log.get",
+      "institution.action-log.get",
+      "teacher.course-action-log.get",
+      "student.action-log.get",
+    ],
+    routes: () =>
+      createActionLogRoutesFor(NO_ACTOR, {
+        actionLog: () => Promise.reject(new Error("no database")),
+      }).map((r) => r.contract.id),
   },
   {
     call: "createOpsStatusRouteFor(databases.main, {",
@@ -1504,6 +1518,10 @@ describe("routes the entry point mounts itself", () => {
       "ops.app-state.get",
       "ops.app-state.put",
       "ops.events.get",
+      "ops.action-log.get",
+      "institution.action-log.get",
+      "teacher.course-action-log.get",
+      "student.action-log.get",
       "ops.status.get",
       "institution.retention.get",
       "work.access.get",

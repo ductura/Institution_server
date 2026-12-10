@@ -122,6 +122,7 @@ import {
   createInfrastructurePermissionRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -756,6 +757,10 @@ async function main(): Promise<void> {
       // DAN-843-2: the operator's read of the log, behind step 8, over the
       // reader login of the logs database (LOGS_READER_DATABASE_URL); 503 without it.
       createOpsEventsRouteFor(databases.logsReader, databases.main),
+      // KONZ-CITANJE-SRV: the reads of the action record (operator, administrator,
+      // teacher of a course, an account about itself), on the same reader login;
+      // a read of another's entries is recorded as log_read.
+      ...createActionLogRoutesFor(databases.main, databases.logsReader, consoleLog),
       // NF-O-VERZIJA-SRV: the operator's read of the build and its release.
       createOpsStatusRouteFor(databases.main, {
         serverVersion: SERVER_VERSION,
