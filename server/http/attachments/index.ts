@@ -18,6 +18,8 @@ import {
 import { createAttachments } from "./service.ts";
 import { attachmentStorage } from "./storage.ts";
 
+export { type AttachmentStorage, attachmentStorage } from "./storage.ts";
+
 export { jpegTooLarge } from "./image.ts";
 
 const BODY_TIMEOUT_MS = 10_000;

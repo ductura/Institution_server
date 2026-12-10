@@ -479,6 +479,10 @@ export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.t
 export { createStudentMyAssignmentsRouteFor } from "./student-my-assignments.ts";
 export { createStudentCoursePageRoute, createStudentCoursePageRouteFor } from "./student/index.ts";
 export {
+  createCourseWeeklyPlanRoutes,
+  createCourseWeeklyPlanRoutesFor,
+} from "./course-weekly-plan/index.ts";
+export {
   createTeacherCoursePassingRulesRoutes,
   createTeacherCoursePassingRulesRoutesFor,
 } from "./teacher/index.ts";
