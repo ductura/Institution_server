@@ -631,12 +631,39 @@ describe("the institution's switch per source (PROC-DRIVE-PREKIDAC-SRV)", () => 
     expect(fake.calls).toEqual([]);
   });
 
-  it("does not finish a consent the institution switched off meanwhile", async () => {
-    const { state } = await connect("google");
-    // The same consent state, presented by a session of an institution with the source off.
-    const stateAgain = await connect("google", TOKEN, OFF);
-    expect(stateAgain.back.headers.get("location")).toContain("cloudImport=failed");
-    expect(state).not.toBe("");
+  it("does not finish a consent the institution switched off between connect and callback", async () => {
+    // A switch that can change between the two steps (a setting is normally read once).
+    let on = true;
+    const flipping = { isOn: () => on };
+    await server.close();
+    fake = createFakeCloudProvider({ files });
+    server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      databases: createDatabases(),
+      routes: createCloudImportRoutes({
+        imports: createImports(withActor),
+        actors,
+        sources: flipping,
+        drive: createCloudDrive(configOf(ENV), fake.fetch),
+        store: createCloudSessionStore(),
+        appOrigin: ORIGIN,
+      }),
+    });
+    allowed();
+    const started = await post(`${work("google")}/connect`, {
+      returnPath: "/rad/izmisljeni-rad?tab=uvoz",
+    });
+    expect(started.status).toBe(200);
+    const { authorizationUrl } = (await started.json()) as { authorizationUrl: string };
+    const state = new URL(authorizationUrl).searchParams.get("state") ?? "";
+    on = false;
+    const back = await get(`/cloud-imports/google/callback?code=${FAKE_CODE}&state=${state}`);
+    expect(back.status).toBe(303);
+    expect(back.headers.get("location")).toContain("cloudImport=failed");
+    // The code was never exchanged: the provider was not called.
+    expect(fake.calls).toEqual([]);
   });
 
   it("is per source: one on, the other off", async () => {

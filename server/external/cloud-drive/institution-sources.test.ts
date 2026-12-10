@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   IMPORT_SOURCES_FORMAT,
+  IMPORT_SOURCES_MAX_BYTES,
   institutionImportSourcesOf,
   parseImportSources,
   readInstitutionImportSources,
@@ -47,6 +48,23 @@ describe("the institution's switch per import source", () => {
       { ...valid(f), sources: { google: true, microsoft: false, dropbox: true } },
     ];
     for (const value of bad) expect(parseImportSources(value, f)).toBeNull();
+  });
+
+  it("treats a file over the size bound as no setting", () => {
+    const root = mkdtempSync(join(tmpdir(), "import-sources-big-"));
+    try {
+      mkdirSync(join(root, "a-fakultet"));
+      const big = { ...valid("a-fakultet"), pad: "x".repeat(IMPORT_SOURCES_MAX_BYTES) };
+      writeFileSync(join(root, "a-fakultet", "import-sources.json"), JSON.stringify(big));
+      expect(readInstitutionImportSources(root).isOn("a-fakultet", "google")).toBe(false);
+      writeFileSync(
+        join(root, "a-fakultet", "import-sources.json"),
+        JSON.stringify(valid("a-fakultet")),
+      );
+      expect(readInstitutionImportSources(root).isOn("a-fakultet", "google")).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   describe("read from the configuration directory", () => {
