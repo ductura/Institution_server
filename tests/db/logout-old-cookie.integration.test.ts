@@ -90,6 +90,7 @@ import {
   createSheetXlsxRouteFor,
   createWorkExportSlidesRouteFor,
   createPortableRecordRouteFor,
+  createEvidenceExportRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkPdfRouteFor,
@@ -978,6 +979,13 @@ const SESSION_ROUTES = {
   "student.portable-record.get": {
     method: "GET",
     path: `/api/v1/student/submissions/${randomUUID()}/portable-record`,
+    body: () => undefined,
+    live: 404,
+  },
+  // NF-S-EVID-IZVOZ-SRV: the evidence export of a work that is not the caller's is 404, as a missing one.
+  "student.evidence-export.get": {
+    method: "GET",
+    path: `/api/v1/student/works/${randomUUID()}/evidence-export`,
     body: () => undefined,
     live: 404,
   },
@@ -3944,6 +3952,7 @@ const FACTORIES = [
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
   "createPortableRecordRouteFor",
+  "createEvidenceExportRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
   "createWorkVersionRouteFor",
@@ -4163,6 +4172,7 @@ const MOUNTED = [
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
+  createEvidenceExportRouteFor(databases.main, evidenceDeps),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
   createWorkVersionRouteFor(databases.main, evidenceDeps),

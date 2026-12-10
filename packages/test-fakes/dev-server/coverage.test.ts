@@ -1976,6 +1976,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  // NF-S-EVID-IZVOZ-SRV: the owner's evidence export of the seeded work.
+  "student.evidence-export.get": {
+    request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
+  },
   // SRV-1807: the same pinned submission id; the link is asked for, then followed.
   "student.submission-package-link.post": {
     before: SUBMIT_STEPS,
