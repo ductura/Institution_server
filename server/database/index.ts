@@ -1221,6 +1221,12 @@ export {
   type MilestoneVersions,
   type MilestoneVersionRefusal,
 } from "./milestone-versions/index.ts";
+export {
+  createMilestoneFileFacts,
+  type MilestoneFileFacts,
+  type MilestoneFileFactsRefusal,
+  type MilestoneFileFactsRow,
+} from "./milestone-file-facts/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export { createPilotMetricsReader, type PilotMetricsResult } from "./pilot-metrics/index.ts";

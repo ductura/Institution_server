@@ -832,6 +832,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // PROC-META-SRV: the file facts of a version of a work the caller has no part in are 404.
+  "work.milestone-versions.file-facts.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/${IMPORT_ID}/file-facts`,
+    body: () => undefined,
+    live: 404,
+  },
   // F4-PM2-R21-SRV: the cloud import; a work it may not import into is 404 before the
   // provider (off here: no OAuth client); the providers list and disconnect need a live session.
   "cloud-imports.providers.get": {

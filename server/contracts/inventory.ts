@@ -1306,6 +1306,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7529235211",
   },
+  // PROC-META-SRV cinjenice-metapodataka-uvoza (Daniel 8. 12. 2026., Ductus#2064 c.7588747530): the facts an uploaded version states about itself; Ductus has no such route.
+  "app/api/works/[documentId]/milestone-versions/[versionId]/file-facts/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7588747530",
+  },
   // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the providers of a cloud import and whether each is on; Ductus has no such route.
   "app/api/cloud-imports/providers/route.ts": {
     methods: ["GET"],

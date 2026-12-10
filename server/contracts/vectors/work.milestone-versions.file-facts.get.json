@@ -1,0 +1,147 @@
+{
+  "route": "work.milestone-versions.file-facts.get",
+  "vectors": [
+    {
+      "name": "docx-facts",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-kt-0001",
+          "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+          "source": "import",
+          "statedBy": "file",
+          "facts": {
+            "createdAt": "2026-11-02T08:15Z",
+            "modifiedAt": "2026-11-20T20:03Z",
+            "editingMinutes": 134,
+            "revisionCount": 7,
+            "application": "Microsoft Word",
+            "applicationVersion": "16.0000",
+            "trackedChangeCount": 3,
+            "rsidCount": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "odt-facts-partly-stated",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-kt-0001",
+          "versionId": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "versionId": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70",
+          "source": "import",
+          "statedBy": "file",
+          "facts": {
+            "createdAt": "2026-10-30T09:12",
+            "modifiedAt": null,
+            "editingMinutes": 1563,
+            "revisionCount": 12,
+            "application": "LibreOffice",
+            "applicationVersion": "7.6.4.1",
+            "trackedChangeCount": 0,
+            "rsidCount": null
+          }
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-kt-0001",
+          "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000003180"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-kt-0001",
+          "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000003181"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-kt-0001",
+          "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000003182"
+        }
+      }
+    }
+  ]
+}
