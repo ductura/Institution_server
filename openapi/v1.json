@@ -14739,6 +14739,175 @@
                               "type": "integer"
                             }
                           }
+                        },
+                        "insights": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "milestones",
+                            "timeDistribution"
+                          ],
+                          "properties": {
+                            "milestones": {
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "assignmentId",
+                                  "position",
+                                  "title",
+                                  "timing",
+                                  "revision"
+                                ],
+                                "properties": {
+                                  "assignmentId": {
+                                    "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  "position": {
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  },
+                                  "title": {
+                                    "minLength": 1,
+                                    "maxLength": 200,
+                                    "type": "string"
+                                  },
+                                  "timing": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "status"
+                                        ],
+                                        "properties": {
+                                          "status": {
+                                            "const": "suppressed",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "status",
+                                          "onTime",
+                                          "late",
+                                          "notSubmitted"
+                                        ],
+                                        "properties": {
+                                          "status": {
+                                            "const": "available",
+                                            "type": "string"
+                                          },
+                                          "onTime": {
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          },
+                                          "late": {
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          },
+                                          "notSubmitted": {
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "revision": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "status"
+                                        ],
+                                        "properties": {
+                                          "status": {
+                                            "const": "suppressed",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "status",
+                                          "students",
+                                          "ofStudents"
+                                        ],
+                                        "properties": {
+                                          "status": {
+                                            "const": "available",
+                                            "type": "string"
+                                          },
+                                          "students": {
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          },
+                                          "ofStudents": {
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "timeDistribution": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "status"
+                                  ],
+                                  "properties": {
+                                    "status": {
+                                      "const": "suppressed",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "status",
+                                    "earlier",
+                                    "lastTwoDays",
+                                    "afterDue"
+                                  ],
+                                  "properties": {
+                                    "status": {
+                                      "const": "available",
+                                      "type": "string"
+                                    },
+                                    "earlier": {
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "lastTwoDays": {
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "afterDue": {
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
