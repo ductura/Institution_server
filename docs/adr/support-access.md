@@ -20,7 +20,7 @@ Ovaj ADR nastavlja Ductus ADR od 6. 11. 2026. (`docs/adr/2026-11-06-zabiljezeni-
 
 - `audit.access_log` (`db/main/migrations/20261021120000_audit_access_log.sql`, uloge iz `20261111180000_access_log_reader_roles.sql`) bilježi otvaranja rada: ustanova, dokument, zadatak, vlasnik, čitatelj, `reader_role` (`teacher`, `mentor`, `seminar_teacher`), površina i vrijeme. Čitatelj je strani ključ na `identity.user_account` iste ustanove, pa operater (koji nije korisnik ustanove) danas ne može biti upisan, a nema ni stupca za razlog.
 - Studentov dnevnik pristupa je ruta `work.access.get` ([`server/contracts/routes/access-log.ts`](../../server/contracts/routes/access-log.ts)); uloge su zatvoren popis `WORK_ACCESS_ROLES` s `unknown` za nepoznatu.
-- Prijava problema postoji (`identity.problem_report`, [`server/support`](../../server/support/README.md)); daje referencu prijave.
+- Prijava problema postoji (`identity.problem_report`, [`server/support`](../../server/support/README.md), usmjeravanje u `20261215100000_problem_report_routing.sql`), ali **nije sidro** za ovaj postupak: ne imenuje rad (samo kategoriju, put stranice i, za prijavu o kolegiju, kolegij), ide mrežnom inženjeru, nastavnicima kolegija ili administratoru ustanove, a ne operateru, čitatelj nikad ne saznaje tko ju je poslao, a stanje `resolved` se može vratiti u `received`.
 - Operaterske rute postoje kao zasebna skupina (`ops.*`) iza koraka 8 (sesija operatera); FIDO2 modul postoji (`server/http/webauthn.ts`). Ruta, tablica ili RPC za pristup podrške sadržaju ne postoji, i to je ispravno stanje do potvrde ovog ADR-a.
 
 ## 3. Odluka
@@ -33,22 +33,23 @@ Zašto oba: D-305 kaže da vrijede uvjeti obiju odluka i ne mijenja njihov odnos
 
 ### 3.2 Tko što smije
 
-| Radnja              | Tko                                                                                                                                                                              | Kako                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Pokrenuti zahtjev   | Samo operater Ducture u operaterskoj sesiji, prijavljen sigurnosnim ključem (D-172, D-262 Q06, D-305). Do pravne osobe i potpisanog ugovora o obradi to je samo vlasnikov račun. | Operaterska konzola, skupina `ops.*` |
-| Pristanak studenta  | Samo student vlasnik tog rada, prijavljen kroz AAI@EduHr (D-09)                                                                                                                  | U aplikaciji, za jedan zahtjev       |
-| Pristanak fakulteta | Administrator ustanove kojoj rad pripada, prijavljen kroz AAI@EduHr (D-16), i koji nije isti račun kao operater                                                                  | U aplikaciji, za jedan zahtjev       |
-| Čitati sadržaj      | Samo operater koji je pokrenuo zahtjev, u operaterskoj sesiji, dok pristup vrijedi                                                                                               | Konzola, samo u opsegu iz §3.4       |
-| Opozvati            | Student, administrator ustanove ili operater, u bilo kojem trenutku prije isteka                                                                                                 | Odmah, bez obrazloženja              |
+| Radnja              | Tko                                                                                                                                                            | Kako                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Pokrenuti zahtjev   | Samo operater Ducture u operaterskoj sesiji, prijavljen sigurnosnim ključem (D-172, D-262 Q06, D-305). Do pravne osobe to je samo vlasnikov račun (D-262 Q06). | Operaterska konzola, skupina `ops.*` |
+| Pristanak studenta  | Samo student vlasnik tog rada, prijavljen kroz AAI@EduHr (D-09)                                                                                                | U aplikaciji, za jedan zahtjev       |
+| Pristanak fakulteta | Administrator ustanove kojoj rad pripada, prijavljen kroz AAI@EduHr (D-16), i koji nije isti račun kao operater                                                | U aplikaciji, za jedan zahtjev       |
+| Čitati sadržaj      | Samo operater koji je pokrenuo zahtjev, u operaterskoj sesiji, dok pristup vrijedi                                                                             | Konzola, samo u opsegu iz §3.4       |
+| Opozvati            | Student, administrator ustanove ili operater, u bilo kojem trenutku prije isteka                                                                               | Odmah, bez obrazloženja              |
 
 Ne smiju: nastavnik, mentor i asistent (već imaju pristup iz odnosa i nisu strana u kvaru), mrežni inženjer (§3 PRODUCT-a: nikad sadržaj), administrator aplikacije osim ako je operater u smislu D-172 (D-305 to ostavlja otvorenim, §7 O-3), drugi administrator druge ustanove (C-23). Administrator ustanove **odobrava bez čitanja**: vidi razlog, opseg i istek, nikad sadržaj (PRODUCT §3). Ovaj ADR ne uvodi postupak u kojem administrator ustanove čita sadržaj (Ductus ADR 6. 11., O6/nesklad A: ne).
 
 ### 3.3 Konkretan slučaj i razlog
 
-- Zahtjev je vezan uz **jednu prijavu problema** (`identity.problem_report`) koju je podnio student vlasnik rada ili nastavnik tog zadatka. Bez reference prijave zahtjeva nema. Jedna prijava daje najviše jedan aktivan zahtjev.
+- Konkretan slučaj je **jedan slučaj podrške**: novi zapis u `audit` koji stvara operater u konzoli i koji imenuje točno jedan rad (§3.4). Slučaj nije prijava problema (§2): ADR ne veže zahtjev na `identity.problem_report`, ne daje operateru uvid u prijave i ne mijenja pravilo da čitatelj prijave ne zna podnositelja. Slučaj ima vlastito stanje (otvoren, zatvoren); zatvoren slučaj se ne otvara ponovno. Jedan slučaj ima najviše jedan zahtjev; novi zahtjev za isti rad znači novi slučaj.
+- Kako operater sazna za kvar (npr. student ili ustanova mu se javi izvan aplikacije; prijava problema danas operatera ne dosiže) nije dio postupka. Smije li se slučaj povezati s prijavom problema, i kako uz pravilo o skrivenom podnositelju, otvoreno je pitanje §7 O-6; ako vlasnik to želi, izvedba mora dodati vezu prijave s radom, operaterski uvid u prijavu i pristanak podnositelja na otkrivanje veze.
 - Razlog je obvezan i ima dva dijela: **kategorija iz zatvorenog popisa** tehničkih kvarova (npr. spremanje ili sinkronizacija, prikaz, uvoz, izvoz, predaja) i **kratak tehnički opis** (najviše 500 znakova) što podrška treba vidjeti i zašto se kvar ne može riješiti bez sadržaja.
 - Popis kategorija namjerno nema nijednu kategoriju o autorstvu, korištenju AI-ja, akademskom integritetu ili ponašanju studenta. Pristup podrške ne služi provjeri rada, ocjeni ni postupku protiv studenta (§5 pr. 1 do 3, 13).
-- Razlog ne smije sadržavati citat iz rada ni osobne podatke osim onih koji su već u prijavi; to je pravilo za operatera i provjera u DPIA-i, ne strojna provjera.
+- Razlog ne smije sadržavati citat iz rada ni osobne podatke; to je pravilo za operatera i provjera u DPIA-i, ne strojna provjera.
 
 ### 3.4 Najuži opseg
 
@@ -69,7 +70,7 @@ Pristup je samo čitanje u konzoli: bez preuzimanja, izvoza, kopiranja u drugi s
 - Zahtjev za koji oba pristanka ne stignu u 72 h od pokretanja propada i ne može se više potvrditi.
 - Svako otvaranje provjerava valjanost pristupa (oba pristanka, nije istekao, nije opozvan, isti operater, rad i prikaz u opsegu) u istoj transakciji u kojoj čita sadržaj. Istek ili opoziv između dva čitanja znači da drugo čitanje ne prolazi.
 - Opoziv studenta ili administratora ustanove djeluje odmah i ne treba obrazloženje. Odbijanje ili opoziv ne utječe na rad, rok ni ocjenu studenta; to piše u obavijesti.
-- Zatvaranje prijave problema zatvara i pristup.
+- Zatvaranje slučaja (operater) zatvara i pristup.
 
 ### 3.6 Revizijski trag
 
@@ -91,7 +92,7 @@ Obavijest je u aplikaciji (e-pošta P-17 je odgođena do nakon pilota):
 2. kad pristup postane aktivan;
 3. kad pristup završi (istek, opoziv ili zatvaranje), s brojem otvaranja i poveznicom na dnevnik pristupa.
 
-Obavijest o privatnosti prije početka rada (pravilo 6) već najavljuje ovaj postupak; točan tekst je posao sučelja i skenera zabranjenih izraza, ne ovog ADR-a.
+Obavijest o privatnosti prije početka rada mora najaviti ovaj postupak (što se s radom može dogoditi i uz čije pristanke); radi li to postojeći tekst već, provjerava izvedba; točan tekst je posao sučelja i skenera zabranjenih izraza, ne ovog ADR-a.
 
 ### 3.8 Preduvjeti prije stvarnih studenata
 
@@ -104,7 +105,7 @@ Svaka točka je zahtjev za testom (pgTAP ili integracijski), ne prijedlog koda. 
 1. Bez oba pristanka za isti zahtjev nijedno čitanje sadržaja ne prolazi; zasebno: samo student, samo fakultet, nijedan.
 2. Pristanak drugog studenta, administratora druge ustanove, nastavnika, mrežnog inženjera ili samog operatera ne vrijedi.
 3. Čitanje izvan opsega (drugi rad, drugi prikaz, prikaz s popisa isključenih) se odbija; tuđe i nepostojeće daje isti odgovor.
-4. Istek i opoziv vrijede i između dvaju čitanja; trajanje preko 72 h i zahtjev bez prijave problema ili razloga se odbijaju.
+4. Istek i opoziv vrijede i između dvaju čitanja; trajanje preko 72 h, zahtjev bez slučaja ili razloga i drugi zahtjev za isti slučaj se odbijaju; čitanje u zatvorenom slučaju se odbija.
 5. Svaki operaterski put osim ovog postupka i dalje ne čita sadržaj (D-172).
 6. Svako otvaranje ostavlja append-only zapis koji student vidi u dnevniku pristupa, a administrator ustanove u tragu; zapis se ne može izmijeniti ni obrisati iz aplikacijskih uloga.
 7. Odgovori i zapisi ne sadrže postotke, ocjene, sumnju, rangiranje ni mjere iz vremena pisanja (§5 pr. 1 do 4).
@@ -113,7 +114,7 @@ Svaka točka je zahtjev za testom (pgTAP ili integracijski), ne prijedlog koda. 
 ## 5. Posljedice za izvedbu
 
 - Studentov dnevnik danas je ruta `work.access.get` sa zatvorenim popisom uloga. Proširenje popisa uloga tom rutom `contracts:breaking` odbija (prethodnik: Ductus #730, `peer_reviewer`). Zato ovaj ADR predlaže **aditivnu novu rutu** za studentov pregled pristupa podrške, koju sučelje prikazuje uz dnevnik pristupa na istoj stranici. Promjena postojećeg ugovora traži vlasnikovu odluku.
-- Novi zapisi trebaju nove tablice u `audit` (zahtjev i događaji) i nove SECURITY DEFINER funkcije; to je nova promjena prava, pa izgradnja ide kao kritični zadatak sa spajanjem samo uz ODOBRENO i ci-ok.
+- Novi zapisi trebaju nove tablice u `audit` (slučaj, zahtjev i događaji) i nove SECURITY DEFINER funkcije; to je nova promjena prava, pa izgradnja ide kao kritični zadatak sa spajanjem samo uz ODOBRENO i ci-ok.
 - Redoslijed izgradnje (nakon potvrde, svaki korak zaseban PR): ugovor i migracija s pgTAP matricom; operaterska konzola (zahtjev, čitanje); pristanak studenta i obavijest; pristanak i trag za administratora ustanove; WEB zasloni.
 
 ## 6. Pretpostavke
@@ -121,7 +122,8 @@ Svaka točka je zahtjev za testom (pgTAP ili integracijski), ne prijedlog koda. 
 Izvori ih ne određuju; izabrao ih je pisac po nalogu („ne pitaj, odluči i zapiši”). Svaka se mijenja vlasnikovom potvrdom ovog ADR-a.
 
 - Pristanak fakulteta daje administrator ustanove (Ductus ADR 6. 11., §4 opcija A). Jedina je od tamošnjih opcija koja već postoji u aplikaciji i prijavljuje se kroz AAI@EduHr; jedna osoba je dovoljna jer drugi ključ drži student.
-- Konkretan slučaj je jedna prijava problema.
+- Konkretan slučaj je vlastiti slučaj podrške u `audit`, ne prijava problema (§3.3).
+- Operaterski pristup ima samo vlasnikov račun do pravne osobe (D-262 Q06). Vrijedi li i do potpisa ugovora o obradi, ADR ne određuje (D-305 odnos ostavlja otvorenim); stvarni studenti ionako čekaju ugovor (§3.8).
 - Razlog je zatvorena kategorija uz kratak tehnički opis.
 - Dopušteni prikazi su samo `saved_text` i `submitted_text`.
 - 72 h teče od drugog pristanka; nepotvrđen zahtjev propada nakon 72 h.
@@ -131,13 +133,14 @@ Izvori ih ne određuju; izabrao ih je pisac po nalogu („ne pitaj, odluči i za
 
 ## 7. Otvoreno za vlasnika
 
-| Oznaka | Pitanje                                                                                                                          | Prijedlog ovog ADR-a                                             |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| O-1    | Potvrđuje li FPZG da pristanak fakulteta daje administrator ustanove, ili ugovor o obradi imenuje drugu osobu (DPO, koordinator) | Administrator ustanove; pitanje ide u paket za FPZG (Q-3)        |
-| O-2    | Potvrda ovog ADR-a (D-288: vlasnik potvrđuje)                                                                                    | Potvrditi; tek tada izgradnja                                    |
-| O-3    | Je li administrator aplikacije operater u smislu D-172 (D-305 otvoreno)                                                          | Ne dok vlasnik ne odluči; zahtjev pokreće samo operaterski račun |
-| O-4    | Oblik čitatelja u studentovu dnevniku (pravilo 17 kaže „tko”)                                                                    | Uloga i postojana oznaka operatera, bez imena                    |
-| O-5    | Aditivna ruta ili promjena `work.access.get`                                                                                     | Aditivna ruta                                                    |
+| Oznaka | Pitanje                                                                                                                              | Prijedlog ovog ADR-a                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| O-1    | Potvrđuje li FPZG da pristanak fakulteta daje administrator ustanove, ili ugovor o obradi imenuje drugu osobu (DPO, koordinator)     | Administrator ustanove; pitanje ide u paket za FPZG (Q-3)                                           |
+| O-2    | Potvrda ovog ADR-a (D-288: vlasnik potvrđuje)                                                                                        | Potvrditi; tek tada izgradnja                                                                       |
+| O-3    | Je li administrator aplikacije operater u smislu D-172 (D-305 otvoreno)                                                              | Ne dok vlasnik ne odluči; zahtjev pokreće samo operaterski račun                                    |
+| O-4    | Oblik čitatelja u studentovu dnevniku (pravilo 17 kaže „tko”)                                                                        | Uloga i postojana oznaka operatera, bez imena                                                       |
+| O-5    | Aditivna ruta ili promjena `work.access.get`                                                                                         | Aditivna ruta                                                                                       |
+| O-6    | Treba li slučaj podrške povezati s prijavom problema (`identity.problem_report`), uz pravilo da čitatelj prijave ne zna podnositelja | Ne zasad; slučaj je samostalan, veza bi tražila pristanak podnositelja i operaterski uvid u prijavu |
 
 Neskladi iz Ductus ADR-a 6. 11. koji nisu dio ovog zadatka (oblik i klasa razloga produljenja 8a i 8b, nesklad C) ostaju otvoreni ondje.
 
