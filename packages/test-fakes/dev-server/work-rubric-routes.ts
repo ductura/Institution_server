@@ -20,7 +20,7 @@ type Publication = NonNullable<
 const publications = new WeakMap<object, Map<string, Publication>>();
 
 // NF-N-OBRAZ-SRV: publications of a graded work, oldest first; the last one is the latest. The
-// real rules are 20261221990000_assessment_publication.sql.
+// real rules are 20261222020000_assessment_publication.sql.
 type Assessment = NonNullable<
   Operations["student.assessment-publication.get"]["success"]["body"]["publication"]
 >;

@@ -2,7 +2,13 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../../contracts/index.ts";
 import type { WithActor } from "../../database/index.ts";
-import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  startServer,
+  type Running,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createTeacherWorkingCriteriaRoutesFor } from "./index.ts";
 
@@ -24,6 +30,7 @@ type Query = (sql: string, values?: readonly unknown[]) => Promise<object[]>;
 
 async function fixture(query: Query) {
   const spy = vi.fn(query);
+  const recordTeaching = vi.fn<TeachingRecord>();
   const withActor: WithActor = async (token, run) => {
     expect(token).toBe(TOKEN);
     return run({
@@ -38,10 +45,10 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherWorkingCriteriaRoutesFor({ withActor }),
+    routes: createTeacherWorkingCriteriaRoutesFor({ withActor }, recordTeaching),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}/working-criteria`;
-  return { list: base, one: (id: string) => `${base}/${id}`, spy };
+  return { list: base, one: (id: string) => `${base}/${id}`, spy, recordTeaching };
 }
 
 const STUDENT_URL = `/api/v1/student/works/${DOCUMENT}/working-criteria`;
@@ -70,13 +77,14 @@ const rows = (set: Record<string, [number | null, string | null]> = {}) =>
 
 it("reads the six criteria in order and saves, replaces and clears one", async () => {
   const state: Record<string, [number | null, string | null]> = {};
-  const { list, one, spy } = await fixture(async (sql, values) => {
+  const { list, one, spy, recordTeaching } = await fixture(async (sql, values) => {
     if (sql.includes("list_working_criteria(")) return rows(state);
     state[String(values?.[1])] = [values?.[2] as number | null, values?.[3] as string | null];
     return [{ id: values?.[1], assessment: values?.[2], note: values?.[3] }];
   });
   const first = await fetch(list, { headers: { cookie: COOKIE } });
   expect(first.status).toBe(200);
+  expect(recordTeaching).not.toHaveBeenCalled(); // a read records nothing
   const body = (await first.json()) as { criteria: { id: string; label: string }[] };
   expect(body.criteria.map((c) => c.id)).toEqual(IDS);
   expect(body.criteria[0]!.label).toBe("workingCriteria.topic");
@@ -106,10 +114,17 @@ it("reads the six criteria in order and saves, replaces and clears one", async (
 
   const cleared = await put(one("sources"), { assessment: null, note: null });
   expect(await cleared.json()).toMatchObject({ id: "sources", assessment: null, note: null });
+  // KONZ-NASTAVA-SRV: each accepted save is one change of the criteria of the work.
+  expect(recordTeaching.mock.calls.map((call) => call.slice(2))).toEqual([
+    ["criteria_changed", "work", DOCUMENT],
+    ["criteria_changed", "work", DOCUMENT],
+    ["criteria_changed", "work", DOCUMENT],
+  ]);
+  expect(recordTeaching.mock.calls.every((call) => call[0] === TOKEN)).toBe(true);
 });
 
 it("answers the same 404 for the student, another teacher, an unknown criterion", async () => {
-  const { list, one, spy } = await fixture(async () => {
+  const { list, one, spy, recordTeaching } = await fixture(async () => {
     throw refusal("ZD403");
   });
   expect((await fetch(list, { headers: { cookie: COOKIE } })).status).toBe(404);
@@ -117,10 +132,11 @@ it("answers the same 404 for the student, another teacher, an unknown criterion"
   const before = spy.mock.calls.length;
   expect((await put(one("ocjena"), { assessment: 1, note: null })).status).toBe(404);
   expect(spy.mock.calls.length).toBe(before);
+  expect(recordTeaching).not.toHaveBeenCalled();
 });
 
 it("refuses before the database: no session, wrong body, assessment 3, blank note", async () => {
-  const { list, one, spy } = await fixture(async () => rows());
+  const { list, one, spy, recordTeaching } = await fixture(async () => rows());
   expect((await fetch(list)).status).toBe(401);
   expect(
     (
@@ -137,11 +153,12 @@ it("refuses before the database: no session, wrong body, assessment 3, blank not
   expect((await put(one("sources"), { assessment: 1, note: "   " })).status).toBe(422);
   expect((await put(one("sources"), { assessment: 1, note: "a‮b" })).status).toBe(422);
   expect(spy).not.toHaveBeenCalled();
+  expect(recordTeaching).not.toHaveBeenCalled();
 });
 
 it("maps database refusals and a malformed answer", async () => {
   let mode = "ZD422";
-  const { list, one } = await fixture(async (sql) => {
+  const { list, one, recordTeaching } = await fixture(async (sql) => {
     if (mode === "bad" && sql.includes("list_")) return rows().slice(0, 5);
     if (mode === "ZD401") throw refusal("ZD401");
     throw refusal(mode);
@@ -153,6 +170,8 @@ it("maps database refusals and a malformed answer", async () => {
   expect((await fetch(list, { headers: { cookie: COOKIE } })).status).toBe(503);
   mode = "XX000";
   expect((await put(one("sources"), { assessment: 1, note: null })).status).toBe(503);
+  // 422, 401 and 503 answers are no action of teaching.
+  expect(recordTeaching).not.toHaveBeenCalled();
 });
 
 it("gives the owner student each teacher's criteria separately", async () => {

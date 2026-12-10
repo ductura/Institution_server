@@ -28,6 +28,7 @@ import { sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
 import { parseJson } from "./request-json.ts";
 import { type Route, sendJson } from "./router.ts";
+import { NO_TEACHING_RECORD, type TeachingRecord } from "./teaching-record.ts";
 import { refuse } from "./security-headers.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -85,7 +86,10 @@ function sameOrigin(request: IncomingMessage): boolean {
   return site === undefined || (site.length === 1 && site[0] === "same-origin");
 }
 
-export function createLateSubmissionRoutes(port: LateSubmissionPort): Route[] {
+export function createLateSubmissionRoutes(
+  port: LateSubmissionPort,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   return [
     {
       contract: SET.contract,
@@ -113,9 +117,14 @@ export function createLateSubmissionRoutes(port: LateSubmissionPort): Route[] {
         const assignmentId = idOf(params?.assignmentId);
         if (assignmentId === null) return sendProblem(response, 404, "not_found");
         const { lateSubmissionAllowed } = json.value as { lateSubmissionAllowed: boolean };
-        await guarded(response, SET.contract.id, async () =>
-          send(response, SET, await port.set(token, assignmentId, lateSubmissionAllowed)),
-        );
+        await guarded(response, SET.contract.id, async () => {
+          const result = await port.set(token, assignmentId, lateSubmissionAllowed);
+          send(response, SET, result);
+          // KONZ-NASTAVA-SRV: whether a late submission is taken is a rule of the due date.
+          if (result.status === "read" && response.statusCode === 200) {
+            recordTeaching(token, response, "deadline_changed", "assignment", assignmentId);
+          }
+        });
       },
     },
     {
@@ -148,6 +157,9 @@ export function createLateSubmissionRoutes(port: LateSubmissionPort): Route[] {
 }
 
 /** The three routes over main's application withActor. */
-export function createLateSubmissionRoutesFor(main: { withActor: WithActor }): Route[] {
-  return createLateSubmissionRoutes(createLateSubmissionPort(main.withActor));
+export function createLateSubmissionRoutesFor(
+  main: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
+  return createLateSubmissionRoutes(createLateSubmissionPort(main.withActor), recordTeaching);
 }

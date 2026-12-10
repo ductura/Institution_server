@@ -14271,6 +14271,236 @@
     }
   },
   {
+    "route": "infrastructure.metrics.get",
+    "name": "default-range",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "permission": "infrastructure",
+        "at": "2026-12-10T10:00:00.000Z",
+        "range": "15m",
+        "sampleIntervalSeconds": 15,
+        "cluster": {
+          "serversReporting": 1
+        },
+        "host": {
+          "cores": 4,
+          "coreLimit": 2,
+          "cpuBusyPercent": 12.5,
+          "load1": 0.42,
+          "load5": 0.37,
+          "load15": 0.31,
+          "memoryTotalBytes": 8589934592,
+          "memoryAvailableBytes": 5368709120,
+          "memoryLimitBytes": 2147483648,
+          "memoryUsedBytes": 734003200,
+          "uptimeSeconds": 86400
+        },
+        "process": {
+          "uptimeSeconds": 3600,
+          "residentBytes": 157286400
+        },
+        "connections": {
+          "mainDatabase": "ok",
+          "logsDatabase": "ok",
+          "legalDatabase": "nije_konfigurirano",
+          "storage": "ok",
+          "signing": "ok",
+          "queue": "nije_provjereno"
+        },
+        "series": [
+          {
+            "at": "2026-12-10T09:59:30.000Z",
+            "cpuBusyPercent": 10,
+            "load1": 0.4,
+            "memoryUsedBytes": 729808896,
+            "residentBytes": 156237824
+          },
+          {
+            "at": "2026-12-10T09:59:45.000Z",
+            "cpuBusyPercent": 14.25,
+            "load1": 0.41,
+            "memoryUsedBytes": 731906048,
+            "residentBytes": 156762112
+          },
+          {
+            "at": "2026-12-10T10:00:00.000Z",
+            "cpuBusyPercent": 12.5,
+            "load1": 0.42,
+            "memoryUsedBytes": 734003200,
+            "residentBytes": 157286400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "infrastructure.metrics.get",
+    "name": "one-hour",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001"
+      },
+      "query": {
+        "range": "1h"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "permission": "infrastructure",
+        "at": "2026-12-10T10:00:00.000Z",
+        "range": "1h",
+        "sampleIntervalSeconds": 15,
+        "cluster": {
+          "serversReporting": 1
+        },
+        "host": {
+          "cores": 4,
+          "coreLimit": 2,
+          "cpuBusyPercent": 12.5,
+          "load1": 0.42,
+          "load5": 0.37,
+          "load15": 0.31,
+          "memoryTotalBytes": 8589934592,
+          "memoryAvailableBytes": 5368709120,
+          "memoryLimitBytes": 2147483648,
+          "memoryUsedBytes": 734003200,
+          "uptimeSeconds": 86400
+        },
+        "process": {
+          "uptimeSeconds": 3600,
+          "residentBytes": 157286400
+        },
+        "connections": {
+          "mainDatabase": "ok",
+          "logsDatabase": "ok",
+          "legalDatabase": "nije_konfigurirano",
+          "storage": "ok",
+          "signing": "ok",
+          "queue": "nije_provjereno"
+        },
+        "series": [
+          {
+            "at": "2026-12-10T09:59:30.000Z",
+            "cpuBusyPercent": 10,
+            "load1": 0.4,
+            "memoryUsedBytes": 729808896,
+            "residentBytes": 156237824
+          },
+          {
+            "at": "2026-12-10T09:59:45.000Z",
+            "cpuBusyPercent": 14.25,
+            "load1": 0.41,
+            "memoryUsedBytes": 731906048,
+            "residentBytes": 156762112
+          },
+          {
+            "at": "2026-12-10T10:00:00.000Z",
+            "cpuBusyPercent": 12.5,
+            "load1": 0.42,
+            "memoryUsedBytes": 734003200,
+            "residentBytes": 157286400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "infrastructure.metrics.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000d611"
+      }
+    }
+  },
+  {
+    "route": "infrastructure.metrics.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000002"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000d612"
+      }
+    }
+  },
+  {
+    "route": "infrastructure.metrics.get",
+    "name": "range",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001"
+      },
+      "query": {
+        "range": "7d"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000d613"
+      }
+    }
+  },
+  {
+    "route": "infrastructure.metrics.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000d614"
+      }
+    }
+  },
+  {
     "route": "infrastructure.permission.get",
     "name": "granted",
     "request": {
@@ -60808,7 +61038,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.278.0",
+        "apiVersion": "1.280.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -60824,7 +61054,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.278.0",
+        "apiVersion": "1.280.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

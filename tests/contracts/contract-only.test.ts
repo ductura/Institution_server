@@ -497,7 +497,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-14: a course's new assignment and an assignment's next version.
-    call: "createInstitutionAssignmentRoutesFor(databases.main)",
+    call: "createInstitutionAssignmentRoutesFor(databases.main, recordTeaching)",
     ids: ["institution.course-assignments.post", "institution.assignment-versions.post"],
     routes: () => createInstitutionAssignmentRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -692,7 +692,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-1108: the deadline extensions of an assignment over the main database.
-    call: "...createDeadlineExtensionRoutesFor(databases.main)",
+    call: "...createDeadlineExtensionRoutesFor(databases.main, recordTeaching)",
     ids: [
       "teacher.deadline-extensions.get",
       "teacher.deadline-extension.post",
@@ -759,13 +759,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-1904 (P-D4): copying an assignment over the main database.
-    call: "createAssignmentCopyRouteFor(databases.main)",
+    call: "createAssignmentCopyRouteFor(databases.main, recordTeaching)",
     ids: ["teacher.assignment-copy.post"],
     routes: () => [createAssignmentCopyRouteFor(NO_ACTOR).contract.id],
   },
   {
     // FUN-KOPIJA-SRV: copying the assignments of a course over the main database.
-    call: "createCourseCopyRouteFor(databases.main)",
+    call: "createCourseCopyRouteFor(databases.main, recordTeaching)",
     ids: ["teacher.course-assignments-copy.post"],
     routes: () => [createCourseCopyRouteFor(NO_ACTOR).contract.id],
   },
@@ -1070,7 +1070,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createMilestoneTemplateRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createAssignmentRubricRoutesFor(databases.main)",
+    call: "...createAssignmentRubricRoutesFor(databases.main, recordTeaching)",
     ids: [
       "teacher.assignment-rubric.get",
       "teacher.assignment-rubric.put",
@@ -1079,7 +1079,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createAssignmentRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createAssignmentMilestonesRoutesFor(databases.main)",
+    call: "...createAssignmentMilestonesRoutesFor(databases.main, recordTeaching)",
     ids: ["teacher.assignment-milestones.get", "teacher.assignment-milestones.put"],
     routes: () => createAssignmentMilestonesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1104,7 +1104,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createQuestionnaireRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createWorkRubricRoutesFor(databases.main)",
+    call: "...createWorkRubricRoutesFor(databases.main, recordTeaching)",
     ids: [
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
@@ -1133,7 +1133,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createFormatRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createReturnForRevisionRoutesFor(databases.main)",
+    call: "...createReturnForRevisionRoutesFor(databases.main, recordTeaching)",
     // NF-N-SKUPNO-SRV: the return and the publishing of drafts on several works of one assignment.
     ids: [
       "work.return-for-revision.post",

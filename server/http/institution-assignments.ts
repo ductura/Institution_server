@@ -30,6 +30,7 @@ import {
 import { sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
+import type { TeachingRecord } from "./teaching-record.ts";
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
@@ -39,6 +40,8 @@ export type InstitutionAssignmentRouteOptions = {
   readonly recordActivity: (token: string) => Promise<unknown>;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
+  /** KONZ-NASTAVA-SRV: the accepted action in the action record; nothing without it. */
+  readonly recordTeaching?: TeachingRecord;
 };
 
 type Outcome = AssignmentCreateOutcome | AssignmentPublishOutcome;
@@ -141,6 +144,9 @@ export function createInstitutionAssignmentRoutes(
     param: string,
     run: (token: string, value: unknown, pathId: string) => Promise<Outcome | null>,
     answer: (outcome: Outcome, pathId: string) => Readonly<Record<string, unknown>> | null,
+    // KONZ-NASTAVA-SRV: the action an accepted answer records, on the assignment of this id.
+    teaching: (outcome: Outcome, pathId: string) => string,
+    action: "assignment_created" | "assignment_changed",
   ): Route => {
     const contract = contractOf(id);
     return {
@@ -159,6 +165,13 @@ export function createInstitutionAssignmentRoutes(
             return sendProblem(response, status, code);
           }
           sendJson(response, 201, body);
+          options.recordTeaching?.(
+            input.token,
+            response,
+            action,
+            "assignment",
+            teaching(outcome, pathId).toLowerCase(),
+          );
         } catch (error) {
           reportServerError("route", error, requestIdOf(response), contract.id);
           return sendProblem(response, 503, "unavailable");
@@ -188,6 +201,8 @@ export function createInstitutionAssignmentRoutes(
         );
       },
       (outcome) => (outcome.status === "created" ? { id: outcome.id } : null),
+      (outcome) => (outcome.status === "created" ? outcome.id : ""),
+      "assignment_created",
     ),
     route(
       "institution.assignment-versions.post",
@@ -209,6 +224,8 @@ export function createInstitutionAssignmentRoutes(
         outcome.status === "published"
           ? { assignmentId: assignmentId.toLowerCase(), versionNo: outcome.versionNo }
           : null,
+      (_outcome, assignmentId) => assignmentId,
+      "assignment_changed",
     ),
   ];
 }
@@ -216,8 +233,10 @@ export function createInstitutionAssignmentRoutes(
 /** Both routes over main's application withActor; server/server.ts mounts them. */
 export function createInstitutionAssignmentRoutesFor(
   main: Pick<Databases["main"], "withActor">,
+  recordTeaching?: TeachingRecord,
 ): Route[] {
   return createInstitutionAssignmentRoutes({
+    ...(recordTeaching === undefined ? {} : { recordTeaching }),
     assignments: createInstitutionAssignments(main.withActor),
     recordActivity: (token) => recordActivity(token, main.withActor),
   });
