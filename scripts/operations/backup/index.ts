@@ -4,7 +4,9 @@ export {
   BACKUP_DIR_ENV,
   PG_BIN_DIR_ENV,
   RETENTION_ENV,
+  backupEncryptor,
   main as backupMain,
+  parseAgeRecipients,
   urlEnvOf,
 } from "./backup.ts";
 export { RESTORE_URL_ENV, main as restoreMain } from "./restore.ts";
