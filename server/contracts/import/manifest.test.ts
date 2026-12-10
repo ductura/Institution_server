@@ -12,10 +12,12 @@ import {
   type ImportManifestV1,
   type ImportRecomputedV1,
 } from "./manifest.ts";
+import { IMPORT_FILE_FACT_KEYS, isImportFileFactsV1 } from "./file-facts.ts";
 import { MAX_IMPORT_RAW_BYTES } from "./limits.ts";
 
 // SRV-1801, ported from Ductus DAN-436 (ADR docs/adr/import-contract.md §2, attack classes of the ADR): rows
-// name the plan items M1 to M16 and L1. All data is invented.
+// name the plan items M1 to M16 and L1. All data is invented. M1/M16 changed knowingly by
+// PROC-META-SRV (docs/contracts/import-file-facts-v1.md): file facts live beside the manifest.
 
 type Accepted = {
   name: string;
@@ -147,6 +149,55 @@ describe("import manifest v1: closed format", () => {
       expect(JSON.stringify(result)).not.toContain("Lorem Autor");
     },
   );
+
+  // M1/M16 as changed by PROC-META-SRV (Daniel 8. 12. 2026., c.7529298726; Ustav v1.13 C-14
+  // t. 1): the technical facts the file states are read, but into their own closed record
+  // (file-facts.ts), never into the manifest or any of its hashes. The manifest still refuses
+  // each of those keys, and the record refuses every key of a person, e-mail, file name or rsid.
+  it.each([...IMPORT_FILE_FACT_KEYS, "fileFacts", "rsidCount"])(
+    "M1/M16: the manifest refuses the file-fact key %s; the facts never enter a hash",
+    (key) => {
+      expect(parseImportManifestV1(docx({ [key]: 1 }))).toEqual({
+        ok: false,
+        code: "MANIFEST_INVALID",
+      });
+    },
+  );
+
+  it("M1/M16: the file-facts record is exactly the list of Ustav v1.13 C-14 t. 1", () => {
+    expect([...IMPORT_FILE_FACT_KEYS]).toEqual([
+      "createdAt",
+      "modifiedAt",
+      "editingMinutes",
+      "revisionCount",
+      "application",
+      "applicationVersion",
+      "trackedChangeCount",
+      "rsidCount",
+    ]);
+    const facts = Object.fromEntries(IMPORT_FILE_FACT_KEYS.map((key) => [key, null]));
+    expect(isImportFileFactsV1(facts)).toBe(true);
+    for (const key of [
+      "author",
+      "creator",
+      "dc:creator",
+      "lastModifiedBy",
+      "cp:lastModifiedBy",
+      "w:author",
+      "initialCreator",
+      "email",
+      "fileName",
+      "title",
+      "rsid",
+      "rsids",
+    ]) {
+      expect(isImportFileFactsV1({ ...facts, [key]: "Lorem Autor" })).toBe(false);
+    }
+    expect(isImportFileFactsV1({ ...facts, application: "Lorem Autor" })).toBe(false);
+    expect(isImportFileFactsV1({ ...facts, applicationVersion: "lorem@primjer.invalid" })).toBe(
+      false,
+    );
+  });
 
   it.each([
     "manifestSchema",
