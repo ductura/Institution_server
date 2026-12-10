@@ -352,6 +352,8 @@ ALTER TABLE collaboration.milestone_version_confirmation DISABLE TRIGGER milesto
 ALTER TABLE collaboration.milestone_version_share DISABLE TRIGGER milestone_version_share_no_truncate;
 -- The file facts of a version (PROC-META-SRV) reference the version; append only.
 ALTER TABLE collaboration.milestone_file_facts DISABLE TRIGGER milestone_file_facts_no_truncate;
+-- The cloud source of a version (PROC-DRIVE-SRV) references the version; append only.
+ALTER TABLE collaboration.milestone_version_cloud_source DISABLE TRIGGER milestone_version_cloud_source_no_truncate;
 -- The events of a milestone (SRV-1520) reference the assignment through work_milestone; append only.
 ALTER TABLE institution.work_milestone_event DISABLE TRIGGER work_milestone_event_no_truncate;
 -- The trail of an interview preparation (SRV-1530) references the assignment through the interview; it is append only.
@@ -440,6 +442,7 @@ ALTER TABLE collaboration.milestone_version ENABLE TRIGGER milestone_version_no_
 ALTER TABLE collaboration.milestone_version_confirmation ENABLE TRIGGER milestone_version_confirmation_no_truncate;
 ALTER TABLE collaboration.milestone_version_share ENABLE TRIGGER milestone_version_share_no_truncate;
 ALTER TABLE collaboration.milestone_file_facts ENABLE TRIGGER milestone_file_facts_no_truncate;
+ALTER TABLE collaboration.milestone_version_cloud_source ENABLE TRIGGER milestone_version_cloud_source_no_truncate;
 ALTER TABLE audit.work_interview_event ENABLE TRIGGER work_interview_event_no_truncate;
 ALTER TABLE audit.source_proof_removal_event ENABLE TRIGGER source_proof_removal_event_no_truncate;
 ALTER TABLE audit.input_rhythm_switch_event ENABLE TRIGGER input_rhythm_switch_event_no_truncate;
