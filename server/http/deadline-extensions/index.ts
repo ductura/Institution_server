@@ -12,6 +12,7 @@ import { Value } from "@sinclair/typebox/value";
 import { ROUTES } from "../../contracts/index.ts";
 import {
   createDeadlineExtensions,
+  createDeadlineRequests,
   type DeadlineExtensions,
   type WithActor,
 } from "../../database/index.ts";
@@ -27,6 +28,8 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
+
+import { createDeadlineRequestRoutes } from "./requests.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -244,7 +247,12 @@ export function createDeadlineExtensionRoutes(port: DeadlineExtensions): Route[]
   ];
 }
 
-/** The routes over main's application withActor. */
+/** The routes over main's application withActor, the students' requests (NF-S-PRODULJ-SRV) included. */
 export function createDeadlineExtensionRoutesFor(main: { withActor: WithActor }): Route[] {
-  return createDeadlineExtensionRoutes(createDeadlineExtensions(main.withActor));
+  return [
+    ...createDeadlineExtensionRoutes(createDeadlineExtensions(main.withActor)),
+    ...createDeadlineRequestRoutes(createDeadlineRequests(main.withActor)),
+  ];
 }
+
+export { createDeadlineRequestRoutes } from "./requests.ts";

@@ -2564,6 +2564,49 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "student.deadline-request.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      (typeof value['requestId'] === 'string') &&
+      value['requestId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "student.deadline-request.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.deadline-request.post:body": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^[^\u0000-\u0008\u000b-\u001f\u007f]*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['kind'] === 'extension')) || ((value['kind'] === 'late_exception'))) &&
+      (typeof value['proposedAt'] === 'string') &&
+      local0.test(value['proposedAt']) &&
+      (typeof value['reason'] === 'string') &&
+      value['reason'].length <= 500 &&
+      value['reason'].length >= 1 &&
+      local1.test(value['reason']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "student.deadline-requests.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "student.declaration-attachments.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3924,6 +3967,33 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }
   })(),
   "teacher.deadline-extensions.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.deadline-request-decision.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      (typeof value['requestId'] === 'string') &&
+      value['requestId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "teacher.deadline-request-decision.post:body": (() => {
+  const local0 = /^[^\u0000-\u0008\u000b-\u001f\u007f]*(?![\s\S])/;
+  const local1 = /^[^\u0000-\u0008\u000b-\u001f\u007f]*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'approve') && (((value['reasonId'] === 'justified')) || ((value['reasonId'] === 'technical')) || ((value['reasonId'] === 'agreement'))) && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local0.test(value['response'])) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'reasonId', 'response'].includes(key))) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'decline') && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local1.test(value['response'])) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'response'].includes(key))))
+    )
+  }
+  })(),
+  "teacher.deadline-requests.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['assignmentId'] === 'string') &&

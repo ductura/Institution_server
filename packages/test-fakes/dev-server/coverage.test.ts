@@ -33,6 +33,7 @@ import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { plantRosterImport } from "./roster-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
+import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
 // Every route of the contract answers on the dev fake server, and the answer
@@ -566,6 +567,14 @@ const SUBMIT: Step = {
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
 const PORTABLE_SUBMISSION = "c1312000-0000-4000-8000-000000000001";
+// NF-S-PRODULJ-SRV: a pending request of the fake student, for the withdrawal and the decision.
+const PENDING_REQUEST = {
+  id: "d2e00000-0000-4000-8000-000000000001",
+  assignmentId: IDS.assignment,
+  studentId: IDS.student,
+  kind: "extension" as const,
+  proposedAt: "2030-01-01T12:00:00.000Z",
+};
 const pinPortableSubmission = (state: State) => {
   const receipt = state.works.find((work) => work.submissionReceipt !== null)?.submissionReceipt;
   if (receipt) Object.assign(receipt.payload, { submissionId: PORTABLE_SUBMISSION });
@@ -3614,6 +3623,48 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/student/assignments/${IDS.assignment}/late-submission-exceptions`,
       as: "student",
       method: "GET",
+    },
+  },
+  // NF-S-PRODULJ-SRV: the student asks and withdraws; the teacher lists and decides.
+  "student.deadline-request.post": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/deadline-requests`,
+      as: "student",
+      body: {
+        kind: "extension",
+        proposedAt: "2030-01-01T12:00:00.000Z",
+        reason: "Izmišljeni razlog.",
+      },
+    },
+  },
+  "student.deadline-requests.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/deadline-requests`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.deadline-request.delete": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/deadline-requests/${PENDING_REQUEST.id}`,
+      as: "student",
+      method: "DELETE",
+    },
+  },
+  "teacher.deadline-requests.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.deadline-request-decision.post": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-requests/${PENDING_REQUEST.id}/decision`,
+      as: "nastavnik",
+      body: { decision: "approve", reasonId: "justified" },
     },
   },
   // SRV-1903: the student submits, then withdraws before the deadline.

@@ -1576,6 +1576,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7153957738",
   },
+  // NF-S-PRODULJ-SRV (Ductus#2064): a student's request for a longer deadline or a late submission; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/deadline-requests/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584921421",
+  },
+  "app/api/student/assignments/[assignmentId]/deadline-requests/[requestId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584921421",
+  },
+  "app/api/teacher/assignments/[assignmentId]/deadline-requests/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584921421",
+  },
+  "app/api/teacher/assignments/[assignmentId]/deadline-requests/[requestId]/decision/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584921421",
+  },
   // SRV-1306 (plan M10.3): legal holds of the institution; Ductus has no such route.
   "app/api/institution/legal-holds/route.ts": {
     methods: ["GET", "POST"],

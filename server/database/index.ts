@@ -448,6 +448,19 @@ export {
   type DeadlineExtensions,
 } from "./deadline-extensions/index.ts";
 export {
+  createDeadlineRequests,
+  type DeadlineDecision,
+  type DeadlineDecisionInput,
+  type DeadlineRequest,
+  type DeadlineRequestCreate,
+  type DeadlineRequestInput,
+  type DeadlineRequestList,
+  type DeadlineRequests,
+  type DeadlineRequestWithdraw,
+  type OwnDeadlineRequest,
+  type OwnDeadlineRequestList,
+} from "./deadline-requests/index.ts";
+export {
   createEventDisputes,
   EVENT_DISPUTE_KINDS,
   type EventDispute,
