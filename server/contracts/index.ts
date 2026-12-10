@@ -41,6 +41,7 @@ import {
   platformRoutes,
   profileRoutes,
   mePinsRoutes,
+  profilePhotoRoutes,
   profilePresenceRoutes,
   staffAffiliationRoutes,
   isvuSyncRoutes,
@@ -165,6 +166,17 @@ import {
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
 export { breakingChanges } from "./breaking.ts";
+// SRV-SLIKA: the signed-in person's own profile photo, for server/http/profile-photo.
+export {
+  PROFILE_PHOTO_MAX_BYTES,
+  PROFILE_PHOTO_MAX_PIXELS,
+  PROFILE_PHOTO_PATH,
+  ProfilePhoto,
+  profilePhotoDelete,
+  profilePhotoGet,
+  profilePhotoImageGet,
+  profilePhotoPut,
+} from "./routes/index.ts";
 // MI-ALATI-SRV: the network engineer's tools, for server/http/network-tools.
 export {
   NETWORK_CACHES,
@@ -540,6 +552,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...webauthnRoutes,
   ...profileRoutes,
   ...mePinsRoutes,
+  ...profilePhotoRoutes,
   ...profilePresenceRoutes,
   ...staffAffiliationRoutes,
   ...isvuSyncRoutes,
