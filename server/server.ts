@@ -49,6 +49,7 @@ import {
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentWriteRoutesFor,
@@ -691,6 +692,8 @@ async function main(): Promise<void> {
       createStudentMentoredAssignmentsRouteFor(databases.main),
       // FUN-ROKOVI-LJUSKA-SRV: the nearest deadlines of the shell, one statement per read.
       createUpcomingDeadlinesRouteFor(databases.main),
+      // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor, one statement per read.
+      createTeacherDeadlineCalendarRouteFor(databases.main),
       // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the
       // public signing keys; the checkpoint from the evidence storage, the keys from the signer.
       ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),

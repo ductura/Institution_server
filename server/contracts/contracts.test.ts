@@ -525,6 +525,7 @@ describe("route inventory", () => {
       "teacher.practice-feedback.get: app/api/teacher/assignments/[assignmentId]/practice-feedback/route.ts is not in the inventory",
       "teacher.practice-feedback.put: app/api/teacher/assignments/[assignmentId]/practice-feedback/route.ts is not in the inventory",
       "profile.upcoming-deadlines.get: app/api/me/upcoming-deadlines/route.ts is not in the inventory",
+      "teacher.deadline-calendar.get: app/api/teacher/deadline-calendar/route.ts is not in the inventory",
       "evidence.log-inclusion.get: app/api/evidence/log/inclusion/route.ts is not in the inventory",
       "evidence.log-consistency.get: app/api/evidence/log/consistency/route.ts is not in the inventory",
       "evidence.log-keys.get: app/api/evidence/log/keys/route.ts is not in the inventory",

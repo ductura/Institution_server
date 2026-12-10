@@ -56690,7 +56690,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.258.0",
+        "apiVersion": "1.259.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -56706,7 +56706,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.258.0",
+        "apiVersion": "1.259.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -106527,6 +106527,302 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000000005"
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "range-with-all-kinds",
+    "request": {
+      "query": {
+        "from": "2027-03-10",
+        "to": "2027-03-22"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "items": [
+          {
+            "kind": "assignment_due",
+            "at": "2027-03-10T22:59:00.000Z",
+            "day": "2027-03-10",
+            "title": "Izmišljeni esej o mlinovima",
+            "label": null,
+            "state": null,
+            "assignmentId": "00000000-0000-4000-8000-0000000019a1",
+            "courseId": "00000000-0000-4000-8000-0000000019c1",
+            "courseName": "Izmišljeni kolegij A",
+            "mentorshipId": null
+          },
+          {
+            "kind": "milestone_due",
+            "at": "2027-03-10T22:59:00.000Z",
+            "day": "2027-03-10",
+            "title": "Izmišljeni esej o mlinovima",
+            "label": "Izmišljeni nacrt",
+            "state": null,
+            "assignmentId": "00000000-0000-4000-8000-0000000019a1",
+            "courseId": "00000000-0000-4000-8000-0000000019c1",
+            "courseName": "Izmišljeni kolegij A",
+            "mentorshipId": null
+          },
+          {
+            "kind": "extension",
+            "at": "2027-03-14T22:59:00.000Z",
+            "day": "2027-03-14",
+            "title": "Izmišljeni esej o mlinovima",
+            "label": null,
+            "state": null,
+            "assignmentId": "00000000-0000-4000-8000-0000000019a1",
+            "courseId": "00000000-0000-4000-8000-0000000019c1",
+            "courseName": "Izmišljeni kolegij A",
+            "mentorshipId": null
+          },
+          {
+            "kind": "late_exception",
+            "at": "2027-03-16T22:59:00.000Z",
+            "day": "2027-03-16",
+            "title": "Izmišljeni esej o mlinovima",
+            "label": null,
+            "state": null,
+            "assignmentId": "00000000-0000-4000-8000-0000000019a1",
+            "courseId": "00000000-0000-4000-8000-0000000019c1",
+            "courseName": "Izmišljeni kolegij A",
+            "mentorshipId": null
+          },
+          {
+            "kind": "consultation",
+            "at": "2027-03-18T09:00:00.000Z",
+            "day": "2027-03-18",
+            "title": "Izmišljeni diplomski rad",
+            "label": null,
+            "state": "confirmed",
+            "assignmentId": "00000000-0000-4000-8000-0000000019a3",
+            "courseId": null,
+            "courseName": null,
+            "mentorshipId": "00000000-0000-4000-8000-0000000019d1"
+          },
+          {
+            "kind": "mentorship_milestone",
+            "at": "2027-03-20T22:59:00.000Z",
+            "day": "2027-03-20",
+            "title": "Izmišljeni diplomski rad",
+            "label": "Izmišljeno poglavlje",
+            "state": null,
+            "assignmentId": "00000000-0000-4000-8000-0000000019a3",
+            "courseId": null,
+            "courseName": null,
+            "mentorshipId": "00000000-0000-4000-8000-0000000019d1"
+          },
+          {
+            "kind": "mentorship_due",
+            "at": "2027-03-22T22:59:00.000Z",
+            "day": "2027-03-22",
+            "title": "Izmišljeni diplomski rad",
+            "label": null,
+            "state": null,
+            "assignmentId": "00000000-0000-4000-8000-0000000019a3",
+            "courseId": null,
+            "courseName": null,
+            "mentorshipId": "00000000-0000-4000-8000-0000000019d1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "empty",
+    "request": {
+      "query": {
+        "from": "2027-05-01",
+        "to": "2027-05-31"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "items": []
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "unauthorized",
+    "request": {
+      "query": {
+        "from": "2027-03-10",
+        "to": "2027-03-22"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000019e1"
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "cross-site",
+    "request": {
+      "query": {
+        "from": "2027-03-10",
+        "to": "2027-03-22"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000019e2"
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "not-a-teacher",
+    "request": {
+      "query": {
+        "from": "2027-03-10",
+        "to": "2027-03-22"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000019e5"
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "range-too-long",
+    "request": {
+      "query": {
+        "from": "2027-01-01",
+        "to": "2027-04-03"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000019e3"
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "reversed",
+    "request": {
+      "query": {
+        "from": "2027-03-22",
+        "to": "2027-03-10"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000019e6"
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "missing-to",
+    "request": {
+      "query": {
+        "from": "2027-03-10"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000019e7"
+      }
+    }
+  },
+  {
+    "route": "teacher.deadline-calendar.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "from": "2027-03-10",
+        "to": "2027-03-22"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000019e4"
       }
     }
   },

@@ -102,6 +102,7 @@ import {
   courseAssistantRoutes,
   practiceFeedbackRoutes,
   upcomingDeadlinesRoutes,
+  teacherDeadlineCalendarRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
@@ -327,6 +328,13 @@ export {
   UPCOMING_DEADLINES_LIMIT,
   UpcomingDeadlinesBody,
   upcomingDeadlinesGet,
+} from "./routes/index.ts";
+export {
+  DEADLINE_CALENDAR_KINDS,
+  DEADLINE_CALENDAR_LIMITS,
+  DeadlineCalendarBody,
+  DeadlineCalendarItem,
+  teacherDeadlineCalendarGet,
 } from "./routes/index.ts";
 export {
   evidenceLogConsistencyGet,
@@ -603,6 +611,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
   ...upcomingDeadlinesRoutes,
+  ...teacherDeadlineCalendarRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,

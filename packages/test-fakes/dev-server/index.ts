@@ -80,6 +80,7 @@ import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
 import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
 import { INTERVIEW_QUESTION_SUGGESTION_HANDLERS } from "./interview-question-suggestions-routes.ts";
 import { UPCOMING_DEADLINES_HANDLERS } from "./upcoming-deadlines-routes.ts";
+import { DEADLINE_CALENDAR_HANDLERS } from "./deadline-calendar-routes.ts";
 import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.ts";
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
@@ -231,6 +232,7 @@ export const DEV_HANDLERS: Handlers = {
   ...PRACTICE_FEEDBACK_HANDLERS,
   ...INTERVIEW_QUESTION_SUGGESTION_HANDLERS,
   ...UPCOMING_DEADLINES_HANDLERS,
+  ...DEADLINE_CALENDAR_HANDLERS,
   ...QUALITATIVE_MATERIALS_HANDLERS,
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,

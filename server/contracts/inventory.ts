@@ -740,6 +740,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
   },
+  // NF-N-KAL-SRV (Ductus#2064): the deadline calendar of a teacher and mentor; Ductus has no such route.
+  "app/api/teacher/deadline-calendar/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584923330",
+  },
   // EVID-KLIJENT-PROVJERA-SRV (Ductus#2063 c.7426274361): inclusion and consistency proofs of the
   // evidence log (RFC 9162) and the public signing keys; Ductus has no such routes.
   "app/api/evidence/log/inclusion/route.ts": {

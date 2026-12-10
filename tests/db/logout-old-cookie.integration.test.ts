@@ -107,6 +107,7 @@ import {
   createStudentAssignmentsRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
+  createTeacherDeadlineCalendarRouteFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentConversationsRouteFor,
@@ -1537,6 +1538,14 @@ const SESSION_ROUTES = {
     path: "/api/v1/me/upcoming-deadlines",
     body: () => undefined,
     live: 200,
+  },
+  // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+  "teacher.deadline-calendar.get": {
+    method: "GET",
+    path: "/api/v1/teacher/deadline-calendar?from=2027-01-01&to=2027-01-31",
+    body: () => undefined,
+    // The live actor of this test is no teacher: 403, never a calendar of someone else.
+    live: 403,
   },
   // EVID-KLIJENT-PROVJERA-SRV: a day not yet closed has no checkpoint (404, nothing read); the
   // keys are the process signer's, and this test's environment configures no signing key (503).
@@ -3667,6 +3676,7 @@ const FACTORIES = [
   "createStudentAssignmentsRouteFor",
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
+  "createTeacherDeadlineCalendarRouteFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
   "createStudentWriteRoutesFor",
@@ -3873,6 +3883,7 @@ const MOUNTED = [
   createStudentAssignmentsRouteFor(databases.main),
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
+  createTeacherDeadlineCalendarRouteFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),
   ...createStudentWriteRoutesFor(databases.main),
