@@ -104,6 +104,31 @@ describe("buildEvidenceExport", () => {
     });
   });
 
+  // A text work opened since 20261221230000_open_work_v4.sql starts at the v4
+  // revision 0 and records ductus-edit-steps-v4: its export must replay too.
+  it("of a v4 work is replayed by scripts/evidence-verify --chain to its last document", async () => {
+    const record = await signedRecord(undefined, 4);
+    const result = await buildEvidenceExport({
+      ...(await input()),
+      documentId: record.documentId,
+      segments: record.segments,
+      receipts: record.receipts,
+      keys: record.keys,
+    });
+    if (result.status !== "built") throw new Error(`refused: ${result.reason}`);
+    const files = new Map(result.files.map((file) => [file.name, file.data]));
+    const outcome = await chainCheck(files);
+    expect(outcome).toMatchObject({
+      exitCode: 0,
+      problem: null,
+      summary: {
+        segments: record.segments.length,
+        receipts: record.receipts.length,
+        finalDocumentSha256: record.finalDocumentHash,
+      },
+    });
+  });
+
   it("gives the same bytes for the same record", async () => {
     const first = await buildEvidenceExport(await input());
     const second = await buildEvidenceExport(await input());

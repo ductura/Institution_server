@@ -17,6 +17,7 @@ import {
   type SignedEvidenceReceiptV2,
 } from "../../server/domain/index.ts";
 import { buildV2Work } from "../v2-work/index.ts";
+import { buildV4Work } from "../v4-work/index.ts";
 
 // Random version 4 UUIDs drawn for these tests; they name no institution and no person.
 export const DOMAIN = "5e2b7c91-3f4a-4d68-9b1e-7a2c4f6d8e10";
@@ -66,9 +67,16 @@ export function makeSigner(keyId = KEY_ID) {
   return { privateKey, key };
 }
 
-/** The invented v2 work with a signed receipt v2 for each segment. */
-export async function signedRecord(signer = makeSigner()): Promise<SignedRecord> {
-  const work = await buildV2Work();
+/**
+ * The invented work with a signed receipt v2 for each segment: the v2 work by
+ * default, or the v4 work (test-support/v4-work, ductus-edit-steps-v4), the
+ * kind every text work opened since 20261221230000_open_work_v4.sql is.
+ */
+export async function signedRecord(
+  signer = makeSigner(),
+  documentVersion: 2 | 4 = 2,
+): Promise<SignedRecord> {
+  const work = documentVersion === 4 ? await buildV4Work() : await buildV2Work();
   const encoder = new TextEncoder();
   const segments = work.segments.map((text) => encoder.encode(text));
   const receipts: SignedEvidenceReceiptV2[] = [];
