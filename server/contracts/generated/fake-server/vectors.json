@@ -54453,7 +54453,7 @@
         "cache-control": "no-store"
       },
       "body": {
-        "apiVersion": "1.259.0",
+        "apiVersion": "1.260.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0",
         "release": {
@@ -54479,7 +54479,7 @@
         "cache-control": "no-store"
       },
       "body": {
-        "apiVersion": "1.259.0",
+        "apiVersion": "1.260.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0",
         "release": {
@@ -56802,7 +56802,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.259.0",
+        "apiVersion": "1.260.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -56818,7 +56818,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.259.0",
+        "apiVersion": "1.260.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

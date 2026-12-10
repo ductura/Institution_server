@@ -16,7 +16,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "apiVersion": "1.259.0",
+          "apiVersion": "1.260.0",
           "serverVersion": "0.1.0",
           "minClientVersion": "1.0.0",
           "release": {
@@ -42,7 +42,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "apiVersion": "1.259.0",
+          "apiVersion": "1.260.0",
           "serverVersion": "0.1.0",
           "minClientVersion": "1.0.0",
           "release": {
