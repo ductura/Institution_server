@@ -214,6 +214,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'platform_operator', '311-operator-sessions-live.sql'),
     ('identity', 'problem_report', '122-problem-report.sql'),
     ('identity', 'problem_report_status_event', '232-problem-report-routing.sql'),
+    ('identity', 'profile_photo', '335-profile-photo.sql'),
     ('identity', 'session', '020-identity-session.sql'),
     ('identity', 'staff_affiliation', '187-staff-affiliation.sql'),
     ('identity', 'student_affiliation', '297-student-affiliation.sql'),
