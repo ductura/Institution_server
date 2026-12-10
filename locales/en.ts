@@ -2137,6 +2137,26 @@ const en = {
     slide: "Slide",
     presentation: "Presentation",
   },
+  statusExport: {
+    header: {
+      assignment: "Assignment",
+      familyName: "Family name",
+      givenName: "Given name",
+      state: "Work state",
+      submittedAt: "Submitted at",
+      deadline: "Before or after the deadline",
+      extendedDue: "Extended deadline",
+      revisions: "Revision requests",
+    },
+    state: {
+      notStarted: "Not started",
+      inProgress: "In progress",
+      submitted: "Submitted",
+    },
+    beforeDeadline: "before the deadline",
+    afterDeadline: "after the deadline",
+    sheet: "Submission states",
+  },
 } as const satisfies Messages;
 
 export const messagesEn: Messages = en;

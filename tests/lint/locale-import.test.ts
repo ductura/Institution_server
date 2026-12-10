@@ -25,6 +25,7 @@ const SUBMISSION_PACKAGE = "server/http/export/submission-package.ts";
 const SUBMISSIONS_BULK = "server/http/teacher-submissions-bulk/index.ts";
 const INTERVIEW_PDF = "server/http/work-interview/pdf/index.ts";
 const WORK_EXPORT_SLIDES = "server/http/work-export-slides/index.ts";
+const STATUS_EXPORT = "server/http/teacher-submissions/status-export.ts";
 const FAST_PATH = "server/teacher/fast-path.ts";
 const RULES = ["local/area-boundary", "local/no-dynamic-load"];
 
@@ -50,6 +51,7 @@ describe("the locales imports of the login page and receipt PDF", () => {
       [PORTABLE_RECORD]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
       [SUBMISSION_PACKAGE]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
       [SUBMISSIONS_BULK]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
+      [STATUS_EXPORT]: { specifier: "../../../locales/index.ts", name: "messagesHr" },
       [FAST_PATH]: { specifier: "../../locales/index.ts", name: "workExportHr" },
     });
     expect(Object.isFrozen(LOCALE_IMPORT_ALLOWED)).toBe(true);
@@ -79,6 +81,13 @@ describe("the locales imports of the login page and receipt PDF", () => {
     expect(await ruleIds(SUBMISSIONS_BULK, code)).toEqual([]);
     const other = 'import { messagesHr as m } from "../../../locales/index.ts";' + use;
     expect(await ruleIds(SUBMISSIONS_BULK, other)).not.toEqual([]);
+  });
+
+  it("allows the interface catalogue in the status export adapter, and nothing else there", async () => {
+    const code = 'import { messagesHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(STATUS_EXPORT, code)).toEqual([]);
+    const other = 'import { receiptPdfHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(STATUS_EXPORT, other)).not.toEqual([]);
   });
 
   it("allows the Croatian roster labels in the Merlin roster adapter", async () => {

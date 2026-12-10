@@ -607,6 +607,11 @@ export { createAssignmentSubmissionsReader, submissionOf } from "./assignment-su
 export {
   createTeacherSubmissionReader,
   type TeacherSubmissionReader,
+  createAssignmentStatusExportReader,
+  createCourseStatusExportReader,
+  type StatusExportFormat,
+  type StatusExportReader,
+  type StatusExportRow,
 } from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationReader,

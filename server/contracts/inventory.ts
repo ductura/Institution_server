@@ -798,6 +798,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173075839",
   },
+  // NF-N-IZVOZ-SRV (Ductus#2064 c.7585083409, NAS-R20): the teacher's export of the submission state.
+  "app/api/teacher/assignments/[assignmentId]/status-export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7585083409",
+  },
+  "app/api/teacher/courses/[courseId]/status-export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7585083409",
+  },
   // SRV-V18-UPITNIK-IZVOZ (Ductus#2058; val 18, V18-4): the author reads the answers as questionnaire-export-v1.
   "app/api/teacher/questionnaires/[id]/export/route.ts": {
     methods: ["GET"],

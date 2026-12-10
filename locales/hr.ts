@@ -2120,6 +2120,28 @@ export const hr = {
     slide: "Slajd",
     presentation: "Prezentacija",
   },
+  // NF-N-IZVOZ-SRV: the words of the teacher's export of submission states
+  // (server/http/teacher-submissions/status-export-file.ts), CSV and XLSX.
+  statusExport: {
+    header: {
+      assignment: "Zadatak",
+      familyName: "Prezime",
+      givenName: "Ime",
+      state: "Stanje rada",
+      submittedAt: "Vrijeme predaje",
+      deadline: "Prije ili nakon roka",
+      extendedDue: "Produljeni rok",
+      revisions: "Broj dorada",
+    },
+    state: {
+      notStarted: "Nije započeto",
+      inProgress: "U izradi",
+      submitted: "Predano",
+    },
+    beforeDeadline: "prije roka",
+    afterDeadline: "nakon roka",
+    sheet: "Stanje predaja",
+  },
 } as const;
 
 /** A text table with the keys of `hr`, any text in place of each Croatian one. */
