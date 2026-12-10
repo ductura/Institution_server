@@ -1,0 +1,120 @@
+{
+  "route": "ops.status.get",
+  "vectors": [
+    {
+      "name": "status",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "apiVersion": "1.259.0",
+          "serverVersion": "0.1.0",
+          "minClientVersion": "1.0.0",
+          "release": {
+            "tag": "v0.1.0",
+            "commit": "0123456789abcdef0123456789abcdef01234567",
+            "builtAt": "2026-12-01T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "release-unknown",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "apiVersion": "1.259.0",
+          "serverVersion": "0.1.0",
+          "minClientVersion": "1.0.0",
+          "release": {
+            "tag": null,
+            "commit": null,
+            "builtAt": null
+          }
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000190701"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000190702"
+        }
+      }
+    },
+    {
+      "name": "query-refused",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "x": "1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000190703"
+        }
+      }
+    }
+  ]
+}

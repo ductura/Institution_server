@@ -12,3 +12,4 @@ export {
   shutdownProblems,
 } from "./environment.ts";
 export { SERVER_VERSION } from "./version.ts";
+export { releaseOf } from "./release.ts";

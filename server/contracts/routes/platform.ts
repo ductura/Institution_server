@@ -54,6 +54,42 @@ export const health = defineRoute({
   errors: [],
 });
 
+// Pattern only: the handler checks its answer with Value.Check, which knows no format.
+const Instant = Type.String({
+  pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+});
+
+export const opsStatus = defineRoute({
+  id: "ops.status.get",
+  method: "GET",
+  path: "/api/v1/ops/status",
+  inventory: "app/api/ops/status/route.ts",
+  // Who passes is decided before the route, by the pipeline: the network
+  // (step 3), then a live session, the operator list and a confirmed second
+  // factor (step 8).
+  access: "signed_in",
+  summary:
+    "The operator's read of the state of this build: the release (additive field `release`: the release tag, the commit and the build time as the build recorded them, each null when it recorded none) next to the API version, the server version and the oldest client served. The public status (platform.status.get) never carries these. A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "state of the build",
+      body: closed({
+        apiVersion: SemVer("API version (API_VERSION)"),
+        serverVersion: SemVer("version of the server build"),
+        minClientVersion: SemVer("oldest client version this server serves"),
+        release: closed({
+          tag: Type.Union([Type.String({ pattern: "^[A-Za-z0-9._-]{1,64}$" }), Type.Null()]),
+          commit: Type.Union([Type.String({ pattern: "^[0-9a-f]{7,40}$" }), Type.Null()]),
+          builtAt: Type.Union([Instant, Type.Null()]),
+        }),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthenticated"), error(403, "forbidden"), error(422, "invalid_input")],
+});
+
 export const ready = defineRoute({
   id: "platform.ready.get",
   method: "GET",
@@ -162,4 +198,4 @@ export const SHARED_ERROR_HEADERS: Readonly<Record<string, readonly string[]>> =
   "429 too_many_requests": TOO_MANY_REQUESTS.headers,
 };
 
-export const platformRoutes = [health, ready, status] as const;
+export const platformRoutes = [health, ready, status, opsStatus] as const;
