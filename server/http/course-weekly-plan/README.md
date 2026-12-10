@@ -1,6 +1,6 @@
 # HTTP rute tjednog plana kolegija
 
-Tjedni plan nastave: po tjednima (1 do 60) nastavnik unosi naslov, prvi dan, bilješku, prezentacije i literaturu (datoteke ili https poveznice) te veže zadatke kolegija za tjedni seminar. Migracija `20261221920000`, adapter u `server/database/course-weekly-plan`.
+Tjedni plan nastave: po tjednima (1 do 60) nastavnik unosi naslov, prvi dan, bilješku, prezentacije i literaturu (datoteke ili https poveznice) te veže zadatke kolegija za tjedni seminar. Migracija `20261221940000`, adapter u `server/database/course-weekly-plan`.
 
 ## Rute
 

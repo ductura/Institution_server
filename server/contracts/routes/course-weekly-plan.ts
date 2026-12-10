@@ -8,7 +8,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 // NF-KOL-TJEDNI-SRV kol-tjedni-plan-srv (Ductus#2064; Daniel 7 Dec 2026, through Design Studio):
 // the weekly plan of a course. Week by week the teacher uploads the presentations and the
 // literature and links the course's assignments for the week's seminar; the students of the
-// course read the plan and download its files. Migration 20261221920000.
+// course read the plan and download its files. Migration 20261221940000.
 //
 // Reading: an open student member of the course (student route), its open holder or a member of
 // its teaching team (teacher route), within the caller's institution (C-23). Writing: the open
