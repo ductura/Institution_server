@@ -1224,6 +1224,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7464877770",
   },
+  // KOL-SILABUS-SRV (Ductus#2064, order "NALOG wnfkol-silabus-srv"): the syllabus of a course; Ductus has no such route.
+  "app/api/student/courses/[courseId]/syllabus/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592506718",
+  },
+  "app/api/teacher/courses/[courseId]/syllabus/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592506718",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",

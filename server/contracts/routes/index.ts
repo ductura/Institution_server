@@ -117,6 +117,8 @@ export { teacherNotesRoutes } from "./teacher-notes.ts";
 export { studentCoursePageRoutes } from "./student-course-page.ts";
 // KOL-SRV-PRAVILA: the teacher reads and enters the rules of the course page.
 export { teacherCoursePassingRulesRoutes } from "./teacher-course-passing-rules.ts";
+// KOL-SILABUS-SRV: the syllabus of a course.
+export { courseSyllabusRoutes } from "./course-syllabus.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";

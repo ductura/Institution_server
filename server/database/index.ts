@@ -777,6 +777,13 @@ export {
   type PassingRulesInput,
 } from "./course-passing-rules/index.ts";
 export {
+  type CourseSyllabusPort,
+  type CourseSyllabusResult,
+  createCourseSyllabusPort,
+  type Syllabus,
+  type SyllabusInput,
+} from "./course-syllabus/index.ts";
+export {
   createLateSubmissionPort,
   type LateSubmissionPort,
   type LateSubmissionSetting,
