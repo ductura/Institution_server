@@ -438,6 +438,75 @@ export const teacherDeadlineRequestDecisionPost = defineRoute({
   ],
 });
 
+// NF-N-SKUPNO-SRV (Ductus#2064): the teacher of an assignment extends its deadline for a hand-picked
+// set of its students (scope some) to the same time with the same reason. Each student gets a record
+// of its own, written by the command of scope one; nothing new is stored. The whole request is one
+// transaction: a student outside the assignment or the teacher's boundary refuses the whole request
+// (404) and nothing is written. A student whose deadline in force is already at or after dueAt is
+// skipped with its reason, never silently. The choice is the teacher's alone: nothing proposes whom
+// to pick (PRODUCT §5.2). requestKey makes a repeat answer the same.
+
+/** The most students of one request. */
+export const DEADLINE_EXTENSION_SOME_MAX = 200;
+/** Why a student of the request got no record. */
+export const DEADLINE_EXTENSION_SKIP_REASONS = ["not_later"] as const;
+
+export const teacherDeadlineExtensionSomePost = defineRoute({
+  id: "teacher.deadline-extension-some.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/deadline-extensions/some",
+  inventory: "app/api/teacher/assignments/[assignmentId]/deadline-extensions/some/route.ts",
+  access: "course_teacher",
+  summary: `The teacher of the assignment extends its deadline for the students it names (scope some, 1 to ${DEADLINE_EXTENSION_SOME_MAX} distinct ids, any case) to the same dueAt with the same reason (not all). Each student gets a record of scope one, as teacher.deadline-extension.post writes it. items follow the order of studentIds: extended, with the record, or skipped with reason not_later (the deadline in force for that student is already at or after dueAt). A student outside the assignment or the teacher's boundary refuses the whole request with 404 and nothing is written. The same requestKey with the same body answers the same items without writing again; with another body it is 409. A repeated id or invalid input is 422. Success follows the database commit.`,
+  request: {
+    params: AssignmentParams,
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: closed({
+      scope: Type.Literal("some"),
+      requestKey: AnyCaseUuid,
+      studentIds: Type.Array(AnyCaseUuid, { minItems: 1, maxItems: DEADLINE_EXTENSION_SOME_MAX }),
+      dueAt: Instant,
+      reasonId: literals(["justified", "technical", "agreement"]),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "one item per student, in the order of studentIds",
+      body: closed({
+        items: Type.Array(
+          Type.Union([
+            closed({
+              studentId: Uuid,
+              outcome: Type.Literal("extended"),
+              extension: Extension,
+              existingSubmissionsUnchanged: Type.Boolean(),
+            }),
+            closed({
+              studentId: Uuid,
+              outcome: Type.Literal("skipped"),
+              reason: literals(DEADLINE_EXTENSION_SKIP_REASONS),
+            }),
+          ]),
+          { minItems: 1, maxItems: DEADLINE_EXTENSION_SOME_MAX },
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const deadlineExtensionRoutes = [
   teacherDeadlineExtensionsGet,
   teacherDeadlineExtensionPost,
@@ -450,4 +519,5 @@ export const deadlineExtensionRoutes = [
   studentDeadlineRequestDelete,
   teacherDeadlineRequestsGet,
   teacherDeadlineRequestDecisionPost,
+  teacherDeadlineExtensionSomePost,
 ] as const;

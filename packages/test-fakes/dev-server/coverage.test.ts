@@ -3877,6 +3877,46 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { decision: "approve", reasonId: "justified" },
     },
   },
+  // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.
+  "teacher.deadline-extension-some.post": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-extensions/some`,
+      as: "nastavnik",
+      body: {
+        scope: "some",
+        requestKey: "d2e00000-0000-4000-8000-0000000000a1",
+        studentIds: [IDS.student],
+        dueAt: "2030-01-01T12:00:00.000Z",
+        reasonId: "justified",
+      },
+    },
+  },
+  "teacher.returns-for-revision.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/returns-for-revision`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        requestKey: "d2e00000-0000-4000-8000-0000000000a2",
+        documentIds: [IDS.document],
+        comment: "Doradi uvod.",
+        revisionDueAt: "2026-12-10T12:00:00Z",
+      },
+    },
+  },
+  "teacher.comments-publish.post": {
+    before: [DRAFT_STEP],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/comments-publish`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        requestKey: "d2e00000-0000-4000-8000-0000000000a3",
+        documentIds: [IDS.document],
+      },
+    },
+  },
   // SRV-1903: the student submits, then withdraws before the deadline.
   "student.submission-withdrawal.post": {
     before: [commit("izmisljena-transakcija-1", 0), SUBMIT],

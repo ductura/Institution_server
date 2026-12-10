@@ -3202,6 +3202,28 @@ const SESSION_ROUTES = {
     body: () => ({ decision: "decline" }),
     live: 404,
   },
+  // NF-N-SKUPNO-SRV: a live session that teaches no such assignment gets 404.
+  "teacher.deadline-extension-some.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-extensions/some`,
+    body: () => ({
+      scope: "some",
+      requestKey: randomUUID(),
+      studentIds: [randomUUID()],
+      dueAt: "2030-01-01T12:00:00.000Z",
+      reasonId: "justified",
+    }),
+    live: 404,
+  },
+  "teacher.returns-for-revision.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/returns-for-revision`,
+    body: () => ({ requestKey: randomUUID(), documentIds: [randomUUID()], comment: "Doradi." }),
+    live: 404,
+  },
+  "teacher.comments-publish.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/comments-publish`,
+    body: () => ({ requestKey: randomUUID(), documentIds: [randomUUID()] }),
+    live: 404,
+  },
   // SRV-1903: a live session that is not a student or teacher of such an assignment gets 404.
   "student.submission-withdrawal.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/submission/withdrawal`,

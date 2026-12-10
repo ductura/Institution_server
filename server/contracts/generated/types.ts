@@ -2290,6 +2290,13 @@ export type Operations = {
     success: { status: 201; body: { "id": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
+  "teacher.comments-publish.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "requestKey": string; "documentIds": (string)[] };
+    success: { status: 200; body: { "items": ({ "documentId": string; "outcome": "published"; "published": number } | { "documentId": string; "outcome": "skipped"; "reason": "no_drafts" })[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
   "teacher.course-assignments-copy.post": {
     params: { "courseId": string };
     query: undefined;
@@ -2422,6 +2429,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "items": ({ "kind": "assignment_due" | "milestone_due" | "extension" | "late_exception" | "consultation" | "mentorship_due" | "mentorship_milestone"; "at": string; "day": string; "title": string; "label": string | null; "state": "requested" | "countered" | "confirmed" | null; "assignmentId": string; "courseId": string | null; "courseName": string | null; "mentorshipId": string | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "teacher.deadline-extension-some.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "scope": "some"; "requestKey": string; "studentIds": (string)[]; "dueAt": string; "reasonId": "justified" | "technical" | "agreement" };
+    success: { status: 200; body: { "items": ({ "studentId": string; "outcome": "extended"; "extension": { "id": string; "scope": "one" | "all"; "studentId": string | null; "previousDueAt": string; "dueAt": string; "reasonId": "justified" | "technical" | "agreement" | "all" | null; "createdBy": string; "createdAt": string }; "existingSubmissionsUnchanged": boolean } | { "studentId": string; "outcome": "skipped"; "reason": "not_later" })[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
   "teacher.deadline-extension.post": {
     params: { "assignmentId": string };
@@ -2709,6 +2723,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "filename": "potvrda-predaje.pdf"; "pdfBase64": string }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "teacher.returns-for-revision.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "requestKey": string; "documentIds": (string)[]; "comment": string; "revisionDueAt"?: string };
+    success: { status: 200; body: { "items": ({ "documentId": string; "outcome": "returned"; "return": { "id": string; "state": "returned_for_revision"; "round": number; "comment": string; "revisionDueAt": string | null; "returnedAt": string } } | { "documentId": string; "outcome": "skipped"; "reason": "not_submitted" })[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
   "teacher.source-guidance.get": {
     params: { "documentId": string };
