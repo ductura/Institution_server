@@ -35,6 +35,15 @@ async function readIdleMinutes(withActor: WithActor, token: string): Promise<num
 }
 
 /**
+ * The reader of idle limits with its cache: called with a token it gives the
+ * limit; clear() empties the cache and gives how many entries it held, so the
+ * next request of every session reads again (MI-ALATI-SRV, cache_clear).
+ */
+export type IdleMinutesFor = ((token: string) => Promise<number | null>) & {
+  clear(): number;
+};
+
+/**
  * idleMinutesFor(token) over `withActor`: the stored limit, null when none is
  * stored, and null on any failure (no session, a database error, a malformed
  * row). A successful read is reused for `ttlMs` per token (the key is the
@@ -48,7 +57,7 @@ export function createIdleMinutesFor(
     readonly now?: () => number;
     readonly capacity?: number;
   } = {},
-): (token: string) => Promise<number | null> {
+): IdleMinutesFor {
   const ttlMs = options.ttlMs ?? IDLE_MINUTES_CACHE_MS;
   const now = options.now ?? (() => performance.now());
   const capacity = options.capacity ?? IDLE_MINUTES_CACHE_CAPACITY;
@@ -56,7 +65,7 @@ export function createIdleMinutesFor(
   // Insertion order is read order: a fresh read moves an entry to the end.
   const cache = new Map<string, Cached>();
 
-  return async function idleMinutesFor(token) {
+  async function idleMinutesFor(token: string): Promise<number | null> {
     const key = keyOf(token);
     const at = now();
     const hit = cache.get(key);
@@ -75,5 +84,12 @@ export function createIdleMinutesFor(
       cache.delete(old);
     }
     return minutes;
-  };
+  }
+  return Object.assign(idleMinutesFor, {
+    clear(): number {
+      const entries = cache.size;
+      cache.clear();
+      return entries;
+    },
+  });
 }

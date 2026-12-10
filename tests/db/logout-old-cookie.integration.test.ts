@@ -146,6 +146,7 @@ import {
   createOpsEventsRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
+  createNetworkToolsRoutesFor,
   createAdminActionLogRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
@@ -2853,6 +2854,19 @@ const SESSION_ROUTES = {
     body: () => ({ status: "resolved" }),
     live: 403,
   },
+  // MI-ALATI-SRV: a live session without a network engineer appointment
+  // lists no tools and runs none.
+  "support.network-tools.get": {
+    method: "GET",
+    path: "/api/v1/network-tools",
+    body: () => undefined,
+    live: 403,
+  },
+  "support.network-tool-runs.post": {
+    path: "/api/v1/network-tools/connection_check/runs",
+    body: () => ({ confirm: true }),
+    live: 403,
+  },
   "institution.admin-actions.get": {
     method: "GET",
     path: "/api/v1/institution/admin-actions",
@@ -3702,6 +3716,7 @@ const FACTORIES = [
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
+  "createNetworkToolsRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
@@ -3911,6 +3926,8 @@ const MOUNTED = [
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
+  // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
+  ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
@@ -4205,6 +4222,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-reports.post" ||
         id === "support.problem-reports.get" ||
         id === "support.problem-report-status.post" ||
+        id === "support.network-tools.get" ||
+        id === "support.network-tool-runs.post" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||
         id === "course.aggregate.get" ||
