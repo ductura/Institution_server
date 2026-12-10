@@ -241,12 +241,12 @@ describe("teacher.deadline-extension-some.post", () => {
     const response = await post("deadline-extensions/some", SOME);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ items });
-    // KONZ-NASTAVA-SRV: one record per answered request; a replay of its key is cached and silent.
-    expect(recordedOf(recordTeaching)).toEqual([["deadline_changed", "assignment", A]]);
-    expect(recordTeaching.mock.calls[0]?.[0]).toBe(TOKEN);
+    // KONZ-NASTAVA-SRV: every student skipped (not_later) moved no due date, so nothing is
+    // recorded; a replay of its key is cached and silent too.
+    expect(recordTeaching).not.toHaveBeenCalled();
     expect((await post("deadline-extensions/some", SOME)).status).toBe(200);
     expect(addForSome).toHaveBeenCalledTimes(1);
-    expect(recordedOf(recordTeaching)).toHaveLength(1);
+    expect(recordTeaching).not.toHaveBeenCalled();
     expect(addForSome).toHaveBeenCalledWith(TOKEN, {
       assignmentId: A,
       studentIds: [S1, S2],
