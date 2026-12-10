@@ -523,6 +523,12 @@ export type State = {
   infrastructureGrants: Map<string, { permissionId: string; grantedAt: string }>;
   /** SRV-DOPUSTENJE-INFRA: the log of grants and revocations, newest last. */
   infrastructureEvents: Operations["ops.infrastructure-permissions.get"]["success"]["body"]["events"];
+  /** NF-O-ALARMI-SRV: the alarms of the system, each with its acknowledgment. */
+  opsAlarms: Operations["ops.alarms.get"]["success"]["body"]["alarms"];
+  /** NF-O-ALARMI-SRV: the incidents, oldest first. */
+  opsIncidents: Operations["ops.incidents.get"]["success"]["body"]["incidents"];
+  /** NF-O-ALARMI-SRV: the operator's journal, oldest first. */
+  opsJournal: Operations["ops.incidents.get"]["success"]["body"]["journal"];
   comments: Comment[];
   /** Thread id -> its state. */
   threads: Map<string, "open" | "answered" | "resolved">;
@@ -819,6 +825,32 @@ export function createState(
     networkToolRuns: [],
     infrastructureGrants: new Map(),
     infrastructureEvents: [],
+    opsAlarms: [
+      {
+        alarmId: "00000000-0000-4000-8000-a1a100000001",
+        kind: "ready_storage",
+        category: "operational",
+        firstRaisedAt: "2026-12-10T09:00:00.000Z",
+        lastRaisedAt: "2026-12-10T09:20:00.000Z",
+        raiseCount: 2,
+        resolvedAt: null,
+        acknowledgedAt: null,
+        acknowledgedBy: null,
+      },
+    ],
+    opsIncidents: [
+      {
+        incidentId: "00000000-0000-4000-8000-c1c100000001",
+        institutionId: null,
+        alarmId: "00000000-0000-4000-8000-a1a100000001",
+        state: "investigating",
+        publicMessage: "Spremanje radova povremeno kasni.",
+        openedAt: "2026-12-10T09:10:00.000Z",
+        updatedAt: "2026-12-10T09:10:00.000Z",
+        resolvedAt: null,
+      },
+    ],
+    opsJournal: [],
     comments: [],
     threads: new Map(),
     confirmedThreads: new Set(),

@@ -197,6 +197,16 @@ export {
   opsInfrastructurePermissionsPost,
   opsInfrastructureRevocationsPost,
 } from "./routes/index.ts";
+// NF-O-ALARMI-SRV: the operator's board of alarms and incidents, for server/http/ops-alarm-board.
+export {
+  OPS_BOARD_PAGE,
+  opsAlarmAcknowledgmentsPost,
+  opsAlarmsGet,
+  opsIncidentsGet,
+  opsIncidentsPost,
+  opsIncidentUpdatesPost,
+  serviceNoticesGet,
+} from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
   ADDIN_RECORDS_LIST_MAX,

@@ -1100,6 +1100,20 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "submission_received" | "revision_sent" | "mentorship_requested"; "targetId": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "ops.alarm-acknowledgments.post": {
+    params: undefined;
+    query: undefined;
+    body: { "alarmId": string };
+    success: { status: 200; body: { "alarmId": string; "acknowledgedAt": string; "acknowledgedBy": string; "changed": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
+  };
+  "ops.alarms.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "alarms": ({ "alarmId": string; "kind": "ready_database" | "ready_storage" | "ready_queue" | "ready_signing"; "category": "operational" | "security"; "firstRaisedAt": string; "lastRaisedAt": string; "raiseCount": number; "resolvedAt": string | null; "acknowledgedAt": string | null; "acknowledgedBy": string | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "ops.app-state.get": {
     params: undefined;
     query: undefined;
@@ -1120,6 +1134,27 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "events": ({ "seq": number; "at": string; "kind": string; "requestId": string | null; "accountKind": string | null; "fields": { [key: string]: string | number | boolean | null } })[]; "next": null } | { "events": ({ "seq": number; "at": string; "kind": string; "requestId": string | null; "accountKind": string | null; "fields": { [key: string]: string | number | boolean | null } })[]; "next": number }; headers: {  } };
     errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "ops.incident-updates.post": {
+    params: undefined;
+    query: undefined;
+    body: { "incidentId": string; "state": "investigating" | "identified" | "monitoring" | "resolved"; "note": string; "publicMessage": string | null };
+    success: { status: 200; body: { "incidentId": string; "institutionId": string | null; "alarmId": string | null; "state": "investigating" | "identified" | "monitoring" | "resolved"; "publicMessage": string | null; "openedAt": string; "updatedAt": string; "resolvedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
+  "ops.incidents.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "incidents": ({ "incidentId": string; "institutionId": string | null; "alarmId": string | null; "state": "investigating" | "identified" | "monitoring" | "resolved"; "publicMessage": string | null; "openedAt": string; "updatedAt": string; "resolvedAt": string | null })[]; "journal": ({ "entryId": string; "kind": "alarm_acknowledged" | "incident_opened" | "incident_updated"; "alarmId": string | null; "incidentId": string | null; "state": "investigating" | "identified" | "monitoring" | "resolved" | null; "note": string | null; "publicMessage": string | null; "operatorId": string; "at": string })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "ops.incidents.post": {
+    params: undefined;
+    query: undefined;
+    body: { "institutionId": string | null; "alarmId": string | null; "state": "investigating" | "identified" | "monitoring"; "note": string; "publicMessage": string | null };
+    success: { status: 200; body: { "incidentId": string; "institutionId": string | null; "alarmId": string | null; "state": "investigating" | "identified" | "monitoring" | "resolved"; "publicMessage": string | null; "openedAt": string; "updatedAt": string; "resolvedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
   };
   "ops.infrastructure-permissions.get": {
     params: undefined;
@@ -1218,6 +1253,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "status": "ready"; "capabilities": { "database"?: "ok" | "nedostupno" | "nije_konfigurirano"; "storage"?: "ok" | "nedostupno" | "nije_konfigurirano"; "signing"?: "ok" | "nedostupno" | "nije_konfigurirano"; "queue"?: "ok" | "nedostupno" | "nije_konfigurirano" } }; headers: {  } };
     errorCode: "unavailable" | "draining";
+  };
+  "platform.service-notices.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "notices": ({ "incidentId": string; "everyone": boolean; "state": "investigating" | "identified" | "monitoring" | "resolved"; "message": string; "openedAt": string; "updatedAt": string; "resolvedAt": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "platform.status.get": {
     params: undefined;
