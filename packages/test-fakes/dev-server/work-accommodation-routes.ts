@@ -27,13 +27,13 @@ type Mark = Required<Operations["student.accommodation.get"]["success"]["body"]>
 type Kind = Mark["kinds"][number];
 type Signal = Mark["considerations"][number];
 
-const KIND_CONSIDERATIONS: Record<Kind, readonly Signal[]> = {
-  dictation: ["large_insertions", "uniform_rhythm"],
-  screen_reader: ["long_pauses", "many_revisions"],
-  dyslexia: ["long_pauses", "many_revisions"],
-  non_native_language: ["long_pauses", "many_revisions"],
-};
-const KINDS = Object.keys(KIND_CONSIDERATIONS) as Kind[];
+const KIND_CONSIDERATIONS = new Map<Kind, readonly Signal[]>([
+  ["dictation", ["large_insertions", "uniform_rhythm"]],
+  ["screen_reader", ["long_pauses", "many_revisions"]],
+  ["dyslexia", ["long_pauses", "many_revisions"]],
+  ["non_native_language", ["long_pauses", "many_revisions"]],
+]);
+const KINDS = [...KIND_CONSIDERATIONS.keys()];
 const SIGNALS: readonly Signal[] = [
   "large_insertions",
   "uniform_rhythm",
@@ -48,7 +48,7 @@ function markOf(state: State, id: string): Mark {
     marked: true,
     kinds: [...kinds],
     considerations: SIGNALS.filter((signal) =>
-      kinds.some((k) => KIND_CONSIDERATIONS[k]?.includes(signal)),
+      kinds.some((k) => KIND_CONSIDERATIONS.get(k)?.includes(signal)),
     ),
   };
 }
