@@ -3323,6 +3323,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },

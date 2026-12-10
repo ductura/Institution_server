@@ -38,6 +38,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
@@ -629,6 +630,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: ["ops.events.get"],
     routes: () => [
       createOpsEventsRouteFor(NO_OPERATOR_LOG, { actorReader: NO_READER }).contract.id,
+    ],
+  },
+  {
+    call: "createOpsStatusRouteFor(databases.main, {",
+    ids: ["ops.status.get"],
+    routes: () => [
+      createOpsStatusRouteFor(
+        { actorReader: NO_READER },
+        { serverVersion: "0.0.0", release: { tag: null, commit: null, builtAt: null } },
+      ).contract.id,
     ],
   },
   {
@@ -1422,6 +1433,7 @@ describe("routes the entry point mounts itself", () => {
       "ops.sessions-live.get",
       "institution.sessions-live.get",
       "ops.events.get",
+      "ops.status.get",
       "institution.retention.get",
       "work.access.get",
       ...TEACHER_ROSTER_ROUTES,
