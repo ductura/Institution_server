@@ -2142,6 +2142,20 @@ export const hr = {
     afterDeadline: "nakon roka",
     sheet: "Stanje predaja",
   },
+  // NF-S-EVID-IZVOZ-SRV: the notice file of the student's evidence export
+  // (server/evidence/evidence-export, procitaj-me.txt), one paragraph each.
+  evidenceExport: {
+    notSubmission:
+      "Ovo nije predaja. Datoteka sadrži zapis Vašeg rada do zadnje revizije koju je poslužitelj potvrdio. Rad se predaje samo u aplikaciji.",
+    integrity:
+      "Potpisi i otisci (SHA-256) pokazuju samo da zapis nije mijenjan otkad ga je poslužitelj primio. Ne pokazuju tko je tekst napisao.",
+    times:
+      "Vrijeme svakog odsječka zapisano je na minutu. Vrijeme na uređaju i vrijeme primitka na poslužitelju zapisani su odvojeno, pa ono što je napisano bez mreže ostaje tako označeno.",
+    contents:
+      "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda i Vaša objašnjenja događaja. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
+    check:
+      "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
+  },
 } as const;
 
 /** A text table with the keys of `hr`, any text in place of each Croatian one. */

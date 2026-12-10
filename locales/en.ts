@@ -2157,6 +2157,18 @@ const en = {
     afterDeadline: "after the deadline",
     sheet: "Submission states",
   },
+  evidenceExport: {
+    notSubmission:
+      "This is not a submission. The file holds the record of your work up to the last revision the server confirmed. A work is submitted only in the application.",
+    integrity:
+      "The signatures and hashes (SHA-256) show only that the record has not been changed since the server received it. They do not show who wrote the text.",
+    times:
+      "The time of each segment is recorded to the minute. The time on the device and the time the server received it are recorded separately, so what was written without a network stays marked as such.",
+    contents:
+      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys and your explanations of events. The time of a single change and your own history of the work are not in the record.",
+    check:
+      "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
+  },
 } as const satisfies Messages;
 
 export const messagesEn: Messages = en;
