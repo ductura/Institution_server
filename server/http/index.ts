@@ -82,6 +82,11 @@ export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export { createPilotMetricsRouteFor } from "./pilot-metrics/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
+export {
+  createInfrastructurePermissionRoutes,
+  createInfrastructurePermissionRoutesFor,
+} from "./infrastructure-permission/index.ts";
+export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
@@ -108,6 +113,7 @@ export {
 } from "./faculty-exam-terms/index.ts";
 export { createFacultyExamTermProposalRoutesFor } from "./faculty-exam-term-proposals/index.ts";
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
+export { createProfilePresenceRoutesFor } from "./profile-presence/index.ts";
 export { addinReceptionMounted, createAddinLinkRoutesFor } from "./addin-link/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
@@ -472,6 +478,10 @@ export { createIsvuSyncRoute, createIsvuSyncRouteFor } from "./isvu-sync.ts";
 export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.ts";
 export { createStudentMyAssignmentsRouteFor } from "./student-my-assignments.ts";
 export { createStudentCoursePageRoute, createStudentCoursePageRouteFor } from "./student/index.ts";
+export {
+  createCourseWeeklyPlanRoutes,
+  createCourseWeeklyPlanRoutesFor,
+} from "./course-weekly-plan/index.ts";
 export {
   createTeacherCoursePassingRulesRoutes,
   createTeacherCoursePassingRulesRoutesFor,

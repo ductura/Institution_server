@@ -432,6 +432,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2063",
   },
+  // SRV-STANJE: the presence of the signed-in person; Ductus has no such route.
+  "app/api/profile/presence/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064",
+  },
   // SRV-1403 (M1.3, DAN-304): the caller's own staff affiliation; Ductus has no such route.
   "app/api/me/staff-affiliation/route.ts": {
     methods: ["GET"],
@@ -965,6 +970,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7569271017",
   },
+  // SRV-DOPUSTENJE-INFRA (Daniel 10. 12. 2026.): the permission infrastructure,
+  // granted and revoked by the operator, and the holder's check; no Ductus route.
+  "app/api/ops/infrastructure-permissions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
+  "app/api/ops/infrastructure-permissions/revocations/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
+  "app/api/infrastructure/permission/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
   // SRV-1906 (plan P-D6): the operator's pilot numbers; no Ductus route.
   "app/api/ops/pilot-metrics/route.ts": {
     methods: ["GET"],
@@ -979,6 +998,16 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/sessions/live/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
+  },
+  // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
+  // switch, read by anyone and switched by an operator; no Ductus route.
+  "app/api/app-state/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592320079",
+  },
+  "app/api/ops/app-state/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592320079",
   },
   // NF-O-VERZIJA-SRV (Ductus#2064): the operator's read of the build and its
   // release; no Ductus route.
@@ -1224,6 +1253,31 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7464877770",
   },
+  // NF-KOL-TJEDNI-SRV (Ductus#2064 c.7592495000; Daniel 7 Dec 2026): the weekly plan of a course; Ductus has no such routes.
+  "app/api/teacher/courses/[courseId]/weekly-plan/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/weeks/[weekNumber]/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/weeks/[weekNumber]/materials/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/student/courses/[courseId]/weekly-plan/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",
@@ -1305,6 +1359,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/milestone-versions/compare/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7529235211",
+  },
+  // PROC-META-SRV cinjenice-metapodataka-uvoza (Daniel 8. 12. 2026., Ductus#2064 c.7588747530): the facts an uploaded version states about itself; Ductus has no such route.
+  "app/api/works/[documentId]/milestone-versions/[versionId]/file-facts/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7588747530",
   },
   // F4-PM2-R21-SRV (M8.11, D-198 t. 1; Ductus#2063 c.7261317666): the providers of a cloud import and whether each is on; Ductus has no such route.
   "app/api/cloud-imports/providers/route.ts": {

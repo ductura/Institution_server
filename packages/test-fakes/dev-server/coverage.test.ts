@@ -154,6 +154,21 @@ const SEAL_NOTE: Step = {
   headers: ORIGIN,
   body: { sealed: { v: 1, keyId: NOTE_KEY_ID, iv: B64(7, 12), ct: B64(8, 1296) } },
 };
+// KOL-TJEDNI-SRV: an invented one-page pdf (only its first bytes matter to the fake) in week 2.
+const WEEK_PDF = {
+  kind: "presentation",
+  title: "Izmišljena predavanja",
+  fileName: "uvod.pdf",
+  fileBase64: Buffer.from("%PDF-1.4\nizmisljeni sadrzaj").toString("base64"),
+  url: null,
+};
+const WEEK_PDF_STEP: Step = {
+  path: `/api/v1/teacher/courses/${IDS.course}/weekly-plan/weeks/2/materials`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: WEEK_PDF,
+};
+const WEEK_MATERIAL = "c7000000-0000-4000-8000-000000000001";
 const ADD_TASK: Step = {
   path: `/api/v1/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/tasks`,
   as: "nastavnik",
@@ -1655,6 +1670,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { pins: [{ href: "/kolegiji", label: "Kolegiji" }] },
     },
   },
+  // SRV-STANJE: the presence of the signed-in person.
+  "profile.presence.get": { request: { path: "/api/v1/profile/presence", as: "student" } },
+  "profile.presence.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/profile/presence",
+      as: "student",
+      headers: ORIGIN,
+      body: { status: "busy" },
+    },
+  },
   "profile.isvu-sync.get": { request: { path: "/api/v1/me/isvu-sync", as: "student" } },
   "profile.me.get": { request: { path: "/api/v1/me", as: "administrator" } },
   "profile.staff-affiliation.get": {
@@ -1728,6 +1754,52 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         partialValidity: null,
         gradeScale: [],
       },
+    },
+  },
+  "teacher.course-weekly-plan.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/weekly-plan`, as: "nastavnik" },
+  },
+  "teacher.course-week.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/weekly-plan/weeks/2`,
+      method: "PUT",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        title: "Izmišljeni uvod",
+        startsOn: "2026-10-12",
+        note: null,
+        assignmentIds: [IDS.assignment],
+      },
+    },
+  },
+  "teacher.course-week-materials.post": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/weekly-plan/weeks/2/materials`,
+      method: "POST",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: WEEK_PDF,
+    },
+  },
+  "teacher.course-week-materials.delete": {
+    before: [WEEK_PDF_STEP],
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/weekly-plan/materials/${WEEK_MATERIAL}`,
+      method: "DELETE",
+      as: "nastavnik",
+      headers: ORIGIN,
+    },
+  },
+  "student.course-weekly-plan.get": {
+    before: [WEEK_PDF_STEP],
+    request: { path: `/api/v1/student/courses/${IDS.course}/weekly-plan`, as: "student" },
+  },
+  "course.weekly-plan-material.get": {
+    before: [WEEK_PDF_STEP],
+    request: {
+      path: `/api/v1/courses/${IDS.course}/weekly-plan/materials/${WEEK_MATERIAL}`,
+      as: "student",
     },
   },
   "student.course.get": {
@@ -2075,6 +2147,37 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
       body: { confirm: true },
     },
+  },
+  // SRV-DOPUSTENJE-INFRA: an administrator stands in for the operator and is the account granted.
+  "ops.infrastructure-permissions.get": {
+    request: { path: "/api/v1/ops/infrastructure-permissions", as: "administrator" },
+  },
+  "ops.infrastructure-permissions.post": {
+    request: {
+      path: "/api/v1/ops/infrastructure-permissions",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { userId: IDS.operator },
+    },
+  },
+  "ops.infrastructure-revocations.post": {
+    request: {
+      path: "/api/v1/ops/infrastructure-permissions/revocations",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { userId: IDS.operator },
+    },
+  },
+  "infrastructure.permission.get": {
+    before: [
+      {
+        path: "/api/v1/ops/infrastructure-permissions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { userId: IDS.operator },
+      },
+    ],
+    request: { path: "/api/v1/infrastructure/permission", as: "operater" },
   },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {
@@ -3001,6 +3104,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  // PROC-META-SRV: the teacher reads the facts of a version sent for review.
+  "work.milestone-versions.file-facts.get": {
+    before: [POST_MILESTONE_VERSION, confirmMilestoneVersion(1), shareMilestoneVersion(1)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/milestone-versions/${milestoneVersion(1).versionId}/file-facts`,
+      as: "nastavnik",
+    },
+  },
   // UVOZ-DOCX-FUSNOTE-SRV: the same file read as document v4 for review.
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
   "work.imports.get": {
@@ -3350,6 +3461,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "platform.app-state.get": { request: { path: "/api/v1/app-state" } },
+  "ops.app-state.get": { request: { path: "/api/v1/ops/app-state", as: "administrator" } },
+  "ops.app-state.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/ops/app-state",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { state: "stopped", reason: "Planirano održavanje", message: "Vraćamo se uskoro." },
+    },
+  },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {

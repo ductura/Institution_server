@@ -1,6 +1,11 @@
 import { Type } from "@sinclair/typebox";
 
-import { MAX_IMPORT_RAW_BYTES, SHA256_HEX_PATTERN, UUID_V4_PATTERN } from "../import/index.ts";
+import {
+  ImportFileFactsV1,
+  MAX_IMPORT_RAW_BYTES,
+  SHA256_HEX_PATTERN,
+  UUID_V4_PATTERN,
+} from "../import/index.ts";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { ImportContentV2 } from "./import.ts";
@@ -231,10 +236,39 @@ export const workMilestoneVersionsCompareGet = defineRoute({
   ],
 });
 
+// PROC-META-SRV cinjenice-metapodataka-uvoza (Daniel 8. 12. 2026., c.7529298726; Ustav v1.13
+// C-14 t. 1, C-45, N-1; contract docs/contracts/import-file-facts-v1.md, migration
+// 20261221870000_milestone_version_file_facts.sql): the technical facts an uploaded version
+// states about itself, apart from the report "Podrijetlo teksta" and from the manifest.
+export const workMilestoneVersionsFileFactsGet = defineRoute({
+  id: "work.milestone-versions.file-facts.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/milestone-versions/{versionId}/file-facts",
+  inventory: "app/api/works/[documentId]/milestone-versions/[versionId]/file-facts/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The technical facts an uploaded version of a work states about itself, exactly as the file states them (statedBy file: they may be wrong or altered, C-45): createdAt and modifiedAt to the minute (with Z when the file gave a time zone), editingMinutes and revisionCount, application (one name of a closed list or other) and applicationVersion, trackedChangeCount and rsidCount (DOCX only; a number, never an rsid value). Each is null when the file does not state it. Never a person's name, an e-mail or the file name. No fact is proof of a tool or of authorship and none is a score, threshold, colour, percentage or mark (N-1, C-6 to C-9). The student owner reads them for every own version, also before confirming or sending it; a teacher of the assignment only for a version sent for review, with the same fields (C-4). Off by default per institution until the legal opinion and the DPIA: then, and for a version without facts, another's, an unknown or a malformed work or version, the answer is the same 404.",
+  request: { params: closed({ documentId: WorkId, versionId: VersionId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the facts the file states about itself",
+      body: closed({
+        versionId: VersionId,
+        source: Type.Literal("import"),
+        statedBy: Type.Literal("file"),
+        facts: ImportFileFactsV1,
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const milestoneVersionRoutes = [
   workMilestoneVersionsPost,
   workMilestoneVersionsConfirmPost,
   workMilestoneVersionsSharePost,
   workMilestoneVersionsGet,
   workMilestoneVersionsCompareGet,
+  workMilestoneVersionsFileFactsGet,
 ] as const;

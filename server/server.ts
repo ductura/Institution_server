@@ -41,6 +41,7 @@ import {
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
+  createCourseWeeklyPlanRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentSubmissionRoutesFor,
@@ -117,6 +118,8 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
+  createInfrastructurePermissionRoutesFor,
+  createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
@@ -130,6 +133,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePresenceRoutesFor,
   addinReceptionMounted,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
@@ -470,6 +474,7 @@ async function main(): Promise<void> {
       createStudentMyAssignmentsRouteFor(databases.main),
       createStudentCoursePageRouteFor(databases.main),
       ...createTeacherCoursePassingRulesRoutesFor(databases.main),
+      ...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd()),
       createStudentAssignmentsProgressRouteFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
@@ -759,6 +764,22 @@ async function main(): Promise<void> {
         caches: [{ cache: "session_idle_limits", clear: () => idleMinutesFor.clear() }],
         ...(logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {}),
       }),
+      // SRV-DOPUSTENJE-INFRA: the permission infrastructure, granted and
+      // revoked by the operator behind step 8 and logged in the database;
+      // each change is also logged as operator.infrastructure_permission_changed
+      // when the logs database is set. The holder's check is a signed-in route.
+      ...createInfrastructurePermissionRoutesFor(
+        databases.main,
+        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
+      ),
+      // SRV-STANJE-APP: the application switch. Anyone reads the state (no
+      // session, kept 5 s per process); the operator switches it behind step 8,
+      // with a reason, each switch a row of the log in the database and, when
+      // the logs database is set, the log event operator.app_state_changed.
+      ...createAppStateRoutesFor(
+        databases.main,
+        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
+      ),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.
@@ -771,6 +792,7 @@ async function main(): Promise<void> {
       // SRV-ROK-PRIJEDLOZI: exam term proposals loaded from a calendar document, confirmed with one click or rejected.
       ...createFacultyExamTermProposalRoutesFor(databases.main),
       ...createMePinsRoutesFor(databases.main),
+      ...createProfilePresenceRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only
       // with invented data until the legal opinion and the DPIA: on in local, CI and
       // staging builds, off (404, no database) in production.

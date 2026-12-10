@@ -328,6 +328,7 @@ export function createImportRoutesFor(main: { withActor: WithActor }): Route[] {
 export {
   createMilestoneVersionCompareRoute,
   createMilestoneVersionConfirmRoute,
+  createMilestoneVersionFileFactsRoute,
   createMilestoneVersionListRoute,
   createMilestoneVersionPostRoute,
   createMilestoneVersionRoutesFor,

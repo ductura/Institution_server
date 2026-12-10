@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7483);
+SELECT plan(7797);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -256,6 +256,8 @@ SELECT bag_eq(
         'course_assistant_setting',
         -- KOL-SRV-MODEL: the course page (metadata, hours, rules); cells in this file and 323-course-page.sql.
         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
+        -- NF-KOL-TJEDNI-SRV: the weekly plan of a course; cells in this file and 334-course-weekly-plan.sql.
+        'course_week', 'course_week_material', 'course_week_assignment',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
@@ -445,6 +447,9 @@ SELECT bag_eq(
     'course_assessment: course_assessment_owner ALL to ductus_identity',
     'course_assessment_element: course_assessment_element_owner ALL to ductus_identity',
     'course_grade_band: course_grade_band_owner ALL to ductus_identity',
+    'course_week: course_week_owner ALL to ductus_identity',
+    'course_week_material: course_week_material_owner ALL to ductus_identity',
+    'course_week_assignment: course_week_assignment_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
@@ -823,6 +828,13 @@ SELECT bag_eq(
     'course_passing_rules_of(p_course_id uuid)',
     'course_rules_editor(p_course_id uuid) definer app',
     'set_course_passing_rules(p_course_id uuid, p_rules jsonb) definer app',
+    -- NF-KOL-TJEDNI-SRV: the weekly plan of a course (334).
+    'course_weekly_plan_of(p_course_id uuid)',
+    'course_weekly_plan(p_course_id uuid) definer app',
+    'set_course_week(p_course_id uuid, p_week_number integer, p_title text, p_starts_on date, p_note text, p_assignment_ids uuid[]) definer app',
+    'add_course_week_material(p_course_id uuid, p_week_number integer, p_kind text, p_title text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_link_url text) definer app',
+    'remove_course_week_material(p_course_id uuid, p_material_id uuid) definer app',
+    'read_course_week_material(p_course_id uuid, p_material_id uuid) definer app',
     'is_declaration_question(p_text text)',
     'declaration_question_of(p_assignment_id uuid)',
     'declaration_question_setting(p_assignment_id uuid) definer app',
@@ -1514,6 +1526,36 @@ FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- SRV-DOPUSTENJE-INFRA: the permission "infrastructure". Only the web role
+-- executes the five RPCs, the helpers are the owner's alone. No account of
+-- this file is an operator and none holds a grant, so every account with a
+-- session gets ZD403 (the administrators too), without a session ZD401. The
+-- operator, the grants, the log and the tables are in
+-- 334-infrastructure-permission.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_infrastructure_grant(uuid)', 'app.operator_infrastructure_revoke(uuid)',
+       'app.operator_infrastructure_holders(integer)', 'app.operator_infrastructure_events(integer)',
+       'app.my_infrastructure_permission()',
+       'identity.infrastructure_operator()', 'identity.infrastructure_eligible(uuid,uuid)',
+       'identity.infrastructure_viewer()', 'identity.infrastructure_permission_guard()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+       AND NOT (r.rolname = 'ductus_app' AND f LIKE 'app.%') $$,
+  'SRV-DOPUSTENJE-INFRA: only ductus_app executes the five RPCs, the helpers are private to their owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql), CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('SRV-DOPUSTENJE-INFRA: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_infrastructure_grant', $$ SELECT count(*)::text FROM app.operator_infrastructure_grant({boris}) $$),
+  ('app.operator_infrastructure_revoke', $$ SELECT count(*)::text FROM app.operator_infrastructure_revoke({boris}) $$),
+  ('app.operator_infrastructure_holders', $$ SELECT count(*)::text FROM app.operator_infrastructure_holders(10) $$),
+  ('app.operator_infrastructure_events', $$ SELECT count(*)::text FROM app.operator_infrastructure_events(10) $$),
+  ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
 -- three RPCs, the helpers are the owner's alone. No account of this file holds
 -- a network engineer appointment, so only the confirmed administrators (Iva,
@@ -1567,6 +1609,37 @@ FROM (VALUES
 SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
                                     (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('iva')))),
   '1', 'MI-ALATI-SRV: the administrator finishes its own run');
+-- SRV-STANJE-APP: the application switch. Only the web role executes the
+-- three RPCs, the helpers are the owner's alone. Anyone reads the state, no
+-- session needed; only an operator (identity.platform_operator: Petra, made
+-- one above) switches it and reads its log, every other account ZD403,
+-- without a session ZD401. Shapes, the log and its layers are in
+-- 333-app-state.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.app_state()', 'app.set_app_state(text,text,text)', 'app.app_state_changes()',
+       'identity.app_state_operator()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-STANJE-APP: only ductus_app and the owner execute the switch'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT state FROM app.app_state()'), 'running',
+  format('SRV-STANJE-APP: %s reads the state of the application', c.actor))
+FROM (VALUES ('anon'), ('closed'), ('ana'), ('iva')) AS c (actor);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.set_app_state('stopped', 'matrix check', NULL) $$), c.result,
+  format('SRV-STANJE-APP: %s stops the application: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated'),
+  ('petra', '1')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.app_state_changes()'), c.result,
+  format('SRV-STANJE-APP: %s reads the log of the switch: %s', c.actor, c.result))
+FROM (VALUES
+  ('petra', '1'), ('iva', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-1304 (plan M10.2, M10.7): the dry run of the data classes. Only the web
 -- role executes it, with no institution from the caller; only the administrator
 -- of the session's institution gets
@@ -2742,6 +2815,66 @@ FROM (VALUES
   ('petra', 'k3', 'false')
 ) AS c (actor, course, result);
 
+-- 1i2d. NF-KOL-TJEDNI-SRV: the weekly plan of a course (institution.course_week,
+-- course_week_material, course_week_assignment) only through its definers. An open student member,
+-- the holder or a team member of the course reads it, within their institution; anyone else is
+-- ZD404. Only the holder or a teacher of the course itself writes; anyone else of the institution
+-- is ZD403, a course outside it ZD404. The rest is in 334-course-weekly-plan.sql.
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format('SELECT relation FROM institution.course_weekly_plan({%s})', c.course)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s reads the weekly plan of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('ana', 'k1', 'student'), ('dora', 'k1', 'student'), ('vesna', 'k1', 'teacher'), ('marko', 'k1', 'ZD404'),
+  ('iva', 'k1', 'ZD404'), ('boris', 'k1', 'ZD404'), ('nina', 'k1', 'ZD404'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD404'), ('ana', 'k3', 'ZD404'),
+  ('tomo', 'k3', 'student'), ('petra', 'k3', 'teacher'), ('vesna', 'nobody', 'ZD404')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT institution.set_course_week({%s}, 60, NULL, NULL, NULL, ''{}'')::text', c.course)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s writes a week of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'true'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('vesna', 'nobody', 'ZD404'),
+  ('petra', 'k3', 'true'), ('vesna', 'k1', 'false')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format($q$ SELECT (institution.add_course_week_material({%s}, 60, 'literature',
+      'Izmišljeni članak', NULL, NULL, NULL, NULL, NULL, 'https://izmisljeno.example.invalid/clanak') IS NOT NULL)::text $q$,
+      c.course)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s adds a material to %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'true'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('petra', 'k3', 'true')
+) AS c (actor, course, result);
+-- A stored file of K1's week 60, written as the owner (the server stores bytes before the row).
+INSERT INTO ref VALUES ('wm1', '00000000-0000-4000-8000-00000000f0a1');
+INSERT INTO institution.course_week_material
+  (id, institution_id, course_id, week_id, kind, title, file_name, media_type, byte_size, sha256, storage_ref, added_by)
+SELECT pg_temp.id('wm1'), w.institution_id, w.course_id, w.id, 'presentation', 'Predavanje', 'predavanje.pdf',
+       'application/pdf', 10, repeat('a', 64), '00000000-0000-4000-8000-00000000f0a1', pg_temp.id('vesna')
+  FROM institution.course_week w WHERE w.course_id = pg_temp.id('k1') AND w.week_number = 60;
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT sha256 FROM institution.read_course_week_material({%s}, {%s})', c.course, c.material)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s reads file %s of %s: %s', c.actor, c.material, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'wm1', repeat('a', 64)), ('ana', 'k1', 'wm1', repeat('a', 64)), ('dora', 'k1', 'wm1', repeat('a', 64)),
+  ('marko', 'k1', 'wm1', 'ZD404'), ('boris', 'k1', 'wm1', 'ZD404'), ('tomo', 'k1', 'wm1', 'ZD404'),
+  ('tomo', 'k3', 'wm1', 'ZD404'), ('anon', 'k1', 'wm1', 'ZD401')
+) AS c (actor, course, material, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT institution.remove_course_week_material({%s}, {%s})::text', c.course, c.material)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s removes material %s of %s: %s', c.actor, c.material, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'z1', 'ZD404'), ('ana', 'k1', 'wm1', 'ZD403'), ('marko', 'k1', 'wm1', 'ZD403'),
+  ('tomo', 'k1', 'wm1', 'ZD404'), ('petra', 'k3', 'wm1', 'ZD404'), ('anon', 'k1', 'wm1', 'ZD401'),
+  ('vesna', 'k1', 'wm1', ''), ('vesna', 'k1', 'wm1', 'ZD404')
+) AS c (actor, course, material, result);
+
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment
 -- (institution.assignment.document_kind, evidence.document.document_kind).
 -- Read like the rest of the assignment, written by nobody at runtime; a
@@ -3182,13 +3315,14 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
                         'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
                         'course_assistant_setting', 'notification_muted_kinds',
-                        'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band'])
+                        'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
+                        'course_week', 'course_week_material', 'course_week_assignment'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -3775,6 +3909,22 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 8b2. 334-user-presence.sql (SRV-STANJE): the presence is each person's own.
+-- Every signed-in person reads and sets only their own, so each reads none
+-- first and then keeps one state; without a session ZD401.
+SELECT is(pg_temp.ask(a.actor, 'SELECT coalesce(identity.my_presence(), ''none'')'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'none' END,
+  format('F4S-PRISTUP: identity.my_presence, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, $$ SELECT identity.set_my_presence('busy') $$),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'busy' END,
+  format('F4S-PRISTUP: identity.set_my_presence, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8c. 312-comment-confirmation.sql: Vesna's resolved must thread on Ana's
 -- work. Only the teacher of the work passes the relation; the student owner
 -- is refused, anybody else reads the thread as missing. Vesna sends it back
@@ -3864,6 +4014,11 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- SRV-DOPUSTENJE-INFRA: the operator, every grant and log case and the holder's check are in
+  -- 334-infrastructure-permission.sql; the refusals of every other account are above.
+  ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
+  ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
+  ('app.my_infrastructure_permission()'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
@@ -3973,6 +4128,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.prepare_milestone_version(text,uuid,uuid,text,integer,text,text)'),
   ('collaboration.confirm_milestone_version(text,uuid,uuid,text)'), ('collaboration.share_milestone_version(text,uuid,uuid)'),
   ('collaboration.list_milestone_versions(text)'), ('collaboration.read_milestone_version_pair(text,uuid,uuid)'),
+  -- PROC-META-SRV: cells in 332-milestone-file-facts.sql.
+  ('collaboration.milestone_file_facts_enabled(text)'), ('collaboration.read_milestone_version_file_facts(text,uuid)'),
+  ('collaboration.record_milestone_version_file_facts(text,uuid,text,text,integer,integer,text,text,integer,integer)'),
   ('collaboration.create_comment(text,text,jsonb)'),
   ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
   ('collaboration.create_comment_template(text,text,text)'),

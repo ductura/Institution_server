@@ -98,6 +98,7 @@ import {
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
+  createCourseWeeklyPlanRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
@@ -149,6 +150,8 @@ import {
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
+  createInfrastructurePermissionRoutesFor,
+  createAppStateRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
@@ -157,6 +160,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePresenceRoutesFor,
   createAddinLinkRoutesFor,
   ADDIN_ROUTES,
   createAssistantSettingRouteFor,
@@ -829,6 +833,13 @@ const SESSION_ROUTES = {
   "work.milestone-versions.compare.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/milestone-versions/compare?from=${IMPORT_ID}&to=${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  // PROC-META-SRV: the file facts of a version of a work the caller has no part in are 404.
+  "work.milestone-versions.file-facts.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/${IMPORT_ID}/file-facts`,
     body: () => undefined,
     live: 404,
   },
@@ -2189,6 +2200,54 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  // NF-KOL-TJEDNI-SRV: a live session that is no teacher or student of such a course gets 404.
+  "teacher.course-weekly-plan.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-week.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/weeks/1`,
+    body: () => ({
+      title: "Uvod u ekologiju grada",
+      startsOn: "2026-10-05",
+      note: null,
+      assignmentIds: [],
+    }),
+    live: 404,
+  },
+  "teacher.course-week-materials.post": {
+    method: "POST",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/weeks/1/materials`,
+    body: () => ({
+      kind: "literature",
+      title: "Izmišljeni članak o kompostiranju",
+      fileName: null,
+      fileBase64: null,
+      url: "https://izmisljeno.example.invalid/clanak",
+    }),
+    live: 404,
+  },
+  "teacher.course-week-materials.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/materials/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.course-weekly-plan.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}/weekly-plan`,
+    body: () => undefined,
+    live: 404,
+  },
+  "course.weekly-plan-material.get": {
+    method: "GET",
+    path: `/api/v1/courses/${randomUUID()}/weekly-plan/materials/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-IZJAVA-PITANJE: a live session that teaches no such assignment gets 404 and changes nothing.
   "teacher.declaration-question.get": {
     method: "GET",
@@ -2376,6 +2435,21 @@ const SESSION_ROUTES = {
     method: "GET",
     path: "/api/v1/institution/sessions/live",
     body: () => undefined,
+    live: 403,
+  },
+  // SRV-STANJE-APP: step 8 lets every account through here, but the database
+  // itself checks the operator (identity.platform_operator) and the actor is
+  // not on it, so a live session is 403 and the old cookie still 401.
+  "ops.app-state.get": {
+    method: "GET",
+    path: "/api/v1/ops/app-state",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.app-state.put": {
+    method: "PUT",
+    path: "/api/v1/ops/app-state",
+    body: () => ({ state: "stopped", reason: "Provjera odjave." }),
     live: 403,
   },
   // DAN-843-2: the log is an empty stub (MOUNTED below); the route asks the
@@ -2690,6 +2764,19 @@ const SESSION_ROUTES = {
     body: () => ({ pins: [{ href: "/kolegiji", label: "Kolegiji" }] }),
     live: 200,
   },
+  // SRV-STANJE: the presence of the signed-in person, the account's own.
+  "profile.presence.get": {
+    method: "GET",
+    path: "/api/v1/profile/presence",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.presence.put": {
+    method: "PUT",
+    path: "/api/v1/profile/presence",
+    body: () => ({ status: "busy" }),
+    live: 200,
+  },
   // Ductus#2028 c.6993786629 §3.3: the signed-in account; it only reads.
   "profile.me.get": {
     method: "GET",
@@ -2890,6 +2977,30 @@ const SESSION_ROUTES = {
   "support.problem-report-status.post": {
     path: "/api/v1/problem-reports/PR-0A1B2C3D4E/status",
     body: () => ({ status: "resolved" }),
+    live: 403,
+  },
+  // SRV-DOPUSTENJE-INFRA: a live session that is no operator lists, grants and
+  // revokes nothing, and without a grant in force the holder's check is 403.
+  "ops.infrastructure-permissions.get": {
+    method: "GET",
+    path: "/api/v1/ops/infrastructure-permissions",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.infrastructure-permissions.post": {
+    path: "/api/v1/ops/infrastructure-permissions",
+    body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
+  "ops.infrastructure-revocations.post": {
+    path: "/api/v1/ops/infrastructure-permissions/revocations",
+    body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
+  "infrastructure.permission.get": {
+    method: "GET",
+    path: "/api/v1/infrastructure/permission",
+    body: () => undefined,
     live: 403,
   },
   // MI-ALATI-SRV: a live session without a network engineer appointment
@@ -3640,6 +3751,7 @@ const FACTORIES = [
   "createStudentMyAssignmentsRouteFor",
   "createStudentCoursePageRouteFor",
   "createTeacherCoursePassingRulesRoutesFor",
+  "createCourseWeeklyPlanRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
@@ -3793,12 +3905,15 @@ const FACTORIES = [
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
+  "createInfrastructurePermissionRoutesFor",
+  "createAppStateRoutesFor",
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
+  "createProfilePresenceRoutesFor",
   "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
@@ -3849,6 +3964,7 @@ const MOUNTED = [
   createStudentMyAssignmentsRouteFor(databases.main),
   createStudentCoursePageRouteFor(databases.main),
   ...createTeacherCoursePassingRulesRoutesFor(databases.main),
+  ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
@@ -4010,12 +4126,17 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
+  // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
+  ...createInfrastructurePermissionRoutesFor(databases.main),
+  // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
+  ...createAppStateRoutesFor(databases.main),
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
+  ...createProfilePresenceRoutesFor(databases.main),
   // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
   ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
   createAssistantSettingRouteFor(databases.main),
@@ -4220,6 +4341,7 @@ afterAll(async () => {
   for (const table of [
     "user_preference",
     "user_pins",
+    "user_presence",
     "problem_report",
     "person_name",
     "teacher_eligibility",
@@ -4306,6 +4428,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-report-status.post" ||
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
+        id === "infrastructure.permission.get" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||
         id === "course.aggregate.get" ||
@@ -4325,6 +4448,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
         id.startsWith("me.pins.") ||
+        id.startsWith("profile.presence.") ||
+        // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
+        id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-")

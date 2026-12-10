@@ -25,6 +25,7 @@ import {
   institutionBrandingRoutes,
   pilotMetricsGet,
   sessionsLiveRoutes,
+  appStateRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -40,6 +41,7 @@ import {
   platformRoutes,
   profileRoutes,
   mePinsRoutes,
+  profilePresenceRoutes,
   staffAffiliationRoutes,
   isvuSyncRoutes,
   projectionRoutes,
@@ -129,6 +131,7 @@ import {
   teacherNotesRoutes,
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
+  courseWeeklyPlanRoutes,
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
@@ -147,6 +150,7 @@ import {
   practiceJournalRoutes,
   addinLinkRoutes,
   networkToolsRoutes,
+  infrastructurePermissionRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -171,6 +175,15 @@ export {
   networkToolsGet,
   RUNNABLE_NETWORK_TOOLS,
 } from "./routes/index.ts";
+// SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
+export {
+  INFRASTRUCTURE_PERMISSION,
+  INFRASTRUCTURE_PERMISSIONS_PAGE,
+  infrastructurePermissionGet,
+  opsInfrastructurePermissionsGet,
+  opsInfrastructurePermissionsPost,
+  opsInfrastructureRevocationsPost,
+} from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
   ADDIN_RECORDS_LIST_MAX,
@@ -190,6 +203,8 @@ export {
   MePins,
   mePinsGet,
   mePinsPut,
+  PRESENCE_STATUSES,
+  ProfilePresence,
   PIN_HREF_MAX_LENGTH,
   PIN_HREF_PATTERN,
   PIN_LABEL_PATTERN,
@@ -197,6 +212,18 @@ export {
   PINS_MAX_ITEMS,
 } from "./routes/index.ts";
 export { courseAggregateGet, CourseAggregateParams, type CourseAggregate } from "./routes/index.ts";
+// NF-KOL-TJEDNI-SRV: the weekly plan of a course.
+export {
+  COURSE_WEEK_MATERIAL_MAX_BYTES,
+  COURSE_WEEK_MATERIAL_TYPES,
+  courseWeeklyPlanMaterialGet,
+  courseWeeklyPlanRoutes,
+  studentCourseWeeklyPlanGet,
+  teacherCourseWeekMaterialDelete,
+  teacherCourseWeekMaterialPost,
+  teacherCourseWeekPut,
+  teacherCourseWeeklyPlanGet,
+} from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
   workPlanRoutes,
@@ -251,6 +278,22 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsEventsGet, opsStatus } from "./routes/index.ts";
+// SRV-STANJE-APP: the application switch, for server/http/stanje-app.
+export {
+  APP_STATE_CACHE_MS,
+  APP_STATE_CHANGES_PAGE,
+  APP_STATE_MESSAGE_MAX,
+  APP_STATE_REASON_MAX,
+  APP_STATE_REASON_MIN,
+  APP_STATES,
+  AppStateChange,
+  AppStateInput,
+  appStateGet,
+  type AppStateValue,
+  opsAppStateGet,
+  opsAppStatePut,
+  PublicAppState,
+} from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
 export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";
@@ -497,6 +540,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...webauthnRoutes,
   ...profileRoutes,
   ...mePinsRoutes,
+  ...profilePresenceRoutes,
   ...staffAffiliationRoutes,
   ...isvuSyncRoutes,
   ...evidenceRoutes,
@@ -529,6 +573,7 @@ export const ROUTES: readonly RouteContract[] = [
   courseAggregateGet,
   pilotMetricsGet,
   ...sessionsLiveRoutes,
+  ...appStateRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,
@@ -598,6 +643,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherNotesRoutes,
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
+  ...courseWeeklyPlanRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,
@@ -622,6 +668,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...practiceJournalRoutes,
   ...addinLinkRoutes,
   ...networkToolsRoutes,
+  ...infrastructurePermissionRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,

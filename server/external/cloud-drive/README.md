@@ -25,3 +25,7 @@ Ništa trajno. Token i bajtovi verzije postoje samo tijekom poziva.
 ## Što ne smije uvoziti
 
 Ništa iz drugih područja (karta §2); samo `node:crypto` za PKCE. Ne čita okolinu ni globalni `fetch` (`no-network.test.ts`).
+
+## Prekidač ustanove po izvoru (PROC-DRIVE-PREKIDAC-SRV)
+
+Izvor (`google`, `microsoft`) je dostupan samo kad su istodobno ispunjena dva uvjeta: poslužitelj ima OAuth klijenta (`config.ts`) i ustanova je izvor uključila. Zadano je isključeno: ustanova bez datoteke, s neispravnom datotekom ili u produkcijskoj slici (bez `config/`) ne nudi nijedan izvor. Postavka je `config/faculties/<fakultet>/import-sources.json` (`institution-sources.ts`, zatvoren oblik `ductura-import-sources-v1`, čita se jednom pri izgradnji kompozicije); mijenja se kao i prekidač AI-ja (OC-1), samo pregledanim PR-om. HTTP rute (`server/http/cloud-import`) uz to provjeravaju ustanovu sesije; isključen izvor je 503 `cloud_import_disabled`, a `providers` ga vraća kao `enabled: false`. Odjava ostaje dostupna.

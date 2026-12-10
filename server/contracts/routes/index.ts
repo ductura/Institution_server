@@ -39,6 +39,14 @@ export {
   PIN_LABEL_MAX_LENGTH,
   PINS_MAX_ITEMS,
 } from "./me-pins.ts";
+// SRV-STANJE: the presence of the signed-in person.
+export {
+  PRESENCE_STATUSES,
+  ProfilePresence,
+  profilePresenceGet,
+  profilePresencePut,
+  profilePresenceRoutes,
+} from "./profile-presence.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
@@ -117,6 +125,18 @@ export { teacherNotesRoutes } from "./teacher-notes.ts";
 export { studentCoursePageRoutes } from "./student-course-page.ts";
 // KOL-SRV-PRAVILA: the teacher reads and enters the rules of the course page.
 export { teacherCoursePassingRulesRoutes } from "./teacher-course-passing-rules.ts";
+// NF-KOL-TJEDNI-SRV: the weekly plan of a course.
+export {
+  COURSE_WEEK_MATERIAL_MAX_BYTES,
+  COURSE_WEEK_MATERIAL_TYPES,
+  courseWeeklyPlanMaterialGet,
+  courseWeeklyPlanRoutes,
+  studentCourseWeeklyPlanGet,
+  teacherCourseWeekMaterialDelete,
+  teacherCourseWeekMaterialPost,
+  teacherCourseWeekPut,
+  teacherCourseWeeklyPlanGet,
+} from "./course-weekly-plan.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
@@ -505,6 +525,18 @@ export {
   RUNNABLE_NETWORK_TOOLS,
 } from "./network-tools.ts";
 export {
+  INFRASTRUCTURE_PERMISSION,
+  INFRASTRUCTURE_PERMISSION_ACTIONS,
+  INFRASTRUCTURE_PERMISSIONS_PAGE,
+  InfrastructureGrant,
+  InfrastructurePermissionEvent,
+  infrastructurePermissionGet,
+  infrastructurePermissionRoutes,
+  opsInfrastructurePermissionsGet,
+  opsInfrastructurePermissionsPost,
+  opsInfrastructureRevocationsPost,
+} from "./infrastructure-permission.ts";
+export {
   PRACTICE_ENTRIES_MAX,
   PRACTICE_PLACEMENTS_MAX,
   PRACTICE_SIGNOFFS_MAX,
@@ -533,3 +565,20 @@ export {
   peerReviewRoutes,
   studentPeerReviewPost,
 } from "./peer-review.ts";
+// SRV-STANJE-APP: the application switch, read by anyone, switched by an operator.
+export {
+  APP_STATE_CACHE_MS,
+  APP_STATE_CHANGES_PAGE,
+  APP_STATE_MESSAGE_MAX,
+  APP_STATE_REASON_MAX,
+  APP_STATE_REASON_MIN,
+  APP_STATES,
+  AppStateChange,
+  AppStateInput,
+  appStateGet,
+  appStateRoutes,
+  type AppStateValue,
+  opsAppStateGet,
+  opsAppStatePut,
+  PublicAppState,
+} from "./stanje-app.ts";
