@@ -129,6 +129,7 @@ import {
   teacherNotesRoutes,
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
+  courseWeeklyPlanRoutes,
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
@@ -197,6 +198,17 @@ export {
   PINS_MAX_ITEMS,
 } from "./routes/index.ts";
 export { courseAggregateGet, CourseAggregateParams, type CourseAggregate } from "./routes/index.ts";
+// NF-KOL-TJEDNI-SRV: the weekly plan of a course.
+export {
+  COURSE_WEEK_MATERIAL_MAX_BYTES,
+  COURSE_WEEK_MATERIAL_TYPES,
+  courseWeeklyPlanMaterialGet,
+  studentCourseWeeklyPlanGet,
+  teacherCourseWeekMaterialDelete,
+  teacherCourseWeekMaterialPost,
+  teacherCourseWeekPut,
+  teacherCourseWeeklyPlanGet,
+} from "./routes/course-weekly-plan.ts";
 export {
   mentorshipFollowRoutes,
   workPlanRoutes,
@@ -598,6 +610,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherNotesRoutes,
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
+  ...courseWeeklyPlanRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,

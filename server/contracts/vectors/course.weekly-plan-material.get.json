@@ -1,0 +1,125 @@
+{
+  "route": "course.weekly-plan-material.get",
+  "vectors": [
+    {
+      "name": "pdf",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "materialId": "00000000-0000-4000-8000-00000000f001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/pdf",
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-disposition": "attachment; filename=\"predavanje-1.pdf\""
+        },
+        "body": "JVBERi0xLjQKJSBpem1pc2xqZW5pIG1hdGVyaWphbAolJUVPRgo="
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "materialId": "00000000-0000-4000-8000-00000000f001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-001886000001"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "materialId": "00000000-0000-4000-8000-00000000f001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-001886000002"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "materialId": "00000000-0000-4000-8000-00000000dead"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-001886000003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "materialId": "00000000-0000-4000-8000-00000000f001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-001886000004"
+        }
+      }
+    }
+  ]
+}

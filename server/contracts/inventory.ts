@@ -1224,6 +1224,31 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7464877770",
   },
+  // NF-KOL-TJEDNI-SRV (Ductus#2064 c.7592495000; Daniel 7 Dec 2026): the weekly plan of a course; Ductus has no such routes.
+  "app/api/teacher/courses/[courseId]/weekly-plan/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/weeks/[weekNumber]/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/weeks/[weekNumber]/materials/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/teacher/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/student/courses/[courseId]/weekly-plan/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
+  "app/api/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",

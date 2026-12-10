@@ -384,6 +384,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "course.weekly-plan-material.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      (typeof value['materialId'] === 'string') &&
+      value['materialId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
   "evidence.commit-four.post:body": (() => {
   const local0 = /^(?=.*\S)[^\u0000-\u001f\u007f-\u009f]+$/;
   const local1 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
@@ -2571,6 +2581,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "student.course-weekly-plan.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "student.course.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -4027,6 +4045,88 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }),
   "teacher.course-students.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.course-week-materials.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      (typeof value['materialId'] === 'string') &&
+      value['materialId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "teacher.course-week-materials.post:params": (() => {
+  const local0 = /^[1-9][0-9]?$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      (typeof value['weekNumber'] === 'string') &&
+      local0.test(value['weekNumber']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "teacher.course-week-materials.post:body": (() => {
+  const local0 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local1 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local2 = /^[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+  const local3 = /^https:\/\/\S+$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['kind'] === 'presentation')) || ((value['kind'] === 'literature'))) &&
+      (typeof value['title'] === 'string') &&
+      value['title'].length <= 200 &&
+      value['title'].length >= 1 &&
+      local0.test(value['title']) &&
+      (((typeof value['fileName'] === 'string') && value['fileName'].length <= 200 && value['fileName'].length >= 1 && local1.test(value['fileName'])) || ((value['fileName'] === null))) &&
+      (((typeof value['fileBase64'] === 'string') && value['fileBase64'].length <= 13981016 && value['fileBase64'].length >= 4 && local2.test(value['fileBase64'])) || ((value['fileBase64'] === null))) &&
+      (((typeof value['url'] === 'string') && value['url'].length <= 2000 && local3.test(value['url'])) || ((value['url'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 5
+    )
+  }
+  })(),
+  "teacher.course-week.put:params": (() => {
+  const local0 = /^[1-9][0-9]?$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      (typeof value['weekNumber'] === 'string') &&
+      local0.test(value['weekNumber']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "teacher.course-week.put:body": (() => {
+  const local0 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local1 = /^\d{4}-\d{2}-\d{2}$/;
+  const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['title'] === 'string') && value['title'].length <= 200 && value['title'].length >= 1 && local0.test(value['title'])) || ((value['title'] === null))) &&
+      (((typeof value['startsOn'] === 'string') && local1.test(value['startsOn'])) || ((value['startsOn'] === null))) &&
+      (((typeof value['note'] === 'string') && value['note'].length <= 2000 && value['note'].length >= 1 && local2.test(value['note'])) || ((value['note'] === null))) &&
+      Array.isArray(value['assignmentIds']) &&
+      value['assignmentIds'].length <= 20 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local3.test(value)))) { return false }; return true; })(value['assignmentIds']) &&
+      Object.getOwnPropertyNames(value).length === 4
+    )
+  }
+  })(),
+  "teacher.course-weekly-plan.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['courseId'] === 'string') &&

@@ -1,0 +1,213 @@
+{
+  "route": "teacher.course-weekly-plan.get",
+  "vectors": [
+    {
+      "name": "no-weeks",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "weeks": []
+        },
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "name": "plan",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "weeks": [
+            {
+              "weekNumber": 1,
+              "title": "Uvod u ekologiju grada",
+              "startsOn": "2026-10-05",
+              "note": null,
+              "materials": [
+                {
+                  "materialId": "00000000-0000-4000-8000-00000000f001",
+                  "kind": "presentation",
+                  "title": "Predavanje 1",
+                  "fileName": "predavanje-1.pdf",
+                  "mediaType": "application/pdf",
+                  "byteSize": 38,
+                  "url": null,
+                  "addedAt": "2026-10-01T08:00:00.000Z"
+                },
+                {
+                  "materialId": "00000000-0000-4000-8000-00000000f002",
+                  "kind": "literature",
+                  "title": "Izmišljeni članak o kompostiranju",
+                  "fileName": null,
+                  "mediaType": null,
+                  "byteSize": null,
+                  "url": "https://izmisljeno.example.invalid/clanak",
+                  "addedAt": "2026-10-01T08:05:00.000Z"
+                }
+              ],
+              "assignments": [
+                {
+                  "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+                  "title": "Seminarski rad: kućno kompostiranje",
+                  "dueAt": "2026-10-12T21:59:00.000Z"
+                }
+              ]
+            },
+            {
+              "weekNumber": 2,
+              "title": null,
+              "startsOn": null,
+              "note": "Seminar u grupama A i B.",
+              "materials": [],
+              "assignments": []
+            }
+          ]
+        },
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-001881000001"
+        }
+      }
+    },
+    {
+      "name": "not-course-team",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-001881000002"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-001881000003"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-00000000dead"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-001881000004"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-001881000005"
+        }
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7483);
+SELECT plan(7732);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -256,6 +256,8 @@ SELECT bag_eq(
         'course_assistant_setting',
         -- KOL-SRV-MODEL: the course page (metadata, hours, rules); cells in this file and 323-course-page.sql.
         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
+        -- NF-KOL-TJEDNI-SRV: the weekly plan of a course; cells in this file and 333-course-weekly-plan.sql.
+        'course_week', 'course_week_material', 'course_week_assignment',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
@@ -445,6 +447,9 @@ SELECT bag_eq(
     'course_assessment: course_assessment_owner ALL to ductus_identity',
     'course_assessment_element: course_assessment_element_owner ALL to ductus_identity',
     'course_grade_band: course_grade_band_owner ALL to ductus_identity',
+    'course_week: course_week_owner ALL to ductus_identity',
+    'course_week_material: course_week_material_owner ALL to ductus_identity',
+    'course_week_assignment: course_week_assignment_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
@@ -823,6 +828,13 @@ SELECT bag_eq(
     'course_passing_rules_of(p_course_id uuid)',
     'course_rules_editor(p_course_id uuid) definer app',
     'set_course_passing_rules(p_course_id uuid, p_rules jsonb) definer app',
+    -- NF-KOL-TJEDNI-SRV: the weekly plan of a course (333).
+    'course_weekly_plan_of(p_course_id uuid)',
+    'course_weekly_plan(p_course_id uuid) definer app',
+    'set_course_week(p_course_id uuid, p_week_number integer, p_title text, p_starts_on date, p_note text, p_assignment_ids uuid[]) definer app',
+    'add_course_week_material(p_course_id uuid, p_week_number integer, p_kind text, p_title text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_link_url text) definer app',
+    'remove_course_week_material(p_course_id uuid, p_material_id uuid) definer app',
+    'read_course_week_material(p_course_id uuid, p_material_id uuid) definer app',
     'is_declaration_question(p_text text)',
     'declaration_question_of(p_assignment_id uuid)',
     'declaration_question_setting(p_assignment_id uuid) definer app',
@@ -2742,6 +2754,66 @@ FROM (VALUES
   ('petra', 'k3', 'false')
 ) AS c (actor, course, result);
 
+-- 1i2d. NF-KOL-TJEDNI-SRV: the weekly plan of a course (institution.course_week,
+-- course_week_material, course_week_assignment) only through its definers. An open student member,
+-- the holder or a team member of the course reads it, within their institution; anyone else is
+-- ZD404. Only the holder or a teacher of the course itself writes; anyone else of the institution
+-- is ZD403, a course outside it ZD404. The rest is in 333-course-weekly-plan.sql.
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format('SELECT relation FROM institution.course_weekly_plan({%s})', c.course)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s reads the weekly plan of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('ana', 'k1', 'student'), ('dora', 'k1', 'student'), ('vesna', 'k1', 'teacher'), ('marko', 'k1', 'ZD404'),
+  ('iva', 'k1', 'ZD404'), ('boris', 'k1', 'ZD404'), ('nina', 'k1', 'ZD404'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD404'), ('ana', 'k3', 'ZD404'),
+  ('tomo', 'k3', 'student'), ('petra', 'k3', 'teacher'), ('vesna', 'nobody', 'ZD404')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT institution.set_course_week({%s}, 60, NULL, NULL, NULL, ''{}'')::text', c.course)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s writes a week of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'true'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('vesna', 'nobody', 'ZD404'),
+  ('petra', 'k3', 'true'), ('vesna', 'k1', 'false')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format($q$ SELECT (institution.add_course_week_material({%s}, 60, 'literature',
+      'Izmišljeni članak', NULL, NULL, NULL, NULL, NULL, 'https://izmisljeno.example.invalid/clanak') IS NOT NULL)::text $q$,
+      c.course)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s adds a material to %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'true'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('petra', 'k3', 'true')
+) AS c (actor, course, result);
+-- A stored file of K1's week 60, written as the owner (the server stores bytes before the row).
+INSERT INTO ref VALUES ('wm1', '00000000-0000-4000-8000-00000000f0a1');
+INSERT INTO institution.course_week_material
+  (id, institution_id, course_id, week_id, kind, title, file_name, media_type, byte_size, sha256, storage_ref, added_by)
+SELECT pg_temp.id('wm1'), w.institution_id, w.course_id, w.id, 'presentation', 'Predavanje', 'predavanje.pdf',
+       'application/pdf', 10, repeat('a', 64), '00000000-0000-4000-8000-00000000f0a1', pg_temp.id('vesna')
+  FROM institution.course_week w WHERE w.course_id = pg_temp.id('k1') AND w.week_number = 60;
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT sha256 FROM institution.read_course_week_material({%s}, {%s})', c.course, c.material)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s reads file %s of %s: %s', c.actor, c.material, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'wm1', repeat('a', 64)), ('ana', 'k1', 'wm1', repeat('a', 64)), ('dora', 'k1', 'wm1', repeat('a', 64)),
+  ('marko', 'k1', 'wm1', 'ZD404'), ('boris', 'k1', 'wm1', 'ZD404'), ('tomo', 'k1', 'wm1', 'ZD404'),
+  ('tomo', 'k3', 'wm1', 'ZD404'), ('anon', 'k1', 'wm1', 'ZD401')
+) AS c (actor, course, material, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT institution.remove_course_week_material({%s}, {%s})::text', c.course, c.material)), ':', 1),
+  c.result, format('NF-KOL-TJEDNI-SRV: %s removes material %s of %s: %s', c.actor, c.material, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'z1', 'ZD404'), ('ana', 'k1', 'wm1', 'ZD403'), ('marko', 'k1', 'wm1', 'ZD403'),
+  ('tomo', 'k1', 'wm1', 'ZD404'), ('petra', 'k3', 'wm1', 'ZD404'), ('anon', 'k1', 'wm1', 'ZD401'),
+  ('vesna', 'k1', 'wm1', ''), ('vesna', 'k1', 'wm1', 'ZD404')
+) AS c (actor, course, material, result);
+
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment
 -- (institution.assignment.document_kind, evidence.document.document_kind).
 -- Read like the rest of the assignment, written by nobody at runtime; a
@@ -3182,13 +3254,14 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
                         'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
                         'course_assistant_setting', 'notification_muted_kinds',
-                        'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band'])
+                        'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
+                        'course_week', 'course_week_material', 'course_week_assignment'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)

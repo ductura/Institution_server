@@ -112,8 +112,8 @@ CREATE POLICY course_week_assignment_owner ON institution.course_week_assignment
 
 -- The plan of a course as JSON: the weeks in order, each with its materials (oldest first, then by
 -- id; removed ones left out) and its linked assignments (by due time of the current version, then
--- by id). The shape is the contract's (server/contracts/routes/course-weekly-plan.ts).
-CREATE FUNCTION institution.course_weekly_plan_of(p_institution_id uuid, p_course_id uuid)
+-- by id). The institution is the course's, never a parameter. The shape is the contract's (server/contracts/routes/course-weekly-plan.ts).
+CREATE FUNCTION institution.course_weekly_plan_of(p_course_id uuid)
 RETURNS jsonb
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
@@ -151,9 +151,10 @@ AS $$
         '[]'::jsonb))
     ORDER BY w.week_number), '[]'::jsonb)
   FROM institution.course_week w
-  WHERE w.institution_id = p_institution_id AND w.course_id = p_course_id
+  JOIN institution.course c ON c.id = w.course_id AND c.institution_id = w.institution_id
+  WHERE w.course_id = p_course_id
 $$;
-REVOKE ALL ON FUNCTION institution.course_weekly_plan_of(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.course_weekly_plan_of(uuid) FROM PUBLIC;
 
 -- The plan of a course for its student or teacher, with the caller's relation ('student' or
 -- 'teacher'); anyone else, another institution's, an unknown and a null course are ZD404.
@@ -171,7 +172,7 @@ BEGIN
   IF v_relation IS NULL THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
-  RETURN QUERY SELECT v_relation, institution.course_weekly_plan_of(v_institution, p_course_id);
+  RETURN QUERY SELECT v_relation, institution.course_weekly_plan_of(p_course_id);
 END
 $$;
 REVOKE ALL ON FUNCTION institution.course_weekly_plan(uuid) FROM PUBLIC;
@@ -376,7 +377,7 @@ DROP FUNCTION institution.remove_course_week_material(uuid, uuid);
 DROP FUNCTION institution.add_course_week_material(uuid, integer, text, text, text, text, integer, text, text, text);
 DROP FUNCTION institution.set_course_week(uuid, integer, text, date, text, uuid[]);
 DROP FUNCTION institution.course_weekly_plan(uuid);
-DROP FUNCTION institution.course_weekly_plan_of(uuid, uuid);
+DROP FUNCTION institution.course_weekly_plan_of(uuid);
 DROP TABLE institution.course_week_assignment;
 DROP TABLE institution.course_week_material;
 DROP TABLE institution.course_week;
