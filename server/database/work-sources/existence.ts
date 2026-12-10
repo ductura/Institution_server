@@ -56,7 +56,8 @@ function sameAuthors(stored: StoredSource["record"]["authors"], found: Catalogue
   return stored.every((author) => {
     if (author.kind === "person") {
       const family = normalizeForComparison(author.family);
-      return names.includes(family) || full.some((name) => name.split(" ").includes(family));
+      // A multi-word family name ("de la Fuente") is a run of words of a full name.
+      return names.includes(family) || full.some((name) => ` ${name} `.includes(` ${family} `));
     }
     const name = normalizeForComparison(author.name);
     return full.some((candidate) => candidate === name || candidate.includes(name));

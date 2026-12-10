@@ -2029,7 +2029,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "sourceId": string; "via": "doi" | "isbn" | null; "status": "found" | "not_found" | "mismatch" | "no_identifier"; "differences": ("title" | "author" | "year")[] }; headers: {  } };
-    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "timeout";
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "forbidden" | "timeout";
   };
   "student.work-sources.delete": {
     params: { "assignmentId": string; "sourceId": string };

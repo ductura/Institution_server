@@ -137013,7 +137013,7 @@
     "/api/v1/student/assignments/{assignmentId}/sources/{sourceId}/check": {
       "post": {
         "operationId": "student.work-sources.check.post",
-        "summary": "Asks a public catalogue (Crossref for a DOI, Open Library for an ISBN) whether one source of the caller's work exists, and compares title, author and year with the record: found, not_found, mismatch (with the parts that differ) or no_identifier (the source has neither DOI nor ISBN). Only the DOI or ISBN of the source leaves the server, never the work or its author. Nothing is stored. An inaccessible work, a source that is not there and a malformed id answer 404; a catalogue that does not answer is 503 (unavailable or timeout), and a second call within a second is 429 with Retry-After.",
+        "summary": "Asks a public catalogue (Crossref for a DOI, Open Library for an ISBN) whether one source of the caller's work exists, and compares title, author and year with the record: found, not_found, mismatch (with the parts that differ) or no_identifier (the source has neither DOI nor ISBN). Only the DOI or ISBN of the source leaves the server, never the work or its author. Nothing is stored. A caller outside the local development gate (not a student of the demo faculty) answers 403. An inaccessible work, a source that is not there and a malformed id answer 404; a catalogue that does not answer is 503 (unavailable or timeout), and a second call within a second is 429 with Retry-After.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/sources/[sourceId]/check/route.ts",
         "parameters": [
@@ -137250,7 +137250,7 @@
             }
           },
           "403": {
-            "description": "origin_missing, origin_mismatch, cross_site",
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -137330,6 +137330,35 @@
                         },
                         "messageKey": {
                           "const": "errors.crossSite",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 403,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "const": "forbidden",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "forbidden",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.forbidden",
                           "type": "string"
                         },
                         "status": {
@@ -137580,6 +137609,11 @@
             "status": 503,
             "code": "unavailable",
             "key": "errors.unavailable"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
           },
           {
             "status": 503,
