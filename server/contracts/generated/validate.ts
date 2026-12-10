@@ -1960,6 +1960,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "ops.app-state.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['state'] === 'running')) || ((value['state'] === 'stopped'))) &&
+      (typeof value['reason'] === 'string') &&
+      value['reason'].length <= 1000 &&
+      value['reason'].length >= 1 &&
+      (value['message'] !== undefined ? ((((typeof value['message'] === 'string') && value['message'].length <= 560 && value['message'].length >= 1) || ((value['message'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['state', 'reason', 'message'].includes(key))
+    )
+  }),
   "ops.events.get:query": (() => {
   const local0 = /^(?:(?!0000)[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?!0000)(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,3})?Z(?![\s\S])/;
   const local1 = /^(?:(?!0000)[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?!0000)(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,3})?Z(?![\s\S])/;

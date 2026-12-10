@@ -8,6 +8,7 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Context, Handlers } from "./server.ts";
+import type { State } from "./state.ts";
 
 const MIN_GROUP = 5;
 /** The longest window of ops.events.get: 24 hours, exactly 24 allowed. */
@@ -90,7 +91,83 @@ function sessionsLive({
   };
 }
 
+// SRV-STANJE-APP: the application switch. The log lives as long as the fake
+// runs, newest last; the state is the newest row (running, no message before
+// the first switch). The administrator stands in for the operator as above.
+type AppStateChange = Operations["ops.app-state.put"]["success"]["body"]["change"];
+const APP_STATE_LOGS = new WeakMap<State, AppStateChange[]>();
+const APP_STATE_CHANGES_PAGE = 50;
+const REASON_MIN = 3;
+const REASON_MAX = 500;
+const MESSAGE_MAX = 280;
+const appStateLog = (state: State): AppStateChange[] => {
+  let log = APP_STATE_LOGS.get(state);
+  if (log === undefined) APP_STATE_LOGS.set(state, (log = []));
+  return log;
+};
+const publicAppState = (state: State) => {
+  const last = appStateLog(state).at(-1);
+  return last === undefined
+    ? { state: "running" as const, message: null, changedAt: null }
+    : { state: last.state, message: last.message, changedAt: last.changedAt };
+};
+/** Code points within bounds, no control character, no white space at either end. */
+const validText = (text: string, min: number, max: number): boolean => {
+  const length = [...text].length;
+  return (
+    length >= min &&
+    length <= max &&
+    text === text.trim() &&
+    !/[\u0000-\u001f\u007f-\u009f]/u.test(text)
+  );
+};
+
 export const OPS_HANDLERS: Handlers = {
+  "platform.app-state.get": ({ state, query }) =>
+    Object.keys((query as object | undefined) ?? {}).length > 0
+      ? { error: "invalid_input" }
+      : { status: 200, body: publicAppState(state) },
+  "ops.app-state.get": ({ state, account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (Object.keys((query as object | undefined) ?? {}).length > 0) {
+      return { error: "invalid_input" };
+    }
+    return {
+      status: 200,
+      body: {
+        current: publicAppState(state),
+        changes: appStateLog(state).slice(-APP_STATE_CHANGES_PAGE).reverse(),
+      },
+    };
+  },
+  "ops.app-state.put": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthenticated" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const message = body.message ?? null;
+    if (
+      !validText(body.reason, REASON_MIN, REASON_MAX) ||
+      (message !== null && !validText(message, 1, MESSAGE_MAX))
+    ) {
+      return { error: "invalid_input" };
+    }
+    const log = appStateLog(state);
+    const current = publicAppState(state);
+    if (current.state === body.state && current.message === message) return { error: "conflict" };
+    const change: AppStateChange = {
+      changeId: log.length + 1,
+      state: body.state,
+      message,
+      reason: body.reason,
+      changedAt: now.toISOString(),
+      actorId: account.id,
+      actorInstitutionId: FAKE_INSTITUTION,
+    };
+    log.push(change);
+    return { status: 200, body: { change: { ...change } } };
+  },
   "ops.pilot-metrics.get": ({ state, account, header, query, now }) => {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };

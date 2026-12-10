@@ -1,0 +1,94 @@
+{
+  "route": "platform.app-state.get",
+  "vectors": [
+    {
+      "name": "running-before-any-switch",
+      "kind": "success",
+      "request": {},
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "state": "running",
+          "message": null,
+          "changedAt": null
+        }
+      }
+    },
+    {
+      "name": "stopped-with-message",
+      "kind": "success",
+      "request": {},
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "state": "stopped",
+          "message": "Nadogradnja sustava, vraćamo se u 18:00.",
+          "changedAt": "2026-12-10T16:30:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "running-again",
+      "kind": "success",
+      "request": {},
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "state": "running",
+          "message": null,
+          "changedAt": "2026-12-10T18:05:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "query-refused",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "x": "1"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0005a0000001"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {},
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0005a0000002"
+        }
+      }
+    }
+  ]
+}

@@ -25,6 +25,7 @@ import {
   institutionBrandingRoutes,
   pilotMetricsGet,
   sessionsLiveRoutes,
+  appStateRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -251,6 +252,22 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsEventsGet, opsStatus } from "./routes/index.ts";
+// SRV-STANJE-APP: the application switch, for server/http/stanje-app.
+export {
+  APP_STATE_CACHE_MS,
+  APP_STATE_CHANGES_PAGE,
+  APP_STATE_MESSAGE_MAX,
+  APP_STATE_REASON_MAX,
+  APP_STATE_REASON_MIN,
+  APP_STATES,
+  AppStateChange,
+  AppStateInput,
+  appStateGet,
+  type AppStateValue,
+  opsAppStateGet,
+  opsAppStatePut,
+  PublicAppState,
+} from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
 export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";
@@ -529,6 +546,7 @@ export const ROUTES: readonly RouteContract[] = [
   courseAggregateGet,
   pilotMetricsGet,
   ...sessionsLiveRoutes,
+  ...appStateRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,
