@@ -160,6 +160,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
   createAddinLinkRoutesFor,
   ADDIN_ROUTES,
@@ -2771,6 +2772,34 @@ const SESSION_ROUTES = {
     body: () => ({ pins: [{ href: "/kolegiji", label: "Kolegiji" }] }),
     live: 200,
   },
+  // SRV-SLIKA: the signed-in person's own profile photo.
+  "me.profile-photo.get": {
+    method: "GET",
+    path: "/api/v1/me/profile-photo",
+    body: () => undefined,
+    live: 200,
+  },
+  "me.profile-photo-image.get": {
+    method: "GET",
+    path: `/api/v1/me/profile-photo/${"0".repeat(64)}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "me.profile-photo.put": {
+    method: "PUT",
+    path: "/api/v1/me/profile-photo",
+    body: () => ({
+      imageBase64:
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+    }),
+    live: 200,
+  },
+  "me.profile-photo.delete": {
+    method: "DELETE",
+    path: "/api/v1/me/profile-photo",
+    body: () => undefined,
+    live: 204,
+  },
   // SRV-STANJE: the presence of the signed-in person, the account's own.
   "profile.presence.get": {
     method: "GET",
@@ -3920,6 +3949,7 @@ const FACTORIES = [
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
+  "createProfilePhotoRoutesFor",
   "createProfilePresenceRoutesFor",
   "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
@@ -4143,6 +4173,7 @@ const MOUNTED = [
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
+  ...createProfilePhotoRoutesFor(databases.main),
   ...createProfilePresenceRoutesFor(databases.main),
   // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
   ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
@@ -4455,6 +4486,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
         id.startsWith("me.pins.") ||
+        id.startsWith("me.profile-photo") ||
         id.startsWith("profile.presence.") ||
         // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
         id.startsWith("course.") ||

@@ -1,5 +1,5 @@
 -- NF-PRAVEDNOST pravednost-prilagodbe-evidencije (owner 8. 12. 2026., Ductus#2064):
--- the kinds of an accommodation mark (20261221960000). Acceptance: (1) only the
+-- the kinds of an accommodation mark (20261221970000). Acceptance: (1) only the
 -- closed list, each kind once, no free text; (2) only the student writes them,
 -- for themselves, until the submission request; (3) only the readers of the
 -- mark read them: the student and the holder of the work (course teacher or

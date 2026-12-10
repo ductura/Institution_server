@@ -17,7 +17,7 @@ const Uuid = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 });
 // NF-PRAVEDNOST (owner's extension of 8. 12. 2026., Ductus#2064; migration
-// 20261221960000): the mark may carry the kinds of the accommodation, a closed
+// 20261221970000): the mark may carry the kinds of the accommodation, a closed
 // list, and the view of the evidence takes them into account through the
 // signals they explain (server/institution/work-accommodation.ts,
 // ACCOMMODATION_CONSIDERATIONS). Both answer fields are optional, so a client

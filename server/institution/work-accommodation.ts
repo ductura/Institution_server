@@ -9,7 +9,7 @@ import type { WithActor } from "../database/with-actor.ts";
  *
  * NF-PRAVEDNOST (owner's extension of 8. 12. 2026., Ductus#2064): the mark
  * also carries the kinds of the accommodation, a closed list and nothing else
- * (no reason, note or diagnosis text; 20261221960000). They are read by exactly
+ * (no reason, note or diagnosis text; 20261221970000). They are read by exactly
  * the readers of the mark, and the view of the evidence takes them into
  * account through one fixed table (ACCOMMODATION_CONSIDERATIONS): a signal of
  * the writing process that a kind explains is shown as expected with the

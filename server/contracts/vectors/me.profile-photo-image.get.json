@@ -1,0 +1,120 @@
+{
+  "route": "me.profile-photo-image.get",
+  "vectors": [
+    {
+      "name": "png",
+      "kind": "success",
+      "request": {
+        "params": {
+          "hash": "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "image/png",
+        "headers": {
+          "cache-control": "private, max-age=31536000, immutable",
+          "etag": "\"1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817\"",
+          "x-content-type-options": "nosniff"
+        },
+        "body": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg=="
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "hash": "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000051a004"
+        }
+      }
+    },
+    {
+      "name": "old-hash",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000051a005"
+        }
+      }
+    },
+    {
+      "name": "malformed-hash",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "hash": "ABC"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000051a006"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "hash": "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000051a007"
+        }
+      }
+    }
+  ]
+}
