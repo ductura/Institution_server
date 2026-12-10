@@ -1,5 +1,5 @@
 -- KONZ-NASTAVA-SRV: the actions of teaching in public.action_record
--- (20261118050000). A teaching action is an account acting as a teacher on an
+-- (20261118100000). A teaching action is an account acting as a teacher on an
 -- assignment or a work, with its request: the writer records each of the nine,
 -- and everything else is refused (another role, a job of the system, a subject
 -- that is an account, a session or none, free text as the action or the
@@ -85,7 +85,7 @@ END
 $$;
 
 -- 1. The migration and the one new rule.
-SELECT ok(EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261118050000'),
+SELECT ok(EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261118100000'),
   'the teaching migration is in the ledger');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.action_record'::regclass
                     AND conname = 'action_record_teaching' AND contype = 'c' AND convalidated),

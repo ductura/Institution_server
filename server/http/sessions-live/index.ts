@@ -27,7 +27,7 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder, LogWriter } from "../../log/index.ts";
-import { liveSessionTokenFromCookie } from "../../session/index.ts";
+import { deviceLabel, liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
 
@@ -149,6 +149,8 @@ function createRoute(
                 ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
                 : { subjectKind: "none" }),
               requestId: requestIdOf(response),
+              // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
+              deviceLabel: deviceLabel(token),
             });
             if (options.log !== undefined) {
               const log = options.log;

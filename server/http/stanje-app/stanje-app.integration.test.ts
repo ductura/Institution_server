@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { APP_STATE_CACHE_MS } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createActionRecorder } from "../../log/index.ts";
+import { deviceLabel } from "../../session/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createAppStateRoutesFor } from "./index.ts";
@@ -279,6 +280,8 @@ it("the operator switches with a reason: one row of the log, one log event witho
       subjectId: "7",
       requestId: REQUEST_ID,
       sessionId: null,
+      // KONZ-UREDJAJ-SRV: the device of the presented session, issued by the server.
+      deviceLabel: deviceLabel(TOKEN),
     },
   ]);
   // ...and this process forgets it at once: the next read asks the database.
