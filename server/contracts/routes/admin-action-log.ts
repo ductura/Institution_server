@@ -79,7 +79,7 @@ const entryFields = {
 
 export const AdminActionEntry = closed({
   ...entryFields,
-  /** Since 1.259.0; see ActorName. */
+  /** Since 1.260.0; see ActorName. */
   actorName: Type.Optional(ActorName),
 });
 

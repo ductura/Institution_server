@@ -242,6 +242,30 @@ describe("the simulator's accounts file (SRV-01)", () => {
       JSON.parse(readFileSync(join(ROOT, SEED_ACCOUNTS_FILE), "utf8")),
     );
     expect(file.map((account) => account.user)).not.toContain("demo-operater");
+    // DEMO-TEME-DUCTURA: the operator is no longer the network engineer.
+    expect(seed).not.toContain(`appoint_network_engineer(v_ids[${at + 1}])`);
+  });
+
+  // DEMO-TEME-DUCTURA: the network engineer is its own fake OIDC account,
+  // appointed by the administrator and never made an administrator.
+  it("the seed's network engineer is the fake OIDC account demo-mrezni-inzenjer, not an administrator", () => {
+    const claims = demoAccountClaims("demo-mrezni-inzenjer");
+    expect(claims).toBeDefined();
+    const seed = readFileSync(join(ROOT, "db/main/local/seed.sql"), "utf8");
+    const array = (name: string): string[] => {
+      const pattern = new RegExp(`${name} constant \\w+\\[\\] := ARRAY\\[([^\\]]*)\\]`, "u");
+      const found = pattern.exec(seed);
+      if (found?.[1] === undefined) throw new Error(`seed.sql: ${name} not found`);
+      return found[1].split(",").map((item) => item.trim().replace(/^'(.*)'$/su, "$1"));
+    };
+    const at = array("c_subjects").indexOf(claims?.sub ?? "");
+    expect(at).toBeGreaterThan(-1);
+    expect(array("c_users")[at]).toBe("demo-mrezni-inzenjer");
+    expect(array("c_given")[at]).toBe(claims?.given_name);
+    expect(array("c_family")[at]).toBe(claims?.family_name);
+    expect(array("c_student")[at]).toBe("false");
+    expect(seed).toContain(`appoint_network_engineer(v_ids[${at + 1}])`);
+    expect(seed).not.toContain(`appoint_institution_admin(v_ids[${at + 1}]`);
   });
 });
 

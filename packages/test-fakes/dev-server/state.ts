@@ -506,6 +506,8 @@ export type State = {
   problemReports: FakeProblemReport[];
   /** SRV-ADMIN-1 (OA-3): the administrator's log of actions, newest last. */
   adminActions: Operations["institution.admin-actions.get"]["success"]["body"]["entries"];
+  /** MI-ALATI-SRV: the runs of the network tools, newest last. */
+  networkToolRuns: Operations["support.network-tools.get"]["success"]["body"]["runs"];
   comments: Comment[];
   /** Thread id -> its state. */
   threads: Map<string, "open" | "answered" | "resolved">;
@@ -797,6 +799,7 @@ export function createState(
     reports: new Map(),
     problemReports: seedProblemReports(),
     adminActions: seedAdminActions(),
+    networkToolRuns: [],
     comments: [],
     threads: new Map(),
     confirmedThreads: new Set(),

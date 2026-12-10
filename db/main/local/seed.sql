@@ -81,31 +81,34 @@ SELECT i.id, 'local' FROM identity.institution i
 --   demo-student    enrolled in the seminar, group A, notice confirmed, work open (v4, revision 0);
 --                   mentee of demo-teacher (bachelor thesis) with an open practice
 --   demo-student-2  not enrolled (empty "Moji zadaci")
---   demo-operater   second administrator (djelatnik) and network engineer: the local operator
+--   demo-operater   second administrator (djelatnik): the local operator
+--   demo-mrezni-inzenjer  network engineer (djelatnik), appointed by the administrator; not an administrator
 --   demo-bez-uloge  file account (djelatnik) with no confirmed role; not made here
 -- Codes: UPIS2026DEMO (seminar, valid), STARI2025KOD (seminar, expired and
 -- replaced), PRAZNI2026DEMO (the course without an assignment, valid).
 --
 -- A rerun adds no row: every step is idempotent or skipped when done. Each run
--- leaves six closed sessions, as six sign-ins and sign-outs would. One DO
+-- leaves seven closed sessions, as seven sign-ins and sign-outs would. One DO
 -- block is one transaction: a failed step leaves nothing behind.
 DO $demo$
 DECLARE
   c_issuer constant text := 'http://localhost:8090';
   c_home_org constant text := 'demo.ductus.test';
-  -- Order: admin, teacher, teacher 2, student, student 2, operator. The admin is
-  -- a file account of the simulator, so its subject is the simulator's account
-  -- id; the others are accounts of accounts.ts, whose subject is the account id.
+  -- Order: admin, teacher, teacher 2, student, student 2, operator, network
+  -- engineer. The admin is a file account of the simulator, so its subject is
+  -- the simulator's account id; the others are accounts of accounts.ts, whose
+  -- subject is the account id.
   c_subjects constant text[] := ARRAY['sim:nastavnik:demo-admin@demo.ductus.test', 'demo-teacher',
                                       'demo-teacher-2', 'demo-student', 'demo-student-2',
-                                      'demo-operater'];
+                                      'demo-operater', 'demo-mrezni-inzenjer'];
   c_users constant text[] := ARRAY['demo-admin', 'demo-teacher', 'demo-teacher-2', 'demo-student',
-                                   'demo-student-2', 'demo-operater'];
-  c_given constant text[] := ARRAY['Vesna', 'Petar', 'Maja', 'Lucija', 'Marko', 'Oto'];
-  c_family constant text[] := ARRAY['Upravić', 'Kranjčec', 'Džombić', 'Đaković', 'Ljubić', 'Operić'];
-  c_eligible constant boolean[] := ARRAY[true, true, true, false, false, true];
+                                   'demo-student-2', 'demo-operater', 'demo-mrezni-inzenjer'];
+  c_given constant text[] := ARRAY['Vesna', 'Petar', 'Maja', 'Lucija', 'Marko', 'Oto', 'Iva'];
+  c_family constant text[] := ARRAY['Upravić', 'Kranjčec', 'Džombić', 'Đaković', 'Ljubić', 'Operić',
+                                    'Kabelić'];
+  c_eligible constant boolean[] := ARRAY[true, true, true, false, false, true, true];
   -- F4S-V4-STUDENT: the student affiliation, which enrolment as a student needs.
-  c_student constant boolean[] := ARRAY[false, false, false, true, true, false];
+  c_student constant boolean[] := ARRAY[false, false, false, true, true, false, false];
   c_request constant uuid := 'c5ed0000-0000-4000-8000-000000000001';
   c_course constant text := 'Izmišljeni seminar iz ekologije grada';
   c_empty_course constant text := 'Izmišljeni praktikum iz urbane sociologije';
@@ -160,8 +163,8 @@ BEGIN
   PERFORM institution.appoint_institution_admin(v_ids[1], 'lokalni-seed');
   -- SEED-OIDC-OPERATER: the invented local operator account, a second
   -- administrator of demo-fakultet (the dev fake lets the administrator stand in
-  -- for the operator, packages/test-fakes/dev-server/ops-routes.ts). Step 3 also
-  -- appoints it network engineer (SEED-OPERATER-PRAKSA).
+  -- for the operator, packages/test-fakes/dev-server/ops-routes.ts). It is not
+  -- a network engineer: that is demo-mrezni-inzenjer (step 3).
   PERFORM institution.appoint_institution_admin(v_ids[6], 'lokalni-seed');
 
   -- 3. The administrator confirms both teachers (the product flow).
@@ -173,11 +176,12 @@ BEGIN
       PERFORM institution.confirm_teacher_role(v_ids[i]);
     END IF;
   END LOOP;
-  -- SEED-OPERATER-PRAKSA: the administrator appoints demo-operater network
-  -- engineer (the product flow; false and nothing written when already done),
-  -- so the operator's own pages (/operater/*, account network_engineer) open
-  -- for it locally.
-  PERFORM identity.appoint_network_engineer(v_ids[6]);
+  -- SEED-OPERATER-PRAKSA, DEMO-TEME-DUCTURA: the administrator appoints
+  -- demo-mrezni-inzenjer network engineer (the product flow; false and nothing
+  -- written when already done), so the operator's own pages (/operater/*,
+  -- account network_engineer) open for that account locally. It is never an
+  -- administrator, so it sees ids and technical data, no names.
+  PERFORM identity.appoint_network_engineer(v_ids[7]);
 
   -- 4. The holder's courses, groups, codes and assignment.
   PERFORM set_config('app.session_token', v_tokens[2], true);
@@ -297,7 +301,7 @@ BEGIN
     RESET ROLE;
   END IF;
 
-  -- 7. Sign-out of all six sessions.
+  -- 7. Sign-out of all seven sessions.
   SET LOCAL ROLE ductus_app;
   FOR i IN 1 .. cardinality(v_tokens) LOOP
     PERFORM set_config('app.session_token', v_tokens[i], true);
