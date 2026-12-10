@@ -1171,6 +1171,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7069253604",
   },
+  // NF-S-EVID-IZVOZ-SRV (Ductus#2064 c.7600737949): the student's own evidence up to the last confirmed revision, any time; Ductus has no such route.
+  "app/api/student/works/[documentId]/evidence-export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7600737949",
+  },
   // SRV-1807 (plan M8.6, Ductus#2052 c.7069763588): the 24 hour link to the export package and the confirmation for the registrar; Ductus has no such route.
   "app/api/student/submissions/[submissionId]/package-link/route.ts": {
     methods: ["POST"],

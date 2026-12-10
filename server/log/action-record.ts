@@ -91,6 +91,12 @@ export type ActionRecordRow = {
   readonly subjectId: string | null;
   readonly requestId: string | null;
   readonly sessionId: string | null;
+  /**
+   * KONZ-UREDJAJ-SRV: the device of the session, issued by the server
+   * (server/session deviceLabel, a UUID of version 8), never by the client;
+   * null without a session cookie. Only an account carries one.
+   */
+  readonly deviceLabel: string | null;
 };
 
 export const ACTION_RECORD_ERROR_CODES = Object.freeze(["ACTION_RECORD_REFUSED"] as const);
@@ -112,6 +118,8 @@ const REFUSED: ActionRecordResult = Object.freeze({
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+/** The shape deviceLabel gives: a lowercase UUID of version 8 and the RFC 9562 variant. */
+const DEVICE_LABEL = /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 
 const KEYS = [
   "actorKind",
@@ -123,6 +131,7 @@ const KEYS = [
   "subjectId",
   "requestId",
   "sessionId",
+  "deviceLabel",
 ] as const;
 const REQUIRED: ReadonlySet<string> = new Set(["actorKind", "action", "subjectKind"]);
 
@@ -151,6 +160,12 @@ function idOf(value: unknown): string | null | undefined {
   return typeof value === "string" && UUID.test(value) ? value : undefined;
 }
 
+/** A device label, null for a missing or null value, undefined for anything else. */
+function deviceLabelOf(value: unknown): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  return typeof value === "string" && DEVICE_LABEL.test(value) ? value : undefined;
+}
+
 /** A whole number id (identity.app_state_change) as text, null when missing, else undefined. */
 function changeIdOf(value: unknown): string | null | undefined {
   if (value === undefined || value === null) return null;
@@ -170,6 +185,7 @@ export function checkActionRecord(input: unknown): ActionRecordResult {
     (key) => idOf(read.get(key)),
   );
   // The change of the application state alone is a whole number; any other subject a UUID.
+  const deviceLabel = deviceLabelOf(read.get("deviceLabel"));
   const subjectId =
     subjectKind === "app_state_change"
       ? changeIdOf(read.get("subjectId"))
@@ -178,7 +194,8 @@ export function checkActionRecord(input: unknown): ActionRecordResult {
     actorId === undefined ||
     subjectId === undefined ||
     requestId === undefined ||
-    sessionId === undefined
+    sessionId === undefined ||
+    deviceLabel === undefined
   ) {
     return REFUSED;
   }
@@ -194,7 +211,7 @@ export function checkActionRecord(input: unknown): ActionRecordResult {
     if (isSession && sessionId === null) return REFUSED;
   } else if (actorKind === "system") {
     if (actorId !== null || role !== null || !oneOf(ACTION_RECORD_SYSTEM_JOBS, job)) return REFUSED;
-    if (sessionId !== null || !isJob) return REFUSED;
+    if (sessionId !== null || deviceLabel !== null || !isJob) return REFUSED;
   } else {
     return REFUSED;
   }
@@ -210,6 +227,7 @@ export function checkActionRecord(input: unknown): ActionRecordResult {
       subjectId,
       requestId,
       sessionId,
+      deviceLabel,
     }),
   });
 }
@@ -236,8 +254,8 @@ export function createActionRecorder({ store }: ActionRecorderOptions): ActionRe
 
 const INSERT =
   "INSERT INTO public.action_record (actor_kind, actor_id, actor_role, system_job, action, " +
-  "subject_kind, subject_id, request_id, session_id) " +
-  "VALUES ($1, $2::uuid, $3, $4, $5, $6, $7, $8::uuid, $9::uuid)";
+  "subject_kind, subject_id, request_id, session_id, device_label) " +
+  "VALUES ($1, $2::uuid, $3, $4, $5, $6, $7, $8::uuid, $9::uuid, $10::uuid)";
 
 /** The store over the logs database port (ductus_logs_writer), as the log service's. */
 export function actionRecordStoreFor(logs: {
@@ -255,6 +273,7 @@ export function actionRecordStoreFor(logs: {
         row.subjectId,
         row.requestId,
         row.sessionId,
+        row.deviceLabel,
       ]),
   };
 }
