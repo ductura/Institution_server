@@ -495,6 +495,8 @@ describe("route inventory", () => {
       "student.addin-record.get: app/api/student/assignments/[assignmentId]/addin-records/[recordId]/route.ts is not in the inventory",
       "addin.pair.post: app/api/addin/pair/route.ts is not in the inventory",
       "addin.records.post: app/api/addin/records/route.ts is not in the inventory",
+      "support.network-tools.get: app/api/network-tools/route.ts is not in the inventory",
+      "support.network-tool-runs.post: app/api/network-tools/[tool]/runs/route.ts is not in the inventory",
       "peer-review.round.put: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
       "peer-review.round.get: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
       "peer-review.allocate.post: app/api/teacher/assignments/[assignmentId]/peer-review/allocations/route.ts is not in the inventory",

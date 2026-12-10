@@ -2052,6 +2052,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
   },
+  // MI-ALATI-SRV: the administrator stands in for the network engineer.
+  "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
+  "support.network-tool-runs.post": {
+    request: {
+      path: "/api/v1/network-tools/connection_check/runs",
+      as: "administrator",
+      body: { confirm: true },
+    },
+  },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestones`, as: "student" },

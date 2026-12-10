@@ -1218,6 +1218,14 @@ export {
   type AdminActionRow,
 } from "./admin-action-log/index.ts";
 export {
+  createNetworkToolTrail,
+  type NetworkToolActorRole,
+  type NetworkToolId,
+  type NetworkToolOutcome,
+  type NetworkToolRunRow,
+  type NetworkToolTrail,
+} from "./network-tools/index.ts";
+export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,
   LIVE_SESSIONS_PAGE,
