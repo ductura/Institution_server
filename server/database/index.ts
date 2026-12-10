@@ -1274,6 +1274,16 @@ export {
   type LiveSessionsReader,
 } from "./sessions-live/index.ts";
 export {
+  APP_STATE_LOG_LIMIT,
+  APP_STATE_VALUES,
+  createAppStateStore,
+  type AppStateLogResult,
+  type AppStateLogRow,
+  type AppStateRead,
+  type AppStateStore,
+  type AppStateSwitchResult,
+} from "./stanje-app/index.ts";
+export {
   classesAwaitingDecision,
   createRetentionDryRunReader,
   retentionPeriodStatus,

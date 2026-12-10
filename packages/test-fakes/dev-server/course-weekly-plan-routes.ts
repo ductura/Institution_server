@@ -3,7 +3,7 @@
 // materials (a pdf/pptx/docx file or an https link); an open student member reads the plan and the
 // course's readers download the files. Everyone else: teacher routes 403 (404 for an unknown or
 // malformed course), student route and download 404. The plan lives per fake state; the real rules
-// are in migration 20261221880000.
+// are in migration 20261221890000.
 import type { Handlers } from "./server.ts";
 import type { Account, Course, State } from "./state.ts";
 

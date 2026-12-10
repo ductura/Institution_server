@@ -118,6 +118,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
+  createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
@@ -761,6 +762,14 @@ async function main(): Promise<void> {
         caches: [{ cache: "session_idle_limits", clear: () => idleMinutesFor.clear() }],
         ...(logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {}),
       }),
+      // SRV-STANJE-APP: the application switch. Anyone reads the state (no
+      // session, kept 5 s per process); the operator switches it behind step 8,
+      // with a reason, each switch a row of the log in the database and, when
+      // the logs database is set, the log event operator.app_state_changed.
+      ...createAppStateRoutesFor(
+        databases.main,
+        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
+      ),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.

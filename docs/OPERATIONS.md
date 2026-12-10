@@ -153,6 +153,7 @@ Tko što radi:
 
 ## 6. Otvoreno
 
+- Pristup podrške sadržaju rada: put ne postoji i operater ne čita sadržaj (D-172). Postupak (dva pristanka, najdulje 72 h, trag koji vide student i administrator ustanove) je PRIJEDLOG u [ADR-u](adr/support-access.md) i gradi se tek nakon vlasnikove potvrde.
 - Produkcijski Dockerfile, Caddy i stranica statusa: M11.7 (javni status `server/http/public-status.ts` čeka DAN-839-3); postupak incidenta također M11.7.
 - Stvarno pokretanje `release:migrate` na stagingu i produkciji nije izvršeno: Danielov korak. Skripta je provjerena testovima i lokalnim pokretanjem nad lokalnom bazom.
 - Usporedba knjige s popisom migracija iz builda u `/api/v1/ready` (§1, „Poznata granica”) ostaje vlasnikova odluka; `release:migrate` tu usporedbu radi izvan procesa, s pravima migratora.

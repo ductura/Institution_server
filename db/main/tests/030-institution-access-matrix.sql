@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7732);
+SELECT plan(7749);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -256,7 +256,7 @@ SELECT bag_eq(
         'course_assistant_setting',
         -- KOL-SRV-MODEL: the course page (metadata, hours, rules); cells in this file and 323-course-page.sql.
         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
-        -- NF-KOL-TJEDNI-SRV: the weekly plan of a course; cells in this file and 333-course-weekly-plan.sql.
+        -- NF-KOL-TJEDNI-SRV: the weekly plan of a course; cells in this file and 334-course-weekly-plan.sql.
         'course_week', 'course_week_material', 'course_week_assignment',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
@@ -828,7 +828,7 @@ SELECT bag_eq(
     'course_passing_rules_of(p_course_id uuid)',
     'course_rules_editor(p_course_id uuid) definer app',
     'set_course_passing_rules(p_course_id uuid, p_rules jsonb) definer app',
-    -- NF-KOL-TJEDNI-SRV: the weekly plan of a course (333).
+    -- NF-KOL-TJEDNI-SRV: the weekly plan of a course (334).
     'course_weekly_plan_of(p_course_id uuid)',
     'course_weekly_plan(p_course_id uuid) definer app',
     'set_course_week(p_course_id uuid, p_week_number integer, p_title text, p_starts_on date, p_note text, p_assignment_ids uuid[]) definer app',
@@ -1579,6 +1579,37 @@ FROM (VALUES
 SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
                                     (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('iva')))),
   '1', 'MI-ALATI-SRV: the administrator finishes its own run');
+-- SRV-STANJE-APP: the application switch. Only the web role executes the
+-- three RPCs, the helpers are the owner's alone. Anyone reads the state, no
+-- session needed; only an operator (identity.platform_operator: Petra, made
+-- one above) switches it and reads its log, every other account ZD403,
+-- without a session ZD401. Shapes, the log and its layers are in
+-- 333-app-state.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.app_state()', 'app.set_app_state(text,text,text)', 'app.app_state_changes()',
+       'identity.app_state_operator()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-STANJE-APP: only ductus_app and the owner execute the switch'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT state FROM app.app_state()'), 'running',
+  format('SRV-STANJE-APP: %s reads the state of the application', c.actor))
+FROM (VALUES ('anon'), ('closed'), ('ana'), ('iva')) AS c (actor);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.set_app_state('stopped', 'matrix check', NULL) $$), c.result,
+  format('SRV-STANJE-APP: %s stops the application: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated'),
+  ('petra', '1')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.app_state_changes()'), c.result,
+  format('SRV-STANJE-APP: %s reads the log of the switch: %s', c.actor, c.result))
+FROM (VALUES
+  ('petra', '1'), ('iva', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-1304 (plan M10.2, M10.7): the dry run of the data classes. Only the web
 -- role executes it, with no institution from the caller; only the administrator
 -- of the session's institution gets
@@ -2758,7 +2789,7 @@ FROM (VALUES
 -- course_week_material, course_week_assignment) only through its definers. An open student member,
 -- the holder or a team member of the course reads it, within their institution; anyone else is
 -- ZD404. Only the holder or a teacher of the course itself writes; anyone else of the institution
--- is ZD403, a course outside it ZD404. The rest is in 333-course-weekly-plan.sql.
+-- is ZD403, a course outside it ZD404. The rest is in 334-course-weekly-plan.sql.
 SELECT is(
   split_part(pg_temp.ask(c.actor, format('SELECT relation FROM institution.course_weekly_plan({%s})', c.course)), ':', 1),
   c.result, format('NF-KOL-TJEDNI-SRV: %s reads the weekly plan of %s: %s', c.actor, c.course, c.result))

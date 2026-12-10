@@ -1,6 +1,6 @@
 # Tjedni plan kolegija (baza)
 
-Port `createCourseWeeklyPlanPort` nad funkcijama migracije 20261221880000 (NF-KOL-TJEDNI-SRV, Ductus#2064): `institution.course_weekly_plan`, `set_course_week`, `add_course_week_material`, `remove_course_week_material` i `read_course_week_material`.
+Port `createCourseWeeklyPlanPort` nad funkcijama migracije 20261221890000 (NF-KOL-TJEDNI-SRV, Ductus#2064): `institution.course_weekly_plan`, `set_course_week`, `add_course_week_material`, `remove_course_week_material` i `read_course_week_material`.
 
 - Čitanje odlučuje baza iz odnosa (C-23): otvoreni student kolegija, otvoreni nositelj ili član nastavnog tima, unutar vlastite ustanove. Port služi jednu stranu odjednom: nastavnik na studentskoj strani i student na nastavničkoj dobivaju `not_found`.
 - Pisanje smije samo otvoreni nositelj ili nastavnik samog kolegija (`institution.course_rules_role`); svatko drugi iz ustanove dobiva `forbidden` (ZD403), kolegij izvan ustanove ili nepoznat `not_found` (ZD404), loš unos ili dosegnuta granica `invalid_input` (ZD422).

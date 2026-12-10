@@ -1,4 +1,4 @@
-// NF-KOL-TJEDNI-SRV kol-tjedni-plan-srv (Ductus#2064; Daniel 7 Dec 2026): migration 20261221880000.
+// NF-KOL-TJEDNI-SRV kol-tjedni-plan-srv (Ductus#2064; Daniel 7 Dec 2026): migration 20261221890000.
 // The weekly plan of a course: weeks, their presentations and literature, and the assignments
 // linked for the week's seminar.
 //
