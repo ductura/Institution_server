@@ -30,7 +30,10 @@ type Version = {
   readonly canonical: string;
   readonly contentSha256: string;
   readonly preparedAt: number;
-  readonly facts: ImportFileFactsV1;
+  /** Null for a version imported from a cloud drive: its file facts are not kept. */
+  readonly facts: ImportFileFactsV1 | null;
+  /** PROC-DRIVE-SRV: the provider and its time of a version imported from a cloud drive. */
+  readonly cloud: { readonly provider: string; readonly providerSavedAt: string } | null;
   confirmedAt: number | null;
   sharedAt: number | null;
 };
@@ -74,6 +77,44 @@ function versionsOf(state: State): Map<string, Version> {
   return all;
 }
 
+/**
+ * PROC-DRIVE-SRV: keeps a version imported from a cloud drive as an uploaded one, with its
+ * provider and the provider's time; confirmed and sent by the same routes. The fake has no file,
+ * so the content is the given one and its canonical text is its JSON.
+ */
+export function registerFakeCloudMilestoneVersion(
+  state: State,
+  input: {
+    readonly documentId: string;
+    readonly milestoneId: string;
+    readonly provider: string;
+    readonly providerSavedAt: string;
+    readonly rawByteLength: number;
+    readonly content: (uuid: () => string) => unknown;
+    readonly preparedAt: number;
+  },
+): { versionId: string; content: unknown; contentSha256: string } {
+  const versions = versionsOf(state);
+  const ids = fakeMilestoneVersionIds(versions.size + 1);
+  const content = input.content(ids.uuid);
+  const canonical = JSON.stringify(content);
+  const contentSha256 = createHash("sha256").update(canonical, "utf8").digest("hex");
+  versions.set(ids.versionId, {
+    documentId: input.documentId,
+    milestoneId: input.milestoneId,
+    fileFormat: "docx",
+    rawByteLength: input.rawByteLength,
+    canonical,
+    contentSha256,
+    preparedAt: input.preparedAt,
+    facts: null,
+    cloud: { provider: input.provider, providerSavedAt: input.providerSavedAt },
+    confirmedAt: null,
+    sharedAt: null,
+  });
+  return { versionId: ids.versionId, content, contentSha256 };
+}
+
 const minute = (ms: number) => new Date(Math.floor(ms / 60_000) * 60_000).toISOString();
 
 export const MILESTONE_VERSION_HANDLERS: Handlers = {
@@ -104,6 +145,7 @@ export const MILESTONE_VERSION_HANDLERS: Handlers = {
       contentSha256: read.sha256,
       preparedAt,
       facts: readFileFacts(new Uint8Array(bytes), read.format, IMPORT_READ_LIMITS),
+      cloud: null,
       confirmedAt: null,
       sharedAt: null,
     });
@@ -237,6 +279,7 @@ export const MILESTONE_VERSION_HANDLERS: Handlers = {
     const version = versionsOf(state).get(params.versionId);
     if (
       version === undefined ||
+      version.facts === null ||
       version.documentId !== work.documentId ||
       (reader !== "owner" && version.sharedAt === null)
     ) {
@@ -249,6 +292,31 @@ export const MILESTONE_VERSION_HANDLERS: Handlers = {
         source: "import",
         statedBy: "file",
         facts: version.facts,
+      },
+    };
+  },
+  // PROC-DRIVE-SRV: the owner reads it always, a teacher only once sent for review.
+  "work.milestone-versions.cloud-source.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    const reader = readerOf(state, work, account);
+    if (work === undefined || reader === null) return { error: "not_found" };
+    const version = versionsOf(state).get(params.versionId);
+    if (
+      version === undefined ||
+      version.cloud === null ||
+      version.documentId !== work.documentId ||
+      (reader !== "owner" && version.sharedAt === null)
+    ) {
+      return { error: "not_found" };
+    }
+    return {
+      status: 200,
+      body: {
+        versionId: params.versionId,
+        source: "import",
+        provider: version.cloud.provider as never,
+        providerSavedAt: version.cloud.providerSavedAt,
       },
     };
   },

@@ -275,18 +275,16 @@ export const workCloudImportsMilestoneVersionsPost = defineRoute({
     "app/api/works/[documentId]/cloud-imports/[provider]/milestones/[milestoneId]/versions/route.ts",
   access: "student_owner",
   summary:
-    "The student owner imports saved versions of the one picked file as versions of the work against a milestone of its assignment: {fileRef, versionIds} as application/json, 1 to 10 distinct versionIds of work.cloud-imports.versions.get. The server reads every version from the provider (a Google document as its DOCX export), each at most 2 MiB and a DOCX or ODT the import readers accept, and only then keeps them all, or none. The access token of this session is forgotten when the import starts and the provider is asked to revoke it when the import ends, on success and on failure: a second import needs a new connection. 201 lists every version in the order asked, as the preview of work.milestone-versions.post (source import, evidenceKind imported) with provider and providerSavedAt, the provider's time cut to the whole UTC minute; confirm each with work.milestone-versions.confirm.post. No file name, file id or account of the provider is kept. A version above the limit is 413 body_too_large, one that is not a usable document 422 invalid_document. A submitted work or an assignment without import is 403 import_not_allowed; a teacher, another's, an unknown or a malformed work, a milestone of another assignment and a file or version the provider does not show to this access are 404. Without a token of the provider in this session, or one the provider no longer accepts, 409 cloud_not_connected.",
+    "The student owner imports saved versions of the one picked file as versions of the work against a milestone of its assignment: {fileRef, versionIds} as application/json, 1 to 10 distinct versionIds (a repeated one is 422 invalid_input) of work.cloud-imports.versions.get. The server reads every version from the provider (a Google document as its DOCX export), each at most 2 MiB and a DOCX or ODT the import readers accept, and only then keeps them all, or none. The access token of this session is forgotten when the import starts and the provider is asked to revoke it when the import ends, on success and on failure: a second import needs a new connection. 201 lists every version in the order asked, as the preview of work.milestone-versions.post (source import, evidenceKind imported) with provider and providerSavedAt, the provider's time cut to the whole UTC minute; confirm each with work.milestone-versions.confirm.post. No file name, file id or account of the provider is kept. A version above the limit is 413 body_too_large, one that is not a usable document 422 invalid_document. A submitted work or an assignment without import is 403 import_not_allowed; a teacher, another's, an unknown or a malformed work, a milestone of another assignment and a file or version the provider does not show to this access are 404. Without a token of the provider in this session, or one the provider no longer accepts, 409 cloud_not_connected.",
   request: {
     params: closed({ documentId: WorkId, provider: Provider, milestoneId: WorkMilestoneId }),
     contentType: "application/json",
     maxBodyBytes: 4096,
+    // A repeated versionId is the route's 422 invalid_input: TypeBox checks uniqueItems with a
+    // hash the generated validator does not carry.
     body: closed({
       fileRef: FileRef,
-      versionIds: Type.Array(VersionId, {
-        minItems: 1,
-        maxItems: MAX_CLOUD_MILESTONE_VERSIONS,
-        uniqueItems: true,
-      }),
+      versionIds: Type.Array(VersionId, { minItems: 1, maxItems: MAX_CLOUD_MILESTONE_VERSIONS }),
     }),
   },
   responses: [

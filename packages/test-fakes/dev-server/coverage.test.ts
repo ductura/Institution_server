@@ -3165,6 +3165,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     prepare: (state) => fakeCloudConnect(state, "google"),
     request: CLOUD_PREVIEW,
   },
+  // PROC-DRIVE-SRV: versions of the picked file against a milestone, then their source.
+  "work.cloud-imports.milestone-versions.post": {
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    request: {
+      path: `/api/v1/works/${IDS.document}/cloud-imports/google/milestones/${IDS.milestone}/versions`,
+      as: "student",
+      headers: ORIGIN,
+      body: { fileRef: CLOUD_FILE, versionIds: ["izmisljena-verzija-0002"] },
+    },
+  },
+  "work.milestone-versions.cloud-source.get": {
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    before: [
+      {
+        path: `/api/v1/works/${IDS.document}/cloud-imports/google/milestones/${IDS.milestone}/versions`,
+        as: "student",
+        headers: ORIGIN,
+        body: { fileRef: CLOUD_FILE, versionIds: ["izmisljena-verzija-0002"] },
+      },
+    ],
+    request: {
+      path: `/api/v1/works/${IDS.document}/milestone-versions/${milestoneVersion(1).versionId}/cloud-source`,
+      as: "student",
+    },
+  },
   "cloud-imports.disconnect.post": {
     prepare: (state) => fakeCloudConnect(state, "google"),
     request: { path: "/api/v1/cloud-imports/google/disconnect", as: "student", headers: ORIGIN },

@@ -19,6 +19,7 @@ import {
   fakeTakesImport,
   registerFakeImport,
 } from "./import-routes.ts";
+import { registerFakeCloudMilestoneVersion } from "./milestone-version-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
 
@@ -150,6 +151,67 @@ export const CLOUD_IMPORT_HANDLERS: Handlers = {
         savedAt: version.savedAt,
         baseRevision: work.revision,
         expiresAt: new Date(now.getTime() + IMPORT_PENDING_LIFETIME_MS).toISOString(),
+      },
+    };
+  },
+  // PROC-DRIVE-SRV: the chosen versions become versions against a milestone; the connection is
+  // used once and dropped, as the real server revokes the token after an import.
+  "work.cloud-imports.milestone-versions.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner")
+      return { error: "not_found" };
+    const milestoneId = params.milestoneId.toLowerCase();
+    const milestones = state.milestones.get(work.documentId) ?? [];
+    if (!milestones.some((m) => m.id.toLowerCase() === milestoneId)) return { error: "not_found" };
+    if (!refFits(params.provider, body.fileRef)) return { error: "invalid_input" };
+    if (new Set(body.versionIds).size !== body.versionIds.length) return { error: "invalid_input" };
+    const connected = connectedOf(state);
+    if (!connected.has(params.provider)) return { error: "cloud_not_connected" };
+    connected.delete(params.provider);
+    const chosen = body.versionIds.map((id) => VERSIONS.find((v) => v.versionId === id));
+    if (chosen.some((v) => v === undefined)) return { error: "not_found" };
+    if (work.state === "submitted") return { error: "import_not_allowed" };
+    const preparedAt = now.getTime();
+    const expiresAt = new Date(preparedAt + IMPORT_PENDING_LIFETIME_MS).toISOString();
+    return {
+      status: 201,
+      body: {
+        versions: chosen.map((version) => {
+          const rawByteLength = version!.byteLength ?? 1024;
+          const kept = registerFakeCloudMilestoneVersion(state, {
+            documentId: work.documentId,
+            milestoneId,
+            provider: params.provider,
+            providerSavedAt: version!.savedAt,
+            rawByteLength,
+            preparedAt,
+            content: (uuid) => ({
+              schemaVersion: 2,
+              nodes: [
+                {
+                  type: "paragraph",
+                  id: uuid(),
+                  children: [{ type: "text", text: "Izmišljeni odlomak iz oblaka.", marks: [] }],
+                },
+              ],
+              sources: [],
+            }),
+          });
+          return {
+            versionId: kept.versionId,
+            milestoneId,
+            contentSha256: kept.contentSha256,
+            source: "import" as const,
+            evidenceKind: "imported" as const,
+            provider: params.provider,
+            providerSavedAt: version!.savedAt,
+            fileFormat: "docx" as const,
+            content: kept.content as never,
+            rawByteLength,
+            expiresAt,
+          };
+        }),
       },
     };
   },
