@@ -17,8 +17,9 @@ SELECT no_plan();
 SELECT is(
   (SELECT string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod), ', ' ORDER BY a.attnum)
      FROM pg_attribute a WHERE a.attrelid = 'institution.work_accommodation'::regclass AND a.attnum > 0 AND NOT a.attisdropped),
-  'institution_id uuid, assignment_id uuid, student_id uuid, marked_at timestamp with time zone',
-  '3: the mark is a row of ids and a time, with no column for a reason');
+  -- NF-PRAVEDNOST (owner 8. 12. 2026.): plus the closed list of kinds, never a reason.
+  'institution_id uuid, assignment_id uuid, student_id uuid, marked_at timestamp with time zone, kinds text[]',
+  '3: the mark is a row of ids, a time and the closed list of kinds, with no column for a reason');
 SELECT is(
   (SELECT pg_get_function_identity_arguments('institution.set_work_accommodation(uuid, boolean)'::regprocedure)),
   'p_assignment_id uuid, p_marked boolean',

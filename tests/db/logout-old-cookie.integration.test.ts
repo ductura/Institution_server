@@ -299,6 +299,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-PRAVEDNOST: a live session setting the kinds of a work that is not its own gets 403.
+  "student.accommodation-kinds.put": {
+    method: "PUT",
+    path: `/api/v1/student/assignments/${randomUUID()}/accommodation/kinds`,
+    body: () => ({ kinds: [] }),
+    live: 403,
+  },
   // F4-PM2-R08-SRV: a live session marking a work that is not its own gets 403.
   "student.accommodation.put": {
     method: "PUT",

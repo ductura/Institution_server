@@ -107,10 +107,15 @@ export {
   type PurgeOrphanWorkDataJob,
 } from "./purge-orphan-work-data.ts";
 // F4-PM2-R08-SRV: the accommodation mark of a work, read and set over HTTP.
+// NF-PRAVEDNOST: its kinds and the signals of the evidence they explain.
 export {
+  type AccommodationKind,
+  evidenceConsiderations,
+  type EvidenceSignal,
   readOwnWorkAccommodation,
   readWorkAccommodation,
   setWorkAccommodation,
+  type WorkAccommodationMark,
   type WorkAccommodationRead,
   type WorkAccommodationWrite,
 } from "./work-accommodation.ts";
