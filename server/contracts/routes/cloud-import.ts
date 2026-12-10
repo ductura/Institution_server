@@ -334,7 +334,7 @@ export const workMilestoneVersionsCloudSourceGet = defineRoute({
   inventory: "app/api/works/[documentId]/milestone-versions/[versionId]/cloud-source/route.ts",
   access: "owner_or_course_teacher",
   summary:
-    "Where a version of the work was imported from: provider (google: shown as Uvezeno iz Google Drivea) and providerSavedAt, the time the provider states for that version, to the whole UTC minute (C-14 t. 2, C-45). It is the provider's statement, not proof of authorship, and no score, threshold, colour or mark. The student owner reads it for every own version, also before confirming or sending it; a teacher of the assignment only for a version sent for review, with the same fields (C-4). A version not imported from a cloud drive, another's, an unknown or a malformed work or version are the same 404.",
+    "Where a version of the work was imported from: provider (google, which the interface labels as imported from Google Drive) and providerSavedAt, the time the provider states for that version, to the whole UTC minute (C-14 t. 2, C-45). It is the provider's statement, not proof of authorship, and no score, threshold, colour or mark. The student owner reads it for every own version, also before confirming or sending it; a teacher of the assignment only for a version sent for review, with the same fields (C-4). A version not imported from a cloud drive, another's, an unknown or a malformed work or version are the same 404.",
   request: {
     params: closed({ documentId: WorkId, versionId: Type.String({ pattern: UUID_V4_PATTERN }) }),
   },

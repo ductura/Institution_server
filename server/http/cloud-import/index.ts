@@ -62,7 +62,7 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
-import { readVersion } from "../import/milestone-versions.ts";
+import { readVersion } from "../import/index.ts";
 
 import { createCloudSessionStore, type CloudSessionStore } from "./store.ts";
 
