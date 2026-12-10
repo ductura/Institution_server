@@ -122,6 +122,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
   createProblemReportInboxRoutesFor,
@@ -784,6 +785,15 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
   ["createSessionsLiveRoutesFor", () => createSessionsLiveRoutesFor(STAND_IN)],
   ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],
+  [
+    "createOpsStatusRouteFor",
+    () => [
+      createOpsStatusRouteFor(STAND_IN, {
+        serverVersion: "0.0.0",
+        release: { tag: null, commit: null, builtAt: null },
+      }),
+    ],
+  ],
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],

@@ -249,7 +249,7 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsEventsGet } from "./routes/index.ts";
+export { opsEventsGet, opsStatus } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
 export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";

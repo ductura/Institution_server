@@ -40,7 +40,7 @@ const SECRETS = {
 let provider: ChildProcess | undefined;
 let app: Running | undefined;
 let dir: string | undefined;
-afterEach(async () => {
+async function stop(): Promise<void> {
   await app?.close();
   if (provider !== undefined && provider.exitCode === null) {
     const ended = new Promise((done) => provider?.once("exit", done));
@@ -51,7 +51,12 @@ afterEach(async () => {
   app = undefined;
   provider = undefined;
   dir = undefined;
-});
+}
+afterEach(stop);
+
+/** A port found free can be taken by another process before the provider or the server listens on it. */
+const portTaken = (error: unknown): boolean => /EADDRINUSE/u.test(String(error));
+const ATTEMPTS = 5;
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -65,9 +70,13 @@ function freePort(): Promise<number> {
   });
 }
 
-async function waitFor(url: string, child: ChildProcess): Promise<void> {
+async function waitFor(
+  url: string,
+  child: ChildProcess,
+  output: () => Promise<string>,
+): Promise<void> {
   for (const end = Date.now() + 20_000; Date.now() < end;) {
-    if (child.exitCode !== null) throw new Error("the provider ended");
+    if (child.exitCode !== null) throw new Error(`the provider ended: ${await output()}`);
     try {
       const answer = await fetch(url);
       await answer.body?.cancel();
@@ -80,10 +89,21 @@ async function waitFor(url: string, child: ChildProcess): Promise<void> {
   throw new Error("the provider did not answer");
 }
 
+type Stack = { origin: string; issuer: string; opened: OpenSessionInput[] };
+
 /** The provider as `pnpm lokalno` starts it, and the server's login routes with its variables. */
-async function stack(
-  accounts?: object,
-): Promise<{ origin: string; issuer: string; opened: OpenSessionInput[] }> {
+async function stack(accounts?: object): Promise<Stack> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await stackOnce(accounts);
+    } catch (error) {
+      if (!portTaken(error) || attempt === ATTEMPTS) throw error;
+      await stop();
+    }
+  }
+}
+
+async function stackOnce(accounts?: object): Promise<Stack> {
   const [serverPort, oidcPort] = [await freePort(), await freePort()];
   const origin = `http://localhost:${serverPort}`;
   let accountsFile: string | undefined;
@@ -102,9 +122,22 @@ async function stack(
   provider = spawn(process.execPath, [join(ROOT, "packages/test-fakes/oidc/server.ts")], {
     cwd: ROOT,
     env: { ...baseEnv(process.env), ...oidcEnv(options) },
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
   });
-  await waitFor(`http://127.0.0.1:${oidcPort}/.well-known/openid-configuration`, provider);
+  let errors = "";
+  const closed = new Promise((done) => provider?.once("close", done));
+  provider.stderr?.setEncoding("utf8");
+  provider.stderr?.on("data", (chunk: string) => {
+    errors = `${errors}${chunk}`.slice(-4000);
+  });
+  await waitFor(
+    `http://127.0.0.1:${oidcPort}/.well-known/openid-configuration`,
+    provider,
+    async () => {
+      await closed;
+      return errors;
+    },
+  );
 
   const env = serverEnv(options, { host: "127.0.0.1", port: "5432" }, SECRETS);
   const opened: OpenSessionInput[] = [];

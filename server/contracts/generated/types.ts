@@ -1051,6 +1051,13 @@ export type Operations = {
     success: { status: 200; body: { "asOf": string; "total": number; "byRole": ({ "role": "institution_admin" | "network_engineer" | "mentor" | "teacher" | "student" | "none"; "sessions": number })[]; "byInstitution": ({ "institutionId": string; "sessions": number })[]; "sessions": ({ "sessionId": string; "issuedAt": string; "lastSeenAt": string; "userId": string; "role": "institution_admin" | "network_engineer" | "mentor" | "teacher" | "student" | "none"; "institutionId": string })[]; "next": { "afterIssuedAt": string; "afterSessionId": string } | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "ops.status.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "apiVersion": string; "serverVersion": string; "minClientVersion": string; "release": { "tag": string | null; "commit": string | null; "builtAt": string | null } }; headers: {  } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input";
+  };
   "peer-review.allocate.post": {
     params: { "assignmentId": string };
     query: undefined;
