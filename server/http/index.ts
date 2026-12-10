@@ -92,6 +92,10 @@ export {
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
 export {
+  createOpsAlarmBoardRoutes,
+  createOpsAlarmBoardRoutesFor,
+} from "./ops-alarm-board/index.ts";
+export {
   createInfrastructureHostSampler,
   createInfrastructureMetricsRoute,
   createInfrastructureMetricsRouteFor,

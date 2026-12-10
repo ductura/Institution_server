@@ -1002,6 +1002,28 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
   },
+  // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
+  // and incidents and the institutions' public messages; no Ductus route.
+  "app/api/ops/alarms/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/ops/alarms/acknowledgments/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/ops/incidents/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/ops/incidents/updates/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/service-notices/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
   // SRV-INFRA-METRIKE (Daniel 10. 12. 2026.): the infrastructure view behind
   // the permission infrastructure; no Ductus route.
   "app/api/infrastructure/metrics/route.ts": {
