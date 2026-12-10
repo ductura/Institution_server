@@ -250,6 +250,7 @@ import {
   startServer,
   trafficLogFor,
   createWorkAccommodationRoutesFor,
+  actionRecorderFor,
 } from "./http/index.ts";
 import {
   deploymentProblems,
@@ -410,6 +411,14 @@ async function main(): Promise<void> {
   const institutionBrandingLog = logsConfigured(process.env)
     ? trafficLogFor(databases.metricSamples)
     : undefined;
+  // KONZ-ZAPIS-SRV: the operator console's action record (public.action_record
+  // of the logs database, ductus_logs_writer), where the logs database is set.
+  const consoleLog = logsConfigured(process.env)
+    ? {
+        log: trafficLogFor(databases.metricSamples),
+        record: actionRecorderFor(databases.metricSamples),
+      }
+    : {};
   // F4-PM2-R11 (D-316): OpenAI behind the assistant port; null without a key and
   // prices, so ai_disabled. Only metadata is logged, never text, key or identity.
   // The address is checked above, so it is never null here; Europe by default.
@@ -740,10 +749,7 @@ async function main(): Promise<void> {
       // (every institution) and for the institution's administrator (its own);
       // each read goes to the log as operator.sessions_viewed when the logs
       // database is set.
-      ...createSessionsLiveRoutesFor(
-        databases.main,
-        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
-      ),
+      ...createSessionsLiveRoutesFor(databases.main, consoleLog),
       // DAN-843-2: the operator's read of the log, behind step 8, over the
       // reader login of the logs database (LOGS_READER_DATABASE_URL); 503 without it.
       createOpsEventsRouteFor(databases.logsReader, databases.main),
@@ -766,24 +772,18 @@ async function main(): Promise<void> {
       ...createNetworkToolsRoutesFor(databases.main, {
         health: databases.health,
         caches: [{ cache: "session_idle_limits", clear: () => idleMinutesFor.clear() }],
-        ...(logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {}),
+        ...consoleLog,
       }),
       // SRV-DOPUSTENJE-INFRA: the permission infrastructure, granted and
       // revoked by the operator behind step 8 and logged in the database;
       // each change is also logged as operator.infrastructure_permission_changed
       // when the logs database is set. The holder's check is a signed-in route.
-      ...createInfrastructurePermissionRoutesFor(
-        databases.main,
-        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
-      ),
+      ...createInfrastructurePermissionRoutesFor(databases.main, consoleLog),
       // SRV-STANJE-APP: the application switch. Anyone reads the state (no
       // session, kept 5 s per process); the operator switches it behind step 8,
       // with a reason, each switch a row of the log in the database and, when
       // the logs database is set, the log event operator.app_state_changed.
-      ...createAppStateRoutesFor(
-        databases.main,
-        logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {},
-      ),
+      ...createAppStateRoutesFor(databases.main, consoleLog),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.

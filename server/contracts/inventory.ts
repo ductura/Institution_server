@@ -857,6 +857,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7205801182",
   },
+  // NF-PRAVEDNOST (Ductus#2064): the student sets the kinds of the accommodation of their own work.
+  "app/api/student/assignments/[assignmentId]/accommodation/kinds/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7598047430",
+  },
   // SRV-ED-PROFIL-ALATI (ED-CIJELI B64, Ductus#2063 c.7391293641): the extra editor tools of an
   // assignment's profile, set by its teacher and read by its student; Ductus has no such routes.
   "app/api/teacher/assignments/[assignmentId]/profile-tools/route.ts": {

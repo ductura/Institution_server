@@ -686,6 +686,11 @@ SELECT bag_eq(
     'set_work_language(p_assignment_id uuid, p_student_id uuid, p_work_language text) definer app',
     'work_accommodation(p_assignment_id uuid, p_student_id uuid) definer app',
     'set_work_accommodation(p_assignment_id uuid, p_marked boolean) definer app',
+    -- NF-PRAVEDNOST (Ductus#2064): the kinds of the mark; cells in 335-work-accommodation-kinds.sql.
+    'accommodation_kinds_in_order(p_kinds text[])',
+    'accommodation_kinds_valid(p_kinds text[])',
+    'work_accommodation_kinds(p_assignment_id uuid, p_student_id uuid) definer app',
+    'set_work_accommodation_kinds(p_assignment_id uuid, p_marked boolean, p_kinds text[]) definer app',
     'check_admin_event_actor() definer',
     'admin_appoint_admin(p_user_id uuid) definer app',
     'refuse_notice_read_change()',
@@ -4326,6 +4331,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
   ('institution.withdraw_mentorship_request(uuid)'),
   ('institution.work_accommodation(uuid,uuid)'), ('institution.work_interview_get(text)'),
+  -- NF-PRAVEDNOST: every role, relation and institution cell is in 335-work-accommodation-kinds.sql.
+  ('institution.work_accommodation_kinds(uuid,uuid)'), ('institution.set_work_accommodation_kinds(uuid,boolean,text[])'),
   ('institution.work_language(uuid,uuid)'), ('settings.read_values(text,uuid)'),
   ('settings.set_value(text,uuid,text,jsonb,jsonb)'),
   -- ED-D-SVRHE-SRV: cells in 322-ai-purpose-reasons.sql.

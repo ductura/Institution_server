@@ -26,6 +26,8 @@ describe("server/institution public interface", () => {
       "accessLogCursorOf",
       "createInstitutionService",
       "createStudentNotes",
+      // NF-PRAVEDNOST: the signals of the evidence that accommodation kinds explain.
+      "evidenceConsiderations",
       // SRV-2001: the faculty rules of an institution (faculty-rules.ts).
       "facultyRuleRefusal",
       // SRV-14: the content of an assignment version (assignment-input.ts).
