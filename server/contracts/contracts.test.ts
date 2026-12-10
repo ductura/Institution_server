@@ -96,6 +96,8 @@ describe("route inventory", () => {
       "profile.me.get: app/api/me/route.ts is not in the inventory",
       "me.pins.get: app/api/me/pins/route.ts is not in the inventory",
       "me.pins.put: app/api/me/pins/route.ts is not in the inventory",
+      "profile.presence.get: app/api/profile/presence/route.ts is not in the inventory",
+      "profile.presence.put: app/api/profile/presence/route.ts is not in the inventory",
       "profile.staff-affiliation.get: app/api/me/staff-affiliation/route.ts is not in the inventory",
       "profile.isvu-sync.get: app/api/me/isvu-sync/route.ts is not in the inventory",
       "evidence.commit-four.post: app/api/evidence/commit/v4/route.ts is not in the inventory",

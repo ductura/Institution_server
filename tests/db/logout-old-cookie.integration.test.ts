@@ -160,6 +160,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePresenceRoutesFor,
   createAddinLinkRoutesFor,
   ADDIN_ROUTES,
   createAssistantSettingRouteFor,
@@ -2763,6 +2764,19 @@ const SESSION_ROUTES = {
     body: () => ({ pins: [{ href: "/kolegiji", label: "Kolegiji" }] }),
     live: 200,
   },
+  // SRV-STANJE: the presence of the signed-in person, the account's own.
+  "profile.presence.get": {
+    method: "GET",
+    path: "/api/v1/profile/presence",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.presence.put": {
+    method: "PUT",
+    path: "/api/v1/profile/presence",
+    body: () => ({ status: "busy" }),
+    live: 200,
+  },
   // Ductus#2028 c.6993786629 §3.3: the signed-in account; it only reads.
   "profile.me.get": {
     method: "GET",
@@ -3899,6 +3913,7 @@ const FACTORIES = [
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
+  "createProfilePresenceRoutesFor",
   "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
@@ -4121,6 +4136,7 @@ const MOUNTED = [
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
+  ...createProfilePresenceRoutesFor(databases.main),
   // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
   ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
   createAssistantSettingRouteFor(databases.main),
@@ -4325,6 +4341,7 @@ afterAll(async () => {
   for (const table of [
     "user_preference",
     "user_pins",
+    "user_presence",
     "problem_report",
     "person_name",
     "teacher_eligibility",
@@ -4431,6 +4448,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
         id.startsWith("me.pins.") ||
+        id.startsWith("profile.presence.") ||
         // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
         id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the

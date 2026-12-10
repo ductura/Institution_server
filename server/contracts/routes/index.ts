@@ -39,6 +39,14 @@ export {
   PIN_LABEL_MAX_LENGTH,
   PINS_MAX_ITEMS,
 } from "./me-pins.ts";
+// SRV-STANJE: the presence of the signed-in person.
+export {
+  PRESENCE_STATUSES,
+  ProfilePresence,
+  profilePresenceGet,
+  profilePresencePut,
+  profilePresenceRoutes,
+} from "./profile-presence.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
