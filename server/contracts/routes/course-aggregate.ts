@@ -1,4 +1,4 @@
-import { Type, type Static } from "@sinclair/typebox";
+import { Type, type Static, type TSchema } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
@@ -9,6 +9,38 @@ export const CourseAggregateParams = closed({
 });
 
 const Count = Type.Integer({ minimum: 0 });
+// Group insights: only sums, never a person, a ranking or a score. Each block is
+// either published whole or replaced by `suppressed` (a nonempty cell below five).
+const Suppressible = <T extends TSchema>(shape: T) =>
+  Type.Union([closed({ status: Type.Literal("suppressed") }), shape]);
+const MilestoneInsight = closed({
+  position: Type.Integer({ minimum: 1 }),
+  title: Type.String({ minLength: 1, maxLength: 200 }),
+  timing: Suppressible(
+    closed({
+      status: Type.Literal("available"),
+      onTime: Count,
+      late: Count,
+      notSubmitted: Count,
+    }),
+  ),
+  revision: Suppressible(
+    closed({ status: Type.Literal("available"), students: Count, ofStudents: Count }),
+  ),
+});
+const CourseInsights = closed({
+  // Milestones in the order the teacher set them, not sorted by any count.
+  milestones: Type.Array(MilestoneInsight, { maxItems: 500 }),
+  // When submitted milestones were sent, relative to their due time.
+  timeDistribution: Suppressible(
+    closed({
+      status: Type.Literal("available"),
+      earlier: Count,
+      lastTwoDays: Count,
+      afterDue: Count,
+    }),
+  ),
+});
 const CourseAggregate = Type.Union([
   closed({ status: Type.Literal("suppressed") }),
   closed({
@@ -16,6 +48,7 @@ const CourseAggregate = Type.Union([
     started: Count,
     submitted: Count,
     stages: closed({ notStarted: Count, inProgress: Count, submitted: Count }),
+    insights: Type.Optional(CourseInsights),
   }),
 ]);
 export type CourseAggregate = Static<typeof CourseAggregate>;

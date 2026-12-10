@@ -46,6 +46,7 @@ export function createCourseAggregateRouteFor({ withActor }: { withActor: WithAc
                   inProgress: result.inProgress,
                   submitted: result.submitted,
                 },
+                insights: result.insights,
               }
             : { status: "suppressed" };
         sendJson(response, 200, body);

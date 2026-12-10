@@ -65,6 +65,7 @@ it("uses the active course roster and work scopes in Postgres", async () => {
       notStarted: 5,
       inProgress: 0,
       submitted: 0,
+      insights: { milestones: [], timeDistribution: { status: "suppressed" } },
     });
     // A work started only on a practice assignment does not change the snapshot.
     await db.exec(`
@@ -102,6 +103,7 @@ it("uses the active course roster and work scopes in Postgres", async () => {
       notStarted: 5,
       inProgress: 0,
       submitted: 0,
+      insights: { milestones: [], timeDistribution: { status: "suppressed" } },
     });
     await db.exec(`
       SELECT pg_temp.ask('vesna', $$ SELECT institution.set_course_holder({k1}, {vesna}) $$);
