@@ -208,6 +208,12 @@ const CREATE_EVENT_DISPUTE: Step = {
   headers: ORIGIN,
   body: { kind: "dispute", eventId: "pastes/0", text: "Izmišljeno osporavanje opisa." },
 };
+const CREATE_EVENT_EXPLANATION: Step = {
+  path: `/api/v1/works/${IDS.document}/event-explanations`,
+  as: "student",
+  headers: ORIGIN,
+  body: { eventId: "pastes/0", context: "own_notes", text: "Izmišljeno objašnjenje iz bilježaka." },
+};
 const ANCHOR = {
   nodeId: "0a000000-0000-4000-8000-000000000001",
   quote: "Izmišljeno",
@@ -2550,6 +2556,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_EVENT_DISPUTE],
     request: { path: `/api/v1/works/${IDS.document}/event-disputes`, as: "nastavnik" },
   },
+  "work.event-explanations.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_EVENT_EXPLANATION],
+    request: { path: `/api/v1/works/${IDS.document}/event-explanations`, as: "nastavnik" },
+  },
   "work.assistant-match.get": {
     before: [ASSISTANT_MATCH_POST],
     request: { path: `/api/v1/works/${IDS.document}/assistant-match`, as: "nastavnik" },
@@ -2788,6 +2798,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.event-disputes.post": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: CREATE_EVENT_DISPUTE,
+  },
+  "work.event-explanations.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_EVENT_EXPLANATION,
   },
   "work.versions.get": {
     before: [commit("izmisljena-transakcija-1", 0)],

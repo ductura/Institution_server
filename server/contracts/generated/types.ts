@@ -3179,6 +3179,20 @@ export type Operations = {
     success: { status: 201; body: { "disputeId": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
+  "work.event-explanations.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "explanations": ({ "explanationId": string; "eventId": string; "context": "own_notes" | "dictated" | "own_earlier_text" | "moved_within_work" | "other"; "text": string | null; "supersedes": string | null; "createdAt": string })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.event-explanations.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "eventId": string; "context": "own_notes" | "dictated" | "own_earlier_text" | "moved_within_work" | "other"; "text"?: string | null; "supersedes"?: string | null };
+    success: { status: 201; body: { "explanationId": string; "createdAt": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
   "work.export-pdf.get": {
     params: { "assignmentId": string; "documentId": string };
     query: undefined;

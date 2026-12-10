@@ -44,6 +44,7 @@ import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
+import { EVENT_EXPLANATION_HANDLERS } from "./event-explanation-routes.ts";
 import { ORIGIN_HANDLERS } from "./origin-routes.ts";
 import { PRACTICE_HANDLERS } from "./practice-routes.ts";
 import { ANALYSIS_HANDLERS } from "./analysis-routes.ts";
@@ -206,6 +207,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COURSE_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,
+  ...EVENT_EXPLANATION_HANDLERS,
   ...ORIGIN_HANDLERS,
   ...ASSISTANT_MATCH_HANDLERS,
   ...AI_TRANSFER_HANDLERS,

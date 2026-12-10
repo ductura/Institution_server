@@ -97,6 +97,7 @@ import {
   createRevisionRequestsRouteFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
+  createEventExplanationRoutesFor,
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
@@ -995,6 +996,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createEventDisputeRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createEventExplanationRoutesFor(databases.main)",
+    ids: ["work.event-explanations.get", "work.event-explanations.post"],
+    routes: () => createEventExplanationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createNotificationsRoutesFor(databases.main, reminderCooldown)",
     ids: [
       "notifications.list.get",
@@ -1595,6 +1601,8 @@ describe("routes the entry point mounts itself", () => {
       "work.consultation-confirmation.post",
       "work.event-disputes.get",
       "work.event-disputes.post",
+      "work.event-explanations.get",
+      "work.event-explanations.post",
       "notifications.list.get",
       "notifications.returned-for-revision.list.get",
       "notifications.messages-and-slots.list.get",
