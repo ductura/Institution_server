@@ -31,7 +31,7 @@ import {
   type InfrastructurePermissions,
   type WithActor,
 } from "../../database/index.ts";
-import type { LogWriter } from "../../log/index.ts";
+import type { ActionRecorder, LogWriter } from "../../log/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -54,6 +54,11 @@ export type InfrastructurePermissionOptions = {
   readonly store: InfrastructurePermissions;
   /** The log service; without it the routes answer but record nothing. */
   readonly log?: LogWriter;
+  /**
+   * KONZ-ZAPIS-SRV: the action record of the operator console
+   * (public.action_record); without it nothing is recorded there.
+   */
+  readonly record?: ActionRecorder;
   /** For tests: the clock of the record. */
   readonly now?: () => Date;
   /** For tests: how long a body may take. */
@@ -196,6 +201,18 @@ function changeRoute(
                 changed: result.changed,
               };
         const sent = answer(response, contract, body);
+        if (sent && result.changed && result.permissionId !== null) {
+          // The change as one action record: the operator, the permission.
+          options.record?.({
+            actorKind: "account",
+            actorId: result.operatorId,
+            actorRole: "operator",
+            action: `infrastructure_permission_${action}`,
+            subjectKind: "infrastructure_permission",
+            subjectId: result.permissionId,
+            requestId: requestIdOf(response),
+          });
+        }
         if (sent && result.changed && result.permissionId !== null && options.log !== undefined) {
           const log = options.log;
           const record = {

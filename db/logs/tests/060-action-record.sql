@@ -68,7 +68,7 @@ $$;
 
 
 
-SELECT plan(69);
+SELECT plan(73);
 
 CREATE TABLE pg_temp.found_before AS SELECT coalesce(max(seq), 0) AS seq FROM public.action_record;
 GRANT SELECT ON pg_temp.found_before TO PUBLIC;
@@ -133,7 +133,7 @@ SELECT is(
                      || CASE WHEN a.attnotnull THEN ' not null' ELSE '' END, ', ' ORDER BY a.attnum)
    FROM pg_attribute a WHERE a.attrelid = 'public.action_record'::regclass AND a.attnum > 0 AND NOT a.attisdropped),
   'id bigint not null, at timestamp with time zone not null, actor_kind text not null, actor_id uuid, '
-  || 'actor_role text, system_job text, action text not null, subject_kind text not null, subject_id uuid, '
+  || 'actor_role text, system_job text, action text not null, subject_kind text not null, subject_id text, '
   || 'request_id uuid, session_id uuid, seq bigint not null, prev_hash bytea not null, hash bytea not null',
   'action_record: who, what, to what, when and from where, as ids, codes and a time only, and the chain');
 SELECT is((SELECT string_agg(relowner::regrole::text, ',' ORDER BY relname) FROM pg_class
@@ -185,7 +185,7 @@ SELECT set_eq(
 SELECT is(pg_temp.try_as('ductus_logs_writer', $$
   INSERT INTO public.action_record (actor_kind, actor_id, actor_role, action, subject_kind, subject_id, request_id, session_id)
   VALUES ('account', '00000000-0000-4000-8000-0000000000a1', 'operator', 'app_state_changed', 'app_state_change',
-          '00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000d1'),
+          '7', '00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000d1'),
          ('account', '00000000-0000-4000-8000-0000000000a2', 'student', 'login_succeeded', 'session',
           '00000000-0000-4000-8000-0000000000d2', '00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-0000000000d2');
   INSERT INTO public.action_record (actor_kind, system_job, action, subject_kind)
@@ -226,8 +226,16 @@ INSERT INTO pg_temp.bad VALUES
    $$ ('account', '00000000-0000-4000-8000-0000000000a1', 'operator', 'log_read', 'oib', '00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000c1', NULL) $$, '23514'),
   ('an e-mail where the account id goes',
    $$ ('account', 'ana.izmisljena@primjer.invalid', 'operator', 'log_read', 'none', NULL, '00000000-0000-4000-8000-0000000000c1', NULL) $$, '22P02'),
-  ('an OIB where the subject id goes',
-   $$ ('account', '00000000-0000-4000-8000-0000000000a1', 'operator', 'sessions_viewed', 'account', '12345678903', '00000000-0000-4000-8000-0000000000c1', NULL) $$, '22P02'),
+  ('an OIB where the account id goes',
+   $$ ('account', '12345678903', 'operator', 'log_read', 'none', NULL, '00000000-0000-4000-8000-0000000000c1', NULL) $$, '22P02'),
+  ('a number as the id of an account',
+   $$ ('account', '00000000-0000-4000-8000-0000000000a1', 'operator', 'sessions_viewed', 'account', '12345678903', '00000000-0000-4000-8000-0000000000c1', NULL) $$, '23514'),
+  ('a name as the subject id',
+   $$ ('account', '00000000-0000-4000-8000-0000000000a1', 'operator', 'sessions_viewed', 'account', 'Ana Izmišljena', '00000000-0000-4000-8000-0000000000c1', NULL) $$, '23514'),
+  ('an upper-case uuid as the subject id',
+   $$ ('account', '00000000-0000-4000-8000-0000000000a1', 'operator', 'sessions_viewed', 'account', '00000000-0000-4000-8000-0000000000B1', '00000000-0000-4000-8000-0000000000c1', NULL) $$, '23514'),
+  ('a uuid as the id of a change of the application state',
+   $$ ('account', '00000000-0000-4000-8000-0000000000a1', 'operator', 'app_state_changed', 'app_state_change', '00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000c1', NULL) $$, '23514'),
   ('a login without its session',
    $$ ('account', '00000000-0000-4000-8000-0000000000a1', 'student', 'login_succeeded', 'none', NULL, '00000000-0000-4000-8000-0000000000c1', NULL) $$, '23514'),
   ('an access event without its session',
@@ -310,7 +318,7 @@ SELECT is((SELECT r.session_id::text || ' ' || r.actor_role FROM public.operator
 
 -- 7. A change behind the triggers is found by the verification.
 ALTER TABLE public.action_record DISABLE TRIGGER action_record_no_change;
-UPDATE public.action_record SET subject_id = '00000000-0000-4000-8000-0000000000ee'
+UPDATE public.action_record SET subject_id = '8'
  WHERE seq = (SELECT seq FROM pg_temp.found_before) + 1;
 ALTER TABLE public.action_record ENABLE ALWAYS TRIGGER action_record_no_change;
 SELECT is((SELECT array_agg(v.problem) FROM public.action_record_chain_verify() v),

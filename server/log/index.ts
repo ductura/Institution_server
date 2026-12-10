@@ -80,3 +80,21 @@ export {
   type ErrorReporterOptions,
   type ErrorReportGroup,
 } from "./error-report.ts";
+export {
+  ACTION_RECORD_ACTIONS,
+  ACTION_RECORD_ACTOR_ROLES,
+  ACTION_RECORD_ERROR_CODES,
+  ACTION_RECORD_JOB_ACTIONS,
+  ACTION_RECORD_SESSION_ACTIONS,
+  ACTION_RECORD_SUBJECT_KINDS,
+  ACTION_RECORD_SYSTEM_JOBS,
+  actionRecorderFor,
+  actionRecordStoreFor,
+  checkActionRecord,
+  createActionRecorder,
+  type ActionRecorder,
+  type ActionRecorderOptions,
+  type ActionRecordResult,
+  type ActionRecordRow,
+  type ActionRecordStore,
+} from "./action-record.ts";

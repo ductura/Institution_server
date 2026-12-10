@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, HealthReport, WithActor } from "../../database/index.ts";
+import { createActionRecorder } from "../../log/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createNetworkToolsRoutesFor } from "./index.ts";
@@ -38,6 +39,12 @@ const ALL_OK: HealthReport = { main: "ok", logs: "ok", legal: "ok" };
 const health = vi.fn<() => Promise<HealthReport>>();
 const clear = vi.fn<() => number>();
 const log = vi.fn(async (_record: unknown) => ({ ok: true }) as never);
+// KONZ-ZAPIS-SRV: the real check of the action record over a fake store.
+const appended: unknown[] = [];
+const recordAction = createActionRecorder({ store: { append: (row) => appended.push(row) } });
+const REQUEST_ID = expect.stringMatching(
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u,
+);
 let server: Running;
 
 const coded = (code: string) => Object.assign(new Error(code), { code });
@@ -89,6 +96,7 @@ beforeAll(async () => {
         health,
         caches: [{ cache: "session_idle_limits", clear }],
         log,
+        record: recordAction,
         now: () => NOW,
         checkDeadlineMs: 50,
       },
@@ -105,6 +113,7 @@ beforeEach(() => {
   clear.mockReset();
   clear.mockReturnValue(7);
   log.mockClear();
+  appended.length = 0;
   statements.length = 0;
 });
 
@@ -228,6 +237,19 @@ it("runs a connection check: recorded before the check, finished with the unreac
       resultCount: 1,
     },
   });
+  expect(appended).toEqual([
+    {
+      actorKind: "account",
+      actorId: ENGINEER,
+      actorRole: "network_engineer",
+      systemJob: null,
+      action: "network_tool_run",
+      subjectKind: "network_tool_run",
+      subjectId: RUN_ID,
+      requestId: REQUEST_ID,
+      sessionId: null,
+    },
+  ]);
 });
 
 it("counts a check that hangs or throws as unreachable everywhere, never waiting past the deadline", async () => {
@@ -317,6 +339,7 @@ it("records a tool that throws as failed and answers 503; a trail that cannot fi
   clear.mockReturnValue(1);
   expect(await problem(await post(run("cache_clear")))).toEqual([503, "unavailable"]);
   expect(log).not.toHaveBeenCalled();
+  expect(appended).toEqual([]);
 });
 
 it("runs a tool for the institution's administrator as well, and logs that role (DOPUNA c.7569305021)", async () => {
@@ -329,6 +352,7 @@ it("runs a tool for the institution's administrator as well, and logs that role 
     accountKind: "institution_admin",
     fields: { tool: "cache_clear", outcome: "completed", resultCount: 7 },
   });
+  expect(appended).toMatchObject([{ actorRole: "institution_admin", action: "network_tool_run" }]);
 });
 
 it("answers 503 for a start whose role is outside the class, and runs nothing", async () => {

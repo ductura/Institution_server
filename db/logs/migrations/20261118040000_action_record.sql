@@ -55,7 +55,9 @@ CREATE TABLE public.action_record (
   subject_kind text NOT NULL CONSTRAINT action_record_subject_kind CHECK (subject_kind IN (
     'none', 'account', 'session', 'institution', 'work', 'app_state_change',
     'infrastructure_permission', 'network_tool_run')),
-  subject_id uuid,
+  -- A lowercase UUID; the change of the application state alone is a whole
+  -- number (identity.app_state_change). Never any other text.
+  subject_id text,
   request_id uuid,
   session_id uuid,
   -- The chain (below): seq, the digest of the row before and its own.
@@ -69,6 +71,10 @@ CREATE TABLE public.action_record (
     OR actor_kind = 'system' AND actor_id IS NULL AND actor_role IS NULL AND system_job IS NOT NULL
        AND session_id IS NULL),
   CONSTRAINT action_record_subject CHECK ((subject_kind = 'none') = (subject_id IS NULL)),
+  CONSTRAINT action_record_subject_id_shape CHECK (
+    subject_kind = 'app_state_change' AND subject_id ~ '^[1-9][0-9]{0,17}$'
+    OR subject_kind <> 'app_state_change'
+       AND subject_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
   CONSTRAINT action_record_request CHECK (actor_kind = 'system' OR request_id IS NOT NULL),
   -- SESSION_ACTIONS: the events of login and access name the account and its session.
   CONSTRAINT action_record_session CHECK (
@@ -205,7 +211,7 @@ $$;
 CREATE FUNCTION public.operator_action_records(p_from timestamptz, p_to timestamptz, p_after_seq bigint DEFAULT 0)
 RETURNS TABLE (
   seq bigint, at timestamptz, actor_kind text, actor_id uuid, actor_role text, system_job text,
-  action text, subject_kind text, subject_id uuid, request_id uuid, session_id uuid
+  action text, subject_kind text, subject_id text, request_id uuid, session_id uuid
 )
   LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN

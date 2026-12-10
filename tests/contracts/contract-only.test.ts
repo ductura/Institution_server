@@ -643,12 +643,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createPilotMetricsRouteFor(NO_ACTOR).contract.id],
   },
   {
-    call: "...createSessionsLiveRoutesFor(\n        databases.main,",
+    call: "...createSessionsLiveRoutesFor(databases.main, consoleLog)",
     ids: ["ops.sessions-live.get", "institution.sessions-live.get"],
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
-    call: "...createAppStateRoutesFor(\n        databases.main,",
+    call: "...createAppStateRoutesFor(databases.main, consoleLog)",
     ids: ["platform.app-state.get", "ops.app-state.get", "ops.app-state.put"],
     routes: () => createAppStateRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
