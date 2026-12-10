@@ -12,6 +12,9 @@ const RP_ID = "localhost";
 /** SRV-ME-PINS: each account's pinned places, kept as long as the fake runs. */
 const PINS = new WeakMap<object, { href: string; label: string }[]>();
 
+/** SRV-STANJE: each account's presence, kept as long as the fake runs; none until set. */
+const PRESENCE = new WeakMap<object, "online" | "busy" | "away">();
+
 export const ACCOUNT_HANDLERS: Handlers = {
   "platform.health.get": () => ({
     status: 200,
@@ -158,5 +161,15 @@ export const ACCOUNT_HANDLERS: Handlers = {
     const pins = body.pins.map(({ href, label }) => ({ href, label }));
     PINS.set(account, pins);
     return { status: 200, body: { pins: pins.map((p) => ({ ...p })) } };
+  },
+  "profile.presence.get": ({ account }) =>
+    account === null
+      ? { error: "unauthorized" }
+      : { status: 200, body: { status: PRESENCE.get(account) ?? null } },
+  "profile.presence.put": ({ account, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (body.status === null) PRESENCE.delete(account);
+    else PRESENCE.set(account, body.status);
+    return { status: 200, body: { status: body.status } };
   },
 };
