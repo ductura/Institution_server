@@ -131,6 +131,27 @@ export const OPS_HANDLERS: Handlers = {
     if (!(from < to) || to - from > WINDOW_MS) return { error: "invalid_input" };
     return { status: 200, body: { events: [], next: null } };
   },
+  // NF-O-VERZIJA-SRV: the build and its release; the fake is no build, so the
+  // release is invented and the administrator stands in for the operator.
+  "ops.status.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (Object.keys((query as object | undefined) ?? {}).length > 0) {
+      return { error: "invalid_input" };
+    }
+    return {
+      status: 200,
+      body: {
+        // Invented: the fake is no build and follows no real version.
+        apiVersion: "1.0.0",
+        serverVersion: "0.0.0",
+        minClientVersion: "1.0.0",
+        release: { tag: null, commit: null, builtAt: null },
+      },
+    };
+  },
   // SRV-OP-SESIJE-UZIVO: the live sessions (sessionsLive below).
   "ops.sessions-live.get": (ctx) => {
     const answer = sessionsLive(ctx);
