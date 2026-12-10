@@ -111,7 +111,9 @@ describe("course announcements", () => {
     const next = await send(state, `${TEACHER_PATH}?before=${page.nextBefore}`, {
       headers: teacher,
     });
-    expect((next.json as Page).announcements).toHaveLength(2);
+    // The demo one and 50 new: 51, so the second page holds the oldest one only.
+    expect((next.json as Page).announcements).toHaveLength(1);
+    expect((next.json as Page).nextBefore).toBeNull();
     const foreign = await send(
       state,
       `${TEACHER_PATH}?before=00000000-0000-4000-8000-00000000ffff`,
