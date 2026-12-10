@@ -395,8 +395,10 @@ ALTER TABLE institution.assignment_code_tests DISABLE TRIGGER assignment_code_te
 -- The add-in links of a work and what they received (PROC-DODATAK-SRV) reference the assignment.
 ALTER TABLE institution.addin_link DISABLE TRIGGER addin_link_no_truncate;
 ALTER TABLE institution.addin_record DISABLE TRIGGER addin_record_no_truncate;
--- A student's deadline request (NF-S-PRODULJ-SRV) references the assignment; it is never removed.
+-- A student's deadline request (NF-S-PRODULJ-SRV) references the assignment; only the retention role removes it.
 ALTER TABLE institution.deadline_request DISABLE TRIGGER deadline_request_no_truncate;
+-- The trail of the teacher's export of submission states (NF-N-IZVOZ-SRV) references the assignment; it is append only.
+ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',

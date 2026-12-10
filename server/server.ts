@@ -107,6 +107,7 @@ import {
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
+  createStatusExportRoutesFor,
   createTeacherDeclarationConversationRouteFor,
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
@@ -715,6 +716,8 @@ async function main(): Promise<void> {
       // The teacher's courses and access for the teacher shell (SRV-13, Ductus#2028).
       ...createTeacherReadRoutesFor(databases.main),
       createTeacherSubmissionDetailRouteFor(databases.main),
+      // NF-N-IZVOZ-SRV: the teacher's export of submission states, CSV or XLSX.
+      ...createStatusExportRoutesFor(databases.main),
       createTeacherDeclarationRouteFor(databases.main),
       createTeacherDeclarationV2RouteFor(databases.main),
       createTeacherDeclarationV3RouteFor(databases.main),

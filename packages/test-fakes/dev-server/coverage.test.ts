@@ -3912,6 +3912,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  // NF-N-IZVOZ-SRV: the teacher exports the submission states of an assignment and of the course.
+  "teacher.assignment-status-export.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/status-export?format=csv`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.course-status-export.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/status-export?format=xlsx`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
   // SRV-1902: the teacher of the assignment asks for the link, then follows a far-future one.
   "teacher.submissions-bulk-link.post": {
     request: {
