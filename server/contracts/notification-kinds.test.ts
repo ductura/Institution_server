@@ -1,13 +1,15 @@
+// NF-N-OBAV-SRV: the three kinds of notifications.work-events.list.get are compared with
+// NOTIFICATION_KINDS_ALL (NOTIFICATION_KINDS stays as published for notifications.muted-kinds.*).
 // SRV-OBAV-ARHIVA-MENTOR: parity of the kinds that may be archived, snoozed and restored with the
 // lists that give the state. institution.own_notification_for_update (the newest migration that
-// defines it) names the allowed kinds; each of them must be given by one of the five lists, and
+// defines it) names the allowed kinds; each of them must be given by one of the six lists, and
 // each of those lists must carry archivedAt and snoozedUntil. A kind added later fails here until
 // its list gives the state and the allowed list names it.
 import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { NOTIFICATION_KINDS, ROUTES } from "./index.ts";
+import { NOTIFICATION_KINDS_ALL, ROUTES } from "./index.ts";
 
 type Schema = {
   properties?: Record<string, Schema>;
@@ -52,7 +54,7 @@ const kindsIn = (schema: Schema | undefined): string[] =>
         ? [schema.const]
         : [];
 
-// The five lists that read the state with withStates, and the kinds each gives; a list without a
+// The six lists that read the state with withStates, and the kinds each gives; a list without a
 // kind field gives exactly one kind.
 const LISTS: readonly (readonly [string, string | null])[] = [
   ["notifications.list.get", null],
@@ -60,15 +62,16 @@ const LISTS: readonly (readonly [string, string | null])[] = [
   ["notifications.messages-and-slots.list.get", null],
   ["notifications.questionnaires.list.get", null],
   ["notifications.mentorship-opened.list.get", "mentorship_opened"],
+  ["notifications.work-events.list.get", null],
 ];
 
 describe("the kinds that keep an archive and a snooze", () => {
   it("are the kinds of the store, mentorship_opened included, in the fixed order", () => {
-    expect(allowedKinds()).toEqual([...NOTIFICATION_KINDS]);
+    expect(allowedKinds()).toEqual([...NOTIFICATION_KINDS_ALL]);
     expect(allowedKinds()).toContain("mentorship_opened");
   });
 
-  it("are exactly the kinds the five lists give, each list with archivedAt and snoozedUntil", () => {
+  it("are exactly the kinds the six lists give, each list with archivedAt and snoozedUntil", () => {
     const given = LISTS.flatMap(([id, only]) => {
       const item = itemOf(id);
       expect(Object.keys(item.properties ?? {}), id).toEqual(

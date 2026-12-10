@@ -119,6 +119,33 @@ export const QuestionnaireNotificationsPage = closed({
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
 
+// NF-N-OBAV-SRV (Ductus#2064): the teacher and the mentor of a work are told in the application.
+// Like the lists above, NOT kinds of notifications.list.get (a wider enum breaks clients): their
+// own list; notifications.list.get leaves them out and notifications.read.post marks them.
+// Identifiers only: never the text of the work, a title or anything about origin, AI or gaps.
+//   submission_received   the student owner submitted the work: every teacher of the work
+//   revision_sent         the student owner sent a revision for review: every teacher of the work
+//   mentorship_requested  a student asked a teacher to be their mentor: the teacher asked
+const WorkEventNotification = closed({
+  id: NotificationId,
+  kind: Type.Union([
+    Type.Literal("submission_received"),
+    Type.Literal("revision_sent"),
+    Type.Literal("mentorship_requested"),
+  ]),
+  /** The assignment of the work, or the mentorship request; it carries no access to it. */
+  targetId: NotificationId,
+  /** The student owner of the work, or the student who asked for the mentorship. */
+  studentId: NotificationId,
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const WorkEventNotificationsPage = closed({
+  notifications: Type.Array(WorkEventNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
+
 const unauthorized = error(401, "unauthorized");
 const notFound = error(404, "not_found");
 const unavailable = error(503, "unavailable");
@@ -216,6 +243,26 @@ export const notificationsQuestionnairesGet = defineRoute({
   errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
 });
 
+export const notificationsWorkEventsGet = defineRoute({
+  id: "notifications.work-events.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/work-events",
+  inventory: "app/api/notifications/work-events/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in teacher's notifications that a student submitted a work or sent a revision for review (every teacher of the work is told) or asked them to be a mentor (only the teacher asked), newest first, each with the kind, the target (the assignment, or the mentorship request) and the student (identifiers only, never the text of the work). The student is never told of their own act. Only the one told sees a notification, and only while they keep the relation it was made for: a teacher of the work, or the teacher the request names with a confirmed teacher role while the student has not withdrawn it. Start without a cursor; pass nextBefore as before to continue. Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: WorkEventNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
 // SRV-OBAV-ARHIVA (Ductus#2063, Daniel 3. 12.): archive, snooze and muted kinds per account,
 // replacing the browser's localStorage of the bell (WEB#1453). Only the recipient changes the state
 // of a notification; an account reads and sets only its own muted kinds (C-23). Every change is
@@ -235,6 +282,17 @@ export const NOTIFICATION_KINDS = [
   "slot_proposed",
   "questionnaire_opened",
 ] as const;
+/**
+ * NF-N-OBAV-SRV: every kind, the three kinds of notifications.work-events.list.get included, in
+ * the order the server keeps muted kinds. NOTIFICATION_KINDS stays as published (a wider enum in
+ * notifications.muted-kinds.* would break clients); notifications.muted-kinds-all.* takes these.
+ */
+export const NOTIFICATION_KINDS_ALL = [
+  ...NOTIFICATION_KINDS,
+  "submission_received",
+  "revision_sent",
+  "mentorship_requested",
+] as const;
 /** How far ahead a notification can be snoozed. */
 export const NOTIFICATION_SNOOZE_MAX_DAYS = 30;
 const NotificationKind = Type.Union(NOTIFICATION_KINDS.map((kind) => Type.Literal(kind)));
@@ -247,13 +305,19 @@ export const NotificationSnoozeInput = closed({ until: InstantIn });
 export const MutedNotificationKinds = closed({
   kinds: Type.Array(NotificationKind, { maxItems: NOTIFICATION_KINDS.length }),
 });
+/** The muted kinds of the account over every kind, each once, in the order of NOTIFICATION_KINDS_ALL. */
+export const MutedNotificationKindsAll = closed({
+  kinds: Type.Array(Type.Union(NOTIFICATION_KINDS_ALL.map((kind) => Type.Literal(kind))), {
+    maxItems: NOTIFICATION_KINDS_ALL.length,
+  }),
+});
 const ownOnly =
   "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. A notice of an opened mentorship is 404 too: its list (notifications.mentorship-opened.list.get) gives no archive or snooze, so it stays in the inbox.";
 // SRV-OBAV-ARHIVA-MENTOR (Ductus#2063, Daniel 4. 12.): the notice of an opened mentorship now has its
 // archive and snooze too. contracts:breaking counts a changed summary as breaking, so the summary
 // above stays as published and the description, an annotation, states the rule in force.
 const ownOnlyNow =
-  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. Since 1.236.0 every kind is accepted, the notice of an opened mentorship too (this replaces the summary's sentence about it): each list gives archivedAt and snoozedUntil, notifications.mentorship-opened.list.get included. A kind added later is refused with the same 404 until its list gives the state.";
+  "Only the recipient of the notification: somebody else's, an unknown and a malformed identifier return the same 404. Since 1.236.0 every kind is accepted, the notice of an opened mentorship too (this replaces the summary's sentence about it): each list gives archivedAt and snoozedUntil, notifications.mentorship-opened.list.get included. Since 1.259.0 the three kinds of notifications.work-events.list.get (submission_received, revision_sent, mentorship_requested) are accepted too: that list gives archivedAt and snoozedUntil. A kind added later is refused with the same 404 until its list gives the state.";
 
 export const notificationArchivePost = defineRoute({
   id: "notifications.archive.post",
@@ -358,6 +422,59 @@ export const notificationsMutedKindsPut = defineRoute({
   ],
 });
 
+// NF-N-OBAV-SRV: the muted kinds over every kind. notifications.muted-kinds.get and .put stay as
+// published: the get leaves the newer kinds out and the put keeps the newer kinds already muted.
+export const notificationsMutedKindsAllGet = defineRoute({
+  id: "notifications.muted-kinds-all.get",
+  method: "GET",
+  path: "/api/v1/notifications/muted-kinds/all",
+  inventory: "app/api/notifications/muted-kinds/all/route.ts",
+  access: "signed_in",
+  summary:
+    "The kinds of notifications the signed-in account does not want shown, over every kind (the kinds of notifications.work-events.list.get included), on every device: {kinds}, each once, in a fixed order; an empty list when none is muted. Muting only hides them in the bell: the lists still give them. notifications.muted-kinds.get gives the same set without the newer kinds. A read from another site is 403.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "the muted kinds",
+      body: MutedNotificationKindsAll,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, error(403, "forbidden"), unavailable],
+});
+
+export const notificationsMutedKindsAllPut = defineRoute({
+  id: "notifications.muted-kinds-all.put",
+  method: "PUT",
+  path: "/api/v1/notifications/muted-kinds/all",
+  inventory: "app/api/notifications/muted-kinds/all/route.ts",
+  access: "signed_in",
+  summary:
+    "Replaces the signed-in account's muted kinds over every kind: exactly {kinds}, known kinds in any order, each once (an unknown kind or one named twice is 422), sent as application/json. The answer is the new set in the fixed order. The set in force again changes nothing.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: MutedNotificationKindsAll,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the new muted kinds",
+      body: MutedNotificationKindsAll,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    unauthorized,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    unavailable,
+  ],
+});
+
 export const notificationsRoutes = [
   notificationsGet,
   notificationReadPost,
@@ -369,4 +486,7 @@ export const notificationsRoutes = [
   notificationSnoozePost,
   notificationsMutedKindsGet,
   notificationsMutedKindsPut,
+  notificationsWorkEventsGet,
+  notificationsMutedKindsAllGet,
+  notificationsMutedKindsAllPut,
 ] as const;

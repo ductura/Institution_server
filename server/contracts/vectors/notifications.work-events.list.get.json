@@ -1,0 +1,167 @@
+{
+  "route": "notifications.work-events.list.get",
+  "vectors": [
+    {
+      "name": "inbox",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-dogadaji-001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-00000000c805",
+              "kind": "submission_received",
+              "targetId": "00000000-0000-4000-8000-00000000c801",
+              "studentId": "00000000-0000-4000-8000-00000000c804",
+              "createdAt": "2026-12-06T10:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000c806",
+              "kind": "revision_sent",
+              "targetId": "00000000-0000-4000-8000-00000000c801",
+              "studentId": "00000000-0000-4000-8000-00000000c804",
+              "createdAt": "2026-12-06T09:00:00.000Z",
+              "readAt": "2026-12-06T09:30:00.000Z",
+              "archivedAt": "2026-12-07T09:00:00.000Z",
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000c807",
+              "kind": "mentorship_requested",
+              "targetId": "00000000-0000-4000-8000-00000000c803",
+              "studentId": "00000000-0000-4000-8000-00000000c808",
+              "createdAt": "2026-12-06T08:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": "2026-12-08T07:00:00.000Z"
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "next-page-empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-dogadaji-001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-00000000c807"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000c8a1"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-dogadaji-001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-00000000c8ff"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000000c8a2"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-dogadaji-001"
+        },
+        "query": {
+          "before": "neispravno"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000c8a3"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-dogadaji-001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000c8a4"
+        }
+      }
+    }
+  ]
+}

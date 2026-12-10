@@ -86,6 +86,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7282722667",
   },
+  // NF-N-OBAV-SRV (Ductus#2064): teachers told of submissions, revisions and mentorship requests.
+  "app/api/notifications/work-events/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584920471",
+  },
+  "app/api/notifications/muted-kinds/all/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7584920471",
+  },
   "app/api/notifications/mentorship-opened/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116183714",

@@ -49,7 +49,18 @@ const KIND_ORDER = [
   "slot_requested",
   "slot_proposed",
   "questionnaire_opened",
+  // NF-N-OBAV-SRV (migration 20261221830000): the kinds of the work-events list, at the end.
+  "submission_received",
+  "revision_sent",
+  "mentorship_requested",
 ];
+/**
+ * The kinds of notifications.muted-kinds.get and .put as published; the newer kinds go only through
+ * the muted-kinds-all routes, so the old pair neither shows nor drops them.
+ */
+const NEWER_KINDS = new Set(["submission_received", "revision_sent", "mentorship_requested"]);
+const published = (kinds: readonly string[]): string[] =>
+  kinds.filter((kind) => !NEWER_KINDS.has(kind));
 
 /** Known kinds, each once, in the fixed order; anything else is not an answer. */
 function kindsOf(value: unknown): string[] {
@@ -68,6 +79,29 @@ async function mutedKinds(run: () => Promise<unknown>): Promise<MutedKindsAnswer
     if (refusal === "unauthorized" || refusal === "invalid_input") return { status: refusal };
     throw error;
   }
+}
+
+type Tx = Parameters<Parameters<WithActor>[1]>[0];
+
+async function readMutedKinds(tx: Tx): Promise<unknown> {
+  const result = await tx.query<{ kinds: unknown }>(
+    "SELECT institution.muted_notification_kinds() AS kinds",
+  );
+  if (result.rows.length !== 1) throw new Error("unexpected muted kinds");
+  return result.rows[0]?.kinds;
+}
+
+async function writeMutedKinds(tx: Tx, kinds: readonly string[]): Promise<string[]> {
+  const result = await tx.query<{ kinds: unknown }>(
+    "SELECT institution.set_muted_notification_kinds($1::text[]) AS kinds",
+    [[...kinds]],
+  );
+  if (result.rows.length !== 1) throw new Error("unexpected muted kinds");
+  const saved = kindsOf(result.rows[0]?.kinds);
+  // Confirmed inside the transaction, so another answer rolls the write back.
+  if (saved.length !== kinds.length || kinds.some((kind) => !saved.includes(kind)))
+    throw new Error("unconfirmed muted kinds");
+  return saved;
 }
 
 type NotificationRow = {
@@ -94,6 +128,15 @@ type MessageSlotRow = {
   targetId: string;
   documentId: string;
   slotId: string | null;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
+type WorkEventRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  studentId: string;
   createdAt: Date;
   readAt: Date | null;
 };
@@ -189,6 +232,27 @@ export function createNotifications(withActor: WithActor) {
           })),
         );
       }),
+    // NF-N-OBAV-SRV: the notifications of a submission, a revision sent for review and a
+    // mentorship request, for the teacher told. Identifiers only;
+    // institution.list_work_event_notifications leaves a row out when the caller no longer has
+    // the relation it was made for. Up to 51 rows: one more than a page.
+    listWorkEvents: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<WorkEventRow>(
+          `SELECT id, kind, target_id AS "targetId", student_id AS "studentId",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_work_event_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
     markRead: (token: string, id: string) =>
       withActor(token, async (tx) => {
         const result = await tx.query<{ updated: boolean }>(
@@ -222,31 +286,28 @@ export function createNotifications(withActor: WithActor) {
           ]),
         ),
       ),
+    /** The muted kinds as published: the newer kinds are left out (see muted-kinds-all). */
     mutedKinds: (token: string) =>
       mutedKinds(() =>
-        withActor(token, async (tx) => {
-          const result = await tx.query<{ kinds: unknown }>(
-            "SELECT institution.muted_notification_kinds() AS kinds",
-          );
-          if (result.rows.length !== 1) throw new Error("unexpected muted kinds");
-          return result.rows[0]?.kinds;
-        }),
+        withActor(token, async (tx) => published(kindsOf(await readMutedKinds(tx)))),
       ),
-    /** The database keeps the fixed order and refuses an unknown kind or one named twice. */
+    /**
+     * Replaces the muted kinds as published; a newer kind already muted stays muted, read and
+     * written in one transaction. The answer leaves the newer kinds out.
+     */
     setMutedKinds: (token: string, kinds: readonly string[]) =>
       mutedKinds(() =>
         withActor(token, async (tx) => {
-          const result = await tx.query<{ kinds: unknown }>(
-            "SELECT institution.set_muted_notification_kinds($1::text[]) AS kinds",
-            [[...kinds]],
-          );
-          if (result.rows.length !== 1) throw new Error("unexpected muted kinds");
-          const saved = kindsOf(result.rows[0]?.kinds);
-          // Confirmed inside the transaction, so another answer rolls the write back.
-          if (saved.length !== kinds.length || kinds.some((kind) => !saved.includes(kind)))
-            throw new Error("unconfirmed muted kinds");
-          return saved;
+          const kept = kindsOf(await readMutedKinds(tx)).filter((kind) => NEWER_KINDS.has(kind));
+          const wanted = [...kinds.filter((kind) => !NEWER_KINDS.has(kind)), ...kept];
+          return published(await writeMutedKinds(tx, wanted));
         }),
       ),
+    /** NF-N-OBAV-SRV: the muted kinds over every kind. */
+    mutedKindsAll: (token: string) =>
+      mutedKinds(() => withActor(token, async (tx) => kindsOf(await readMutedKinds(tx)))),
+    /** The database keeps the fixed order and refuses an unknown kind or one named twice. */
+    setMutedKindsAll: (token: string, kinds: readonly string[]) =>
+      mutedKinds(() => withActor(token, (tx) => writeMutedKinds(tx, kinds))),
   };
 }

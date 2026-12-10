@@ -5,7 +5,8 @@
 //   POST /api/v1/notifications/{id}/archive   the recipient archives their own notification
 //   POST /api/v1/notifications/{id}/restore   back into the inbox: not archived, not snoozed
 //   POST /api/v1/notifications/{id}/snooze    {until}: put away until a time
-//   GET and PUT /api/v1/notifications/muted-kinds   the account's own muted kinds
+//   GET and PUT /api/v1/notifications/muted-kinds   the account's own muted kinds (published kinds)
+//   GET and PUT /api/v1/notifications/muted-kinds/all   the same over every kind (NF-N-OBAV-SRV)
 //
 // The session decides who asks; the database decides the relation (C-23): somebody else's, an
 // unknown and a malformed notification read the same 404. The audit trail is written by the
@@ -43,12 +44,23 @@ const RESTORE = contractOf("notifications.restore.post");
 const SNOOZE = contractOf("notifications.snooze.post");
 const MUTED_GET = contractOf("notifications.muted-kinds.get");
 const MUTED_PUT = contractOf("notifications.muted-kinds.put");
-const MUTED_BODY = MUTED_GET.responses.find((r) => r.status === 200)?.body;
-if (MUTED_BODY === undefined) throw new Error("no muted kinds answer");
+const MUTED_ALL_GET = contractOf("notifications.muted-kinds-all.get");
+const MUTED_ALL_PUT = contractOf("notifications.muted-kinds-all.put");
+const bodyOf = (contract: typeof MUTED_GET) => {
+  const body = contract.responses.find((r) => r.status === 200)?.body;
+  if (body === undefined) throw new Error(`no answer of ${contract.id}`);
+  return body;
+};
 
 type Port = Pick<
   ReturnType<typeof createNotifications>,
-  "archive" | "restore" | "snooze" | "mutedKinds" | "setMutedKinds"
+  | "archive"
+  | "restore"
+  | "snooze"
+  | "mutedKinds"
+  | "setMutedKinds"
+  | "mutedKindsAll"
+  | "setMutedKindsAll"
 >;
 
 /** A notification id as the database keeps it; null for anything malformed. */
@@ -76,13 +88,18 @@ function sendChange(response: ServerResponse, change: NotificationStateChange): 
   response.end();
 }
 
-function sendKinds(response: ServerResponse, id: string, answer: MutedKindsAnswer): void {
+function sendKinds(
+  response: ServerResponse,
+  contract: typeof MUTED_GET,
+  answer: MutedKindsAnswer,
+): void {
+  const id = contract.id;
   if (answer.status !== "read")
     return answer.status === "unauthorized"
       ? sendProblem(response, 401, "unauthorized")
       : sendProblem(response, 422, "invalid_input");
   const body = { kinds: [...answer.kinds] };
-  if (Value.Check(MUTED_BODY!, body)) return sendJson(response, 200, body);
+  if (Value.Check(bodyOf(contract), body)) return sendJson(response, 200, body);
   reportServerError("route", new Error("answer outside the contract"), requestIdOf(response), id);
   sendProblem(response, 503, "unavailable");
 }
@@ -158,6 +175,41 @@ function sameOrigin(request: IncomingMessage): boolean {
   return site === undefined || (site.length === 1 && site[0] === "same-origin");
 }
 
+/** GET and PUT of the account's muted kinds, over the kinds of their contract. */
+function mutedKindsRoutes(
+  get: typeof MUTED_GET,
+  put: typeof MUTED_PUT,
+  read: (token: string) => Promise<MutedKindsAnswer>,
+  write: (token: string, kinds: readonly string[]) => Promise<MutedKindsAnswer>,
+): Route[] {
+  return [
+    {
+      contract: get,
+      async handle(request, response) {
+        if (!sameOrigin(request)) return sendProblem(response, 403, "forbidden");
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        await guarded(response, get.id, async () => sendKinds(response, get, await read(token)));
+      },
+    },
+    {
+      contract: put,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const body = await jsonBody(request, response, put);
+        if (!body.ok) return;
+        const { kinds } = body.value as { kinds: string[] };
+        if (new Set(kinds).size !== kinds.length)
+          return sendProblem(response, 422, "invalid_input");
+        await guarded(response, put.id, async () =>
+          sendKinds(response, put, await write(token, kinds)),
+        );
+      },
+    },
+  ];
+}
+
 export function createNotificationsArchiveRoutes(port: Port): Route[] {
   return [
     bodilessChange(ARCHIVE, (token, id) => port.archive(token, id)),
@@ -184,36 +236,23 @@ export function createNotificationsArchiveRoutes(port: Port): Route[] {
         );
       },
     },
-    {
-      contract: MUTED_GET,
-      async handle(request, response) {
-        if (!sameOrigin(request)) return sendProblem(response, 403, "forbidden");
-        const token = liveSessionTokenFromCookie(request.headers.cookie);
-        if (token === undefined) return sendProblem(response, 401, "unauthorized");
-        await guarded(response, MUTED_GET.id, async () =>
-          sendKinds(response, MUTED_GET.id, await port.mutedKinds(token)),
-        );
-      },
-    },
-    {
-      contract: MUTED_PUT,
-      async handle(request, response) {
-        const token = liveSessionTokenFromCookie(request.headers.cookie);
-        if (token === undefined) return refuse(response, 401, "unauthorized");
-        const body = await jsonBody(request, response, MUTED_PUT);
-        if (!body.ok) return;
-        const { kinds } = body.value as { kinds: string[] };
-        if (new Set(kinds).size !== kinds.length)
-          return sendProblem(response, 422, "invalid_input");
-        await guarded(response, MUTED_PUT.id, async () =>
-          sendKinds(response, MUTED_PUT.id, await port.setMutedKinds(token, kinds)),
-        );
-      },
-    },
+    ...mutedKindsRoutes(
+      MUTED_GET,
+      MUTED_PUT,
+      (token) => port.mutedKinds(token),
+      (token, kinds) => port.setMutedKinds(token, kinds),
+    ),
+    // NF-N-OBAV-SRV: the same over every kind, the kinds of the work-events list included.
+    ...mutedKindsRoutes(
+      MUTED_ALL_GET,
+      MUTED_ALL_PUT,
+      (token) => port.mutedKindsAll(token),
+      (token, kinds) => port.setMutedKindsAll(token, kinds),
+    ),
   ];
 }
 
-/** The five routes over main's application withActor. */
+/** The seven routes over main's application withActor. */
 export function createNotificationsArchiveRoutesFor(main: { withActor: WithActor }): Route[] {
   return createNotificationsArchiveRoutes(createNotifications(main.withActor));
 }
