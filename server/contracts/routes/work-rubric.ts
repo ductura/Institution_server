@@ -207,10 +207,149 @@ export const teacherExerciseRubricDefinitionGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// NF-N-OBRAZ-SRV (Ductus#2064): the published levels and justification of a graded (not
+// practice) work, after its submission, without any grade, points or sum (PG-10). A
+// publication is appended, never changed: a different content is a correction that names the
+// publication it replaces, and the same content again is a retry that adds nothing. The
+// teacher's private marks and notes (D-130) are never part of it; the justification is the
+// teacher's own text. Publishing touches neither the submission nor the evidence. A practice
+// work stays on teacher.exercise-rubric-publication.put. Every refusal of a teacher (another
+// teacher, a co-mentor by work grant, an administrator, a student, an unknown work) is the same
+// 403, so a work's existence is not revealed (C-23).
+
+const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+const PublicationId = Type.String({ pattern: UUID });
+
+export const AssessmentPublicationInput = closed(ExerciseRubricFields);
+export type AssessmentPublicationInput = Static<typeof AssessmentPublicationInput>;
+
+export const AssessmentPublication = closed({
+  id: PublicationId,
+  ...ExerciseRubricFields,
+  /** The earlier publication of the same work this one corrects; null for the first one. */
+  replaces: Type.Union([PublicationId, Type.Null()]),
+  publishedAt: ExercisePublishedAt,
+});
+export type AssessmentPublication = Static<typeof AssessmentPublication>;
+
+export const AssessmentDraftsInput = closed({
+  rubricVersion: ExerciseRubricVersion,
+  works: Type.Array(closed({ documentId: WorkId, feedback: Note }), { minItems: 1, maxItems: 50 }),
+});
+export type AssessmentDraftsInput = Static<typeof AssessmentDraftsInput>;
+
+export const AssessmentDraftsPublished = closed({
+  publications: Type.Array(
+    closed({ documentId: WorkId, created: Type.Boolean(), publication: AssessmentPublication }),
+    { minItems: 1, maxItems: 50 },
+  ),
+});
+export type AssessmentDraftsPublished = Static<typeof AssessmentDraftsPublished>;
+
+export const StudentAssessmentPublication = closed({
+  publication: Type.Union([
+    closed({
+      ...AssessmentPublication.properties,
+      // Null for version 0, whose six default criteria are part of the assignment-rubric contract.
+      criteria: Type.Union([
+        Type.Array(RubricCriterion, { minItems: 1, maxItems: RUBRIC_MAX_CRITERIA }),
+        Type.Null(),
+      ]),
+    }),
+    Type.Null(),
+  ]),
+});
+export type StudentAssessmentPublication = Static<typeof StudentAssessmentPublication>;
+
+const ASSESSMENT_PUBLISH_ERRORS = [
+  ...MUTATION_GUARD,
+  error(401, "unauthorized"),
+  error(403, "forbidden"),
+  error(404, "not_found"),
+  error(409, "conflict"),
+  error(415, "unsupported_media_type"),
+  error(400, "invalid_json"),
+  error(422, "invalid_input"),
+  error(503, "unavailable"),
+];
+
+export const teacherAssessmentPublicationPost = defineRoute({
+  id: "teacher.assessment-publication.post",
+  method: "POST",
+  path: "/api/v1/teacher/works/{documentId}/assessment-publication",
+  inventory: "app/api/teacher/works/[documentId]/assessment-publication/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of a submitted graded work publishes selected rubric levels and a justification to its student: exactly {rubricVersion, selectedLevels, feedback}, at most 16 KiB, application/json. rubricVersion must be the current rubric version of the assignment; each level is 0, 1 or 2, a position and never points; feedback is the teacher's own text of 1 to 2000 characters or null; at least one level or feedback. Answers the latest {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt}: the same content as the latest publication adds nothing, a different one is a new correction whose replaces names the earlier one, which stays unchanged. A work not yet submitted and a stale rubric version are 409 conflict. Private marks and notes are never read. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. No grade, points or sum; the submission and the evidence are not changed.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: AssessmentPublicationInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the latest publication of the work",
+      body: AssessmentPublication,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: ASSESSMENT_PUBLISH_ERRORS,
+});
+
+export const teacherAssessmentPublicationsPost = defineRoute({
+  id: "teacher.assessment-publications.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/assessment-publications",
+  inventory: "app/api/teacher/assignments/[assignmentId]/assessment-publications/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher publishes the prepared drafts of several submitted works of one graded assignment at once, all or none: exactly {rubricVersion, works: [{documentId, feedback}]}, 1 to 50 distinct works, at most 128 KiB, application/json. The levels of each draft are the caller's own marks of that rubric version (teacher.work-rubric-mark.put), never their private notes; feedback is the justification of that work or null. Answers {publications: [{documentId, created, publication}]} in the order sent; the same drafts again add nothing (created false), so a retry is safe. A work of another assignment or one the caller may not publish is 403 for the whole call; a work not submitted or a stale rubric version is 409; a draft with neither a level nor feedback is 422. No grade, points or sum; the submissions and the evidence are not changed.",
+  request: {
+    params: closed({ assignmentId: Type.String({ pattern: UUID }) }),
+    contentType: "application/json",
+    maxBodyBytes: 128 * 1024,
+    body: AssessmentDraftsInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the latest publication of each work, in the order sent",
+      body: AssessmentDraftsPublished,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: ASSESSMENT_PUBLISH_ERRORS,
+});
+
+export const studentAssessmentPublicationGet = defineRoute({
+  id: "student.assessment-publication.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/assessment-publication",
+  inventory: "app/api/works/[documentId]/assessment-publication/route.ts",
+  access: "student_owner",
+  summary:
+    "The student's own graded work: the latest published rubric levels and justification, {publication: {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt, criteria}}, or publication: null before the first publication. replaces is set when the publication corrects an earlier one. criteria are the immutable criteria of the version the teacher used, null for the default version 0. No grade, points, private marks, notes or author. Another student, a teacher, a practice work, an unknown and a malformed id all read the same 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the latest publication, if any",
+      body: StudentAssessmentPublication,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
   teacherExerciseRubricPublicationPut,
   studentExerciseRubricPublicationGet,
   teacherExerciseRubricDefinitionGet,
+  teacherAssessmentPublicationPost,
+  teacherAssessmentPublicationsPost,
+  studentAssessmentPublicationGet,
 ] as const;

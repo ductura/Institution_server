@@ -250,7 +250,8 @@ describe("fake server over HTTP", () => {
     // NF-N-SKUPNO-SRV: teacher.deadline-extension-some.post, teacher.returns-for-revision.post and
     // teacher.comments-publish.post five each.
     // NF-IZVORI-PROVJERA: student.work-sources.check.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1277);
+    // NF-N-OBRAZ-SRV: teacher.assessment-publication.post and teacher.assessment-publications.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1287);
     expect(
       VECTORS.filter(
         (v) =>
