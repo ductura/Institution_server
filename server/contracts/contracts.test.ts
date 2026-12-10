@@ -452,6 +452,8 @@ describe("route inventory", () => {
       "work.cloud-imports.versions.get: app/api/works/[documentId]/cloud-imports/[provider]/versions/route.ts is not in the inventory",
       "work.cloud-imports.versions.post: app/api/works/[documentId]/cloud-imports/[provider]/versions/route.ts is not in the inventory",
       "cloud-imports.disconnect.post: app/api/cloud-imports/[provider]/disconnect/route.ts is not in the inventory",
+      "work.cloud-imports.milestone-versions.post: app/api/works/[documentId]/cloud-imports/[provider]/milestones/[milestoneId]/versions/route.ts is not in the inventory",
+      "work.milestone-versions.cloud-source.get: app/api/works/[documentId]/milestone-versions/[versionId]/cloud-source/route.ts is not in the inventory",
       "work.consultation-records.get: app/api/works/[documentId]/consultation-records/route.ts is not in the inventory",
       "work.consultation-records.post: app/api/works/[documentId]/consultation-records/route.ts is not in the inventory",
       "work.consultation-additions.post: app/api/works/[documentId]/consultation-records/[recordId]/additions/route.ts is not in the inventory",

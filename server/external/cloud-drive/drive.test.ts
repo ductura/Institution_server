@@ -21,6 +21,7 @@ import {
   fileRefParts,
   GOOGLE_SCOPE,
   MICROSOFT_SCOPE,
+  scopeWithin,
   wholeMinuteOf,
 } from "./index.ts";
 
@@ -130,6 +131,42 @@ describe("consent and exchange", () => {
     expect(await drive.exchangeCode("microsoft", { ...input, code: "drugi" })).toEqual({
       ok: false,
     });
+  });
+
+  it("refuses and revokes a grant wider than the asked scope (PROC-DRIVE-SRV)", async () => {
+    const input = { code: FAKE_CODE, codeVerifier: "v".repeat(43), redirectUri: REDIRECT };
+    for (const grantedScope of [
+      `${GOOGLE_SCOPE} https://www.googleapis.com/auth/drive.readonly`,
+      "https://www.googleapis.com/auth/drive",
+      `${GOOGLE_SCOPE} https://www.googleapis.com/auth/gmail.readonly`,
+      "",
+      null,
+    ]) {
+      const fake = createFakeCloudProvider({ grantedScope });
+      const drive = createCloudDrive(CONFIG, fake.fetch);
+      expect(await drive.exchangeCode("google", input), String(grantedScope)).toEqual({
+        ok: false,
+      });
+      expect(fake.revoked, String(grantedScope)).toEqual([FAKE_ACCESS_TOKEN]);
+    }
+    const wide = createFakeCloudProvider({ grantedScope: `${MICROSOFT_SCOPE} Mail.Read` });
+    expect(await createCloudDrive(CONFIG, wide.fetch).exchangeCode("microsoft", input)).toEqual({
+      ok: false,
+    });
+  });
+
+  it("accepts the asked scope, and Microsoft's OpenID additions", async () => {
+    const input = { code: FAKE_CODE, codeVerifier: "v".repeat(43), redirectUri: REDIRECT };
+    const fake = createFakeCloudProvider({ grantedScope: `openid profile ${MICROSOFT_SCOPE}` });
+    expect(
+      await createCloudDrive(CONFIG, fake.fetch).exchangeCode("microsoft", input),
+    ).toMatchObject({
+      ok: true,
+    });
+    expect(scopeWithin("google", GOOGLE_SCOPE)).toBe(true);
+    expect(scopeWithin("google", ` ${GOOGLE_SCOPE}  `)).toBe(true);
+    expect(scopeWithin("google", 42)).toBe(false);
+    expect(scopeWithin("microsoft", GOOGLE_SCOPE)).toBe(false);
   });
 
   it("is off without a client and throws rather than build a consent page", () => {

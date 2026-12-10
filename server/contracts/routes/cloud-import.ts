@@ -9,8 +9,9 @@ import {
 } from "../import/index.ts";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { workImportsPost } from "./import.ts";
+import { ImportContentV2, workImportsPost } from "./import.ts";
 import { MUTATION_GUARD } from "./shared.ts";
+import { WorkMilestoneId } from "./work-milestones.ts";
 
 // F4-PM2-R21-SRV (M8.11, DAN-438; D-198 t. 1 and t. 5): the student owner
 // reads saved versions of one file they pick in OneDrive, SharePoint (both
@@ -255,6 +256,105 @@ export const cloudImportsDisconnectPost = defineRoute({
   errors: [...MUTATION_GUARD, error(401, "unauthorized"), error(503, "unavailable")],
 });
 
+// PROC-DRIVE-SRV (Ustav C-14 t. 2, C-45; contract docs/contracts/milestone-cloud-import-v1.md,
+// migration 20261221950000_milestone_version_cloud_source.sql): the student imports saved
+// versions of the one picked file as versions of the work against a milestone (PROC-KT-SRV),
+// each with the provider and the provider's time beside it. The access token is used once:
+// the server forgets it when the import starts and asks the provider to revoke it when the
+// import ends, whatever the outcome. Each version is then confirmed with
+// work.milestone-versions.confirm.post, as an uploaded one.
+
+/** The most versions one cloud import reads (each at most 2 MiB). */
+export const MAX_CLOUD_MILESTONE_VERSIONS = 10;
+
+export const workCloudImportsMilestoneVersionsPost = defineRoute({
+  id: "work.cloud-imports.milestone-versions.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/cloud-imports/{provider}/milestones/{milestoneId}/versions",
+  inventory:
+    "app/api/works/[documentId]/cloud-imports/[provider]/milestones/[milestoneId]/versions/route.ts",
+  access: "student_owner",
+  summary:
+    "The student owner imports saved versions of the one picked file as versions of the work against a milestone of its assignment: {fileRef, versionIds} as application/json, 1 to 10 distinct versionIds of work.cloud-imports.versions.get. The server reads every version from the provider (a Google document as its DOCX export), each at most 2 MiB and a DOCX or ODT the import readers accept, and only then keeps them all, or none. The access token of this session is forgotten when the import starts and the provider is asked to revoke it when the import ends, on success and on failure: a second import needs a new connection. 201 lists every version in the order asked, as the preview of work.milestone-versions.post (source import, evidenceKind imported) with provider and providerSavedAt, the provider's time cut to the whole UTC minute; confirm each with work.milestone-versions.confirm.post. No file name, file id or account of the provider is kept. A version above the limit is 413 body_too_large, one that is not a usable document 422 invalid_document. A submitted work or an assignment without import is 403 import_not_allowed; a teacher, another's, an unknown or a malformed work, a milestone of another assignment and a file or version the provider does not show to this access are 404. Without a token of the provider in this session, or one the provider no longer accepts, 409 cloud_not_connected.",
+  request: {
+    params: closed({ documentId: WorkId, provider: Provider, milestoneId: WorkMilestoneId }),
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: closed({
+      fileRef: FileRef,
+      versionIds: Type.Array(VersionId, {
+        minItems: 1,
+        maxItems: MAX_CLOUD_MILESTONE_VERSIONS,
+        uniqueItems: true,
+      }),
+    }),
+  },
+  responses: [
+    {
+      status: 201,
+      description:
+        "the previews of the imported versions, each waiting for the student's confirmation",
+      body: closed({
+        versions: Type.Array(
+          closed({
+            versionId: Type.String({ pattern: UUID_V4_PATTERN }),
+            milestoneId: WorkMilestoneId,
+            contentSha256: Type.String({ pattern: SHA256_HEX_PATTERN }),
+            source: Type.Literal("import"),
+            evidenceKind: Type.Literal("imported"),
+            provider: Provider,
+            providerSavedAt: WholeMinute,
+            fileFormat: Type.Union([Type.Literal("docx"), Type.Literal("odt")]),
+            content: ImportContentV2,
+            rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
+            expiresAt: Instant,
+          }),
+          { minItems: 1, maxItems: MAX_CLOUD_MILESTONE_VERSIONS },
+        ),
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(422, "invalid_document"),
+    error(403, "import_not_allowed"),
+    error(404, "not_found"),
+    NOT_CONNECTED,
+    OFF,
+    error(503, "unavailable"),
+  ],
+});
+
+export const workMilestoneVersionsCloudSourceGet = defineRoute({
+  id: "work.milestone-versions.cloud-source.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/milestone-versions/{versionId}/cloud-source",
+  inventory: "app/api/works/[documentId]/milestone-versions/[versionId]/cloud-source/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "Where a version of the work was imported from: provider (google: shown as Uvezeno iz Google Drivea) and providerSavedAt, the time the provider states for that version, to the whole UTC minute (C-14 t. 2, C-45). It is the provider's statement, not proof of authorship, and no score, threshold, colour or mark. The student owner reads it for every own version, also before confirming or sending it; a teacher of the assignment only for a version sent for review, with the same fields (C-4). A version not imported from a cloud drive, another's, an unknown or a malformed work or version are the same 404.",
+  request: {
+    params: closed({ documentId: WorkId, versionId: Type.String({ pattern: UUID_V4_PATTERN }) }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the provider and the provider's time of the version",
+      body: closed({
+        versionId: Type.String({ pattern: UUID_V4_PATTERN }),
+        source: Type.Literal("import"),
+        provider: Provider,
+        providerSavedAt: WholeMinute,
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const cloudImportRoutes = [
   cloudImportsProvidersGet,
   workCloudImportsConnectPost,
@@ -262,4 +362,6 @@ export const cloudImportRoutes = [
   workCloudImportsVersionsGet,
   workCloudImportsVersionsPost,
   cloudImportsDisconnectPost,
+  workCloudImportsMilestoneVersionsPost,
+  workMilestoneVersionsCloudSourceGet,
 ] as const;
