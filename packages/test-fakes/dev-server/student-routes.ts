@@ -439,6 +439,28 @@ export const STUDENT_HANDLERS: Handlers = {
     state.workSources.push({ ...source, assignmentId: assignment.id, studentId: account.id });
     return { status: 200 as const, body: source };
   },
+  // NF-IZVORI-PROVJERA: the fake has no catalogue, so a source with a DOI or ISBN is "found".
+  "student.work-sources.check.post": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const source = state.workSources.find(
+      (s) =>
+        s.assignmentId === assignment.id && s.studentId === account.id && s.id === params.sourceId,
+    );
+    if (source === undefined) return { error: "not_found" };
+    const via =
+      source.doi !== null ? ("doi" as const) : source.isbn !== null ? ("isbn" as const) : null;
+    return {
+      status: 200 as const,
+      body: {
+        sourceId: source.id,
+        via,
+        status: via === null ? ("no_identifier" as const) : ("found" as const),
+        differences: [],
+      },
+    };
+  },
   "student.work-sources.delete": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);

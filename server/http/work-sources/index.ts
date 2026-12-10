@@ -17,6 +17,8 @@ import {
   type Route,
 } from "../index.ts";
 
+export { createWorkSourceCheckRouteFor } from "./check.ts";
+
 const LIST = ROUTES.find((route) => route.id === "student.work-sources.get")!;
 const SAVE = ROUTES.find((route) => route.id === "student.work-sources.put")!;
 const REMOVE = ROUTES.find((route) => route.id === "student.work-sources.delete")!;

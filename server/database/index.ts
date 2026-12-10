@@ -410,9 +410,13 @@ export {
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
+  compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,
   isWorkSourceIsbn,
+  type CatalogueRecord,
+  type SourceExistence,
+  type StoredSource,
   type WorkSource,
   type WorkSourceInput,
   type WorkSourceList,
