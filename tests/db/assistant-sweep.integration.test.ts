@@ -286,6 +286,10 @@ async function flow(
  * paragraph, its ledger row and its counters under the keys of that moment:
  * the day in Europe/Zagreb, the institution's cap period and a monthly
  * service period, as begin_request would have written them then.
+ *
+ * `keysAgo` moves only those keys. A test about the limit of one day passes "0":
+ * a reservation a few minutes old falls on yesterday when the test runs just
+ * after midnight in Europe/Zagreb, and today's counter would not hold it.
  */
 async function planted(
   w: World,
@@ -293,6 +297,7 @@ async function planted(
   state: "reserved" | "sent",
   ago: string,
   institutionPeriod: "day" | "month" = "day",
+  keysAgo: string = ago,
 ): Promise<string> {
   const client = await admin.connect();
   try {
@@ -324,9 +329,18 @@ async function planted(
       `INSERT INTO assistant.cost_ledger (request_id, institution_id, student_id, assignment_id, budget_day,
          institution_cap_period_start, service_cap_period_start, reserved_micro, state, reserved_at)
        SELECT $2, $3, $4, $5, d, assistant.period_start(d, $7), assistant.period_start(d, 'month'), $6, 'reserved',
-              now() - $1::interval
+              now() - $8::interval
          FROM ${keys}`,
-      [ago, id, w.institutionId, student.id, w.assignmentId, R.toString(), institutionPeriod],
+      [
+        keysAgo,
+        id,
+        w.institutionId,
+        student.id,
+        w.assignmentId,
+        R.toString(),
+        institutionPeriod,
+        ago,
+      ],
     );
     for (const [scope, key, period] of [
       ["service_cap", "", "assistant.period_start(d, 'month')"],
@@ -340,7 +354,7 @@ async function planted(
          ON CONFLICT (scope, scope_key, period_start)
            DO UPDATE SET used_micro = assistant.budget_counter.used_micro + EXCLUDED.used_micro`,
         [
-          ago,
+          keysAgo,
           scope,
           key,
           scope === "service_cap" ? null : w.institutionId,
@@ -735,11 +749,14 @@ describe("assistant sweep: the keys written in the ledger row (T6)", () => {
     const student = w.students[0]!;
     const lost = await flow(student, w, "timeout");
     expect(lost.final).toBe("outcome_unknown");
+    // Stale by its age, but on the day of `lost` whatever the hour the test runs at.
     const stale = await planted(
       w,
       student,
       "reserved",
       `${STALE_RESERVED_AFTER_SECONDS + 60} seconds`,
+      "day",
+      "0",
     );
     const keysOf = async (id: string) =>
       (
@@ -801,11 +818,14 @@ describe("assistant sweep: settling while a new request meets the edge (I4)", ()
     const w = await configured(1, { day: 2n * R });
     const student = w.students[0]!;
     const day = `${w.institutionId}:${student.id}`;
+    // Stale by its age, but on today's counter whatever the hour the test runs at.
     const stale = await planted(
       w,
       student,
       "reserved",
       `${STALE_RESERVED_AFTER_SECONDS + 60} seconds`,
+      "day",
+      "0",
     );
     expect((await flow(student, w)).final).toBe("completed");
     expect(await usedOn("student_day", day)).toBe(2n * R);
