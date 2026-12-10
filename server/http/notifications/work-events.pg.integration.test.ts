@@ -146,7 +146,8 @@ it("tells the teacher of the work of a revision, a mentorship request and a subm
       expect(await count("submission_received")).toBe(1);
       expect(await count("submission_recorded")).toBe(1);
       const recipients = await db.query<{ recipient_id: string }>(
-        "SELECT recipient_id FROM institution.notification WHERE kind = 'submission_received'",
+        "SELECT recipient_id FROM institution.notification WHERE kind = 'submission_received' AND institution_id = $1",
+        [FAK_A],
       );
       expect(recipients.rows).toEqual([{ recipient_id: VESNA }]);
       expect((await kinds("A")).sort()).toEqual(["mentorship_requested", "revision_sent"]);
