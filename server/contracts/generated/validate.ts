@@ -495,6 +495,13 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "infrastructure.metrics.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['range'] !== undefined ? ((((value['range'] === '5m')) || ((value['range'] === '15m')) || ((value['range'] === '1h')))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['range'].includes(key))
+    )
+  }),
   "infrastructure.permission.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
