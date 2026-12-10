@@ -23,6 +23,7 @@ import {
   AREA_NAMES,
   createAcknowledgmentRouteFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
   createAssignmentCopyRouteFor,
@@ -795,6 +796,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
+  ["createAdminActionLogPageRouteFor", () => [createAdminActionLogPageRouteFor(STAND_IN)]],
   [
     "createNetworkToolsRoutesFor",
     () => createNetworkToolsRoutesFor(STAND_IN, { health: STAND_IN, caches: [] }),

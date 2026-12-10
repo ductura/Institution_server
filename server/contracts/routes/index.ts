@@ -194,12 +194,17 @@ export {
 } from "./problem-report.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
+  ADMIN_ACTIONS_PAGE_SIZE,
+  ADMIN_ACTOR_NAME_MAX,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
+  AdminActionPageEntry,
   adminActionLogRoutes,
   adminActionsGet,
+  adminActionsPageGet,
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
 export {

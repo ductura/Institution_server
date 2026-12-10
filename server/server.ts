@@ -121,6 +121,7 @@ import {
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createAdminActionLogRouteFor,
+  createAdminActionLogPageRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -742,6 +743,8 @@ async function main(): Promise<void> {
       // state; the administrator's log of administrator and operator actions.
       ...createProblemReportInboxRoutesFor(databases.main),
       createAdminActionLogRouteFor(databases.main),
+      // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
+      createAdminActionLogPageRouteFor(databases.main),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.
