@@ -55,6 +55,7 @@ CREATE FUNCTION pg_temp.student_rows(p_assignments uuid[]) RETURNS bigint LANGUA
      UNION ALL SELECT assignment_id FROM evidence.submission
      UNION ALL SELECT assignment_id FROM evidence.submission_note
      UNION ALL SELECT assignment_id FROM evidence.event_dispute
+     UNION ALL SELECT assignment_id FROM evidence.event_explanation
      UNION ALL SELECT assignment_id FROM collaboration.comment_thread
      UNION ALL SELECT assignment_id FROM collaboration.live_state
      UNION ALL SELECT assignment_id FROM collaboration.teacher_note

@@ -97,6 +97,7 @@ import {
   createRevisionRequestsRouteFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
+  createEventExplanationRoutesFor,
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
@@ -643,12 +644,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createPilotMetricsRouteFor(NO_ACTOR).contract.id],
   },
   {
-    call: "...createSessionsLiveRoutesFor(\n        databases.main,",
+    call: "...createSessionsLiveRoutesFor(databases.main, consoleLog)",
     ids: ["ops.sessions-live.get", "institution.sessions-live.get"],
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
-    call: "...createAppStateRoutesFor(\n        databases.main,",
+    call: "...createAppStateRoutesFor(databases.main, consoleLog)",
     ids: ["platform.app-state.get", "ops.app-state.get", "ops.app-state.put"],
     routes: () => createAppStateRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
@@ -705,6 +706,8 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.deadline-request.delete",
       "teacher.deadline-requests.get",
       "teacher.deadline-request-decision.post",
+      // NF-N-SKUPNO-SRV: the extension for hand-picked students over the same database.
+      "teacher.deadline-extension-some.post",
     ],
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -993,6 +996,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createEventDisputeRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createEventExplanationRoutesFor(databases.main)",
+    ids: ["work.event-explanations.get", "work.event-explanations.post"],
+    routes: () => createEventExplanationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createNotificationsRoutesFor(databases.main, reminderCooldown)",
     ids: [
       "notifications.list.get",
@@ -1123,7 +1131,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createReturnForRevisionRoutesFor(databases.main)",
-    ids: ["work.return-for-revision.post"],
+    // NF-N-SKUPNO-SRV: the return and the publishing of drafts on several works of one assignment.
+    ids: [
+      "work.return-for-revision.post",
+      "teacher.returns-for-revision.post",
+      "teacher.comments-publish.post",
+    ],
     routes: () => createReturnForRevisionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1506,6 +1519,7 @@ describe("routes the entry point mounts itself", () => {
       "student.deadline-request.delete",
       "teacher.deadline-requests.get",
       "teacher.deadline-request-decision.post",
+      "teacher.deadline-extension-some.post",
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
@@ -1587,6 +1601,8 @@ describe("routes the entry point mounts itself", () => {
       "work.consultation-confirmation.post",
       "work.event-disputes.get",
       "work.event-disputes.post",
+      "work.event-explanations.get",
+      "work.event-explanations.post",
       "notifications.list.get",
       "notifications.returned-for-revision.list.get",
       "notifications.messages-and-slots.list.get",
@@ -1645,6 +1661,8 @@ describe("routes the entry point mounts itself", () => {
       "student.assignment-template.get",
       "student.assignment-format-rules.get",
       "work.return-for-revision.post",
+      "teacher.returns-for-revision.post",
+      "teacher.comments-publish.post",
       "work.source-notes.get",
       "work.source-notes.post",
       "work.source-notes.patch",

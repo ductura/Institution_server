@@ -26,7 +26,7 @@ import {
   type LiveSessionsReader,
   type WithActor,
 } from "../../database/index.ts";
-import type { LogWriter } from "../../log/index.ts";
+import type { ActionRecorder, LogWriter } from "../../log/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
@@ -62,6 +62,11 @@ export function cursorOf(target: string): LiveSessionsCursor | null | undefined 
 export type SessionsLiveOptions = {
   /** The log service; without it the route answers but records nothing. */
   readonly log?: LogWriter;
+  /**
+   * KONZ-ZAPIS-SRV: the action record of the operator console
+   * (public.action_record); without it nothing is recorded there.
+   */
+  readonly record?: ActionRecorder;
   /** For tests: the clock of the record. */
   readonly now?: () => Date;
 };
@@ -133,6 +138,18 @@ function createRoute(
           };
           if (Value.Check(BODY, answer)) {
             sendJson(response, 200, answer);
+            // The read as one action record: the administrator reads its
+            // institution, the operator every one (no subject).
+            options.record?.({
+              actorKind: "account",
+              actorId: result.viewer.userId,
+              actorRole: scope === "institution" ? "institution_admin" : "operator",
+              action: "sessions_viewed",
+              ...(scope === "institution"
+                ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
+                : { subjectKind: "none" }),
+              requestId: requestIdOf(response),
+            });
             if (options.log !== undefined) {
               const log = options.log;
               const record = {

@@ -31,7 +31,7 @@ import {
   type NetworkToolTrail,
   type WithActor,
 } from "../../database/index.ts";
-import type { LogWriter } from "../../log/index.ts";
+import type { ActionRecorder, LogWriter } from "../../log/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -95,6 +95,11 @@ export type NetworkToolsOptions = {
   readonly recordActivity: (token: string) => Promise<unknown>;
   /** The log service; without it the routes answer but log nothing. */
   readonly log?: LogWriter;
+  /**
+   * KONZ-ZAPIS-SRV: the action record of the operator console
+   * (public.action_record); without it nothing is recorded there.
+   */
+  readonly record?: ActionRecorder;
   /** For tests: a monotonic clock in milliseconds, performance.now by default. */
   readonly monotonic?: () => number;
   /** For tests: the clock of the log record. */
@@ -258,6 +263,16 @@ function runRoute(options: NetworkToolsOptions): Route {
         if (Value.Check(RUN_BODY, answer)) {
           sendJson(response, 200, answer);
           void options.recordActivity(read.token).catch(() => undefined);
+          // The run as one action record: who ran it, in which role, the run.
+          options.record?.({
+            actorKind: "account",
+            actorId: begun.actorId,
+            actorRole: begun.actorRole,
+            action: "network_tool_run",
+            subjectKind: "network_tool_run",
+            subjectId: begun.runId,
+            requestId: requestIdOf(response),
+          });
           if (options.log !== undefined) {
             const log = options.log;
             const record = {

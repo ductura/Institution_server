@@ -1,4 +1,11 @@
 export {
+  compareWithCatalogue,
+  type CatalogueRecord,
+  type SourceDifference,
+  type SourceExistence,
+  type StoredSource,
+} from "./existence.ts";
+export {
   createWorkSources,
   isWorkSourceDoi,
   isWorkSourceIsbn,

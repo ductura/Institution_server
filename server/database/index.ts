@@ -410,9 +410,13 @@ export {
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
+  compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,
   isWorkSourceIsbn,
+  type CatalogueRecord,
+  type SourceExistence,
+  type StoredSource,
   type WorkSource,
   type WorkSourceInput,
   type WorkSourceList,
@@ -460,6 +464,10 @@ export {
   type DeadlineExtensions,
 } from "./deadline-extensions/index.ts";
 export {
+  createDeadlineExtensionsSome,
+  type DeadlineExtensionsSome,
+} from "./deadline-extensions/index.ts";
+export {
   createDeadlineRequests,
   type DeadlineDecision,
   type DeadlineDecisionInput,
@@ -482,6 +490,14 @@ export {
   type EventDisputeList,
   type EventDisputes,
 } from "./event-disputes/index.ts";
+export {
+  createEventExplanations,
+  type EventExplanation,
+  type EventExplanationAdd,
+  type EventExplanationList,
+  type EventExplanationWorkInput,
+  type EventExplanations,
+} from "./event-explanations/index.ts";
 export {
   createSubmissionWithdrawals,
   type StoredWithdrawalReceipt,
@@ -623,7 +639,11 @@ export {
   type AddinRecordWithText,
   type AddinSourceValue,
 } from "./addin-link/index.ts";
-export { createReturnForRevision } from "./return-for-revision/index.ts";
+export {
+  createReturnForRevision,
+  createReturnsForRevision,
+  type ReturnsForRevision,
+} from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
@@ -1123,6 +1143,10 @@ export {
   type CommentDelayResult,
   type CommentDraft,
   type WorkReviewState,
+} from "./comment-delay/index.ts";
+export {
+  createCommentsPublishOnWorks,
+  type CommentsPublishOnWorks,
 } from "./comment-delay/index.ts";
 export {
   createWorkMessages,

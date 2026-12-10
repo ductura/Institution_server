@@ -257,7 +257,7 @@ export const cloudImportsDisconnectPost = defineRoute({
 });
 
 // PROC-DRIVE-SRV (Ustav C-14 t. 2, C-45; contract docs/contracts/milestone-cloud-import-v1.md,
-// migration 20261221960000_milestone_version_cloud_source.sql): the student imports saved
+// migration 20261221980000_milestone_version_cloud_source.sql): the student imports saved
 // versions of the one picked file as versions of the work against a milestone (PROC-KT-SRV),
 // each with the provider and the provider's time beside it. The access token is used once:
 // the server forgets it when the import starts and asks the provider to revoke it when the

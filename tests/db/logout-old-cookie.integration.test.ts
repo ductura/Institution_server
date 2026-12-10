@@ -31,6 +31,7 @@ import {
   createSuggestionRoutesFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
+  createEventExplanationRoutesFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
   createWorkInterviewPdfRouteFor,
@@ -188,6 +189,7 @@ import {
   createTeacherMentorshipRequestRoutesFor,
   createWebAuthnRoutesFor,
   createSourceProofRoutesFor,
+  createWorkSourceCheckRouteFor,
   createWorkSourceRoutesFor,
   createSourceNotebookRoutesFor,
   createTextCheckConfigRoute,
@@ -297,6 +299,13 @@ const SESSION_ROUTES = {
     path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/accommodation`,
     body: () => undefined,
     live: 404,
+  },
+  // NF-PRAVEDNOST: a live session setting the kinds of a work that is not its own gets 403.
+  "student.accommodation-kinds.put": {
+    method: "PUT",
+    path: `/api/v1/student/assignments/${randomUUID()}/accommodation/kinds`,
+    body: () => ({ kinds: [] }),
+    live: 403,
   },
   // F4-PM2-R08-SRV: a live session marking a work that is not its own gets 403.
   "student.accommodation.put": {
@@ -433,6 +442,18 @@ const SESSION_ROUTES = {
   "work.event-disputes.post": {
     path: `/api/v1/works/${randomUUID()}/event-disputes`,
     body: () => ({ kind: "dispute", eventId: "pastes/0", text: "Opis." }),
+    live: 404,
+  },
+  // NF-STUDENT-OBJASNJENJE: a work it may not read is 404 for the list and for the write.
+  "work.event-explanations.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/event-explanations`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.event-explanations.post": {
+    path: `/api/v1/works/${randomUUID()}/event-explanations`,
+    body: () => ({ eventId: "pastes/0", context: "dictated" }),
     live: 404,
   },
   // SRV-1106: a work it may not read is 404 for the conversation and for a message.
@@ -2575,6 +2596,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.work-sources.check.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/sources/${WORK_SOURCE.id}/check`,
+    body: () => undefined,
+    live: 404,
+  },
   "work.source-notes.get": { method: "GET", path: SOURCE_NOTES, body: () => undefined, live: 404 },
   "work.source-notes.post": {
     method: "POST",
@@ -3187,6 +3214,28 @@ const SESSION_ROUTES = {
     body: () => ({ decision: "decline" }),
     live: 404,
   },
+  // NF-N-SKUPNO-SRV: a live session that teaches no such assignment gets 404.
+  "teacher.deadline-extension-some.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-extensions/some`,
+    body: () => ({
+      scope: "some",
+      requestKey: randomUUID(),
+      studentIds: [randomUUID()],
+      dueAt: "2030-01-01T12:00:00.000Z",
+      reasonId: "justified",
+    }),
+    live: 404,
+  },
+  "teacher.returns-for-revision.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/returns-for-revision`,
+    body: () => ({ requestKey: randomUUID(), documentIds: [randomUUID()], comment: "Doradi." }),
+    live: 404,
+  },
+  "teacher.comments-publish.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/comments-publish`,
+    body: () => ({ requestKey: randomUUID(), documentIds: [randomUUID()] }),
+    live: 404,
+  },
   // SRV-1903: a live session that is not a student or teacher of such an assignment gets 404.
   "student.submission-withdrawal.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/submission/withdrawal`,
@@ -3797,6 +3846,7 @@ const FACTORIES = [
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
   "createWorkSourceRoutesFor",
+  "createWorkSourceCheckRouteFor",
   "createSourceNotebookRoutesFor",
   "createSourceProofRoutesFor",
   "createTextCheckConfigRoute",
@@ -3853,6 +3903,7 @@ const FACTORIES = [
   "createCloudImportRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
+  "createEventExplanationRoutesFor",
   "createWorkMilestonesRoutesFor",
   "createMilestoneTemplateRoutesFor",
   "createAssignmentRubricRoutesFor",
@@ -4011,6 +4062,7 @@ const MOUNTED = [
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
   ...createWorkSourceRoutesFor(databases.main),
+  createWorkSourceCheckRouteFor(databases.main, process.env),
   ...createSourceNotebookRoutesFor(databases.main),
   ...createSourceProofRoutesFor(databases.main),
   createTextCheckConfigRoute(databases.main),
@@ -4068,6 +4120,7 @@ const MOUNTED = [
   }),
   ...createConsultationRecordRoutesFor(databases.main),
   ...createEventDisputeRoutesFor(databases.main),
+  ...createEventExplanationRoutesFor(databases.main),
   ...createWorkMilestonesRoutesFor(databases.main),
   ...createMilestoneTemplateRoutesFor(databases.main),
   ...createAssignmentRubricRoutesFor(databases.main),

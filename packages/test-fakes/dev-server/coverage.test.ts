@@ -212,6 +212,12 @@ const CREATE_EVENT_DISPUTE: Step = {
   headers: ORIGIN,
   body: { kind: "dispute", eventId: "pastes/0", text: "Izmišljeno osporavanje opisa." },
 };
+const CREATE_EVENT_EXPLANATION: Step = {
+  path: `/api/v1/works/${IDS.document}/event-explanations`,
+  as: "student",
+  headers: ORIGIN,
+  body: { eventId: "pastes/0", context: "own_notes", text: "Izmišljeno objašnjenje iz bilježaka." },
+};
 const ANCHOR = {
   nodeId: "0a000000-0000-4000-8000-000000000001",
   quote: "Izmišljeno",
@@ -2056,6 +2062,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student.work-sources.put": { request: SAVE_SOURCE },
+  "student.work-sources.check.post": {
+    before: [SAVE_SOURCE],
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/sources/${WORK_SOURCE.id}/check`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "student.work-sources.delete": {
     before: [SAVE_SOURCE],
     request: {
@@ -2554,6 +2569,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_EVENT_DISPUTE],
     request: { path: `/api/v1/works/${IDS.document}/event-disputes`, as: "nastavnik" },
   },
+  "work.event-explanations.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_EVENT_EXPLANATION],
+    request: { path: `/api/v1/works/${IDS.document}/event-explanations`, as: "nastavnik" },
+  },
   "work.assistant-match.get": {
     before: [ASSISTANT_MATCH_POST],
     request: { path: `/api/v1/works/${IDS.document}/assistant-match`, as: "nastavnik" },
@@ -2792,6 +2811,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.event-disputes.post": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: CREATE_EVENT_DISPUTE,
+  },
+  "work.event-explanations.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_EVENT_EXPLANATION,
   },
   "work.versions.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
@@ -3885,6 +3908,46 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { decision: "approve", reasonId: "justified" },
     },
   },
+  // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.
+  "teacher.deadline-extension-some.post": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-extensions/some`,
+      as: "nastavnik",
+      body: {
+        scope: "some",
+        requestKey: "d2e00000-0000-4000-8000-0000000000a1",
+        studentIds: [IDS.student],
+        dueAt: "2030-01-01T12:00:00.000Z",
+        reasonId: "justified",
+      },
+    },
+  },
+  "teacher.returns-for-revision.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/returns-for-revision`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        requestKey: "d2e00000-0000-4000-8000-0000000000a2",
+        documentIds: [IDS.document],
+        comment: "Doradi uvod.",
+        revisionDueAt: "2026-12-10T12:00:00Z",
+      },
+    },
+  },
+  "teacher.comments-publish.post": {
+    before: [DRAFT_STEP],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/comments-publish`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        requestKey: "d2e00000-0000-4000-8000-0000000000a3",
+        documentIds: [IDS.document],
+      },
+    },
+  },
   // SRV-1903: the student submits, then withdraws before the deadline.
   "student.submission-withdrawal.post": {
     before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
@@ -3959,6 +4022,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
       method: "PUT",
       body: { marked: true },
+    },
+  },
+  "student.accommodation-kinds.put": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/accommodation/kinds`,
+      as: "student",
+      method: "PUT",
+      body: { kinds: ["dictation"] },
     },
   },
   "teacher.student-accommodation.get": {

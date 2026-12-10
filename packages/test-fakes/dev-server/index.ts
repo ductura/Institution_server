@@ -44,6 +44,7 @@ import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
+import { EVENT_EXPLANATION_HANDLERS } from "./event-explanation-routes.ts";
 import { ORIGIN_HANDLERS } from "./origin-routes.ts";
 import { PRACTICE_HANDLERS } from "./practice-routes.ts";
 import { ANALYSIS_HANDLERS } from "./analysis-routes.ts";
@@ -77,6 +78,7 @@ import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
 import { DEADLINE_REQUEST_HANDLERS } from "./deadline-request-routes.ts";
+import { TEACHER_BULK_HANDLERS } from "./teacher-bulk-routes.ts";
 import { LATE_SUBMISSION_HANDLERS } from "./late-submission-routes.ts";
 import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
 import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
@@ -205,6 +207,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COURSE_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,
+  ...EVENT_EXPLANATION_HANDLERS,
   ...ORIGIN_HANDLERS,
   ...ASSISTANT_MATCH_HANDLERS,
   ...AI_TRANSFER_HANDLERS,
@@ -236,6 +239,8 @@ export const DEV_HANDLERS: Handlers = {
   ...LATE_SUBMISSION_HANDLERS,
   // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission.
   ...DEADLINE_REQUEST_HANDLERS,
+  // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.
+  ...TEACHER_BULK_HANDLERS,
   ...COURSE_ASSISTANT_HANDLERS,
   ...PRACTICE_FEEDBACK_HANDLERS,
   ...INTERVIEW_QUESTION_SUGGESTION_HANDLERS,
