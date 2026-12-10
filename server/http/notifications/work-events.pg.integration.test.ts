@@ -59,8 +59,9 @@ it("tells the teacher of the work of a revision, a mentorship request and a subm
       Number(
         (
           await db.query<{ n: string }>(
-            "SELECT count(*) AS n FROM institution.notification WHERE kind = $1",
-            [kind],
+            // Only the fixture's institution: a seeded database holds notices of its own.
+            "SELECT count(*) AS n FROM institution.notification WHERE kind = $1 AND institution_id = $2",
+            [kind, FAK_A],
           )
         ).rows[0]?.n,
       );
