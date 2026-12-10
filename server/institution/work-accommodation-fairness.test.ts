@@ -288,7 +288,7 @@ describe("fairness of the evidence view towards accommodations (NF-PRAVEDNOST)",
         (s) => s.kinds.length === 1 && s.kinds[0] === kind && !s.observed.includes("pasted_text"),
       );
       expect(scenario, kind).toBeDefined();
-      const shown = (kinds: typeof scenario.kinds) =>
+      const shown = (kinds: readonly AccommodationKind[]) =>
         readEvidenceSignals(scenario!.observed, kinds).map((r) => r.shown);
       expect(
         shown(scenario!.kinds).every((s) => s === "expectedWithAccommodation"),
