@@ -17,6 +17,7 @@ import {
   cloudDriveConfigOf,
   createCloudDrive,
   DEFAULT_MICROSOFT_TENANT,
+  institutionImportSourcesOf,
   type CloudDriveConfig,
 } from "../../external/cloud-drive/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -31,6 +32,8 @@ import {
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
 const OTHER = "B".repeat(43);
+/** A session of an institution that has not turned any source on (the default). */
+const OFF = "D".repeat(43);
 /** A session that has ended (logout): the cookie still has the token's form. */
 const ENDED = "C".repeat(43);
 const actors = {
@@ -38,7 +41,15 @@ const actors = {
     token === ENDED
       ? { userId: null, institutionId: null }
       : { userId: `izmisljeni-${token[0]}`, institutionId: "izmisljena-ustanova" },
+  currentActorWithInstitution: async (token: string) => ({
+    ...(await actors.currentActor(token)),
+    institutionSlug: token === OFF ? "izmisljena-ustanova-b" : "izmisljena-ustanova",
+  }),
 };
+/** The institution of TOKEN turned both sources on; the one of OFF has no setting. */
+const sources = institutionImportSourcesOf(
+  new Map([["izmisljena-ustanova", { google: true, microsoft: true }]]),
+);
 const AT = new Date("2026-11-21T09:00:00.000Z");
 const MS_FILE = "b!izmisljeniDisk:01IZMISLJENA";
 const DOC = fakeDocx("Izmisljeni odlomak iz oblaka.");
@@ -102,6 +113,7 @@ async function start(env: Record<string, string> = ENV, appOrigin: string | null
     routes: createCloudImportRoutes({
       imports: createImports(withActor),
       actors,
+      sources,
       drive: createCloudDrive(configOf(env), fake.fetch),
       store: createCloudSessionStore(),
       appOrigin,
@@ -264,10 +276,21 @@ describe("feature off", () => {
       routes: createCloudImportRoutesFor({ withActor }, ENV, {
         fetch: fake.fetch,
         appOrigin: ORIGIN,
+        sources,
       }),
     });
+    // The live-session check, then the institution of the same session.
     query.mockResolvedValueOnce(
       rows([{ ["user_id"]: "izmisljeni-A", ["institution_id"]: "izmisljena-ustanova" }]),
+    );
+    query.mockResolvedValueOnce(
+      rows([
+        {
+          ["user_id"]: "izmisljeni-A",
+          ["institution_id"]: "izmisljena-ustanova",
+          ["institution_slug"]: "izmisljena-ustanova",
+        },
+      ]),
     );
     const providers = (await (await get("/cloud-imports/providers")).json()) as {
       providers: { provider: string; enabled: boolean }[];
@@ -501,6 +524,7 @@ describe("binding to the session", () => {
       routes: createCloudImportRoutes({
         imports: createImports(withActor),
         actors,
+        sources,
         drive: createCloudDrive(configOf(ENV), gated),
         store: createCloudSessionStore(),
         appOrigin: ORIGIN,
@@ -542,6 +566,7 @@ describe("binding to the session", () => {
       routes: createCloudImportRoutes({
         imports: createImports(withActor),
         actors,
+        sources,
         drive: createCloudDrive(configOf(ENV), fake.fetch),
         store,
         appOrigin: ORIGIN,
@@ -568,5 +593,110 @@ describe("localReturnPath", () => {
       expect(localReturnPath(path), path).toBeNull();
     expect(localReturnPath("/a/b/../c?d=%2F%2F")).toBe("/a/c?d=%2F%2F");
     expect(localReturnPath("/")).toBe("/");
+  });
+});
+
+describe("the institution's switch per source (PROC-DRIVE-PREKIDAC-SRV)", () => {
+  it("offers no source to an institution without a setting, and each route says so", async () => {
+    const providers = (await (await get("/cloud-imports/providers", OFF)).json()) as {
+      providers: { provider: string; enabled: boolean; connected: boolean }[];
+    };
+    expect(providers.providers.map((p) => [p.provider, p.enabled, p.connected])).toEqual([
+      ["microsoft", false, false],
+      ["google", false, false],
+    ]);
+    for (const provider of ["microsoft", "google"]) {
+      allowed();
+      const started = await post(
+        `${work(provider)}/connect`,
+        { returnPath: "/rad/izmisljeni-rad?tab=uvoz" },
+        OFF,
+      );
+      expect(started.status).toBe(503);
+      expect(await started.json()).toMatchObject({ error: "cloud_import_disabled" });
+      allowed();
+      const listed = await get(
+        `${work(provider)}/versions?fileRef=${encodeURIComponent(MS_FILE)}`,
+        OFF,
+      );
+      expect(listed.status).toBe(503);
+      allowed();
+      const read = await post(
+        `${work(provider)}/versions`,
+        { fileRef: MS_FILE, versionId: "1.0" },
+        OFF,
+      );
+      expect(read.status).toBe(503);
+    }
+    expect(fake.calls).toEqual([]);
+  });
+
+  it("does not finish a consent the institution switched off between connect and callback", async () => {
+    // A switch that can change between the two steps (a setting is normally read once).
+    let on = true;
+    const flipping = { isOn: () => on };
+    await server.close();
+    fake = createFakeCloudProvider({ files });
+    server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      databases: createDatabases(),
+      routes: createCloudImportRoutes({
+        imports: createImports(withActor),
+        actors,
+        sources: flipping,
+        drive: createCloudDrive(configOf(ENV), fake.fetch),
+        store: createCloudSessionStore(),
+        appOrigin: ORIGIN,
+      }),
+    });
+    allowed();
+    const started = await post(`${work("google")}/connect`, {
+      returnPath: "/rad/izmisljeni-rad?tab=uvoz",
+    });
+    expect(started.status).toBe(200);
+    const { authorizationUrl } = (await started.json()) as { authorizationUrl: string };
+    const state = new URL(authorizationUrl).searchParams.get("state") ?? "";
+    on = false;
+    const back = await get(`/cloud-imports/google/callback?code=${FAKE_CODE}&state=${state}`);
+    expect(back.status).toBe(303);
+    expect(back.headers.get("location")).toContain("cloudImport=failed");
+    // The code was never exchanged: the provider was not called.
+    expect(fake.calls).toEqual([]);
+  });
+
+  it("is per source: one on, the other off", async () => {
+    const onlyGoogle = institutionImportSourcesOf(
+      new Map([["izmisljena-ustanova", { google: true, microsoft: false }]]),
+    );
+    await server.close();
+    fake = createFakeCloudProvider({ files });
+    server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      databases: createDatabases(),
+      routes: createCloudImportRoutes({
+        imports: createImports(withActor),
+        actors,
+        sources: onlyGoogle,
+        drive: createCloudDrive(configOf(ENV), fake.fetch),
+        store: createCloudSessionStore(),
+        appOrigin: ORIGIN,
+      }),
+    });
+    const providers = (await (await get("/cloud-imports/providers")).json()) as {
+      providers: { provider: string; enabled: boolean }[];
+    };
+    expect(providers.providers.map((p) => [p.provider, p.enabled])).toEqual([
+      ["microsoft", false],
+      ["google", true],
+    ]);
+  });
+
+  it("still lets a session disconnect when its institution has the source off", async () => {
+    const response = await post("/cloud-imports/google/disconnect", {}, OFF);
+    expect(response.status).toBe(204);
   });
 });
