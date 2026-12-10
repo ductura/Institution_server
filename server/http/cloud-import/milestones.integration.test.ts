@@ -143,7 +143,9 @@ const post = (path: string, body: unknown) =>
   });
 const get = (path: string) => fetch(url(path), { headers: cookie, redirect: "manual" });
 const allowed = () => query.mockResolvedValueOnce(rows([{ outcome: "allowed" }]));
-const prepared = () => query.mockResolvedValueOnce(rows([{ outcome: "prepared", preparedAt: AT }]));
+/** A prepare row; each prepare is its own statement in PostgreSQL, so later ones are later. */
+const prepared = (at: Date = AT) =>
+  query.mockResolvedValueOnce(rows([{ outcome: "prepared", preparedAt: at }]));
 const providerCalls = () =>
   fake.calls.filter((call) => !new URL(call.url).pathname.endsWith("/token"));
 
@@ -172,7 +174,7 @@ describe("a cloud import against a milestone", () => {
 
     allowed();
     prepared();
-    prepared();
+    prepared(new Date("2026-11-21T09:00:00.417Z"));
     const answer = await post(importPath(), {
       fileRef: FILE,
       versionIds: ["izmisljena-2", "izmisljena-1"],
@@ -191,7 +193,11 @@ describe("a cloud import against a milestone", () => {
       expiresAt: "2026-11-21T10:00:00.000Z",
       content: { nodes: [{ children: [{ text: "Druga verzija." }] }] },
     });
-    expect(versions[1]).toMatchObject({ providerSavedAt: "2026-11-18T09:00:00.000Z" });
+    // Each version expires 60 minutes from its own prepare time, as confirm enforces.
+    expect(versions[1]).toMatchObject({
+      providerSavedAt: "2026-11-18T09:00:00.000Z",
+      expiresAt: "2026-11-21T10:00:00.417Z",
+    });
     expect(versions[0]!.versionId).toMatch(VERSION_ID);
     expect(versions[0]!.versionId).not.toBe(versions[1]!.versionId);
 

@@ -611,9 +611,9 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
         if (stored.status === "not_allowed")
           return sendProblem(response, 403, "import_not_allowed");
         if (stored.status !== "prepared") return refusalOf(response, stored.status);
-        const expiresAt = new Date(
-          Date.parse(stored.preparedAt) + IMPORT_PENDING_LIFETIME_MS,
-        ).toISOString();
+        if (stored.preparedAt.length !== kept.length) {
+          throw new Error("prepared versions do not match the versions read");
+        }
         return sendJson(response, 201, {
           versions: kept.map((version, index) => ({
             versionId: version.versionId,
@@ -626,7 +626,10 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
             fileFormat: version.fileFormat,
             content: contents[index],
             rawByteLength: version.rawByteLength,
-            expiresAt,
+            // Each version expires from its own prepare time, as confirm enforces.
+            expiresAt: new Date(
+              Date.parse(stored.preparedAt[index]!) + IMPORT_PENDING_LIFETIME_MS,
+            ).toISOString(),
           })),
         });
       } catch (error) {

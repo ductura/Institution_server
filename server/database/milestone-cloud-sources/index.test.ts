@@ -45,14 +45,15 @@ function scripted(answers: Array<Record<string, unknown>[] | Error>) {
 }
 
 describe("prepareAll", () => {
-  it("keeps every version in one transaction with the one time of it", async () => {
+  it("keeps every version in one transaction, each with its own prepare time", async () => {
+    // Each prepare is its own statement, so PostgreSQL's statement_timestamp() differs.
     const { query, ends, port } = scripted([
       [{ outcome: "prepared", preparedAt: AT }],
-      [{ outcome: "prepared", preparedAt: AT }],
+      [{ outcome: "prepared", preparedAt: new Date("2026-11-21T09:00:00.321Z") }],
     ]);
     expect(await port.prepareAll("t", input(2))).toEqual({
       status: "prepared",
-      preparedAt: "2026-11-21T09:00:00.000Z",
+      preparedAt: ["2026-11-21T09:00:00.000Z", "2026-11-21T09:00:00.321Z"],
     });
     expect(ends).toEqual(["commit"]);
     expect(query.mock.calls[1]![1]).toEqual([
@@ -91,9 +92,9 @@ describe("prepareAll", () => {
     }
   });
 
-  it("rolls back a row of an unexpected shape or two different times", async () => {
+  it("rolls back a row of an unexpected shape", async () => {
     for (const second of [
-      [{ outcome: "prepared", preparedAt: new Date("2026-11-21T09:00:01.000Z") }],
+      [{ outcome: "prepared", preparedAt: "2026-11-21" }],
       [{ outcome: "izmisljeno", preparedAt: AT }],
       [],
     ]) {

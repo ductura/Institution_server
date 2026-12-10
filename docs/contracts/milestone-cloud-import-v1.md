@@ -33,6 +33,8 @@ Tijelo je `{fileRef, versionIds}` (JSON, najviše 4096 bajtova). `versionIds` su
 - Tek kad su sve verzije pročitane, baza ih sprema u **jednoj transakciji**: sve ili nijednu.
 - Odgovor `201` je `{versions: [...]}`, redom kojim su tražene. Svaka stavka je pregled kao kod `work.milestone-versions.post` (`source: "import"`, `evidenceKind: "imported"`), uz `provider` i `providerSavedAt`.
 - `providerSavedAt` je vrijeme koje navodi pružatelj, odrezano na cijelu minutu u UTC-u.
+- Svaka verzija ima svoje vrijeme pripreme, pa i svoj `expiresAt`: 60 minuta od tog vremena, isto koliko traži potvrda.
+- Kao i kod uploadane verzije, ovdje ne odlučuje dopušta li zadatak uvoz u editor. Odbija se samo predan rad.
 - Svaka verzija se zatim potvrđuje s `work.milestone-versions.confirm.post`, kao i uploadana. Student prije potvrde vidi sve verzije koje uvozi (C-14).
 - Sučelje uz takvu verziju prikazuje oznaku „Uvezeno iz Google Drivea” i vrijeme pružatelja.
 

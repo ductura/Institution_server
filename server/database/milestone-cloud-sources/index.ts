@@ -33,9 +33,14 @@ export type PrepareCloudMilestoneVersionsInput = {
   readonly versions: readonly CloudMilestoneVersionInput[];
 };
 
-/** Every version kept, with the one time of the transaction; or none for a submitted work. */
+/**
+ * Every version kept, each with its own prepare time in the order asked; or none for a
+ * submitted work. Each prepare is its own statement, so the times differ (statement_timestamp),
+ * and each version expires from its own time, as confirm_milestone_version enforces.
+ */
 export type CloudMilestoneVersionsPrepared =
-  { readonly status: "prepared"; readonly preparedAt: string } | { readonly status: "not_allowed" };
+  | { readonly status: "prepared"; readonly preparedAt: readonly string[] }
+  | { readonly status: "not_allowed" };
 
 export type MilestoneCloudSource = {
   readonly provider: MilestoneCloudProvider;
@@ -100,7 +105,7 @@ export function createMilestoneCloudSources(withActor: WithActor): MilestoneClou
       if (input.versions.length === 0) return { status: "invalid" };
       try {
         return await withActor(token, async (tx: ActorTransaction) => {
-          let preparedAt: string | undefined;
+          const preparedAt: string[] = [];
           for (const version of input.versions) {
             const { rows } = await tx.query<Record<string, unknown>>(SQL.prepare, [
               input.documentId,
@@ -117,11 +122,9 @@ export function createMilestoneCloudSources(withActor: WithActor): MilestoneClou
             const { outcome } = rows[0]!;
             if (outcome === "not_allowed") throw new NotAllowed();
             if (outcome !== "prepared") throw new Malformed();
-            const at = instantOf(rows[0]!.preparedAt);
-            if (preparedAt !== undefined && preparedAt !== at) throw new Malformed();
-            preparedAt = at;
+            preparedAt.push(instantOf(rows[0]!.preparedAt));
           }
-          return { status: "prepared" as const, preparedAt: preparedAt! };
+          return { status: "prepared" as const, preparedAt };
         });
       } catch (thrown) {
         if (thrown instanceof NotAllowed) return { status: "not_allowed" };
