@@ -298,6 +298,11 @@ export function createNotifications(withActor: WithActor) {
     setMutedKinds: (token: string, kinds: readonly string[]) =>
       mutedKinds(() =>
         withActor(token, async (tx) => {
+          // The lock set_muted_notification_kinds takes, taken before the read: a muted-kinds-all
+          // change of another tab cannot slip between the read and the write.
+          await tx.query(
+            "SELECT pg_advisory_xact_lock(hashtextextended('institution.notification_muted_kinds:' || app.current_user_id(), 0))",
+          );
           const kept = kindsOf(await readMutedKinds(tx)).filter((kind) => NEWER_KINDS.has(kind));
           const wanted = [...kinds.filter((kind) => !NEWER_KINDS.has(kind)), ...kept];
           return published(await writeMutedKinds(tx, wanted));

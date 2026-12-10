@@ -97,13 +97,13 @@ describe("the changes", () => {
     const kinds = ["deadline_reminder", "questionnaire_opened"];
     // NF-N-OBAV-SRV: the published put reads the set in force first (none muted here).
     expect(
-      await fake([{ kinds: [] }], [{ kinds }]).notifications.setMutedKinds("token", [
+      await fake([], [{ kinds: [] }], [{ kinds }]).notifications.setMutedKinds("token", [
         "questionnaire_opened",
         "deadline_reminder",
       ]),
     ).toEqual({ status: "read", kinds });
     await expect(
-      fake([{ kinds: [] }], [{ kinds: ["deadline_reminder"] }]).notifications.setMutedKinds(
+      fake([], [{ kinds: [] }], [{ kinds: ["deadline_reminder"] }]).notifications.setMutedKinds(
         "token",
         kinds,
       ),
@@ -139,6 +139,7 @@ describe("the muted kinds over the newer kinds", () => {
 
   it("the published write keeps the newer kinds muted and answers without them", async () => {
     const { notifications, query } = fake(
+      [],
       [{ kinds: ["deadline_reminder", ...newer] }],
       [{ kinds: ["questionnaire_opened", ...newer] }],
     );
@@ -146,7 +147,9 @@ describe("the muted kinds over the newer kinds", () => {
       status: "read",
       kinds: ["questionnaire_opened"],
     });
-    expect(query.mock.calls[1]).toEqual([
+    // First the lock of the account's set, then the read, then the write.
+    expect(String(query.mock.calls[0]?.[0])).toContain("pg_advisory_xact_lock");
+    expect(query.mock.calls[2]).toEqual([
       "SELECT institution.set_muted_notification_kinds($1::text[]) AS kinds",
       [["questionnaire_opened", ...newer]],
     ]);
