@@ -10,6 +10,7 @@
 import {
   EDIT_STEP_FORMAT_V1,
   EDIT_STEP_FORMAT_V3,
+  EDIT_STEP_FORMAT_V4,
   evidenceLogLeafHash,
   evidenceLogRoot,
   findEvidenceStartBreakV2,
@@ -20,6 +21,7 @@ import {
   REVISION_ZERO_V2_JCS,
   REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_JCS,
+  REVISION_ZERO_V4_JCS,
   verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainV2,
   verifyEvidenceLogInclusion,
@@ -37,6 +39,7 @@ import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
+  createEditStepsV4Replayer,
 } from "../../server/external/storage/index.ts";
 
 import type { JoinPath } from "./portable-record.ts";
@@ -294,6 +297,8 @@ function replayOf<T>(replayer: EvidenceStepReplayerV2<T>, revisionZero: string):
  * `ductus-edit-steps-v1` (v4 §9 t. 9), read over document v2
  * (SRV-33B-POTROSACI, as SRV-33C reads a submission); v1 steps over any other
  * version are read over document v1, as before, and v3 steps over document v3.
+ * v4 steps are read over document v4 (KR-V4-SRV: every text work opened since
+ * 20261221230000_open_work_v4.sql), with the server's own v4 replayer.
  */
 function replayerFor(format: string, documentVersion: number): Replay | null {
   if (format === EDIT_STEP_FORMAT_V1 && documentVersion === DOCUMENT_V2)
@@ -302,6 +307,9 @@ function replayerFor(format: string, documentVersion: number): Replay | null {
     return replayOf(createEditStepsV1Replayer(), REVISION_ZERO_JCS);
   if (format === EDIT_STEP_FORMAT_V3) {
     return replayOf(createEditStepsV3Replayer(), REVISION_ZERO_V3_JCS);
+  }
+  if (format === EDIT_STEP_FORMAT_V4) {
+    return replayOf(createEditStepsV4Replayer(), REVISION_ZERO_V4_JCS);
   }
   return null;
 }
