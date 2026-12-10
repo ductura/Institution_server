@@ -4162,7 +4162,7 @@ INSERT INTO rpc_elsewhere VALUES
   -- PROC-META-SRV: cells in 332-milestone-file-facts.sql.
   ('collaboration.milestone_file_facts_enabled(text)'), ('collaboration.read_milestone_version_file_facts(text,uuid)'),
   ('collaboration.record_milestone_version_file_facts(text,uuid,text,text,integer,integer,text,text,integer,integer)'),
-  -- PROC-DRIVE-SRV: cells in 335-milestone-cloud-source.sql.
+  -- PROC-DRIVE-SRV: cells in 336-milestone-cloud-source.sql.
   ('collaboration.prepare_cloud_milestone_version(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone)'),
   ('collaboration.read_milestone_version_cloud_source(text,uuid)'),
   ('collaboration.create_comment(text,text,jsonb)'),
