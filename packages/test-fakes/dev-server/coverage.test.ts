@@ -2024,6 +2024,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student.work-sources.put": { request: SAVE_SOURCE },
+  "student.work-sources.check.post": {
+    before: [SAVE_SOURCE],
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/sources/${WORK_SOURCE.id}/check`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "student.work-sources.delete": {
     before: [SAVE_SOURCE],
     request: {

@@ -196,8 +196,43 @@ export const studentWorkSourceDelete = defineRoute({
   errors: [...MUTATION_GUARD, ...READ_ERRORS],
 });
 
+/**
+ * NF-IZVORI-PROVJERA: the fact whether a source exists in a public catalogue. A fact only: no
+ * verdict and no percentage (C-6..C-9), and the student sees what a teacher would see.
+ */
+export const SourceExistence = closed({
+  sourceId: SourceId,
+  /** What the DOI or ISBN of the source was asked of; null when the source has neither. */
+  via: Type.Union([Type.Literal("doi"), Type.Literal("isbn"), Type.Null()]),
+  status: Type.Union([
+    Type.Literal("found"),
+    Type.Literal("not_found"),
+    Type.Literal("mismatch"),
+    Type.Literal("no_identifier"),
+  ]),
+  /** Which data do not match the catalogue record; empty unless the status is mismatch. */
+  differences: Type.Array(
+    Type.Union([Type.Literal("title"), Type.Literal("author"), Type.Literal("year")]),
+    { maxItems: 3 },
+  ),
+});
+
+export const studentWorkSourceCheckPost = defineRoute({
+  id: "student.work-sources.check.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/sources/{sourceId}/check",
+  inventory: "app/api/student/assignments/[assignmentId]/sources/[sourceId]/check/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Asks a public catalogue (Crossref for a DOI, Open Library for an ISBN) whether one source of the caller's work exists, and compares title, author and year with the record: found, not_found, mismatch (with the parts that differ) or no_identifier (the source has neither DOI nor ISBN). Only the DOI or ISBN of the source leaves the server, never the work or its author. Nothing is stored. An inaccessible work, a source that is not there and a malformed id answer 404; a catalogue that does not answer is 503 (unavailable or timeout), and a second call within a second is 429 with Retry-After.",
+  request: { params: sourceParams },
+  responses: [{ status: 200, description: "the fact about the source", body: SourceExistence }],
+  errors: [...MUTATION_GUARD, ...READ_ERRORS, error(503, "timeout")],
+});
+
 export const studentSourcesRoutes = [
   studentWorkSourcesGet,
   studentWorkSourcePut,
   studentWorkSourceDelete,
+  studentWorkSourceCheckPost,
 ] as const;
