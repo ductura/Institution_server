@@ -98,6 +98,7 @@ import {
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
+  createCourseWeeklyPlanRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
@@ -2200,6 +2201,54 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  // NF-KOL-TJEDNI-SRV: a live session that is no teacher or student of such a course gets 404.
+  "teacher.course-weekly-plan.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-week.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/weeks/1`,
+    body: () => ({
+      title: "Uvod u ekologiju grada",
+      startsOn: "2026-10-05",
+      note: null,
+      assignmentIds: [],
+    }),
+    live: 404,
+  },
+  "teacher.course-week-materials.post": {
+    method: "POST",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/weeks/1/materials`,
+    body: () => ({
+      kind: "literature",
+      title: "Izmišljeni članak o kompostiranju",
+      fileName: null,
+      fileBase64: null,
+      url: "https://izmisljeno.example.invalid/clanak",
+    }),
+    live: 404,
+  },
+  "teacher.course-week-materials.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/materials/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.course-weekly-plan.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}/weekly-plan`,
+    body: () => undefined,
+    live: 404,
+  },
+  "course.weekly-plan-material.get": {
+    method: "GET",
+    path: `/api/v1/courses/${randomUUID()}/weekly-plan/materials/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-IZJAVA-PITANJE: a live session that teaches no such assignment gets 404 and changes nothing.
   "teacher.declaration-question.get": {
     method: "GET",
@@ -3731,6 +3780,7 @@ const FACTORIES = [
   "createStudentMyAssignmentsRouteFor",
   "createStudentCoursePageRouteFor",
   "createTeacherCoursePassingRulesRoutesFor",
+  "createCourseWeeklyPlanRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
@@ -3944,6 +3994,7 @@ const MOUNTED = [
   createStudentMyAssignmentsRouteFor(databases.main),
   createStudentCoursePageRouteFor(databases.main),
   ...createTeacherCoursePassingRulesRoutesFor(databases.main),
+  ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
@@ -4430,6 +4481,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("me.pins.") ||
         id.startsWith("me.profile-photo") ||
         id.startsWith("profile.presence.") ||
+        // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
+        id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-")

@@ -18,6 +18,8 @@ import {
 import { createAttachments } from "./service.ts";
 import { attachmentStorage } from "./storage.ts";
 
+export { type AttachmentStorage, attachmentStorage } from "./storage.ts";
+
 // SRV-SLIKA: the same reading of an uploaded image for the profile photo.
 export { imageDetails } from "./image.ts";
 export { withoutMetadata } from "./metadata.ts";

@@ -100,6 +100,7 @@ import {
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
+  createCourseWeeklyPlanRoutesFor,
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
@@ -1023,6 +1024,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
   },
   {
+    call: "...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd())",
+    ids: [
+      "teacher.course-weekly-plan.get",
+      "teacher.course-week.put",
+      "teacher.course-week-materials.post",
+      "teacher.course-week-materials.delete",
+      "student.course-weekly-plan.get",
+      "course.weekly-plan-material.get",
+    ],
+    routes: () =>
+      createCourseWeeklyPlanRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
+  },
+  {
     call: "...createWorkMilestonesRoutesFor(databases.main)",
     ids: [
       "work.milestones.get",
@@ -1588,6 +1602,12 @@ describe("routes the entry point mounts itself", () => {
       "notifications.muted-kinds-all.put",
       "work.attachments.post",
       "work.attachments.get",
+      "teacher.course-weekly-plan.get",
+      "teacher.course-week.put",
+      "teacher.course-week-materials.post",
+      "teacher.course-week-materials.delete",
+      "student.course-weekly-plan.get",
+      "course.weekly-plan-material.get",
       "work.milestones.get",
       "work.milestones.patch",
       "work.milestones.delete",
