@@ -1676,6 +1676,34 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { pins: [{ href: "/kolegiji", label: "Kolegiji" }] },
     },
   },
+  // SRV-SLIKA: the signed-in person's own profile photo (an invented 1x1 PNG).
+  "me.profile-photo.get": {
+    request: { path: "/api/v1/me/profile-photo", as: "student", method: "GET" },
+  },
+  "me.profile-photo.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/me/profile-photo",
+      as: "student",
+      headers: ORIGIN,
+      body: { imageBase64: BRANDING_BODY.logoBase64 },
+    },
+  },
+  "me.profile-photo.delete": {
+    request: { method: "DELETE", path: "/api/v1/me/profile-photo", as: "student", headers: ORIGIN },
+  },
+  "me.profile-photo-image.get": {
+    before: [
+      {
+        method: "PUT",
+        path: "/api/v1/me/profile-photo",
+        as: "student",
+        headers: ORIGIN,
+        body: { imageBase64: BRANDING_BODY.logoBase64 },
+      },
+    ],
+    request: { path: `/api/v1/me/profile-photo/${BRANDING_LOGO_SHA256}`, as: "student" },
+  },
   // SRV-STANJE: the presence of the signed-in person.
   "profile.presence.get": { request: { path: "/api/v1/profile/presence", as: "student" } },
   "profile.presence.put": {

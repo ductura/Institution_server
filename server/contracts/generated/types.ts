@@ -876,6 +876,34 @@ export type Operations = {
     success: { status: 200; body: { "pins": ({ "href": string; "label": string })[] }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "too_many_pins" | "invalid_pin_href" | "invalid_pin_label" | "unavailable";
   };
+  "me.profile-photo-image.get": {
+    params: { "hash": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "cache-control"?: string; "etag"?: string; "x-content-type-options"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "me.profile-photo.delete": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unavailable";
+  };
+  "me.profile-photo.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "photo": { "url": string; "mediaType": "image/png" | "image/jpeg"; "width": number; "height": number; "sha256": string; "bytes": number; "updatedAt": string } | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "invalid_input" | "unavailable";
+  };
+  "me.profile-photo.put": {
+    params: undefined;
+    query: undefined;
+    body: { "imageBase64": string };
+    success: { status: 200; body: { "photo": { "url": string; "mediaType": "image/png" | "image/jpeg"; "width": number; "height": number; "sha256": string; "bytes": number; "updatedAt": string } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "mentorship.key-dates.get": {
     params: { "id": string };
     query: undefined;
