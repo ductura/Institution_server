@@ -145,6 +145,7 @@ import {
   thesisOverviewRoutes,
   practiceJournalRoutes,
   addinLinkRoutes,
+  networkToolsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -159,6 +160,16 @@ import {
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
 export { breakingChanges } from "./breaking.ts";
+// MI-ALATI-SRV: the network engineer's tools, for server/http/network-tools.
+export {
+  NETWORK_CACHES,
+  NETWORK_CHECK_COMPONENTS,
+  NETWORK_TOOL_RUNS_PAGE,
+  NETWORK_TOOLS,
+  networkToolRunsPost,
+  networkToolsGet,
+  RUNNABLE_NETWORK_TOOLS,
+} from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
   ADDIN_RECORDS_LIST_MAX,
@@ -594,6 +605,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...thesisOverviewRoutes,
   ...practiceJournalRoutes,
   ...addinLinkRoutes,
+  ...networkToolsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,

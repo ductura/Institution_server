@@ -202,6 +202,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'network_engineer_appointment', '130-account-kinds.sql'),
     ('identity', 'ops_alarm', '128-ops-alarm.sql'),
     ('identity', 'ops_alarm_fault', '128-ops-alarm.sql'),
+    ('identity', 'network_tool_run', '328-network-tools.sql'),
     ('identity', 'person_name', '084-person-name.sql'),
     ('identity', 'platform_operator', '311-operator-sessions-live.sql'),
     ('identity', 'problem_report', '122-problem-report.sql'),
@@ -348,7 +349,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 252, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 253, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
