@@ -41,20 +41,21 @@ Pregled okoline za produkciju je u [docs/OPERATIONS.md](docs/OPERATIONS.md), pos
 
 `pnpm lokalno` i `pnpm db:seed` učitavaju `db/main/local/seed.sql`: izmišljene osobe, kolegije i rad u ustanovi `demo-fakultet` (Ductus#2028, SRV-01). Prijava je na stranici simulatora (`http://localhost:8090`), gumbom računa. Svi podaci su izmišljeni; prijava je samo lokalna (D-09).
 
-| Račun            | Uloga                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------- |
-| `demo-admin`     | administrator ustanove (imenovan kroz `appoint_institution_admin`)                                |
-| `demo-operater`  | lokalni operater: drugi administrator ustanove (isti RPC); u modelu nema vlastite uloge           |
-| `demo-teacher`   | nastavnik, nositelj triju kolegija; jednom otvorio rad `demo-student` (dnevnik pristupa)          |
-| `demo-teacher-2` | nastavnica, suradnica (vodi grupu B)                                                              |
-| `demo-student`   | upisan u seminar, grupa A, obavijest potvrđena, rad otvoren                                       |
-| `demo-student-2` | nije upisan (prazni „Moji zadaci”)                                                                |
-| `demo-student-3` | predaje rad o kućnom kompostiranju kroz `pnpm lokalno:predaje`                                    |
-| `demo-student-4` | predaje osvrt o gradskim vrtovima nakon roka kroz istu naredbu                                    |
-| `demo-student-7` | predaje esej u zadatku s dopuštenim uvozom (`UVOZ2026DEMO`); nastavnik ga vidi u pregledu predaja |
-| `demo-bez-uloge` | djelatnik bez potvrđene uloge                                                                     |
+| Račun                  | Uloga                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `demo-admin`           | administrator ustanove (imenovan kroz `appoint_institution_admin`)                                                                             |
+| `demo-operater`        | lokalni operater: drugi administrator ustanove (isti RPC); u modelu nema vlastite uloge                                                        |
+| `demo-mrezni-inzenjer` | mrežni inženjer (imenuje ga `demo-admin` kroz `appoint_network_engineer`); nije administrator, vidi samo ID-jeve i tehničke podatke, bez imena |
+| `demo-teacher`         | nastavnik, nositelj triju kolegija; jednom otvorio rad `demo-student` (dnevnik pristupa)                                                       |
+| `demo-teacher-2`       | nastavnica, suradnica (vodi grupu B)                                                                                                           |
+| `demo-student`         | upisan u seminar, grupa A, obavijest potvrđena, rad otvoren                                                                                    |
+| `demo-student-2`       | nije upisan (prazni „Moji zadaci”)                                                                                                             |
+| `demo-student-3`       | predaje rad o kućnom kompostiranju kroz `pnpm lokalno:predaje`                                                                                 |
+| `demo-student-4`       | predaje osvrt o gradskim vrtovima nakon roka kroz istu naredbu                                                                                 |
+| `demo-student-7`       | predaje esej u zadatku s dopuštenim uvozom (`UVOZ2026DEMO`); nastavnik ga vidi u pregledu predaja                                              |
+| `demo-bez-uloge`       | djelatnik bez potvrđene uloge                                                                                                                  |
 
-`demo-admin`, `demo-bez-uloge`, `demo-student-3` i `demo-student-4` su u `db/main/local/lazni-oidc-racuni.json` (`FAKE_OIDC_ACCOUNTS_FILE`); `demo-operater` je, kao `demo-teacher`, ugrađeni račun lažnog OIDC-a (`packages/test-fakes/oidc/accounts.ts`, gumb „Demo administrator ustanove”), a na lažnom dev poslužitelju je račun `operater`. Vlastita `.local/oidc-racuni.json` tu datoteku zamjenjuje pa za pripremu predaja mora sadržavati sve te račune (za predaje oba nova studentska računa, `demo-student-3` i `demo-student-4`). Kolegiji (2026./2027.) su „Izmišljeni seminar iz ekologije grada” (grupe A i B, `UPIS2026DEMO`), „Izmišljeni praktikum iz urbane sociologije” (bez zadatka, `PRAZNI2026DEMO`) i „Izmišljeni seminar iz urbane hidrologije” (zadatak „Kratki osvrt: gradski vrtovi” s isteklim rokom, `HIDRO2026DEMO`) i „Izmišljeni seminar iz akademskog pisanja” (zadatak „Esej: uvoz izmišljenog teksta” s dopuštenim uvozom, `UVOZ2026DEMO`). Stari kod seminara `STARI2025KOD` je istekao i zamijenjen je.
+`demo-admin`, `demo-bez-uloge`, `demo-student-3` i `demo-student-4` su u `db/main/local/lazni-oidc-racuni.json` (`FAKE_OIDC_ACCOUNTS_FILE`); `demo-operater` je, kao `demo-teacher`, ugrađeni račun lažnog OIDC-a (`packages/test-fakes/oidc/accounts.ts`, gumb „Demo administrator ustanove”), kao i `demo-mrezni-inzenjer` (gumb „Demo mrežni inženjer”), a na lažnom dev poslužitelju je račun `operater`. Vlastita `.local/oidc-racuni.json` tu datoteku zamjenjuje pa za pripremu predaja mora sadržavati sve te račune (za predaje oba nova studentska računa, `demo-student-3` i `demo-student-4`). Kolegiji (2026./2027.) su „Izmišljeni seminar iz ekologije grada” (grupe A i B, `UPIS2026DEMO`), „Izmišljeni praktikum iz urbane sociologije” (bez zadatka, `PRAZNI2026DEMO`) i „Izmišljeni seminar iz urbane hidrologije” (zadatak „Kratki osvrt: gradski vrtovi” s isteklim rokom, `HIDRO2026DEMO`) i „Izmišljeni seminar iz akademskog pisanja” (zadatak „Esej: uvoz izmišljenog teksta” s dopuštenim uvozom, `UVOZ2026DEMO`). Stari kod seminara `STARI2025KOD` je istekao i zamijenjen je.
 
 Za SRV-17 pokreni `pnpm lokalno`, a u drugom terminalu `pnpm lokalno:predaje`. Ako je stog pokrenut s `--izravno`, dodaj istu zastavicu i naredbi za predaje. Skripta preko `/api/v1` upisuje dva nova računa, potvrđuje obavijesti, zapisuje izmišljeni tekst i provjerava potpisanu potvrdu iste revizije pri ponovnom zahtjevu. Za `demo-student-3` provjeri stanje `submitted` u `GET /api/v1/student/assignment-work`. `demo-student-2` i dalje ima prazan popis kolegija. Ponovi naredbu za predaje i provjeri da se koristi ista potvrda.
 

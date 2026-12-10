@@ -114,6 +114,7 @@ import {
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
+  createNetworkToolsRoutesFor,
   createOpsEventsRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
@@ -432,6 +433,9 @@ async function main(): Promise<void> {
       fetch(url, init),
     ),
   };
+  // One reader of session idle limits per process: the idle tracker reads
+  // through it and the network engineer's cache_clear empties its cache.
+  const idleMinutesFor = createIdleMinutesFor(databases.main.withActor);
   const checkReadiness = readinessCheckFor(databases.main, evidenceDeps);
   const shutdown = createShutdownCoordinator({ graceMs: shutdownGraceMs(process.env) });
   const draining = () => shutdown.state() !== "running";
@@ -738,6 +742,14 @@ async function main(): Promise<void> {
       // state; the administrator's log of administrator and operator actions.
       ...createProblemReportInboxRoutesFor(databases.main),
       createAdminActionLogRouteFor(databases.main),
+      // MI-ALATI-SRV: the network engineer's tools (connection check, cache
+      // clear) and their trail; each run is recorded in the database and,
+      // when the logs database is set, logged as operator.network_tool_run.
+      ...createNetworkToolsRoutesFor(databases.main, {
+        health: databases.health,
+        caches: [{ cache: "session_idle_limits", clear: () => idleMinutesFor.clear() }],
+        ...(logsConfigured(process.env) ? { log: trafficLogFor(databases.metricSamples) } : {}),
+      }),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.
@@ -811,7 +823,7 @@ async function main(): Promise<void> {
   const running = await startServer({
     ...options,
     routes: limitAccount(options.routes),
-    idle: createIdleTracker({ minutesFor: createIdleMinutesFor(databases.main.withActor) }),
+    idle: createIdleTracker({ minutesFor: idleMinutesFor }),
   }).catch((error: unknown) => {
     // A system error has a code (EADDRINUSE, EACCES); anything else is a
     // programming error of the route table, whose message names no value.

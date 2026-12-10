@@ -237,7 +237,8 @@ describe("fake server over HTTP", () => {
     // PROC-KT-SRV: work.milestone-versions.post, .confirm.post and .share.post five each.
     // PROC-DODATAK-SRV: student.addin-link.post, .delete, addin.pair.post and addin.records.post five each.
     // SIG-OTPORNOST-SRV: csp.reports.post and csp.report-uri.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1177);
+    // MI-ALATI-SRV: support.network-tool-runs.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1182);
     expect(
       VECTORS.filter(
         (v) =>
