@@ -1,17 +1,20 @@
 // MI-ALATI-SRV (Ductus#2064): the trail of the network engineer's tools
 // (migration 20261221820000_network_tools.sql). Who may run or read a tool is
 // the database's: an account with a network engineer appointment in force in
-// its own institution. ZD401, ZD403, ZD404, ZD422 and ZD429 become refusals;
+// its own institution, or a confirmed administrator of it. ZD401, ZD403, ZD404, ZD422 and ZD429 become refusals;
 // anything else, or a row outside its class, is "unavailable".
 import type { WithActor } from "../index.ts";
 
 const TOOLS = ["connection_check", "cache_clear"] as const;
 const OUTCOMES = ["completed", "failed"] as const;
+const ACTOR_ROLES = ["institution_admin", "network_engineer"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_COUNT = 1_000_000_000;
 
 export type NetworkToolId = (typeof TOOLS)[number];
 export type NetworkToolOutcome = (typeof OUTCOMES)[number];
+/** Which of the two the caller was; the administrator wins when both hold. */
+export type NetworkToolActorRole = (typeof ACTOR_ROLES)[number];
 
 export type NetworkToolRunRow = {
   readonly runId: string;
@@ -40,6 +43,7 @@ export type NetworkToolTrail = {
         startedAt: string;
         actorId: string;
         institutionId: string;
+        actorRole: NetworkToolActorRole;
       }
     | Refusal
   >;
@@ -115,7 +119,7 @@ function runOf(row: Record<string, unknown>): NetworkToolRunRow | undefined {
 }
 
 const BEGIN_SQL =
-  'SELECT run_id AS "runId", started_at AS "startedAt", user_id AS "actorId", institution_id AS "institutionId" FROM app.network_tool_begin($1)';
+  'SELECT run_id AS "runId", started_at AS "startedAt", user_id AS "actorId", institution_id AS "institutionId", actor_role AS "actorRole" FROM app.network_tool_begin($1)';
 const FINISH_SQL = 'SELECT finished_at AS "finishedAt" FROM app.network_tool_finish($1, $2, $3)';
 const LIST_SQL = `SELECT run_id AS "runId", user_id AS "actorId", tool, started_at AS "startedAt",
        finished_at AS "finishedAt", outcome, result_count AS "resultCount"
@@ -147,7 +151,7 @@ export function createNetworkToolTrail(withActor: WithActor): NetworkToolTrail {
       const rows = await query(withActor, token, BEGIN_SQL, [tool]);
       if (isRefusal(rows)) return rows;
       if (rows.length !== 1) return { status: "unavailable" };
-      const { runId, actorId, institutionId } = rows[0]!;
+      const { runId, actorId, institutionId, actorRole } = rows[0]!;
       const startedAt = instant(rows[0]!.startedAt);
       if (
         typeof runId !== "string" ||
@@ -156,11 +160,12 @@ export function createNetworkToolTrail(withActor: WithActor): NetworkToolTrail {
         !UUID.test(actorId) ||
         typeof institutionId !== "string" ||
         !UUID.test(institutionId) ||
+        !member(ACTOR_ROLES, actorRole) ||
         startedAt === undefined
       ) {
         return { status: "unavailable" };
       }
-      return { status: "ok", runId, startedAt, actorId, institutionId };
+      return { status: "ok", runId, startedAt, actorId, institutionId, actorRole };
     },
 
     async finish(token, runId, outcome, resultCount) {

@@ -8,8 +8,9 @@ import { MUTATION_GUARD } from "./shared.ts";
 // tools for diagnostics and repair (migration 20261221820000_network_tools.sql).
 // A tool is a safe procedure the server runs itself; it reads no work,
 // submission, evidence or person. Only an account with a network engineer
-// appointment in force in its own institution lists or runs a tool, decided by
-// the database on every call; every run is recorded before the tool runs and
+// appointment in force in its own institution, or a confirmed administrator of
+// it (DOPUNA Ductus#2064 c.7569305021), lists or runs a tool, decided by the
+// database on every call; every run is recorded before the tool runs and
 // finished with its outcome, and the trail names only internal ids, never a
 // name or an e-mail.
 
@@ -69,7 +70,7 @@ export const networkToolsGet = defineRoute({
   inventory: "app/api/network-tools/route.ts",
   access: "signed_in",
   summary:
-    "The network engineer's tools and their trail: the catalogue (connection_check, cache_clear, stuck_job_restart, each with its kind and whether the server can run it) and the runs of the caller's institution, newest first, at most 100 (truncated says more exist). A run has its id, the tool, the internal id of the account that ran it, its times, its outcome and one number, never a name. Only an account with a network engineer appointment in force reads it; any other account is 403.",
+    "The network engineer's tools and their trail: the catalogue (connection_check, cache_clear, stuck_job_restart, each with its kind and whether the server can run it) and the runs of the caller's institution, newest first, at most 100 (truncated says more exist). A run has its id, the tool, the internal id of the account that ran it, its times, its outcome and one number, never a name. Only an account with a network engineer appointment in force, or a confirmed administrator of the institution, reads it; any other account is 403.",
   request: { query: Type.Object({}, { maxProperties: 0 }) },
   responses: [
     {
@@ -125,7 +126,7 @@ export const networkToolRunsPost = defineRoute({
   inventory: "app/api/network-tools/[tool]/runs/route.ts",
   access: "signed_in",
   summary:
-    'Runs one tool after the caller confirmed it: exactly {"confirm": true}, at most 64 bytes, sent as application/json. The run is recorded before the tool runs and finished with its outcome, so every run is in the trail. connection_check asks each database of the server (main, logs, legal) and gives its state and how long the check took; cache_clear empties the caches of the web process that answered (the idle limits of sessions, read again on the next request) and gives how many entries it emptied. Neither reads or changes a work, a submission, evidence or a person. Only an account with a network engineer appointment in force runs a tool; any other account is 403. An unknown tool is 404; a tool the server cannot run (stuck_job_restart) is 409 and records nothing; more than 20 runs of the account in a minute is 429; a body other than the confirmation is 422. A tool that fails is recorded as failed and answered 503.',
+    'Runs one tool after the caller confirmed it: exactly {"confirm": true}, at most 64 bytes, sent as application/json. The run is recorded before the tool runs and finished with its outcome, so every run is in the trail. connection_check asks each database of the server (main, logs, legal) and gives its state and how long the check took; cache_clear empties the caches of the web process that answered (the idle limits of sessions, read again on the next request) and gives how many entries it emptied. Neither reads or changes a work, a submission, evidence or a person. Only an account with a network engineer appointment in force, or a confirmed administrator of the institution, runs a tool; any other account is 403. An unknown tool is 404; a tool the server cannot run (stuck_job_restart) is 409 and records nothing; more than 20 runs of the account in a minute is 429; a body other than the confirmation is 422. A tool that fails is recorded as failed and answered 503.',
   request: {
     params: closed({ tool: Type.String({ minLength: 1, maxLength: 64 }) }),
     contentType: "application/json",

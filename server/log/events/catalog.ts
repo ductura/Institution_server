@@ -248,12 +248,12 @@ export const EVENT_CATALOG = {
       userId: ID,
     },
   },
-  // MI-ALATI-SRV: one run of a network engineer's tool, after its outcome is
-  // recorded in the database (identity.network_tool_run). userId names the
-  // engineer's account, runId the run; never a name, an address or a value
+  // MI-ALATI-SRV: one run of a network engineer's tool, by the engineer or the
+  // institution's administrator, after its outcome is recorded in the database
+  // (identity.network_tool_run). userId names the account that ran it, runId the run; never a name, an address or a value
   // the tool read.
   "operator.network_tool_run": {
-    actors: ["network_engineer"],
+    actors: ["network_engineer", "institution_admin"],
     fields: {
       tool: code("connection_check", "cache_clear"),
       outcome: code("completed", "failed"),

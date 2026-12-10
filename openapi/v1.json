@@ -133090,7 +133090,7 @@
     "/api/v1/network-tools/{tool}/runs": {
       "post": {
         "operationId": "support.network-tool-runs.post",
-        "summary": "Runs one tool after the caller confirmed it: exactly {\"confirm\": true}, at most 64 bytes, sent as application/json. The run is recorded before the tool runs and finished with its outcome, so every run is in the trail. connection_check asks each database of the server (main, logs, legal) and gives its state and how long the check took; cache_clear empties the caches of the web process that answered (the idle limits of sessions, read again on the next request) and gives how many entries it emptied. Neither reads or changes a work, a submission, evidence or a person. Only an account with a network engineer appointment in force runs a tool; any other account is 403. An unknown tool is 404; a tool the server cannot run (stuck_job_restart) is 409 and records nothing; more than 20 runs of the account in a minute is 429; a body other than the confirmation is 422. A tool that fails is recorded as failed and answered 503.",
+        "summary": "Runs one tool after the caller confirmed it: exactly {\"confirm\": true}, at most 64 bytes, sent as application/json. The run is recorded before the tool runs and finished with its outcome, so every run is in the trail. connection_check asks each database of the server (main, logs, legal) and gives its state and how long the check took; cache_clear empties the caches of the web process that answered (the idle limits of sessions, read again on the next request) and gives how many entries it emptied. Neither reads or changes a work, a submission, evidence or a person. Only an account with a network engineer appointment in force, or a confirmed administrator of the institution, runs a tool; any other account is 403. An unknown tool is 404; a tool the server cannot run (stuck_job_restart) is 409 and records nothing; more than 20 runs of the account in a minute is 429; a body other than the confirmation is 422. A tool that fails is recorded as failed and answered 503.",
         "x-access": "signed_in",
         "x-inventory": "app/api/network-tools/[tool]/runs/route.ts",
         "parameters": [
@@ -134012,7 +134012,7 @@
     "/api/v1/network-tools": {
       "get": {
         "operationId": "support.network-tools.get",
-        "summary": "The network engineer's tools and their trail: the catalogue (connection_check, cache_clear, stuck_job_restart, each with its kind and whether the server can run it) and the runs of the caller's institution, newest first, at most 100 (truncated says more exist). A run has its id, the tool, the internal id of the account that ran it, its times, its outcome and one number, never a name. Only an account with a network engineer appointment in force reads it; any other account is 403.",
+        "summary": "The network engineer's tools and their trail: the catalogue (connection_check, cache_clear, stuck_job_restart, each with its kind and whether the server can run it) and the runs of the caller's institution, newest first, at most 100 (truncated says more exist). A run has its id, the tool, the internal id of the account that ran it, its times, its outcome and one number, never a name. Only an account with a network engineer appointment in force, or a confirmed administrator of the institution, reads it; any other account is 403.",
         "x-access": "signed_in",
         "x-inventory": "app/api/network-tools/route.ts",
         "responses": {

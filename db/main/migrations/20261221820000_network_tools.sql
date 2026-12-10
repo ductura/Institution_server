@@ -14,8 +14,8 @@
 --                       for any other role.
 --
 --   app.network_tool_begin(tool)          records the start of a run and gives
---                       its id, start, and the caller's account and institution
---                       (for the server's log record); the server runs the tool
+--                       its id, start, and the caller's account, institution
+--                       and role (for the server's log record); the server runs the tool
 --                       only after this.
 --   app.network_tool_finish(run, outcome, count)  records the outcome of the
 --                       caller's own unfinished run, once.
@@ -24,13 +24,16 @@
 --
 -- Who may: an account with a network engineer appointment in force in its own
 -- institution (identity.network_engineer_appointment, the same condition as
--- identity.live_session_rows, 20261221460000), decided on every call. The role
--- gives no access to any content (C-23): the tools read no content. Another
+-- identity.live_session_rows, 20261221460000) or a confirmed administrator of
+-- it (Daniel 10. 12. 2026., DOPUNA Ductus#2064 c.7569305021: the institution's
+-- administrator has everything the network engineer has), decided on every
+-- call. The role gives no access to any content (C-23): the tools read no
+-- content. Another
 -- institution's run reads as not found. No function takes an institution from
 -- its caller (U1).
 --
--- Errors carry no input: ZD401 no session, ZD403 not a network engineer in
--- force, ZD404 no unfinished own run of that id, ZD422 invalid input, ZD429 more
+-- Errors carry no input: ZD401 no session, ZD403 neither a network engineer in
+-- force nor a confirmed administrator, ZD404 no unfinished own run of that id, ZD422 invalid input, ZD429 more
 -- than NETWORK_TOOL_RUNS_PER_MINUTE (20) runs of the account in the last minute.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
@@ -81,9 +84,11 @@ ALTER TABLE identity.network_tool_run FORCE ROW LEVEL SECURITY;
 CREATE POLICY network_tool_run_owner ON identity.network_tool_run TO ductus_identity USING (true) WITH CHECK (true);
 REVOKE ALL ON identity.network_tool_run FROM PUBLIC, ductus_app;
 
--- The caller of every RPC here: the session's account with a network engineer
--- appointment in force in its own institution. ZD401 no session, ZD403 else.
-CREATE FUNCTION identity.network_tool_actor(OUT user_id uuid, OUT institution_id uuid)
+-- The caller of every RPC here: the session's account, a confirmed
+-- administrator of its own institution (role institution_admin) or else one
+-- with a network engineer appointment in force there (role network_engineer).
+-- ZD401 no session, ZD403 anyone else.
+CREATE FUNCTION identity.network_tool_actor(OUT user_id uuid, OUT institution_id uuid, OUT role text)
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 BEGIN
@@ -91,24 +96,31 @@ BEGIN
   IF user_id IS NULL OR institution_id IS NULL THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM identity.network_engineer_appointment n
-                  WHERE n.user_id = network_tool_actor.user_id
-                    AND n.institution_id = network_tool_actor.institution_id
-                    AND n.revoked_at IS NULL AND n.appointed_at <= pg_catalog.now()) THEN
+  IF EXISTS (SELECT 1 FROM institution.institution_role r
+              WHERE r.user_id = network_tool_actor.user_id
+                AND r.institution_id = network_tool_actor.institution_id
+                AND r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL) THEN
+    role := 'institution_admin';
+  ELSIF EXISTS (SELECT 1 FROM identity.network_engineer_appointment n
+                 WHERE n.user_id = network_tool_actor.user_id
+                   AND n.institution_id = network_tool_actor.institution_id
+                   AND n.revoked_at IS NULL AND n.appointed_at <= pg_catalog.now()) THEN
+    role := 'network_engineer';
+  ELSE
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
 END
 $$;
 
 CREATE FUNCTION app.network_tool_begin(p_tool text)
-RETURNS TABLE (run_id uuid, started_at timestamptz, user_id uuid, institution_id uuid)
+RETURNS TABLE (run_id uuid, started_at timestamptz, user_id uuid, institution_id uuid, actor_role text)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_actor record;
   v_run identity.network_tool_run;
 BEGIN
-  SELECT a.user_id, a.institution_id INTO v_actor FROM identity.network_tool_actor() a;
+  SELECT a.user_id, a.institution_id, a.role INTO v_actor FROM identity.network_tool_actor() a;
   IF p_tool IS NULL OR p_tool NOT IN ('connection_check', 'cache_clear') THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
@@ -123,7 +135,7 @@ BEGIN
   VALUES (v_actor.institution_id, v_actor.user_id, p_tool)
   RETURNING * INTO v_run;
   RETURN QUERY SELECT v_run.id, pg_catalog.date_trunc('milliseconds', v_run.started_at),
-                      v_run.user_id, v_run.institution_id;
+                      v_run.user_id, v_run.institution_id, v_actor.role;
 END
 $$;
 

@@ -1207,6 +1207,7 @@ export {
 } from "./admin-action-log/index.ts";
 export {
   createNetworkToolTrail,
+  type NetworkToolActorRole,
   type NetworkToolId,
   type NetworkToolOutcome,
   type NetworkToolRunRow,

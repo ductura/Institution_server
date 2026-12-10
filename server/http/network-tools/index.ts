@@ -4,7 +4,9 @@
 //       catalogue and the trail of the caller's institution.
 //   POST /api/v1/network-tools/{tool}/runs  support.network-tool-runs.post,
 //       one run after the caller's confirmation.
-// Who may is the database's (a network engineer appointment in force): every
+// Who may is the database's (a network engineer appointment in force, or a
+// confirmed administrator of the institution, DOPUNA Ductus#2064
+// c.7569305021): every
 // run is recorded there before the tool runs (begin) and finished with its
 // outcome (finish), so a tool never runs without a trail and a refused caller
 // runs nothing. The tools touch only the server's own state: connection_check
@@ -212,7 +214,7 @@ function runRoute(options: NetworkToolsOptions): Route {
       if (!Value.Check(RUN_INPUT, read.value)) return sendProblem(response, 422, "invalid_input");
       const tool = params?.tool ?? "";
       try {
-        // Who may is asked first, so an account that is not an engineer learns
+        // Who may is asked first, so an account that may not run tools learns
         // nothing about the catalogue: the trail refuses it before any tool.
         const listed = await options.trail.list(read.token, 1);
         if (listed.status !== "ok") {
@@ -262,7 +264,7 @@ function runRoute(options: NetworkToolsOptions): Route {
               time: now().toISOString(),
               event: "operator.network_tool_run",
               requestId: requestIdOf(response),
-              accountKind: "network_engineer",
+              accountKind: begun.actorRole,
               fields: {
                 tool,
                 outcome,

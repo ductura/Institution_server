@@ -1,6 +1,7 @@
 -- MI-ALATI-SRV (Ductus#2064; Daniel 10. 12. 2026.): the network engineer's
 -- tools and their trail (20261221820000_network_tools.sql). Only an account
--- with a network engineer appointment in force in its own institution starts,
+-- with a network engineer appointment in force in its own institution, or a
+-- confirmed administrator of it (DOPUNA Ductus#2064 c.7569305021), starts,
 -- finishes and reads runs; another institution's run reads as not found; a run
 -- changes once, from unfinished to finished, and is never deleted. A row is the
 -- run's id, the account's internal id, the tool, two times, the outcome and one
@@ -17,8 +18,8 @@ SELECT is(pg_get_function_result('app.network_tool_runs(integer)'::regprocedure)
   ' finished_at timestamp with time zone, outcome text, result_count integer)',
   'a run has its id, the account id, the tool, two times, the outcome and a number, no name');
 SELECT is(pg_get_function_result('app.network_tool_begin(text)'::regprocedure),
-  'TABLE(run_id uuid, started_at timestamp with time zone, user_id uuid, institution_id uuid)',
-  'a start gives the run, its time and the caller''s own account and institution');
+  'TABLE(run_id uuid, started_at timestamp with time zone, user_id uuid, institution_id uuid, actor_role text)',
+  'a start gives the run, its time and the caller''s own account, institution and role');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE')
           AND NOT has_schema_privilege('ductus_identity', 'identity', 'CREATE'),
   'after the migration the owner keeps no CREATE on app or identity');
@@ -44,7 +45,7 @@ SELECT is(pg_temp.ask('lea', 'SELECT identity.appoint_network_engineer({tomo})::
 SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.network_tool_begin('connection_check') $$), c.result,
   format('%s starts a connection check: %s', c.actor, c.result))
 FROM (VALUES
-  ('boris', '1'), ('tomo', '1'), ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'),
+  ('boris', '1'), ('tomo', '1'),
   ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('expired', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
@@ -65,7 +66,7 @@ RESET ROLE;
 SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.network_tool_runs(100)'), c.result,
   format('%s reads the runs of its institution: %s', c.actor, c.result))
 FROM (VALUES
-  ('boris', '2'), ('tomo', '1'), ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'),
+  ('boris', '2'), ('tomo', '1'), ('vesna', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'),
   ('ana', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 SELECT is(pg_temp.ask('tomo', $$ SELECT string_agg(DISTINCT user_id::text, ',') FROM app.network_tool_runs(100) $$),
@@ -87,7 +88,7 @@ SELECT is(pg_temp.ask('tomo', format($$ SELECT count(*)::text FROM app.network_t
   'ZD404: not found', 'another institution''s run reads as not found');
 SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 3) $$,
                                     (SELECT id FROM run WHERE user_id = pg_temp.id('boris') AND tool = 'connection_check'))),
-  'ZD403: forbidden', 'the administrator cannot finish a run');
+  'ZD404: not found', 'the administrator cannot finish the engineer''s run');
 SELECT is(pg_temp.ask('boris', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, %L, %s) $$,
                                       (SELECT id FROM run WHERE user_id = pg_temp.id('boris') AND tool = 'connection_check'),
                                       c.outcome, c.n)), c.result,
@@ -138,7 +139,30 @@ SELECT is(pg_temp.ask('boris', format($$ SELECT count(*)::text FROM app.network_
 SELECT is(pg_temp.ask('boris', 'SELECT count(*)::text FROM app.network_tool_runs(100)'),
   'ZD403: forbidden', 'nor reads the trail');
 
--- 8. At most 20 runs a minute per account.
+-- 8. The administrator of the institution has every tool the engineer has
+-- (DOPUNA c.7569305021), for its own institution only; the role of a start
+-- says which of the two it was.
+SELECT is(pg_temp.ask('iva', $$ SELECT actor_role FROM app.network_tool_begin('connection_check') $$),
+  'institution_admin', 'the administrator of fak-a starts a connection check');
+SELECT is(pg_temp.ask('lea', $$ SELECT actor_role FROM app.network_tool_begin('cache_clear') $$),
+  'institution_admin', 'the administrator of fak-b starts a cache clear');
+SELECT is(pg_temp.ask('iva', $$ SELECT string_agg(DISTINCT user_id::text, ',' ORDER BY user_id::text) FROM app.network_tool_runs(100) $$),
+  (SELECT string_agg(x::text, ',' ORDER BY x::text) FROM unnest(ARRAY[pg_temp.id('boris'), pg_temp.id('iva')]) x),
+  'the administrator of fak-a reads the runs of fak-a, the engineer''s too');
+SELECT is(pg_temp.ask('lea', 'SELECT count(*)::text FROM app.network_tool_runs(100)'), '2',
+  'the administrator of fak-b reads only the two runs of fak-b');
+SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
+                                    (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('iva')))),
+  '1', 'the administrator finishes its own run');
+SELECT is(pg_temp.ask('lea', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
+                                    (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('tomo')))),
+  'ZD404: not found', 'nor the administrator of fak-b the run of fak-b''s engineer');
+SELECT is(pg_temp.ask('iva', 'SELECT identity.appoint_network_engineer({nina})::text'), 'true',
+  'the administrator of fak-a appoints Nina');
+SELECT is(pg_temp.ask('nina', $$ SELECT actor_role FROM app.network_tool_begin('cache_clear') $$),
+  'network_engineer', 'an engineer''s start says network_engineer');
+
+-- 9. At most 20 runs a minute per account.
 SELECT is(pg_temp.ask('tomo', $$ SELECT count(*)::text FROM app.network_tool_begin('cache_clear') $$), '1',
   format('Tomo''s run %s of 20 in a minute', n))
 FROM generate_series(2, 20) n;

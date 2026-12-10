@@ -1,8 +1,8 @@
 // MI-ALATI-SRV in the dev fake: the network engineer's tools and their trail.
-// The fake has no network engineer account, so an administrator stands in for
-// the engineer (as for the technical problem reports in
-// support-inbox-routes.ts); a teacher, a student or an account without a role
-// gets 403. A run is kept before its result, every tool finds everything in
+// The institution's administrator has every tool the engineer has (DOPUNA
+// Ductus#2064 c.7569305021); the fake has no network engineer account, so the
+// administrators are the ones who run them here. A teacher, a student or an
+// account without a role gets 403. A run is kept before its result, every tool finds everything in
 // order, and no run names a person. All values are invented.
 import { randomUUID } from "node:crypto";
 

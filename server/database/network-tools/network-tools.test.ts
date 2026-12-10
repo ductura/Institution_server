@@ -42,7 +42,15 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe("createNetworkToolTrail", () => {
   it("begins a run and gives its id, time, account and institution", async () => {
     const { withActor, calls } = fakeWithActor(() => ({
-      rows: [{ runId: RUN, startedAt: AT, actorId: ACTOR, institutionId: FAK }],
+      rows: [
+        {
+          runId: RUN,
+          startedAt: AT,
+          actorId: ACTOR,
+          institutionId: FAK,
+          actorRole: "network_engineer",
+        },
+      ],
     }));
     expect(await createNetworkToolTrail(withActor).begin(TOKEN, "connection_check")).toEqual({
       status: "ok",
@@ -50,6 +58,7 @@ describe("createNetworkToolTrail", () => {
       startedAt: "2026-12-10T09:00:00.000Z",
       actorId: ACTOR,
       institutionId: FAK,
+      actorRole: "network_engineer",
     });
     expect(calls).toHaveLength(1);
     expect(calls[0]!.sql).toContain("app.network_tool_begin($1)");

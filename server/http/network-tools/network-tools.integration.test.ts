@@ -54,7 +54,10 @@ const storedRun = (n: number, finished: boolean) => ({
 });
 
 /** The engineer's database: every call passes; `refuse` makes one function throw. */
-function database(refuse: Partial<Record<"runs" | "begin" | "finish", Error>> = {}) {
+function database(
+  refuse: Partial<Record<"runs" | "begin" | "finish", Error>> = {},
+  actorRole = "network_engineer",
+) {
   answer.mockImplementation((text, values) => {
     if (text.includes("app.network_tool_runs(")) {
       if (refuse.runs !== undefined) return refuse.runs;
@@ -62,7 +65,9 @@ function database(refuse: Partial<Record<"runs" | "begin" | "finish", Error>> = 
     }
     if (text.includes("app.network_tool_begin(")) {
       if (refuse.begin !== undefined) return refuse.begin;
-      return [{ runId: RUN_ID, startedAt: STARTED, actorId: ENGINEER, institutionId: FAK_A }];
+      return [
+        { runId: RUN_ID, startedAt: STARTED, actorId: ENGINEER, institutionId: FAK_A, actorRole },
+      ];
     }
     if (text.includes("app.network_tool_finish(")) {
       if (refuse.finish !== undefined) return refuse.finish;
@@ -312,4 +317,22 @@ it("records a tool that throws as failed and answers 503; a trail that cannot fi
   clear.mockReturnValue(1);
   expect(await problem(await post(run("cache_clear")))).toEqual([503, "unavailable"]);
   expect(log).not.toHaveBeenCalled();
+});
+
+it("runs a tool for the institution's administrator as well, and logs that role (DOPUNA c.7569305021)", async () => {
+  database({}, "institution_admin");
+  const response = await post(run("cache_clear"));
+  expect(response.status).toBe(200);
+  await vi.waitFor(() => expect(log).toHaveBeenCalledTimes(1));
+  expect(log.mock.calls[0]![0]).toMatchObject({
+    event: "operator.network_tool_run",
+    accountKind: "institution_admin",
+    fields: { tool: "cache_clear", outcome: "completed", resultCount: 7 },
+  });
+});
+
+it("answers 503 for a start whose role is outside the class, and runs nothing", async () => {
+  database({}, "teacher");
+  expect(await problem(await post(run("cache_clear")))).toEqual([503, "unavailable"]);
+  expect(clear).not.toHaveBeenCalled();
 });
