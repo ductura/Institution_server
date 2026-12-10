@@ -13,3 +13,7 @@ Izjava o radu v1 po ugovoru `ductura-declaration-v1` (ductura/Institution_server
 Testovi: `declaration.test.ts` (vektor, granice, tekst, formati, tablica razloga, tijelo, obrazac) i `put-body.property.test.ts` (fast-check: svaki višak ili manjak ključa daje `invalid_input`).
 
 Uvozi samo [`../forensics`](../forensics/README.md) (`canonicalizeJcs`) i `node:crypto`.
+
+## Objašnjenje događaja (NF-STUDENT-OBJASNJENJE)
+
+`event-explanation.ts`: `parseEventExplanationBody` je zatvoren parser tijela rute `work.event-explanations.post` (`{eventId, context, text?, supersedes?}`). Uz objašnjenje neslaganja izjave (`question.ts`) student uz bilo koji događaj vremenskog tijeka i kontrolnu točku (lijepljenje, uvoz, veliki skok teksta) dopisuje kontekst iz zatvorenog popisa (`own_notes`, `dictated`, `own_earlier_text`, `moved_within_work`, `other`) i po želji vlastiti tekst (do 1000 kodnih točaka, pravila teksta kao `isFormText`); `other` traži tekst. Bez presude. Test: `event-explanation.test.ts`.

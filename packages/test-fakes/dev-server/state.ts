@@ -188,6 +188,17 @@ export type EventDispute = {
   createdAt: string;
 };
 
+/** An explanation of an event or checkpoint by the student; only ever added. */
+export type EventExplanation = {
+  explanationId: string;
+  documentId: string;
+  eventId: string;
+  context: "own_notes" | "dictated" | "own_earlier_text" | "moved_within_work" | "other";
+  text: string | null;
+  supersedes: string | null;
+  createdAt: string;
+};
+
 export type WorkMilestone = {
   id: string;
   title: string;
@@ -526,6 +537,8 @@ export type State = {
   consultations: Consultation[];
   /** The amendments and disputes of summary events of the works (SRV-1315). */
   eventDisputes: EventDispute[];
+  /** The explanations of events of the works, additions in the order made. */
+  eventExplanations: EventExplanation[];
   milestones: Map<string, WorkMilestone[]>;
   milestoneProgress: Map<string, MilestoneProgress>;
   /** The returns of whole works for revision (SRV-1606), in the order made. */
@@ -815,6 +828,7 @@ export function createState(
     suggestions: [],
     consultations: [],
     eventDisputes: [],
+    eventExplanations: [],
     milestoneProgress: new Map(),
     workReturns: [],
     milestones: new Map([

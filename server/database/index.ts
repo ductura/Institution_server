@@ -471,6 +471,14 @@ export {
   type EventDisputes,
 } from "./event-disputes/index.ts";
 export {
+  createEventExplanations,
+  type EventExplanation,
+  type EventExplanationAdd,
+  type EventExplanationList,
+  type EventExplanationWorkInput,
+  type EventExplanations,
+} from "./event-explanations/index.ts";
+export {
   createSubmissionWithdrawals,
   type StoredWithdrawalReceipt,
   type SubmissionHistoryEvent,

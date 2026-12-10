@@ -31,6 +31,7 @@ import {
   createSuggestionRoutesFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
+  createEventExplanationRoutesFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
   createWorkInterviewPdfRouteFor,
@@ -432,6 +433,18 @@ const SESSION_ROUTES = {
   "work.event-disputes.post": {
     path: `/api/v1/works/${randomUUID()}/event-disputes`,
     body: () => ({ kind: "dispute", eventId: "pastes/0", text: "Opis." }),
+    live: 404,
+  },
+  // NF-STUDENT-OBJASNJENJE: a work it may not read is 404 for the list and for the write.
+  "work.event-explanations.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/event-explanations`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.event-explanations.post": {
+    path: `/api/v1/works/${randomUUID()}/event-explanations`,
+    body: () => ({ eventId: "pastes/0", context: "dictated" }),
     live: 404,
   },
   // SRV-1106: a work it may not read is 404 for the conversation and for a message.
@@ -3812,6 +3825,7 @@ const FACTORIES = [
   "createCloudImportRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
+  "createEventExplanationRoutesFor",
   "createWorkMilestonesRoutesFor",
   "createMilestoneTemplateRoutesFor",
   "createAssignmentRubricRoutesFor",
@@ -4026,6 +4040,7 @@ const MOUNTED = [
   }),
   ...createConsultationRecordRoutesFor(databases.main),
   ...createEventDisputeRoutesFor(databases.main),
+  ...createEventExplanationRoutesFor(databases.main),
   ...createWorkMilestonesRoutesFor(databases.main),
   ...createMilestoneTemplateRoutesFor(databases.main),
   ...createAssignmentRubricRoutesFor(databases.main),

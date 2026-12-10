@@ -195,6 +195,7 @@ import {
   cloudImportProblems,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
+  createEventExplanationRoutesFor,
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
@@ -575,6 +576,8 @@ async function main(): Promise<void> {
       ...createConsultationRecordRoutesFor(databases.main),
       // SRV-1315: amendments and disputes of process summary events of a work.
       ...createEventDisputeRoutesFor(databases.main),
+      // NF-STUDENT-OBJASNJENJE: the student's context to any timeline event or checkpoint.
+      ...createEventExplanationRoutesFor(databases.main),
       ...createWorkMilestonesRoutesFor(databases.main),
       ...createMilestoneTemplateRoutesFor(databases.main),
       // SRV-V17-RUBRIC-DEF: the rubric of an assignment (teacher defines, student reads).

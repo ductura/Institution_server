@@ -43,6 +43,10 @@ export {
   createConsultationRecordRoutesFor,
 } from "./consultation-records/index.ts";
 export { createEventDisputeRoutes, createEventDisputeRoutesFor } from "./event-disputes/index.ts";
+export {
+  createEventExplanationRoutes,
+  createEventExplanationRoutesFor,
+} from "./event-explanations/index.ts";
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export {
   createStudentDataExportRoutes,
