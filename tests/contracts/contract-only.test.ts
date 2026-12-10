@@ -102,6 +102,7 @@ import {
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createCourseWeeklyPlanRoutesFor,
+  createCourseAnnouncementsRoutesFor,
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
@@ -1008,6 +1009,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.messages-and-slots.list.get",
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
+      "notifications.course-announcements.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1043,6 +1045,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ],
     routes: () =>
       createCourseWeeklyPlanRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
+  },
+  {
+    call: "...createCourseAnnouncementsRoutesFor(databases.main)",
+    ids: [
+      "teacher.course-announcements.post",
+      "teacher.course-announcements.get",
+      "student.course-announcements.get",
+    ],
+    routes: () =>
+      createCourseAnnouncementsRoutesFor(NO_ACTOR as never).map((route) => route.contract.id),
   },
   {
     call: "...createWorkMilestonesRoutesFor(databases.main)",
@@ -1608,6 +1620,7 @@ describe("routes the entry point mounts itself", () => {
       "notifications.messages-and-slots.list.get",
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
+      "notifications.course-announcements.list.get",
       "notifications.read.post",
       "notifications.archive.post",
       "notifications.restore.post",
@@ -1624,6 +1637,9 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-week-materials.delete",
       "student.course-weekly-plan.get",
       "course.weekly-plan-material.get",
+      "teacher.course-announcements.post",
+      "teacher.course-announcements.get",
+      "student.course-announcements.get",
       "work.milestones.get",
       "work.milestones.patch",
       "work.milestones.delete",
