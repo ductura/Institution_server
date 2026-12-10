@@ -38,6 +38,7 @@ import {
   platformRoutes,
   profileRoutes,
   mePinsRoutes,
+  profilePhotoRoutes,
   staffAffiliationRoutes,
   isvuSyncRoutes,
   projectionRoutes,
@@ -155,6 +156,17 @@ import {
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
 export { breakingChanges } from "./breaking.ts";
+// SRV-SLIKA: the signed-in person's own profile photo, for server/http/profile-photo.
+export {
+  PROFILE_PHOTO_MAX_BYTES,
+  PROFILE_PHOTO_MAX_PIXELS,
+  PROFILE_PHOTO_PATH,
+  ProfilePhoto,
+  profilePhotoDelete,
+  profilePhotoGet,
+  profilePhotoImageGet,
+  profilePhotoPut,
+} from "./routes/index.ts";
 // SRV-ME-PINS: the rule of a pinned place, for server/me/pins.
 export {
   MePins,
@@ -448,6 +460,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...webauthnRoutes,
   ...profileRoutes,
   ...mePinsRoutes,
+  ...profilePhotoRoutes,
   ...staffAffiliationRoutes,
   ...isvuSyncRoutes,
   ...evidenceRoutes,

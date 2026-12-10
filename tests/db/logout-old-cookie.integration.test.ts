@@ -150,6 +150,7 @@ import {
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
+  createProfilePhotoRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionBrandingRoutesFor,
   createInstitutionConfigRoutesFor,
@@ -2591,6 +2592,34 @@ const SESSION_ROUTES = {
     body: () => ({ pins: [{ href: "/kolegiji", label: "Kolegiji" }] }),
     live: 200,
   },
+  // SRV-SLIKA: the signed-in person's own profile photo.
+  "me.profile-photo.get": {
+    method: "GET",
+    path: "/api/v1/me/profile-photo",
+    body: () => undefined,
+    live: 200,
+  },
+  "me.profile-photo-image.get": {
+    method: "GET",
+    path: `/api/v1/me/profile-photo/${"0".repeat(64)}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "me.profile-photo.put": {
+    method: "PUT",
+    path: "/api/v1/me/profile-photo",
+    body: () => ({
+      imageBase64:
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+    }),
+    live: 200,
+  },
+  "me.profile-photo.delete": {
+    method: "DELETE",
+    path: "/api/v1/me/profile-photo",
+    body: () => undefined,
+    live: 204,
+  },
   // Ductus#2028 c.6993786629 §3.3: the signed-in account; it only reads.
   "profile.me.get": {
     method: "GET",
@@ -3626,6 +3655,7 @@ const FACTORIES = [
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
+  "createProfilePhotoRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
   "createInstitutionBrandingRoutesFor",
@@ -3830,6 +3860,7 @@ const MOUNTED = [
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
+  ...createProfilePhotoRoutesFor(databases.main),
   createAssistantSettingRouteFor(databases.main),
   ...createInstitutionConfigRoutesFor(databases.main),
   ...createInstitutionBrandingRoutesFor(databases.main),
@@ -4126,6 +4157,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
         id.startsWith("me.pins.") ||
+        id.startsWith("me.profile-photo") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-")

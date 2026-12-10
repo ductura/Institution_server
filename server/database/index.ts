@@ -63,6 +63,18 @@ export {
   type InstitutionConfigStore,
   type InstitutionConfigVersion,
 } from "./institution-config/index.ts";
+// SRV-SLIKA: the signed-in person's own profile photo.
+export {
+  createProfilePhotoStore,
+  type ProfilePhotoBytesOutcome,
+  type ProfilePhotoMediaType,
+  type ProfilePhotoPut,
+  type ProfilePhotoPutOutcome,
+  type ProfilePhotoReadOutcome,
+  type ProfilePhotoRemoveOutcome,
+  type ProfilePhotoStore,
+  type StoredProfilePhoto,
+} from "./profile-photo/index.ts";
 // SRV-USTANOVA-ZNAK: the display mark of the institution and its logo.
 export {
   createInstitutionBrandingStore,
