@@ -1,5 +1,5 @@
 // SRV-DOPUSTENJE-INFRA (Ductus#2064): the permission "infrastructure"
-// (migration 20261221880000_infrastructure_permission.sql). Who may grant,
+// (migration 20261221910000_infrastructure_permission.sql). Who may grant,
 // revoke or list it (the platform operator) and who holds it is the
 // database's; this adapter only maps rows and refusals. ZD401, ZD403, ZD404,
 // ZD409 and ZD422 become refusals; anything else, or a row outside its class,

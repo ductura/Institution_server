@@ -11,7 +11,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // force or is a confirmed administrator of its institution, given and revoked
 // only by the platform operator (/api/v1/ops, steps 3 and 8 of the pipeline),
 // and every grant and revocation is recorded in an append-only log with the
-// operator's account (migration 20261221880000_infrastructure_permission.sql).
+// operator's account (migration 20261221910000_infrastructure_permission.sql).
 // Accounts are named only by internal ids, never by a name, an e-mail or an OIB.
 
 /** The one permission of this contract, as it is named on the wire. */

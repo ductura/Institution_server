@@ -1,5 +1,5 @@
 -- SRV-DOPUSTENJE-INFRA (Ductus#2064; Daniel 10. 12. 2026.): the permission
--- "infrastructure" (20261221880000_infrastructure_permission.sql). Only the
+-- "infrastructure" (20261221910000_infrastructure_permission.sql). Only the
 -- platform operator (a row in identity.platform_operator in force; Lea below)
 -- grants and revokes it, to an account with a network engineer appointment in
 -- force or a confirmed administrator role in its own institution; every

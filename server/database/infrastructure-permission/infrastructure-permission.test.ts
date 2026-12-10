@@ -1,6 +1,6 @@
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure over a fake withActor
 // with invented tokens, ids and times. The SQL side (who may, ZD codes, the
-// guards, the log) is the pgTAP test of migration 20261221880000.
+// guards, the log) is the pgTAP test of migration 20261221910000.
 import { describe, expect, it } from "vitest";
 
 import { createInfrastructurePermissions } from "./index.ts";
