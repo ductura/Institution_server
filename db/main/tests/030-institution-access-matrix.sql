@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7403);
+SELECT plan(7447);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3618,6 +3618,37 @@ ORDER BY a.k;
 SELECT is(pg_temp.ask(a.actor, $$ SELECT identity.set_my_pins('[{"href": "/kolegiji", "label": "Kolegiji"}]')::text $$),
   CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '[{"href": "/kolegiji", "label": "Kolegiji"}]' END,
   format('F4S-PRISTUP: identity.set_my_pins, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- 8b2. 326-profile-photo.sql (SRV-SLIKA): the profile photo is each person's
+-- own, in every role. Every signed-in person has none at first, sets one,
+-- reads its bytes under its own hash and removes it; without a session ZD401.
+-- Each call runs as its own statement, in this order.
+SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM identity.my_profile_photo()'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '0' END,
+  format('F4S-PRISTUP: identity.my_profile_photo, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, $$ SELECT media_type FROM identity.set_my_profile_photo(
+    decode('89504e470d0a1a0a0000000d494844520000000100000001080600', 'hex'), 'image/png', 1, 1) $$),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'image/png' END,
+  format('F4S-PRISTUP: identity.set_my_profile_photo, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, $$ SELECT count(*)::text FROM identity.my_profile_photo_bytes(
+    encode(sha256(decode('89504e470d0a1a0a0000000d494844520000000100000001080600', 'hex')), 'hex')) $$),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '1' END,
+  format('F4S-PRISTUP: identity.my_profile_photo_bytes, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, 'SELECT identity.delete_my_profile_photo()::text'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'true' END,
+  format('F4S-PRISTUP: identity.delete_my_profile_photo, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
