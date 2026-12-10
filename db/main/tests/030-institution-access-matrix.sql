@@ -3973,6 +3973,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.prepare_milestone_version(text,uuid,uuid,text,integer,text,text)'),
   ('collaboration.confirm_milestone_version(text,uuid,uuid,text)'), ('collaboration.share_milestone_version(text,uuid,uuid)'),
   ('collaboration.list_milestone_versions(text)'), ('collaboration.read_milestone_version_pair(text,uuid,uuid)'),
+  -- PROC-META-SRV: cells in 332-milestone-file-facts.sql.
+  ('collaboration.milestone_file_facts_enabled(text)'), ('collaboration.read_milestone_version_file_facts(text,uuid)'),
+  ('collaboration.record_milestone_version_file_facts(text,uuid,text,text,integer,integer,text,text,integer,integer)'),
   ('collaboration.create_comment(text,text,jsonb)'),
   ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
   ('collaboration.create_comment_template(text,text,text)'),

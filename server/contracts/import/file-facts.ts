@@ -18,7 +18,6 @@
  * coloured or turned into a percentage or a mark of suspicion (C-6 to C-8).
  */
 import { Type, type Static } from "@sinclair/typebox";
-import { Value } from "@sinclair/typebox/value";
 
 const END = "(?![\\s\\S])";
 
@@ -44,9 +43,9 @@ export const MAX_IMPORT_FILE_FACT_MINUTES = 52_560_000;
  * A time as the file states it, to the minute: UTC with "Z" when the file gave a zone or an
  * offset, without a zone when it gave none (ODT usually writes local time).
  */
-export const FileStatedTime = Type.String({
-  pattern: `^(?:19|2[0-9])[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]Z?${END}`,
-});
+const FILE_STATED_TIME = `^(?:19|2[0-9])[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]Z?${END}`;
+const APPLICATION_VERSION = `^[0-9]{1,6}(?:\\.[0-9]{1,6}){0,3}${END}`;
+export const FileStatedTime = Type.String({ pattern: FILE_STATED_TIME });
 const Count = Type.Integer({ minimum: 0, maximum: MAX_IMPORT_FILE_FACT_COUNT });
 const nullable = <T extends Parameters<typeof Type.Union>[0][number]>(schema: T) =>
   Type.Union([schema, Type.Null()]);
@@ -60,9 +59,7 @@ export const ImportFileFactsV1 = Type.Object(
     application: nullable(
       Type.Union(IMPORT_FILE_FACT_APPLICATIONS.map((name) => Type.Literal(name))),
     ),
-    applicationVersion: nullable(
-      Type.String({ pattern: `^[0-9]{1,6}(?:\\.[0-9]{1,6}){0,3}${END}` }),
-    ),
+    applicationVersion: nullable(Type.String({ pattern: APPLICATION_VERSION })),
     trackedChangeCount: nullable(Count),
     /** DOCX only: the number of distinct rsid values, never a value. ODT has none (null). */
     rsidCount: nullable(Count),
@@ -76,7 +73,35 @@ export const IMPORT_FILE_FACT_KEYS = Object.keys(
   ImportFileFactsV1.properties,
 ) as readonly (keyof ImportFileFactsV1)[];
 
-/** True only for a record exactly of this contract. */
+const TIME = new RegExp(FILE_STATED_TIME, "u");
+const VERSION = new RegExp(APPLICATION_VERSION, "u");
+const isCount = (value: unknown, max: number) =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= max;
+const CHECKS: Readonly<Record<keyof ImportFileFactsV1, (value: unknown) => boolean>> = {
+  createdAt: (value) => typeof value === "string" && TIME.test(value),
+  modifiedAt: (value) => typeof value === "string" && TIME.test(value),
+  editingMinutes: (value) => isCount(value, MAX_IMPORT_FILE_FACT_MINUTES),
+  revisionCount: (value) => isCount(value, MAX_IMPORT_FILE_FACT_COUNT),
+  application: (value) => (IMPORT_FILE_FACT_APPLICATIONS as readonly unknown[]).includes(value),
+  applicationVersion: (value) => typeof value === "string" && VERSION.test(value),
+  trackedChangeCount: (value) => isCount(value, MAX_IMPORT_FILE_FACT_COUNT),
+  rsidCount: (value) => isCount(value, MAX_IMPORT_FILE_FACT_COUNT),
+};
+
+/**
+ * True only for a record exactly of this contract: a plain object with exactly the eight
+ * own keys, each null or valid. The same rule as the schema (a test holds them equal);
+ * contracts import nothing but the schema library, so it is written out here.
+ */
 export function isImportFileFactsV1(value: unknown): value is ImportFileFactsV1 {
-  return Value.Check(ImportFileFactsV1, value);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  if (Object.getPrototypeOf(value) !== Object.prototype) return false;
+  const keys = Object.keys(value);
+  if (keys.length !== IMPORT_FILE_FACT_KEYS.length) return false;
+  const record = value as Record<string, unknown>;
+  return IMPORT_FILE_FACT_KEYS.every(
+    (key) =>
+      Object.prototype.hasOwnProperty.call(record, key) &&
+      (record[key] === null || CHECKS[key](record[key])),
+  );
 }

@@ -16,7 +16,7 @@ Samo bajtove koje je ruta primila, u memoriji. Ne piše bazu ni pohranu; zapis u
 
 ## Što izvozi
 
-`readOdt` (čitanje ODT-a u dokument v2 i tragove), `importFormatOf` (izbor čitača po sadržaju), `readDocx` (čitanje DOCX-a u dokument v2 i tragove ili kod odbijanja iz ugovora) `prepareDocxImport` (pregled s manifestom, hashovima i normaliziranim nazivom datoteke) te `readDocxV4` i `prepareDocxImportV4` (isto u dokument v4, s popisom izostavljenog i manifestom v2).
+`readFileFacts` (PROC-META-SRV: tehničke činjenice koje DOCX ili ODT sam navodi, zatvoren zapis bez imena osoba, e-mailova, naziva datoteke i vrijednosti rsid; [ugovor](../../docs/contracts/import-file-facts-v1.md)), `readOdt` (čitanje ODT-a u dokument v2 i tragove), `importFormatOf` (izbor čitača po sadržaju), `readDocx` (čitanje DOCX-a u dokument v2 i tragove ili kod odbijanja iz ugovora) `prepareDocxImport` (pregled s manifestom, hashovima i normaliziranim nazivom datoteke) te `readDocxV4` i `prepareDocxImportV4` (isto u dokument v4, s popisom izostavljenog i manifestom v2).
 
 ## Što ne smije uvoziti
 

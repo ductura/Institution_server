@@ -434,6 +434,7 @@ describe("route inventory", () => {
       "work.milestone-versions.share.post: app/api/works/[documentId]/milestones/[milestoneId]/versions/[versionId]/share/route.ts is not in the inventory",
       "work.milestone-versions.get: app/api/works/[documentId]/milestone-versions/route.ts is not in the inventory",
       "work.milestone-versions.compare.get: app/api/works/[documentId]/milestone-versions/compare/route.ts is not in the inventory",
+      "work.milestone-versions.file-facts.get: app/api/works/[documentId]/milestone-versions/[versionId]/file-facts/route.ts is not in the inventory",
       "cloud-imports.providers.get: app/api/cloud-imports/providers/route.ts is not in the inventory",
       "work.cloud-imports.connect.post: app/api/works/[documentId]/cloud-imports/[provider]/connect/route.ts is not in the inventory",
       "cloud-imports.callback.get: app/api/cloud-imports/[provider]/callback/route.ts is not in the inventory",

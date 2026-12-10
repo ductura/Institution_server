@@ -128,7 +128,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'exercise_rubric_publication', '307-exercise-rubric-publication.sql'),
     ('collaboration', 'import_confirmation', '208-import-event.sql'),
     ('collaboration', 'import_event', '208-import-event.sql'),
+    ('collaboration', 'import_file_facts_setting', '332-milestone-file-facts.sql'),
     ('collaboration', 'live_state', '051-collaboration-live-state.sql'),
+    ('collaboration', 'milestone_file_facts', '332-milestone-file-facts.sql'),
     ('collaboration', 'milestone_version', '326-milestone-version.sql'),
     ('collaboration', 'milestone_version_confirmation', '326-milestone-version.sql'),
     ('collaboration', 'milestone_version_share', '326-milestone-version.sql'),
@@ -350,7 +352,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 254, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 256, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

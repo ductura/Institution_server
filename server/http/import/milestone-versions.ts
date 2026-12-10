@@ -4,6 +4,7 @@
 //   POST .../milestones/{milestoneId}/versions/{versionId}/share               (send for review)
 //   GET  /api/v1/works/{documentId}/milestone-versions                         (list)
 //   GET  /api/v1/works/{documentId}/milestone-versions/compare?from=&to=       (compare two)
+//   GET  /api/v1/works/{documentId}/milestone-versions/{versionId}/file-facts  (PROC-META-SRV)
 // The HTTP edge only, as the import routes beside it: a live session cookie (401), the work id
 // decoded once by workIdFromPath (one that is not a work id is the same 404 as another's work,
 // C-23), the media type, the bounded body and its exact shape. For an upload the import gate
@@ -13,6 +14,11 @@
 // version is an import (C-45). The comparison is the block difference of SRV-9E over the two
 // stored contents, never a replay. A throw is 503 and reported; no byte of the file reaches a
 // log or an error. Every answer is checked against its contract before it leaves.
+// PROC-META-SRV (Ustav v1.13 C-14 t. 1, C-45, N-1; docs/contracts/import-file-facts-v1.md):
+// after a version is prepared, and only when the database says the institution's switch is
+// on, the technical facts the file states about itself are read (server/import/file-facts)
+// and kept beside it; never a person's name, an e-mail, the file name or an rsid value. A
+// failure to keep them never fails the upload. They are read back by their own route.
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -30,14 +36,16 @@ import {
 } from "../../contracts/index.ts";
 import {
   createImports,
+  createMilestoneFileFacts,
   createMilestoneVersions,
   type Imports,
+  type MilestoneFileFacts,
   type MilestoneVersionRefusal,
   type MilestoneVersions,
   type WithActor,
 } from "../../database/index.ts";
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../evidence/index.ts";
-import { importFormatOf, readDocx, readOdt } from "../../import/index.ts";
+import { importFormatOf, readDocx, readFileFacts, readOdt } from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -61,6 +69,7 @@ const CONFIRM = find("work.milestone-versions.confirm.post");
 const SHARE = find("work.milestone-versions.share.post");
 const LIST = find("work.milestone-versions.get");
 const COMPARE = find("work.milestone-versions.compare.get");
+const FILE_FACTS = find("work.milestone-versions.file-facts.get");
 const answerOf = (route: ReturnType<typeof find>) => {
   const body = route.responses[0]?.body;
   if (body === undefined) throw new Error(`no answer for ${route.id}`);
@@ -185,9 +194,36 @@ function readVersion(bytes: Uint8Array): ReadVersion {
   return { ok: true, format, content: read.content, canonical: read.contentCanonical };
 }
 
+/**
+ * Keeps the facts the file states, only while the institution's switch is on (the database
+ * decides, C-12/C-13: no fact is read otherwise). Never throws and never fails the upload.
+ */
+async function keepFileFacts(
+  fileFacts: MilestoneFileFacts,
+  token: string,
+  documentId: string,
+  versionId: string,
+  bytes: Uint8Array,
+  format: "docx" | "odt",
+  requestId: string,
+): Promise<void> {
+  try {
+    const enabled = await fileFacts.enabled(token, documentId);
+    if (enabled.status !== "enabled" || !enabled.enabled) return;
+    const facts = readFileFacts(bytes, format, IMPORT_READ_LIMITS);
+    const kept = await fileFacts.record(token, documentId, versionId, facts);
+    if (kept.status !== "recorded" && kept.status !== "off") {
+      reportServerError("route", new Error("file facts not kept"), requestId, POST.id);
+    }
+  } catch (error) {
+    reportServerError("route", error, requestId, POST.id);
+  }
+}
+
 export function createMilestoneVersionPostRoute(
   versions: MilestoneVersions,
   imports: Pick<Imports, "gate">,
+  fileFacts?: MilestoneFileFacts,
 ): Route {
   return {
     contract: POST,
@@ -211,7 +247,8 @@ export function createMilestoneVersionPostRoute(
         if (gate.status !== "allowed" && gate.status !== "not_allowed") {
           return refusalOf(response, gate, "not_found");
         }
-        const read = readVersion(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+        const view = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const read = readVersion(view);
         if (!read.ok) {
           return read.tooLarge
             ? sendProblem(response, 413, "body_too_large")
@@ -232,6 +269,17 @@ export function createMilestoneVersionPostRoute(
           return sendProblem(response, 403, "import_not_allowed");
         }
         if (isRefusal(stored)) return refusalOf(response, stored, "not_found");
+        if (fileFacts !== undefined) {
+          await keepFileFacts(
+            fileFacts,
+            token,
+            documentId,
+            versionId,
+            view,
+            read.format,
+            requestIdOf(response),
+          );
+        }
         return sendChecked(response, POST, 201, {
           versionId,
           milestoneId,
@@ -401,15 +449,47 @@ export function createMilestoneVersionCompareRoute(versions: MilestoneVersions):
   };
 }
 
-/** The five routes over main's application withActor. */
+export function createMilestoneVersionFileFactsRoute(fileFacts: MilestoneFileFacts): Route {
+  return {
+    contract: FILE_FACTS,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return refuse(response, 401, "unauthorized");
+      const documentId = workIdFromPath(params?.documentId ?? "");
+      const versionId = params?.versionId ?? "";
+      if (documentId === null || !isWorkId(documentId) || !UUID_V4.test(versionId)) {
+        return refuse(response, 404, "not_found");
+      }
+      try {
+        const answer = await fileFacts.read(token, documentId, versionId);
+        if (answer.status !== "read") return refusalOf(response, answer, "not_found");
+        // Not visible, no facts kept or the switch off: the same 404 as another's work.
+        if (answer.facts === null) return sendProblem(response, 404, "not_found");
+        return sendChecked(response, FILE_FACTS, 200, {
+          versionId,
+          source: "import",
+          statedBy: "file",
+          facts: answer.facts,
+        });
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), FILE_FACTS.id);
+        return sendProblem(response, 503, "unavailable");
+      }
+    },
+  };
+}
+
+/** The six routes over main's application withActor. */
 export function createMilestoneVersionRoutesFor(main: { withActor: WithActor }): Route[] {
   const versions = createMilestoneVersions(main.withActor);
   const imports = createImports(main.withActor);
+  const fileFacts = createMilestoneFileFacts(main.withActor);
   return [
-    createMilestoneVersionPostRoute(versions, imports),
+    createMilestoneVersionPostRoute(versions, imports, fileFacts),
     createMilestoneVersionConfirmRoute(versions),
     createMilestoneVersionShareRoute(versions),
     createMilestoneVersionListRoute(versions),
     createMilestoneVersionCompareRoute(versions),
+    createMilestoneVersionFileFactsRoute(fileFacts),
   ];
 }
