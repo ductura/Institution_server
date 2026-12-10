@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7460);
+SELECT plan(7483);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1240,6 +1240,14 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
     AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   'SRV-ASIST-PREKIDAC: audit.assistant_course_switch_event has forced RLS, the identity owner and no privilege for another role')
   FROM pg_class c WHERE c.oid = 'audit.assistant_course_switch_event'::regclass;
+-- The trail of the teacher's export of submission states (audit.status_export_event), NF-N-IZVOZ-SRV.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_identity'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'NF-N-IZVOZ-SRV: audit.status_export_event has forced RLS, the identity owner and no privilege for another role')
+  FROM pg_class c WHERE c.oid = 'audit.status_export_event'::regclass;
 -- The trail of the declaration switch (audit.declaration_required_event), PIL-K-IZJAVA-SRV.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (
@@ -3693,7 +3701,17 @@ FROM (VALUES
          'Kako se izmišljeni primjer mijenja?', '[]'::jsonb, '[]'::jsonb,
          '[{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "dueOn": "2027-01-15"}]'::jsonb,
          (SELECT coalesce(max(state_version), 0) FROM collaboration.get_work_plan_state('doc-ana-z1'))) $$,
-       ARRAY['ana'], '2027-01-15', 'ZD403: forbidden')
+       ARRAY['ana'], '2027-01-15', 'ZD403: forbidden'),
+  -- 328-status-export.sql (NF-N-IZVOZ-SRV): only the teacher of the course exports, one row per student;
+  -- the cell names every refusal 'refused' (forbidden in fak-a, not_found in fak-b; 328 tells them apart).
+  (24, 'app.assignment_status_export', $$ SELECT CASE WHEN bool_and(outcome = 'ok') THEN count(student_id)::text
+                                                     ELSE string_agg(DISTINCT 'refused', ',') END
+                                          FROM app.assignment_status_export({z1}, 'csv') $$,
+       ARRAY['vesna'], '2', 'refused'),
+  (25, 'app.course_status_export', $$ SELECT CASE WHEN bool_and(outcome = 'ok') THEN count(student_id)::text
+                                                 ELSE string_agg(DISTINCT 'refused', ',') END
+                                      FROM app.course_status_export({k1}, 'xlsx') $$,
+       ARRAY['vesna'], '2', 'refused')
 ) AS q (n, fn, sql, allowed, ok, refused)
 CROSS JOIN (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
                    (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
@@ -3845,7 +3863,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.apply_milestone_template_to_work(text)'), ('app.approve_mentorship_request_once(uuid)'),
   ('app.approve_mentorship_request_with_work(uuid)'), ('app.approve_student_data_export(uuid,text)'),
   ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
-  ('app.assignment_works(uuid)'), ('app.assistant_match_explain(text,text,uuid,text)'),
+  ('app.assistant_match_explain(text,text,uuid,text)'),
   ('app.assistant_match_explanations(text)'), ('app.assistant_match_read(text)'),
   ('app.assistant_match_record(text,text,uuid,integer)'), ('app.assistant_match_responses(text)'),
   ('app.attach_receipt_signature(uuid,text,jsonb)'), ('app.attach_submission_receipt(uuid,text,jsonb)'),

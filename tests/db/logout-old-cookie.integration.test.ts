@@ -134,6 +134,7 @@ import {
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
+  createStatusExportRoutesFor,
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
@@ -2827,6 +2828,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-N-IZVOZ-SRV: an unknown assignment and course of the caller's institution are 404.
+  "teacher.assignment-status-export.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/status-export?format=csv`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-status-export.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/status-export?format=xlsx`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.course-students.get": {
     method: "GET",
     path: `/api/v1/teacher/courses/${ASSIGNMENT}/students`,
@@ -3734,6 +3748,7 @@ const FACTORIES = [
   "createIsvuSyncRouteFor",
   "createTeacherReadRoutesFor",
   "createTeacherSubmissionDetailRouteFor",
+  "createStatusExportRoutesFor",
   "createTeacherDeclarationRouteFor",
   "createTeacherDeclarationV2RouteFor",
   "createTeacherDeclarationV3RouteFor",
@@ -3944,6 +3959,7 @@ const MOUNTED = [
   createIsvuSyncRouteFor(databases.main),
   ...createTeacherReadRoutesFor(databases.main),
   createTeacherSubmissionDetailRouteFor(databases.main),
+  ...createStatusExportRoutesFor(databases.main),
   createTeacherDeclarationRouteFor(databases.main),
   createTeacherDeclarationV2RouteFor(databases.main),
   createTeacherDeclarationV3RouteFor(databases.main),

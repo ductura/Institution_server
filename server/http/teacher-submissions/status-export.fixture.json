@@ -1,0 +1,83 @@
+{
+  "assignment": [
+    {
+      "assignmentTitle": null,
+      "studentId": "00000000-0000-4000-8000-000000000b01",
+      "givenName": "Dora",
+      "familyName": "Babić",
+      "workState": "in_progress",
+      "submittedMinute": null,
+      "afterDeadline": null,
+      "extendedDueAt": null,
+      "revisionCount": 0
+    },
+    {
+      "assignmentTitle": null,
+      "studentId": "00000000-0000-4000-8000-000000000b03",
+      "givenName": "Marija",
+      "familyName": "Ćorić",
+      "workState": "submitted",
+      "submittedMinute": "2026-12-03T08:01:00.000Z",
+      "afterDeadline": true,
+      "extendedDueAt": null,
+      "revisionCount": 1
+    },
+    {
+      "assignmentTitle": null,
+      "studentId": "00000000-0000-4000-8000-000000000b02",
+      "givenName": "Ana",
+      "familyName": "Šimić",
+      "workState": "submitted",
+      "submittedMinute": "2026-12-01T10:15:00.000Z",
+      "afterDeadline": false,
+      "extendedDueAt": "2026-12-05T23:59:00.000Z",
+      "revisionCount": 2
+    }
+  ],
+  "course": [
+    {
+      "assignmentTitle": "Esej o izvorima",
+      "studentId": "00000000-0000-4000-8000-000000000b01",
+      "givenName": "Dora",
+      "familyName": "Babić",
+      "workState": "in_progress",
+      "submittedMinute": null,
+      "afterDeadline": null,
+      "extendedDueAt": null,
+      "revisionCount": 0
+    },
+    {
+      "assignmentTitle": "Seminarski rad",
+      "studentId": "00000000-0000-4000-8000-000000000b01",
+      "givenName": "Dora",
+      "familyName": "Babić",
+      "workState": "not_started",
+      "submittedMinute": null,
+      "afterDeadline": null,
+      "extendedDueAt": null,
+      "revisionCount": 0
+    },
+    {
+      "assignmentTitle": "Esej o izvorima",
+      "studentId": "00000000-0000-4000-8000-000000000b03",
+      "givenName": "Marija",
+      "familyName": "Ćorić",
+      "workState": "submitted",
+      "submittedMinute": "2026-12-03T08:01:00.000Z",
+      "afterDeadline": true,
+      "extendedDueAt": null,
+      "revisionCount": 1
+    },
+    {
+      "assignmentTitle": "Esej o izvorima",
+      "studentId": "00000000-0000-4000-8000-000000000b02",
+      "givenName": "Ana",
+      "familyName": "Šimić",
+      "workState": "submitted",
+      "submittedMinute": "2026-12-01T10:15:00.000Z",
+      "afterDeadline": false,
+      "extendedDueAt": "2026-12-05T23:59:00.000Z",
+      "revisionCount": 2
+    }
+  ]
+}

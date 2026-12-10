@@ -2101,6 +2101,13 @@ export type Operations = {
     success: { status: 200; body: { "version": number; "criteria": ({ "id": string; "title": string; "levels": ({ "label": string; "descriptor": string })[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "unavailable";
   };
+  "teacher.assignment-status-export.get": {
+    params: { "assignmentId": string };
+    query: { "format": "csv" | "xlsx" };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "teacher.assignment-submissions.post": {
     params: undefined;
     query: undefined;
@@ -2219,6 +2226,13 @@ export type Operations = {
     body: { "elements": ({ "name": string | null; "points": number | null; "sharePercent": number | null; "threshold": number | null; "thresholdUnit": "points" | "percent" | null; "week": number | null; "date": string | null })[]; "passThreshold": number | null; "passThresholdUnit": "points" | "percent" | null; "signatureCondition": string | null; "examCondition": string | null; "partialValidity": string | null; "gradeScale": ({ "grade": "5" | "4" | "3" | "2" | "1" | "pass" | "fail"; "minPoints": number | null })[] };
     success: { status: 200; body: { "courseId": string; "passingRules": { "elements": ({ "name": string | null; "points": number | null; "sharePercent": number | null; "threshold": { "value": number; "unit": "points" | "percent" } | null; "week": number | null; "date": string | null })[]; "passThreshold": { "value": number; "unit": "points" | "percent" } | null; "signatureCondition": string | null; "examCondition": string | null; "partialValidity": string | null; "gradeScale": ({ "grade": "5" | "4" | "3" | "2" | "1" | "pass" | "fail"; "minPoints": number | null })[]; "enteredByRole": "holder" | "teacher" | null; "enteredAt": string | null } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
+  };
+  "teacher.course-status-export.get": {
+    params: { "courseId": string };
+    query: { "format": "csv" | "xlsx" };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "teacher.course-students.get": {
     params: { "courseId": string };

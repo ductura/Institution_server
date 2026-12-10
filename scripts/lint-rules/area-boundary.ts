@@ -170,6 +170,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../../locales/index.ts",
     name: "receiptPdfHr",
   }),
+  // NF-N-IZVOZ-SRV: the words of the teacher's export of submission states (CSV, XLSX).
+  "server/http/teacher-submissions/status-export.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "messagesHr",
+  }),
   // The teacher's fast path also renders citations in excerpts of the saved work.
   "server/teacher/fast-path.ts": Object.freeze({
     specifier: "../../locales/index.ts",
