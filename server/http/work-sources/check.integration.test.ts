@@ -120,6 +120,33 @@ describe("POST .../sources/{sourceId}/check", () => {
     expect(init?.body).toBeUndefined();
   });
 
+  it("checks an ISBN-only source against the book catalogue and sends it nothing but the ISBN", async () => {
+    const isbn = "9780000000422";
+    const book = {
+      [`ISBN:${isbn}`]: {
+        title: "Izmišljena knjiga o kućnom kompostiranju",
+        authors: [{ name: "Autor Izmišljeni" }],
+        ["publish_date"]: "2019",
+      },
+    };
+    const { check, fetcher } = await open([row({ doi: null, isbn })], () => Response.json(book));
+    const response = await check();
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      sourceId: SOURCE,
+      via: "isbn",
+      status: "found",
+      differences: [],
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(String(url)).toBe(
+      `https://openlibrary.org/api/books?bibkeys=ISBN%3A${isbn}&format=json&jscmd=data`,
+    );
+    expect(JSON.stringify(init)).not.toContain("kompostiranju");
+    expect(init?.body).toBeUndefined();
+  });
+
   it("names what does not match, with no verdict and no percentage", async () => {
     const other = {
       message: {
@@ -208,5 +235,17 @@ describe("a catalogue that does not answer", () => {
     const response = await check();
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({ code: "unavailable" });
+  });
+
+  it("is 503 timeout when the catalogue does not answer in time", async () => {
+    const expired = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+    try {
+      const { check } = await open([row()]);
+      const response = await check();
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toMatchObject({ code: "timeout" });
+    } finally {
+      expired.mockRestore();
+    }
   });
 });

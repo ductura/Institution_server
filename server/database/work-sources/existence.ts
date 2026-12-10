@@ -60,7 +60,8 @@ function sameAuthors(stored: StoredSource["record"]["authors"], found: Catalogue
       return names.includes(family) || full.some((name) => ` ${name} `.includes(` ${family} `));
     }
     const name = normalizeForComparison(author.name);
-    return full.some((candidate) => candidate === name || candidate.includes(name));
+    // On a word boundary, like the family name: "EU" is not a part of "Eurostat".
+    return full.some((candidate) => candidate === name || ` ${candidate} `.includes(` ${name} `));
   });
 }
 
