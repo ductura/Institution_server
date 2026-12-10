@@ -23,8 +23,11 @@ BEGIN
 END
 $$;
 
+-- The column is new, so every row holds NULL and passes the check; the scan
+-- reads a table of rare console actions under the lock of this ALTER anyway.
 ALTER TABLE public.action_record
   ADD COLUMN device_label uuid,
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT action_record_device CHECK (device_label IS NULL OR actor_kind = 'account');
 
 -- As 20261118040000, and the label only when the row has one.
@@ -41,6 +44,9 @@ REVOKE ALL ON FUNCTION public.action_record_body(public.action_record) FROM PUBL
 
 -- The result type changes, so the read is dropped and created again, as
 -- 20261118040000 with device_label last.
+-- Created again at once in this transaction, with the same name, arguments
+-- and grant; a caller that names its columns reads them as before.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION public.operator_action_records(timestamptz, timestamptz, bigint);
 CREATE FUNCTION public.operator_action_records(p_from timestamptz, p_to timestamptz, p_after_seq bigint DEFAULT 0)
 RETURNS TABLE (
