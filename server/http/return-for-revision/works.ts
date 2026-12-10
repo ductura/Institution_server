@@ -5,7 +5,7 @@
 // server/database/comment-delay/on-works.ts). A port's refusal of the whole request is 404, its
 // invalid 422 and its conflict 409; nothing of the request is written then.
 import type { CommentsPublishOnWorks, ReturnsForRevision } from "../../database/index.ts";
-import type { Route } from "../index.ts";
+import { NO_TEACHING_RECORD, type Route, type TeachingRecord } from "../index.ts";
 
 import { bulkRoute, type BulkAnswer } from "./bulk.ts";
 
@@ -31,7 +31,21 @@ function refused(status: "unauthorized" | "not_found" | "invalid" | "conflict"):
   }
 }
 
-export function createReturnsForRevisionRoute(port: ReturnsForRevision): Route {
+/** The works of a bulk answer that were returned now (outcome returned), each once. */
+export function returnedWorksOf(body: unknown): string[] {
+  const items = (body as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items)) return [];
+  const ids = items.flatMap((item: unknown) => {
+    const { documentId, outcome } = (item ?? {}) as { documentId?: unknown; outcome?: unknown };
+    return outcome === "returned" && typeof documentId === "string" ? [documentId] : [];
+  });
+  return [...new Set(ids)];
+}
+
+export function createReturnsForRevisionRoute(
+  port: ReturnsForRevision,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route {
   return bulkRoute<ReturnsSent>({
     contractId: "teacher.returns-for-revision.post",
     idsOf: (sent) => sent.documentIds,
@@ -59,6 +73,12 @@ export function createReturnsForRevisionRoute(port: ReturnsForRevision): Route {
           ),
         },
       };
+    },
+    // KONZ-NASTAVA-SRV: each work returned now is one submission returned.
+    after(token, response, _assignmentId, body) {
+      for (const documentId of returnedWorksOf(body)) {
+        recordTeaching(token, response, "submission_returned", "work", documentId);
+      }
     },
   });
 }

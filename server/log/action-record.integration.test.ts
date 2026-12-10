@@ -9,6 +9,7 @@ import {
   ACTION_RECORD_ACTIONS,
   ACTION_RECORD_JOB_ACTIONS,
   ACTION_RECORD_SESSION_ACTIONS,
+  ACTION_RECORD_TEACHING_ACTIONS,
   actionRecordStoreFor,
   checkActionRecord,
   createActionRecorder,
@@ -51,12 +52,15 @@ function recordFor(action: string): Record<string, unknown> {
     return { actorKind: "system", systemJob: "backup", action, subjectKind: "none" };
   }
   const session = (ACTION_RECORD_SESSION_ACTIONS as readonly string[]).includes(action);
+  // KONZ-NASTAVA-SRV: a teaching action is a teacher's, on a work (or an assignment).
+  const teaching = (ACTION_RECORD_TEACHING_ACTIONS as readonly string[]).includes(action);
   return {
     actorKind: "account",
     actorId: ACCOUNT,
-    actorRole: session ? "student" : "operator",
+    actorRole: session ? "student" : teaching ? "teacher" : "operator",
     action,
-    subjectKind: action === "app_state_changed" ? "app_state_change" : "account",
+    subjectKind:
+      action === "app_state_changed" ? "app_state_change" : teaching ? "work" : "account",
     subjectId: action === "app_state_changed" ? 42 : SUBJECT,
     requestId: REQUEST,
     ...(session ? { sessionId: SESSION } : {}),
@@ -98,5 +102,16 @@ describe("public.action_record through actionRecordStoreFor", () => {
     await expect(
       actionRecordStoreFor(asWriter).append({ ...unchecked, action: "login_succeeded" }),
     ).rejects.toThrow(/action_record_session/u);
+    // KONZ-NASTAVA-SRV: a grade by the operator, and one on an account (the student).
+    await expect(
+      actionRecordStoreFor(asWriter).append({ ...unchecked, action: "grade_given" }),
+    ).rejects.toThrow(/action_record_teaching/u);
+    await expect(
+      actionRecordStoreFor(asWriter).append({
+        ...unchecked,
+        actorRole: "teacher",
+        action: "grade_given",
+      }),
+    ).rejects.toThrow(/action_record_teaching/u);
   });
 });

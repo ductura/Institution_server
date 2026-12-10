@@ -15,6 +15,7 @@ import {
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -23,6 +24,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -35,7 +37,10 @@ const ERRORS = new Map<unknown, readonly [number, string]>([
   ["ZD422", [422, "invalid_input"]],
 ]);
 
-export function createAssignmentRubricRoutesFor(main: { withActor: WithActor }): Route[] {
+export function createAssignmentRubricRoutesFor(
+  main: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   const store = createAssignmentRubric(main.withActor);
   return assignmentRubricRoutes.map((contract): Route => {
     const success = contract.responses[0]!;
@@ -72,8 +77,11 @@ export function createAssignmentRubricRoutesFor(main: { withActor: WithActor }):
           }
           sendJson(response, 200, body);
           // An accepted write counts as activity (session/activity.ts); reads and refusals do not.
-          if (contract.method === "PUT")
+          if (contract.method === "PUT") {
             void recordActivity(token, main.withActor).catch(() => undefined);
+            // KONZ-NASTAVA-SRV: a new version of the rubric changes the criteria of the assignment.
+            recordTeaching(token, response, "criteria_changed", "assignment", assignmentId);
+          }
           return;
         } catch (error) {
           const code =

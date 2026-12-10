@@ -17,7 +17,10 @@ import { requestIdOf } from "./request-id.ts";
  * is read from app.current_actor() for the same token (the session the action
  * was just accepted for), the role is teacher (every such route is the
  * teacher's of the course, access course_teacher) and the request id is the
- * response's. The answer never waits for the record and a failure never
+ * response's. The subject id is passed as the route has it: an assignment id
+ * in lower case, a work id as stored (evidence.document.id is text; a work id
+ * that is not a lowercase UUID is refused by the record's check, so it is not
+ * recorded). The answer never waits for the record and a failure never
  * reaches the caller: a session closed in between, a failed read or a failed
  * store loses only that row, as for the operator console. Nothing of the
  * action's content (a grade, a date, a text) enters the row.
@@ -51,7 +54,7 @@ export function teachingRecordFor(
           actorRole: "teacher",
           action,
           subjectKind,
-          subjectId: subjectId.toLowerCase(),
+          subjectId,
           requestId,
         });
       })

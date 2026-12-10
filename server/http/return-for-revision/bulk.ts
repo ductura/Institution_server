@@ -16,6 +16,7 @@
 // again, and the port writes nothing twice: an extended student is then not_later, a returned
 // work not_submitted, a published work no_drafts, each reported as its item.
 import { createHash } from "node:crypto";
+import type { ServerResponse } from "node:http";
 
 import type { TSchema } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
@@ -105,6 +106,16 @@ export type BulkRouteSpec<Sent> = {
   /** The body as kept for the key: the ids as compared, nothing of the session. */
   readonly canonical: (sent: Sent) => unknown;
   readonly run: (token: string, assignmentId: string, sent: Sent) => Promise<BulkAnswer>;
+  /**
+   * KONZ-NASTAVA-SRV: after an answer of 200 is sent, once per computed answer (never for a
+   * replay of a kept one): the action record of what was done.
+   */
+  readonly after?: (
+    token: string,
+    response: ServerResponse,
+    assignmentId: string,
+    body: unknown,
+  ) => void;
 };
 
 /** One of the three routes over its port, with its own memory of keys. */
@@ -148,10 +159,18 @@ export function bulkRoute<Sent extends { requestKey: string }>(
       ].join(" ");
       const body = JSON.stringify([assignment, spec.canonical(sent)]);
       try {
-        const answer = await replay.run(key, body, () => spec.run(token, assignment, sent));
+        let computed = false;
+        const answer = await replay.run(key, body, () => {
+          computed = true;
+          return spec.run(token, assignment, sent);
+        });
         if (answer === "conflict") return sendProblem(response, 409, "conflict");
         if (answer.status !== 200) return sendProblem(response, answer.status, answer.code);
-        if (Value.Check(answerSchema, answer.body)) return sendJson(response, 200, answer.body);
+        if (Value.Check(answerSchema, answer.body)) {
+          sendJson(response, 200, answer.body);
+          if (computed) spec.after?.(token, response, assignment, answer.body);
+          return;
+        }
         reportServerError(
           "route",
           new Error("answer outside the contract"),

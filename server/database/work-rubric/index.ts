@@ -41,11 +41,21 @@ export type WorkRubricStore = {
     criterionId: string,
     level: WorkRubricLevel | null,
     note: string | null,
-  ): Promise<{ readonly status: "saved"; readonly mark: WorkRubricMark } | WorkRubricRefusal>;
+  ): Promise<
+    | {
+        readonly status: "saved";
+        readonly mark: WorkRubricMark;
+        /** KONZ-NASTAVA-SRV: the author's level of the criterion just before, in the same transaction. */
+        readonly previousLevel: WorkRubricLevel | null;
+      }
+    | WorkRubricRefusal
+  >;
 };
 
 const SQL = {
   list: "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.list_work_rubric($1)",
+  previous:
+    "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.list_work_rubric($1) WHERE criterion_id = $2",
   save: "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark($1, $2, $3::smallint, $4)",
 } as const;
 
@@ -115,11 +125,16 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
       }),
     save: (token, documentId, criterionId, level, note) =>
       run(token, async (tx) => {
+        // The level before this save, for the action record: a first level is a grade given,
+        // a later change or removal a grade changed (http/work-rubric).
+        const before = (await rowsOf(tx, SQL.previous, [documentId, criterionId])).map(toRow);
+        if (before.length > 1) throw new Malformed();
+        const previousLevel = before[0]?.mark.level ?? null;
         const rows = await rowsOf(tx, SQL.save, [documentId, criterionId, level, note]);
         if (rows.length !== 1) throw new Malformed();
         const { mark } = toRow(rows[0]!);
         if (mark.criterionId !== criterionId) throw new Malformed();
-        return { status: "saved" as const, mark };
+        return { status: "saved" as const, mark, previousLevel };
       }),
   };
 }

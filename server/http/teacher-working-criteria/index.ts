@@ -10,6 +10,7 @@ import {
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -18,6 +19,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 // GET and PUT /api/v1/teacher/works/{documentId}/working-criteria[/{criterionId}]
@@ -49,11 +51,10 @@ function unavailable(response: Parameters<typeof sendProblem>[0], id: string, er
   sendProblem(response, 503, "unavailable");
 }
 
-export function createTeacherWorkingCriteriaRoutesFor({
-  withActor,
-}: {
-  withActor: WithActor;
-}): Route[] {
+export function createTeacherWorkingCriteriaRoutesFor(
+  { withActor }: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   const criteria = createTeacherWorkingCriteria(withActor);
   return [
     {
@@ -179,6 +180,8 @@ export function createTeacherWorkingCriteriaRoutesFor({
         }
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
+        // KONZ-NASTAVA-SRV: a working criterion of the work set by its teacher.
+        recordTeaching(token, response, "criteria_changed", "work", documentId);
       },
     },
   ];

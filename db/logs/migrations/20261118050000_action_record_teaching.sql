@@ -28,9 +28,15 @@ BEGIN
 END
 $$;
 
+-- One statement drops each list and adds its longer version, so no guarantee is
+-- lost in between; the scan of the new CHECKs reads the few rows of the console,
+-- and a NOT VALID CHECK would leave the existing rows unchecked against the form.
 ALTER TABLE public.action_record
+  -- squawk-ignore ban-drop-constraint
   DROP CONSTRAINT action_record_action,
+  -- squawk-ignore ban-drop-constraint
   DROP CONSTRAINT action_record_subject_kind,
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT action_record_action CHECK (action IN (
     'login_succeeded', 'logout', 'session_created', 'session_expired', 'session_revoked',
     'access_denied', 'work_read',
@@ -40,9 +46,11 @@ ALTER TABLE public.action_record
     'assignment_created', 'assignment_changed', 'deadline_changed', 'criteria_changed',
     'grade_given', 'grade_changed', 'submission_returned', 'exam_mode_enabled',
     'accommodation_approved')),
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT action_record_subject_kind CHECK (subject_kind IN (
     'none', 'account', 'session', 'institution', 'work', 'app_state_change',
     'infrastructure_permission', 'network_tool_run', 'assignment')),
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT action_record_teaching CHECK (
     action NOT IN ('assignment_created', 'assignment_changed', 'deadline_changed',
                    'criteria_changed', 'grade_given', 'grade_changed', 'submission_returned',

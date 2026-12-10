@@ -5,7 +5,7 @@
 // the port's (server/database/deadline-extensions/some.ts). A refusal of the port is 404 for the
 // whole request and nothing is written; its invalid_input is 422.
 import type { DeadlineExtensionsSome } from "../../database/index.ts";
-import type { Route } from "../index.ts";
+import { NO_TEACHING_RECORD, type Route, type TeachingRecord } from "../index.ts";
 import { bulkRoute } from "../return-for-revision/index.ts";
 
 type SomeSent = {
@@ -18,7 +18,10 @@ type SomeSent = {
 
 const lower = (ids: readonly string[]) => ids.map((id) => id.toLowerCase());
 
-export function createDeadlineExtensionSomeRoute(port: DeadlineExtensionsSome): Route {
+export function createDeadlineExtensionSomeRoute(
+  port: DeadlineExtensionsSome,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route {
   return bulkRoute<SomeSent>({
     contractId: "teacher.deadline-extension-some.post",
     idsOf: (sent) => lower(sent.studentIds),
@@ -40,6 +43,10 @@ export function createDeadlineExtensionSomeRoute(port: DeadlineExtensionsSome): 
         case "not_found":
           return { status: 404, code: "not_found" };
       }
+    },
+    // KONZ-NASTAVA-SRV: the due date of the assignment moved for the named students.
+    after(token, response, assignmentId) {
+      recordTeaching(token, response, "deadline_changed", "assignment", assignmentId);
     },
   });
 }

@@ -2,9 +2,15 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../../contracts/index.ts";
 import type { WithActor } from "../../database/index.ts";
-import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  startServer,
+  type Running,
+  type TeachingRecord,
+} from "../index.ts";
 
-import { createWorkRubricRoutesFor } from "./index.ts";
+import { createWorkRubricRoutesFor, gradeActionOf } from "./index.ts";
 
 // SRV-V17-RUBRIC-LEVEL: the HTTP edge of the teacher's marks of a level per criterion of the
 // assignment's rubric on a work. The database is a stand-in that answers as the RPCs do; the
@@ -27,6 +33,7 @@ type Query = (sql: string, values?: readonly unknown[]) => Promise<object[]>;
 
 async function fixture(query: Query) {
   const spy = vi.fn(query);
+  const recordTeaching = vi.fn<TeachingRecord>();
   const withActor: WithActor = async (token, run) => {
     expect(token).toBe(TOKEN);
     return run({
@@ -41,10 +48,10 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkRubricRoutesFor({ withActor }),
+    routes: createWorkRubricRoutesFor({ withActor }, recordTeaching),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}/rubric`;
-  return { list: base, one: (id: string) => `${base}/${id}`, spy };
+  return { list: base, one: (id: string) => `${base}/${id}`, spy, recordTeaching };
 }
 
 const put = (url: string, body: unknown, headers: Record<string, string> = HEADERS) =>
@@ -61,8 +68,11 @@ const rows = (ids: string[], version: number, set: Marks = {}) =>
 
 it("reads the marks of the latest version in order and saves, replaces and clears one", async () => {
   const state: Marks = {};
-  const { list, one, spy } = await fixture(async (sql, values) => {
-    if (sql.includes("list_work_rubric(")) return rows(["tema", "ton"], 3, state);
+  const { list, one, spy, recordTeaching } = await fixture(async (sql, values) => {
+    if (sql.includes("list_work_rubric(")) {
+      const all = rows(["tema", "ton"], 3, state);
+      return sql.includes("WHERE criterion_id") ? all.filter((r) => r.id === values?.[1]) : all;
+    }
     state[String(values?.[1])] = [values?.[2] as number | null, values?.[3] as string | null];
     return [{ version: 3, id: values?.[1], level: values?.[2], note: values?.[3] }];
   });
@@ -99,6 +109,27 @@ it("reads the marks of the latest version in order and saves, replaces and clear
 
   const cleared = await put(one("ton"), { level: null, note: null });
   expect(await cleared.json()).toEqual({ criterionId: "ton", level: null, note: null });
+
+  // KONZ-NASTAVA-SRV: a first level is a grade given, its removal a grade changed; the
+  // level read before the save is the author's, in the save's own transaction.
+  expect(spy).toHaveBeenCalledWith(expect.stringContaining("WHERE criterion_id = $2"), [
+    DOCUMENT,
+    "ton",
+  ]);
+  expect(recordTeaching.mock.calls.map((call) => call.slice(2))).toEqual([
+    ["grade_given", "work", DOCUMENT],
+    ["grade_given", "work", DOCUMENT],
+    ["grade_changed", "work", DOCUMENT],
+  ]);
+  expect(recordTeaching.mock.calls[0]?.[0]).toBe(TOKEN);
+});
+
+it("records a grade given for a first level, a change for another or none, and no grade for a note", () => {
+  expect(gradeActionOf(null, 1)).toBe("grade_given");
+  expect(gradeActionOf(1, 2)).toBe("grade_changed");
+  expect(gradeActionOf(0, null)).toBe("grade_changed");
+  expect(gradeActionOf(2, 2)).toBeNull();
+  expect(gradeActionOf(null, null)).toBeNull();
 });
 
 it("reads the six default criteria at version 0 while no rubric is set", async () => {
@@ -148,7 +179,7 @@ it("refuses before the database: no session, wrong body, level 3, blank note", a
 
 it("maps database refusals and malformed answers", async () => {
   let mode = "ZD422";
-  const { list, one } = await fixture(async (sql) => {
+  const { list, one, recordTeaching } = await fixture(async (sql) => {
     if (mode === "empty" && sql.includes("list_")) return [];
     if (mode === "mixed" && sql.includes("list_")) {
       return [...rows(["tema"], 1), ...rows(["ton"], 2)];
@@ -168,6 +199,8 @@ it("maps database refusals and malformed answers", async () => {
   expect((await put(one("topic"), { level: 1, note: null })).status).toBe(503);
   mode = "XX000";
   expect((await put(one("topic"), { level: 1, note: null })).status).toBe(503);
+  // A refused or failed save is no action of teaching.
+  expect(recordTeaching).not.toHaveBeenCalled();
 });
 
 it("reads only the current definition on the exercise publication route", async () => {
