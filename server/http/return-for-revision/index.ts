@@ -8,7 +8,12 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createReturnForRevision, type WithActor } from "../../database/index.ts";
+import {
+  createCommentsPublishOnWorks,
+  createReturnForRevision,
+  createReturnsForRevision,
+  type WithActor,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import {
   parseJson,
@@ -20,6 +25,8 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
+
+import { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
 
@@ -90,7 +97,17 @@ export function createReturnForRevisionRoutes(
   ];
 }
 
-/** The route over main's application withActor. */
+/**
+ * The route over main's application withActor, with the teacher's actions on several works of
+ * one assignment (NF-N-SKUPNO-SRV): their return for revision and the publishing of the drafts.
+ */
 export function createReturnForRevisionRoutesFor(main: { withActor: WithActor }): Route[] {
-  return createReturnForRevisionRoutes(createReturnForRevision(main.withActor));
+  return [
+    ...createReturnForRevisionRoutes(createReturnForRevision(main.withActor)),
+    createReturnsForRevisionRoute(createReturnsForRevision(main.withActor)),
+    createCommentsPublishRoute(createCommentsPublishOnWorks(main.withActor)),
+  ];
 }
+
+export { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
+export { bulkRoute, createReplayCache, type BulkAnswer, type ReplayCache } from "./bulk.ts";

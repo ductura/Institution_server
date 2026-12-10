@@ -78,4 +78,78 @@ export const workReturnForRevisionPost = defineRoute({
   ],
 });
 
-export const returnForRevisionRoutes = [workReturnForRevisionPost] as const;
+// NF-N-SKUPNO-SRV (Ductus#2064): the teacher of an assignment returns several submitted works of
+// it for revision with the same comment and due date. Each work is returned by the command of
+// work.return-for-revision.post and gets a return record of its own (evidence). The whole request
+// is one transaction: a work outside the assignment, or one the caller is not the teacher of,
+// refuses the whole request (404) and nothing is written. A work with no live submission is
+// skipped with its reason, never silently. The choice is the teacher's alone (PRODUCT §5.2).
+
+/** The most works of one request. */
+export const RETURNS_FOR_REVISION_MAX = 200;
+/** Why a work of the request was not returned. */
+export const RETURN_FOR_REVISION_SKIP_REASONS = ["not_submitted"] as const;
+
+const AssignmentId = Type.String({
+  pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+});
+
+export const teacherReturnsForRevisionPost = defineRoute({
+  id: "teacher.returns-for-revision.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/returns-for-revision",
+  inventory: "app/api/teacher/assignments/[assignmentId]/returns-for-revision/route.ts",
+  access: "course_teacher",
+  summary: `The teacher of the assignment returns the works it names (1 to ${RETURNS_FOR_REVISION_MAX} distinct document ids of the assignment's works) for revision with the same required comment and optional revision due date. Each work is returned as by work.return-for-revision.post, as a record of its own. items follow the order of documentIds: returned, with the return, or skipped with reason not_submitted (the work has no live submission). A work of another assignment, one the caller is not the teacher of, an unknown or a malformed id refuses the whole request with 404 and nothing is written. The same requestKey with the same body answers the same items without writing again; with another body it is 409. A repeated id or invalid input is 422. Success follows the database commit.`,
+  request: {
+    params: closed({ assignmentId: AssignmentId }),
+    contentType: "application/json",
+    maxBodyBytes: 96 * 1024,
+    body: closed({
+      requestKey: AssignmentId,
+      documentIds: Type.Array(DocumentId, { minItems: 1, maxItems: RETURNS_FOR_REVISION_MAX }),
+      comment: Type.String({ minLength: 1, maxLength: 2000 }),
+      /** A reminder: it never blocks writing or submitting. */
+      revisionDueAt: Type.Optional(AnyInstant),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "one item per work, in the order of documentIds",
+      body: closed({
+        items: Type.Array(
+          Type.Union([
+            closed({
+              documentId: Type.String(),
+              outcome: Type.Literal("returned"),
+              return: ReturnForRevisionResult,
+            }),
+            closed({
+              documentId: Type.String(),
+              outcome: Type.Literal("skipped"),
+              reason: Type.Union(RETURN_FOR_REVISION_SKIP_REASONS.map((r) => Type.Literal(r))),
+            }),
+          ]),
+          { minItems: 1, maxItems: RETURNS_FOR_REVISION_MAX },
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const returnForRevisionRoutes = [
+  workReturnForRevisionPost,
+  teacherReturnsForRevisionPost,
+] as const;
