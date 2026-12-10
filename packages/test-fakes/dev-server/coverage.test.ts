@@ -3369,6 +3369,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "platform.app-state.get": { request: { path: "/api/v1/app-state" } },
+  "ops.app-state.get": { request: { path: "/api/v1/ops/app-state", as: "administrator" } },
+  "ops.app-state.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/ops/app-state",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { state: "stopped", reason: "Planirano održavanje", message: "Vraćamo se uskoro." },
+    },
+  },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {

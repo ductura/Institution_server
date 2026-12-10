@@ -541,3 +541,20 @@ export {
   peerReviewRoutes,
   studentPeerReviewPost,
 } from "./peer-review.ts";
+// SRV-STANJE-APP: the application switch, read by anyone, switched by an operator.
+export {
+  APP_STATE_CACHE_MS,
+  APP_STATE_CHANGES_PAGE,
+  APP_STATE_MESSAGE_MAX,
+  APP_STATE_REASON_MAX,
+  APP_STATE_REASON_MIN,
+  APP_STATES,
+  AppStateChange,
+  AppStateInput,
+  appStateGet,
+  appStateRoutes,
+  type AppStateValue,
+  opsAppStateGet,
+  opsAppStatePut,
+  PublicAppState,
+} from "./stanje-app.ts";
