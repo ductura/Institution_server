@@ -95,6 +95,11 @@ export {
   createOpsAlarmBoardRoutes,
   createOpsAlarmBoardRoutesFor,
 } from "./ops-alarm-board/index.ts";
+export {
+  createInfrastructureHostSampler,
+  createInfrastructureMetricsRoute,
+  createInfrastructureMetricsRouteFor,
+} from "./infrastructure-metrics/index.ts";
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";

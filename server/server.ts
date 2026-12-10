@@ -122,6 +122,8 @@ import {
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createOpsAlarmBoardRoutesFor,
+  createInfrastructureHostSampler,
+  createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createOpsStatusRouteFor,
@@ -458,6 +460,11 @@ async function main(): Promise<void> {
   // through it and the network engineer's cache_clear empties its cache.
   const idleMinutesFor = createIdleMinutesFor(databases.main.withActor);
   const checkReadiness = readinessCheckFor(databases.main, evidenceDeps);
+  // SRV-INFRA-METRIKE: the numbers of the host and of this process for the
+  // infrastructure view, one reading of /proc and the cgroup every 15 s, the
+  // newest hour kept in memory; the timer never keeps the process alive.
+  const hostSampler = createInfrastructureHostSampler();
+  hostSampler.start();
   const shutdown = createShutdownCoordinator({ graceMs: shutdownGraceMs(process.env) });
   const draining = () => shutdown.state() !== "running";
   const options = {
@@ -790,6 +797,14 @@ async function main(): Promise<void> {
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
       ...createOpsAlarmBoardRoutesFor(databases.main),
+      // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
+      // with the permission infrastructure in force (the holder's check above);
+      // numbers and closed words only, never a host, an address or a secret.
+      createInfrastructureMetricsRouteFor(databases.main, {
+        health: databases.health,
+        readiness: checkReadiness,
+        sampler: hostSampler,
+      }),
       // SRV-STANJE-APP: the application switch. Anyone reads the state (no
       // session, kept 5 s per process); the operator switches it behind step 8,
       // with a reason, each switch a row of the log in the database and, when

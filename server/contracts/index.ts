@@ -152,6 +152,7 @@ import {
   addinLinkRoutes,
   networkToolsRoutes,
   infrastructurePermissionRoutes,
+  infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -187,6 +188,22 @@ export {
   networkToolRunsPost,
   networkToolsGet,
   RUNNABLE_NETWORK_TOOLS,
+} from "./routes/index.ts";
+// SRV-INFRA-METRIKE: the infrastructure view, for server/http/infrastructure-metrics.
+export {
+  INFRASTRUCTURE_CONNECTION_STATES,
+  INFRASTRUCTURE_DEFAULT_RANGE,
+  INFRASTRUCTURE_RANGE_MS,
+  INFRASTRUCTURE_RANGES,
+  INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
+  INFRASTRUCTURE_SERIES_MAX,
+  infrastructureMetricsGet,
+  type InfrastructureConnections,
+  type InfrastructureConnectionState,
+  type InfrastructureHost,
+  type InfrastructureMetrics,
+  type InfrastructurePoint,
+  type InfrastructureRange,
 } from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
@@ -694,6 +711,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...addinLinkRoutes,
   ...networkToolsRoutes,
   ...infrastructurePermissionRoutes,
+  ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,

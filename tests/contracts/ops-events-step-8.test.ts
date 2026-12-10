@@ -134,6 +134,7 @@ import {
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createOpsAlarmBoardRoutesFor,
+  createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
@@ -829,6 +830,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => createInfrastructurePermissionRoutesFor(STAND_IN),
   ],
   ["createOpsAlarmBoardRoutesFor", () => createOpsAlarmBoardRoutesFor(STAND_IN)],
+  [
+    "createInfrastructureMetricsRouteFor",
+    () => [createInfrastructureMetricsRouteFor(STAND_IN, { health: () => STAND_IN })],
+  ],
   ["createAppStateRoutesFor", () => createAppStateRoutesFor(STAND_IN)],
   ["createRetentionRouteFor", () => [createRetentionRouteFor(STAND_IN)]],
   ["createFacultyRuleRoutesFor", () => createFacultyRuleRoutesFor(STAND_IN)],

@@ -33,3 +33,26 @@ export {
   type MetricSampleWriterOptions,
 } from "./sample-writer.ts";
 export { createConnectionSource } from "./connection-source.ts";
+export {
+  HOST_FILES,
+  parseByteCount,
+  parseCores,
+  parseCpuMax,
+  parseCpuTicks,
+  parseKilobytes,
+  parseLoad,
+  parseUptime,
+  readHost,
+  readHostFile,
+  type CpuTicks,
+  type HostFile,
+  type HostReading,
+  type ReadText,
+} from "./host-reading.ts";
+export {
+  busyPercent,
+  createHostSampler,
+  type HostSample,
+  type HostSampler,
+  type HostSamplerOptions,
+} from "./host-sampler.ts";
