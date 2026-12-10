@@ -1,6 +1,6 @@
 # Stanje prisutnosti v1
 
-Zadatak: SRV-STANJE `srv-stanje` (nalog orkestratora na Ductus#2064). Status: **aditivno, unatrag kompatibilno** (API 1.268.0). Baza je `20261221900000_user_presence.sql` (tablica `identity.user_presence`, RPC `identity.my_presence`, `identity.set_my_presence`); rute su montirane iz `server/http/profile-presence/` (`createProfilePresenceRoutesFor(databases.main)`), pravilo je u `server/profile/presence.ts`. Lažni dev server ih odgovara iz memorije.
+Zadatak: SRV-STANJE `srv-stanje` (nalog orkestratora na Ductus#2064). Status: **aditivno, unatrag kompatibilno** (API 1.269.0). Baza je `20261221900000_user_presence.sql` (tablica `identity.user_presence`, RPC `identity.my_presence`, `identity.set_my_presence`); rute su montirane iz `server/http/profile-presence/` (`createProfilePresenceRoutesFor(databases.main)`), pravilo je u `server/profile/presence.ts`. Lažni dev server ih odgovara iz memorije.
 
 ## Načela
 

@@ -970,6 +970,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7569271017",
   },
+  // SRV-DOPUSTENJE-INFRA (Daniel 10. 12. 2026.): the permission infrastructure,
+  // granted and revoked by the operator, and the holder's check; no Ductus route.
+  "app/api/ops/infrastructure-permissions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
+  "app/api/ops/infrastructure-permissions/revocations/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
+  "app/api/infrastructure/permission/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
   // SRV-1906 (plan P-D6): the operator's pilot numbers; no Ductus route.
   "app/api/ops/pilot-metrics/route.ts": {
     methods: ["GET"],
