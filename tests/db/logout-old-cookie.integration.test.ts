@@ -4383,6 +4383,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
         id.startsWith("me.pins.") ||
+        // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
+        id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-")
