@@ -132,8 +132,27 @@ events AS (
         FROM institution.late_submission_exceptions(t.assignment_id) e) x
    WHERE x.rn = 1
   UNION ALL
-  SELECT 'mentorship_due', n.due_at, n.title, NULL, NULL, n.assignment_id, NULL, NULL, n.mentorship_id
+  -- The deadline in force: the published one, or the latest extension when it is later.
+  SELECT 'mentorship_due', greatest(n.due_at, x.latest), n.title, NULL, NULL, n.assignment_id, NULL, NULL,
+         n.mentorship_id
     FROM mentored n
+    CROSS JOIN LATERAL (SELECT max(e.due_at) AS latest
+                          FROM institution.deadline_extensions(n.assignment_id) e) x
+  UNION ALL
+  SELECT 'extension', x.due_at, n.title, NULL, NULL, n.assignment_id, NULL, NULL, n.mentorship_id
+    FROM mentored n CROSS JOIN LATERAL (
+      SELECT e.due_at,
+             row_number() OVER (PARTITION BY coalesce(e.student_id, '00000000-0000-0000-0000-000000000000'::uuid)
+                                ORDER BY e.created_at DESC, e.id DESC) AS rn
+        FROM institution.deadline_extensions(n.assignment_id) e) x
+   WHERE x.rn = 1
+  UNION ALL
+  SELECT 'late_exception', x.until_at, n.title, NULL, NULL, n.assignment_id, NULL, NULL, n.mentorship_id
+    FROM mentored n CROSS JOIN LATERAL (
+      SELECT e.until_at,
+             row_number() OVER (PARTITION BY e.student_id ORDER BY e.created_at DESC, e.id DESC) AS rn
+        FROM institution.late_submission_exceptions(n.assignment_id) e) x
+   WHERE x.rn = 1
   UNION ALL
   SELECT 'consultation', x.starts_at, n.title, NULL, x.state, n.assignment_id, NULL, NULL, n.mentorship_id
     FROM documented n CROSS JOIN LATERAL institution.consultation_slot_details(n.document_id) x
@@ -163,6 +182,7 @@ const uuid = (value: unknown): value is string => typeof value === "string" && U
 const instant = (value: unknown): string | null =>
   value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : null;
 const STATES = new Set(["requested", "countered", "confirmed"]);
+const EITHER_KINDS = new Set<unknown>(["extension", "late_exception"]);
 const MILESTONE_KINDS = new Set<unknown>(["milestone_due", "mentorship_milestone"]);
 const MENTORSHIP_KINDS = new Set<unknown>([
   "mentorship_due",
@@ -190,7 +210,10 @@ export function deadlineCalendarItemOf(row: Record<string, unknown>): DeadlineCa
     return null;
   }
   // An item of a mentorship has its mentorship and no course; any other has its course and name.
-  if (MENTORSHIP_KINDS.has(kind)) {
+  // An extension and a late exception may belong to either.
+  const ofMentorship =
+    MENTORSHIP_KINDS.has(kind) || (EITHER_KINDS.has(kind) && mentorshipId !== null);
+  if (ofMentorship) {
     if (!uuid(mentorshipId) || courseId !== null || courseName !== null) return null;
   } else if (mentorshipId !== null || !uuid(courseId) || !text(courseName)) {
     return null;

@@ -27,6 +27,7 @@ it("reads only the caller's own calendar, in one SQL statement, without reasons 
   try {
     await db.exec(fixture("institution.inc"));
     await db.exec(fixture("mentorship.inc"));
+    await db.exec(fixture("evidence-acceptance.inc"));
     let statements = 0;
     const withActor: WithActor = async (token, run) => {
       await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
@@ -133,6 +134,126 @@ it("reads only the caller's own calendar, in one SQL statement, without reasons 
     // Vesna's ended mentorship and Ana's own thesis give nobody else the item.
     expect(kinds(await read("vesna", far))).toEqual([]);
     expect(kinds(await read("petra", far))).toEqual([]);
+
+    // A milestone of the course (Vesna) and a mentored work with a document, a milestone and
+    // consultation slots in every state (Ana, Marko).
+    const ask = async (who: string, sql: string) =>
+      (await db.query<{ a: string }>("SELECT pg_temp.ask($1, $2) AS a", [who, sql])).rows[0]!.a;
+    expect(
+      await ask(
+        "vesna",
+        `SELECT count(*) FROM app.replace_assignment_milestones({z1}, jsonb_build_array(
+           jsonb_build_object('title', 'Nacrt', 'dueAt', (SELECT to_char(
+             (v.opens_at + (v.due_at - v.opens_at) / 2) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+             FROM institution.assignment_version v WHERE v.assignment_id = {z1} AND v.version_no = 1)))) `,
+      ),
+    ).toBe("1");
+    const mid = `(SELECT v.opens_at + (v.due_at - v.opens_at) / 2 FROM institution.assignment_version v
+                   WHERE v.assignment_id = '${Z1}' AND v.version_no = 1)`;
+    const course = await read("vesna", {
+      from: await day(`${mid} - interval '1 day'`),
+      to: await day(`${mid} + interval '1 day'`),
+    });
+    expect(course).toMatchObject({
+      status: "ok",
+      items: [{ kind: "milestone_due", label: "Nacrt", title: "Z1", courseId: expect.any(String) }],
+    });
+
+    expect((await ask("ana", "SELECT outcome FROM app.open_student_work({zm1})")).slice(0, 6)).toBe(
+      "opened",
+    );
+    const doc = (
+      await db.query<{ id: string }>(
+        `SELECT d.id FROM evidence.document d JOIN evidence.project p ON p.id = d.project_id
+          WHERE p.assignment_id = '${ZM1}'`,
+      )
+    ).rows[0]!.id;
+    const markoAsks = (sql: string) => ask("marko", sql);
+    expect(
+      await markoAsks(
+        `SELECT count(*) FROM app.add_work_milestone('${doc}', 'Uvod', now() + interval '100 days', 'topic_text')`,
+      ),
+    ).toBe("1");
+    const slot = async (days: number) =>
+      ask(
+        "ana",
+        `SELECT id FROM institution.request_consultation_slot('${doc}', now() + interval '${days} days')`,
+      );
+    const [asked, withdrawn, confirmed, countered, declined] = [
+      await slot(101),
+      await slot(102),
+      await slot(103),
+      await slot(104),
+      await slot(105),
+    ] as [string, string, string, string, string];
+    const act = (who: string, id: string, action: string, extra = "") =>
+      ask(
+        who,
+        `SELECT state FROM institution.act_on_consultation_slot('${doc}', '${id}', '${action}'${extra})`,
+      );
+    const close = (who: string, id: string, action: string) =>
+      ask(who, `SELECT institution.close_consultation_slot('${doc}', '${id}', '${action}', NULL)`);
+    expect(await close("ana", withdrawn, "withdraw")).toBe(withdrawn);
+    expect(await act("marko", confirmed, "confirm")).toBe("confirmed");
+    expect(await act("marko", countered, "counter", ", now() + interval '104 days 2 hours'")).toBe(
+      "countered",
+    );
+    expect(await close("marko", declined, "decline")).toBe(declined);
+    expect(asked).toMatch(/^[0-9a-f-]{36}$/u);
+
+    const mentor = {
+      from: await day("now() + interval '99 days'"),
+      to: await day("now() + interval '107 days'"),
+    };
+    const shown = await read("marko", mentor);
+    expect(shown).toMatchObject({
+      status: "ok",
+      items: [
+        { kind: "mentorship_milestone", label: "Uvod", mentorshipId: D1, courseId: null },
+        { kind: "consultation", state: "requested", mentorshipId: D1 },
+        { kind: "consultation", state: "confirmed" },
+        { kind: "consultation", state: "countered" },
+      ],
+    });
+    // The withdrawn and the declined slot are not shown; nobody else sees any of it.
+    expect(shown.status === "ok" && shown.items).toHaveLength(4);
+    expect(kinds(await read("vesna", mentor))).toEqual([]);
+    expect(kinds(await read("petra", mentor))).toEqual([]);
+
+    // An extension and an exception of the mentored work show as items of the mentorship, and
+    // its deadline is the one in force; the reason and the student stay out.
+    const due = `(SELECT v.due_at FROM institution.assignment_version v WHERE v.assignment_id = '${ZM1}' AND v.version_no = 1)`;
+    expect(
+      await markoAsks(
+        `SELECT count(*) FROM institution.extend_assignment_deadline('${ZM1}', {ana}, ${due} + interval '10 days', 'justified')`,
+      ),
+    ).toBe("1");
+    expect(
+      await markoAsks(
+        `SELECT count(*) FROM institution.grant_late_submission_exception('${ZM1}', {ana}, ${due} + interval '11 days', 'technical')`,
+      ),
+    ).toBe("1");
+    const extended = await read("marko", {
+      from: await day(`${due} - interval '1 day'`),
+      to: await day(`${due} + interval '12 days'`),
+    });
+    expect(kinds(extended)).toEqual(
+      ["extension Z1", "mentorship_due Z1", "late_exception Z1"].map((k) => k.replace("Z1", "ZM1")),
+    );
+    expect(extended).toMatchObject({
+      status: "ok",
+      items: [{ mentorshipId: D1, courseId: null }, { mentorshipId: D1 }, { mentorshipId: D1 }],
+    });
+    expect(JSON.stringify(extended)).not.toMatch(/justified|technical|studentId|reason/iu);
+    // The published deadline of the version is no longer the thesis' deadline.
+    expect(
+      kinds(
+        await read("marko", {
+          from: await day(`${due} - interval '1 day'`),
+          to: await day(`${due} + interval '1 day'`),
+        }),
+      ),
+    ).toEqual([]);
 
     // A student is not a teacher; no session is no one.
     expect(await read("ana")).toEqual({ status: "forbidden" });

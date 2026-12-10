@@ -53,7 +53,7 @@ export const DeadlineCalendarItem = closed({
   /** The course; null for the item of a mentorship, which has no course. */
   courseId: Type.Union([Uuid, Type.Null()]),
   courseName: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
-  /** The mentorship of a mentorship item, otherwise null. */
+  /** The mentorship of a mentorship item (an extension or exception of a mentored work too), otherwise null. */
   mentorshipId: Type.Union([Uuid, Type.Null()]),
 });
 
@@ -68,7 +68,7 @@ export const teacherDeadlineCalendarGet = defineRoute({
   inventory: "app/api/teacher/deadline-calendar/route.ts",
   access: "teacher",
   summary:
-    "The deadline calendar of the caller as a teacher and mentor, for the days from to (YYYY-MM-DD, both included, Europe/Zagreb; at most 92 days; to not before from). Items, earliest first, then by kind and assignment id: assignment_due (the deadline of an assignment of a course the caller teaches), milestone_due (the deadline of a milestone of such an assignment, label is its title), extension (the current deadline of an individual extension, or of one for the whole assignment), late_exception (the end of a late-submission exception), consultation (a requested, countered or confirmed slot of a mentorship the caller mentors, state tells which), mentorship_due (the deadline of the work of such a mentorship) and mentorship_milestone (the deadline of a milestone of that work). Items of the same kind, instant and target are one. Only courses the caller teaches and mentorships the caller mentors; nothing of another institution, course or person. The calendar never carries the reason of an extension or exception, a person or a count of late works. The identity comes from the session only. A missing, malformed or reversed from or to, a range of more than 92 days and any other query is 422. A caller that is not a teacher is 403, as is a read that is not same-origin. More than 1000 items is 503, never a part of them.",
+    "The deadline calendar of the caller as a teacher and mentor, for the days from to (YYYY-MM-DD, both included, Europe/Zagreb; at most 92 days; to not before from). Items, earliest first, then by kind and assignment id: assignment_due (the deadline of an assignment of a course the caller teaches), milestone_due (the deadline of a milestone of such an assignment, label is its title), extension (the current deadline of an individual extension, or of one for the whole assignment, of a course assignment or of a mentored work), late_exception (the end of a late-submission exception, of a course assignment or of a mentored work), consultation (a requested, countered or confirmed slot of a mentorship the caller mentors, state tells which), mentorship_due (the deadline in force of the work of such a mentorship: the later of the published one and its latest extension) and mentorship_milestone (the deadline of a milestone of that work). Items of the same kind, instant and target are one. Only courses the caller teaches and mentorships the caller mentors; nothing of another institution, course or person. The calendar never carries the reason of an extension or exception, a person or a count of late works. The identity comes from the session only. A missing, malformed or reversed from or to, a range of more than 92 days and any other query is 422. A caller that is not a teacher is 403, as is a read that is not same-origin. More than 1000 items is 503, never a part of them.",
   request: {
     query: closed({ from: Day, to: Day }),
   },

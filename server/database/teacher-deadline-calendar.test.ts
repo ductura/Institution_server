@@ -130,6 +130,13 @@ describe("deadlineCalendarItemOf", () => {
   it("accepts the two shapes and refuses a row that is neither", () => {
     expect(deadlineCalendarItemOf(COURSE_ROW)).not.toBeNull();
     expect(deadlineCalendarItemOf(MENTOR_ROW)).not.toBeNull();
+    // An extension and a late exception may belong to a course or to a mentored work.
+    for (const kind of ["extension", "late_exception"]) {
+      expect(deadlineCalendarItemOf({ ...COURSE_ROW, kind })).not.toBeNull();
+      expect(
+        deadlineCalendarItemOf({ ...MENTOR_ROW, kind, state: null, mentorshipId: M }),
+      ).toMatchObject({ kind, courseId: null, mentorshipId: M });
+    }
     const refused: Record<string, unknown>[] = [
       { ...COURSE_ROW, kind: "other" },
       { ...COURSE_ROW, at: "2027-03-10" },
@@ -141,7 +148,8 @@ describe("deadlineCalendarItemOf", () => {
       { ...MENTOR_ROW, state: "declined" },
       { ...MENTOR_ROW, courseId: K, courseName: "Izmišljeni kolegij" },
       { ...COURSE_ROW, courseId: null, courseName: null },
-      { ...COURSE_ROW, mentorshipId: M },
+      { ...COURSE_ROW, mentorshipId: M }, // a course deadline has no mentorship
+      { ...COURSE_ROW, kind: "extension", mentorshipId: M }, // and an item of a mentorship no course
       { ...COURSE_ROW, assignmentId: "not-a-uuid" },
     ];
     for (const row of refused) expect(deadlineCalendarItemOf(row)).toBeNull();
