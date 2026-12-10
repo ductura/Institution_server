@@ -1002,6 +1002,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
   },
+  // SRV-INFRA-METRIKE (Daniel 10. 12. 2026.): the infrastructure view behind
+  // the permission infrastructure; no Ductus route.
+  "app/api/infrastructure/metrics/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602496949",
+  },
   // SRV-1906 (plan P-D6): the operator's pilot numbers; no Ductus route.
   "app/api/ops/pilot-metrics/route.ts": {
     methods: ["GET"],
