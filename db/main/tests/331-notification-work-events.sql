@@ -198,7 +198,12 @@ SELECT matches(pg_temp.ask('vesna', format('SELECT count(*)::text FROM instituti
     (SELECT id FROM institution.notification WHERE kind = 'submission_recorded' LIMIT 1))), '^ZD403',
   'nor a notification of another kind');
 SELECT is(pg_temp.ask('vesna', format('SELECT count(*)::text FROM institution.list_work_event_notifications(%L)',
-    (SELECT id FROM institution.notification WHERE kind = 'submission_received'))), '1', 'a cursor of her own pages on');
+    (SELECT id FROM institution.notification WHERE kind = 'submission_received'))),
+  (SELECT count(*)::text FROM institution.notification n, institution.notification c
+    WHERE c.kind = 'submission_received' AND n.recipient_id = c.recipient_id
+      AND n.kind IN ('submission_received', 'revision_sent', 'mentorship_requested')
+      AND (n.created_at, n.id) < (c.created_at, c.id)),
+  'a cursor of her own pages on, to the rows after it');
 SELECT matches(pg_temp.ask('anon', $$ SELECT count(*)::text FROM institution.list_work_event_notifications(NULL) $$), '^ZD401',
   'without a session it is refused');
 SELECT is(pg_temp.ask('dora', format('SELECT institution.withdraw_mentorship_request(%L)::text', pg_temp.id('rq'))), 'true',
