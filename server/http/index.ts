@@ -513,6 +513,10 @@ export {
   createTeacherCoursePassingRulesRoutes,
   createTeacherCoursePassingRulesRoutesFor,
 } from "./teacher/index.ts";
+export {
+  createCourseSyllabusRoutes,
+  createCourseSyllabusRoutesFor,
+} from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
