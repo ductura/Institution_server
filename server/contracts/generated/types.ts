@@ -85,6 +85,20 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "challenge_invalid" | "ceremony_invalid" | "forbidden" | "conflict";
   };
+  "citations.enrich.get": {
+    params: undefined;
+    query: { "doi"?: string; "title"?: string; "authors"?: string; "year"?: string; "container"?: string };
+    body: undefined;
+    success: { status: 200; body: { "candidate": { "provider": "crossref"; "score": number; "fields": { "doi"?: string; "title"?: string; "authors"?: string; "year"?: string; "container"?: string }; "provenance": { "url": string; "label": string } } | null }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "too_many_requests" | "unavailable" | "timeout";
+  };
+  "citations.verify-existence.get": {
+    params: undefined;
+    query: { "doi"?: string; "title"?: string; "authors"?: string; "year"?: string; "container"?: string };
+    body: undefined;
+    success: { status: 200; body: { "verdict": "found" | "weak" | "not-found" | "not-indexed"; "score"?: number; "matchedTitle"?: string; "doiResolved"?: boolean; "retraction"?: { "kind": "retracted" | "partial" | "concern"; "source": string; "noticeDoi": string; "date": string } }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "too_many_requests" | "unavailable" | "timeout";
+  };
   "client.context.post": {
     params: undefined;
     query: undefined;

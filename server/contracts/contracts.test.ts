@@ -380,6 +380,8 @@ describe("route inventory", () => {
       "work.export-pdf.get: app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts is not in the inventory",
       "sources.lookup.post: app/api/sources/lookup/route.ts is not in the inventory",
       "sources.search.post: app/api/sources/search/route.ts is not in the inventory",
+      "citations.verify-existence.get: app/api/citations/verify-existence/route.ts is not in the inventory",
+      "citations.enrich.get: app/api/citations/enrich/route.ts is not in the inventory",
       "public.verification.post: app/api/public/verification/route.ts is not in the inventory",
       "public.verification-code.post: app/api/public/verification/code/route.ts is not in the inventory",
       "work.versions.get: app/api/works/[documentId]/versions/route.ts is not in the inventory",

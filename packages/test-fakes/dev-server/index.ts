@@ -123,6 +123,8 @@ import type { Handlers } from "./server.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
+type CitationVerifyBody = Operations["citations.verify-existence.get"]["success"]["body"];
+type CitationEnrichBody = Operations["citations.enrich.get"]["success"]["body"];
 type PublicVerificationBody = Operations["public.verification.post"]["success"]["body"];
 
 export {
@@ -313,6 +315,25 @@ export const DEV_HANDLERS: Handlers = {
       ? (successBody("sources.search.post") as SourceSearchBody)
       : { results: [] };
     return { status: 200, body: result };
+  },
+  // SRV-CITAT-PROVJERA: only the invented DOI of the contract's "doi-found" vectors is known.
+  "citations.verify-existence.get": ({ account, query }) => {
+    if (!account?.roles.includes("student")) return { error: "forbidden" };
+    if (query.doi === undefined && query.title === undefined) return { error: "invalid_input" };
+    const known = query.doi?.toLowerCase() === "10.99999/izmisljeni";
+    const body: CitationVerifyBody = known
+      ? { verdict: "found", doiResolved: true }
+      : { verdict: "not-found", score: 0 };
+    return { status: 200, body };
+  },
+  "citations.enrich.get": ({ account, query }) => {
+    if (!account?.roles.includes("student")) return { error: "forbidden" };
+    if (query.doi === undefined && query.title === undefined) return { error: "invalid_input" };
+    const known = query.doi?.toLowerCase() === "10.99999/izmisljeni";
+    const body: CitationEnrichBody = known
+      ? (successBody("citations.enrich.get") as CitationEnrichBody)
+      : { candidate: null };
+    return { status: 200, body };
   },
   // SRV-9B (C-6): only the invented pair of the contract's "match" vector matches.
   "public.verification.post": ({ body }) => {

@@ -252,6 +252,11 @@ export {
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
 export {
+  citationCheckRoutes,
+  citationEnrichGet,
+  citationVerifyExistenceGet,
+} from "./citation-check.ts";
+export {
   publicVerificationCodePost,
   publicVerificationPost,
   publicVerificationRoutes,

@@ -59,6 +59,7 @@ import {
   settingsRoutes,
   sourceLookupPost,
   sourceSearchPost,
+  citationCheckRoutes,
   studentRoutes,
   studentSourcesRoutes,
   sourceNotebookRoutes,
@@ -597,6 +598,7 @@ export {
   RoutedProblemReport,
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
+export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
 export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
 export {
   CLIENT_APP_VERSION_PATTERN,
@@ -730,6 +732,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workExportRoutes,
   sourceLookupPost,
   sourceSearchPost,
+  ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,

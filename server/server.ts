@@ -110,6 +110,7 @@ import {
   createThesisOverviewRoutesFor,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
+  createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -541,6 +542,8 @@ async function main(): Promise<void> {
       ...createWorkRevisionDueRoutesFor(databases.main),
       createSourceLookupRouteFor(databases.main, process.env),
       createSourceSearchRouteFor(databases.main, process.env),
+      // Crossref existence check and enrichment of one reference (SRV-CITAT-PROVJERA).
+      ...createCitationCheckRoutesFor(databases.main, process.env),
       // The public check of a receipt (SRV-9B, C-6): no session read or issued (D-09).
       ...createPublicVerificationRoutesFor(databases.main),
       // The desktop packages over the release configuration built in (S-1H.5-b, DAN-932).

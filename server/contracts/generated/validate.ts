@@ -117,6 +117,34 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "citations.enrich.get:query": (() => {
+  const local0 = /^\d{4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['doi'] !== undefined ? ((typeof value['doi'] === 'string') && value['doi'].length <= 300 && value['doi'].length >= 1) : true) &&
+      (value['title'] !== undefined ? ((typeof value['title'] === 'string') && value['title'].length <= 1000 && value['title'].length >= 1) : true) &&
+      (value['authors'] !== undefined ? ((typeof value['authors'] === 'string') && value['authors'].length <= 1000 && value['authors'].length >= 1) : true) &&
+      (value['year'] !== undefined ? ((typeof value['year'] === 'string') && local0.test(value['year'])) : true) &&
+      (value['container'] !== undefined ? ((typeof value['container'] === 'string') && value['container'].length <= 500 && value['container'].length >= 1) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['doi', 'title', 'authors', 'year', 'container'].includes(key))
+    )
+  }
+  })(),
+  "citations.verify-existence.get:query": (() => {
+  const local0 = /^\d{4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['doi'] !== undefined ? ((typeof value['doi'] === 'string') && value['doi'].length <= 300 && value['doi'].length >= 1) : true) &&
+      (value['title'] !== undefined ? ((typeof value['title'] === 'string') && value['title'].length <= 1000 && value['title'].length >= 1) : true) &&
+      (value['authors'] !== undefined ? ((typeof value['authors'] === 'string') && value['authors'].length <= 1000 && value['authors'].length >= 1) : true) &&
+      (value['year'] !== undefined ? ((typeof value['year'] === 'string') && local0.test(value['year'])) : true) &&
+      (value['container'] !== undefined ? ((typeof value['container'] === 'string') && value['container'].length <= 500 && value['container'].length >= 1) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['doi', 'title', 'authors', 'year', 'container'].includes(key))
+    )
+  }
+  })(),
   "client.context.post:body": (() => {
   const local0 = /^(?:0|[1-9][0-9]{0,5})\.(?:0|[1-9][0-9]{0,5})\.(?:0|[1-9][0-9]{0,5})$/;
   return function check(value: Record<string, unknown>): boolean {

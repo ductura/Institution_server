@@ -1184,6 +1184,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus@078c780:docs/DECISIONS.md#D-298",
   },
+  // SRV-CITAT-PROVJERA (WEB-LEKTA-PAKET, Ductus#2071 c.7628081365): Crossref proxy for Lekta's existence check and enrichment; Ductus has no such routes.
+  "app/api/citations/verify-existence/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7628081365",
+  },
+  "app/api/citations/enrich/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7628081365",
+  },
   "app/api/sources/lookup/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7036755565",

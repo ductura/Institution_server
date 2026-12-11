@@ -3642,6 +3642,360 @@
     }
   },
   {
+    "route": "citations.enrich.get",
+    "name": "doi-candidate",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "candidate": {
+          "provider": "crossref",
+          "score": 1,
+          "fields": {
+            "authors": "Izmišljenić, Roko",
+            "title": "Izmišljeni rad",
+            "year": "2025",
+            "container": "Izmišljeni časopis",
+            "doi": "10.99999/izmisljeni"
+          },
+          "provenance": {
+            "url": "https://doi.org/10.99999/izmisljeni",
+            "label": "Crossref"
+          }
+        }
+      }
+    }
+  },
+  {
+    "route": "citations.enrich.get",
+    "name": "no-candidate",
+    "request": {
+      "query": {
+        "title": "Nepostojeći izmišljeni naslov"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "candidate": null
+      }
+    }
+  },
+  {
+    "route": "citations.enrich.get",
+    "name": "unauthorized",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized"
+      }
+    }
+  },
+  {
+    "route": "citations.enrich.get",
+    "name": "forbidden",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden"
+      }
+    }
+  },
+  {
+    "route": "citations.enrich.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "year": "2025"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input"
+      }
+    }
+  },
+  {
+    "route": "citations.enrich.get",
+    "name": "too-many-requests",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 429,
+      "contentType": "application/json",
+      "body": {
+        "error": "too_many_requests"
+      },
+      "headers": {
+        "retry-after": "1"
+      }
+    }
+  },
+  {
+    "route": "citations.enrich.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable"
+      }
+    }
+  },
+  {
+    "route": "citations.enrich.get",
+    "name": "timeout",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "timeout"
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "doi-found",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "verdict": "found",
+        "doiResolved": true
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "title-weak",
+    "request": {
+      "query": {
+        "title": "Izmišljeni rad o izmišljenom",
+        "year": "2025"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "verdict": "weak",
+        "score": 0.7,
+        "matchedTitle": "Izmišljeni rad o nečem drugom"
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "doi-retracted",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "verdict": "found",
+        "doiResolved": true,
+        "retraction": {
+          "kind": "retracted",
+          "source": "retraction-watch",
+          "noticeDoi": "10.99999/izmisljeno-povlacenje",
+          "date": "2025-01-02"
+        }
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "unauthorized",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized"
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "forbidden",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden"
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "year": "2025"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input"
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "too-many-requests",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 429,
+      "contentType": "application/json",
+      "body": {
+        "error": "too_many_requests"
+      },
+      "headers": {
+        "retry-after": "1"
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable"
+      }
+    }
+  },
+  {
+    "route": "citations.verify-existence.get",
+    "name": "timeout",
+    "request": {
+      "query": {
+        "doi": "10.99999/izmisljeni"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "timeout"
+      }
+    }
+  },
+  {
     "route": "client.context.post",
     "name": "recorded",
     "request": {
@@ -68370,7 +68724,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.293.0",
+        "apiVersion": "1.294.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -68386,7 +68740,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.293.0",
+        "apiVersion": "1.294.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
