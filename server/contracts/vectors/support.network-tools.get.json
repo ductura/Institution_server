@@ -20,17 +20,20 @@
             {
               "tool": "connection_check",
               "kind": "diagnostic",
-              "available": true
+              "available": true,
+              "allowed": true
             },
             {
               "tool": "cache_clear",
               "kind": "repair",
-              "available": true
+              "available": true,
+              "allowed": false
             },
             {
               "tool": "stuck_job_restart",
               "kind": "repair",
-              "available": false
+              "available": false,
+              "allowed": false
             }
           ],
           "runs": [
@@ -46,7 +49,7 @@
             {
               "runId": "00000000-0000-4000-8000-00000000c102",
               "tool": "cache_clear",
-              "actorId": "00000000-0000-4000-8000-00000000c0e1",
+              "actorId": "00000000-0000-4000-8000-00000000c0a1",
               "startedAt": "2026-12-10T08:30:00.000Z",
               "finishedAt": "2026-12-10T08:30:00.004Z",
               "outcome": "completed",
@@ -85,17 +88,60 @@
             {
               "tool": "connection_check",
               "kind": "diagnostic",
-              "available": true
+              "available": true,
+              "allowed": true
             },
             {
               "tool": "cache_clear",
               "kind": "repair",
-              "available": true
+              "available": true,
+              "allowed": false
             },
             {
               "tool": "stuck_job_restart",
               "kind": "repair",
-              "available": false
+              "available": false,
+              "allowed": false
+            }
+          ],
+          "runs": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "administrator",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "tools": [
+            {
+              "tool": "connection_check",
+              "kind": "diagnostic",
+              "available": true,
+              "allowed": true
+            },
+            {
+              "tool": "cache_clear",
+              "kind": "repair",
+              "available": true,
+              "allowed": true
+            },
+            {
+              "tool": "stuck_job_restart",
+              "kind": "repair",
+              "available": false,
+              "allowed": true
             }
           ],
           "runs": [],

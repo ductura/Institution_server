@@ -153298,6 +153298,9 @@
                           },
                           "available": {
                             "type": "boolean"
+                          },
+                          "allowed": {
+                            "type": "boolean"
                           }
                         }
                       }
