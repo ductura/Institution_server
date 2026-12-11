@@ -58,7 +58,7 @@ $$;
 CREATE FUNCTION pg_temp.rows() RETURNS bigint LANGUAGE sql STABLE AS $$
   SELECT count(*) FROM assistant.interview_suggestion_request
 $$;
--- The provider of the server's configuration (20261222110000); NULL is none.
+-- The provider of the server's configuration (20261222140000); NULL is none.
 CREATE FUNCTION pg_temp.begin_as(p_actor text, p_document text, p_provider text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     $q$ SELECT coalesce(request_id::text, reason) FROM assistant.begin_interview_suggestion(%L, %L) $q$,

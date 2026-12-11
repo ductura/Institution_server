@@ -346,7 +346,7 @@ SELECT bag_eq(
     ('interview_suggestion_request.state text not null'),
     ('interview_suggestion_request.requested_at timestamp with time zone not null'),
     ('interview_suggestion_request.finished_at timestamp with time zone'),
-    -- NF-O-POTROSNJA-SRV (20261222110000, 338): the provider of the reservation.
+    -- NF-O-POTROSNJA-SRV (20261222140000, 338): the provider of the reservation.
     ('interview_suggestion_request.provider_id text') $$,
   'the columns and types of the contract, with institution_id on every table; every amount is bigint micro-euros');
 SELECT is_empty(

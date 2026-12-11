@@ -174,7 +174,7 @@ SELECT is(
 -- (assistant.interview_suggestion_request) take the same institution counters,
 -- so they are requests of the month under the provider of their reservation:
 -- settled at the amount, reserved at the reservation, released at nothing. A
--- row from before 20261222110000 names no provider and is not counted (every
+-- row from before 20261222140000 names no provider and is not counted (every
 -- such row was released: no server had a provider).
 CREATE FUNCTION pg_temp.sug(p_faculty text, p_provider text, p_state text, p_reserved bigint, p_actual bigint,
   p_at timestamptz) RETURNS void

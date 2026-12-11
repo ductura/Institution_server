@@ -1,6 +1,6 @@
 import type { WithActor } from "../index.ts";
 
-// One call of the definer RPC (db/main/migrations/20261222110000_institution_usage.sql).
+// One call of the definer RPC (db/main/migrations/20261222140000_institution_usage.sql).
 // Only an operator reads it (ZD403 for any other account, in the database
 // itself). The answer is a jsonb object of totals of one institution, or NULL
 // for an unknown slug. The reader passes it on unchanged; server/metrics checks its
