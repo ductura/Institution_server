@@ -25,9 +25,9 @@ const MONTH_DAY = [
 const DAY = `(?:${YEAR}-(?:${MONTH_DAY})|${LEAP_YEAR}-02-29)`;
 const CLOCK = "(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]";
 /** A UTC instant of the query: seconds, and up to three decimals. */
-const QueryInstant = Type.String({ pattern: `^${DAY}T${CLOCK}(?:\\.[0-9]{1,3})?Z${END}` });
+export const QueryInstant = Type.String({ pattern: `^${DAY}T${CLOCK}(?:\\.[0-9]{1,3})?Z${END}` });
 /** A UTC instant of the answer, as Date.toISOString gives it. */
-const Instant = Type.String({ pattern: `^${DAY}T${CLOCK}\\.[0-9]{3}Z${END}` });
+export const Instant = Type.String({ pattern: `^${DAY}T${CLOCK}\\.[0-9]{3}Z${END}` });
 /**
  * A decimal from 0 to `max` without a leading zero, as alternatives digit by
  * digit: every shorter number, then each digit of `max` lowered with any
@@ -45,9 +45,9 @@ function upTo(max: string): string {
   return `(?:0|[1-9][0-9]{0,${max.length - 2}}|${below.join("|")}|${max})`;
 }
 /** after: a seq to start after, 0 to 2^53-1 (Number.MAX_SAFE_INTEGER). */
-const AFTER = `^${upTo(String(Number.MAX_SAFE_INTEGER))}${END}`;
+export const AFTER = `^${upTo(String(Number.MAX_SAFE_INTEGER))}${END}`;
 /** A seq of log_entry (bigint, from 1) as far as a JSON number holds it exactly. */
-const Seq = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+export const Seq = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 /** A record kind, as the check log_entry_kind_shape. */
 const Kind = Type.String({
   maxLength: 64,

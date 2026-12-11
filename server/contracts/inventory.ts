@@ -1045,6 +1045,24 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
   },
+  // KONZ-CITANJE-SRV (Ductus#2064): the reads of the action record of the
+  // operator console, one per reader; no Ductus route.
+  "app/api/ops/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
+  },
+  "app/api/institution/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
+  },
+  "app/api/teacher/courses/[courseId]/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
+  },
+  "app/api/student/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
+  },
   // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
   // switch, read by anyone and switched by an operator; no Ductus route.
   "app/api/app-state/route.ts": {
