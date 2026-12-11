@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8106);
+SELECT plan(8125);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1573,6 +1573,35 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(sum(sessions), 0)::text FROM app
 FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- PIL-KORISTENJE-SRV: the usage numbers of the pilot. Only the web role
+-- executes the two reads, the helpers and the evidence part are private. A
+-- confirmed administrator reads the own institution (28 days x 6 roles, 2
+-- flows x 4 steps), any other account ZD403, no session ZD401. Counts,
+-- rounding, cutoff and the cross-tenant check are in 339-usage-metrics.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.institution_usage_active()', 'app.institution_usage_flows()',
+       'identity.usage_active_at(uuid,timestamptz)', 'identity.usage_flows_at(uuid,timestamptz)',
+       'identity.usage_account_role(uuid,uuid)', 'identity.usage_blur(bigint)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'PIL-KORISTENJE-SRV: only ductus_app and the owner execute the usage numbers'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.institution_usage_active()'), c.result,
+  format('PIL-KORISTENJE-SRV: %s reads the active accounts by day and role: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '168'), ('lea', '168'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.institution_usage_flows()'), c.result,
+  format('PIL-KORISTENJE-SRV: %s reads the steps of the flows: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '8'), ('lea', '8'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'),
+  ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- KONZ-CITANJE-SRV: the scope of the reads of the action record
 -- (20261222030000). Only the web role executes the two RPCs; each view is
