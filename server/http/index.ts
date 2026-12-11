@@ -587,6 +587,12 @@ export {
   createTeacherDeadlineCalendarRoute,
   createTeacherDeadlineCalendarRouteFor,
 } from "./teacher-deadline-calendar.ts";
+// STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+export {
+  CALENDAR_CONTENT_TYPE,
+  createCalendarFeedRoutes,
+  createCalendarFeedRoutesFor,
+} from "./calendar-feed.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export { createEvidenceLogRoutes, createEvidenceLogRoutesFor } from "./evidence-log.ts";
 export {

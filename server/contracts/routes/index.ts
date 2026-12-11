@@ -315,6 +315,20 @@ export {
   upcomingDeadlinesGet,
   upcomingDeadlinesRoutes,
 } from "./upcoming-deadlines.ts";
+// STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student.
+export {
+  CALENDAR_FEED_MAX_EVENTS,
+  CALENDAR_FEED_PAST_DAYS,
+  CALENDAR_FEED_PUBLIC_PATH,
+  CALENDAR_FEED_TOKEN_PATTERN,
+  CalendarFeedCreated,
+  CalendarFeedState,
+  calendarFeedRoutes,
+  publicCalendarFeedGet,
+  studentCalendarFeedDelete,
+  studentCalendarFeedGet,
+  studentCalendarFeedPost,
+} from "./calendar-feed.ts";
 // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
 export {
   DEADLINE_CALENDAR_KINDS,

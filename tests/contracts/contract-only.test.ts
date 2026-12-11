@@ -146,6 +146,7 @@ import {
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
@@ -1381,6 +1382,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createTeacherDeadlineCalendarRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+    call: "...createCalendarFeedRoutesFor(databases.main)",
+    ids: [
+      "student.calendar-feed.get",
+      "student.calendar-feed.post",
+      "student.calendar-feed.delete",
+      "public.calendar-feed.get",
+    ],
+    routes: () => createCalendarFeedRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
     call: "...createEvidenceLogRoutesFor(databases.main, evidenceDeps)",
     ids: ["evidence.log-inclusion.get", "evidence.log-consistency.get", "evidence.log-keys.get"],
@@ -1834,6 +1846,10 @@ describe("routes the entry point mounts itself", () => {
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",
+      "student.calendar-feed.get",
+      "student.calendar-feed.post",
+      "student.calendar-feed.delete",
+      "public.calendar-feed.get",
       "evidence.log-inclusion.get",
       "evidence.log-consistency.get",
       "evidence.log-keys.get",

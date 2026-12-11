@@ -30,6 +30,7 @@ Područje iz [karte servera](../../docs/server-map.md).
 | [pq](pq/README.md)                                     | — (novo, PQ-POTPISI)              | Hibridni potpis Ed25519 + ML-DSA-65 i arhivski zapis dokaza RFC 4998                              |
 | [writing-pace](writing-pace/README.md)                 | — (novo, SRV-TEMPO-PISANJA)       | Opseg i rok kao N riječi dnevno; broj riječi po danu iz spremljenih verzija                       |
 | [research-attachments](research-attachments/README.md) | — (novo, SRV-PRILOZI-ISTR)        | Prilozi istraživanja: vrsta datoteke, opis, citat u literaturi i SHA-256 manifesta paketa predaje |
+| [calendar](calendar/README.md)                         | — (novo, STU-KALENDAR-VEZA)       | Stalna veza kalendara: tekst iCalendar rokova studenta i tajna veze                               |
 
 `result.ts` drži zajedničke tipove `Result<T>` i `AppError` (`{ code, messageKey }`, [docs/CODE_STYLE.md](../../docs/CODE_STYLE.md) §8); samo tipove, bez I/O-a.
 

@@ -793,6 +793,13 @@ export {
   type UpcomingDeadlinesRead,
   type UpcomingDeadlinesReader,
 } from "./upcoming-deadlines.ts";
+// STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+export {
+  calendarFeedEventOf,
+  createCalendarFeedStore,
+  type CalendarFeedEvent,
+  type CalendarFeedStore,
+} from "./calendar-feed.ts";
 // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
 export {
   createDeadlineCalendarReader,
