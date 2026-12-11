@@ -95,3 +95,23 @@ export {
   type PackageLinkCheck,
   type SubmissionPackageBuild,
 } from "./submission-package/index.ts";
+// SRV-1308, PRAVO-IZVOZ-STUDENT: the student data export package, its job and
+// the worker that runs it (the worker composition in server/http builds it).
+export {
+  buildStudentDataExportPackage,
+  createStudentDataExportJobWorker,
+  runStudentDataExportPass,
+  studentDataExportTokenHash,
+  STUDENT_DATA_EXPORT_FILENAME,
+  STUDENT_DATA_EXPORT_FORMAT,
+  STUDENT_DATA_EXPORT_NOT_CONFIGURED_EVENT,
+  STUDENT_DATA_EXPORT_PACKAGE_TTL_MS,
+  STUDENT_DATA_EXPORT_PASS_EVENT,
+  type PackageContents,
+  type StudentDataExportJobPort,
+  type StudentDataExportLabels,
+  type StudentDataExportLink,
+  type StudentDataExportWorker,
+  type StudentDataExportWorkerPass,
+  type StudentDataExportWorkerStorage,
+} from "./student-data-export/index.ts";

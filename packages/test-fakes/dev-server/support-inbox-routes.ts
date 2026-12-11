@@ -1,10 +1,11 @@
 // SRV-ADMIN-1 (NF-7 OA-7, OA-3) in the dev fake: the problem reports routed by
-// kind, their state, and the administrator's log of actions. The fake has no
-// network engineer account, so the administrator stands in for the operator
-// (as for the pilot numbers in ops-routes.ts) and also receives the technical
-// reports; a teacher of a course receives the reports about it; a student or
-// an account without a role gets 403. No answer names who sent a report. All
-// values are invented.
+// kind, their state, and the administrator's log of actions. Since
+// OP-PRAVA-PRIJAVE (20261222050000) the administrator receives the technical
+// reports as administrator and is the one who changes their state; the network
+// engineer only reads them. The fake has no network engineer account yet
+// (OP-LAZNI-RACUN), so only the administrator's side is here. A teacher of a
+// course receives the reports about it; a student or an account without a role
+// gets 403. No answer names who sent a report. All values are invented.
 import { teachesCourse, type Account, type FakeProblemReport, type State } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
@@ -18,7 +19,7 @@ function isReader(account: Account): boolean {
 
 function routedTo(state: State, account: Account, report: FakeProblemReport): RoutedTo | null {
   const admin = account.roles.includes("institution_admin");
-  if (report.category === "technical") return admin ? "network_engineer" : null;
+  if (report.category === "technical") return admin ? "institution_admin" : null;
   if (report.category === "account") return admin ? "institution_admin" : null;
   if (report.courseId === null) return admin ? "institution_admin" : null;
   const course = state.courses.find((c) => c.id === report.courseId);
