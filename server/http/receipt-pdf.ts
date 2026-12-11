@@ -33,6 +33,13 @@ type ReadCode = (
   studentId?: string,
 ) => ReturnType<MySubmissionConfirmationCodeReader["read"]>;
 
+/**
+ * The Croatian labels of the receipt PDF, for the worker's student data export
+ * (PRAVO-IZVOZ-STUDENT): its package renders each receipt with the same labels
+ * as these routes, so both give the same bytes.
+ */
+export const RECEIPT_PDF_LABELS = receiptPdfHr;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PROBLEMS = { 401: "unauthorized", 404: "not_found", 503: "unavailable" } as const;
 
