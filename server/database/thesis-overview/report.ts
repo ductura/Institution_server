@@ -45,6 +45,18 @@ const TERM_COLUMNS = ["works", "defended"] as const;
 const nonEmpty = (row: ReportRow) =>
   row.works + row.submitted + row.defended + row.courses + row.activeAssignments > 0;
 
+const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** A total order over rows: year, dimension, group key, group start. */
+function compareRows(a: ReportRow, b: ReportRow): number {
+  return (
+    compareText(a.academicYear, b.academicYear) ||
+    compareText(a.dimension, b.dimension) ||
+    compareText(a.groupKey, b.groupKey) ||
+    compareText(a.groupStart ?? "", b.groupStart ?? "")
+  );
+}
+
 /** The cells of every slice, the relations between them, and what each shows. */
 function buildCube(rows: readonly ReportRow[]) {
   const values: number[] = [];
@@ -68,7 +80,11 @@ function buildCube(rows: readonly ReportRow[]) {
     if (terms.size > 0) relations.push({ kind, terms });
   };
 
-  const kept = rows.filter(nonEmpty);
+  // The order of the rows decides the index of every cell, and the hiding of
+  // equal counts depends on the index; the database gives no order to rely on
+  // (and the RPC orders only as a second guard), so the rows are put in one
+  // fixed order first: the same rows in any order give the same hiding.
+  const kept = rows.filter(nonEmpty).sort(compareRows);
   const years = [
     ...new Set(kept.filter((r) => r.dimension === "academic_year").map((r) => r.academicYear)),
   ];

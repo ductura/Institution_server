@@ -577,3 +577,51 @@ it("a large faculty with few small groups is a whole report, well within the bud
   expect(report.academicYears).toHaveLength(10);
   expect(work.left).toBeGreaterThan(REPORT_WORK_BUDGET / 2);
 });
+
+// Presuda srv#1454 (P1): equal counts must be hidden the same way whatever
+// order the database gives the rows in.
+it("hides the same cells for every order of the rows", () => {
+  const rows: ReportRow[] = [];
+  for (const year of ["2025/2026", "2026/2027"]) {
+    rows.push(
+      raw(year, "academic_year", year, { works: 12, submitted: 9, defended: 6, courses: 3 }),
+    );
+    for (const [kind, works] of [
+      ["essay", 3],
+      ["report", 3],
+      ["thesis", 3],
+      ["seminar", 3],
+    ] as const)
+      rows.push(raw(year, "work_type", kind, { works, submitted: 2, defended: 1 }));
+    rows.push(raw(year, "stage", "none", { works: 3 }));
+    rows.push(raw(year, "stage", "submitted", { works: 3 }));
+    rows.push(raw(year, "stage", "defended", { works: 6 }));
+    rows.push(
+      raw(year, "exam_term", "June", {
+        groupStart: `${year.slice(0, 4)}-06-01`,
+        works: 3,
+        defended: 3,
+      }),
+      raw(year, "exam_term", "July", {
+        groupStart: `${year.slice(0, 4)}-07-01`,
+        works: 3,
+        defended: 3,
+      }),
+    );
+  }
+  const expected = JSON.stringify(shapeReport(rows, null));
+  const expectedModel = JSON.stringify([...disclosureModel(rows).hidden].sort());
+  // A fixed pseudo-random shuffle (no clock, no Math.random).
+  let seed = 7;
+  const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648);
+  for (let round = 0; round < 25; round += 1) {
+    const shuffled = [...rows];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = next() % (i + 1);
+      [shuffled[i], shuffled[j]] = [shuffled[j] as ReportRow, shuffled[i] as ReportRow];
+    }
+    expect(JSON.stringify(shapeReport(shuffled, null))).toBe(expected);
+    expect(JSON.stringify([...disclosureModel(shuffled).hidden].sort())).toBe(expectedModel);
+  }
+  expect(shapeReport([...rows].reverse(), "2026/2027")).toEqual(shapeReport(rows, "2026/2027"));
+});

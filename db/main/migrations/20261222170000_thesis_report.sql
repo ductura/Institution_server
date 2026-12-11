@@ -134,7 +134,8 @@ BEGIN
   SELECT t.academic_year, 'exam_term', t.name, t.starts_on, count(*)::integer,
          count(*) FILTER (WHERE t.stage <> 'none')::integer,
          count(*) FILTER (WHERE t.stage = 'defended')::integer, 0, 0
-    FROM terms t GROUP BY t.academic_year, t.name, t.starts_on;
+    FROM terms t GROUP BY t.academic_year, t.name, t.starts_on
+  ORDER BY 1, 2, 3, 4;
 END
 $$;
 
