@@ -2119,6 +2119,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "student.work-sources.existence.post": {
+    before: [SAVE_SOURCE],
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/sources/${WORK_SOURCE.id}/existence`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "student.work-sources.delete": {
     before: [SAVE_SOURCE],
     request: {

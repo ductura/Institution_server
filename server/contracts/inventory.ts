@@ -492,6 +492,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7598044548",
   },
+  // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
+  "app/api/student/assignments/[assignmentId]/sources/[sourceId]/existence/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627244190",
+  },
   "app/api/student/assignments/[assignmentId]/sources/[sourceId]/route.ts": {
     methods: ["PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7037456743",
