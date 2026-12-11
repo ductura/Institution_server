@@ -27,7 +27,10 @@ type Blueprint = {
   databases: { name: string; region: string; databaseName: string; postgresMajorVersion: string }[];
 };
 const blueprint = parse(read("render.yaml")) as Blueprint;
-const service = blueprint.services[0]!;
+const WEB = "ductura-institution-server";
+/** POGON-BACKUP-RASPORED: the nightly backup, held by infra/backup/render-cron.test.ts. */
+const BACKUP = "ductura-institution-backup";
+const service = blueprint.services.find((s) => s.name === WEB)!;
 const keys = service.envVars.map((v) => v.key);
 
 /** Every name in `pattern`'s first group, in the order found. */
@@ -48,7 +51,11 @@ const LOGIN_REQUIRED = [
 
 describe("render.yaml", () => {
   it("is one Docker web service of the production stage of infra/web/Dockerfile", () => {
-    expect(blueprint.services).toHaveLength(1);
+    // The web service and the backup cron job, nothing else.
+    expect(blueprint.services.map((s) => [s.type, s.name])).toEqual([
+      ["web", WEB],
+      ["cron", BACKUP],
+    ]);
     expect(service).toMatchObject({
       type: "web",
       runtime: "docker",

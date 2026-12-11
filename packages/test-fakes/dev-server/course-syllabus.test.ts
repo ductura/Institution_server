@@ -1,6 +1,6 @@
 // KOL-SILABUS-SRV on the dev fake server: the course team enters the syllabus, a student of the
 // course reads it, nobody else does.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createState, IDS } from "./index.ts";
 import { contractProblems, send, signIn } from "./testing.ts";
@@ -126,5 +126,102 @@ describe("syllabus of a course", () => {
       (await send(state, TEACHER_URL, { method: "PUT", headers: groupOnly, body: SYLLABUS }))
         .status,
     ).toBe(403);
+  });
+
+  describe("as the database does", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const syllabusOf = (json: unknown) =>
+      (json as { syllabus: { enteredAt: string; enteredByRole: string } | null }).syllabus;
+
+    it("the same syllabus again keeps who entered it and when; a changed one does not", async () => {
+      const { state, teacher } = await setUp();
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-01T10:00:00.000Z"));
+      const first = await send(state, TEACHER_URL, {
+        method: "PUT",
+        headers: teacher,
+        body: SYLLABUS,
+      });
+      vi.setSystemTime(new Date("2026-12-02T10:00:00.000Z"));
+      const again = await send(state, TEACHER_URL, {
+        method: "PUT",
+        headers: teacher,
+        body: SYLLABUS,
+      });
+      expect(again.json).toEqual(first.json);
+      expect(syllabusOf(again.json)?.enteredAt).toBe("2026-12-01T10:00:00.000Z");
+
+      const changed = await send(state, TEACHER_URL, {
+        method: "PUT",
+        headers: teacher,
+        body: { ...SYLLABUS, summary: "Drugi izmišljeni sažetak." },
+      });
+      expect(syllabusOf(changed.json)?.enteredAt).toBe("2026-12-02T10:00:00.000Z");
+    });
+
+    it("a reset of the fake state forgets every syllabus", async () => {
+      const { state, teacher, student } = await setUp();
+      await send(state, TEACHER_URL, { method: "PUT", headers: teacher, body: SYLLABUS });
+      expect((await send(state, "/__lazni/ponovno", { method: "POST" })).status).toBe(200);
+      const headers = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+      const read = await send(state, TEACHER_URL, { headers });
+      expect(read.json).toEqual({ courseId: IDS.course, syllabus: null });
+      const studentAgain = await signIn(state, "student");
+      expect((await send(state, STUDENT_URL, { headers: studentAgain })).json).toEqual({
+        courseId: IDS.course,
+        syllabus: null,
+      });
+      expect(student).toBeDefined();
+    });
+
+    const put = (
+      state: ReturnType<typeof createState>,
+      headers: Record<string, string>,
+      body: unknown,
+    ) => send(state, TEACHER_URL, { method: "PUT", headers, body });
+
+    it.each([
+      ["summary with a zero-width space", { summary: "a\u200Bb" }],
+      ["grading note with a bidirectional mark", { gradingNote: "a\u202Eb" }],
+      ["summary with a control character", { summary: "a\u0007b" }],
+      ["summary of blanks only", { summary: "  \n\u3000 " }],
+      ["summary of 2001 code units", { summary: "a".repeat(2001) }],
+      ["outcome with a zero-width space", { outcomes: ["a\u200Bb"] }],
+      ["outcome of 501 code units", { outcomes: ["a".repeat(501)] }],
+      [
+        "unit title with a line break",
+        { units: [{ title: "a\nb", week: 1, hours: null, description: null }] },
+      ],
+      [
+        "unit title of 201 code units",
+        { units: [{ title: "a".repeat(201), week: 1, hours: null, description: null }] },
+      ],
+      [
+        "unit description with a zero-width space",
+        { units: [{ title: "x", week: 1, hours: null, description: "a\u200Bb" }] },
+      ],
+    ])("%s is 422 and stores nothing", async (_name, patch) => {
+      const { state, teacher } = await setUp();
+      const bad = await put(state, teacher, { ...EMPTY, ...patch });
+      expect(bad.status).toBe(422);
+      const read = await send(state, TEACHER_URL, { headers: teacher });
+      expect(read.json).toEqual({ courseId: IDS.course, syllabus: null });
+    });
+
+    it("a line break in a summary and a text on the limit are accepted; an emoji counts as two code units", async () => {
+      const { state, teacher } = await setUp();
+      const ok = await put(state, teacher, {
+        ...EMPTY,
+        summary: "Red 1\nRed 2",
+        outcomes: ["a".repeat(500)],
+        units: [{ title: "a".repeat(200), week: 1, hours: null, description: "a".repeat(2000) }],
+      });
+      expect(ok.status).toBe(200);
+      const wide = await put(state, teacher, { ...EMPTY, outcomes: ["\u{1F600}".repeat(251)] });
+      expect(wide.status).toBe(422);
+    });
   });
 });

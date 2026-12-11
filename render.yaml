@@ -77,6 +77,50 @@ services:
       - key: SENTRY_DSN
         sync: false
 
+  # POGON-BACKUP-RASPORED: the nightly encrypted backup of every database
+  # (docs/pogon/backup.md), its own image (infra/backup/Dockerfile), which
+  # always sends the set offsite (--require-offsite): a cron job has no disk
+  # that outlives the run. The schedule is UTC (02:15 UTC, 03:15 in Zagreb in
+  # winter). A failed run (exit 1 or 2) raises Render's failure notification;
+  # a job that never starts raises nothing (docs/pogon/backup.md, "Otvoreno").
+  - type: cron
+    name: ductura-institution-backup
+    runtime: docker
+    region: frankfurt
+    schedule: "15 2 * * *"
+    dockerfilePath: ./infra/backup/Dockerfile
+    dockerContext: .
+    envVars:
+      # Both public age keys, comma-separated (POGON-KLJUC-ODLUKA); the private
+      # keys are never on a server.
+      - key: DUCTURA_BACKUP_AGE_RECIPIENT
+        sync: false
+      # A login that may read every table of each database, never the owner URL
+      # Render shows (docs/pogon/backup.md).
+      - key: DUCTURA_BACKUP_URL_MAIN
+        sync: false
+      - key: DUCTURA_BACKUP_URL_LOGS
+        sync: false
+      - key: DUCTURA_BACKUP_URL_LEGAL
+        sync: false
+      # The offsite bucket in the EU (POGON-OFFSITE): a token that may read and
+      # write, never delete; the bucket's lifecycle rule expires old sets.
+      - key: DUCTURA_BACKUP_S3_ENDPOINT
+        sync: false
+      - key: DUCTURA_BACKUP_S3_BUCKET
+        sync: false
+      - key: DUCTURA_BACKUP_S3_REGION
+        sync: false
+      - key: DUCTURA_BACKUP_S3_ACCESS_KEY_ID
+        sync: false
+      - key: DUCTURA_BACKUP_S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: DUCTURA_BACKUP_S3_PREFIX
+        sync: false
+      # "off": the copy lists and deletes nothing; the lifecycle rule does.
+      - key: DUCTURA_BACKUP_S3_RETENTION_DAYS
+        sync: false
+
 databases:
   # Main database (ductura); the legal database ductus_legal is created inside
   # this instance by hand (docs/DEPLOY.md).
