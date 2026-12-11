@@ -628,6 +628,11 @@ describe("route inventory", () => {
       "student.qual-segments.post: app/api/student/qual/materials/[id]/segments/route.ts is not in the inventory",
       "student.qual-segment.delete: app/api/student/qual/segments/[id]/route.ts is not in the inventory",
       "student.qual-export.get: app/api/student/qual/export/route.ts is not in the inventory",
+      "student.research-attachments.post: app/api/student/assignments/[assignmentId]/research-attachments/route.ts is not in the inventory",
+      "student.research-attachments.get: app/api/student/assignments/[assignmentId]/research-attachments/route.ts is not in the inventory",
+      "student.research-attachment.put: app/api/student/research-attachments/[attachmentId]/route.ts is not in the inventory",
+      "work.research-attachment.get: app/api/research-attachments/[attachmentId]/route.ts is not in the inventory",
+      "teacher.research-attachments.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/research-attachments/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(

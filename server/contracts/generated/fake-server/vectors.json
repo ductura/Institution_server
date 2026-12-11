@@ -68705,7 +68705,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.297.0",
+        "apiVersion": "1.298.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -68721,7 +68721,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.297.0",
+        "apiVersion": "1.298.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -100615,6 +100615,1376 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000001900"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "described-again",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.1",
+        "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachment": {
+          "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+          "kind": "dataset",
+          "fileName": "anketa.csv",
+          "mediaType": "text/csv",
+          "byteSize": 25,
+          "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+          "createdAt": "2026-11-20T10:15:00.000Z",
+          "version": 2,
+          "describedAt": "2026-11-21T08:00:00.000Z",
+          "description": {
+            "title": "Izmišljeni skup podataka o anketi",
+            "authors": [
+              "Horvat, A."
+            ],
+            "year": 2026,
+            "versionLabel": "1.1",
+            "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+            "license": "CC BY 4.0",
+            "includeInSubmission": true
+          },
+          "citation": {
+            "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.1) [Skup podataka].",
+            "inText": "(Horvat, 2026)"
+          }
+        }
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "16385"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "200"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "already-submitted",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.1",
+        "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "already_submitted",
+        "code": "already_submitted",
+        "messageKey": "errors.alreadySubmitted",
+        "status": 409,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.1",
+        "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.1",
+        "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachment.put",
+    "name": "conflict",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.1",
+        "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.get",
+    "name": "no-attachments",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachments": [],
+        "submission": {
+          "state": "none",
+          "submittedAt": null,
+          "manifestSha256": null,
+          "attachments": []
+        }
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.get",
+    "name": "pending-submission",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachments": [
+          {
+            "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+            "kind": "dataset",
+            "fileName": "anketa.csv",
+            "mediaType": "text/csv",
+            "byteSize": 25,
+            "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+            "createdAt": "2026-11-20T10:15:00.000Z",
+            "version": 1,
+            "describedAt": "2026-11-20T10:15:00.000Z",
+            "description": {
+              "title": "Izmišljeni skup podataka o anketi",
+              "authors": [
+                "Horvat, A."
+              ],
+              "year": 2026,
+              "versionLabel": "1.0",
+              "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+              "license": "CC BY 4.0",
+              "includeInSubmission": true
+            },
+            "citation": {
+              "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+              "inText": "(Horvat, 2026)"
+            }
+          }
+        ],
+        "submission": {
+          "state": "pending",
+          "submittedAt": "2026-11-25T09:30:00.000Z",
+          "manifestSha256": "2a9adaf895e78f9c896f0d21e8b53fb2522685b6b4136353307e061e2355f11a",
+          "attachments": [
+            {
+              "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+              "kind": "dataset",
+              "fileName": "anketa.csv",
+              "mediaType": "text/csv",
+              "byteSize": 25,
+              "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+              "version": 1,
+              "description": {
+                "title": "Izmišljeni skup podataka o anketi",
+                "authors": [
+                  "Horvat, A."
+                ],
+                "year": 2026,
+                "versionLabel": "1.0",
+                "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+                "license": "CC BY 4.0",
+                "includeInSubmission": true
+              },
+              "citation": {
+                "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+                "inText": "(Horvat, 2026)"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "uploaded-dataset",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "kind": "dataset",
+        "fileName": "anketa.csv",
+        "contentBase64": "Z29kaW5hLG9kZ292b3IKMSxkYQoyLG5lCg==",
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.0",
+        "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachment": {
+          "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+          "kind": "dataset",
+          "fileName": "anketa.csv",
+          "mediaType": "text/csv",
+          "byteSize": 25,
+          "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+          "createdAt": "2026-11-20T10:15:00.000Z",
+          "version": 1,
+          "describedAt": "2026-11-20T10:15:00.000Z",
+          "description": {
+            "title": "Izmišljeni skup podataka o anketi",
+            "authors": [
+              "Horvat, A."
+            ],
+            "year": 2026,
+            "versionLabel": "1.0",
+            "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+            "license": "CC BY 4.0",
+            "includeInSubmission": true
+          },
+          "citation": {
+            "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+            "inText": "(Horvat, 2026)"
+          }
+        },
+        "created": true
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "same-bytes-again",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "kind": "dataset",
+        "fileName": "anketa.csv",
+        "contentBase64": "Z29kaW5hLG9kZ292b3IKMSxkYQoyLG5lCg==",
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.0",
+        "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachment": {
+          "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+          "kind": "dataset",
+          "fileName": "anketa.csv",
+          "mediaType": "text/csv",
+          "byteSize": 25,
+          "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+          "createdAt": "2026-11-20T10:15:00.000Z",
+          "version": 1,
+          "describedAt": "2026-11-20T10:15:00.000Z",
+          "description": {
+            "title": "Izmišljeni skup podataka o anketi",
+            "authors": [
+              "Horvat, A."
+            ],
+            "year": 2026,
+            "versionLabel": "1.0",
+            "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+            "license": "CC BY 4.0",
+            "includeInSubmission": true
+          },
+          "citation": {
+            "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+            "inText": "(Horvat, 2026)"
+          }
+        },
+        "created": false
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "13997401"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "200"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "already-submitted",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "kind": "dataset",
+        "fileName": "anketa.csv",
+        "contentBase64": "Z29kaW5hLG9kZ292b3IKMSxkYQoyLG5lCg==",
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.0",
+        "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "already_submitted",
+        "code": "already_submitted",
+        "messageKey": "errors.alreadySubmitted",
+        "status": 409,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "kind": "dataset",
+        "fileName": "anketa.csv",
+        "contentBase64": "Z29kaW5hLG9kZ292b3IKMSxkYQoyLG5lCg==",
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.0",
+        "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.research-attachments.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "kind": "dataset",
+        "fileName": "anketa.csv",
+        "contentBase64": "Z29kaW5hLG9kZ292b3IKMSxkYQoyLG5lCg==",
+        "title": "Izmišljeni skup podataka o anketi",
+        "authors": [
+          "Horvat, A."
+        ],
+        "year": 2026,
+        "versionLabel": "1.0",
+        "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+        "license": "CC BY 4.0",
+        "includeInSubmission": true
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
       }
     }
   },
@@ -144751,6 +146121,221 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000001900"
+      }
+    }
+  },
+  {
+    "route": "teacher.research-attachments.get",
+    "name": "confirmed-submission",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "e41a8c07-2d93-4b6f-8a15-7c0d93b5e2a8"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachments": [
+          {
+            "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+            "kind": "dataset",
+            "fileName": "anketa.csv",
+            "mediaType": "text/csv",
+            "byteSize": 25,
+            "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+            "createdAt": "2026-11-20T10:15:00.000Z",
+            "version": 1,
+            "describedAt": "2026-11-20T10:15:00.000Z",
+            "description": {
+              "title": "Izmišljeni skup podataka o anketi",
+              "authors": [
+                "Horvat, A."
+              ],
+              "year": 2026,
+              "versionLabel": "1.0",
+              "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+              "license": "CC BY 4.0",
+              "includeInSubmission": true
+            },
+            "citation": {
+              "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+              "inText": "(Horvat, 2026)"
+            }
+          }
+        ],
+        "submission": {
+          "state": "confirmed",
+          "submittedAt": "2026-11-25T09:30:00.000Z",
+          "manifestSha256": "2a9adaf895e78f9c896f0d21e8b53fb2522685b6b4136353307e061e2355f11a",
+          "attachments": [
+            {
+              "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+              "kind": "dataset",
+              "fileName": "anketa.csv",
+              "mediaType": "text/csv",
+              "byteSize": 25,
+              "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+              "version": 1,
+              "description": {
+                "title": "Izmišljeni skup podataka o anketi",
+                "authors": [
+                  "Horvat, A."
+                ],
+                "year": 2026,
+                "versionLabel": "1.0",
+                "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+                "license": "CC BY 4.0",
+                "includeInSubmission": true
+              },
+              "citation": {
+                "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+                "inText": "(Horvat, 2026)"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.research-attachments.get",
+    "name": "not-yet-confirmed",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "e41a8c07-2d93-4b6f-8a15-7c0d93b5e2a8"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachments": [
+          {
+            "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+            "kind": "dataset",
+            "fileName": "anketa.csv",
+            "mediaType": "text/csv",
+            "byteSize": 25,
+            "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+            "createdAt": "2026-11-20T10:15:00.000Z",
+            "version": 1,
+            "describedAt": "2026-11-20T10:15:00.000Z",
+            "description": {
+              "title": "Izmišljeni skup podataka o anketi",
+              "authors": [
+                "Horvat, A."
+              ],
+              "year": 2026,
+              "versionLabel": "1.0",
+              "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+              "license": "CC BY 4.0",
+              "includeInSubmission": true
+            },
+            "citation": {
+              "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+              "inText": "(Horvat, 2026)"
+            }
+          }
+        ],
+        "submission": {
+          "state": "none",
+          "submittedAt": null,
+          "manifestSha256": null,
+          "attachments": []
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.research-attachments.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "e41a8c07-2d93-4b6f-8a15-7c0d93b5e2a8"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "teacher.research-attachments.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "e41a8c07-2d93-4b6f-8a15-7c0d93b5e2a8"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "teacher.research-attachments.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "e41a8c07-2d93-4b6f-8a15-7c0d93b5e2a8"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
       }
     }
   },
@@ -189277,6 +190862,129 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000264004"
+      }
+    }
+  },
+  {
+    "route": "work.research-attachment.get",
+    "name": "with-bytes",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "attachment": {
+          "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903",
+          "kind": "dataset",
+          "fileName": "anketa.csv",
+          "mediaType": "text/csv",
+          "byteSize": 25,
+          "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
+          "createdAt": "2026-11-20T10:15:00.000Z",
+          "version": 1,
+          "describedAt": "2026-11-20T10:15:00.000Z",
+          "description": {
+            "title": "Izmišljeni skup podataka o anketi",
+            "authors": [
+              "Horvat, A."
+            ],
+            "year": 2026,
+            "versionLabel": "1.0",
+            "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+            "license": "CC BY 4.0",
+            "includeInSubmission": true
+          },
+          "citation": {
+            "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+            "inText": "(Horvat, 2026)"
+          }
+        },
+        "contentBase64": "Z29kaW5hLG9kZ292b3IKMSxkYQoyLG5lCg=="
+      }
+    }
+  },
+  {
+    "route": "work.research-attachment.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "work.research-attachment.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "work.research-attachment.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
       }
     }
   },

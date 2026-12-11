@@ -54,6 +54,7 @@ export {
   createEventExplanationRoutesFor,
 } from "./event-explanations/index.ts";
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
+export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
   createStudentDataExportRoutes,
   createStudentDataExportRoutesFor,
