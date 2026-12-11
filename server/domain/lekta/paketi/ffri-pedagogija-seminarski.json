@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-pedagogija-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-pedagogija-seminarski.json",
+      "sha256": "e2682dee15b3f3a5ac3dccdcbd3d76277b22de3323b3bf23cea93453580b3088"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+      "sha256": "fec9bb08da9ab8bcd178196f45be4aaebae24ee43ff1c5e0c6dc4af436ff6b18",
+      "sourceId": "ffri-ped-upute-pisani-radovi-2017"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-pedagogija-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (dopušten skup)",
+      "vrijednost": ["Calibri", "Times New Roman", "Arial"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "lokator": "font"
+      },
+      "ruleId": "ffri-pedagogija-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova (dopušten skup)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "jasan, čitljiv, podržava HR znakove (Calibri, Times New Roman, Arial)",
+      "sourceId": "ffri-ped-upute-pisani-radovi-2017",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ffri-pedagogija-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "lokator": "font-size"
+      },
+      "ruleId": "ffri-pedagogija-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "12 pt",
+      "sourceId": "ffri-ped-upute-pisani-radovi-2017",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ffri-pedagogija-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "lokator": "line-spacing"
+      },
+      "ruleId": "ffri-pedagogija-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "1,5 pt",
+      "sourceId": "ffri-ped-upute-pisani-radovi-2017",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ffri-pedagogija-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "lokator": "margins"
+      },
+      "ruleId": "ffri-pedagogija-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "2,5 cm",
+      "sourceId": "ffri-ped-upute-pisani-radovi-2017",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ffri-pedagogija-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica (od stranice 2)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ffri-pedagogija-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica (od stranice 2)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "numeriranje stranica u dokumentu započinje nakon naslovne stranice (stranica br. 2)",
+      "sourceId": "ffri-ped-upute-pisani-radovi-2017",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "ffri-pedagogija-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ffri-pedagogija-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "prilikom navođenja literature koristi se APA standard",
+      "sourceId": "ffri-ped-upute-pisani-radovi-2017",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    }
+  ]
+}

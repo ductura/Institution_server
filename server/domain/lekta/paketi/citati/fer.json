@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/fer.json",
+      "sha256": "1d8c6b8522952988531fd9b3ab3d523794106401fb6f5e5d0bf8ebdc60a5f6c7"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "fer",
+  "fakultet": "fer",
+  "stil": "fer",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "FER numeričko navođenje (službene upute za diplomski rad, ZEMRIS)",
+  "sourceId": "fer-upute-diplomski-zemris",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "given-first",
+    "initials": "none",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title}[[, {publisher}]], {year}.",
+      "obaveznaPolja": ["authors", "title", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, {container}[[, {publisher}]], str. {pages}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "pages", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {title}, {container}, str. {pages}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "pages", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors}, ]]{title}, {url}, {accessed}",
+      "obaveznaPolja": ["title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, {institution}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}[[, {issue}]], {year}.",
+      "obaveznaPolja": ["title", "container", "year"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/fer.json"
+}

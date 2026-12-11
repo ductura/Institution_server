@@ -1,0 +1,153 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "kbf-graduate",
+  "fakultet": "kbf",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Katolički bogoslovni fakultet: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.kbf.unizg.hr/wp-content/uploads/2017/06/Upute-za-pisanje-zavr%C5%A1noga-i-diplomskoga-rada-KONA%C4%8CNA-VERZIJA.pdf",
+  "sourcePage": 15,
+  "margineCm": {
+    "top": 2.5,
+    "right": 2.5,
+    "bottom": 2.5,
+    "left": 3.5
+  },
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Sveučilište",
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Fakultet",
+      "fixedText": "KATOLIČKI BOGOSLOVNI FAKULTET"
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Institut (ako postoji)"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Naziv studijskoga programa"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Vrsta rada",
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Ime i prezime studenta/studentice"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Mentor/mentorica"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Komentor/komentorica"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 5,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mjesto i godina (npr. Zagreb, 2026.)"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+      "sha256": "be1213970cdbb242734dce46e9402e90c4ca24218a60730db004ce23201e5173",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017"
+    }
+  ],
+  "lokator": "kbf-graduate"
+}

@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/sfzg.json",
+      "sha256": "293da399ba11688ed040aed6d8dff006512d4c54b82753cd5bfcde782dd59f11"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "sfzg",
+  "fakultet": "sfzg",
+  "stil": "vancouver",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Vancouver (ICMJE, službene upute SFZG)",
+  "sourceId": "sfzg-naputak-diplomski-2024",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/sfzg.json"
+}

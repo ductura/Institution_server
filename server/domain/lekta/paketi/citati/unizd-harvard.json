@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/unizd-harvard.json",
+      "sha256": "1c99b675dc218dd5e9c793b6113a883978daef19ea6723a93466d8fdafe39853"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "unizd-harvard",
+  "fakultet": "unizd",
+  "stil": "harvard",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Harvard (službene upute Odjela za turizam UNIZD)",
+  "sourceId": "unizd-turizam-upute",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/unizd-harvard.json"
+}

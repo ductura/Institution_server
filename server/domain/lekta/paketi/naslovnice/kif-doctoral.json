@@ -1,0 +1,93 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "kif-doctoral",
+  "fakultet": "kif",
+  "razina": "doctoral",
+  "vrstaRada": "doktorski",
+  "naziv": "Kineziološki fakultet: doktorski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.kif.unizg.hr/_download/repository/DR.SC.-08_formalno_oblikovanje_rada%5B3%5D.doc",
+  "margineCm": {
+    "top": 3,
+    "right": 3,
+    "bottom": 3,
+    "left": 3
+  },
+  "polja": [
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 16,
+      "uppercase": true,
+      "label": "Naziv sastavnice (Sveučilište u Zagrebu Kineziološki fakultet)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Arial",
+      "sizePt": 16,
+      "label": "Ime i prezime pristupnika"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Arial",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Arial",
+      "sizePt": 16,
+      "uppercase": true,
+      "label": "Vrsta rada",
+      "fixedText": "DOKTORSKI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Arial",
+      "sizePt": 16,
+      "label": "Mentor(i)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 5,
+      "font": "Arial",
+      "sizePt": 14,
+      "label": "Zagreb, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+      "sha256": "fceee5de0245a45ee633e7fa918cbef6c968a83f5458fd78c45026d9b877694b",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025"
+    }
+  ],
+  "lokator": "kif-doctoral"
+}

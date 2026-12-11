@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ptfos",
+  "profil": "ptfos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ptfos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ptfos/drafts/ptfos-diplomski.json",
+      "sha256": "ca92b8eeaabe76f5212cef6d07c284b95e7c068867b97505733d4ae5dbba22a7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+      "sha256": "7f31be75164ca9ded88b432fabbc6e2fb639a4766875ac7698159cccbceca94d",
+      "sourceId": "ptfos-upute-diplomski-2020"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ptfos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "pogl. Izgled rada"
+      },
+      "ruleId": "ptfos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "pogl. Izgled rada",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "pogl. Izgled rada"
+      },
+      "ruleId": "ptfos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "pogl. Izgled rada",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (Arial ili Calibri)",
+      "vrijednost": ["Arial", "Calibri"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "pogl. Oblikovanje teksta"
+      },
+      "ruleId": "ptfos-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova (Arial ili Calibri)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "pogl. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (Arial 11 / Calibri 12)",
+      "vrijednost": [11, 12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "pogl. Oblikovanje teksta"
+      },
+      "ruleId": "ptfos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (Arial 11 / Calibri 12)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "pogl. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "pogl. Oblikovanje teksta"
+      },
+      "ruleId": "ptfos-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "pogl. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "pogl. Oblikovanje teksta"
+      },
+      "ruleId": "ptfos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "pogl. Oblikovanje teksta",
+      "scored": true
+    }
+  ]
+}

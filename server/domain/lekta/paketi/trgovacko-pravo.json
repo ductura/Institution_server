@@ -1,0 +1,160 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "trgovacko-pravo",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+      "sha256": "341a8e574ffba61c8ba49f79c89bb2162f29ff2903c77bd21d2a5d23b2fe8092",
+      "sourceId": "pravo-katedra-trgovacko-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "trgovacko-pravo--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "sadržaj",
+          "terms": ["sadržaj"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "refs",
+          "label": "popis literature i pravnih izvora",
+          "terms": ["popis literature", "izvori i literatura", "literatura", "bibliografija"]
+        },
+        {
+          "key": "abbr",
+          "label": "popis kratica",
+          "terms": ["popis kratica", "kratice"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "lokator": "str. 1, odjeljak STRUKTURA"
+      },
+      "ruleId": "trgovacko-pravo--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad je nuzno strukturirati tako da sadrzi uvod, sredisnji dio rada, zakljucak te popis literature. Prije uvoda nalazi se sadrzaj rada. Prije uvoda potrebno je navesti popis koristenih kratica.",
+      "sourceId": "pravo-katedra-trgovacko-upute",
+      "sourcePage": "str. 1, odjeljak STRUKTURA"
+    },
+    {
+      "id": "trgovacko-pravo--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "lokator": "str. 1, odjeljak STRUKTURA"
+      },
+      "ruleId": "trgovacko-pravo--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Prije uvoda nalazi se sadrzaj rada sa svim poglavljima i oznacenim brojem stranica za svako poglavlje.",
+      "sourceId": "pravo-katedra-trgovacko-upute",
+      "sourcePage": "str. 1, odjeljak STRUKTURA"
+    },
+    {
+      "id": "trgovacko-pravo--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "lokator": "str. 2, odjeljak FONT, PRORED I DRUGE FORMALNOSTI"
+      },
+      "ruleId": "trgovacko-pravo--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice Rada moraju biti numerirane na doljnjem desnom rubu stranice (naslovna stranica se ne numerira).",
+      "sourceId": "pravo-katedra-trgovacko-upute",
+      "sourcePage": "str. 2, odjeljak FONT, PRORED I DRUGE FORMALNOSTI"
+    },
+    {
+      "id": "trgovacko-pravo--footnote-font",
+      "podrucje": "format",
+      "opis": "Font fusnota",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "lokator": "str. 2, odjeljak FONT, PRORED (font fusnota implicitno)"
+      },
+      "ruleId": "trgovacko-pravo--footnote-font",
+      "checkId": "footnote-font",
+      "label": "Font fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise upotrebom fonta Times New Roman velicine 12 s proredom 1,5; velicina fonta u biljeskama iznosi 10.",
+      "sourceId": "pravo-katedra-trgovacko-upute",
+      "sourcePage": "str. 2, odjeljak FONT, PRORED (font fusnota implicitno)"
+    },
+    {
+      "id": "trgovacko-pravo--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "lokator": "str. 2, odjeljak FONT, PRORED"
+      },
+      "ruleId": "trgovacko-pravo--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina fonta u biljeskama iznosi 10 s proredom 1,15 izmedu redova teksta.",
+      "sourceId": "pravo-katedra-trgovacko-upute",
+      "sourcePage": "str. 2, odjeljak FONT, PRORED"
+    },
+    {
+      "id": "trgovacko-pravo--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1.15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "lokator": "str. 2, odjeljak FONT, PRORED"
+      },
+      "ruleId": "trgovacko-pravo--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina fonta u biljeskama iznosi 10 s proredom 1,15 izmedu redova teksta.",
+      "sourceId": "pravo-katedra-trgovacko-upute",
+      "sourcePage": "str. 2, odjeljak FONT, PRORED"
+    }
+  ]
+}

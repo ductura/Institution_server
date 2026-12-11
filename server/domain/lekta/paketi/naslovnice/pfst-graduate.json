@@ -1,0 +1,101 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "pfst-graduate",
+  "fakultet": "pfst",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Pomorski fakultet u Splitu: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.pfst.unist.hr/dokumenti/zavrsetak/PFST%20-%20Upute%20za%20izradu%20diplomskih%20i%20drugih%20ocjenskih%20radova.pdf",
+  "sourcePage": 19,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U SPLITU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "POMORSKI FAKULTET"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "label": "Mjesto i godina, npr. Split, 2026."
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+      "sha256": "a0cff8bd6cc0b1c4e29ec151e56f61f4bc18841b69dc67698c8774421eeb4afd",
+      "sourceId": "pfst-upute-ocjenski-2022"
+    }
+  ],
+  "lokator": "pfst-graduate"
+}

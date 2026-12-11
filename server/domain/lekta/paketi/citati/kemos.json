@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/kemos.json",
+      "sha256": "ee8f6418f333b05932e773794cb66ddc4cec222cd0c4009e709d65e69d89d9b2"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "kemos",
+  "fakultet": "kemos",
+  "stil": "kemos-brojcani",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Brojčani stil citiranja (službene upute Odjela za kemiju u Osijeku)",
+  "sourceId": "kemos-upute-radovi-2024",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "given-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title}, {publisher}, {place}, {year}[[, p. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, u: {container}, {publisher}, {place}, {year}[[, p. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "container", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {title}. {container} {year}, {volume}, {pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{title}. URL: {url} ({accessed})",
+      "obaveznaPolja": ["title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}, br. {issue}.",
+      "obaveznaPolja": ["title", "container", "issue"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/kemos.json"
+}

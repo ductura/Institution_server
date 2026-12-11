@@ -72,6 +72,10 @@ export {
 } from "./repository-package/index.ts";
 export {
   createThesisOverviewStore,
+  reportCount,
+  type ReportCount,
+  shapeReport,
+  type ThesisReport,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,
   type ThesisOverviewStore,
@@ -1361,6 +1365,12 @@ export {
   type MilestoneFileFactsRefusal,
   type MilestoneFileFactsRow,
 } from "./milestone-file-facts/index.ts";
+export {
+  createMilestoneCloudSources,
+  type CloudMilestoneVersionInput,
+  type MilestoneCloudSources,
+  type MilestoneCloudSourceRefusal,
+} from "./milestone-cloud-sources/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export {

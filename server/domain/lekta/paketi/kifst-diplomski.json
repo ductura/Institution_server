@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "kifst",
+  "profil": "kifst-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "kifst-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kifst/drafts/kifst-diplomski.json",
+      "sha256": "7e7fc581257d368aa845e5779902175ca68880a83fe55941d5840b1ce5397bec"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/kifst/kifst.pdf",
+      "sha256": "3e8c1c64d65d5427dade6c25e0bf4a7df0535a56309f5270afff7d4d52533a0a",
+      "sourceId": "kifst-upute-diplomski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kifst-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kifst-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kifst-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kifst-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kifst-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kifst-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Upute, citiranje"
+      },
+      "ruleId": "kifst-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "CITIRANJE I NAVOĐENJE IZVORA PO APA STANDARDU. U tekstu je moguće citirati autora na način da se i autor i godina stave u zagradu (Prezime, godina).",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Upute, citiranje",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "pravri-seminar",
+  "fakultet": "pravri",
+  "razina": "seminar",
+  "naziv": "Pravni fakultet u Rijeci: seminarski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://pravri.uniri.hr/files/Dokumenti/Pravilnici/uputeradovi.pdf",
+  "sourcePage": 39,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Oznaka vrste rada",
+      "fixedText": "(seminarski rad)"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Mentor"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Mjesto i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+      "sha256": "1943a0cbb283419c152c8d42da42080384c73297d2f69ea643ce1251d74b1e08",
+      "sourceId": "pravri-upute-radovi-2023"
+    }
+  ],
+  "lokator": "pravri-seminar"
+}

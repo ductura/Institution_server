@@ -1,6 +1,6 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "vevu-final",
@@ -101,8 +101,12 @@
     {
       "datoteka": "data/title-pages/templates.json",
       "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/vevu/vevu.pdf",
+      "sha256": "66d1e460151a2f32399d0019e0393ed8d78232bfed1cfb8718907307c70f6c0c",
+      "sourceId": "vevu-upute-zavrsni"
     }
   ],
-  "nedostajuciIzvori": ["vevu-upute-zavrsni"],
   "lokator": "vevu-final"
 }

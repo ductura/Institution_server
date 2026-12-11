@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efri",
   "profil": "efri-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efri/drafts/efri-specijalisticki.json",
       "sha256": "68ba4916ddb5e79cb9306d926b1159044cb8f474e0eb5eca6d1cb0e9750ec205"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",

@@ -180,12 +180,12 @@ function targetOf(
   return { token, documentId, milestoneId: milestoneId.toLowerCase(), versionId };
 }
 
-type ReadVersion =
+export type ReadVersion =
   | { ok: true; format: "docx" | "odt"; content: unknown; canonical: string }
   | { ok: false; tooLarge: boolean };
 
-/** The existing readers, chosen by content: a DOCX or an ODT into document v2. */
-function readVersion(bytes: Uint8Array): ReadVersion {
+/** The existing readers, chosen by content: a DOCX or an ODT into document v2 (also the cloud import's). */
+export function readVersion(bytes: Uint8Array): ReadVersion {
   const format = importFormatOf(bytes);
   if (format !== "docx" && format !== "odt") return { ok: false, tooLarge: false };
   const read =

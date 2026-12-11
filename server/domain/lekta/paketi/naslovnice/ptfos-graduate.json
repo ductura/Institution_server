@@ -1,0 +1,85 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "ptfos-graduate",
+  "fakultet": "ptfos",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Prehrambeno-tehnoloski fakultet Osijek: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.ptfos.unios.hr/images/dokumenti/studenti/Odluke-pravilnici-upute/Upute/ptf_upute_za_diplomske_radove_07-2020.pdf",
+  "sourcePage": 3,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv sveucilista"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv fakulteta"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "sizePt": 16,
+      "label": "Ime i prezime autora"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "sizePt": 16,
+      "uppercase": true,
+      "label": "Naznaka vrste rada",
+      "fixedText": "diplomski rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "sizePt": 16,
+      "label": "Mjesto, mjesec i godina obrane rada"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+      "sha256": "7f31be75164ca9ded88b432fabbc6e2fb639a4766875ac7698159cccbceca94d",
+      "sourceId": "ptfos-upute-diplomski-2020"
+    }
+  ],
+  "lokator": "ptfos-graduate"
+}

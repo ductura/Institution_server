@@ -1,0 +1,107 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pfst",
+  "profil": "pfst-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pfst-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pfst/drafts/pfst-zavrsni.json",
+      "sha256": "186c0b5f88328b95db2d02513570a0aa8af6f23e9fc0f57ebde2a96cfa86fe18"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+      "sha256": "a0cff8bd6cc0b1c4e29ec151e56f61f4bc18841b69dc67698c8774421eeb4afd",
+      "sourceId": "pfst-upute-ocjenski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pfst-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (TNR ili Arial)",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova (TNR ili Arial)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cijeli tekst rada treba biti napisan jednim (istim) fontom (Times New Roman ili Arial) veličine 12 točaka (pt). Prored među redcima mora biti 1,5 redak, a razmak iznad/ispod (space before/after) je 0.",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    },
+    {
+      "id": "pfst-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cijeli tekst rada treba biti napisan jednim (istim) fontom (Times New Roman ili Arial) veličine 12 točaka (pt). Prored među redcima mora biti 1,5 redak, a razmak iznad/ispod (space before/after) je 0.",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    },
+    {
+      "id": "pfst-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Cijeli tekst rada treba biti napisan jednim (istim) fontom (Times New Roman ili Arial) veličine 12 točaka (pt). Prored među redcima mora biti 1,5 redak, a razmak iznad/ispod (space before/after) je 0.",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    },
+    {
+      "id": "pfst-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba pisati s obostranim poravnanjem (\"justify\").",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    }
+  ]
+}

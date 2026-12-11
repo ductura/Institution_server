@@ -1,0 +1,148 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-povijest-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-povijest-diplomski.json",
+      "sha256": "f1f4a06574c895e147f2dfbdc5924c67d2fc45ee3fefb8c38b74e39b5190196b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-diplomski.pdf",
+      "sha256": "0a2be31042af3b9056b38f6035902cbc3838ee06dd38fb04267f98c0108b8642",
+      "sourceId": "unizd-povijest-upute-2012-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-povijest-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-diplomski.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012-diplomski",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3,5cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-diplomski.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3,5cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012-diplomski",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-diplomski.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012-diplomski",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-diplomski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-diplomski.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-diplomski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012-diplomski",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-diplomski.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012-diplomski",
+      "sourcePage": "Upute 2012"
+    },
+    {
+      "id": "unizd-povijest-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (dvostruki) (preporuka)",
+      "vrijednost": 2,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-diplomski.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (dvostruki) (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012-diplomski",
+      "sourcePage": "Upute 2012"
+    }
+  ]
+}

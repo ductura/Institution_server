@@ -1,0 +1,207 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "securus",
+  "profil": "securus-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/securus/drafts/securus-zavrsni.json",
+      "sha256": "e21e1d2d090744b87b393134c17b2e69a9834b74a337c0d921386b6b2a650c54"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+      "sha256": "ec5a39f6a42e3cf2506f2e774ac47ab72dd17d9744dd525a103fb535e4e9fb02",
+      "sourceId": "securus-pravilnik-zavrsni-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "securus-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 11. stavak 3."
+      },
+      "ruleId": "securus-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na računalu i jednostrano ispisuje na bijelom papiru formata A4 (210 x 297 mm), marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje, korištenjem opće prihvaćenih formata (doc, docx, odt). Rad se piše u fontu Times New Roman 12.",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 11. stavak 3.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 11. stavak 3."
+      },
+      "ruleId": "securus-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na računalu i jednostrano ispisuje na bijelom papiru formata A4 (210 x 297 mm), marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje, korištenjem opće prihvaćenih formata (doc, docx, odt).",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 11. stavak 3.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 11. stavak 3."
+      },
+      "ruleId": "securus-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše u fontu Times New Roman 12.",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 11. stavak 3.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 11. stavak 3."
+      },
+      "ruleId": "securus-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše u fontu Times New Roman 12.",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 11. stavak 3.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 15. stavak 4."
+      },
+      "ruleId": "securus-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sažetak je prva stranica rada s kojom započinje numeriranje stranica (za numeraciju primijeniti arapske brojeve u donjem desnom uglu stranice).",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 15. stavak 4.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 17. stavak 2. i Članak 21. stavak 1."
+      },
+      "ruleId": "securus-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Navodi u APA (American Psychological Association) stilu koriste se kod svakog izravnog citiranja, navođenja činjeničnog iskaza koji nije općenito poznat, s tim da je autor takvog iskaza neka određena osoba te kod parafraziranja. [...] Popis korištene literature treba navesti sukladno važećim normama i definiranim preporukama APA stila, a detalji stila dostupni su na stranici: www.apastyle.org",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 17. stavak 2. i Članak 21. stavak 1.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak (na hrvatskom jeziku)",
+          "terms": ["sažetak"]
+        },
+        {
+          "key": "abstract",
+          "label": "Abstract (sažetak na engleskom jeziku)",
+          "terms": ["abstract"]
+        },
+        {
+          "key": "kljucne-rijeci",
+          "label": "Popis ključnih riječi (HR i EN)",
+          "terms": ["ključne riječi", "key words", "keywords"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Popis literature i drugih izvora podataka",
+          "terms": ["popis literature", "literatura", "izvori podataka"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 11. stavak 6."
+      },
+      "ruleId": "securus-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "quote": "Obvezni dijelovi rada redom su: 1) Korice (Prilog 5.) 2) Praznog lista 3) Druge stranice - podkorice (Prilog 6.) 4) Potpisanog teksta zadatka (Prilog 4.) 5) Sažetka na hrvatskom jeziku 6) Sažetka na engleskom jeziku (Abstract) 7) Popisa ključnih riječi na hrvatskom i engleskom jeziku 8) Sadržaja 9) Uvoda 10) Razrade teme prema definiranom zadatku 11) Zaključka 12) Popisa literature i drugih izvora podataka koji su korišteni u izradi završnog rada",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 11. stavak 6.",
+      "scored": false
+    }
+  ]
+}

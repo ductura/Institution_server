@@ -1,0 +1,235 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fhs",
+  "profil": "fhs-povijest-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fhs/drafts/fhs-povijest-seminarski.json",
+      "sha256": "3531de9047d9827227df7ae258c68511036ea6d0e89a5332b93cb4f636a379bc"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+      "sha256": "c34f54d8b00c3ace098c28f6bc4b0c45c0711d45d436fb2e7f0718d536d42c85",
+      "sourceId": "fhs-povijest-upute-seminarski-2013"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fhs-povijest-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Vrsta slova treba biti Times New Roman, a veličina 12 u tekstu i 10 u bilješkama.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Vrsta slova treba biti Times New Roman, a veličina 12 u tekstu i 10 u bilješkama.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova bilješki",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova bilješki",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Vrsta slova treba biti Times New Roman, a veličina 12 u tekstu i 10 u bilješkama.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored u glavnom tekstu rada treba biti 1,5, a u bilješkama jednostruki.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored bilješki",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored bilješki",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored u glavnom tekstu rada treba biti 1,5, a u bilješkama jednostruki.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Također je potrebno voditi računa o poravnavanju teksta s lijeve i desne strane (opcija justify)",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice rada potrebno je numerirati arapskim brojkama, najbolje u donjem desnom uglu.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg seminarskog rada",
+      "vrijednost": {
+        "min": 15,
+        "max": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "3. Tehnicke napomene"
+      },
+      "ruleId": "fhs-povijest-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg seminarskog rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Rad treba biti opsega 15 do 20 stranica pisanih proredom 1,5.",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "3. Tehnicke napomene",
+      "scored": true
+    },
+    {
+      "id": "fhs-povijest-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Bilješke prema Chicago stilu",
+      "vrijednost": "chicago-notes",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fhs/fhs-povijest-upute-seminarski-2013.doc",
+        "lokator": "1. Biljeske"
+      },
+      "ruleId": "fhs-povijest-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Bilješke prema Chicago stilu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Bilješke moraju biti ujednačene i pisane znanstvenim oblikom Chicago stila",
+      "sourceId": "fhs-povijest-upute-seminarski-2013",
+      "sourcePage": "1. Biljeske",
+      "scored": true
+    }
+  ]
+}

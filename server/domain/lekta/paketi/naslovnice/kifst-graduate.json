@@ -1,0 +1,113 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "kifst-graduate",
+  "fakultet": "kifst",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Kineziološki fakultet u Splitu: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://web.kifst.unist.hr/wp-content/uploads/2022/02/UPUTE-ZA-IZRADU-DIPLOMSKOG-RADA-STRUCNA-TEMA.pdf",
+  "sourcePage": 1,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U SPLITU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "KINEZIOLOŠKI FAKULTET"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠNI DIPLOMSKI STUDIJ KINEZIOLOGIJE"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Student:"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "right",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Mentor:"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/kifst/kifst.pdf",
+      "sha256": "3e8c1c64d65d5427dade6c25e0bf4a7df0535a56309f5270afff7d4d52533a0a",
+      "sourceId": "kifst-upute-diplomski-2022"
+    }
+  ],
+  "lokator": "kifst-graduate"
+}

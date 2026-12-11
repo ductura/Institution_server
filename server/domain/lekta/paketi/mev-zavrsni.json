@@ -1,0 +1,174 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "mev",
+  "profil": "mev-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "mev",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mev/drafts/mev-zavrsni.json",
+      "sha256": "91a409e306193265972f49828b3bb7a615635690eec60700f2c9b2c8a8f4b459"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/mev/mev.pdf",
+      "sha256": "422c25447635bea9a9ad696a0e5d4aac688d7161ecf573780ff25aa153b07adc",
+      "sourceId": "mev-upute-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mev-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev.pdf",
+        "lokator": "Upute, Dodatak tehnicko oblikovanje"
+      },
+      "ruleId": "mev-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na standardnom A4 papiru. Rad se piše veličinom slova: font 14 – naslovna stranica; font 14 – naslovi poglavlja; font 12 – naslovi potpoglavlja; font 12 – tekst rada; font 10 – fusnote. Poravnanje teksta je obostrano. Margine trebaju iznositi 3 cm. Prored: 1,5 u glavnom dijelu teksta.",
+      "sourceId": "mev-upute-zavrsni",
+      "sourcePage": "Upute, Dodatak tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev.pdf",
+        "lokator": "Upute, Dodatak tehnicko oblikovanje"
+      },
+      "ruleId": "mev-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na standardnom A4 papiru. Rad se piše veličinom slova: font 14 – naslovna stranica; font 14 – naslovi poglavlja; font 12 – naslovi potpoglavlja; font 12 – tekst rada; font 10 – fusnote. Poravnanje teksta je obostrano. Margine trebaju iznositi 3 cm. Prored: 1,5 u glavnom dijelu teksta.",
+      "sourceId": "mev-upute-zavrsni",
+      "sourcePage": "Upute, Dodatak tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev.pdf",
+        "lokator": "Upute, Dodatak tehnicko oblikovanje"
+      },
+      "ruleId": "mev-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na standardnom A4 papiru. Rad se piše veličinom slova: font 14 – naslovna stranica; font 14 – naslovi poglavlja; font 12 – naslovi potpoglavlja; font 12 – tekst rada; font 10 – fusnote. Poravnanje teksta je obostrano. Margine trebaju iznositi 3 cm. Prored: 1,5 u glavnom dijelu teksta.",
+      "sourceId": "mev-upute-zavrsni",
+      "sourcePage": "Upute, Dodatak tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev.pdf",
+        "lokator": "Upute, Dodatak tehnicko oblikovanje"
+      },
+      "ruleId": "mev-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na standardnom A4 papiru. Rad se piše veličinom slova: font 14 – naslovna stranica; font 14 – naslovi poglavlja; font 12 – naslovi potpoglavlja; font 12 – tekst rada; font 10 – fusnote. Poravnanje teksta je obostrano. Margine trebaju iznositi 3 cm. Prored: 1,5 u glavnom dijelu teksta.",
+      "sourceId": "mev-upute-zavrsni",
+      "sourcePage": "Upute, Dodatak tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev.pdf",
+        "lokator": "Upute, Dodatak tehnicko oblikovanje"
+      },
+      "ruleId": "mev-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na standardnom A4 papiru. Rad se piše veličinom slova: font 14 – naslovna stranica; font 14 – naslovi poglavlja; font 12 – naslovi potpoglavlja; font 12 – tekst rada; font 10 – fusnote. Poravnanje teksta je obostrano. Margine trebaju iznositi 3 cm. Prored: 1,5 u glavnom dijelu teksta.",
+      "sourceId": "mev-upute-zavrsni",
+      "sourcePage": "Upute, Dodatak tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova fusnote",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev.pdf",
+        "lokator": "Upute, Dodatak tehnicko oblikovanje"
+      },
+      "ruleId": "mev-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova fusnote",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na standardnom A4 papiru. Rad se piše veličinom slova: font 14 – naslovna stranica; font 14 – naslovi poglavlja; font 12 – naslovi potpoglavlja; font 12 – tekst rada; font 10 – fusnote. Poravnanje teksta je obostrano. Margine trebaju iznositi 3 cm. Prored: 1,5 u glavnom dijelu teksta.",
+      "sourceId": "mev-upute-zavrsni",
+      "sourcePage": "Upute, Dodatak tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 30 str.)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev.pdf",
+        "lokator": "Upute, opseg"
+      },
+      "ruleId": "mev-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 30 str.)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Završni rad mora imati najmanje 30 stranica. Preporučeni opseg stranica je 30 do 80.",
+      "sourceId": "mev-upute-zavrsni",
+      "sourcePage": "Upute, opseg",
+      "scored": true
+    }
+  ]
+}

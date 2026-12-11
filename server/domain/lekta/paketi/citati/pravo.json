@@ -1,0 +1,71 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/pravo.json",
+      "sha256": "94f9828beac01189db47cdedbb3377e42cb7157e114a53f3ae211834b18a98da"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "pravo",
+  "fakultet": "pravo",
+  "stil": "pravo-fusnote",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Pravni fakultet: pravne fusnote (službene upute)",
+  "sourceId": "pravo-upute-oblikovanje-2024",
+  "potvrdeno": "2026-07-09",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": "; ",
+    "finalJoiner": null,
+    "etAlAfter": 5,
+    "etAlKeep": 1,
+    "etAlJoiner": " ",
+    "etAlText": "et al."
+  },
+  "uTekstu": {
+    "nacin": "note-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title}[[, {volume}. izdanje]], {publisher}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {title}, {container}[[, vol. {volume}]][[, br. {issue}]], {year}.[[, str. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "container", "year", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, u: {editor} (ur.), {container}, {publisher}, {place}, {year}.[[, str. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}, {title}[[, {container}]][[, {year}.]], dostupno na: {url} ({accessed}).",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}[[ (dalje u tekstu: {institution})]], {container}[[, br. {issue}]].",
+      "obaveznaPolja": ["title", "container", "issue"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/pravo.json"
+}

@@ -21,6 +21,7 @@ export {
   GOOGLE_SCOPE,
   MAX_CLOUD_VERSIONS,
   MICROSOFT_SCOPE,
+  scopeWithin,
   wholeMinuteOf,
   type CloudDrive,
   type CloudDriveFetch,

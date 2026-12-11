@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "hks",
+  "profil": "hks-medicinski-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "hks-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/hks/drafts/hks-medicinski-specijalisticki.json",
+      "sha256": "30d6908ecf47c2781d2022e1335f9ea900d634fc3d3679cfb34309e0cc910c54"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+      "sha256": "22fdb1fa4a4373a5f35a5937b98a1c77217d4134496a663b13d57d995efc8e7a",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "hks-medicinski-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Book Antiqua"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "str. 4"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tip pisma (Font): Book Antiqua",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "str. 4",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [11],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "str. 4"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma (Font size): 11",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "str. 4",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "str. 4"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored (Line spacing): 1,5 redak (1,5 lines)",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "str. 4",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "str. 4"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje (Alignment): obostrano (Justified)",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "str. 4",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "str. 4"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijevi rub (Margin – left): 2,5 cm • Desni rub (Margin – right): 2,5 cm • Gornji rub (Margin – top): 2,5 cm (do teksta, zaglavlje unutar 2,5 cm) • Donji rub (Margin – bottom): 2,5 cm",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "str. 4",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "str. 4"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U radu se broje (numeriraju) sve stranice počevši od Uvoda do kraja rada. Uvezani privici se ne broje. Broj stranice se piše u donjem desnom kutu stranice, Slika 8.",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "str. 4",
+      "scored": true
+    }
+  ]
+}

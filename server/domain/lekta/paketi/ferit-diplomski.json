@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ferit",
+  "profil": "ferit-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ferit-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ferit/drafts/ferit-diplomski.json",
+      "sha256": "33ec8238aa080b7d75c9b08348341fd363c2548a36e5a8c59b17a86c73fc925d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+      "sha256": "d596eb1f8605be080f3e722738852da5c059a780f2eaa1632242521894202dfb",
+      "sourceId": "ferit-upute-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ferit-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+        "lokator": "t. 2.1"
+      },
+      "ruleId": "ferit-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm).",
+      "sourceId": "ferit-upute-diplomski",
+      "sourcePage": "t. 2.1",
+      "scored": true
+    },
+    {
+      "id": "ferit-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-upute-diplomski",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-upute-diplomski",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-upute-diplomski",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
+      "sourceId": "ferit-upute-diplomski",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    }
+  ]
+}

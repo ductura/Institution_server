@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-povum-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-povum-diplomski.json",
+      "sha256": "67cf9885a790e637ed3042458577cc5044bd16f8f9784c8ed8e266f2add813a9"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+      "sha256": "50c1ac2c1e8211bc91f6e7a29db4860031eb07c7bcab5775104d78294fbd0a3d",
+      "sourceId": "ffri-povum-upute-diplomski"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+      "sha256": "14a2c4b3bb48541e9573ca87532bfee262cf46ebb567891f39d9f4b9dc77bd24",
+      "sourceId": "ffri-pravilnik-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-povum-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad otisnut je racunalnim pisacem na papiru formata A4. Upotreba tipa slova Times New Roman, velicine 12 i proreda 1,5 u osnovnom tekstu... Poravnavanje teksta po obje margine (ukljucuje i osnovni tekst i biljeske).",
+      "sourceId": "ffri-povum-upute-diplomski",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Upotreba tipa slova Times New Roman, veličine 12 i proreda 1,5 u osnovnom tekstu završnog rada; [...] Poravnavanje teksta po obje margine (uključuje i osnovni tekst i bilješke)",
+      "sourceId": "ffri-povum-upute-diplomski",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad otisnut je racunalnim pisacem na papiru formata A4. Upotreba tipa slova Times New Roman, velicine 12 i proreda 1,5 u osnovnom tekstu... Poravnavanje teksta po obje margine (ukljucuje i osnovni tekst i biljeske).",
+      "sourceId": "ffri-povum-upute-diplomski",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11."
+      },
+      "ruleId": "ffri-povum-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad otisnut je na papiru A4 formata (210 x 297 mm).",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11.",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Upotreba tipa slova Times New Roman, veličine 12 i proreda 1,5 u osnovnom tekstu završnog rada; [...] Poravnavanje teksta po obje margine (uključuje i osnovni tekst i bilješke)",
+      "sourceId": "ffri-povum-upute-diplomski",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Upotreba tipa slova Times New Roman, veličine 12 i proreda 1,5 u osnovnom tekstu završnog rada; Upotreba tipa slova Times New Roman, veličine 10 i proreda 1 u tekstu bilješki",
+      "sourceId": "ffri-povum-upute-diplomski",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "lokator": "str. 2, odjeljak o izgledu diplomskog rada"
+      },
+      "ruleId": "ffri-povum-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Numeracija stranica stavlja se u donji desni kut, stranice se numeriraju od uvoda do kraja rada;",
+      "sourceId": "ffri-povum-upute-diplomski",
+      "sourcePage": "str. 2, odjeljak o izgledu diplomskog rada",
+      "scored": false
+    }
+  ]
+}

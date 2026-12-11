@@ -1,0 +1,88 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "mef-doctoral",
+  "fakultet": "mef",
+  "razina": "doctoral",
+  "vrstaRada": "doktorski",
+  "naziv": "Medicinski fakultet: doktorski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://mef.unizg.hr/app/uploads/2022/06/NAPUTCI-ZA-TEHNICKU-OBRADU-DOKTORSKOG-RADA-3-6-2022-korekcije.docx",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "Sveučilište u Zagrebu"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "Medicinski fakultet"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Arial",
+      "sizePt": 18,
+      "label": "Ime i prezime autora"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "font": "Arial",
+      "sizePt": 20,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "font": "Arial",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "Doktorski rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Mjesto i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",
+      "sha256": "8cad70ffeb947004dab365200762be290a065d2d4b3337226f745b6bbd056303",
+      "sourceId": "mef-naputci-tehnicka-obrada-doktorski-2022"
+    }
+  ],
+  "lokator": "mef-doctoral"
+}

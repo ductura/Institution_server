@@ -1,0 +1,117 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "biotech-final",
+  "fakultet": "biotech",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet biotehnologije i razvoja lijekova, Rijeka: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://biotech.uniri.hr/files/Studenti/Upute_Zavrsni_Diplomski_10_04.pdf",
+  "sourcePage": 18,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Verdana",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U RIJECI"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "uppercase": true,
+      "fixedText": "ODJEL ZA BIOTEHNOLOGIJU"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Verdana",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "Preddiplomski sveučilišni studij"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Verdana",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "\"Biotehnologija i istraživanje lijekova\""
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "label": "Ime i prezime studenta/ice"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Verdana",
+      "sizePt": 12,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Verdana",
+      "sizePt": 12,
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Verdana",
+      "sizePt": 12,
+      "label": "Rijeka, godina"
+    },
+    {
+      "role": "mentor",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "label": "Mentor rada: akademska titula, ime i prezime mentora"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/biotech/biotech.pdf",
+      "sha256": "e5182e75a4ad34c462456a25dac9548348a75793ca2feeb7d7202736c7d23dd1",
+      "sourceId": "biotech-upute-radovi"
+    }
+  ],
+  "lokator": "biotech-final"
+}

@@ -1,0 +1,112 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "kifst",
+  "profil": "kifst-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kifst/drafts/kifst-doktorski.json",
+      "sha256": "0f75c431f2884dc09c13adb2dab50f8bc8fc564dc0532950fcfd9ad57bf43e25"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/kifst/kifst-upute-doktorska-disertacija.docx",
+      "sha256": "65e640df80fb6ad26b39ffe7ab89e04f263f08aede48b2ad07dd88cdd03f73a9",
+      "sourceId": "kifst-upute-doktorska-disertacija"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kifst-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-doktorska-disertacija.docx",
+        "lokator": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)"
+      },
+      "ruleId": "kifst-doktorski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font- tekst : Times New Roman 12 pt",
+      "sourceId": "kifst-upute-doktorska-disertacija",
+      "sourcePage": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)",
+      "scored": true
+    },
+    {
+      "id": "kifst-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-doktorska-disertacija.docx",
+        "lokator": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)"
+      },
+      "ruleId": "kifst-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font- tekst : Times New Roman 12 pt",
+      "sourceId": "kifst-upute-doktorska-disertacija",
+      "sourcePage": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)",
+      "scored": true
+    },
+    {
+      "id": "kifst-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-doktorska-disertacija.docx",
+        "lokator": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)"
+      },
+      "ruleId": "kifst-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblikovanje teksta - koristiti prored 1,5",
+      "sourceId": "kifst-upute-doktorska-disertacija",
+      "sourcePage": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)",
+      "scored": true
+    },
+    {
+      "id": "kifst-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-doktorska-disertacija.docx",
+        "lokator": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)"
+      },
+      "ruleId": "kifst-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm",
+      "sourceId": "kifst-upute-doktorska-disertacija",
+      "sourcePage": "odjeljak 'Izgled doktorske disertacije' (Upute za izradu doktorske disertacije)",
+      "scored": true
+    }
+  ]
+}

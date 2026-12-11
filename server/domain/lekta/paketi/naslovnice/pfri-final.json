@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "pfri-final",
+  "fakultet": "pfri",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Pomorski fakultet u Rijeci: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.pfri.uniri.hr/web/hr/dokumenti/Upute.za.izradu.zavrsnog.rada.PFRI.26.3.2025.pdf",
+  "sourcePage": 12,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U RIJECI"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "POMORSKI FAKULTET"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada na hrvatskom jeziku"
+    },
+    {
+      "role": "subtitle",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada na engleskom jeziku"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "ZAVRŠNI RAD"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "BACHELOR THESIS"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Mentor/komentor"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Student/studentica"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Studijski program"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Rijeka, mjesec i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+      "sha256": "2b6ab8d65a527cce5338a9bdc26ab6b7c104027d74ffb86dedafafccdef25859",
+      "sourceId": "pfri-upute-zavrsni-2025"
+    }
+  ],
+  "lokator": "pfri-final"
+}

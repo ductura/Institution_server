@@ -1,0 +1,245 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-psihologija-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-psihologija-zavrsni.json",
+      "sha256": "59ee0ba6492ef1654c63b49c2217610fedf37e6d36066dafe4318a0f20f1ee97"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+      "sha256": "e5303b61dcbb0307882e1e33981b096cd6c843b8b9b713eaba6d614d6c16d53a",
+      "sourceId": "unizd-psihologija-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-psihologija-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice je A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 30 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman, veličine 12pt uz prored 1,5.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice je A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 30 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman, veličine 12pt uz prored 1,5.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice je A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 30 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman, veličine 12pt uz prored 1,5.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice je A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 30 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman, veličine 12pt uz prored 1,5.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice je A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 30 mm, desna 25 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman, veličine 12pt uz prored 1,5.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (20-30 str.)",
+      "vrijednost": {
+        "min": 20,
+        "max": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Upute, opseg"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (20-30 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad treba imati najmanje 20 i najviše 30 stranica.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Upute, opseg",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Upute, citiranje"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Formalno uređenje teksta treba biti sukladno APA standardima (standardi za pisanje znanstvenih radova American Psychological Association).",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Upute, citiranje",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature (APA)",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "hangingIndentCm": 1.25
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "str. 5 (odjeljak 4. Navodjenje literature, Literatura na kraju teksta)"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature (APA)",
+      "category": "citation",
+      "quote": "Redoslijed referenci treba pisati abecednim redom bez rednih brojeva, prema prezimenu prvog autora. Drugi, treći itd. red reference se uvlači 1.25 cm (jedan tab, vidjeti ispod).",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "str. 5 (odjeljak 4. Navodjenje literature, Literatura na kraju teksta)",
+      "scored": false
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Citiranje autor-godina (APA)",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "str. 4 (odjeljak 4. Navodjenje literature, Literatura u tekstu)"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Citiranje autor-godina (APA)",
+      "category": "citation",
+      "quote": "U tekstu, reference se navode u zagradama, primjerice: (Jones, 2000; Buss i Schmitt, 2002). ... Ukoliko se iz nekog objavljenog izvora doslovno prepisuje dio teksta (citat) onda taj citat treba staviti u navodnike i napisati na kojoj stranici izvornika se nalazi.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "str. 4 (odjeljak 4. Navodjenje literature, Literatura u tekstu)",
+      "scored": false
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": {
+        "frontMatter": {
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "str. 2 (odjeljak 2. Izgled zavrsnog rada)"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "Naslovna stranica i stranica na kojoj se nalazi sadržaj nisu numerirane. Ostale su stranice označene rednim brojem koji se nalazi u sredini na dnu stranice.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "str. 2 (odjeljak 2. Izgled zavrsnog rada)",
+      "scored": false
+    }
+  ]
+}

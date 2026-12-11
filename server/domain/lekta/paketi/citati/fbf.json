@@ -1,0 +1,73 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/fbf.json",
+      "sha256": "dfa9376b0d620b05ff9e0a93ffa8d2c48ea6ad001f19e9aed46976ddcad3bfe6"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "fbf",
+  "fakultet": "fbf",
+  "stil": "fbf",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Vancouver numeričko (službene upute FBF)",
+  "sourceId": "fbf-upute-spec-2014",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "plain-compact",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": 6,
+    "etAlKeep": 3,
+    "etAlJoiner": ", ",
+    "etAlText": "i sur."
+  },
+  "uTekstu": {
+    "nacin": "paren-number"
+  },
+  "numeriranje": {
+    "referenceMarker": "({n})"
+  },
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}. {title}. {container} {year};{volume}:{pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}. {title}. U: {editor}, ur. {container}. {publisher}, {year};{pages}.",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "publisher", "year", "pages"]
+    },
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}. {title}.[[ {place}:]] {publisher}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}. {title}.[[ {container}.]] Dostupno na: {url} (pristupljeno {accessed}).",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}. {title} (diplomski rad).[[ {place}:]] {institution}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/fbf.json"
+}

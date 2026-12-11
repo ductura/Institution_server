@@ -1,0 +1,81 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-francuski-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-francuski-diplomski.json",
+      "sha256": "a8ed44c24f706714e64e9fd47624153aa3c24cecde28732ddacd95eaacf1ef39"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+      "sha256": "dccc83080fcf15214f62b579113b5e386ce5b5c04c57547e0c0172d5039327fd",
+      "sourceId": "unizd-francuski-upute-2018"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-francuski-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+        "lokator": "Odjeljak III"
+      },
+      "ruleId": "unizd-francuski-diplomski--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Preporuceni font je Times New Roman, velicina slova glavnoga teksta 12 tocaka, velicina biljezaka 10 tocaka, prored 1.5.",
+      "sourceId": "unizd-francuski-upute-2018",
+      "sourcePage": "Odjeljak III"
+    },
+    {
+      "id": "unizd-francuski-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+        "lokator": "Odjeljak III"
+      },
+      "ruleId": "unizd-francuski-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Preporuceni font je Times New Roman, velicina slova glavnoga teksta 12 tocaka, velicina biljezaka 10 tocaka, prored 1.5.",
+      "sourceId": "unizd-francuski-upute-2018",
+      "sourcePage": "Odjeljak III"
+    },
+    {
+      "id": "unizd-francuski-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+        "lokator": "Odjeljak III"
+      },
+      "ruleId": "unizd-francuski-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Preporuceni font je Times New Roman, velicina slova glavnoga teksta 12 tocaka, velicina biljezaka 10 tocaka, prored 1.5.",
+      "sourceId": "unizd-francuski-upute-2018",
+      "sourcePage": "Odjeljak III"
+    }
+  ]
+}

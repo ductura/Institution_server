@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fizos",
+  "profil": "fizos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fizos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fizos/drafts/fizos-diplomski.json",
+      "sha256": "6a6262539f7694d5e1712e92ede00bb7fb0cd178423f7e009cfb5dbc003879b8"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+      "sha256": "d28861ec52fa0f83c4ba6e9716b07e0ff614aa37659cbb328aaa8c78378f424f",
+      "sourceId": "fizos-opce-upute-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fizos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "fizos-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-opce-upute-diplomski",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "fizos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-opce-upute-diplomski",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "fizos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-opce-upute-diplomski",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "fizos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-opce-upute-diplomski",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "fizos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-opce-upute-diplomski",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (donji desni kut)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "fizos-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica (donji desni kut)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-opce-upute-diplomski",
+      "sourcePage": "str. 1",
+      "scored": true
+    }
+  ]
+}

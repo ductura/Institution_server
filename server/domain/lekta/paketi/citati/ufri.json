@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/ufri.json",
+      "sha256": "da5a78dbf63bfa7405a3bdfc4a5eb028664f03fec13e127bc21c4233f056f6ee"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "ufri",
+  "fakultet": "ufri",
+  "stil": "ufri",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Autor-godina (službene upute UFRI, diplomski rad)",
+  "sourceId": "ufri-upute-diplomski-2024",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-compact",
+    "separator": ", ",
+    "finalJoiner": " i "
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}). {title}. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "place", "publisher"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}). {title}. U {editor} (ur.), {container}[[ (str. {pages})]]. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}). {title}. {container}.[[ Pribavljeno {accessed}, sa {url}]]",
+      "obaveznaPolja": ["authors", "year", "title", "container"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors} ({year}). ]]{title}. Pribavljeno {accessed}, sa {url}",
+      "obaveznaPolja": ["title", "accessed", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}). {title}. {place}: {institution}.",
+      "obaveznaPolja": ["authors", "year", "title", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({year}). {container}[[, {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/ufri.json"
+}

@@ -1,0 +1,139 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "foozos",
+  "profil": "foozos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "foozos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/foozos/drafts/foozos-diplomski.json",
+      "sha256": "7c79f88e00b2943f8b489ffe952d738b32b83b4fc915d16b5dc08fd7113f10f1"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+      "sha256": "4807bc1444338745744004dc0411fd34e9010c0e1333e7d4ba24fe5f7ac343a3",
+      "sourceId": "foozos-smjernice-s-empirijskim"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "foozos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka, vidi napomenu o tenziji)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+      },
+      "ruleId": "foozos-diplomski--font",
+      "checkId": "font",
+      "label": "Font (preporuka, vidi napomenu o tenziji)",
+      "category": "format",
+      "quote": "Velicina je stranice A4. Tekst se pise racunalom u slovopisu \"Times New Roman\", stil slovopisa \"obican\", velicine 12., proreda 1,5 retka, poravnanje \"obostrano\". [Napomena: Pravilnik Cl.4(2) ove Smjernice naziva \"preporucenim\", dok Cl.16 iste Smjernice proglasava \"sastavnim dijelom\" Pravilnika - tenzija nerazrijesena, entries stoga ADVISORY.]",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+    },
+    {
+      "id": "foozos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+      },
+      "ruleId": "foozos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Velicina je stranice A4. Tekst se pise racunalom u slovopisu \"Times New Roman\", stil slovopisa \"obican\", velicine 12., proreda 1,5 retka, poravnanje \"obostrano\". [Napomena: Pravilnik Cl.4(2) ove Smjernice naziva \"preporucenim\", dok Cl.16 iste Smjernice proglasava \"sastavnim dijelom\" Pravilnika - tenzija nerazrijesena, entries stoga ADVISORY.]",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+    },
+    {
+      "id": "foozos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+      },
+      "ruleId": "foozos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Velicina je stranice A4. Tekst se pise racunalom u slovopisu \"Times New Roman\", stil slovopisa \"obican\", velicine 12., proreda 1,5 retka, poravnanje \"obostrano\". [Napomena: Pravilnik Cl.4(2) ove Smjernice naziva \"preporucenim\", dok Cl.16 iste Smjernice proglasava \"sastavnim dijelom\" Pravilnika - tenzija nerazrijesena, entries stoga ADVISORY.]",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+    },
+    {
+      "id": "foozos-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje (preporuka)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+      },
+      "ruleId": "foozos-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje (preporuka)",
+      "category": "format",
+      "quote": "Velicina je stranice A4. Tekst se pise racunalom u slovopisu \"Times New Roman\", stil slovopisa \"obican\", velicine 12., proreda 1,5 retka, poravnanje \"obostrano\". [Napomena: Pravilnik Cl.4(2) ove Smjernice naziva \"preporucenim\", dok Cl.16 iste Smjernice proglasava \"sastavnim dijelom\" Pravilnika - tenzija nerazrijesena, entries stoga ADVISORY.]",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
+    },
+    {
+      "id": "foozos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "foozos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Veličina je stranice A4.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "PDF str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "foozos-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Svaku stranicu treba numerirati na način da se stranice do Uvoda numeriraju rimskim brojevima, a stranice od Uvoda pa nadalje arapskim brojevima.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "PDF str. 9",
+      "scored": true
+    }
+  ]
+}

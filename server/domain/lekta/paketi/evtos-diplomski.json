@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "evtos",
   "profil": "evtos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/evtos/drafts/evtos-diplomski.json",
       "sha256": "30c55ece8030b85461fe1f95444b1de59c818d68480c9ba3d47cb799c5b37a3a"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",

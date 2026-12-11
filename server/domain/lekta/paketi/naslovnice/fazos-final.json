@@ -1,0 +1,100 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fazos-final",
+  "fakultet": "fazos",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet agrobiotehnickih znanosti Osijek: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.fazos.unios.hr/storage/Dokumenti/upute/Upute%20za%20izradu%20zavr%C5%A1nog%20rada_4.8.2024.pdf",
+  "sourcePage": 14,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE JOSIPA JURJA STROSSMAYERA U OSIJEKU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "FAKULTET AGROBIOTEHNIČKIH ZNANOSTI OSIJEK"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Naziv studija i modula"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Mjesto i godina (npr. Osijek, 2026.)"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+      "sha256": "eb5b2331f173ba14ea3ca5472200945cdd8a38d503e15669048ea7e3d41b9779",
+      "sourceId": "fazos-upute-zavrsni-2024"
+    }
+  ],
+  "lokator": "fazos-final"
+}

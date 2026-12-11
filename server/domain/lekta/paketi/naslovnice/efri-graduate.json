@@ -1,0 +1,105 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "efri-graduate",
+  "fakultet": "efri",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Ekonomski fakultet u Rijeci: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://arhiva.efri.uniri.hr/upload/Pravilnik_o_diplomskom_radu_na_sveucili%C5%A1nom_diplomskom_i_integriranom_studiju_Ekonomskog_fakulteta_Sveucili%C5%A1ta_u_Rijeci.pdf",
+  "sourcePage": 10,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U RIJECI"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "uppercase": true,
+      "fixedText": "EKONOMSKI FAKULTET"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "uppercase": true,
+      "label": "Naslov diplomskog rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "uppercase": true,
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "left",
+      "label": "Mentor:"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "left",
+      "label": "Komentor: (ukoliko ga ima)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "left",
+      "label": "Student: Ime i prezime"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "left",
+      "label": "Studijski smjer:"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "label": "Rijeka, datum (mjesec i godina)"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+      "sha256": "192ca2724fb11f1fd4778b27f1245883fc74ded0dae2e0887a35b921688f4825",
+      "sourceId": "efri-pravilnik-diplomski-2014"
+    }
+  ],
+  "lokator": "efri-graduate"
+}

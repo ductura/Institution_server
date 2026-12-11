@@ -1,0 +1,195 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuv",
+  "profil": "vuv-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vuv-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuv/drafts/vuv-diplomski.json",
+      "sha256": "10ab9562213ea7e759ce0f55a3fdefaec535c5be90fb4dcdb81d962c9bf02295"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuv/vuv.pdf",
+      "sha256": "82e65a3cb997f8c89e5451ec7f81b55a84a8f8990c394e0fdc110c1bb9c55a88",
+      "sourceId": "vuv-upute-radovi-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuv-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 Osnovni parametri"
+      },
+      "ruleId": "vuv-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir; margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane; prored: - 1,5 u glavnom dijelu teksta; vrsta slova: Times New Roman; veličina slova: - font 12 u tekstu, - font 10 u fusnotama; poravnanje reda (margine): obostrano.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 Osnovni parametri",
+      "scored": true
+    },
+    {
+      "id": "vuv-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 Osnovni parametri"
+      },
+      "ruleId": "vuv-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir; margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane; prored: - 1,5 u glavnom dijelu teksta; vrsta slova: Times New Roman; veličina slova: - font 12 u tekstu, - font 10 u fusnotama; poravnanje reda (margine): obostrano.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 Osnovni parametri",
+      "scored": true
+    },
+    {
+      "id": "vuv-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 Osnovni parametri"
+      },
+      "ruleId": "vuv-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir; margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane; prored: - 1,5 u glavnom dijelu teksta; vrsta slova: Times New Roman; veličina slova: - font 12 u tekstu, - font 10 u fusnotama; poravnanje reda (margine): obostrano.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 Osnovni parametri",
+      "scored": true
+    },
+    {
+      "id": "vuv-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 Osnovni parametri"
+      },
+      "ruleId": "vuv-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir; margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane; prored: - 1,5 u glavnom dijelu teksta; vrsta slova: Times New Roman; veličina slova: - font 12 u tekstu, - font 10 u fusnotama; poravnanje reda (margine): obostrano.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 Osnovni parametri",
+      "scored": true
+    },
+    {
+      "id": "vuv-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 Osnovni parametri"
+      },
+      "ruleId": "vuv-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir; margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane; prored: - 1,5 u glavnom dijelu teksta; vrsta slova: Times New Roman; veličina slova: - font 12 u tekstu, - font 10 u fusnotama; poravnanje reda (margine): obostrano.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 Osnovni parametri",
+      "scored": true
+    },
+    {
+      "id": "vuv-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 Osnovni parametri"
+      },
+      "ruleId": "vuv-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir; margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane; prored: - 1,5 u glavnom dijelu teksta; vrsta slova: Times New Roman; veličina slova: - font 12 u tekstu, - font 10 u fusnotama; poravnanje reda (margine): obostrano.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 Osnovni parametri",
+      "scored": true
+    },
+    {
+      "id": "vuv-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova fusnote",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 Osnovni parametri"
+      },
+      "ruleId": "vuv-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova fusnote",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir; margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane; prored: - 1,5 u glavnom dijelu teksta; vrsta slova: Times New Roman; veličina slova: - font 12 u tekstu, - font 10 u fusnotama; poravnanje reda (margine): obostrano.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 Osnovni parametri",
+      "scored": true
+    },
+    {
+      "id": "vuv-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (35-60 str.)",
+      "vrijednost": {
+        "min": 35,
+        "max": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Upute, 2.1 opseg"
+      },
+      "ruleId": "vuv-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (35-60 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "opseg rada (ne računajući naslovnu stranicu, sadržaj i priloge): prijediplomski studij - između 20-35 stranica, diplomski studij - između 35-60 stranica.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Upute, 2.1 opseg",
+      "scored": true
+    }
+  ]
+}

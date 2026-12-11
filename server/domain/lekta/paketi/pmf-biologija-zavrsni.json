@@ -1,0 +1,175 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-biologija-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf-biologija-zavrsni.json",
+      "sha256": "fb63fe3a4b58d92cc09cef89514f6462ee3b039c96bf68c70387f12b1c67c20f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+      "sha256": "a2ce39b5218e4b1d4c8575b47bd059a15734db3122f6cca7cee91b4fd5b51885",
+      "sourceId": "pmf-biol-upute-zavrsni-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-biologija-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
+      },
+      "ruleId": "pmf-biologija-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format tiska završnih radova je A4 (210 X 297 mm), uz prored 1,5 te veličinu slova u tekstu 11 ili 12 pt",
+      "sourceId": "pmf-biol-upute-zavrsni-2024",
+      "sourcePage": "PDF str. 2, odjeljak 2. Izrada završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
+      },
+      "ruleId": "pmf-biologija-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format tiska završnih radova je A4 (210 X 297 mm), uz prored 1,5 te veličinu slova u tekstu 11 ili 12 pt",
+      "sourceId": "pmf-biol-upute-zavrsni-2024",
+      "sourcePage": "PDF str. 2, odjeljak 2. Izrada završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [11, 12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
+      },
+      "ruleId": "pmf-biologija-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format tiska završnih radova je A4 (210 X 297 mm), uz prored 1,5 te veličinu slova u tekstu 11 ili 12 pt",
+      "sourceId": "pmf-biol-upute-zavrsni-2024",
+      "sourcePage": "PDF str. 2, odjeljak 2. Izrada završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
+      },
+      "ruleId": "pmf-biologija-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "pmf-biol-upute-zavrsni-2024",
+      "sourcePage": "PDF str. 2, odjeljak 2. Izrada završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
+      },
+      "ruleId": "pmf-biologija-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "pmf-biol-upute-zavrsni-2024",
+      "sourcePage": "PDF str. 2, odjeljak 2. Izrada završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Početak numeriranja stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
+      },
+      "ruleId": "pmf-biologija-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Početak numeriranja stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica započinje na prvoj stranici Uvoda završnog rada, a numeriraju se sve stranice (s tekstom, slikama, tablicama).",
+      "sourceId": "pmf-biol-upute-zavrsni-2024",
+      "sourcePage": "PDF str. 2, odjeljak 2. Izrada završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada u stranicama",
+      "vrijednost": {
+        "min": 15,
+        "max": 35
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
+      },
+      "ruleId": "pmf-biologija-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada u stranicama",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad mora imati najmanje 15, a najviše 35 numeriranih stranica.",
+      "sourceId": "pmf-biol-upute-zavrsni-2024",
+      "sourcePage": "PDF str. 2, odjeljak 2. Izrada završnog rada",
+      "scored": true
+    }
+  ]
+}

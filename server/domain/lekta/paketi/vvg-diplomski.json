@@ -1,0 +1,92 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vvg",
+  "profil": "vvg-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vvg",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vvg/drafts/vvg-diplomski.json",
+      "sha256": "1908c3e28b95cb336bf1272d789ad16b553990c790bab8cee06dc850cf717e62"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vvg/vvg.pdf",
+      "sha256": "5d7e28333d8ccc8b497387ef98b0f340f9e862d58dd65142042d240e78f41a6d",
+      "sourceId": "vvg-upute-radovi-2013"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vvg-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "Upute, oblikovanje rada"
+      },
+      "ruleId": "vvg-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba ispisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "vvg-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "Upute, oblikovanje rada"
+      },
+      "ruleId": "vvg-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba ispisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "vvg-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numericki, uglate zagrade)",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "Upute, citiranje"
+      },
+      "ruleId": "vvg-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numericki, uglate zagrade)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Citiranje dijela teksta iz literature u popisu, označava se na kraju citata rednim brojem literature iz popisa u uglatim zagradama.",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "Upute, citiranje",
+      "scored": true
+    }
+  ]
+}

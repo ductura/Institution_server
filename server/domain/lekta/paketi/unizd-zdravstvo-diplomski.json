@@ -1,0 +1,87 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-zdravstvo-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-zdravstvo-diplomski.json",
+      "sha256": "7295db597ae03215e96b59be8e5fab938bf1e0f86c617e56d34adca23d59ca75"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+      "sha256": "bd347a3d71d63b4d5de80c725bb086e2afcc9e20338b500a3fc8a3fe0b3178b1",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-zdravstvo-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Clanak 7 + Prilog 4"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad, bez priloga, treba sadrzavati najmanje 20 kartica ispisanih fontom Times New Roman 12 Pt. Diplomski rad treba biti oblikovan prema uputama u Prilogu 4: format papira je A4.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Clanak 7 + Prilog 4",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Clanak 7 + Prilog 4"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad, bez priloga, treba sadrzavati najmanje 20 kartica ispisanih fontom Times New Roman 12 Pt. Diplomski rad treba biti oblikovan prema uputama u Prilogu 4: format papira je A4.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Clanak 7 + Prilog 4",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Clanak 7 + Prilog 4"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad, bez priloga, treba sadrzavati najmanje 20 kartica ispisanih fontom Times New Roman 12 Pt. Diplomski rad treba biti oblikovan prema uputama u Prilogu 4: format papira je A4.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Clanak 7 + Prilog 4",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-geologija-graduate",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pmf-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf-geologija-graduate.json",
+      "sha256": "5bc44335b68fc6865be2bc3e6813f125384d964116281011e02b5aa36ae1a953"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+      "sha256": "5ca42167f80ca3f7f1a02468152774efa4000a6565870ad6798f478c995a9dfa",
+      "sourceId": "pmf-geol-upute-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-geologija-graduate--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "odjeljak 1. Uvod"
+      },
+      "ruleId": "pmf-geologija-graduate--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri pisanju teksta koristite font Times New Roman, velicine 12 te prored 1,5.",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "odjeljak 1. Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "odjeljak 1. Uvod"
+      },
+      "ruleId": "pmf-geologija-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri pisanju teksta koristite font Times New Roman, velicine 12 te prored 1,5.",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "odjeljak 1. Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "odjeljak 1. Uvod"
+      },
+      "ruleId": "pmf-geologija-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri pisanju teksta koristite font Times New Roman, velicine 12 te prored 1,5.",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "odjeljak 1. Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-graduate--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "odjeljak Sadrzaj (Pocetne stranice)"
+      },
+      "ruleId": "pmf-geologija-graduate--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve stranice do Uvoda, osim korica, numeriraju se rimskim brojevima",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "odjeljak Sadrzaj (Pocetne stranice)",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-graduate--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "odjeljak Sadrzaj"
+      },
+      "ruleId": "pmf-geologija-graduate--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Po zavrsetku rada treba (automatski) stvoriti sadrzaj.",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "odjeljak Sadrzaj",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Preporucena kompozicija diplomskog rada",
+      "vrijednost": [
+        "uvod",
+        "pregled dosadasnjih istrazivanja",
+        "materijali i metode istrazivanja",
+        "rezultati",
+        "rasprava",
+        "zakljucci",
+        "literatura"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "odjeljak 1. Uvod"
+      },
+      "ruleId": "pmf-geologija-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Preporucena kompozicija diplomskog rada",
+      "category": "structure",
+      "quote": "Kompozicija diplomskog rada (navedena poglavlja i njihov naziv) preporucena u",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "odjeljak 1. Uvod"
+    },
+    {
+      "id": "pmf-geologija-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "odjeljak 1. Uvod (Reference)"
+      },
+      "ruleId": "pmf-geologija-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina)",
+      "category": "citation",
+      "quote": "Reference u tekstu se pisu na jedan od dva nacina",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "odjeljak 1. Uvod (Reference)"
+    }
+  ]
+}

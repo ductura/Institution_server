@@ -1,0 +1,122 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unidu",
+  "profil": "unidu-sestrinstvo-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unidu-povijest-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unidu/drafts/unidu-sestrinstvo-zavrsni.json",
+      "sha256": "27aec796c39c1721f05438fbd021ee9c00a77625169a23b9d7641b2c58882f8e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+      "sha256": "50853e52e68b8e3d18129054f2b4c376b925b64e91576f0c3e1f76a6377b6c2c",
+      "sourceId": "unidu-sestrinstvo-preporuke"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unidu-sestrinstvo-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+      },
+      "ruleId": "unidu-sestrinstvo-zavrsni--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise velicinom slova 12, dok naslovi i podnaslovi mogu biti veci 14 do 16, prored 1,5. Margine rada trebaju iznositi 2.5 cm. Vrsta slova (fonta) moze biti Times New Roman ili Ariel [sic]. Tekst treba biti formatiran u blok (justify).",
+      "sourceId": "unidu-sestrinstvo-preporuke",
+      "sourcePage": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+    },
+    {
+      "id": "unidu-sestrinstvo-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+      },
+      "ruleId": "unidu-sestrinstvo-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise velicinom slova 12, dok naslovi i podnaslovi mogu biti veci 14 do 16, prored 1,5. Margine rada trebaju iznositi 2.5 cm. Vrsta slova (fonta) moze biti Times New Roman ili Ariel [sic]. Tekst treba biti formatiran u blok (justify).",
+      "sourceId": "unidu-sestrinstvo-preporuke",
+      "sourcePage": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+    },
+    {
+      "id": "unidu-sestrinstvo-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+      },
+      "ruleId": "unidu-sestrinstvo-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise velicinom slova 12, dok naslovi i podnaslovi mogu biti veci 14 do 16, prored 1,5. Margine rada trebaju iznositi 2.5 cm. Vrsta slova (fonta) moze biti Times New Roman ili Ariel [sic]. Tekst treba biti formatiran u blok (justify).",
+      "sourceId": "unidu-sestrinstvo-preporuke",
+      "sourcePage": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+    },
+    {
+      "id": "unidu-sestrinstvo-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (preporuka)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+      },
+      "ruleId": "unidu-sestrinstvo-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise velicinom slova 12, dok naslovi i podnaslovi mogu biti veci 14 do 16, prored 1,5. Margine rada trebaju iznositi 2.5 cm. Vrsta slova (fonta) moze biti Times New Roman ili Ariel [sic]. Tekst treba biti formatiran u blok (justify).",
+      "sourceId": "unidu-sestrinstvo-preporuke",
+      "sourcePage": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+    },
+    {
+      "id": "unidu-sestrinstvo-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje (preporuka)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+      },
+      "ruleId": "unidu-sestrinstvo-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise velicinom slova 12, dok naslovi i podnaslovi mogu biti veci 14 do 16, prored 1,5. Margine rada trebaju iznositi 2.5 cm. Vrsta slova (fonta) moze biti Times New Roman ili Ariel [sic]. Tekst treba biti formatiran u blok (justify).",
+      "sourceId": "unidu-sestrinstvo-preporuke",
+      "sourcePage": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/unipu-chicago-notes.json",
+      "sha256": "ec619fb23d086167398e982659ef3c927a86c66b006cb8a602b5f4143b998788"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "unipu-chicago-notes",
+  "fakultet": "fetpu",
+  "stil": "chicago-notes",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Chicago fusnotni stil (službene upute FET Pula)",
+  "sourceId": "fet-naputak-radovi",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "firstAuthorOnlyInverted": true,
+    "initials": "dotted-compact",
+    "separator": ", ",
+    "finalJoiner": " i ",
+    "etAlAfter": 3,
+    "etAlKeep": 1,
+    "etAlJoiner": " ",
+    "etAlText": "et al."
+  },
+  "uTekstu": {
+    "nacin": "note-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title}[[, {volume}. izdanje.]], {place}, {publisher}, {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, {place}, {publisher}, {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {title}, {container}[[, {volume}]][[ ({issue})]], {year}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "container", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}, {title}, {year}, {url}, (pristupljeno {accessed}).",
+      "obaveznaPolja": ["authors", "title", "year", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}[[, br. {issue}]], {year}.",
+      "obaveznaPolja": ["title", "container", "year"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/unipu-chicago-notes.json"
+}

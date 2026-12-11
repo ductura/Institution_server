@@ -1,0 +1,154 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pfri",
+  "profil": "pfri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pfri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pfri/drafts/pfri-diplomski.json",
+      "sha256": "d131c5fb2c2c9480f689a6f55e659bbf97e6e44c1bed8f13ec955f63eb97de7c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+      "sha256": "0af17e66e8e94799e830ab2583936afb4a5fa88da1fd4db51479616c2f2b8a1c",
+      "sourceId": "pfri-upute-diplomski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pfri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg diplomskog rada minimalno bi trebao iznositi 50 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešavana 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg diplomskog rada minimalno bi trebao iznositi 50 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešavana 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg diplomskog rada minimalno bi trebao iznositi 50 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešavana 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg diplomskog rada minimalno bi trebao iznositi 50 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešavana 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg diplomskog rada minimalno bi trebao iznositi 50 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešavana 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 50 str.)",
+      "vrijednost": {
+        "min": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 50 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg diplomskog rada minimalno bi trebao iznositi 50 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešavana 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    }
+  ]
+}

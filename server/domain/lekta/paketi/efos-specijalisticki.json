@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efos",
   "profil": "efos-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efos-specialist",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efos/drafts/efos-specijalisticki.json",
       "sha256": "68e6762d25e0d4a4e972b4c389b21c3a5c14d4f908117590766f31bcb288a13c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-etnologija-graduate",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffzg-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-etnologija-graduate.json",
       "sha256": "607a301e7763f88593512b36ddbd96a9fd09142c28b6cf1ff96f7cd48127e013"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-etnologija-diplomski-2019.pdf",

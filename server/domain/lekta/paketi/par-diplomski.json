@@ -1,0 +1,53 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "par",
+  "profil": "par-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/par/drafts/par-diplomski.json",
+      "sha256": "2a776e47a63e38651664c4e1e97735967b740176843961fd6daeaf2841057f45"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/par/par-pravilnik-2023.pdf",
+      "sha256": "4cdcd0c16988092d2247bbcb2b108f74e2aca6f32fbf182a486866aaed28fc39",
+      "sourceId": "par-pravilnik-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "par-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dio rada (izjava o akademskoj cestitosti)",
+      "vrijednost": [
+        {
+          "key": "declaration",
+          "label": "izjava o akademskoj cestitosti",
+          "terms": ["izjava o akademskoj cestitosti", "izjava o akademskoj čestitosti"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/par/par-pravilnik-2023.pdf",
+        "lokator": "Clanak 10 stavak 2 (str. 3)"
+      },
+      "ruleId": "par-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dio rada (izjava o akademskoj cestitosti)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Izjava o akademskoj čestitosti sastavni je dio završnog / diplomskog rada.",
+      "sourceId": "par-pravilnik-2023",
+      "sourcePage": "Clanak 10 stavak 2 (str. 3)",
+      "scored": true
+    }
+  ]
+}

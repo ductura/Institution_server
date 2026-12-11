@@ -82,7 +82,9 @@ SELECT bag_eq(
       WHERE schemaname = 'collaboration' AND tablename LIKE 'milestone\_version%' $$,
   $$ VALUES ('milestone_version', 'milestone_version_owner', '{ductus_identity}', 'ALL'),
             ('milestone_version_confirmation', 'milestone_version_confirmation_owner', '{ductus_identity}', 'ALL'),
-            ('milestone_version_share', 'milestone_version_share_owner', '{ductus_identity}', 'ALL') $$,
+            ('milestone_version_share', 'milestone_version_share_owner', '{ductus_identity}', 'ALL'),
+            -- PROC-DRIVE-SRV: the cloud source of a version, tested in 336-milestone-cloud-source.sql.
+            ('milestone_version_cloud_source', 'milestone_version_cloud_source_owner', '{ductus_identity}', 'ALL') $$,
   'each table has one policy, for its owner alone');
 SELECT is_empty(
   $$ SELECT r || ' ' || t || ' ' || p FROM unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) AS p

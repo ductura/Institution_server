@@ -333,4 +333,5 @@ export {
   createMilestoneVersionPostRoute,
   createMilestoneVersionRoutesFor,
   createMilestoneVersionShareRoute,
+  readVersion,
 } from "./milestone-versions.ts";

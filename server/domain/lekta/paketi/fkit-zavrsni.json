@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "fkit",
   "profil": "fkit-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fkit-final",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/fkit/drafts/fkit.json",
       "sha256": "00caffef4c743a8f5caf3eb79e026569c554c59b34130a9aed413d8e8a7314c4"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",

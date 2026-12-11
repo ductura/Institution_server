@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/ffzg-apa7.json",
+      "sha256": "7ac77f541a9acd5e7fb2ef2191b06c233b665021bfb37ed8875f1a83a314307a"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "ffzg-apa7",
+  "fakultet": "ffzg",
+  "stil": "apa7",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "APA stil (službene upute Odsjeka za psihologiju FFZG)",
+  "sourceId": "ffzg-psihologija-diplomski-2024",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/ffzg-apa7.json"
+}

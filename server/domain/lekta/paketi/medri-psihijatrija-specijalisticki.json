@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "medri",
+  "profil": "medri-psihijatrija-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/medri/drafts/medri-psihijatrija-specijalisticki.json",
+      "sha256": "2ae15a1287d281ead5d35be386e754fa84cdeefe60b87899b955cbe9fb85ce3f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/medri/medri-naputak-psihijatrija-2021.pdf",
+      "sha256": "1d09be4d6e0b5127db5a354590225be959ed45d3f7f01c2a668796cd81f1aafc",
+      "sourceId": "medri-naputak-psihijatrija-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "medri-psihijatrija-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-psihijatrija-2021.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "medri-psihijatrija-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut pisaćim strojem ili pisačem na papiru standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu.",
+      "sourceId": "medri-naputak-psihijatrija-2021",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "medri-psihijatrija-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-psihijatrija-2021.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "medri-psihijatrija-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut pisaćim strojem ili pisačem na papiru standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu.",
+      "sourceId": "medri-naputak-psihijatrija-2021",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "medri-psihijatrija-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 2,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-psihijatrija-2021.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "medri-psihijatrija-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut pisaćim strojem ili pisačem na papiru standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu.",
+      "sourceId": "medri-naputak-psihijatrija-2021",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "medri-psihijatrija-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [10, 11, 12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-psihijatrija-2021.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "medri-psihijatrija-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za ispis treba rabiti pismo veličine 10 do 12 tipografskih točaka čitljive vrste s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "medri-naputak-psihijatrija-2021",
+      "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "medri-psihijatrija-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-psihijatrija-2021.pdf",
+        "lokator": "str. 1"
+      },
+      "ruleId": "medri-psihijatrija-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve stranice moraju biti numerirane, tj. označene brojevima.",
+      "sourceId": "medri-naputak-psihijatrija-2021",
+      "sourcePage": "str. 1",
+      "scored": true
+    }
+  ]
+}

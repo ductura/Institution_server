@@ -1,0 +1,87 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "biotech",
+  "profil": "biotech-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "biotech-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/biotech/drafts/biotech-zavrsni.json",
+      "sha256": "d394ae72d1f383fe9fe1c1910b62e84e5f6afaaaecb8d5eaf0d62fd47b95bfe4"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/biotech/biotech.pdf",
+      "sha256": "e5182e75a4ad34c462456a25dac9548348a75793ca2feeb7d7202736c7d23dd1",
+      "sourceId": "biotech-upute-radovi"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "biotech-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Verdana"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "Postupak, 3.4 Jezik i graficki elementi"
+      },
+      "ruleId": "biotech-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za ispis rada treba koristiti pismo Verdana, veličine 12 tipografskih točaka, prored od 1,5, normalnu marginu s obaveznom potporom svih hrvatskih znakova. Stranice se numeriraju od prve stranice uvoda.",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "Postupak, 3.4 Jezik i graficki elementi",
+      "scored": true
+    },
+    {
+      "id": "biotech-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "Postupak, 3.4 Jezik i graficki elementi"
+      },
+      "ruleId": "biotech-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za ispis rada treba koristiti pismo Verdana, veličine 12 tipografskih točaka, prored od 1,5, normalnu marginu s obaveznom potporom svih hrvatskih znakova. Stranice se numeriraju od prve stranice uvoda.",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "Postupak, 3.4 Jezik i graficki elementi",
+      "scored": true
+    },
+    {
+      "id": "biotech-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "Postupak, 3.4 Jezik i graficki elementi"
+      },
+      "ruleId": "biotech-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za ispis rada treba koristiti pismo Verdana, veličine 12 tipografskih točaka, prored od 1,5, normalnu marginu s obaveznom potporom svih hrvatskih znakova. Stranice se numeriraju od prve stranice uvoda.",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "Postupak, 3.4 Jezik i graficki elementi",
+      "scored": true
+    }
+  ]
+}

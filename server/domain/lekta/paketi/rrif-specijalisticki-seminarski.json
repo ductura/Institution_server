@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "rrif",
+  "profil": "rrif-specijalisticki-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "rrif",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/rrif/drafts/rrif-specijalisticki-seminarski.json",
+      "sha256": "604625d3131b5534c78a3387ad99cf22cbc5777a64ebbc57f64083353a62977d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+      "sha256": "990e4558ec13237a4cc9fe2fc55879834725351498fa56b69b730403bcdee611",
+      "sourceId": "rrif-upute-seminarski-2017-09"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "rrif-specijalisticki-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font teksta treba biti Times New Roman, veličine 12.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font teksta treba biti Times New Roman, veličine 12.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "a tekst obostrano poravnati. Veličina proreda je 1,5.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "a tekst obostrano poravnati. Veličina proreda je 1,5.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova fusnote",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova fusnote",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Veličina slova za pisanje fusnota treba biti 10.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine su 3 cm sa lijeve i 2,5 cm sa desne strane, margine gore i dolje 2,5 cm.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice trebaju biti numerirane.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "te je potrebno koristiti automatsku izradu sadržaja (kazala).",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    }
+  ]
+}

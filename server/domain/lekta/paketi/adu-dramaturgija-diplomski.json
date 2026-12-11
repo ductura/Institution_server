@@ -1,0 +1,49 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "adu",
+  "profil": "adu-dramaturgija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "adu-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/adu/drafts/adu-dramaturgija-diplomski.json",
+      "sha256": "673e060d0251d55467fd2f9872e61fc22b877328ce7c1564210dcbba4d4925ee"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/adu/adu-pravilnik-dramaturgija-2024.docx",
+      "sha256": "3e568160f61f08abf96b550dd7d03ab79e67e757d1c626b82a387484b7f8f878",
+      "sourceId": "adu-pravilnik-dramaturgija-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "adu-dramaturgija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Autoreferencijalni tekst (min. 15 kartica)",
+      "vrijednost": {
+        "min": 15
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-dramaturgija-2024.docx",
+        "lokator": "cl. 4.3"
+      },
+      "ruleId": "adu-dramaturgija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Autoreferencijalni tekst (min. 15 kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "autoreferencijalni tekst slobodne forme (minimalnog opsega 15 kartica)",
+      "sourceId": "adu-pravilnik-dramaturgija-2024",
+      "sourcePage": "cl. 4.3",
+      "scored": false
+    }
+  ]
+}

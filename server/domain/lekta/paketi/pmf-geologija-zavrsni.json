@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-geologija-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf-geologija-zavrsni.json",
+      "sha256": "27853fcc780432790351fedc8f81fec0a30e86d098243c4ce3e64181ad1d9245"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+      "sha256": "cc43ac08aa0d46a195af63c1dfaeb7faa1ac7c64d63508fa8e973a920e9527a1",
+      "sourceId": "pmf-geol-seminar-iii-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-geologija-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Obitelj fonta",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "lokator": "PDF str. 5, odjeljak Uvod"
+      },
+      "ruleId": "pmf-geologija-zavrsni--font",
+      "checkId": "font",
+      "label": "Obitelj fonta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristiti Times New Roman, font 12, prored 1,5.",
+      "sourceId": "pmf-geol-seminar-iii-2024",
+      "sourcePage": "PDF str. 5, odjeljak Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "lokator": "PDF str. 5, odjeljak Uvod"
+      },
+      "ruleId": "pmf-geologija-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristiti Times New Roman, font 12, prored 1,5.",
+      "sourceId": "pmf-geol-seminar-iii-2024",
+      "sourcePage": "PDF str. 5, odjeljak Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "lokator": "PDF str. 5, odjeljak Uvod"
+      },
+      "ruleId": "pmf-geologija-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristiti Times New Roman, font 12, prored 1,5.",
+      "sourceId": "pmf-geol-seminar-iii-2024",
+      "sourcePage": "PDF str. 5, odjeljak Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Početak numeriranja stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "lokator": "PDF str. 5, odjeljak Uvod"
+      },
+      "ruleId": "pmf-geologija-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Početak numeriranja stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prva stranica Uvoda numerira se arapskim bojem 1.",
+      "sourceId": "pmf-geol-seminar-iii-2024",
+      "sourcePage": "PDF str. 5, odjeljak Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "lokator": "PDF str. 4, odjeljak Sadržaj"
+      },
+      "ruleId": "pmf-geologija-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice do Uvoda se numeriraju rimskim brojevima, no na prvu stranicu i stranicu sa zahvalama (ako je imate) ne pišete broj stranice, pa Temeljna dokumentacijska kartica ima numeraciju II odnosno III.",
+      "sourceId": "pmf-geol-seminar-iii-2024",
+      "sourcePage": "PDF str. 4, odjeljak Sadržaj",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-germanistika-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-germanistika-seminarski.json",
+      "sha256": "5731e3e2aa139d289957e44b3c9fc847970afc677eaa14b6bcf721c66141f24b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+      "sha256": "ed6e125afc5e09361c02188e6cf923a27314db94e7c96b6b788d09ef85a8abb8",
+      "sourceId": "ffri-germanistika-leitfaden-2018"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-germanistika-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova u bilješkama",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova u bilješkama",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica (dolje desno)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica (dolje desno)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2,
+        "right": 3,
+        "bottom": 2,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "PDF str. 20"
+      },
+      "ruleId": "ffri-germanistika-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "PDF str. 20",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fizri-final",
+  "fakultet": "fizri",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet za fiziku u Rijeci: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://phy.uniri.hr/files/nastava/zavrsni_i_diplomski_radovi/Pravilnik_o_diplomskom_i_zavrsnom_radu_FIZRI_procisceni_tekst_2023.pdf",
+  "sourcePage": 7,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Sveučilište",
+      "fixedText": "Sveučilište u Rijeci"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Fakultet",
+      "fixedText": "Fakultet za fiziku"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Naziv studija ili studijske grupe"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "label": "Ime i prezime kandidata"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Ime i prezime mentora"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Datum i mjesto"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fizri/fizri.pdf",
+      "sha256": "ef5ebc353a6db86a8770f32975e599cda1bb219aaf9103c183e68fcbc66c94bb",
+      "sourceId": "fizri-pravilnik-radovi-2023"
+    }
+  ],
+  "lokator": "fizri-final"
+}

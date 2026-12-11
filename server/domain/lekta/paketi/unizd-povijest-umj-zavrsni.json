@@ -1,0 +1,201 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-povijest-umj-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-povijest-umj-zavrsni.json",
+      "sha256": "89c683e1abc3ec90a264ee5e0b8cf42b3a000dea85d75b606a1179ac89c5cab2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+      "sha256": "27ff705e1b96ca518f15bf0cdb2b19c87b585a23788efb157415b7dc1c9c8ac6",
+      "sourceId": "unizd-povijest-umj-upute-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-povijest-umj-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeći način: pismo (font): Times New Roman, veličina 12; margine: lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm (to su automatski podešene vrijednosti u MS Word aplikaciji kod veličine papira A4); prored: 1,5; tekst pisati s obostranim poravnanjem („justify“).",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeći način: pismo (font): Times New Roman, veličina 12; margine: lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm (to su automatski podešene vrijednosti u MS Word aplikaciji kod veličine papira A4); prored: 1,5; tekst pisati s obostranim poravnanjem („justify“).",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeći način: pismo (font): Times New Roman, veličina 12; margine: lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm (to su automatski podešene vrijednosti u MS Word aplikaciji kod veličine papira A4); prored: 1,5; tekst pisati s obostranim poravnanjem („justify“).",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeći način: pismo (font): Times New Roman, veličina 12; margine: lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm (to su automatski podešene vrijednosti u MS Word aplikaciji kod veličine papira A4); prored: 1,5; tekst pisati s obostranim poravnanjem („justify“).",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeći način: pismo (font): Times New Roman, veličina 12; margine: lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm (to su automatski podešene vrijednosti u MS Word aplikaciji kod veličine papira A4); prored: 1,5; tekst pisati s obostranim poravnanjem („justify“).",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeći način: pismo (font): Times New Roman, veličina 12; margine: lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm (to su automatski podešene vrijednosti u MS Word aplikaciji kod veličine papira A4); prored: 1,5; tekst pisati s obostranim poravnanjem („justify“).",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature i izvora (Harvardski stil)",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "str. 7 (odjeljak Naputci o navodjenju literature i citiranju)"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature i izvora (Harvardski stil)",
+      "category": "citation",
+      "quote": "Popis svih korištenih izvora i literature navodi se na kraju rada, organiziran abecednim redom prezimena autora, bez rednih brojeva. Ako se navodi više radova istog autora, treba ih nizati kronološkim redom. Ako se pak koristi više radova istog autora objavljenih iste godine, uz godinu se pridodaje slovo abecede (npr. 1985a, 1985b, 1985c itd",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "str. 7 (odjeljak Naputci o navodjenju literature i citiranju)",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": {
+        "frontMatter": {
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "str. 4-5 (odjeljak 6. Upute za pisanje zavrsnoga rada, Propisana struktura rada)"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "stranice numerirati arapskim brojkama u donjem desnom kutu - naslovnu stranicu te stranice sa sadržajem i sažecima ne numerirati ... Tekst (započeti numeraciju stranica) 1. Uvod: objašnjenje teme i prezentacija njene građe.",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "str. 4-5 (odjeljak 6. Upute za pisanje zavrsnoga rada, Propisana struktura rada)",
+      "scored": false
+    }
+  ]
+}

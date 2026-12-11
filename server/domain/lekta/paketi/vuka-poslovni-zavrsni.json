@@ -1,0 +1,125 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuka",
+  "profil": "vuka-poslovni-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vuka-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuka/drafts/vuka-poslovni-zavrsni.json",
+      "sha256": "c60af9968fcbf45e4ebb55553e8ce4597d52c63ef39246aec6238edc0f11eeea"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+      "sha256": "cdd389a04f661585bb47dd26b7d36bb2c4ff3fce7a00ddf87091a9a485fbd64f",
+      "sourceId": "vuka-poslovni-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuka-poslovni-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "odjeljak o oblikovanju (seminarski/zavrsni radovi)"
+      },
+      "ruleId": "vuka-poslovni-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova teksta 12 (Arial ili Times New Roman)",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "odjeljak o oblikovanju (seminarski/zavrsni radovi)",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "odjeljak o oblikovanju (seminarski/zavrsni radovi)"
+      },
+      "ruleId": "vuka-poslovni-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni radovi pišu se računalom na papiru formata A4 (210 x 297 mm) s proredom 1,5.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "odjeljak o oblikovanju (seminarski/zavrsni radovi)",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova u bilješkama",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "odjeljak o oblikovanju (seminarski/zavrsni radovi)"
+      },
+      "ruleId": "vuka-poslovni-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova u bilješkama",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova teksta 12 (Arial ili Times New Roman) za bilješke (“fusnote“ ) odabrati veličinu slova 10",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "odjeljak o oblikovanju (seminarski/zavrsni radovi)",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-zavrsni--heading-rules",
+      "podrucje": "format",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "size": 16,
+            "bold": true,
+            "uppercase": true
+          },
+          "2": {
+            "size": 14,
+            "bold": true,
+            "uppercase": false
+          },
+          "3": {
+            "size": 12,
+            "bold": true,
+            "uppercase": false
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "odjeljak o oblikovanju (seminarski/zavrsni radovi)"
+      },
+      "ruleId": "vuka-poslovni-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "za naslove glava 16 bold te ih je potrebno pisati štampano, velikim slovima, a naslove poglavlja potrebno je pisati malim, pisanim slovima veličinom 14 bold, a potpoglavlja veličinom slova 12 bold također malim, pisanim slovima",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "odjeljak o oblikovanju (seminarski/zavrsni radovi)",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "grad-graduate",
+  "fakultet": "grad",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Građevinski fakultet: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.grad.unizg.hr/_download/repository/Predlo%C5%BEak%20za%20formalno%20oblikovanje%20zavr%C5%A1nog%20-%20diplomskog%20rada%20na%20Sveu%C4%8Dili%C5%A1tu%20u%20Zagrebu%2C%20Gra%C4%91evinskom%20fakultetu_2024_05_22%5B3%5D.docx",
+  "margineCm": {
+    "top": 3,
+    "right": 3,
+    "bottom": 3,
+    "left": 3
+  },
+  "zadaniFont": "Titillium",
+  "polja": [
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Titillium",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "GRAĐEVINSKI FAKULTET"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Titillium",
+      "sizePt": 16,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Titillium",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Titillium",
+      "sizePt": 16,
+      "uppercase": true,
+      "label": "Vrsta rada (predlozak: ZAVRŠNI ISPIT/DIPLOMSKI RAD)"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Titillium",
+      "sizePt": 16,
+      "label": "Mentor(i)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 5,
+      "align": "center",
+      "font": "Titillium",
+      "sizePt": 12,
+      "label": "Zagreb, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+      "sha256": "6a9db283e1b68d00783f503268532ed98a05ec9ccae4fe9fe11fc3aec822127c",
+      "sourceId": "grad-predlozak-2024"
+    }
+  ],
+  "lokator": "grad-graduate"
+}

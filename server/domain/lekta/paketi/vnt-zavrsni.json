@@ -1,0 +1,225 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vnt",
+  "profil": "vnt-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "vnt-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vnt/drafts/vnt-zavrsni.json",
+      "sha256": "084d535d49c77cb9be11dcdd3dd3a5c1e3f57c42e4e9a6ff89c8f371c84455c4"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+      "sha256": "44fe57b26c687306a2c9572a305d8be40749c9cf4ed022f2f3161aa64e9b72f2",
+      "sourceId": "vnt-pravilnik-zavrsni-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vnt-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
+      },
+      "ruleId": "vnt-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad/diplomski rad piše se na papiru A4 formata, u Times New Roman fontu, veličine slova 12 s jednim i pol (1,5) redom razmaka, poravnan obostrano s marginama od 30 mm lijevo, te 25 mm desno, gore i dolje.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'",
+      "scored": true
+    },
+    {
+      "id": "vnt-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
+      },
+      "ruleId": "vnt-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad/diplomski rad piše se na papiru A4 formata, u Times New Roman fontu, veličine slova 12 s jednim i pol (1,5) redom razmaka, poravnan obostrano s marginama od 30 mm lijevo, te 25 mm desno, gore i dolje.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'",
+      "scored": true
+    },
+    {
+      "id": "vnt-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
+      },
+      "ruleId": "vnt-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad/diplomski rad piše se na papiru A4 formata, u Times New Roman fontu, veličine slova 12 s jednim i pol (1,5) redom razmaka, poravnan obostrano s marginama od 30 mm lijevo, te 25 mm desno, gore i dolje.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'",
+      "scored": true
+    },
+    {
+      "id": "vnt-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
+      },
+      "ruleId": "vnt-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad/diplomski rad piše se na papiru A4 formata, u Times New Roman fontu, veličine slova 12 s jednim i pol (1,5) redom razmaka, poravnan obostrano s marginama od 30 mm lijevo, te 25 mm desno, gore i dolje.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'",
+      "scored": true
+    },
+    {
+      "id": "vnt-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
+      },
+      "ruleId": "vnt-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "poravnan obostrano s marginama od 30 mm lijevo, te 25 mm desno, gore i dolje.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'",
+      "scored": true
+    },
+    {
+      "id": "vnt-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 33. (PDF str. 9), odjeljak '4.4. Numeriranje stranica'"
+      },
+      "ruleId": "vnt-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za numeraciju stranica završnog rada/diplomskog rada koriste se arapski brojevi. Prva stranica UVODA je prva stranica od koje započinje numeracija arapskim brojevima.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 33. (PDF str. 9), odjeljak '4.4. Numeriranje stranica'",
+      "scored": true
+    },
+    {
+      "id": "vnt-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 10. (PDF str. 3), odjeljak '2.6. Opseg završnog rada/diplomskog rada'"
+      },
+      "ruleId": "vnt-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog rada/diplomskog rada treba biti najmanje 30 stranica. U opseg završnog rada/diplomskog rada ne ubrajaju se sadržaj, sažetak sa ključnim riječima, popis literature, popis priloga i prilozi.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 10. (PDF str. 3), odjeljak '2.6. Opseg završnog rada/diplomskog rada'",
+      "scored": true
+    },
+    {
+      "id": "vnt-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak", "sazetak", "summary"]
+        },
+        {
+          "key": "abstract",
+          "label": "Abstract (sažetak na engleskom)",
+          "terms": ["abstract"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj", "sadrzaj", "table of contents"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak", "zakljucak", "conclusion"]
+        },
+        {
+          "key": "literatura",
+          "label": "Popis literature",
+          "terms": ["literatura", "popis literature", "references", "bibliografija"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 14. (PDF str. 4-5), odjeljak '3.1. Sastavni dijelovi završnog rada/diplomskog rada'"
+      },
+      "ruleId": "vnt-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad/diplomski rad sastoji se od: naslovnica završnog rada/diplomskog, praznog lista, druge unutarnje stranice, Prijave teme za završni rad/diplomski rad, izjave studenta, sažetka sa ključnim riječima na hrvatskom jeziku, sažetka sa ključnim riječima na engleskom jeziku, sadržaja, uvoda, razrade teme, zaključka, popisa literature i drugih izvora podataka koji su korišteni u radu, popisa korištenih kratica i akronima ako su korišteni u radu, popisa tablica, grafikona, shema, fotografija i dr., popisa priloga (ako postoje), priloga (ako postoje).",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 14. (PDF str. 4-5), odjeljak '3.1. Sastavni dijelovi završnog rada/diplomskog rada'",
+      "scored": true
+    }
+  ]
+}

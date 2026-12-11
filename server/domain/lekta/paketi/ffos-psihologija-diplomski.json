@@ -1,0 +1,202 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-psihologija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-psihologija-diplomski.json",
+      "sha256": "17fdb18b663b283090efd35064cc5218ef18e5b1b687383352366225a5c05e8d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+      "sha256": "fc45188507ab560bdbc829fea9ffb7d0d050be698ee97ca700af01e1534b5715",
+      "sourceId": "ffos-psihologija-diplomski-2015"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+      "sha256": "eeb985fe742f0ffff2e2e9a3421515737c09f79a63bcccf31206b097a56b327a",
+      "sourceId": "ffos-pravilnik-radovi-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-psihologija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "ffos-psihologija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4. Sve cetiri rubnice trebaju biti velicine 25mm. Rad treba pisati fontom Times New Roman, velicine 12 tocaka uz prored 1.5. Tekst treba pisati s poravnanjem lijeve i desne rubnice.",
+      "sourceId": "ffos-psihologija-diplomski-2015",
+      "sourcePage": "cijeli dokument",
+      "scored": false
+    },
+    {
+      "id": "ffos-psihologija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "ffos-psihologija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4. Sve cetiri rubnice trebaju biti velicine 25mm. Rad treba pisati fontom Times New Roman, velicine 12 tocaka uz prored 1.5. Tekst treba pisati s poravnanjem lijeve i desne rubnice.",
+      "sourceId": "ffos-psihologija-diplomski-2015",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "ffos-psihologija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "ffos-psihologija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4. Sve cetiri rubnice trebaju biti velicine 25mm. Rad treba pisati fontom Times New Roman, velicine 12 tocaka uz prored 1.5. Tekst treba pisati s poravnanjem lijeve i desne rubnice.",
+      "sourceId": "ffos-psihologija-diplomski-2015",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "ffos-psihologija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (uniformno 2,5cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "ffos-psihologija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (uniformno 2,5cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4. Sve cetiri rubnice trebaju biti velicine 25mm. Rad treba pisati fontom Times New Roman, velicine 12 tocaka uz prored 1.5. Tekst treba pisati s poravnanjem lijeve i desne rubnice.",
+      "sourceId": "ffos-psihologija-diplomski-2015",
+      "sourcePage": "cijeli dokument",
+      "scored": false
+    },
+    {
+      "id": "ffos-psihologija-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "ffos-psihologija-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4. Sve cetiri rubnice trebaju biti velicine 25mm. Rad treba pisati fontom Times New Roman, velicine 12 tocaka uz prored 1.5. Tekst treba pisati s poravnanjem lijeve i desne rubnice.",
+      "sourceId": "ffos-psihologija-diplomski-2015",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "ffos-psihologija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "ffos-psihologija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina je stranice A4. Sve cetiri rubnice trebaju biti velicine 25mm. Rad treba pisati fontom Times New Roman, velicine 12 tocaka uz prored 1.5. Tekst treba pisati s poravnanjem lijeve i desne rubnice.",
+      "sourceId": "ffos-psihologija-diplomski-2015",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "ffos-psihologija-diplomski--font-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-psihologija-diplomski--font-pravilnik-2025",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati fontom Times New Roman, ili fontom Calibri, ili fontom Arial veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-psihologija-diplomski--margins-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-psihologija-diplomski--margins-pravilnik-2025",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    }
+  ]
+}
