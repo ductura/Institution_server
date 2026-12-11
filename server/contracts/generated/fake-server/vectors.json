@@ -110314,7 +110314,9 @@
             "status": "received",
             "statusChangedAt": null,
             "statusChangedByRole": null,
-            "statusChangedByMe": false
+            "statusChangedByMe": false,
+            "reporterRole": "student",
+            "apiVersion": "1.288.0"
           },
           {
             "reference": "PR-1F2E3D4C5B",
@@ -110333,7 +110335,9 @@
             "status": "resolved",
             "statusChangedAt": "2026-11-21T10:00:00.000Z",
             "statusChangedByRole": "network_engineer",
-            "statusChangedByMe": true
+            "statusChangedByMe": true,
+            "reporterRole": null,
+            "apiVersion": null
           }
         ],
         "truncated": false
