@@ -1424,6 +1424,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
   },
+  // SRV-STU-GRADIVO-SVE (Ductus#2071): the materials of the student's courses; Ductus has no such route.
+  "app/api/student/materials/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7635445702",
+  },
   // NF-N-OBJAVA-SRV (Ductus#2064): announcements of a teacher to a course or a seminar group; Ductus has no such routes.
   "app/api/teacher/courses/[courseId]/announcements/route.ts": {
     methods: ["GET", "POST"],

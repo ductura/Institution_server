@@ -48,6 +48,7 @@ import {
   createStudentAssignmentsProgressRouteFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
+  createStudentMaterialsRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
   createStudentNoticeRouteFor,
@@ -528,6 +529,7 @@ async function main(): Promise<void> {
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
+      createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
       ...createWorkSourceRoutesFor(databases.main),
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).

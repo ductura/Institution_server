@@ -1908,6 +1908,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [WEEK_PDF_STEP],
     request: { path: `/api/v1/student/courses/${IDS.course}/weekly-plan`, as: "student" },
   },
+  "student.materials.list.get": {
+    before: [WEEK_PDF_STEP],
+    request: { path: "/api/v1/student/materials", as: "student" },
+  },
   "course.weekly-plan-material.get": {
     before: [WEEK_PDF_STEP],
     request: {

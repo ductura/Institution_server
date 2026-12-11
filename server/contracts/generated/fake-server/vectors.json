@@ -94717,6 +94717,123 @@
     }
   },
   {
+    "route": "student.materials.list.get",
+    "name": "ready",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-gradiva-studenta-000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courses": [
+          {
+            "courseId": "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e02",
+            "materials": [
+              {
+                "materialId": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+                "kind": "presentation",
+                "title": "Izmišljena prezentacija prvog tjedna",
+                "url": "/api/v1/courses/0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e02/weekly-plan/materials/7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+              },
+              {
+                "materialId": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02",
+                "kind": "literature",
+                "title": "Izmišljeni članak",
+                "url": "https://izvori.example.invalid/izmisljeni-clanak"
+              }
+            ]
+          },
+          {
+            "courseId": "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e01",
+            "materials": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.materials.list.get",
+    "name": "ready-empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-gradiva-studenta-000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courses": []
+      }
+    }
+  },
+  {
+    "route": "student.materials.list.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "student.materials.list.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-gradiva-studenta-000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "student.materials.list.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-gradiva-studenta-000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
     "route": "student.mentored-assignments.get",
     "name": "ready",
     "request": {

@@ -473,6 +473,7 @@ describe("route inventory", () => {
       "teacher.course-week-materials.delete: app/api/teacher/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts is not in the inventory",
       "student.course-weekly-plan.get: app/api/student/courses/[courseId]/weekly-plan/route.ts is not in the inventory",
       "course.weekly-plan-material.get: app/api/courses/[courseId]/weekly-plan/materials/[materialId]/route.ts is not in the inventory",
+      "student.materials.list.get: app/api/student/materials/route.ts is not in the inventory",
       "teacher.course-announcements.post: app/api/teacher/courses/[courseId]/announcements/route.ts is not in the inventory",
       "teacher.course-announcements.get: app/api/teacher/courses/[courseId]/announcements/route.ts is not in the inventory",
       "student.course-announcements.get: app/api/student/courses/[courseId]/announcements/route.ts is not in the inventory",

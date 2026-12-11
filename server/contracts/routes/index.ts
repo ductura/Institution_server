@@ -145,6 +145,13 @@ export {
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
 } from "./course-weekly-plan.ts";
+// SRV-STU-GRADIVO-SVE: every material of the student's courses, for the student's search.
+export {
+  STUDENT_MATERIAL_FILE_URL,
+  StudentMaterial,
+  studentMaterialsListGet,
+  studentMaterialsRoutes,
+} from "./student-materials.ts";
 // NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
 export {
   COURSE_ANNOUNCEMENT_BODY_MAX,

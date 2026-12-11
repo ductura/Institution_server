@@ -540,6 +540,7 @@ export {
 } from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
+export { createStudentMaterialsRouteFor } from "./student-materials/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
 export {
   createRosterImportRoutes,
