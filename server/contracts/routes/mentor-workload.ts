@@ -1,7 +1,7 @@
 // SRV-MENTOR-OPTEREC (owner decision 11. 12. 2026., Ductus#2071): the workload
 // of the mentors of an institution for its administrator. Per mentor only two
 // counts and the mentor's own name pair; never a student, an assignment, a
-// work or a text (db/main/migrations/20261222190000_mentor_workload.sql).
+// work or a text (db/main/migrations/20261222210000_mentor_workload.sql).
 import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";

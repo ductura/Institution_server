@@ -8,7 +8,7 @@ import { createMentorWorkloadRouteFor } from "./index.ts";
 
 // SRV-MENTOR-OPTEREC: GET /api/v1/institution/mentor-workload over a fake
 // database. Who reads and what counts is the database's (ZD401, ZD403,
-// 341-mentor-workload.sql); here the mapping to the contract, the errors and
+// 342-mentor-workload.sql); here the mapping to the contract, the errors and
 // the refusal of any answer outside the contract. Every name, id and number
 // is invented.
 const PATH = "/api/v1/institution/mentor-workload";

@@ -1,5 +1,5 @@
 // SRV-MENTOR-OPTEREC: the shape of the mentor workload an institution's
-// administrator reads (db/main/migrations/20261222190000_mentor_workload.sql).
+// administrator reads (db/main/migrations/20261222210000_mentor_workload.sql).
 // The database decides who reads and counts; this module only accepts its
 // answer when every row is whole and refuses anything else, so a broken or
 // widened answer never reaches the caller. It keeps the database's order (by

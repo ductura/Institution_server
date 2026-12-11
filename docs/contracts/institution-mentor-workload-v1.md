@@ -1,6 +1,6 @@
 # Opterećenje mentora: podaci koji se broje (v1)
 
-Zadatak SRV-MENTOR-OPTEREC, odluka vlasnika 11. 12. 2026. (Graditelj na Ductus#2071, c.7627669847; nalog c.7628078878). Ruta `GET /api/v1/institution/mentor-workload` (`institution.mentor-workload.get`), migracija [`20261222190000_mentor_workload.sql`](../../db/main/migrations/20261222190000_mentor_workload.sql), pgTAP [`341-mentor-workload.sql`](../../db/main/tests/341-mentor-workload.sql).
+Zadatak SRV-MENTOR-OPTEREC, odluka vlasnika 11. 12. 2026. (Graditelj na Ductus#2071, c.7627669847; nalog c.7628078878). Ruta `GET /api/v1/institution/mentor-workload` (`institution.mentor-workload.get`), migracija [`20261222210000_mentor_workload.sql`](../../db/main/migrations/20261222210000_mentor_workload.sql), pgTAP [`342-mentor-workload.sql`](../../db/main/tests/342-mentor-workload.sql).
 
 Dokument opisuje što se broji, iz kojih postojećih podataka, tko to vidi i što se nikad ne vraća. Nije pravno mišljenje ni dio DPIA.
 
@@ -30,7 +30,7 @@ Redoslijed je po prezimenu, imenu i id-u (bez imena na kraju), nikad po brojevim
 
 ## 4. Tko čita
 
-Samo potvrđeni administrator ustanove, i to samo svoju ustanovu: ustanova dolazi iz sesije, nikad iz zahtjeva. Svaki drugi račun (nastavnik, mentor, student, mrežni inženjer) dobiva 403, bez sesije 401. Provjeru radi baza (`ZD401`, `ZD403`); matrica pristupa (`030-institution-access-matrix.sql`) i test `341-mentor-workload.sql` provjeravaju i da administrator druge ustanove ne vidi ništa iz tuđe.
+Samo potvrđeni administrator ustanove, i to samo svoju ustanovu: ustanova dolazi iz sesije, nikad iz zahtjeva. Svaki drugi račun (nastavnik, mentor, student, mrežni inženjer) dobiva 403, bez sesije 401. Provjeru radi baza (`ZD401`, `ZD403`); matrica pristupa (`030-institution-access-matrix.sql`) i test `342-mentor-workload.sql` provjeravaju i da administrator druge ustanove ne vidi ništa iz tuđe.
 
 ## 5. Čuvanje
 

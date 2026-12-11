@@ -1636,11 +1636,11 @@ FROM (VALUES
   ('iva', '8'), ('lea', '8'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'),
   ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
--- SRV-MENTOR-OPTEREC: the mentor workload (20261222190000). Only the web role
+-- SRV-MENTOR-OPTEREC: the mentor workload (20261222210000). Only the web role
 -- executes the read, the counting helper and the evidence part are private. A
 -- confirmed administrator reads the mentors of the own institution, any other
 -- account ZD403, no session ZD401. The numbers and the cross-tenant check are
--- in 341-mentor-workload.sql.
+-- in 342-mentor-workload.sql.
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles

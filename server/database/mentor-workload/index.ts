@@ -2,7 +2,7 @@ import { parseMentorWorkload, type MentorWorkload } from "../../domain/index.ts"
 import type { WithActor } from "../index.ts";
 
 // SRV-MENTOR-OPTEREC: one call of the definer RPC
-// (db/main/migrations/20261222190000_mentor_workload.sql), as one JSON value so
+// (db/main/migrations/20261222210000_mentor_workload.sql), as one JSON value so
 // an institution without mentors still carries its instant. WITH ORDINALITY
 // keeps the function's order (by name, never by the counts) through json_agg.
 // The database decides who reads (ZD401, ZD403); the domain checks the shape.
