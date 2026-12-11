@@ -455,6 +455,11 @@ export {
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
+  BIBLIOGRAPHY_FILE_NAMES,
+  isBibliographyFormat,
+  planBibliographyImport,
+  serializeBibliography,
+  type BibliographyFormat,
   compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,
