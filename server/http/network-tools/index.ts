@@ -14,6 +14,11 @@
 // caches of this web process. An answer outside the contract, or a throw, is
 // 503 and the throw is reported. A finished run also goes to the log as
 // operator.network_tool_run, never awaited.
+// OP-PRAVA-ALATI (Design Studio 11. 12. 2026., ductura/.github#176): a
+// diagnostic runs for the network engineer and the administrator, a repair
+// only for the administrator. The list says per tool whether the caller may
+// run it; the run refuses an engineer's repair with 403 before anything else,
+// and the database refuses it again (app.network_tool_begin, ZD403).
 import { Value } from "@sinclair/typebox/value";
 
 import {
@@ -27,6 +32,7 @@ import {
   createNetworkToolTrail,
   type DatabaseHealth,
   type HealthReport,
+  type NetworkToolActorRole,
   type NetworkToolId,
   type NetworkToolTrail,
   type WithActor,
@@ -112,6 +118,10 @@ export type NetworkToolsOptions = {
 const isRunnable = (tool: string): tool is NetworkToolId =>
   (RUNNABLE_NETWORK_TOOLS as readonly string[]).includes(tool);
 
+/** OP-PRAVA-ALATI: a diagnostic for both roles, a repair for the administrator only. */
+const mayRun = (role: NetworkToolActorRole, tool: string): boolean =>
+  kindOf(tool) === "diagnostic" || role === "institution_admin";
+
 function listRoute({ trail }: NetworkToolsOptions): Route {
   return {
     contract: networkToolsGet,
@@ -138,6 +148,7 @@ function listRoute({ trail }: NetworkToolsOptions): Route {
             tool,
             kind: kindOf(tool),
             available: isRunnable(tool),
+            allowed: mayRun(result.actorRole, tool),
           })),
           runs: result.runs,
           truncated: result.truncated,
@@ -220,17 +231,20 @@ function runRoute(options: NetworkToolsOptions): Route {
       const tool = params?.tool ?? "";
       try {
         // Who may is asked first, so an account that may not run tools learns
-        // nothing about the catalogue: the trail refuses it before any tool.
+        // nothing about the catalogue: the trail refuses it before any tool,
+        // and says in which role the caller runs one.
         const listed = await options.trail.list(read.token, 1);
         if (listed.status !== "ok") {
           const [status, code] = refusalOf(listed.status);
           return sendProblem(response, status, code);
         }
-        if (!isRunnable(tool)) {
-          return (NETWORK_TOOLS as readonly string[]).includes(tool)
-            ? sendProblem(response, 409, "conflict")
-            : sendProblem(response, 404, "not_found");
+        if (!(NETWORK_TOOLS as readonly string[]).includes(tool)) {
+          return sendProblem(response, 404, "not_found");
         }
+        // OP-PRAVA-ALATI: an engineer's repair, runnable or not, is refused and
+        // records nothing.
+        if (!mayRun(listed.actorRole, tool)) return sendProblem(response, 403, "forbidden");
+        if (!isRunnable(tool)) return sendProblem(response, 409, "conflict");
         const begun = await options.trail.begin(read.token, tool);
         if (begun.status !== "ok") {
           const [status, code] = refusalOf(begun.status);

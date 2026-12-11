@@ -2217,7 +2217,7 @@ export type Operations = {
     params: undefined;
     query: { [key: string]: unknown };
     body: undefined;
-    success: { status: 200; body: { "tools": ({ "tool": "connection_check" | "cache_clear" | "stuck_job_restart"; "kind": "diagnostic" | "repair"; "available": boolean })[]; "runs": ({ "runId": string; "tool": "connection_check" | "cache_clear"; "actorId": string; "startedAt": string; "finishedAt": string | null; "outcome": "completed" | "failed" | null; "resultCount": number | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "tools": ({ "tool": "connection_check" | "cache_clear" | "stuck_job_restart"; "kind": "diagnostic" | "repair"; "available": boolean; "allowed"?: boolean })[]; "runs": ({ "runId": string; "tool": "connection_check" | "cache_clear"; "actorId": string; "startedAt": string; "finishedAt": string | null; "outcome": "completed" | "failed" | null; "resultCount": number | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "support.problem-report-status.post": {
