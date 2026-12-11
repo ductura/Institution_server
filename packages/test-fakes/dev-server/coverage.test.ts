@@ -1800,6 +1800,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "sources.search.post": {
     request: { path: "/api/v1/sources/search", as: "student", body: { query: "izmisljeni rad" } },
   },
+  "citations.verify-existence.get": {
+    request: {
+      path: "/api/v1/citations/verify-existence",
+      as: "student",
+      query: "?doi=10.99999%2Fizmisljeni",
+    },
+  },
+  "citations.enrich.get": {
+    request: {
+      path: "/api/v1/citations/enrich",
+      as: "student",
+      query: "?doi=10.99999%2Fizmisljeni",
+    },
+  },
   "student.access-log.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/access-log`, as: "student" },
   },
