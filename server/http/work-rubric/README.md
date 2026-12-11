@@ -15,3 +15,12 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - `GET /api/v1/works/{documentId}/assessment-publication` (`student.assessment-publication.get`): student vlasnik čita zadnju objavu svog rada, ili `publication: null` prije prve objave.
 - Rad koji nije predan i zastarjela verzija rubrike su 409; tuđi nastavnik, sumentor, administrator, student i nepoznat ili probni rad na nastavničkim rutama dobivaju isti 403, a na studentskoj ruti isti 404.
 - Bez ocjene, bodova i zbroja. Objava ne dira predaju ni evidenciju; obrazloženje je nastavnikov tekst, ništa ga ne generira.
+
+## Radna ocjena rada (NF-N-OCJENA-SRV)
+
+- Ocjena je radna, ne službena ni konačna: službena ocjena upisuje se u ISVU (Daniel 6. 12. 2026., PG-10). Svaki odgovor nosi `official: false`.
+- `GET /api/v1/teacher/works/{documentId}/grade` (`teacher.work-grade.get`): nastavnik rada čita `{official, current, shown, history}`; `history` su svi unosi od najstarijeg, svaki s `grade`, `previousGrade`, `reason`, `published`, `justificationId`, `authorId` i `recordedAt`.
+- `PUT` iste putanje (`teacher.work-grade.put`), tijelo `{grade, reason, publish}`: vrijednost je ocjena s ljestvice kolegija (pravila polaganja, `gradeScale`), a dok je kolegij nema, „1” do „5”. Promjena vrijednosti traži razlog. `publish: true` pokazuje ocjenu studentu i traži objavljeno obrazloženje (`teacher.assessment-publication.post`), inače 409. Isti zahtjev ponovno ne dodaje ništa.
+- `GET /api/v1/works/{documentId}/grade` (`student.work-grade.get`): student vlasnik čita samo objavljene unose, `{official, grade, history}`; prije prve objave `grade: null`. Nacrt i autor se ne vide.
+- Rad koji nije predan je 409; tuđi nastavnik, sumentor, administrator, student i nepoznat ili probni rad dobivaju isti 403 na pisanju i isti 404 na čitanju. Administrator ne vidi vrijednost.
+- Ocjena se nikad ne računa iz rubrike, razina ni evidencije; nema zbroja, prosjeka, rangiranja ni sankcije.

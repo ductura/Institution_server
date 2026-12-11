@@ -6,7 +6,7 @@
 // order, and no run names a person. All values are invented.
 import { randomUUID } from "node:crypto";
 
-import type { Account } from "./state.ts";
+import { isOperatorAccount } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
 const TOOLS = [
@@ -19,7 +19,7 @@ const PAGE = 100;
 const PER_MINUTE = 20;
 const RUNNABLE = ["connection_check", "cache_clear"] as const;
 
-const isEngineer = (account: Account): boolean => account.roles.includes("institution_admin");
+const isEngineer = isOperatorAccount;
 
 export const NETWORK_TOOLS_HANDLERS: Handlers = {
   "support.network-tools.get": ({ state, account, header, query }) => {
