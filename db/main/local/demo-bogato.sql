@@ -1,6 +1,7 @@
 -- DEMO-BOGATO: a rich invented demo of demo-fakultet for the presentation,
 -- loaded after db/main/local/seed.sql (which makes demo-operater an
--- administrator of demo-fakultet and the faculty work rules). Local stack and
+-- administrator of demo-fakultet and, on the local stack only, the platform
+-- operator, and the faculty work rules). Local stack and
 -- staging only, never production, never a migration. `node
 -- db/main/local/demo-bogato.ts` runs it locally; docs/STAGING.md step 6c
 -- gives the staging command, which
