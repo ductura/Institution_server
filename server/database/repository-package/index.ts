@@ -89,6 +89,9 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
   return async (token, documentId) => {
     try {
       return await withActor(token, async (tx): Promise<RepositoryPackageSource> => {
+        // The stage first: it raises ZD401 for a closed session and ZD404 for a work that is
+        // not a thesis or not the caller's, before anything else is read.
+        const stages = await one(tx, STAGE, documentId);
         const owner = await one(tx, OWNER, documentId);
         if (owner.length === 0) return { status: "not_found" };
         const [me] = owner;
@@ -101,7 +104,6 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         ) {
           return MALFORMED;
         }
-        const stages = await one(tx, STAGE, documentId);
         const [stage] = stages;
         if (stages.length !== 1 || stage === undefined) return MALFORMED;
         if (stage.stage !== "defended") return { status: "not_defended" };

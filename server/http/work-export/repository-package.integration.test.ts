@@ -95,7 +95,7 @@ const problem = async (response: Response) => [
   ((await response.json()) as { error?: unknown }).error,
 ];
 const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
-const full = [OWNER, DEFENDED, TOPIC, COMMITTEE, EXPORT];
+const full = [DEFENDED, OWNER, TOPIC, COMMITTEE, EXPORT];
 
 it("answers the package of a defended thesis and it matches the contract", async () => {
   const { url, spy } = await serve(full);
@@ -150,8 +150,8 @@ it("answers the package of a defended thesis and it matches the contract", async
 
 it("takes the title of the work when the application holds no topic", async () => {
   const { url } = await serve([
-    OWNER,
     DEFENDED,
+    OWNER,
     [{ state: "none", title: null, summary: null }],
     COMMITTEE,
     EXPORT,
@@ -165,22 +165,22 @@ it("takes the title of the work when the application holds no topic", async () =
 
 it("is 409 before the defense and reads nothing further", async () => {
   for (const stage of ["none", "submitted_to_office", "defense_scheduled"]) {
-    const { url, spy } = await serve([OWNER, [{ stage, defenseAt: null, changedAt: null }]]);
+    const { url, spy } = await serve([[{ stage, defenseAt: null, changedAt: null }], OWNER]);
     expect(await problem(await get(url()))).toEqual([409, "conflict"]);
     expect(spy).toHaveBeenCalledTimes(2);
   }
 });
 
 it("is 404 for another's work, a mentor and a faculty (no owner row), without reading the stage", async () => {
-  const { url, spy } = await serve([[]]);
+  const { url, spy } = await serve([DEFENDED, []]);
   expect(await problem(await get(url()))).toEqual([404, "not_found"]);
-  expect(spy).toHaveBeenCalledTimes(1);
+  expect(spy).toHaveBeenCalledTimes(2);
 });
 
 it("is 404 for a work that is not a thesis (ZD404 from the stage) and for a missing text", async () => {
-  const refused = await serve([OWNER, sqlError("ZD404")]);
+  const refused = await serve([sqlError("ZD404")]);
   expect(await problem(await get(refused.url()))).toEqual([404, "not_found"]);
-  const empty = await serve([OWNER, DEFENDED, TOPIC, COMMITTEE, [{ outcome: "not_found" }]]);
+  const empty = await serve([DEFENDED, OWNER, TOPIC, COMMITTEE, [{ outcome: "not_found" }]]);
   expect(await problem(await get(empty.url()))).toEqual([404, "not_found"]);
 });
 
@@ -194,9 +194,9 @@ it("is 401 without a cookie and when the session is gone, 404 for a bad id", asy
 
 it("is 503 for a malformed row, a database failure, no converter and a failing converter", async () => {
   const cases: [Answer[], Convert | null | undefined][] = [
-    [[[{ institution: "", student: "x", title: "y" }]], undefined],
-    [[OWNER, [{ stage: "defended", defenseAt: null, changedAt: null }]], undefined],
-    [[OWNER, DEFENDED, TOPIC, [{ members: "x" }]], undefined],
+    [[DEFENDED, [{ institution: "", student: "x", title: "y" }]], undefined],
+    [[[{ stage: "defended", defenseAt: null, changedAt: null }], OWNER], undefined],
+    [[DEFENDED, OWNER, TOPIC, [{ members: "x" }]], undefined],
     [[new Error("down")], undefined],
     [full, null],
     [full, () => Promise.reject(new Error("converter"))],
@@ -211,8 +211,8 @@ it("is 503 for a malformed row, a database failure, no converter and a failing c
 
 it("takes the date of the stage when the defense kept none", async () => {
   const { url } = await serve([
-    OWNER,
     [{ stage: "defended", defenseAt: null, changedAt: SAVED }],
+    OWNER,
     TOPIC,
     COMMITTEE,
     EXPORT,
