@@ -56,12 +56,28 @@ Neobavezne varijable (ne treba ih upisivati):
 
 **Potpis dokaza rada u produkciji još ne radi.** Razvojni potpisnik radi samo uz `NODE_ENV` `development` ili `test`. Inače je potpisnik odbijajući, pa `POST /api/v1/evidence/commit` odgovara 503 `signing` i ništa ne sprema (`server/http/evidence-deps.ts`). Potpisni ključ ustanove u KMS-u (D-71) treba priključiti prije prve objave u kojoj studenti pišu. Isto vrijedi za pohranu: bez `EVIDENCE_STORAGE_DOMAINS` commit daje 503 `storage`.
 
+### Noćna kopija (cron job)
+
+Blueprint ima i cron job `ductura-institution-backup` (slika `infra/backup/Dockerfile`, svaku noć u 02:15 UTC). Pokreće `pnpm backup:create` s obaveznim slanjem izvan servera, jer cron job nema trajni disk. Njegove varijable, sve `sync: false`, upisuju se samo na cron job, nikad na web uslugu:
+
+| Ime                                                                                  | Vrijednost                                                                          |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `DUCTURA_BACKUP_AGE_RECIPIENT`                                                       | oba javna ključa `age1…`, odvojena zarezom; privatni ključevi nikad nisu na serveru |
+| `DUCTURA_BACKUP_URL_MAIN`, `DUCTURA_BACKUP_URL_LOGS`, `DUCTURA_BACKUP_URL_LEGAL`     | prijava koja smije čitati sve tablice svake baze                                    |
+| `DUCTURA_BACKUP_S3_ENDPOINT`, `DUCTURA_BACKUP_S3_BUCKET`, `DUCTURA_BACKUP_S3_REGION` | bucket u EU                                                                         |
+| `DUCTURA_BACKUP_S3_ACCESS_KEY_ID`, `DUCTURA_BACKUP_S3_SECRET_ACCESS_KEY`             | token koji smije čitati i pisati, ne brisati                                        |
+| `DUCTURA_BACKUP_S3_PREFIX`                                                           | neobavezno, zadano `ductura`                                                        |
+| `DUCTURA_BACKUP_S3_RETENTION_DAYS`                                                   | `off`: stare skupove briše pravilo životnog ciklusa bucketa, ne naredba             |
+
+Postupak i ručni koraci: [pogon/backup.md](pogon/backup.md), „Noćno pokretanje (Render cron job)”.
+
 ## Što Daniel radi ručno
 
 1. U Renderu: **New → Blueprint**, repo `ductura/Institution_server`, grana `main`. Render stvori uslugu i obje baze i pita za varijable sa `sync: false`.
 2. U instanci `ductura-institution-db` stvaraš bazu `ductus_legal`. Zatim, s računala s repoom i vanjskim URL-om baze, pokrećeš skripte uloga i migracija kao lokalno (`db/*/local/migrator.sql`, `scripts/db/migrate-locked.ts`). `pnpm db:migrate` koristi `docker compose`, pa na Renderu ne radi izravno. Slika ima samo `dist/server.js` i ne može migrirati. Prijave procesa (`app-login.sql`, `auth-login.sql`, `worker-login.sql`) odbijaju TCP i nose lokalne lozinke. Na Renderu zato iste uloge stvaraš ručno, s vlastitim lozinkama, koje ne idu u repo.
 3. Prijava radi tek s pravom registracijom kod Srca. Slika testnog servera (`--target test-server`, lažni OIDC) nikad ne ide na Render ni na javni URL (D-09).
-4. Adresu usluge upisuješ u `INSTITUTION_SERVER_URL` Aplication_servera i umjesto rezerviranog hosta u `vercel.json` Preloadera i fronta institucije.
+4. Varijable cron joba `ductura-institution-backup` i bucket postavljaš prema [pogon/backup.md](pogon/backup.md), „Noćno pokretanje (Render cron job)”.
+5. Adresu usluge upisuješ u `INSTITUTION_SERVER_URL` Aplication_servera i umjesto rezerviranog hosta u `vercel.json` Preloadera i fronta institucije.
 
 ## Gradnja lokalno
 

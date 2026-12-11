@@ -45,6 +45,14 @@ export const S3_OFFSITE_ENV = {
   retentionDays: "DUCTURA_BACKUP_S3_RETENTION_DAYS",
 } as const;
 
+/**
+ * POGON-BACKUP-RASPORED: DUCTURA_BACKUP_S3_RETENTION_DAYS=off leaves expiry to
+ * the bucket's own lifecycle rule (POGON-OFFSITE: a token without delete and
+ * object lock), so the copy never lists old sets for removal nor deletes one.
+ * Only this exact word; any other text that is not a number stays invalid.
+ */
+export const S3_RETENTION_OFF = "off";
+
 const REQUIRED = ["endpoint", "bucket", "region", "accessKeyId", "secretAccessKey"] as const;
 export const DEFAULT_S3_PREFIX = "ductura";
 /** The largest object one PUT may carry (S3: 5 GiB); multipart is not used. */
@@ -92,7 +100,8 @@ export class S3OffsiteDestination {
   readonly bucket: string;
   readonly region: string;
   readonly prefix: string;
-  readonly retentionDays: number;
+  /** Days an offsite set is kept, or "off" when the bucket's rule expires it. */
+  readonly retentionDays: number | typeof S3_RETENTION_OFF;
   readonly #accessKeyId: string;
   readonly #secretAccessKey: string;
 
@@ -101,7 +110,7 @@ export class S3OffsiteDestination {
     bucket: string;
     region: string;
     prefix: string;
-    retentionDays: number;
+    retentionDays: number | typeof S3_RETENTION_OFF;
     accessKeyId: string;
     secretAccessKey: string;
   }) {
@@ -186,12 +195,19 @@ export function s3OffsiteFromEnv(env: Env): S3OffsiteConfig {
   if (!PREFIX.test(prefix)) invalid.add("prefix");
   const retentionText = value("retentionDays");
   const retentionDays =
-    retentionText === ""
-      ? DEFAULT_RETENTION_DAYS
-      : /^\d{1,4}$/.test(retentionText)
-        ? Number(retentionText)
-        : Number.NaN;
-  if (!(retentionDays >= 1 && retentionDays <= MAX_RETENTION_DAYS)) invalid.add("retentionDays");
+    retentionText === S3_RETENTION_OFF
+      ? S3_RETENTION_OFF
+      : retentionText === ""
+        ? DEFAULT_RETENTION_DAYS
+        : /^\d{1,4}$/.test(retentionText)
+          ? Number(retentionText)
+          : Number.NaN;
+  if (
+    retentionDays !== S3_RETENTION_OFF &&
+    !(retentionDays >= 1 && retentionDays <= MAX_RETENTION_DAYS)
+  ) {
+    invalid.add("retentionDays");
+  }
   if (invalid.size > 0 || endpoint === null) {
     return {
       state: "invalid",
@@ -519,8 +535,11 @@ class Offsite {
 
   /** Removes offsite sets older than the retention, never `keep` nor another key shape. */
   async removeExpired(keep: string): Promise<string[]> {
+    const retentionDays = this.#destination.retentionDays;
+    // Off: the bucket's lifecycle rule expires sets; nothing is listed or deleted here.
+    if (retentionDays === S3_RETENTION_OFF) return [];
     const root = `${this.#destination.prefix}/`;
-    const limit = this.#now().getTime() - this.#destination.retentionDays * 86_400_000;
+    const limit = this.#now().getTime() - retentionDays * 86_400_000;
     const removed: string[] = [];
     for (const prefix of await this.list(root, true)) {
       if (!prefix.startsWith(root) || !prefix.endsWith("/")) continue;
