@@ -13,6 +13,14 @@ import { MUTATION_GUARD } from "./shared.ts";
 // database on every call; every run is recorded before the tool runs and
 // finished with its outcome, and the trail names only internal ids, never a
 // name or an e-mail.
+//
+// OP-PRAVA-ALATI (Design Studio 11. 12. 2026., ductura/.github#176
+// "Odluka o ovlastima"): a diagnostic tool (reads, changes nothing) runs for
+// both, a repair (changes state) only for the administrator; the network
+// engineer's run of a repair is 403 and records nothing, and a completed repair
+// is in the administrators' action log in the database. Each tool of the list
+// says whether the caller may run it (`allowed`, optional so the contract only
+// grows); the summaries keep their text, as contracts:breaking compares them.
 
 /** The most runs one answer of the list carries, newest first; `truncated` says more exist. */
 export const NETWORK_TOOL_RUNS_PAGE = 100;
@@ -45,6 +53,13 @@ export const NetworkTool = closed({
   kind: literals(["diagnostic", "repair"] as const),
   /** false: the server has no safe procedure for it yet; a run is 409. */
   available: Type.Boolean(),
+  /**
+   * OP-PRAVA-ALATI: whether the caller's role may run it: a diagnostic for the
+   * network engineer and the administrator, a repair for the administrator
+   * only (the engineer's run is 403). A client shows a repair it may not run
+   * as read only. Always sent by this server.
+   */
+  allowed: Type.Optional(Type.Boolean()),
 });
 
 export const NetworkToolRun = closed({

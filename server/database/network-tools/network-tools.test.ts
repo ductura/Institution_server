@@ -28,6 +28,12 @@ const FAK = "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01";
 const AT = new Date("2026-12-10T09:00:00.000Z");
 const coded = (code: string) => Object.assign(new Error(code), { code });
 
+/** OP-PRAVA-ALATI: the caller's role first, then the runs, in one transaction. */
+const listAnswer =
+  (runs: unknown[], caller: unknown[] = [{ actorRole: "network_engineer" }]) =>
+  (sql: string): Answer =>
+    sql.includes("app.network_tool_caller()") ? { rows: caller } : { rows: runs };
+
 const row = (over: Record<string, unknown> = {}) => ({
   runId: RUN,
   actorId: ACTOR,
@@ -97,14 +103,19 @@ describe("createNetworkToolTrail", () => {
   });
 
   it("lists one more than asked to know whether more exist", async () => {
-    const { withActor, calls } = fakeWithActor(() => ({
-      rows: [row(), row({ finishedAt: null, outcome: null, resultCount: null })],
-    }));
+    const { withActor, calls } = fakeWithActor(
+      listAnswer([row(), row({ finishedAt: null, outcome: null, resultCount: null })]),
+    );
     const listed = await createNetworkToolTrail(withActor).list(TOKEN, 1);
-    expect(calls[0]!.values).toEqual([2]);
+    expect(calls.map((call) => call.sql)).toEqual([
+      'SELECT actor_role AS "actorRole" FROM app.network_tool_caller()',
+      expect.stringContaining("FROM app.network_tool_runs($1)"),
+    ]);
+    expect(calls[1]!.values).toEqual([2]);
     expect(listed).toEqual({
       status: "ok",
       truncated: true,
+      actorRole: "network_engineer",
       runs: [
         {
           runId: RUN,
@@ -129,7 +140,23 @@ describe("createNetworkToolTrail", () => {
       row({ resultCount: 1.5 }),
       row({ startedAt: "2026-12-10" }),
     ]) {
-      const { withActor } = fakeWithActor(() => ({ rows: [row(), bad] }));
+      const { withActor } = fakeWithActor(listAnswer([row(), bad]));
+      expect(await createNetworkToolTrail(withActor).list(TOKEN, 100)).toEqual({
+        status: "unavailable",
+      });
+    }
+  });
+
+  it("gives the administrator's role, and unavailable for a caller outside the class (OP-PRAVA-ALATI)", async () => {
+    const admin = fakeWithActor(listAnswer([], [{ actorRole: "institution_admin" }]));
+    expect(await createNetworkToolTrail(admin.withActor).list(TOKEN, 100)).toEqual({
+      status: "ok",
+      runs: [],
+      truncated: false,
+      actorRole: "institution_admin",
+    });
+    for (const caller of [[], [{ actorRole: "teacher" }], [{ actorRole: null }], [{}, {}]]) {
+      const { withActor } = fakeWithActor(listAnswer([], caller));
       expect(await createNetworkToolTrail(withActor).list(TOKEN, 100)).toEqual({
         status: "unavailable",
       });

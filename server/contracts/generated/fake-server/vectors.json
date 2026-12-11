@@ -63324,7 +63324,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.281.0",
+        "apiVersion": "1.282.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -63340,7 +63340,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.281.0",
+        "apiVersion": "1.282.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -103331,7 +103331,7 @@
         "tool": "cache_clear"
       },
       "headers": {
-        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
         "origin": "https://ductura.example.invalid",
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
@@ -103350,7 +103350,7 @@
         "run": {
           "runId": "00000000-0000-4000-8000-00000000c102",
           "tool": "cache_clear",
-          "actorId": "00000000-0000-4000-8000-00000000c0e1",
+          "actorId": "00000000-0000-4000-8000-00000000c0a1",
           "startedAt": "2026-12-10T08:30:00.000Z",
           "finishedAt": "2026-12-10T08:30:00.004Z",
           "outcome": "completed",
@@ -103770,6 +103770,35 @@
   },
   {
     "route": "support.network-tool-runs.post",
+    "name": "repair-network-engineer",
+    "request": {
+      "params": {
+        "tool": "cache_clear"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "confirm": true
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000c0017"
+      }
+    }
+  },
+  {
+    "route": "support.network-tool-runs.post",
     "name": "unknown-tool",
     "request": {
       "params": {
@@ -103805,7 +103834,7 @@
         "tool": "stuck_job_restart"
       },
       "headers": {
-        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
         "origin": "https://ductura.example.invalid",
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
@@ -103903,17 +103932,20 @@
           {
             "tool": "connection_check",
             "kind": "diagnostic",
-            "available": true
+            "available": true,
+            "allowed": true
           },
           {
             "tool": "cache_clear",
             "kind": "repair",
-            "available": true
+            "available": true,
+            "allowed": false
           },
           {
             "tool": "stuck_job_restart",
             "kind": "repair",
-            "available": false
+            "available": false,
+            "allowed": false
           }
         ],
         "runs": [
@@ -103929,7 +103961,7 @@
           {
             "runId": "00000000-0000-4000-8000-00000000c102",
             "tool": "cache_clear",
-            "actorId": "00000000-0000-4000-8000-00000000c0e1",
+            "actorId": "00000000-0000-4000-8000-00000000c0a1",
             "startedAt": "2026-12-10T08:30:00.000Z",
             "finishedAt": "2026-12-10T08:30:00.004Z",
             "outcome": "completed",
@@ -103968,17 +104000,60 @@
           {
             "tool": "connection_check",
             "kind": "diagnostic",
-            "available": true
+            "available": true,
+            "allowed": true
           },
           {
             "tool": "cache_clear",
             "kind": "repair",
-            "available": true
+            "available": true,
+            "allowed": false
           },
           {
             "tool": "stuck_job_restart",
             "kind": "repair",
-            "available": false
+            "available": false,
+            "allowed": false
+          }
+        ],
+        "runs": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "support.network-tools.get",
+    "name": "administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "tools": [
+          {
+            "tool": "connection_check",
+            "kind": "diagnostic",
+            "available": true,
+            "allowed": true
+          },
+          {
+            "tool": "cache_clear",
+            "kind": "repair",
+            "available": true,
+            "allowed": true
+          },
+          {
+            "tool": "stuck_job_restart",
+            "kind": "repair",
+            "available": false,
+            "allowed": true
           }
         ],
         "runs": [],
