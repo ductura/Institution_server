@@ -220,6 +220,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST", "PATCH", "DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063426191",
   },
+  // SRV-PDF-CITAC (graditelj c.7627669847, nalog c.7627894403): the student's
+  // annotations on the PDF of a source; no Ductus route.
+  "app/api/works/[id]/sources/[sourceId]/annotations/route.ts": {
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
   "app/api/notifications/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063562265",

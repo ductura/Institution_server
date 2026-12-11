@@ -478,6 +478,27 @@ const ADD_NOTE: Step = {
   headers: ORIGIN,
   body: { note: "Izmišljena bilješka." },
 };
+const SOURCE_ANNOTATIONS = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/annotations`;
+const ADD_ANNOTATION: Step = {
+  path: SOURCE_ANNOTATIONS,
+  as: "student",
+  method: "POST",
+  headers: ORIGIN,
+  body: { page: 3, quote: "Izmišljeni označeni odlomak.", textStart: 4, textEnd: 30 },
+};
+const seedAnnotation = (state: State) => {
+  state.sourceAnnotations.set(`${IDS.assignment}:${IDS.student}:${WORK_SOURCE.id}`, [
+    {
+      id: NOTE_ID,
+      page: 3,
+      paragraph: null,
+      textStart: null,
+      textEnd: null,
+      quote: "Izmišljeni označeni odlomak.",
+      note: null,
+    },
+  ]);
+};
 const QUAL_MATERIAL_ID = "00000000-0000-4000-8000-00000018a001";
 const seedQualMaterialOfStudent = (state: State) => {
   seedQualMaterial(state, IDS.student, {
@@ -2105,6 +2126,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: SOURCE_NOTES, as: "student", method: "GET" },
   },
   "work.source-notes.post": { before: [SAVE_SOURCE], request: ADD_NOTE },
+  "work.source-annotations.get": {
+    before: [SAVE_SOURCE, ADD_ANNOTATION],
+    request: { path: SOURCE_ANNOTATIONS, as: "student", method: "GET" },
+  },
+  "work.source-annotations.post": { before: [SAVE_SOURCE], request: ADD_ANNOTATION },
+  "work.source-annotations.patch": {
+    before: [SAVE_SOURCE],
+    prepare: seedAnnotation,
+    request: {
+      ...ADD_ANNOTATION,
+      method: "PATCH",
+      body: { annotationId: NOTE_ID, note: "Izmišljena bilješka." },
+    },
+  },
+  "work.source-annotations.delete": {
+    before: [SAVE_SOURCE],
+    prepare: seedAnnotation,
+    request: {
+      path: `${SOURCE_ANNOTATIONS}?annotationId=${NOTE_ID}`,
+      as: "student",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
   "work.source-notes.patch": {
     before: [SAVE_SOURCE],
     prepare: seedNote,

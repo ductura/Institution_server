@@ -476,6 +476,7 @@ export {
   type TeacherSources,
 } from "./teacher-sources/index.ts";
 export { createSourceNotebook, type SourceNoteFields } from "./source-notebook/index.ts";
+export { createSourceAnnotations } from "./source-annotations/index.ts";
 export {
   createSourceProofs,
   isSourceProofJpeg,
