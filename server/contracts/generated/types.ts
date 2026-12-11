@@ -1233,6 +1233,13 @@ export type Operations = {
     success: { status: 200; body: { "permission": "infrastructure"; "permissionId": string | null; "userId": string; "institutionId": string; "revokedAt": string | null; "changed": boolean }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
   };
+  "ops.institution-usage.get": {
+    params: { "institutionSlug": string };
+    query: { "month"?: string };
+    body: undefined;
+    success: { status: 200; body: { "month": string; "asOf": string; "seats": ({ "role": "student" | "teacher" | "network_engineer" | "institution_admin"; "allowed": number | null; "occupied": number })[] | null; "assistant": { "providers": ({ "providerId": string; "requests": number; "estimatedCostMicroEur": number })[]; "refusedRequests": number }; "storage": { "serverDatabaseBytes": number | null; "objectBytes": null; "objectSource": "not_available" } }; headers: {  } };
+    errorCode: "unauthenticated" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "ops.pilot-metrics.get": {
     params: undefined;
     query: { [key: string]: unknown };
