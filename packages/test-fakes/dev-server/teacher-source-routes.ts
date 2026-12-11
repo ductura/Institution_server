@@ -163,6 +163,7 @@ export const TEACHER_SOURCE_HANDLERS: Handlers = {
     if (old !== undefined) {
       state.workSources = state.workSources.filter((s) => s !== old);
       state.sourceNotes.delete(`${old.assignmentId}:${old.studentId}:${old.id}`);
+      state.sourceAnnotations.delete(`${old.assignmentId}:${old.studentId}:${old.id}`);
       state.sourceProofs = state.sourceProofs.filter(
         (p) =>
           !(
