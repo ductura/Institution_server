@@ -84654,7 +84654,7 @@
     "/api/v1/ops/backups": {
       "get": {
         "operationId": "ops.backups.get",
-        "summary": "NF-O-KOPIJE-SRV: the operator's read of the backups of the databases: the last complete set (when, the size of its encrypted files in bytes, the time it took, how many databases), the state of its offsite copy (off, verified or failed), the last night that made no complete set with its reason from the closed list of the scheduler, and the last restore proof (when, whether it held, the time it took). Each part is null until it was recorded. No key, no path or address of the store and no message is ever in the answer. A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401; 404 when this server keeps no backup journal.",
+        "summary": "NF-O-KOPIJE-SRV: the operator's read of the backups of the databases: the last complete set (when, the size of its encrypted files in bytes, the time it took, how many databases), the state of its offsite copy (off, verified or failed), the last night that made no complete set with its reason from the closed list of the scheduler, and the last restore proof (when, whether it held, the time it took). Each part is null until it was recorded. No key, no path or address of the store and no message is ever in the answer. A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401; 404 when this server keeps no backup journal; 503 when the journal cannot be read.",
         "x-access": "signed_in",
         "x-inventory": "app/api/ops/backups/route.ts",
         "responses": {
@@ -84978,6 +84978,42 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "x-errors": [
@@ -85000,6 +85036,11 @@
             "status": 422,
             "code": "invalid_input",
             "key": "errors.invalid_input"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
           }
         ]
       }

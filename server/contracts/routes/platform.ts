@@ -105,7 +105,7 @@ export const opsBackupsGet = defineRoute({
   // factor (step 8).
   access: "signed_in",
   summary:
-    "NF-O-KOPIJE-SRV: the operator's read of the backups of the databases: the last complete set (when, the size of its encrypted files in bytes, the time it took, how many databases), the state of its offsite copy (off, verified or failed), the last night that made no complete set with its reason from the closed list of the scheduler, and the last restore proof (when, whether it held, the time it took). Each part is null until it was recorded. No key, no path or address of the store and no message is ever in the answer. A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401; 404 when this server keeps no backup journal.",
+    "NF-O-KOPIJE-SRV: the operator's read of the backups of the databases: the last complete set (when, the size of its encrypted files in bytes, the time it took, how many databases), the state of its offsite copy (off, verified or failed), the last night that made no complete set with its reason from the closed list of the scheduler, and the last restore proof (when, whether it held, the time it took). Each part is null until it was recorded. No key, no path or address of the store and no message is ever in the answer. A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401; 404 when this server keeps no backup journal; 503 when the journal cannot be read.",
   request: {},
   responses: [
     {
@@ -161,6 +161,7 @@ export const opsBackupsGet = defineRoute({
     error(403, "forbidden"),
     error(404, "not_found"),
     error(422, "invalid_input"),
+    error(503, "unavailable"),
   ],
 });
 

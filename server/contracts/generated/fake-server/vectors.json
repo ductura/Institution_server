@@ -62552,6 +62552,26 @@
     }
   },
   {
+    "route": "ops.backups.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-002071000005"
+      }
+    }
+  },
+  {
     "route": "ops.events.get",
     "name": "page",
     "request": {

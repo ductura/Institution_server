@@ -127,6 +127,8 @@ describe("ops.backups.get", () => {
         "utf8",
       ),
     ) as { vectors: { kind: string; response: { status: number } }[] };
-    expect(vectors.map((v) => v.response.status).sort()).toEqual([200, 200, 401, 403, 404, 422]);
+    expect(vectors.map((v) => v.response.status).sort()).toEqual([
+      200, 200, 401, 403, 404, 422, 503,
+    ]);
   });
 });
