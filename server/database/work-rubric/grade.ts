@@ -166,8 +166,8 @@ function entryOf(row: Row): WorkGradeEntry {
     justificationId: published ? (justification as string) : null,
     authorId: author,
     recordedAt: recorded.toISOString(),
-    points: pointsOf(row.points, row.max_points),
-    previousPoints: pointsOf(row.previous_points, row.previous_max_points),
+    points: pointsOf(row.points, row.maxPoints),
+    previousPoints: pointsOf(row.previousPoints, row.previousMaxPoints),
   };
 }
 
@@ -190,8 +190,8 @@ function studentEntryOf(row: Row): StudentWorkGradeEntry {
     reason,
     justificationId: justification,
     publishedAt: published.toISOString(),
-    points: pointsOf(row.points, row.max_points),
-    previousPoints: pointsOf(row.previous_points, row.previous_max_points),
+    points: pointsOf(row.points, row.maxPoints),
+    previousPoints: pointsOf(row.previousPoints, row.previousMaxPoints),
   };
 }
 
@@ -208,7 +208,7 @@ export function teacherGradeOf(history: readonly WorkGradeEntry[]): TeacherWorkG
 
 // numeric as text, so the exact decimal reaches pointsOf whatever the driver's type parsers.
 const POINT_COLUMNS =
-  "points::text AS points, max_points::text AS max_points, previous_points::text AS previous_points, previous_max_points::text AS previous_max_points";
+  'points::text AS points, max_points::text AS "maxPoints", previous_points::text AS "previousPoints", previous_max_points::text AS "previousMaxPoints"';
 const TEACHER_COLUMNS = `id, grade, previous_grade AS previous, reason, published, assessment_publication_id AS justification, author_id AS author, recorded_at AS recorded, ${POINT_COLUMNS}`;
 
 async function readHistory(tx: ActorTransaction, documentId: string) {

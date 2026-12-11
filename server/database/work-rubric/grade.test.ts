@@ -21,9 +21,9 @@ function row(n: number, overrides: Record<string, unknown> = {}) {
     author: ID(900),
     recorded: AT,
     points: null,
-    max_points: null,
-    previous_points: null,
-    previous_max_points: null,
+    maxPoints: null,
+    previousPoints: null,
+    previousMaxPoints: null,
     ...overrides,
   };
 }
@@ -153,9 +153,9 @@ describe("work grade port", () => {
           justification: null,
           published: AT,
           points: null,
-          max_points: null,
-          previous_points: null,
-          previous_max_points: null,
+          maxPoints: null,
+          previousPoints: null,
+          previousMaxPoints: null,
         },
       ]),
     );
@@ -173,9 +173,9 @@ describe("work grade port", () => {
           justification: ID(50),
           published: AT,
           points: null,
-          max_points: null,
-          previous_points: null,
-          previous_max_points: null,
+          maxPoints: null,
+          previousPoints: null,
+          previousMaxPoints: null,
         },
         {
           id: ID(2),
@@ -185,9 +185,9 @@ describe("work grade port", () => {
           justification: ID(51),
           published: AT,
           points: "17.5",
-          max_points: "20.0",
-          previous_points: null,
-          previous_max_points: null,
+          maxPoints: "20.0",
+          previousPoints: null,
+          previousMaxPoints: null,
         },
       ]),
     );
@@ -210,22 +210,22 @@ describe("work grade port", () => {
   it("reads points exactly as the database stores them", async () => {
     const port = createWorkGrade(
       actor(() => [
-        row(1, { points: "12.5", max_points: "20.0" }),
+        row(1, { points: "12.5", maxPoints: "20.0" }),
         row(2, {
           grade: "5",
           previous: "4",
           reason: "Izmišljeni razlog.",
           points: "1000.0",
-          max_points: "1000.0",
-          previous_points: "12.5",
-          previous_max_points: "20.0",
+          maxPoints: "1000.0",
+          previousPoints: "12.5",
+          previousMaxPoints: "20.0",
         }),
         row(3, {
           grade: "5",
           previous: "5",
           reason: "Bez bodova.",
-          previous_points: "1000.0",
-          previous_max_points: "1000.0",
+          previousPoints: "1000.0",
+          previousMaxPoints: "1000.0",
         }),
       ]),
     );
@@ -244,15 +244,15 @@ describe("work grade port", () => {
 
   it("fails closed on points of an unexpected shape", async () => {
     for (const bad of [
-      row(1, { points: "12.5", max_points: null }),
-      row(1, { points: null, max_points: "20.0" }),
-      row(1, { points: "12.55", max_points: "20.0" }),
-      row(1, { points: "21.0", max_points: "20.0" }),
-      row(1, { points: "0.0", max_points: "0.0" }),
-      row(1, { points: "1.0", max_points: "1000.1" }),
-      row(1, { points: "-1.0", max_points: "20.0" }),
-      row(1, { points: 12.5, max_points: 20 }),
-      row(1, { previous_points: "3.0", previous_max_points: null }),
+      row(1, { points: "12.5", maxPoints: null }),
+      row(1, { points: null, maxPoints: "20.0" }),
+      row(1, { points: "12.55", maxPoints: "20.0" }),
+      row(1, { points: "21.0", maxPoints: "20.0" }),
+      row(1, { points: "0.0", maxPoints: "0.0" }),
+      row(1, { points: "1.0", maxPoints: "1000.1" }),
+      row(1, { points: "-1.0", maxPoints: "20.0" }),
+      row(1, { points: 12.5, maxPoints: 20 }),
+      row(1, { previousPoints: "3.0", previousMaxPoints: null }),
     ]) {
       const port = createWorkGrade(actor(() => [bad]));
       expect(await port.history("t", "doc")).toEqual({ kind: "unavailable" });
