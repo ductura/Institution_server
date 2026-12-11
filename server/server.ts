@@ -850,8 +850,8 @@ async function main(): Promise<void> {
       }),
       // SRV-STANJE-APP: the application switch. Anyone reads the state (no
       // session, kept 5 s per process); the operator switches it behind step 8,
-      // with a reason, each switch a row of the log in the database and, when
-      // the logs database is set, the log event operator.app_state_changed.
+      // with a reason, each switch a row of the log in the database and, through
+      // the operator trail (SIG-OPERATER-TRAG), one admin.action record per attempt.
       ...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail }),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
