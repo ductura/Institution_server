@@ -90,6 +90,7 @@ import {
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
   assignmentRubricRoutes,
+  writingPaceRoutes,
   assignmentMilestonesRoutes,
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
@@ -511,6 +512,12 @@ export {
   RUBRIC_MAX_CRITERIA,
 } from "./routes/index.ts";
 export {
+  studentAssignmentWritingPaceGet,
+  WRITING_PACE_HISTORY_DAYS,
+  WritingPace,
+  writingPaceRoutes,
+} from "./routes/index.ts";
+export {
   AssignmentMilestone,
   AssignmentMilestoneInput,
   AssignmentMilestones,
@@ -688,6 +695,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...assignmentRubricRoutes,
+  ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,

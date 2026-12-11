@@ -1744,6 +1744,13 @@ export type Operations = {
     success: { status: 200; body: { "assignments": ({ "assignmentId": string; "workState": "not_started" | "in_progress" | "submitted"; "lateException"?: { "untilAt": string } })[] }; headers: {  } };
     errorCode: "unauthorized" | "unavailable";
   };
+  "student.assignment-writing-pace.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "scope": { "wordMin": number | null; "wordMax": number | null }; "dueAt": string; "deadlineDay": string; "today": string; "wordsNow": number | null; "pace": { "status": "planned"; "wordsPerDay": number; "remainingWords": number; "daysLeft": number } | { "status": "reached" } | { "status": "deadline_passed"; "remainingWords": number } | { "status": "no_scope" } | { "status": "unavailable" }; "history": ({ "day": string; "words": number; "change": number })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
   "student.assignments.get": {
     params: undefined;
     query: undefined;
