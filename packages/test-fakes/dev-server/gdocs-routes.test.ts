@@ -23,7 +23,7 @@ function state(): State {
 }
 
 type Answer = { status?: number; body?: Record<string, unknown>; error?: string };
-const call = (id: string, input: Record<string, unknown>) =>
+const call = (id: keyof typeof GDOCS_HANDLERS, input: Record<string, unknown>) =>
   (GDOCS_HANDLERS[id] as unknown as (input: unknown) => Answer)({
     account: STUDENT,
     query: {},
