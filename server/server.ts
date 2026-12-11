@@ -438,7 +438,7 @@ async function main(): Promise<void> {
       }
     : {};
   // SIG-OPERATER-TRAG: the audit trail of the operator paths and of the
-  // settings of institution and system, one trail for every route that needs it.
+  // settings of institution, network security and system, one trail for every route that needs it.
   const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);
   // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
   const recordTeaching = teachingRecordFor(databases.main.actorReader, consoleLog.record);

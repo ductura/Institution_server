@@ -140,6 +140,75 @@ describe("createOperatorTrail", () => {
   });
 });
 
+// A route that learns the account kind only from the result (settings levels).
+describe("createOperatorTrail with recordWhen", () => {
+  const admin = (proven: boolean) =>
+    ({
+      accountKind: "institution_admin",
+      action: "change_institution_settings",
+      recordWhen: () => proven,
+    }) as const;
+
+  it("writes the record when the result proves the account kind", async () => {
+    const { trail, response, records } = setup(OPERATOR);
+    expect(
+      await trail(
+        "token",
+        response,
+        admin(true),
+        async () => "x",
+        () => false,
+      ),
+    ).toEqual({
+      ran: "x",
+    });
+    expect(records()).toEqual([
+      expect.objectContaining({
+        accountKind: "institution_admin",
+        fields: expect.objectContaining({
+          action: "change_institution_settings",
+          outcome: "failed",
+        }),
+      }),
+    ]);
+  });
+
+  it("writes nothing when the result proves no account kind, and still returns it", async () => {
+    const { trail, response, log } = setup(OPERATOR);
+    expect(
+      await trail(
+        "token",
+        response,
+        admin(false),
+        async () => "x",
+        () => true,
+      ),
+    ).toEqual({
+      ran: "x",
+    });
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("writes nothing for a thrown action and lets the error through", async () => {
+    const { trail, response, log } = setup(OPERATOR);
+    const failing = async () => {
+      throw new Error("store down");
+    };
+    await expect(trail("token", response, admin(true), failing, () => true)).rejects.toThrow(
+      "store down",
+    );
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("still runs nothing when the catalog refuses the record", async () => {
+    const { trail, response, log } = setup(OPERATOR);
+    const run = vi.fn(async () => "x");
+    const wrong = { ...admin(true), action: "change_app_state" } as const;
+    expect(await trail("token", response, wrong, run, () => true)).toEqual({ refused: 503 });
+    expect([run.mock.calls.length, log.mock.calls.length]).toEqual([0, 0]);
+  });
+});
+
 // The composition: server.ts hands the one trail to every route it guards.
 describe("server.ts", () => {
   const entry = readFileSync(new URL("../server.ts", import.meta.url), "utf8").replace(

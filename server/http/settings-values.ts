@@ -34,7 +34,7 @@ export const SETTINGS_PUT_TIMEOUT_MS = 5_000;
 
 export type SettingsValuesPutOptions = {
   readonly writer: SettingsWriter;
-  /** The trail of the institution and system levels (SIG-OPERATER-TRAG). */
+  /** The trail of the institution, network_security and system levels (SIG-OPERATER-TRAG). */
   readonly trail: OperatorTrail;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
@@ -49,13 +49,21 @@ const REFUSALS: ReadonlyMap<string, readonly [number, string]> = new Map([
 ]);
 
 /** The trail of a level the trail covers: who the record names and the action. */
-const TRAILED: ReadonlyMap<
+const TRAILED_LEVELS: ReadonlyMap<
   unknown,
-  { accountKind: "institution_admin" | "app_admin"; action: string }
+  { readonly accountKind: "institution_admin" | "app_admin"; readonly action: string }
 > = new Map([
   ["institution", { accountKind: "institution_admin", action: "change_institution_settings" }],
+  // OP-PRAVA-POSTAVKE: the institution administrator writes this level.
+  [
+    "network_security",
+    { accountKind: "institution_admin", action: "change_network_security_settings" },
+  ],
   ["system", { accountKind: "app_admin", action: "change_system_settings" }],
 ]);
+
+/** Outcomes the database gives only after its role check of the level passed. */
+const PROVEN: ReadonlySet<string> = new Set(["saved", "bound_crossed"]);
 
 /** The level of a plain JSON object body, own data only; anything else is undefined. */
 function levelOf(body: unknown): unknown {
@@ -90,16 +98,20 @@ export function createSettingsValuesPutRoute(options: SettingsValuesPutOptions):
       if (!parsed.ok) return sendProblem(response, 400, "invalid_json");
       let outcome: SettingsWriteOutcome;
       try {
-        const who = TRAILED.get(levelOf(parsed.value));
+        const level = TRAILED_LEVELS.get(levelOf(parsed.value));
         const put = () => service.put(token, parsed.value);
         let result: Awaited<ReturnType<typeof put>>;
-        if (who === undefined) {
+        if (level === undefined) {
           result = await put();
         } else {
           const traced = await options.trail(
             token,
             response,
-            who,
+            {
+              ...level,
+              recordWhen: (done: Awaited<ReturnType<typeof put>>) =>
+                done.ok && PROVEN.has(done.value.status),
+            },
             put,
             (done) => done.ok && done.value.status === "saved",
           );
