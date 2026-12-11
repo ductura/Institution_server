@@ -3,6 +3,7 @@
 export {
   BACKUP_DIR_ENV,
   PG_BIN_DIR_ENV,
+  REQUIRE_OFFSITE_ARG,
   RETENTION_ENV,
   backupEncryptor,
   main as backupMain,

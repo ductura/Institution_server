@@ -126,6 +126,8 @@ export { teacherNotesRoutes } from "./teacher-notes.ts";
 export { studentCoursePageRoutes } from "./student-course-page.ts";
 // KOL-SRV-PRAVILA: the teacher reads and enters the rules of the course page.
 export { teacherCoursePassingRulesRoutes } from "./teacher-course-passing-rules.ts";
+// KOL-SILABUS-SRV: the syllabus of a course.
+export { courseSyllabusRoutes } from "./course-syllabus.ts";
 // NF-KOL-TJEDNI-SRV: the weekly plan of a course.
 export {
   COURSE_WEEK_MATERIAL_MAX_BYTES,
@@ -395,7 +397,17 @@ export {
   analysisRunsPost,
   type AnalysisId,
 } from "./analysis.ts";
-export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./pilot-metrics.ts";
+export {
+  INSTITUTION_USAGE_MAX_PROVIDERS,
+  INSTITUTION_USAGE_MONTH_PATTERN,
+  INSTITUTION_USAGE_ROLES,
+  INSTITUTION_USAGE_SLUG_PATTERN,
+  InstitutionUsage,
+  institutionUsageGet,
+  PILOT_METRICS_MIN_GROUP,
+  PilotMetrics,
+  pilotMetricsGet,
+} from "./pilot-metrics.ts";
 export {
   institutionSessionsLiveGet,
   LiveSession,

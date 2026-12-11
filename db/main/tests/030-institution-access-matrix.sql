@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8015);
+SELECT plan(8124);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -107,7 +107,7 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
                ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'),
                ('assistant.create_ai_transfer(text,uuid,text)'),
                -- PROC-RAZGOVOR-SRV (326).
-               ('assistant.begin_interview_suggestion(text)'),
+               ('assistant.begin_interview_suggestion(text,text)'),
                ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 SELECT ok('search_path=""' = ANY(p.proconfig)
@@ -256,6 +256,8 @@ SELECT bag_eq(
         'course_assistant_setting',
         -- KOL-SRV-MODEL: the course page (metadata, hours, rules); cells in this file and 323-course-page.sql.
         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
+        -- KOL-SILABUS-SRV: the syllabus of a course; cells in this file and 333-course-syllabus.sql.
+        'course_syllabus',
         -- NF-KOL-TJEDNI-SRV: the weekly plan of a course; cells in this file and 334-course-weekly-plan.sql.
         'course_week', 'course_week_material', 'course_week_assignment',
         -- NF-N-OBJAVA-SRV: announcements of a course; cells in this file and 336-course-announcement.sql.
@@ -449,6 +451,7 @@ SELECT bag_eq(
     'course_assessment: course_assessment_owner ALL to ductus_identity',
     'course_assessment_element: course_assessment_element_owner ALL to ductus_identity',
     'course_grade_band: course_grade_band_owner ALL to ductus_identity',
+    'course_syllabus: course_syllabus_owner ALL to ductus_identity',
     'course_week: course_week_owner ALL to ductus_identity',
     'course_week_material: course_week_material_owner ALL to ductus_identity',
     'course_week_assignment: course_week_assignment_owner ALL to ductus_identity',
@@ -840,6 +843,11 @@ SELECT bag_eq(
     'course_passing_rules_of(p_course_id uuid)',
     'course_rules_editor(p_course_id uuid) definer app',
     'set_course_passing_rules(p_course_id uuid, p_rules jsonb) definer app',
+    -- KOL-SILABUS-SRV: the syllabus of a course (333).
+    'is_course_syllabus(p_syllabus jsonb)',
+    'course_syllabus_of(p_course_id uuid)',
+    'read_course_syllabus(p_course_id uuid) definer app',
+    'set_course_syllabus(p_course_id uuid, p_syllabus jsonb) definer app',
     -- NF-KOL-TJEDNI-SRV: the weekly plan of a course (334).
     'course_weekly_plan_of(p_course_id uuid)',
     'course_weekly_plan(p_course_id uuid) definer app',
@@ -1476,6 +1484,30 @@ FROM (VALUES
   ('vesna', '1'), ('ana', '1'), ('iva', '1'), ('tomo', '1'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- NF-O-POTROSNJA-SRV: the operator's usage of one institution per month.
+-- Only the web role executes the RPC, and within it only an operator
+-- (identity.platform_operator in force) reads the totals; the server's step 8
+-- is not the only check. Here no account is an operator yet, so every account
+-- with a session is ZD403 and none without a session gets past ZD401; Petra
+-- reads them once she is made an operator below (SRV-OP-SESIJE-UZIVO). The
+-- rest (seats, requests, cutoff, revoked rows) is in 338-institution-usage.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_usage'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_usage(text,date)', 'EXECUTE') $$,
+  'NF-O-POTROSNJA-SRV: only ductus_app and the owner execute the institution usage'
+);
+SELECT is(pg_temp.ask(c.actor, $$SELECT (app.institution_usage('fak-a',
+    date_trunc('month', now() AT TIME ZONE 'Europe/Zagreb')::date) ? 'seats')::text$$), c.result,
+  format('NF-O-POTROSNJA-SRV: %s reads the institution usage: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'),
+  ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-ADMIN-1 (NF-7 OA-7, OA-3): the problem reports routed by kind and the
 -- log of administrator and operator actions. Only the web role executes the
 -- RPCs; a reader position gets its (here empty) list, anybody else ZD403, no
@@ -1519,6 +1551,15 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
   'SRV-OP-SESIJE-UZIVO: platform_operator has forced RLS, its owner only reads it and no other role holds a right')
   FROM pg_class c WHERE c.oid = 'identity.platform_operator'::regclass;
 INSERT INTO identity.platform_operator (user_id, institution_id) VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
+-- NF-O-POTROSNJA-SRV: the operator reads the usage of any institution;
+-- every other account stays ZD403.
+SELECT is(pg_temp.ask(c.actor, format($$SELECT (app.institution_usage(%L,
+    date_trunc('month', now() AT TIME ZONE 'Europe/Zagreb')::date) ? 'seats')::text$$, c.slug)), c.result,
+  format('NF-O-POTROSNJA-SRV: %s reads the usage of %s: %s', c.actor, c.slug, c.result))
+FROM (VALUES
+  ('petra', 'fak-a', 'true'), ('petra', 'fak-b', 'true'),
+  ('lea', 'fak-b', 'ZD403: forbidden'), ('iva', 'fak-a', 'ZD403: forbidden'), ('ana', 'fak-a', 'ZD403: forbidden')
+) AS c (actor, slug, result);
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
@@ -2907,6 +2948,29 @@ FROM (VALUES
   ('tomo', 'k3', 'student'), ('petra', 'k3', 'teacher')
 ) AS c (actor, course, result);
 
+-- 1i2d. KOL-SILABUS-SRV: an open student member reads the syllabus of the course; the holder or a team
+-- member enters it; nobody writes at runtime. Another relation, another institution and an unknown
+-- course read ZD404; on the write anyone else of the institution is ZD403. The rest is in 333-course-syllabus.sql.
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format('SELECT relation FROM institution.read_course_syllabus({%s})', c.course)), ':', 1),
+  c.result, format('KOL-SILABUS-SRV: %s reads the syllabus of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('ana', 'k1', 'student'), ('dora', 'k1', 'student'), ('vesna', 'k1', 'teacher'), ('marko', 'k1', 'ZD404'),
+  ('iva', 'k1', 'ZD404'), ('boris', 'k1', 'ZD404'), ('nina', 'k1', 'ZD404'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD404'), ('ana', 'k3', 'ZD404'),
+  ('tomo', 'k3', 'student'), ('petra', 'k3', 'teacher')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format($q$ SELECT institution.set_course_syllabus({%s},
+      '{"summary": null, "outcomes": [], "units": [], "gradingNote": null}')::text $q$, c.course)), ':', 1),
+  c.result, format('KOL-SILABUS-SRV: %s sets the syllabus of %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'false'), ('marko', 'k1', 'ZD403'), ('iva', 'k1', 'ZD403'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD403'), ('nina', 'k1', 'ZD403'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('vesna', 'nobody', 'ZD404'),
+  ('petra', 'k3', 'false')
+) AS c (actor, course, result);
+
 -- 1i2c. KOL-SRV-PRAVILA: only the holder or a team member of the course enters its rules, within
 -- their institution; anyone else of the institution is ZD403, a course outside it ZD404. Empty rules
 -- on a course without rules change nothing (false). The rest is in 324-course-passing-rules.sql.
@@ -3467,13 +3531,13 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
                         'course_assistant_setting', 'notification_muted_kinds',
                         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
-                        'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement'])
+                        'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -4304,7 +4368,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('assistant.complete_request(uuid,text,bigint)'), ('assistant.create_ai_transfer(text,uuid,text)'),
   ('assistant.fail_request(uuid,text,bigint)'),
   -- PROC-RAZGOVOR-SRV: in 326-interview-question-suggestion.sql.
-  ('assistant.begin_interview_suggestion(text)'), ('assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
+  ('assistant.begin_interview_suggestion(text,text)'), ('assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
   ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'), ('assistant.mark_outcome_unknown(uuid)'),
   ('assistant.mark_sent(uuid)'), ('assistant.publish_cost_config(integer,bigint,bigint,bigint)'),
   ('assistant.read_assignment_tools(uuid)'), ('assistant.read_conversation(uuid)'),

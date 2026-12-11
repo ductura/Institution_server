@@ -461,6 +461,8 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
 3. `<APP_ORIGIN>/aplikacija` otvara prijavu; u staging načinu svaki odgovor nosi oznaku stagea (STG-PRIJAVA), a stranica „Demo prijava” na adresi `ductura-fake-oidc-staging` zaglavlje `X-Ductura-Deployment: staging`.
 4. Prijava kao `demo-student` vodi natrag na `/aplikacija`, odjava na `/`.
 
+Prije demoa i na dan objave prođi popis iz [DEMO-PROVJERA.md](DEMO-PROVJERA.md): zdravlje, prijava po ulogama, predaja, odjava i redoslijed ponovnog seeda.
+
 ### 8. Ključevi sigurnosne kopije: dva primatelja
 
 Odluka POGON-KLJUC-ODLUKA (10. 12. 2026.): kopija iz `pnpm backup:create` šifrira se za dva `age` primatelja, Danielov ključ i ključ za hitne slučajeve. Oba javna ključa idu u istu varijablu, odvojena zarezom (razmaci oko zareza su dopušteni):

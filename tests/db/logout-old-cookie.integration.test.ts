@@ -101,6 +101,7 @@ import {
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
+  createCourseSyllabusRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
@@ -148,6 +149,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
+  createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
@@ -2250,6 +2252,25 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  // KOL-SILABUS-SRV: a live session that is no member or teacher of such a course gets 404.
+  "student.course-syllabus.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}/syllabus`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-syllabus.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/syllabus`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-syllabus.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/syllabus`,
+    body: () => ({ summary: null, outcomes: [], units: [], gradingNote: null }),
+    live: 404,
+  },
   // NF-KOL-TJEDNI-SRV: a live session that is no teacher or student of such a course gets 404.
   "teacher.course-weekly-plan.get": {
     method: "GET",
@@ -2482,6 +2503,15 @@ const SESSION_ROUTES = {
     path: "/api/v1/ops/pilot-metrics",
     body: () => undefined,
     live: 200,
+  },
+  // NF-O-POTROSNJA-SRV: step 8 lets every account through here, but the
+  // database itself checks the session and then the operator, and the actor
+  // is not one, so a live session is 403 and the old cookie still 401.
+  "ops.institution-usage.get": {
+    method: "GET",
+    path: "/api/v1/ops/institutions/nema-je/usage",
+    body: () => undefined,
+    live: 403,
   },
   // SRV-OP-SESIJE-UZIVO: step 8 lets every account through here, but the
   // database itself checks the operator (identity.platform_operator) and the
@@ -4005,6 +4035,7 @@ const FACTORIES = [
   "createStudentMyAssignmentsRouteFor",
   "createStudentCoursePageRouteFor",
   "createTeacherCoursePassingRulesRoutesFor",
+  "createCourseSyllabusRoutesFor",
   "createCourseWeeklyPlanRoutesFor",
   "createCourseAnnouncementsRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
@@ -4156,6 +4187,7 @@ const FACTORIES = [
   "createTeacherSubmissionNotesRouteFor",
   "createCourseAggregateRouteFor",
   "createPilotMetricsRouteFor",
+  "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
   "createActionLogRoutesFor",
@@ -4228,6 +4260,7 @@ const MOUNTED = [
   createStudentMyAssignmentsRouteFor(databases.main),
   createStudentCoursePageRouteFor(databases.main),
   ...createTeacherCoursePassingRulesRoutesFor(databases.main),
+  ...createCourseSyllabusRoutesFor(databases.main),
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   ...createCourseAnnouncementsRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
@@ -4381,6 +4414,7 @@ const MOUNTED = [
   createTeacherSubmissionNotesRouteFor(databases.main),
   createCourseAggregateRouteFor(databases.main),
   createPilotMetricsRouteFor(databases.main),
+  createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.

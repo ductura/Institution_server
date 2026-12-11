@@ -1864,6 +1864,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.course-announcements.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/announcements`, as: "student" },
   },
+  "student.course-syllabus.get": {
+    request: { path: `/api/v1/student/courses/${IDS.course}/syllabus`, as: "student" },
+  },
+  "teacher.course-syllabus.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/syllabus`, as: "nastavnik" },
+  },
+  "teacher.course-syllabus.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/syllabus`,
+      method: "PUT",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        summary: "Izmišljeni sažetak.",
+        outcomes: ["Izmišljeni ishod."],
+        units: [{ title: "Uvod", week: 1, hours: 2, description: null }],
+        gradingNote: null,
+      },
+    },
+  },
   "student.course.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}`, as: "student" },
   },
@@ -3599,6 +3619,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "ops.institution-usage.get": {
+    request: { path: "/api/v1/ops/institutions/demo-fakultet/usage", as: "administrator" },
+  },
   "platform.app-state.get": { request: { path: "/api/v1/app-state" } },
   "ops.app-state.get": { request: { path: "/api/v1/ops/app-state", as: "administrator" } },
   "ops.app-state.put": {

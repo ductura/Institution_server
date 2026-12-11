@@ -85,6 +85,7 @@ export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export { createPilotMetricsRouteFor } from "./pilot-metrics/index.ts";
+export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
 export {
@@ -513,6 +514,10 @@ export {
   createTeacherCoursePassingRulesRoutes,
   createTeacherCoursePassingRulesRoutesFor,
 } from "./teacher/index.ts";
+export {
+  createCourseSyllabusRoutes,
+  createCourseSyllabusRoutesFor,
+} from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";

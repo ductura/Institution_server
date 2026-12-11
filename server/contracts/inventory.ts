@@ -1040,6 +1040,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064713035",
   },
+  // NF-O-POTROSNJA-SRV (orchestrator 6. 12. 2026.): the usage of one
+  // institution per month for the operator; no Ductus route.
+  "app/api/ops/institutions/[institutionSlug]/usage/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7606101670",
+  },
   // SRV-OP-SESIJE-UZIVO (owner 3. 12. 2026.): the live sessions for the
   // operator and for the institution's administrator; no Ductus route.
   "app/api/ops/sessions/live/route.ts": {
@@ -1326,6 +1332,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/courses/[courseId]/passing-rules/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7464877770",
+  },
+  // KOL-SILABUS-SRV (Ductus#2064, order "NALOG wnfkol-silabus-srv"): the syllabus of a course; Ductus has no such route.
+  "app/api/student/courses/[courseId]/syllabus/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592506718",
+  },
+  "app/api/teacher/courses/[courseId]/syllabus/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7592506718",
   },
   // NF-KOL-TJEDNI-SRV (Ductus#2064 c.7592495000; Daniel 7 Dec 2026): the weekly plan of a course; Ductus has no such routes.
   "app/api/teacher/courses/[courseId]/weekly-plan/route.ts": {

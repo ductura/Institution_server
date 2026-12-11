@@ -42,6 +42,7 @@ import {
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
+  createCourseSyllabusRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
@@ -120,6 +121,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
+  createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
@@ -511,6 +513,7 @@ async function main(): Promise<void> {
       createStudentMyAssignmentsRouteFor(databases.main),
       createStudentCoursePageRouteFor(databases.main),
       ...createTeacherCoursePassingRulesRoutesFor(databases.main),
+      ...createCourseSyllabusRoutesFor(databases.main),
       ...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd()),
       ...createCourseAnnouncementsRoutesFor(databases.main),
       createStudentAssignmentsProgressRouteFor(databases.main),
@@ -779,6 +782,9 @@ async function main(): Promise<void> {
       createCourseAggregateRouteFor(databases.main),
       // SRV-1906 (plan P-D6): the operator's pilot numbers, behind step 8.
       createPilotMetricsRouteFor(databases.main),
+      // NF-O-POTROSNJA-SRV: the usage of one institution per month, for the
+      // operator behind step 8; only totals of the institution.
+      createInstitutionUsageRouteFor(databases.main),
       // SRV-OP-SESIJE-UZIVO: the live sessions, for the operator behind step 8
       // (every institution) and for the institution's administrator (its own);
       // each read goes to the log as operator.sessions_viewed when the logs

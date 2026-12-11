@@ -864,6 +864,13 @@ export {
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
 export {
+  type CourseSyllabusPort,
+  type CourseSyllabusResult,
+  createCourseSyllabusPort,
+  type Syllabus,
+  type SyllabusInput,
+} from "./course-syllabus/index.ts";
+export {
   type CourseWeek,
   type CourseWeekInput,
   type CourseWeekMaterialFile,
@@ -1339,6 +1346,10 @@ export {
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export { createPilotMetricsReader, type PilotMetricsResult } from "./pilot-metrics/index.ts";
+export {
+  createInstitutionUsageReader,
+  type InstitutionUsageReadResult,
+} from "./institution-usage/index.ts";
 export {
   createProblemReportInbox,
   type ProblemReportInbox,

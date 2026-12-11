@@ -49,6 +49,7 @@ export {
   DEFAULT_S3_PREFIX,
   MAX_S3_OBJECT_BYTES,
   S3_OFFSITE_ENV,
+  S3_RETENTION_OFF,
   S3OffsiteDestination,
   s3OffsiteFromEnv,
   uploadBackupSet,

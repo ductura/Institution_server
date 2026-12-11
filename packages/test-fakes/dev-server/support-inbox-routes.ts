@@ -2,10 +2,11 @@
 // kind, their state, and the administrator's log of actions. Since
 // OP-PRAVA-PRIJAVE (20261222050000) the administrator receives the technical
 // reports as administrator and is the one who changes their state; the network
-// engineer only reads them. The fake has no network engineer account yet
-// (OP-LAZNI-RACUN), so only the administrator's side is here. A teacher of a
-// course receives the reports about it; a student or an account without a role
-// gets 403. No answer names who sent a report. All values are invented.
+// engineer only reads them: the fake operator ("operater", a network engineer)
+// reads the technical reports and gets 403 when it tries to change one, as on
+// the real server. A teacher of a course receives the reports about it; a
+// student or an account without a role gets 403. No answer names who sent a
+// report. All values are invented.
 import { teachesCourse, type Account, type FakeProblemReport, type State } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
@@ -14,12 +15,25 @@ type RoutedTo = "network_engineer" | "course_teacher" | "institution_admin";
 const REFERENCE = /^PR-[0-9A-F]{10}$/u;
 
 function isReader(account: Account): boolean {
+  return (
+    account.roles.includes("institution_admin") ||
+    account.roles.includes("network_engineer") ||
+    account.roles.includes("teacher")
+  );
+}
+
+// The accounts that may change a state: the operator only reads.
+function isChanger(account: Account): boolean {
   return account.roles.includes("institution_admin") || account.roles.includes("teacher");
 }
 
 function routedTo(state: State, account: Account, report: FakeProblemReport): RoutedTo | null {
   const admin = account.roles.includes("institution_admin");
-  if (report.category === "technical") return admin ? "institution_admin" : null;
+  // The administrator comes first: the position that may change the report.
+  if (report.category === "technical") {
+    if (admin) return "institution_admin";
+    return account.roles.includes("network_engineer") ? "network_engineer" : null;
+  }
   if (report.category === "account") return admin ? "institution_admin" : null;
   if (report.courseId === null) return admin ? "institution_admin" : null;
   const course = state.courses.find((c) => c.id === report.courseId);
@@ -63,11 +77,13 @@ export const SUPPORT_INBOX_HANDLERS: Handlers = {
   },
   "support.problem-report-status.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
-    if (!isReader(account)) return { error: "forbidden" };
+    // The operator reads, never changes: 403 before the reference is looked at.
+    if (!isChanger(account)) return { error: "forbidden" };
     if (!REFERENCE.test(params.reference)) return { error: "invalid_input" };
     const report = state.problemReports.find((r) => r.reference === params.reference);
     const to = report === undefined ? null : routedTo(state, account, report);
     if (report === undefined || to === null) return { error: "not_found" };
+    if (to === "network_engineer") return { error: "forbidden" };
     if (report.status !== body.status) {
       report.status = body.status;
       report.statusChangedAt = now.toISOString();
