@@ -26,7 +26,8 @@
 --                  writing (a saved revision after the first, by the student)
 --                  -> submitted (a recorded submission);
 --         teacher: per submitted work: submitted -> reviewed (a teacher opened
---                  it, audit.access_log, or marked it reviewed,
+--                  it, audit.access_log as teacher, mentor or seminar
+--                  teacher, never as a peer reviewer, or marked it reviewed,
 --                  collaboration.work_review) -> feedback (a published teacher
 --                  comment, a revision request or a published assessment) ->
 --                  graded (a recorded grade).
@@ -182,7 +183,9 @@ AS $$
     SELECT w.principal_id, w.assignment_id,
            EXISTS (SELECT 1 FROM audit.access_log a
                     WHERE a.institution_id = (SELECT scope.institution_id FROM scope) AND a.assignment_id = w.assignment_id
-                      AND a.owner_id = w.principal_id AND a.opened_at < p_before)
+                      AND a.owner_id = w.principal_id AND a.opened_at < p_before
+                      -- a teacher's opening only, never a peer reviewer's
+                      AND a.reader_role IN ('teacher', 'mentor', 'seminar_teacher'))
            OR EXISTS (SELECT 1 FROM collaboration.work_review r
                        WHERE r.institution_id = (SELECT scope.institution_id FROM scope) AND r.assignment_id = w.assignment_id
                          AND r.owner_id = w.principal_id AND r.reviewed_at < p_before) AS reviewed,

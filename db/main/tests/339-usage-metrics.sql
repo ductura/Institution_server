@@ -203,6 +203,10 @@ INSERT INTO audit.access_log (institution_id, document_id, assignment_id, owner_
 SELECT pg_temp.id('fak_a'), 'd-sim-' || n, pg_temp.id('z1'), pg_temp.sim(n), pg_temp.id('vesna'), 'teacher', 'live_view',
        timestamptz '2026-03-03 10:00:00+01'
   FROM generate_series(1, 3) n;
+-- sim 6 is opened only by a peer reviewer (sim 7): no teacher's review.
+INSERT INTO audit.access_log (institution_id, document_id, assignment_id, owner_id, reader_id, reader_role, surface, opened_at)
+VALUES (pg_temp.id('fak_a'), 'd-sim-6', pg_temp.id('z1'), pg_temp.sim(6), pg_temp.sim(7), 'peer_reviewer', 'submitted_text',
+        timestamptz '2026-03-03 10:00:00+01');
 INSERT INTO collaboration.work_review (institution_id, document_id, teacher_id, assignment_id, owner_id, reviewed_revision, reviewed_at)
 SELECT pg_temp.id('fak_a'), 'd-sim-' || n, pg_temp.id('vesna'), pg_temp.id('z1'), pg_temp.sim(n), 1,
        timestamptz '2026-03-03 10:00:00+01'
@@ -244,7 +248,8 @@ $$;
 -- Students of fak-a before the cutoff: sim 1..30 (the personas came later).
 -- 30 signed in; 18 opened (12 stopped: 10); 12 wrote (6 stopped: 5); 6 of
 -- them submitted (6 stopped: 5; sim 15 submitted without writing).
--- Submitted works: 7 (shown 5, sim 6 never reviewed: 1 stopped, hidden);
+-- Submitted works: 7 (shown 5, sim 6 opened only by a peer reviewer: 1
+-- stopped, hidden);
 -- reviewed 6 (5); feedback 5 (sim 1..4 and 15; sim 5 stopped: hidden);
 -- graded 4 of them (hidden; sim 15 stopped: hidden).
 SELECT is(pg_temp.flows('iva', pg_temp.cut()),
