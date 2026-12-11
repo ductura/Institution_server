@@ -26,6 +26,7 @@ import {
   institutionUsageGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
+  institutionMentorWorkloadGet,
   sessionsLiveRoutes,
   appStateRoutes,
   actionLogRoutes,
@@ -62,6 +63,7 @@ import {
   studentRoutes,
   studentSourcesRoutes,
   sourceNotebookRoutes,
+  sourceAnnotationRoutes,
   sourceProofsRoutes,
   textCheckConfigRoutes,
   deadlineExtensionRoutes,
@@ -330,6 +332,10 @@ export {
   USAGE_METRICS_DAYS,
   USAGE_STUDENT_STEPS,
   USAGE_TEACHER_STEPS,
+  InstitutionMentorWorkload,
+  institutionMentorWorkloadGet,
+  MENTOR_WORKLOAD_MAX_MENTORS,
+  MentorWorkloadRow,
 } from "./routes/index.ts";
 export {
   INSTITUTION_BRANDING_MAX_BODY_BYTES,
@@ -351,7 +357,7 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsEventsGet, opsStatus } from "./routes/index.ts";
+export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
@@ -490,6 +496,7 @@ export {
   evidenceLogKeysGet,
 } from "./routes/index.ts";
 export { sourceNotebookRoutes };
+export { SourceAnnotation, SourceAnnotations, sourceAnnotationRoutes } from "./routes/index.ts";
 export { teachingTeamRoutes };
 export { workTeamRoutes };
 export { cspReportRoutes };
@@ -650,6 +657,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentRoutes,
   ...studentSourcesRoutes,
   ...sourceNotebookRoutes,
+  ...sourceAnnotationRoutes,
   ...attachmentRoutes,
   ...sourceProofsRoutes,
   ...textCheckConfigRoutes,
@@ -676,6 +684,7 @@ export const ROUTES: readonly RouteContract[] = [
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
+  institutionMentorWorkloadGet,
   institutionUsageGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,

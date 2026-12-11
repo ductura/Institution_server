@@ -62,7 +62,7 @@ Izvor istine je [STAGING.md](STAGING.md), koraci 6, 6b i 6c. Ovo je samo redosli
 
 ## Ograničenja
 
-- **Operaterski prikazi.** `/operater/*` se otvara administratoru ustanove i mrežnom inženjeru, ali „Infrastruktura”, „Događaji sustava” i „Mjerila pilota” traže račun operatera platforme ili dopuštenje „infrastruktura”. Seed i korak 6c takav račun ne stvaraju, pa ti prikazi s demo računima vraćaju 403. Dok se to ne riješi, na demou pokaži samo „Stanje sustava”, „Aktivne sesije”, „Topologija”, „Postavke”, „Alati”, „Upute” i „Sigurnosni ključ”.
+- **Operaterski prikazi.** `/operater/*` se otvara administratoru ustanove i mrežnom inženjeru, ali „Infrastruktura”, „Događaji sustava” i „Mjerila pilota” traže račun operatera platforme ili dopuštenje „infrastruktura”. Seed i korak 6c takav račun ne stvaraju, pa ti prikazi s demo računima vraćaju 403. Dok se to ne riješi, na demou pokaži samo „Stanje sustava” (stara adresa `/operater/topologija` vodi na nj), „Aktivne sesije”, „Postavke”, „Alati”, „Upute” i „Sigurnosni ključ”.
 - Administrator ustanove provjeren je računom `demo-operater`; `demo-admin` nije prošao ovaj popis.
 
 ## Lokalni prolaz 11. 12. 2026.

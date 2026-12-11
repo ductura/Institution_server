@@ -1,6 +1,6 @@
 # server/backup
 
-Područje iz [karte servera](../../docs/server-map.md). Rute, sheme i servis su još prazni (S-1A-a). Logika je raspoređivač backupa (S-1G-a, DAN-1012-2) te dnevna šifrirana kopija baza i vraćanje (POG-BACKUP, DAN-1016; postupak u [docs/pogon/backup.md](../../docs/pogon/backup.md)).
+Područje iz [karte servera](../../docs/server-map.md). Jedina ruta je operaterska `GET /api/v1/ops/backups` (NF-O-KOPIJE-SRV, niže); njezin HTTP adapter je u `server/http/ops-backups`. Logika je raspoređivač backupa (S-1G-a, DAN-1012-2) te dnevna šifrirana kopija baza i vraćanje (POG-BACKUP, DAN-1016; postupak u [docs/pogon/backup.md](../../docs/pogon/backup.md)).
 
 ## Što radi
 
@@ -73,6 +73,12 @@ Poznate granice raspoređivača:
 
 Područje ne pokreće procese samo (`node:child_process` nije dopušten u `server/`): `Launch` predaje pozivatelj, danas CLI u `scripts/operations/backup/`. Greške su zatvoreni kodovi (`BackupError`, `BACKUP_ERROR_CODES`).
 
+### Stanje kopija za operatera (NF-O-KOPIJE-SRV)
+
+`GET /api/v1/ops/backups` (`ops.backups.get`) iza koraka 8 (popis operatera i drugi faktor) daje zadnju potpunu kopiju (vrijeme, veličina šifriranih datoteka u bajtovima, trajanje, broj baza), stanje kopije izvan servera (`off`, `verified`, `failed`), zadnju noć bez potpune kopije s razlogom iz `BACKUP_SKIP_REASONS` i zadnju probu povrata (vrijeme, je li uspjela, trajanje). Dio je `null` dok nije zabilježen. U odgovoru nema ključeva, putanja ni adresa spremišta, ni poruka grešaka: samo vremena, brojevi i zatvorene riječi. Upit je 422, bez ovlasti 401 i 403, a 404 kad ovaj server ne vodi dnevnik kopija.
+
+Izvor je mali dnevnik (`status.ts`): JSON datoteka koju imenuje `DUCTURA_BACKUP_STATUS_FILE`, točno oblika `BackupStatusJournal`; datoteka koja ne odgovara obliku daje 503, nikad izmišljeno stanje. Bez varijable ruta je 404, a ako datoteke još nema, odgovor su četiri `null`. Dnevnik ažuriraju čiste funkcije `withBackupSuccess`, `withBackupFailure` i `withRestoreProof`; tko ih zove i piše datoteku (CLI `scripts/operations/backup/`, `onSkip` raspoređivača, proba povrata) je izvan ovog zadatka i otvoreno je pitanje (vidi opis PR-a).
+
 ## Tko ga zove
 
 `http` (status za administratora), planirani posao i CLI `scripts/operations/backup/` (`pnpm backup:create`, `pnpm backup:restore`, `pnpm backup:upload`). Planirani posao je pozadinski proces s vlastitim sastavljačem; dok ga nema, područje zove samo `http`, a raspoređivač nitko.
@@ -83,9 +89,10 @@ Kopije baza `main`, `logs` i `legal` (čita ih `pg_dump`, piše `pg_restore` sam
 
 ## Što izvozi
 
-- `BACKUP_ROUTES`: popis ruta, za sada prazan (`routes.ts`);
-- `BACKUP_SCHEMAS`: sheme, za sada prazne (`schemas.ts`);
-- `BackupService`: tip servisa bez članova (`service.ts`);
+- `BACKUP_ROUTES`: popis ruta, prazan (ruta je u `server/http/ops-backups`; `routes.ts`);
+- `BACKUP_SCHEMAS`: shema odgovora stanja kopija (`schemas.ts`);
+- `createBackupService`, `BackupService`: stanje kopija iz dnevnika (`service.ts`);
+- `backupStatusFile`, `backupStatusFromEnv`, `parseBackupJournal`, `withBackupSuccess`, `withBackupFailure`, `withRestoreProof`, `EMPTY_BACKUP_JOURNAL`, `BACKUP_STATUS_FILE_ENV` i tipovi: dnevnik (`status.ts`);
 - `createBackupScheduler`, `BACKUP_CHECK_MS`, `BACKUP_SKIP_REASONS` i njihovi tipovi: raspoređivač (`scheduler.ts`);
 - `createDatabaseBackup`, `BACKUP_MANIFEST_FILE`, `BACKUP_MANIFEST_FORMAT`, `DEFAULT_RETENTION_DAYS`, `MAX_RETENTION_DAYS` i tipovi: kopija (`create-database-backup.ts`);
 - `restoreDatabaseBackup`, `restoreTargetProblem`, `readManifest`, `RESTORE_CONFIRM_ENV` i tipovi: vraćanje (`restore-database-backup.ts`);

@@ -471,6 +471,7 @@ export {
   type TeacherSources,
 } from "./teacher-sources/index.ts";
 export { createSourceNotebook, type SourceNoteFields } from "./source-notebook/index.ts";
+export { createSourceAnnotations } from "./source-annotations/index.ts";
 export {
   createSourceProofs,
   isSourceProofJpeg,
@@ -1380,6 +1381,7 @@ export {
   type PilotMetricsResult,
   type UsageMetricsResult,
 } from "./pilot-metrics/index.ts";
+export { createMentorWorkloadReader, type MentorWorkloadResult } from "./mentor-workload/index.ts";
 export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,
@@ -1464,3 +1466,5 @@ export {
   runAnalysis,
   type AnalysisRunOutcome,
 } from "../domain/index.ts";
+// SRV-LEKTA-REFERENCA-RUTA: the pure reference verdict, for the HTTP adapter (http may not import domain).
+export { referenceQuery, verdictFromCandidates, type ReferenceToCheck } from "../domain/index.ts";
