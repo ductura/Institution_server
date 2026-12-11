@@ -109,6 +109,7 @@ import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
+import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
 import { THESIS_COMMITTEE_HANDLERS } from "./thesis-committee-routes.ts";
 import { THESIS_OVERVIEW_HANDLERS } from "./thesis-overview-routes.ts";
 import { VERSIONS_HANDLERS } from "./versions-routes.ts";
@@ -185,6 +186,7 @@ export const DEV_HANDLERS: Handlers = {
   ...THESIS_HANDLERS,
   ...THESIS_TOPIC_HANDLERS,
   ...THESIS_COMMITTEE_HANDLERS,
+  ...REPOSITORY_PACKAGE_HANDLERS,
   ...THESIS_OVERVIEW_HANDLERS,
   ...ASSISTANT_HANDLERS,
   ...STATEMENT_HANDLERS,

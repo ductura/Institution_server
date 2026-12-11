@@ -199,6 +199,7 @@ export {
   ThesisStageInput,
   WorkThesisFormInput,
   thesisRoutes,
+  thesisRepositoryRoutes,
 } from "./thesis.ts";
 export {
   THESIS_TOPIC_DECISIONS,
