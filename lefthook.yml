@@ -2,10 +2,16 @@
 # well; the hook only fixes formatting before the commit instead of after the
 # push. It formats the staged files and stages the result again; files that are
 # not staged are left as they are. Files that .prettierignore lists are skipped.
+#
+# Prettier runs through node, not `pnpm exec`. Lefthook already splits a long
+# file list into chunks of about 7000 characters, but on Windows `pnpm exec`
+# goes through cmd shims that quote and escape every file again, so a chunk of
+# many short paths grows past cmd's 8191-character limit ("The command line is
+# too long"). node.exe is started directly and has the 32767-character limit.
 pre-commit:
   commands:
     format:
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown {staged_files}
       stage_fixed: true
 
 # SRV-PREPUSH-LAGANI: the light push check, no tests (those are CI's job and the
