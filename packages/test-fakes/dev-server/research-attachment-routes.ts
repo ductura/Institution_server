@@ -2,8 +2,16 @@
 // questionnaires and code of an own work, their description, the derived
 // reference and the package of the submission. The real rules are in
 // server/domain/research-attachments and server/http/research-attachments; the
-// fake keeps one small in-memory list per state and does not look into bytes.
+// fake keeps one small in-memory list per state and does not look into bytes;
+// the file type from the name, the reference and the manifest digest are the real ones.
 import { createHash } from "node:crypto";
+
+import {
+  mediaTypeOfFileName,
+  researchAttachmentCitation,
+  researchAttachmentManifestSha256,
+  type ResearchAttachmentMediaType,
+} from "../../../server/domain/index.ts";
 
 import type { Handlers } from "./server.ts";
 import { readerOf, type State, type Work } from "./state.ts";
@@ -23,7 +31,7 @@ type Row = {
   documentId: string;
   kind: Kind;
   fileName: string;
-  mediaType: string;
+  mediaType: ResearchAttachmentMediaType;
   bytes: Buffer;
   sha256: string;
   createdAt: string;
@@ -32,22 +40,6 @@ type Row = {
   description: Description;
 };
 
-const MEDIA_TYPES: Record<string, string> = {
-  csv: "text/csv",
-  tsv: "text/tab-separated-values",
-  txt: "text/plain",
-  json: "application/json",
-  pdf: "application/pdf",
-  zip: "application/zip",
-  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  ods: "application/vnd.oasis.opendocument.spreadsheet",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-};
-const KIND_LABEL: Record<Kind, string> = {
-  dataset: "Skup podataka",
-  questionnaire: "Upitnik",
-  code: "Softver",
-};
 const MAX_BYTES = 10 * 1024 * 1024;
 
 // Keyed by the works array: a reset of the fake replaces it, and the rows go too.
@@ -61,17 +53,8 @@ const rowsOf = (state: State): Row[] => {
 const idOf = (n: number): string => `00000000-0000-4000-8000-b${String(n).padStart(11, "0")}`;
 const sha = (data: Buffer | string): string => createHash("sha256").update(data).digest("hex");
 
-function citation(row: Row) {
-  const d = row.description;
-  const lastName = (author: string): string => author.split(",")[0] ?? author;
-  const year = d.year === null ? "b. g." : String(d.year);
-  const version = d.versionLabel === null ? "" : ` (verzija ${d.versionLabel})`;
-  const names = d.authors.map(lastName);
-  return {
-    reference: `${d.authors.join("; ")} (${year}). ${d.title}${version} [${KIND_LABEL[row.kind]}].`,
-    inText: `(${names.length > 2 ? `${names[0]} i dr.` : names.join(" i ")}, ${year})`,
-  };
-}
+// The same reference and manifest as the real service (server/domain/research-attachments).
+const citation = (row: Row) => researchAttachmentCitation({ kind: row.kind, ...row.description });
 
 const shape = (row: Row) => ({
   attachmentId: row.id,
@@ -97,7 +80,23 @@ function listOf(state: State, work: Work) {
       ? {
           state: "confirmed" as const,
           submittedAt: work.submittedAt as string,
-          manifestSha256: sha(packaged.map((r) => r.sha256).join("\n")),
+          manifestSha256: researchAttachmentManifestSha256(
+            work.submittedAt as string,
+            packaged.map((row) => ({
+              attachmentId: row.id,
+              kind: row.kind,
+              fileName: row.fileName,
+              mediaType: row.mediaType,
+              byteSize: row.bytes.length,
+              sha256: row.sha256,
+              version: row.version,
+              title: row.description.title,
+              authors: row.description.authors,
+              year: row.description.year,
+              versionLabel: row.description.versionLabel,
+              license: row.description.license,
+            })),
+          ),
           attachments: packaged.map((row) => {
             const rest: Partial<ReturnType<typeof shape>> = { ...shape(row) };
             delete rest.createdAt;
@@ -136,7 +135,7 @@ export const RESEARCH_ATTACHMENT_HANDLERS: Handlers = {
     );
     if (work === undefined) return { error: "not_found" };
     if (isSubmitted(work)) return { error: "already_submitted" };
-    const mediaType = MEDIA_TYPES[body.fileName.split(".").pop()?.toLowerCase() ?? ""];
+    const mediaType = mediaTypeOfFileName(body.fileName);
     const bytes = Buffer.from(body.contentBase64, "base64");
     if (mediaType === undefined || bytes.length === 0 || bytes.length > MAX_BYTES)
       return { error: "invalid_input" };

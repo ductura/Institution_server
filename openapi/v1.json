@@ -143831,12 +143831,12 @@
                           "properties": {
                             "reference": {
                               "minLength": 1,
-                              "maxLength": 4000,
+                              "maxLength": 8000,
                               "type": "string"
                             },
                             "inText": {
                               "minLength": 1,
-                              "maxLength": 400,
+                              "maxLength": 1000,
                               "type": "string"
                             }
                           }
@@ -144711,12 +144711,12 @@
                             "properties": {
                               "reference": {
                                 "minLength": 1,
-                                "maxLength": 4000,
+                                "maxLength": 8000,
                                 "type": "string"
                               },
                               "inText": {
                                 "minLength": 1,
-                                "maxLength": 400,
+                                "maxLength": 1000,
                                 "type": "string"
                               }
                             }
@@ -144957,12 +144957,12 @@
                                 "properties": {
                                   "reference": {
                                     "minLength": 1,
-                                    "maxLength": 4000,
+                                    "maxLength": 8000,
                                     "type": "string"
                                   },
                                   "inText": {
                                     "minLength": 1,
-                                    "maxLength": 400,
+                                    "maxLength": 1000,
                                     "type": "string"
                                   }
                                 }
@@ -145448,12 +145448,12 @@
                           "properties": {
                             "reference": {
                               "minLength": 1,
-                              "maxLength": 4000,
+                              "maxLength": 8000,
                               "type": "string"
                             },
                             "inText": {
                               "minLength": 1,
-                              "maxLength": 400,
+                              "maxLength": 1000,
                               "type": "string"
                             }
                           }
@@ -210320,12 +210320,12 @@
                             "properties": {
                               "reference": {
                                 "minLength": 1,
-                                "maxLength": 4000,
+                                "maxLength": 8000,
                                 "type": "string"
                               },
                               "inText": {
                                 "minLength": 1,
-                                "maxLength": 400,
+                                "maxLength": 1000,
                                 "type": "string"
                               }
                             }
@@ -210566,12 +210566,12 @@
                                 "properties": {
                                   "reference": {
                                     "minLength": 1,
-                                    "maxLength": 4000,
+                                    "maxLength": 8000,
                                     "type": "string"
                                   },
                                   "inText": {
                                     "minLength": 1,
-                                    "maxLength": 400,
+                                    "maxLength": 1000,
                                     "type": "string"
                                   }
                                 }
@@ -277426,12 +277426,12 @@
                           "properties": {
                             "reference": {
                               "minLength": 1,
-                              "maxLength": 4000,
+                              "maxLength": 8000,
                               "type": "string"
                             },
                             "inText": {
                               "minLength": 1,
-                              "maxLength": 400,
+                              "maxLength": 1000,
                               "type": "string"
                             }
                           }

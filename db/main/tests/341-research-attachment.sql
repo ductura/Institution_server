@@ -10,7 +10,7 @@ BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 
-SELECT plan(82);
+SELECT plan(88);
 
 -- 'ok' (new), 'same' (the row already there) or the SQLSTATE of the refusal.
 CREATE FUNCTION pg_temp.add(p_actor text, p_assignment text, p_sha text,
@@ -78,18 +78,20 @@ SELECT bag_eq(
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
-           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_app')
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence', 'ductus_app')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY[
        'institution.add_research_attachment(uuid,text,text,text,integer,text,text,text,text[],integer,text,text,text,boolean)',
        'institution.describe_research_attachment(uuid,integer,text,text[],integer,text,text,text,boolean)',
        'institution.research_attachments(uuid,uuid)', 'institution.read_research_attachment(uuid)',
-       'institution.research_attachment_package(uuid,uuid)']) f
+       'institution.research_attachment_package(uuid,uuid)', 'app.research_attachment_hold(uuid)',
+       'app.research_attachment_live_request(uuid,uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
-  'only the web role and the owner execute the RPCs; nobody else, nor PUBLIC'
+  'only the web role and the owners execute the RPCs; nobody else, nor PUBLIC'
 );
 SELECT ok(NOT has_function_privilege('ductus_app', f, 'EXECUTE'), 'the web role does not execute ' || f)
-  FROM unnest(ARRAY['institution.refuse_research_attachment_change()',
+  FROM unnest(ARRAY['institution.refuse_research_attachment_change()', 'app.research_attachment_hold(uuid)',
+                    'app.research_attachment_live_request(uuid,uuid)',
                     'institution.research_attachment_locked(uuid,uuid)',
                     'institution.research_attachment_rows(uuid,uuid,uuid)',
                     'institution.research_attachment_description_ok(text,text[],integer,text,text,text)']) f;
@@ -191,6 +193,15 @@ INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assi
                                          principal_id, revision, content_hash, requested_at)
 SELECT '00000000-0000-4000-8000-0000000000e3', pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-a', 'doc-a',
        pg_temp.id('ana'), 1, pg_temp.h('e'), clock_timestamp();
+SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+-- The click alone, before the submission is recorded, already fixes the package.
+SELECT is(pg_temp.add('ana', '{z1}', repeat('c', 64)), 'ZD423', 'requested, not yet recorded: no new file');
+SELECT is(pg_temp.describe('ana', '{ra_b}', 2), 'ZD423', 'requested, not yet recorded: no new description');
+SELECT is(pg_temp.pack('ana', '{z1}', 'NULL'), 'ceka: aaaaav1|bbbbbv2 @', 'requested: Ana''s package is pending');
+SELECT is(pg_temp.pack('vesna', '{z1}', '{ana}'), 'none: -', 'requested: the teacher sees no package');
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
                                  revision, artifact_hash, requested_at, due_at, recorded_at)
 SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash,

@@ -45,12 +45,12 @@ Vrsta u zagradi: [Skup podataka], [Upitnik], [Softver].
 
 Odgovor obje `GET` rute s popisom nosi `submission`:
 
-- `state`: `none` (nema žive predaje), `pending` (zahtjev zabilježen, potvrda u izradi), `confirmed` (potpisana potvrda);
+- `state`: `none` (nema živog zahtjeva ni predaje), `pending` (zahtjev zabilježen, predaja upisana ili još ne, potvrda u izradi), `confirmed` (potpisana potvrda);
 - `submittedAt`: vrijeme zahtjeva za predaju ili `null`;
 - `attachments`: datoteke čija je najnovija verzija opisa zabilježena do `submittedAt` rekla „uključeno”, s tom verzijom i citatom, redom upisa;
 - `manifestSha256`: SHA-256 (mala heksadecimalna slova) JCS-a (RFC 8785) objekta `{format: "ductura-research-attachments-v1", submittedAt, attachments: [{attachmentId, authors, byteSize, fileName, kind, license, mediaType, sha256, title, version, versionLabel, year}]}`, ili `null` bez predaje.
 
-Dok rad ima živu predaju (predano i nije povučeno), ništa se ne dodaje i ne opisuje: 409 `already_submitted`. Nakon povlačenja student opet mijenja priloge, a sljedeća predaja uzima stanje u trenutku svog zahtjeva. Čitatelj paket vidi tek kad je predaja potvrđena (F-10); prije toga `state` je `none`.
+Od klika na predaju (zahtjev zabilježen, i prije nego što je predaja upisana) dok predaja nije povučena, ništa se ne dodaje i ne opisuje: 409 `already_submitted`; prije upisa predaje paket je `pending` u vremenu klika. Zapis priloga i zahtjev za predaju istog rada su serijalizirani na dokumentu rada (zapis drži dokument FOR SHARE, zahtjev ga uzima FOR UPDATE), pa se paket predaje ne mijenja nakon prvog čitanja. Nakon povlačenja student opet mijenja priloge, a sljedeća predaja uzima stanje u trenutku svog zahtjeva. Čitatelj paket vidi tek kad je predaja potvrđena (F-10); prije toga `state` je `none`.
 
 ## Granice
 

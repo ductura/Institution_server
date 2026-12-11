@@ -11,6 +11,6 @@ Port priloga istraživanja uz rad (SRV-PRILOZI-ISTR; migracija `20261222200000_r
 - `list(token, assignmentId, studentId)`: datoteke jednog rada s najnovijim opisom i paket predaje (`institution.research_attachment_package`); `studentId` prazan za vlastiti rad, inače rad studenta kojemu je pozivatelj čitatelj (nastavnik kolegija ili grupe, mentor);
 - `read(token, attachmentId)`: jedna datoteka po id-u, za studenta rada ili čitatelja.
 
-Paket predaje su datoteke čija je najnovija verzija opisa zabilježena do trenutka zahtjeva za predaju rekla „uključeno”. Dok rad ima živu predaju (predano, nije povučeno), ništa se ne dodaje i ne opisuje (`already_submitted`). Čitatelj paket vidi tek kad je predaja potvrđena potpisanom potvrdom (F-10); prije toga stanje je `none`.
+Paket predaje su datoteke čija je najnovija verzija opisa zabilježena do trenutka zahtjeva za predaju rekla „uključeno”. Od zahtjeva za predaju (i prije nego što je predaja upisana) dok predaja nije povučena, ništa se ne dodaje i ne opisuje (`already_submitted`); zapis i zahtjev istog rada serijalizirani su na dokumentu rada (`app.research_attachment_hold`). Čitatelj paket vidi tek kad je predaja potvrđena potpisanom potvrdom (F-10); prije toga stanje je `none`.
 
 Odbijanja su ishodi, ne iznimke: `ZD401` `unauthorized`, `ZD403` `not_found` (jedan odgovor za svako odbijanje, C-23), `ZD409` `conflict`, `ZD422` `invalid_input` (i rad na granici od 50 datoteka ili 200 MiB), `ZD423` `already_submitted`. Sve ostalo se baca. Oblik svakog retka provjerava se prije nego što izađe.

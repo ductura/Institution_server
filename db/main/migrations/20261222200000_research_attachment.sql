@@ -14,9 +14,10 @@
 -- edits one. So the package of a submission is exact: it is every attachment
 -- whose newest version recorded at or before the time of the submission
 -- request says "included", with that version's description. While the work
--- has a live submission (submitted and not withdrawn), nothing is added and
--- no version is recorded (ZD423), so the package cannot move under a
--- submission; after a withdrawal the student may change it again and the
+-- has a live submission request (from the click, before its submission is
+-- recorded, until a withdrawal), nothing is added and no version is recorded
+-- (ZD423), and a write and a request of the same work are serialized on the
+-- work's document, so the package cannot move under a submission; after a withdrawal the student may change it again and the
 -- next submission takes the state at its own request time.
 --
 -- Only through the RPCs: no role but the owner holds a privilege on the
@@ -53,6 +54,63 @@
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
+GRANT CREATE ON SCHEMA app TO ductus_evidence;
+
+-- The evidence side, owned by the evidence role and executed only by the owner
+-- role of the institution functions below.
+--
+-- app.research_attachment_live_request: the request time of the newest live
+-- submission request of a student's work in the caller's institution (a
+-- request whose submission was not withdrawn, recorded or not yet), or null.
+-- A request locks the package from the click on, before its submission is
+-- recorded.
+--
+-- app.research_attachment_hold: the caller's documents of the assignment held
+-- FOR SHARE until the transaction ends, then the live request time.
+-- app.request_submission reads the click and then takes the document FOR
+-- UPDATE, so a write of a research attachment and a submission request of the
+-- same work are serialized: a request that comes first is seen here (ZD423),
+-- and one that comes later waits for this write to commit. The package of a
+-- submission can therefore not change after it is first read.
+SET LOCAL ROLE ductus_evidence;
+CREATE FUNCTION app.research_attachment_live_request(p_assignment_id uuid, p_student_id uuid)
+RETURNS timestamptz
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT max(r.requested_at)
+    FROM app.current_actor() a
+    JOIN evidence.submission_request r ON r.institution_id = a.institution_id
+   WHERE r.assignment_id = p_assignment_id AND r.principal_id = p_student_id
+     AND NOT EXISTS (
+       SELECT 1 FROM evidence.submission s
+         JOIN evidence.submission_withdrawal w ON w.submission_id = s.id AND w.institution_id = s.institution_id
+        WHERE s.submission_request_id = r.id AND s.institution_id = r.institution_id)
+$$;
+CREATE FUNCTION app.research_attachment_hold(p_assignment_id uuid) RETURNS timestamptz
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+BEGIN
+  SELECT * INTO v_actor FROM app.current_actor();
+  IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
+    RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
+  END IF;
+  PERFORM 1
+     FROM evidence.document d
+     JOIN evidence.project p ON p.id = d.project_id AND p.institution_id = d.institution_id
+    WHERE p.assignment_id = p_assignment_id AND d.institution_id = v_actor.institution_id
+      AND d.principal_id = v_actor.user_id
+    ORDER BY d.id
+      FOR SHARE OF d;
+  RETURN app.research_attachment_live_request(p_assignment_id, v_actor.user_id);
+END
+$$;
+REVOKE ALL ON FUNCTION app.research_attachment_live_request(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.research_attachment_hold(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.research_attachment_live_request(uuid, uuid) TO ductus_identity;
+GRANT EXECUTE ON FUNCTION app.research_attachment_hold(uuid) TO ductus_identity;
+RESET ROLE;
 SET LOCAL ROLE ductus_identity;
 
 -- The shape of one description, the same for the table and the RPCs: a title
@@ -179,12 +237,14 @@ CREATE TRIGGER research_attachment_version_immutable BEFORE UPDATE OR DELETE
 CREATE TRIGGER research_attachment_version_no_truncate BEFORE TRUNCATE ON institution.research_attachment_version
   FOR EACH STATEMENT EXECUTE FUNCTION institution.refuse_research_attachment_change();
 
--- Whether the caller's work has a live submission (requested or confirmed,
--- not withdrawn): then the package is fixed (ZD423).
+-- Whether the caller's work has a live submission request or submission (not
+-- withdrawn): then the package is fixed (ZD423). Holds the caller's documents
+-- of the assignment until the transaction ends (app.research_attachment_hold).
 CREATE FUNCTION institution.research_attachment_locked(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
-LANGUAGE sql STABLE SET search_path = ''
+LANGUAGE sql VOLATILE SET search_path = ''
 AS $$
-  SELECT coalesce((SELECT s.state <> 'none' FROM app.submission_state_of(p_assignment_id, p_student_id) s LIMIT 1),
+  SELECT app.research_attachment_hold(p_assignment_id) IS NOT NULL
+      OR coalesce((SELECT s.state <> 'none' FROM app.submission_state_of(p_assignment_id, p_student_id) s LIMIT 1),
                   false)
 $$;
 
@@ -386,7 +446,8 @@ END
 $$;
 
 -- The submission package of one work. state is the submission state of the
--- work: 'none' (no live submission), 'ceka' (requested, receipt pending) or
+-- work: 'none' (no live submission or request), 'ceka' (requested, recorded or
+-- not, receipt pending) or
 -- 'potvrdeno' (confirmed). For a live submission, requested_at is its request
 -- time and attachments the files whose newest version recorded at or before
 -- it says included, with that version, oldest file first; otherwise both are
@@ -414,6 +475,13 @@ BEGIN
   SELECT s.state, s.requested_at INTO v_state, v_requested
     FROM app.submission_state_of(p_assignment_id, v_student) s LIMIT 1;
   v_state := coalesce(v_state, 'none');
+  -- A live request whose submission is not recorded yet: pending, at its click.
+  IF v_state = 'none' THEN
+    v_requested := app.research_attachment_live_request(p_assignment_id, v_student);
+    IF v_requested IS NOT NULL THEN
+      v_state := 'ceka';
+    END IF;
+  END IF;
   IF v_state = 'none' OR (v_needed = 'reader' AND v_state <> 'potvrdeno') THEN
     RETURN QUERY SELECT 'none'::text, NULL::timestamptz, '[]'::jsonb;
     RETURN;
@@ -456,6 +524,7 @@ GRANT EXECUTE ON FUNCTION institution.research_attachment_package(uuid, uuid) TO
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+REVOKE CREATE ON SCHEMA app FROM ductus_evidence;
 
 -- migrate:down
 -- Local only; staging and production only go forward (docs/BACKEND.md §6).
@@ -476,6 +545,10 @@ DROP FUNCTION institution.research_attachment_media_type_ok(text);
 DROP FUNCTION institution.research_attachment_file_name_ok(text);
 DROP FUNCTION institution.research_attachment_description_ok(text, text[], integer, text, text, text);
 DROP FUNCTION institution.research_attachment_text_ok(text, integer, boolean);
+RESET ROLE;
+SET LOCAL ROLE ductus_evidence;
+DROP FUNCTION app.research_attachment_hold(uuid);
+DROP FUNCTION app.research_attachment_live_request(uuid, uuid);
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA institution FROM ductus_identity;

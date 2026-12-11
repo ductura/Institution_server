@@ -49,9 +49,11 @@ const DESCRIPTION_FIELDS = {
   includeInSubmission: Type.Boolean(),
 };
 const Description = closed(DESCRIPTION_FIELDS);
+// Bounds above the longest reference the description allows (20 authors of 200, a title of
+// 300, a version of 50: about 4430 characters; two surnames of 200 in the text: about 420).
 const Citation = closed({
-  reference: Type.String({ minLength: 1, maxLength: 4000 }),
-  inText: Type.String({ minLength: 1, maxLength: 400 }),
+  reference: Type.String({ minLength: 1, maxLength: 8000 }),
+  inText: Type.String({ minLength: 1, maxLength: 1000 }),
 });
 const ATTACHMENT_FIELDS = {
   attachmentId: AttachmentId,
