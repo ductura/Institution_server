@@ -123,6 +123,12 @@ export const RoutedProblemReport = closed({
   statusChangedByMe: Type.Boolean(),
 });
 
+// Since OP-PRAVA-PRIJAVE a technical report reaches a confirmed administrator
+// (as "institution_admin", who may change it) as well as a network engineer
+// (as "network_engineer", who only reads it), and the status route answers 403
+// to an account whose only reading position is network engineer. The summaries
+// below are kept as they are: contracts:breaking counts a changed summary as a
+// break, so the behaviour is described in docs/contracts/operator-admin-v1.md.
 export const problemReportsGet = defineRoute({
   id: "support.problem-reports.get",
   method: "GET",

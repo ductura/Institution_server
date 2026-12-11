@@ -4,7 +4,7 @@ SRV-ADMIN-1 `admin-dnevnik-prijave`, `Risk: critical`. Serverski dio prijedloga 
 
 - **(1)** operater u pilotu dobiva zaslon u aplikaciji; uloga `network_engineer` više ne završava na „Račun bez uloge” (OA-1);
 - **(4)** dnevnik radnji administratora i operatera u pilotu, samo za čitanje, bez osobnih podataka studenata (OA-3);
-- **(8)** popis prijava problema u pilotu; prijavu rješava onaj kome pripada po vrsti: tehnički problem operater, pitanje o kolegiju ili zadatku nastavnik, račun i uloge administrator fakulteta; stanje „zaprimljeno” ili „riješeno” (OA-7).
+- **(8)** popis prijava problema u pilotu; prijavu rješava onaj kome pripada po vrsti: tehnički problem administrator fakulteta (operater ga samo čita, OP-PRAVA-PRIJAVE), pitanje o kolegiju ili zadatku nastavnik, račun i uloge administrator fakulteta; stanje „zaprimljeno” ili „riješeno” (OA-7).
 
 Ugovor je aditivan i unatrag kompatibilan: postojeće rute i odgovori se ne mijenjaju, a jedina promjena postojeće rute je novo neobavezno polje `courseId` u zatvorenom tijelu `support.problem-reports.post` (dopuštena promjena po `server/contracts/breaking.ts`). Verzija API-ja je 1.99.0.
 
@@ -16,12 +16,13 @@ Kategoriju bira pošiljatelj pri slanju (postojeće rute `support.problem-report
 
 | Kategorija                     | Stiže                                                                | `routedTo`          |
 | ------------------------------ | -------------------------------------------------------------------- | ------------------- |
-| `technical`                    | mrežnom inženjeru (operateru) iste ustanove s aktivnim imenovanjem   | `network_engineer`  |
+| `technical`                    | potvrđenom administratoru iste ustanove (mijenja stanje)             | `institution_admin` |
+| `technical`                    | i mrežnom inženjeru (operateru) s aktivnim imenovanjem (samo čita)   | `network_engineer`  |
 | `account`                      | potvrđenom administratoru iste ustanove                              | `institution_admin` |
 | `course` s navedenim kolegijem | nastavničkom timu tog kolegija (`institution.is_course_team_member`) | `course_teacher`    |
 | `course` bez kolegija          | potvrđenom administratoru iste ustanove                              | `institution_admin` |
 
-Pristup nastaje iz odnosa (C-23): nastavnik vidi samo prijave o kolegiju čijem timu pripada, a ne sve prijave kategorije `course`. Uloga koju nitko nije potvrdio, opozvana uloga i opozvano imenovanje ne daju ništa. Račun koji nije ni administrator, ni mrežni inženjer, ni potvrđeni nastavnik ustanove dobiva 403; ostali dobivaju svoj popis, i kad je prazan.
+Pristup nastaje iz odnosa (C-23): nastavnik vidi samo prijave o kolegiju čijem timu pripada, a ne sve prijave kategorije `course`. Uloga koju nitko nije potvrdio, opozvana uloga i opozvano imenovanje ne daju ništa. Račun koji nije ni administrator, ni mrežni inženjer, ni potvrđeni nastavnik ustanove dobiva 403; ostali dobivaju svoj popis, i kad je prazan. Račun koji je i administrator i operater čita tehničku prijavu kao administrator (`routedTo` je `institution_admin`), pa je smije mijenjati. Oblik odgovora se time ne mijenja.
 
 ### 1.2 Što čitatelj vidi
 
@@ -29,7 +30,7 @@ Samo ono što je pošiljatelj upisao (`description`) i zatvoreni tehnički konte
 
 ### 1.3 Stanje
 
-Prijava je `received` („zaprimljeno”) dok je netko kome stiže ne označi `resolved` („riješeno”); može se vratiti na `received`. Svaka promjena je redak u `identity.problem_report_status_event` koji se samo dopisuje (okidači `audit.reject_change` odbijaju izmjenu, brisanje i pražnjenje i vlasniku). Čitatelj vidi vrijeme zadnje promjene, ulogu onoga tko ju je napravio (`statusChangedByRole`) i je li to bio on sam (`statusChangedByMe`), nikad ime.
+Prijava je `received` („zaprimljeno”) dok je administrator ili nastavnik kome stiže ne označi `resolved` („riješeno”); može se vratiti na `received`. Svaka promjena je redak u `identity.problem_report_status_event` koji se samo dopisuje (okidači `audit.reject_change` odbijaju izmjenu, brisanje i pražnjenje i vlasniku). Čitatelj vidi vrijeme zadnje promjene, ulogu onoga tko ju je napravio (`statusChangedByRole`) i je li to bio on sam (`statusChangedByMe`), nikad ime.
 
 ### 1.4 Rute
 
@@ -39,7 +40,7 @@ Prijava je `received` („zaprimljeno”) dok je netko kome stiže ne označi `r
 | `support.problem-report-status.post` | `POST /api/v1/problem-reports/{reference}/status` | `signed_in` | `{ reference, status, statusChangedAt }`                |
 | `support.problem-reports.post`       | `POST /api/v1/problem-reports` (postoji)          | `signed_in` | novo neobavezno polje `courseId`                        |
 
-`support.problem-report-status.post` prima točno `{status}`, najviše 256 bajtova. Isto stanje ponovno ne zapisuje ništa i vraća vrijeme postojećeg stanja (`null` ako se nikad nije mijenjalo). Prijava koja pozivatelju ne stiže (druga vrsta, drugi kolegij, druga ustanova, nepostojeća) je 404; neispravna oznaka ili stanje 422; račun bez položaja čitatelja 403.
+`support.problem-report-status.post` prima točno `{status}`, najviše 256 bajtova. Isto stanje ponovno ne zapisuje ništa i vraća vrijeme postojećeg stanja (`null` ako se nikad nije mijenjalo). Prijava koja pozivatelju ne stiže (druga vrsta, drugi kolegij, druga ustanova, nepostojeća) je 404; neispravna oznaka ili stanje 422; račun bez položaja čitatelja 403. Operater (mrežni inženjer) samo čita: račun čija je jedina čitateljska uloga mrežni inženjer dobiva 403 prije traženja reference (ništa se ne saznaje o referenci), a prijava koja mu stiže samo kao operateru također 403. Mrežni inženjer koji je i nastavnik mijenja prijave o svom kolegiju.
 
 `courseId` u `support.problem-reports.post` smije stajati samo uz `category: "course"` i samo za kolegij pošiljatelja (upisani student ili član tima); inače 422, a odgovor ne otkriva postoji li kolegij.
 
@@ -86,10 +87,11 @@ Ulogu ne može sam sebi dodijeliti: imenuje je i opoziva samo potvrđeni adminis
 - pgTAP: `db/main/tests/232-problem-report-routing.sql` (usmjeravanje, stanje, trag koji se samo dopisuje, 403/404/422/401), `233-admin-action-log.sql` (izvori, uloge, bez identifikatora i teksta, druga ustanova), retci u `030-institution-access-matrix.sql`; katalog u `122` i `130` prati nove funkcije.
 - Vektori: `support.problem-reports.get`, `support.problem-report-status.post`, `institution.admin-actions.get`, dva nova u `support.problem-reports.post`.
 - Integracija nad bazom: `server/http/problem-report-inbox/problem-report-inbox.pg.integration.test.ts`; stari kolačić nakon odjave: `tests/db/logout-old-cookie.integration.test.ts`.
-- Lažni poslužitelj: `packages/test-fakes/dev-server/support-inbox-routes.ts` (izmišljene prijave i dnevnik; administrator zamjenjuje operatera jer lažni poslužitelj nema račun mrežnog inženjera).
+- Lažni poslužitelj: `packages/test-fakes/dev-server/support-inbox-routes.ts` (izmišljene prijave i dnevnik; lažni račun `operater` je mrežni inženjer: čita tehničke prijave, a promjena stanja je 403, kao na pravom poslužitelju). Test: `packages/test-fakes/dev-server/support-inbox.test.ts`.
 
 ## 5. Otvoreno
 
+- OP-PRAVA-PRIJAVE-UGOVOR: `summary` ruta `support.problem-reports.get` i `support.problem-report-status.post` u `openapi/v1.json` još opisuje stari položaj operatera (tehničke prijave „za mrežnog inženjera”; 403 samo za račun bez uloge). `contracts:breaking` svaku izmjenu `summary` broji prijelomnom, pa se ugovor ne mijenja (oblik odgovora ni opisi ostaju); ponašanje opisuje ovaj dokument, a izmjena `summary` čeka Danielovu odluku.
 - Student ne vidi stanje svoje prijave (O-8); ovaj zadatak to ne traži.
 - Ruta za tehničke prijave ne prolazi korak 8 (drugi faktor) jer nije pod `/api/v1/ops`; mrežni inženjer je čita sesijom AAI@EduHr. Treba li i ovdje drugi faktor, odlučuje vlasnik.
 - `app.pilot_metrics()` u bazi pušta svaku živu sesiju i oslanja se na korak 8; uže vezanje na imenovanje mrežnog inženjera bi isključilo operatera koji nije mrežni inženjer ustanove, pa je ostavljeno vlasniku.
