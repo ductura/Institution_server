@@ -11,7 +11,13 @@ import { RESEARCH_ATTACHMENT_HANDLERS } from "./research-attachment-routes.ts";
 import type { State } from "./state.ts";
 
 type Answer = { status?: number; error?: string; body?: Record<string, unknown> };
-const call = (state: State, id: string, studentId: string, params: object, body?: object) =>
+const call = (
+  state: State,
+  id: keyof typeof RESEARCH_ATTACHMENT_HANDLERS,
+  studentId: string,
+  params: object,
+  body?: object,
+) =>
   (RESEARCH_ATTACHMENT_HANDLERS[id] as (ctx: unknown) => Answer)({
     state,
     account: { id: studentId, roles: ["student"] },
