@@ -33,6 +33,14 @@ const writes = (c: Course, account: Account): boolean =>
   account.roles.includes("teacher") &&
   (c.holderId === account.id || (c.teacherIds ?? []).includes(account.id));
 
+/** As hoursWithinBounds in server/http/course-syllabus: 0 to 2000 with at most two decimals, or null. */
+const hoursWithinBounds = (units: readonly { hours: number | null }[]): boolean =>
+  units.every(
+    ({ hours }) =>
+      hours === null ||
+      (hours >= 0 && hours <= 2000 && Math.abs(hours * 100 - Math.round(hours * 100)) < 1e-6),
+  );
+
 const answer = (state: State, courseId: string) => ({
   status: 200,
   body: { courseId, syllabus: syllabiOf(state).get(courseId) ?? null },
@@ -55,10 +63,12 @@ export const COURSE_SYLLABUS_HANDLERS: Handlers = {
   },
   "teacher.course-syllabus.put": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
+    // The server checked the body against the contract (422) before this handler; the bound on
+    // hours the contract states only in words is checked here, before the course, as in production.
+    if (!hoursWithinBounds(body.units)) return { error: "invalid_input" };
     const found = course(state, params.courseId);
     if (found === undefined) return { error: "not_found" };
     if (!writes(found, account)) return { error: "forbidden" };
-    // The server checked the body against the contract (422) before this handler.
     const empty =
       body.outcomes.length === 0 &&
       body.units.length === 0 &&

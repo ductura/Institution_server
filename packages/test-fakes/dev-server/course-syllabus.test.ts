@@ -70,6 +70,37 @@ describe("syllabus of a course", () => {
     expect(bad.status).toBe(422);
   });
 
+  it.each([-1, 2001, 1.234])(
+    "hours %s outside the bound is 422 and stores nothing",
+    async (hours) => {
+      const { state, teacher } = await setUp();
+      const bad = await send(state, TEACHER_URL, {
+        method: "PUT",
+        headers: teacher,
+        body: { ...EMPTY, units: [{ title: "x", week: 1, hours, description: null }] },
+      });
+      expect(bad.status).toBe(422);
+      const read = await send(state, TEACHER_URL, { headers: teacher });
+      expect(read.json).toEqual({ courseId: IDS.course, syllabus: null });
+    },
+  );
+
+  it("hours on the bound (0, 2000, 1.25) are accepted", async () => {
+    const { state, teacher } = await setUp();
+    const units = [0, 2000, 1.25].map((hours) => ({
+      title: "x",
+      week: 1,
+      hours,
+      description: null,
+    }));
+    const ok = await send(state, TEACHER_URL, {
+      method: "PUT",
+      headers: teacher,
+      body: { ...EMPTY, units },
+    });
+    expect(ok.status).toBe(200);
+  });
+
   it("no session is 401; a student cannot use the teacher routes (403); a teacher cannot use the student route (404)", async () => {
     const { state, teacher, student } = await setUp();
     expect((await send(state, TEACHER_URL)).status).toBe(401);
