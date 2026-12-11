@@ -659,6 +659,13 @@ export {
   type RubricCriterion,
 } from "./assignment-rubric/index.ts";
 export {
+  createWritingPaceReader,
+  type WritingPace,
+  type WritingPacePlan,
+  type WritingPaceRead,
+  type WritingPaceReader,
+} from "./writing-pace/index.ts";
+export {
   createAssignmentMilestonesStore,
   type AssignmentMilestoneChange,
   type AssignmentMilestoneRow,
