@@ -120,10 +120,13 @@ export function deriveBounds(
   values: readonly number[],
   hidden: ReadonlyMap<number, Hidden>,
   relations: readonly Relation[],
+  floors: ReadonlyMap<number, number> = new Map(),
 ): { lo: number[]; hi: number[] } {
   const lo = values.map((value, cell) => {
     const kind = hidden.get(cell);
-    return kind === undefined ? value : kind === "small" ? 0 : SMALL_MAX + 1;
+    // A row of a group exists only when the group has a work, so the reader
+    // knows a hidden count of such a row is at least its floor (1), not 0.
+    return kind === undefined ? value : kind === "small" ? (floors.get(cell) ?? 0) : SMALL_MAX + 1;
   });
   const hi = values.map((value, cell) => {
     const kind = hidden.get(cell);
@@ -195,13 +198,14 @@ export function exposedCells(
   values: readonly number[],
   hidden: ReadonlyMap<number, Hidden>,
   relations: readonly Relation[],
+  floors: ReadonlyMap<number, number> = new Map(),
 ): Set<number> {
   const exposed = new Set<number>();
   // A cell pinned by its bounds is known; with it known, the equalities may
   // fix more, which tighten the bounds again.
   for (;;) {
     const unknown = new Map([...hidden].filter(([cell]) => !exposed.has(cell)));
-    const { lo, hi } = deriveBounds(values, unknown, relations);
+    const { lo, hi } = deriveBounds(values, unknown, relations, floors);
     let grew = false;
     for (const cell of unknown.keys()) {
       if ((lo[cell] as number) >= (hi[cell] as number)) {
@@ -229,6 +233,7 @@ export function protectSmallCounts(
   values: readonly number[],
   relations: readonly Relation[],
   minimum = SMALL_MAX + 1,
+  floors: ReadonlyMap<number, number> = new Map(),
 ): Map<number, Hidden> {
   const hidden = new Map<number, Hidden>();
   values.forEach((value, cell) => {
@@ -239,7 +244,7 @@ export function protectSmallCounts(
     for (const a of relation.terms.keys())
       for (const b of relation.terms.keys()) if (a !== b) neighbours[a]?.add(b);
   for (let guard = 0; guard <= values.length; guard += 1) {
-    const first = exposedCells(values, hidden, relations);
+    const first = exposedCells(values, hidden, relations, floors);
     const leaks = [...first].filter(
       (cell) => hidden.get(cell) === "small" && (values[cell] as number) > 0,
     );
@@ -252,7 +257,7 @@ export function protectSmallCounts(
     let exposed: Set<number> | undefined = first;
     for (const leak of leaks.sort((a, b) => a - b)) {
       // An earlier cover in this round may have covered this leak too.
-      exposed ??= exposedCells(values, hidden, relations);
+      exposed ??= exposedCells(values, hidden, relations, floors);
       if (!exposed.has(leak)) continue;
       // The smallest shown neighbour that covers the leak on its own (a few
       // are tried); else the smallest shown neighbour; else the smallest
@@ -260,7 +265,7 @@ export function protectSmallCounts(
       const candidates = shown(neighbours[leak] as Set<number>);
       const covering = candidates.slice(0, TRIALS).find((cell) => {
         const trial = new Map(hidden).set(cell, "complement");
-        return !exposedCells(values, trial, relations).has(leak);
+        return !exposedCells(values, trial, relations, floors).has(leak);
       });
       const next =
         covering ??

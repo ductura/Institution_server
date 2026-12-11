@@ -340,5 +340,108 @@ it.each([1, 2, 3, 4, 5, 6, 7, 8])(
     const years = [...new Set(rows.map((r) => r.academicYear))];
     const answers = [shapeReport(rows, null), ...years.map((y) => shapeReport(rows, y))];
     expect(leaks(answers)).toEqual([]);
+    // The attack that uses the bounds, on each year's own answer (skipped when
+    // so many counts are hidden that listing the possible values is too long).
+    for (const y of years) {
+      try {
+        expect(attackWithBounds(shapeReport(rows, y))).toEqual([]);
+      } catch (error) {
+        if (!(error instanceof Error && error.message.startsWith("too many hidden"))) throw error;
+      }
+    }
   },
 );
+
+// The reviewer's second finding (presuda srv#1454, c.7608529055): a row of a
+// kind, stage or term exists only when the group has a work, so the reader
+// knows a "<5" there is from 1 to 4. A year of 7 works with 5 undergraduate, 1
+// graduate and 1 doctoral thesis gave back both single works: 7 - 5 = 2, each
+// of the two is at least 1, so each is exactly 1.
+it("a small count of a group row is at least 1, so 7 - 5 does not give two single works back", () => {
+  const year = "2026/2027";
+  const report = shapeReport([
+    raw(year, "academic_year", year, { works: 7, submitted: 0 }),
+    raw(year, "work_type", "undergraduate", { works: 5 }),
+    raw(year, "work_type", "graduate", { works: 1 }),
+    raw(year, "work_type", "doctoral", { works: 1 }),
+    raw(year, "stage", "none", { works: 7 }),
+  ]);
+  const small = report.workTypes.filter((t) => t.works === "<5");
+  // Either one of the two small kinds is covered, or the number they share is hidden.
+  expect(small.length === 2 && report.academicYears[0]?.works !== null).toBe(false);
+  expect(
+    report.workTypes.filter((t) => t.works === null || t.works === "<5").length,
+  ).toBeGreaterThanOrEqual(3);
+});
+
+/**
+ * An attack that uses the bounds, apart from the code under test: for one
+ * report of one year it lists every integer assignment of the hidden counts
+ * of works that fits what is shown (a "<5" of a group row is 1 to 4 because the
+ * row exists only with a work, a "<5" of a year 0 to 4, a null is 5 and more)
+ * and the sums the report promises (the kinds and the stages add up to the
+ * works of the year), and returns the "<5" cells that have one possible value.
+ */
+function attackWithBounds(report: ThesisReport): string[] {
+  const year = report.academicYears[0];
+  if (year === undefined) return [];
+  type Cell = { name: string; shown: Shown; floor: number };
+  const cells: Cell[] = [
+    { name: "Y", shown: year.works, floor: 0 },
+    ...report.workTypes.map((t) => ({ name: `T ${t.workType}`, shown: t.works, floor: 1 })),
+    ...report.stages.map((t) => ({ name: `S ${t.stage}`, shown: t.works, floor: 1 })),
+  ];
+  const free = cells.filter((c) => typeof c.shown !== "number");
+  if (free.length > 7) throw new Error("too many hidden counts for the attack");
+  const value = new Map<string, number>(
+    cells.flatMap((c) =>
+      typeof c.shown === "number" ? [[c.name, c.shown] as [string, number]] : [],
+    ),
+  );
+  const feasible = new Map<string, Set<number>>(free.map((c) => [c.name, new Set<number>()]));
+  const total = (prefix: string) =>
+    cells
+      .filter((c) => c.name.startsWith(prefix))
+      .reduce((n, c) => n + (value.get(c.name) as number), 0);
+  const walk = (at: number): void => {
+    if (at === free.length) {
+      const y = value.get("Y") as number;
+      if (total("T ") === y && total("S ") === y)
+        for (const c of free) feasible.get(c.name)?.add(value.get(c.name) as number);
+      return;
+    }
+    const c = free[at] as Cell;
+    const [from, to] = c.shown === "<5" ? [c.floor, 4] : [5, 40];
+    for (let n = from; n <= to; n += 1) {
+      value.set(c.name, n);
+      walk(at + 1);
+    }
+  };
+  walk(0);
+  return free
+    .filter((c) => c.shown === "<5" && c.floor > 0 && feasible.get(c.name)?.size === 1)
+    .map((c) => c.name);
+}
+
+it("the attack with bounds finds no single value for any small count", () => {
+  const year = "2026/2027";
+  const examples: ReportRow[][] = [
+    [
+      raw(year, "academic_year", year, { works: 7 }),
+      raw(year, "work_type", "undergraduate", { works: 5 }),
+      raw(year, "work_type", "graduate", { works: 1 }),
+      raw(year, "work_type", "doctoral", { works: 1 }),
+      raw(year, "stage", "none", { works: 7 }),
+    ],
+    [
+      raw(year, "academic_year", year, { works: 8 }),
+      raw(year, "work_type", "undergraduate", { works: 5 }),
+      raw(year, "work_type", "graduate", { works: 2 }),
+      raw(year, "work_type", "doctoral", { works: 1 }),
+      raw(year, "stage", "none", { works: 5 }),
+      raw(year, "stage", "defense_scheduled", { works: 2 }),
+      raw(year, "stage", "defended", { works: 1 }),
+    ],
+  ];
+  for (const rows of examples) expect(attackWithBounds(shapeReport(rows, year))).toEqual([]);
+});
