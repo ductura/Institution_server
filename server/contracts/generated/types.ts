@@ -1716,6 +1716,13 @@ export type Operations = {
     success: { status: 200; body: { "sources": ({ "id": string; "record": { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "book"; "place": string; "publisher": string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "article"; "journal": string; "volume"?: string; "issue"?: string; "pages"?: string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "chapter"; "editors": ({ "kind": "person"; "family": string; "given": string })[]; "bookTitle": string; "place": string; "publisher": string; "pages"?: string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "web"; "url": string; "accessed": string }; "doi": string | null; "isbn": string | null; "undated": boolean; "createdAt": string; "updatedAt": string })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.course-syllabus.get": {
+    params: { "courseId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "courseId": string; "syllabus": { "summary": string | null; "outcomes": (string)[]; "units": ({ "title": string; "week": number | null; "hours": number | null; "description": string | null })[]; "gradingNote": string | null; "source": "teacher" | "isvu_public"; "enteredByRole": "holder" | "teacher" | null; "enteredAt": string } | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
   "student.course-weekly-plan.get": {
     params: { "courseId": string };
     query: undefined;
@@ -2541,6 +2548,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "students": ({ "studentId": string; "givenName": string; "familyName": string; "groupName": string | null; "assignments": ({ "assignmentId": string; "documentId": string | null; "workState": "not_started" | "in_progress" | "submitted"; "title"?: string; "workType"?: "short_paper" | "essay" | "seminar_paper" | "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis" })[] } | { "studentId": string; "givenName": null; "familyName": null; "groupName": string | null; "assignments": ({ "assignmentId": string; "documentId": string | null; "workState": "not_started" | "in_progress" | "submitted"; "title"?: string; "workType"?: "short_paper" | "essay" | "seminar_paper" | "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis" })[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "teacher.course-syllabus.get": {
+    params: { "courseId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "courseId": string; "syllabus": { "summary": string | null; "outcomes": (string)[]; "units": ({ "title": string; "week": number | null; "hours": number | null; "description": string | null })[]; "gradingNote": string | null; "source": "teacher" | "isvu_public"; "enteredByRole": "holder" | "teacher" | null; "enteredAt": string } | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "teacher.course-syllabus.put": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "summary": string | null; "outcomes": (string)[]; "units": ({ "title": string; "week": number | null; "hours": number | null; "description": string | null })[]; "gradingNote": string | null };
+    success: { status: 200; body: { "courseId": string; "syllabus": { "summary": string | null; "outcomes": (string)[]; "units": ({ "title": string; "week": number | null; "hours": number | null; "description": string | null })[]; "gradingNote": string | null; "source": "teacher" | "isvu_public"; "enteredByRole": "holder" | "teacher" | null; "enteredAt": string } | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
   };
   "teacher.course-week-materials.delete": {
     params: { "courseId": string; "materialId": string };

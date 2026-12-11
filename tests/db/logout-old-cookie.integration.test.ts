@@ -101,6 +101,7 @@ import {
   createStudentMyAssignmentsRouteFor,
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
+  createCourseSyllabusRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
@@ -2262,6 +2263,25 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  // KOL-SILABUS-SRV: a live session that is no member or teacher of such a course gets 404.
+  "student.course-syllabus.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}/syllabus`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-syllabus.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/syllabus`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-syllabus.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/syllabus`,
+    body: () => ({ summary: null, outcomes: [], units: [], gradingNote: null }),
+    live: 404,
+  },
   // NF-KOL-TJEDNI-SRV: a live session that is no teacher or student of such a course gets 404.
   "teacher.course-weekly-plan.get": {
     method: "GET",
@@ -4017,6 +4037,7 @@ const FACTORIES = [
   "createStudentMyAssignmentsRouteFor",
   "createStudentCoursePageRouteFor",
   "createTeacherCoursePassingRulesRoutesFor",
+  "createCourseSyllabusRoutesFor",
   "createCourseWeeklyPlanRoutesFor",
   "createCourseAnnouncementsRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
@@ -4240,6 +4261,7 @@ const MOUNTED = [
   createStudentMyAssignmentsRouteFor(databases.main),
   createStudentCoursePageRouteFor(databases.main),
   ...createTeacherCoursePassingRulesRoutesFor(databases.main),
+  ...createCourseSyllabusRoutesFor(databases.main),
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   ...createCourseAnnouncementsRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),

@@ -250,6 +250,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'course_editor', '030-institution-access-matrix.sql'),
     ('institution', 'course_enrollment_code', '030-institution-access-matrix.sql'),
     ('institution', 'course_grade_band', '030-institution-access-matrix.sql'),
+    ('institution', 'course_syllabus', '030-institution-access-matrix.sql'),
     ('institution', 'course_holder', '030-institution-access-matrix.sql'),
     ('institution', 'course_member', '030-institution-access-matrix.sql'),
     ('institution', 'course_profile', '030-institution-access-matrix.sql'),
