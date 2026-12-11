@@ -2,7 +2,13 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 
-import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  createOperatorTrail,
+  startServer,
+  type Running,
+} from "../index.ts";
 import { createOpsAlarmBoardRoutesFor } from "./index.ts";
 
 // NF-O-ALARMI-SRV. Step 8 is the real one: `server` lists every account as an
@@ -159,7 +165,7 @@ async function start(layers: Parameters<typeof createLayers>[0]): Promise<Runnin
     port: 0,
     layers: createLayers(layers),
     databases: createDatabases(),
-    routes: createOpsAlarmBoardRoutesFor({ withActor }),
+    routes: createOpsAlarmBoardRoutesFor({ withActor }, { trail }),
   });
 }
 
@@ -178,7 +184,28 @@ afterAll(async () => {
 beforeEach(() => {
   answer.mockReset();
   statements.length = 0;
+  log.mockClear();
 });
+
+// SIG-OPERATER-TRAG: the real trail over a fake log; the session is the operator's.
+const log = vi.fn(async (_record: unknown) => ({ ok: true }) as never);
+const trail = createOperatorTrail({
+  actors: {
+    currentActor: async () => ({ userId: OPERATOR, institutionId: FAK_A }),
+    currentActorWithInstitution: () => Promise.reject(new Error("not read")),
+  } as never,
+  write: log,
+  now: () => AT,
+});
+/** The one trail record a write leaves: its action and outcome. */
+async function recorded(action: string, outcome: "succeeded" | "failed"): Promise<void> {
+  await vi.waitFor(() => expect(log).toHaveBeenCalledTimes(1));
+  expect(log.mock.calls[0]![0]).toMatchObject({
+    event: "admin.action",
+    accountKind: "operator",
+    fields: { action, outcome, institutionId: FAK_A, userId: OPERATOR },
+  });
+}
 
 function get(path: string, headers: Record<string, string> = { cookie: COOKIE }, at = server) {
   return fetch(`http://127.0.0.1:${at.port}${path}`, { headers });
@@ -242,6 +269,7 @@ it("acknowledges an alarm (200)", async () => {
     changed: true,
   });
   expect(called("app.operator_ops_alarm_acknowledge(").map((s) => s.values)).toEqual([[ALARM]]);
+  await recorded("acknowledge_alarm", "succeeded");
 });
 
 it("opens an incident and passes the operator's input as it came (200)", async () => {
@@ -261,6 +289,7 @@ it("opens an incident and passes the operator's input as it came (200)", async (
   expect(called("app.operator_ops_incident_open(").map((s) => s.values)).toEqual([
     [FAK_A, ALARM, "investigating", OPEN.note, OPEN.publicMessage],
   ]);
+  await recorded("open_incident", "succeeded");
 });
 
 it("resolves an incident (200)", async () => {
@@ -273,6 +302,7 @@ it("resolves an incident (200)", async () => {
     publicMessage: null,
     resolvedAt: "2026-12-10T09:30:00.000Z",
   });
+  await recorded("update_incident", "succeeded");
 });
 
 it("reads the incidents and the journal with its notes (200)", async () => {
@@ -338,6 +368,7 @@ it("the database's refusal of a non-operator is 403", async () => {
   database({ alarms: coded("ZD403"), open: coded("ZD403") });
   expect((await get(ALARMS)).status).toBe(403);
   expect((await post(INCIDENTS, OPEN)).status).toBe(403);
+  await recorded("open_incident", "failed");
 });
 
 it("an unknown alarm, institution or incident is 404", async () => {

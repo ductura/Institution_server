@@ -132,7 +132,8 @@ export const opsAppStatePut = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the switch as the log keeps it",
+      description:
+        "the switch as the log keeps it. Every switch the store is asked for, a 409 too, also leaves one admin.action record of the log service (SIG-OPERATER-TRAG) with its outcome, succeeded or failed, and without the reason; that record, not an event operator.app_state_changed, is what the log service keeps",
       body: closed({ change: AppStateChange }),
       headers: ["cache-control"],
     },
