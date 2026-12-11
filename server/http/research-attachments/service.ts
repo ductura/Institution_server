@@ -17,6 +17,7 @@ import {
   type ResearchAttachmentKind,
 } from "../../database/index.ts";
 import type { AttachmentStorage } from "../attachments/index.ts";
+import { parseJson } from "../index.ts";
 
 type AddRefusal = Exclude<ResearchAttachmentAdd, { status: "added" }>;
 class Refused extends Error {
@@ -119,7 +120,9 @@ export function createResearchAttachmentService(withActor: WithActor, storage: A
         !isResearchAttachmentKind(input.kind) ||
         typeof input.fileName !== "string" ||
         bytes.toString("base64") !== input.contentBase64 ||
-        !bytesMatchMediaType(bytes, mediaType)
+        !bytesMatchMediaType(bytes, mediaType) ||
+        // A .json file must also be one JSON text (strict UTF-8, no BOM); at most 10 MiB.
+        (mediaType === "application/json" && !parseJson(bytes).ok)
       ) {
         return { status: "invalid_input" } as const;
       }

@@ -202,6 +202,7 @@ it("refuses bytes that are not the type of the name, an unknown type and a bad d
   const api = await start();
   expect((await api.upload("anketa.pdf", CSV)).status).toBe(422);
   expect((await api.upload("podaci.json", Buffer.from([0x7b, 0xc0, 0xaf, 0x7d]))).status).toBe(422);
+  expect((await api.upload("podaci.json", Buffer.from("nije JSON, izmisljeno"))).status).toBe(422);
   expect((await api.upload("stranica.html", Buffer.from("<p>izmišljeno</p>"))).status).toBe(422);
   expect((await api.upload("bez-nastavka", CSV)).status).toBe(422);
   expect((await api.upload("anketa.csv", Buffer.from([0x61, 0x00, 0x62]))).status).toBe(422);

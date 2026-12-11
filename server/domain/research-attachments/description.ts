@@ -2,7 +2,7 @@
 // student says of the file, from which the reference in the list of
 // literature is derived, and whether the file goes with the submission. The
 // database checks the same shape again (institution.research_attachment_
-// description_ok, migration 20261222220000). Here text is trimmed and an empty
+// description_ok, migration 20261222230000). Here text is trimmed and an empty
 // optional field becomes null, so the database only sees the trimmed form.
 
 export type ResearchAttachmentDescription = {

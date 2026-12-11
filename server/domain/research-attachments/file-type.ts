@@ -2,9 +2,10 @@
 // the bytes against them. The type is never taken from the client: the server
 // derives it from the extension of the file name and then checks that the
 // bytes are that kind of file. Text types (CSV, TSV, plain text, JSON) must be
-// UTF-8 without a NUL byte, JSON must parse; PDF starts with "%PDF-"; the
-// Office, OpenDocument and ZIP types are ZIP archives ("PK\x03\x04"). No HTML,
-// SVG or other type a browser would run is on the list.
+// UTF-8 without a NUL byte (that JSON also parses is checked where bytes may
+// be decoded, in server/http/research-attachments/service.ts); PDF starts with
+// "%PDF-"; the Office, OpenDocument and ZIP types are ZIP archives
+// ("PK\x03\x04"). No HTML, SVG or other type a browser would run is on the list.
 
 export const RESEARCH_ATTACHMENT_KINDS = ["dataset", "questionnaire", "code"] as const;
 export type ResearchAttachmentKind = (typeof RESEARCH_ATTACHMENT_KINDS)[number];
