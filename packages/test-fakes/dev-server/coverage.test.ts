@@ -3719,6 +3719,40 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
     request: { path: `/api/v1/works/${IDS.document}/rubric-publication`, as: "student" },
   },
+  "teacher.assessment-publication.post": {
+    prepare(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/assessment-publication`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        rubricVersion: 0,
+        selectedLevels: [{ criterionId: "sources", level: 1 }],
+        feedback: "Izmišljeno obrazloženje.",
+      },
+    },
+  },
+  "teacher.assessment-publications.post": {
+    prepare(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/assessment-publications`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        rubricVersion: 0,
+        works: [{ documentId: IDS.document, feedback: "Izmišljeno obrazloženje." }],
+      },
+    },
+  },
+  "student.assessment-publication.get": {
+    request: { path: `/api/v1/works/${IDS.document}/assessment-publication`, as: "student" },
+  },
   "teacher.mentorship.get": {
     request: { path: `/api/v1/teacher/mentorships/${IDS.mentorship}`, as: "nastavnik" },
   },

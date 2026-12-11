@@ -1,0 +1,176 @@
+// NF-N-OBRAZ-SRV (Ductus#2064): the database port of the published levels and justification of
+// a graded work (20261222020000). Each call is one withActor transaction over one RPC of schema
+// collaboration; the RPCs decide who may (the teacher of the work publishes, its student owner
+// reads). The answer is a closed kind, never a database message or SQLSTATE: ZD401 is
+// unauthenticated, ZD403 forbidden (one answer for "not yours", "not there" and "no relation",
+// C-23), ZD409 conflict (not submitted, stale rubric version), ZD422 invalid, anything else
+// unavailable. A row of an unexpected shape is unavailable too. Nothing here reads or writes the
+// work, the submission or the evidence, and no number is computed from a level.
+import type { ActorTransaction, WithActor } from "../index.ts";
+
+type Selection = { readonly criterionId: string; readonly level: 0 | 1 | 2 };
+
+export type AssessmentPublicationInput = {
+  readonly rubricVersion: number;
+  readonly selectedLevels: readonly Selection[];
+  readonly feedback: string | null;
+};
+
+export type AssessmentPublicationRecord = AssessmentPublicationInput & {
+  readonly id: string;
+  readonly replaces: string | null;
+  readonly publishedAt: string;
+};
+
+export type AssessmentDraftItem = { readonly documentId: string; readonly feedback: string | null };
+
+export type AssessmentRefusal =
+  "unauthenticated" | "forbidden" | "conflict" | "invalid" | "unavailable";
+type Result<T> = { readonly kind: "ok"; readonly value: T } | { readonly kind: AssessmentRefusal };
+
+const refusals = new Map<string, AssessmentRefusal>([
+  ["ZD401", "unauthenticated"],
+  ["ZD403", "forbidden"],
+  ["ZD409", "conflict"],
+  ["ZD422", "invalid"],
+]);
+
+function refusal(error: unknown): AssessmentRefusal {
+  try {
+    if (error && typeof error === "object" && "code" in error && typeof error.code === "string")
+      return refusals.get(error.code) ?? "unavailable";
+  } catch {
+    // Error objects with inaccessible properties also fail closed.
+  }
+  return "unavailable";
+}
+
+const CRITERION_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/u;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+
+/** Thrown inside the transaction for a row of an unexpected shape; rolls the call back. */
+class Malformed extends Error {}
+
+function selectionOf(value: unknown): Selection {
+  if (!value || typeof value !== "object" || !("criterionId" in value) || !("level" in value)) {
+    throw new Malformed();
+  }
+  const { criterionId, level } = value;
+  if (
+    typeof criterionId !== "string" ||
+    !CRITERION_ID.test(criterionId) ||
+    (level !== 0 && level !== 1 && level !== 2)
+  ) {
+    throw new Malformed();
+  }
+  return { criterionId, level };
+}
+
+type Row = Record<string, unknown>;
+
+function publicationOf(row: Row): AssessmentPublicationRecord {
+  const { id, version, levels, feedback, replaces, published } = row;
+  if (
+    typeof id !== "string" ||
+    !UUID.test(id) ||
+    typeof version !== "number" ||
+    !Number.isInteger(version) ||
+    version < 0 ||
+    !Array.isArray(levels) ||
+    levels.length > 12 ||
+    (feedback !== null &&
+      (typeof feedback !== "string" ||
+        feedback.length === 0 ||
+        Array.from(feedback).length > 2000)) ||
+    (replaces !== null && (typeof replaces !== "string" || !UUID.test(replaces))) ||
+    replaces === id ||
+    !(published instanceof Date)
+  ) {
+    throw new Malformed();
+  }
+  const selectedLevels = levels.map(selectionOf);
+  if (
+    new Set(selectedLevels.map(({ criterionId }) => criterionId)).size !== selectedLevels.length ||
+    (selectedLevels.length === 0 && feedback === null)
+  ) {
+    throw new Malformed();
+  }
+  return {
+    id,
+    rubricVersion: version,
+    selectedLevels,
+    feedback,
+    replaces,
+    publishedAt: published.toISOString(),
+  };
+}
+
+const COLUMNS =
+  "id, rubric_version AS version, selected_levels AS levels, feedback, replaces_id AS replaces, published_at AS published";
+
+export function createAssessmentPublication(withActor: WithActor) {
+  async function run<T>(
+    token: string,
+    action: (tx: ActorTransaction) => Promise<T>,
+  ): Promise<Result<T>> {
+    try {
+      return { kind: "ok", value: await withActor(token, action) };
+    } catch (error) {
+      return { kind: error instanceof Malformed ? "unavailable" : refusal(error) };
+    }
+  }
+
+  return {
+    /** One work: the latest publication after this call. */
+    publish(token: string, documentId: string, input: AssessmentPublicationInput) {
+      return run(token, async (tx) => {
+        const { rows } = await tx.query<Row>(
+          `SELECT ${COLUMNS} FROM collaboration.publish_assessment($1, $2, $3::jsonb, $4)`,
+          [documentId, input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback],
+        );
+        if (rows.length !== 1 || rows[0] === undefined) throw new Malformed();
+        return publicationOf(rows[0]);
+      });
+    },
+    /** Several works of one assignment, all or none, in the order sent. */
+    publishDrafts(
+      token: string,
+      assignmentId: string,
+      rubricVersion: number,
+      works: readonly AssessmentDraftItem[],
+    ) {
+      return run(token, async (tx) => {
+        const { rows } = await tx.query<Row>(
+          `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
+          [assignmentId, rubricVersion, JSON.stringify(works)],
+        );
+        if (rows.length !== works.length) throw new Malformed();
+        return rows.map((row, index) => {
+          const { document, created } = row;
+          if (document !== works[index]?.documentId || typeof created !== "boolean") {
+            throw new Malformed();
+          }
+          return { documentId: document, created, publication: publicationOf(row) };
+        });
+      });
+    },
+    /** The student owner's latest publication of an own graded work, or null before any. */
+    read(token: string, documentId: string) {
+      return run(token, async (tx) => {
+        const { rows } = await tx.query<Row>(
+          `SELECT ${COLUMNS}, criteria FROM collaboration.read_assessment_publication($1)`,
+          [documentId],
+        );
+        if (rows.length > 1) throw new Malformed();
+        const row = rows[0];
+        if (row === undefined) return { publication: null };
+        const publication = publicationOf(row);
+        const { criteria } = row;
+        if (publication.rubricVersion === 0 ? criteria !== null : !Array.isArray(criteria)) {
+          throw new Malformed();
+        }
+        return { publication: { ...publication, criteria } };
+      });
+    },
+  };
+}

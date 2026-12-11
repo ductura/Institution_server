@@ -1,5 +1,5 @@
 // PROC-DRIVE-SRV (contract docs/contracts/milestone-cloud-import-v1.md, migration
-// 20261222010000_milestone_version_cloud_source.sql): the database port of the versions of a
+// 20261222030000_milestone_version_cloud_source.sql): the database port of the versions of a
 // work imported from a cloud drive against a milestone, each with its provider and the
 // provider's time beside it. Who may is the database's (C-23): the student owner prepares, the
 // owner and a teacher of the assignment read the source (the teacher only what was sent for

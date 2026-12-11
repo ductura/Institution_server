@@ -2,7 +2,7 @@
 
 Zadatak: PROC-DRIVE-SRV (nalog orkestratora na Ductus#2064, c.7589215915). Nadovezuje se na PROC-KT-SRV ([milestone-versions-v1.md](milestone-versions-v1.md)) i na uvoz iz oblaka F4-PM2-R21-SRV (M8.11, D-198). Status: **aditivno, unatrag kompatibilno** (API 1.271.0 → **1.272.0**). Temelj: Ustav C-14 „Rad pisan izvan Ducture”, izvor 2.
 
-Ugovor je u `server/contracts/routes/cloud-import.ts`. Ruta je u `server/http/cloud-import/index.ts`, a spremište u `server/database/milestone-cloud-sources/`. Baza je `20261222010000_milestone_version_cloud_source.sql`, a pgTAP `db/main/tests/336-milestone-cloud-source.sql` s retcima u matricama `002` i `030`. Lažni dev server je u `packages/test-fakes/dev-server/cloud-import-routes.ts` i `milestone-version-routes.ts`.
+Ugovor je u `server/contracts/routes/cloud-import.ts`. Ruta je u `server/http/cloud-import/index.ts`, a spremište u `server/database/milestone-cloud-sources/`. Baza je `20261222030000_milestone_version_cloud_source.sql`, a pgTAP `db/main/tests/336-milestone-cloud-source.sql` s retcima u matricama `002` i `030`. Lažni dev server je u `packages/test-fakes/dev-server/cloud-import-routes.ts` i `milestone-version-routes.ts`.
 
 ## Opseg
 

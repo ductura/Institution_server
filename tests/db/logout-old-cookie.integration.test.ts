@@ -2615,6 +2615,28 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-N-OBRAZ-SRV: a live session without a relation to the work is refused the same 403.
+  "teacher.assessment-publication.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/assessment-publication",
+    body: () => ({ rubricVersion: 0, selectedLevels: [], feedback: "Izmišljeno obrazloženje." }),
+    live: 403,
+  },
+  "teacher.assessment-publications.post": {
+    method: "POST",
+    path: "/api/v1/teacher/assignments/00000000-0000-4000-8000-0000000a5501/assessment-publications",
+    body: () => ({
+      rubricVersion: 0,
+      works: [{ documentId: "izmisljeni-rad-0001", feedback: "Izmišljeno obrazloženje." }],
+    }),
+    live: 403,
+  },
+  "student.assessment-publication.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/assessment-publication",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-7C: a live session that is no student of the work gets 404 on each source route.
   "student.work-sources.get": {
     method: "GET",
