@@ -175,6 +175,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../../locales/index.ts",
     name: "messagesHr",
   }),
+  // NF-S-EVID-IZVOZ-SRV: the notice file of the student's evidence export.
+  "server/http/portable-record/evidence-export.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "messagesHr",
+  }),
   // The teacher's fast path also renders citations in excerpts of the saved work.
   "server/teacher/fast-path.ts": Object.freeze({
     specifier: "../../locales/index.ts",

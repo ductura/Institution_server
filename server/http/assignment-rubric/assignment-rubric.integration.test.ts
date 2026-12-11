@@ -5,11 +5,17 @@
 // reads a mark, a number or a grade.
 import { request as httpRequest } from "node:http";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { WORKING_CRITERION_IDS } from "../../contracts/index.ts";
 import { defaultRubricCriteria } from "../../database/index.ts";
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  type Running,
+  startServer,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createAssignmentRubricRoutesFor } from "./index.ts";
 
@@ -71,7 +77,10 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
 }) as never;
 
 let server: Running | undefined;
+const recordTeaching = vi.fn<TeachingRecord>();
+const recorded = () => recordTeaching.mock.calls.map((call) => call.slice(2));
 afterEach(async () => {
+  recordTeaching.mockClear();
   await server?.close();
   server = undefined;
   stored.clear();
@@ -90,7 +99,7 @@ async function call(
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createAssignmentRubricRoutesFor({ withActor }),
+    routes: createAssignmentRubricRoutesFor({ withActor }, recordTeaching),
   });
   return new Promise<{ status: number; body: Record<string, unknown> }>((resolve, reject) => {
     const headers: Record<string, string> = {};
@@ -136,9 +145,13 @@ describe("assignment rubric", () => {
     await put(STUDENT, 0, [criterion("a")]); // refused: 404
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(touches).toBe(0);
+    expect(recordTeaching).not.toHaveBeenCalled(); // reads and refusals record nothing
     expect((await put(TEACHER, 0, [criterion("a")])).status).toBe(200);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(touches).toBe(1);
+    // KONZ-NASTAVA-SRV: the accepted PUT is one change of the criteria of the assignment.
+    expect(recorded()).toEqual([["criteria_changed", "assignment", ASSIGNMENT]]);
+    expect(recordTeaching.mock.calls[0]?.[0]).toBe(TEACHER);
   });
 
   it("is empty for the teacher and the six default criteria for the student while none is set", async () => {
@@ -171,12 +184,19 @@ describe("assignment rubric", () => {
     const seen = await call("GET", studentUrl(ASSIGNMENT), STUDENT);
     expect(seen).toEqual({ status: 200, body: { version: 2, criteria: [criterion("metoda")] } });
     expect(JSON.stringify(seen.body)).not.toMatch(/points|score|grade|weight|mark/u);
+    // Two accepted PUTs are two records; the student's read is none.
+    expect(recorded()).toEqual([
+      ["criteria_changed", "assignment", ASSIGNMENT],
+      ["criteria_changed", "assignment", ASSIGNMENT],
+    ]);
   });
 
   it("answers 409 for a stale version and stores nothing", async () => {
     await put(TEACHER, 0, [criterion("tema")]);
     expect((await put(TEACHER, 0, [criterion("drugi")])).status).toBe(409);
     expect(stored.get(ASSIGNMENT)!.version).toBe(1);
+    // Only the first PUT is recorded; the stale one is refused.
+    expect(recorded()).toEqual([["criteria_changed", "assignment", ASSIGNMENT]]);
   });
 
   it("answers 422 for input outside the contract, and nothing reaches the database", async () => {
@@ -214,6 +234,7 @@ describe("assignment rubric", () => {
     const nul = { ...criterion("a"), title: "a\u0000b" };
     expect((await put(TEACHER, 0, [nul])).status).toBe(422);
     expect(stored.size).toBe(0);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("answers 415 and 400 for a wrong media type and broken JSON", async () => {
@@ -241,6 +262,8 @@ describe("assignment rubric", () => {
     expect(answers.map((a) => a.status)).toEqual(Array(10).fill(404));
     expect(new Set(answers.map((a) => a.body.code)).size).toBe(1);
     expect(stored.get(ASSIGNMENT)!.version).toBe(1);
+    // Only the set-up PUT is recorded; every refused request after it is not.
+    expect(recorded()).toEqual([["criteria_changed", "assignment", ASSIGNMENT]]);
   });
 
   it("answers 401 without a session or with a signed-out one, and 503 when the database fails", async () => {
@@ -248,5 +271,7 @@ describe("assignment rubric", () => {
     expect((await call("GET", studentUrl(ASSIGNMENT), SIGNED_OUT)).status).toBe(401);
     expect((await put(undefined, 0, [criterion("a")])).status).toBe(401);
     expect((await call("GET", studentUrl(ASSIGNMENT), BROKEN)).status).toBe(503);
+    expect((await put(BROKEN, 0, [criterion("a")])).status).toBe(503);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 });

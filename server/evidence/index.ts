@@ -174,3 +174,17 @@ export {
   type EvidenceLogProofDeps,
   type EvidenceLogProofs,
 } from "./log-proofs/index.ts";
+// NF-S-EVID-IZVOZ-SRV: the owner's export of the work's evidence up to the last confirmed revision.
+export {
+  buildEvidenceExport,
+  readEvidenceExport,
+  verifyEvidenceExport,
+  EVIDENCE_EXPORT_FILENAME,
+  EVIDENCE_EXPORT_FILES,
+  EVIDENCE_EXPORT_FORMAT,
+  type EvidenceExportDeps,
+  type EvidenceExportFile,
+  type EvidenceExportNotice,
+  type EvidenceExportResult,
+  type EvidenceExportVerification,
+} from "./evidence-export/index.ts";

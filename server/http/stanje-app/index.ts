@@ -32,7 +32,7 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder, LogWriter } from "../../log/index.ts";
-import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
+import { deviceLabel, liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
   parseJson,
@@ -255,6 +255,8 @@ export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
             subjectKind: "app_state_change",
             subjectId: result.change.changeId,
             requestId: requestIdOf(response),
+            // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
+            deviceLabel: deviceLabel(token),
           });
           return;
         }
