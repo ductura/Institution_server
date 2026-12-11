@@ -1,5 +1,5 @@
 -- SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a student's work
--- (migration 20261222200000). The student records the own files and their
+-- (migration 20261222220000). The student records the own files and their
 -- descriptions; a reader of the work (teacher of the course, mentor) reads
 -- them; nobody changes or removes a file or a description; while the work has
 -- a live submission nothing is added or described, and the package of a

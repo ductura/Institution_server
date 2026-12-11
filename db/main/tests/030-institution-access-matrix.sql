@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8324);
+SELECT plan(8335);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1652,6 +1652,27 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.institution_usage
 FROM (VALUES
   ('iva', '8'), ('lea', '8'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'),
   ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- SRV-MENTOR-OPTEREC: the mentor workload (20261222210000). Only the web role
+-- executes the read, the counting helper and the evidence part are private. A
+-- confirmed administrator reads the mentors of the own institution, any other
+-- account ZD403, no session ZD401. The numbers and the cross-tenant check are
+-- in 342-mentor-workload.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.institution_mentor_workload()', 'identity.mentor_workload_rows()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-MENTOR-OPTEREC: only ductus_app and the owner execute the mentor workload'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.institution_mentor_workload()'), c.result,
+  format('SRV-MENTOR-OPTEREC: %s reads the mentor workload: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '2'), ('lea', '1'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- KONZ-CITANJE-SRV: the scope of the reads of the action record
 -- (20261222030000). Only the web role executes the two RPCs; each view is

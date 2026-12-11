@@ -26,6 +26,7 @@ import {
   institutionUsageGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
+  institutionMentorWorkloadGet,
   sessionsLiveRoutes,
   appStateRoutes,
   actionLogRoutes,
@@ -331,6 +332,10 @@ export {
   USAGE_METRICS_DAYS,
   USAGE_STUDENT_STEPS,
   USAGE_TEACHER_STEPS,
+  InstitutionMentorWorkload,
+  institutionMentorWorkloadGet,
+  MENTOR_WORKLOAD_MAX_MENTORS,
+  MentorWorkloadRow,
 } from "./routes/index.ts";
 export {
   INSTITUTION_BRANDING_MAX_BODY_BYTES,
@@ -685,6 +690,7 @@ export const ROUTES: readonly RouteContract[] = [
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
+  institutionMentorWorkloadGet,
   institutionUsageGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,

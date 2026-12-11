@@ -1060,6 +1060,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7621833759",
   },
+  // SRV-MENTOR-OPTEREC (owner 11. 12. 2026.): the mentor workload for the
+  // administrator; no Ductus route.
+  "app/api/institution/mentor-workload/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7628078878",
+  },
   // NF-O-POTROSNJA-SRV (orchestrator 6. 12. 2026.): the usage of one
   // institution per month for the operator; no Ductus route.
   "app/api/ops/institutions/[institutionSlug]/usage/route.ts": {

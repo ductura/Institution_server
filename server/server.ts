@@ -123,6 +123,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -781,6 +782,9 @@ async function main(): Promise<void> {
       // PIL-KORISTENJE-SRV: the usage numbers of the pilot for the
       // institution's administrator (its own institution, aggregate only).
       createInstitutionUsageMetricsRouteFor(databases.main),
+      // SRV-MENTOR-OPTEREC: the mentor workload for the institution's
+      // administrator (its own institution, counts per mentor only).
+      createMentorWorkloadRouteFor(databases.main),
       // NF-O-POTROSNJA-SRV: the usage of one institution per month, for the
       // operator behind step 8; only totals of the institution.
       createInstitutionUsageRouteFor(databases.main),
