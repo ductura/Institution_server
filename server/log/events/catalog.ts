@@ -91,6 +91,18 @@ export const OPERATOR_LOG_ACTIONS = Object.freeze([
   "change_app_state",
 ] as const);
 
+/**
+ * Actions only an institution's administrator takes that have no row of their
+ * own in server/roles (SIG-ADMIN-TRAG): a legal hold and the approval of a
+ * student's data export. A closed list apart from ADMIN_LOG_ACTIONS, so
+ * LOG_ACTIONS stays the roles table, and no other actor may carry them.
+ */
+export const INSTITUTION_ADMIN_LOG_ACTIONS = Object.freeze([
+  "place_legal_hold",
+  "release_legal_hold",
+  "approve_student_data_export",
+] as const);
+
 /** One field of an event. There is deliberately no kind for a free string. */
 export type FieldSpec =
   | { readonly kind: "code"; readonly values: readonly string[] }
@@ -267,11 +279,18 @@ export const EVENT_CATALOG = {
     actors: [...ADMINS, "operator"],
     // Pairs, not object keys, so the snake_case kinds stay values (naming-convention).
     byActor: Object.fromEntries([
-      ...ADMINS.map((actor) => [actor, { action: code(...ADMIN_LOG_ACTIONS) }] as const),
+      ...ADMINS.filter((actor) => actor !== "institution_admin").map(
+        (actor) => [actor, { action: code(...ADMIN_LOG_ACTIONS) }] as const,
+      ),
+      // SIG-ADMIN-TRAG: the institution's administrator also its own actions.
+      [
+        "institution_admin",
+        { action: code(...ADMIN_LOG_ACTIONS, ...INSTITUTION_ADMIN_LOG_ACTIONS) },
+      ] as const,
       ["operator", { action: code(...OPERATOR_LOG_ACTIONS) }] as const,
     ]),
     fields: {
-      action: code(...ADMIN_LOG_ACTIONS, ...OPERATOR_LOG_ACTIONS),
+      action: code(...ADMIN_LOG_ACTIONS, ...INSTITUTION_ADMIN_LOG_ACTIONS, ...OPERATOR_LOG_ACTIONS),
       outcome: code("succeeded", "failed"),
       institutionId: ID,
       // The operator's account (a UUID, never a name, e-mail or address); kinds

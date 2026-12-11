@@ -1,0 +1,81 @@
+{
+  "route": "public.calendar-feed.get",
+  "vectors": [
+    {
+      "name": "one-deadline",
+      "kind": "success",
+      "request": {
+        "params": {
+          "token": "izmisljeniKalendarskiToken00000000000000000"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/calendar",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL0R1Y3R1cmEvL1Jva292aS8vSFINCkNBTFNDQUxFOkdSRUdPUklBTg0KTUVUSE9EOlBVQkxJU0gNClgtV1ItQ0FMTkFNRTpEdWN0dXJhOiByb2tvdmkNCkJFR0lOOlZFVkVOVA0KVUlEOnJvay0wMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAxYTFAZHVjdHVyYQ0KRFRTVEFNUDoyMDI2MTIxMVQwOTAwMDBaDQpEVFNUQVJUOjIwMjYxMjE4VDIyNTkwMFoNClNVTU1BUlk6Um9rOiBEZW1vIGVzZWoNCkRFU0NSSVBUSU9OOkRlbW8ga29sZWdpag0KVFJBTlNQOlRSQU5TUEFSRU5UDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+      }
+    },
+    {
+      "name": "no-deadlines",
+      "kind": "success",
+      "request": {
+        "params": {
+          "token": "izmisljeniKalendarskiToken00000000000000000"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/calendar",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL0R1Y3R1cmEvL1Jva292aS8vSFINCkNBTFNDQUxFOkdSRUdPUklBTg0KTUVUSE9EOlBVQkxJU0gNClgtV1ItQ0FMTkFNRTpEdWN0dXJhOiByb2tvdmkNCkVORDpWQ0FMRU5EQVINCg=="
+      }
+    },
+    {
+      "name": "unknown-token",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "token": "izmisljeniNepoznatiToken0000000000000000000"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000001a19"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "token": "izmisljeniKalendarskiToken00000000000000000"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000001a1a"
+        }
+      }
+    }
+  ]
+}

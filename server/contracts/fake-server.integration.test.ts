@@ -49,6 +49,7 @@ function send(
               res.headers["content-type"] === "image/png" ||
               res.headers["content-type"] === "image/webp" ||
               res.headers["content-type"] === "text/csv" ||
+              res.headers["content-type"] === "text/calendar" ||
               res.headers["content-type"] === "application/pdf" ||
               String(res.headers["content-type"]).startsWith(
                 "application/vnd.openxmlformats-officedocument.",
@@ -259,10 +260,11 @@ describe("fake server over HTTP", () => {
     // KOL-SILABUS-SRV: teacher.course-syllabus.put five.
     // SRV-LEKTA-REFERENCA-RUTA: student.work-sources.existence.post five.
     // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
-    // SRV-LIT-UVOZ: student.work-sources.import.post five.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1377);
+    // SRV-LIT-UVOZ: student.work-sources.import.post five.
+    // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
+    expect(VECTORS.length - overHttp.length).toBe(1387);
     expect(
       VECTORS.filter(
         (v) =>

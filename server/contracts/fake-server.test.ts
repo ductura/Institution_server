@@ -94,6 +94,7 @@ function parsed(answer: ReturnType<typeof answerFake>) {
     type === "image/png" ||
     type === "image/webp" ||
     type === "text/csv" ||
+    type === "text/calendar" ||
     type === "application/pdf" ||
     String(type).startsWith("application/vnd.openxmlformats-officedocument.")
   )

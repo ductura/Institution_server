@@ -2,11 +2,13 @@
 # well; the hook only fixes formatting before the commit instead of after the
 # push. It formats the staged files and stages the result again; files that are
 # not staged are left as they are. Files that .prettierignore lists are skipped.
+# scripts/format-staged.ts passes the files to Prettier in parts and without the
+# cmd shim: on Windows `pnpm exec prettier {staged_files}` stopped with "The command
+# line is too long" (about 8 000 characters) on commits with hundreds of files.
 pre-commit:
   commands:
     format:
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
-      stage_fixed: true
+      run: node scripts/format-staged.ts
 
 # SRV-PREPUSH-LAGANI: the light push check, no tests (those are CI's job and the
 # laptop's RAM is short). Squawk lints the migrations that are new or changed

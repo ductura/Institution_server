@@ -67,6 +67,7 @@ describe("server/domain imports nothing outside itself", () => {
       "assistant",
       "assistant-match",
       "bibliography-import",
+      "calendar",
       "citation",
       "collaboration",
       "course-team",
