@@ -98,7 +98,7 @@ const fold = (value: unknown): string =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/gu, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]/gu, "");
+    .replace(/[^\p{L}\p{N}]/gu, "");
 
 function bigrams(text: string): string[] {
   const out: string[] = [];
@@ -243,7 +243,10 @@ function fieldsOf(message: Record<string, unknown>): CitationReference {
           const author = record(raw);
           const family = typeof author?.family === "string" ? author.family.trim() : "";
           const given = typeof author?.given === "string" ? author.given.trim() : "";
-          return family ? [given ? `${family}, ${given}` : family] : [];
+          const name = typeof author?.name === "string" ? author.name.trim() : "";
+          // A group author has only `name`, a person has `family` (Crossref).
+          if (family) return [given ? `${family}, ${given}` : family];
+          return name ? [name] : [];
         })
         .slice(0, 50)
         .join("; ")

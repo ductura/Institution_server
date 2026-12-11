@@ -172,6 +172,42 @@ describe("verify", () => {
 });
 
 describe("enrich", () => {
+  it("keeps a group author given only by name, and the long author list the contract allows", async () => {
+    const authors = Array.from({ length: 50 }, (_, i) => ({
+      family: `Izmišljenić${i}`,
+      given: "Roko",
+    }));
+    const { check } = open([
+      Response.json({
+        message: { ...WORK, author: [{ name: "Izmišljeni istraživački konzorcij" }, ...authors] },
+      }),
+    ]);
+    const result = await check.enrich({ doi: "10.99999/izmisljeni" });
+    const text = result.kind === "answer" ? result.candidate?.fields.authors : undefined;
+    expect(text?.startsWith("Izmišljeni istraživački konzorcij; Izmišljenić0, Roko")).toBe(true);
+    expect(text?.split("; ")).toHaveLength(50);
+    expect(text!.length).toBeGreaterThan(1000);
+  });
+
+  it("compares non-Latin titles and does not share a cache entry between them", async () => {
+    expect(titleSimilarity("Первое исследование", "первое Исследование")).toBe(1);
+    expect(titleSimilarity("Первое исследование", "Другая книга")).toBeLessThan(0.6);
+    const first = { ...WORK, title: ["Первое исследование"] };
+    const { check, fetcher, clock } = open([
+      Response.json({ message: { items: [first] } }),
+      Response.json({ message: { items: [] } }),
+    ]);
+    expect(await check.enrich({ title: "Первое исследование" })).toMatchObject({
+      candidate: { score: 1 },
+    });
+    clock.t = 2000;
+    expect(await check.enrich({ title: "Другая книга" })).toEqual({
+      kind: "answer",
+      candidate: null,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("returns the Crossref fields of a DOI with an exact score and its provenance", async () => {
     const { check } = open([Response.json({ message: WORK })]);
     expect(await check.enrich({ doi: "10.99999/izmisljeni" })).toEqual({

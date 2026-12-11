@@ -10,6 +10,8 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 const Part = (max: number) => Type.String({ minLength: 1, maxLength: max });
 
+const MAX_AUTHORS = 4000;
+
 const referenceQuery = {
   doi: Type.Optional(Part(300)),
   title: Type.Optional(Part(1000)),
@@ -81,7 +83,8 @@ export const citationEnrichGet = defineRoute({
           closed({
             provider: Type.Literal("crossref"),
             score: Type.Number({ minimum: 0, maximum: 1 }),
-            fields: closed(referenceQuery),
+            // Up to 50 authors of 401 characters each would not fit 1000, so authors has its own bound.
+            fields: closed({ ...referenceQuery, authors: Type.Optional(Part(MAX_AUTHORS)) }),
             provenance: closed({ url: Type.String({ maxLength: 2048 }), label: Type.String() }),
           }),
           Type.Null(),
