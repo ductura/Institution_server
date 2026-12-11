@@ -1,0 +1,358 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-tko-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-tko-diplomski.json",
+      "sha256": "1d0db3bde0697093d544087233eff8af8f400b8766696d545b9bb4491c4a3398"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+      "sha256": "ab4812a811af3968d45b0d0c046beb9405ce8a47a6256cbc27c8fc9a583db07f",
+      "sourceId": "unizd-tko-upute-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-tko-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1, odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1, odjeljak 1.2. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1, odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1, odjeljak 1.2. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1, odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1, odjeljak 1.2. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1, odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine rada uglavnom su već zadane u standardnim postavkama računalnog programa u kojem se piše, a trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1, odjeljak 1.2. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1, odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je AC (210 x 297 mm).",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1, odjeljak 1.2. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1, odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice rada potrebno je numerirati arapskim brojkama u donjem desnom uglu stranice. Naslovnica se ne numerira.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1, odjeljak 1.2. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 30,
+        "max": 50
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1, odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "quote": "Optimalan opseg rada je između 30 i 50 stranica teksta.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1, odjeljak 1.2. Izgled diplomskog rada",
+      "scored": false
+    },
+    {
+      "id": "unizd-tko-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj", "kazalo"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "razrada",
+          "label": "Razrada teme",
+          "terms": ["razrada", "razrada teme"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak"]
+        },
+        {
+          "key": "sazetak-strani",
+          "label": "Sažetak na stranom jeziku",
+          "terms": [
+            "summary",
+            "abstract",
+            "zusammenfassung",
+            "riassunto",
+            "résumé",
+            "sažetak na stranom jeziku"
+          ]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature", "bibliografija"]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Životopis",
+          "terms": ["životopis", "curriculum vitae"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 4, odjeljak 1.3. Osnovne cjeline diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad treba sadržavati sljedeće cjeline: Sadržaj; Uvod; Razradu teme; Zaključak; Sažetak; Sažetak na stranom jeziku (engleski, njemački, talijanski ili francuski); Literaturu; Životopis; Popis tablica (ako ih ima); Popis ilustracija (ako ih ima).",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 4, odjeljak 1.3. Osnovne cjeline diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "chicago-author",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 6, odjeljak 1.3.6. Literatura"
+      },
+      "ruleId": "unizd-tko-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "Pri pisanju referenci koristi se prilagođeni (autor godina, broj stranice) Chicago stil (The Chicago Manual of Style).",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 6, odjeljak 1.3.6. Literatura",
+      "scored": false
+    },
+    {
+      "id": "unizd-tko-diplomski--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature (prilagodjeni Chicago, prema Bogoslovskoj smotri)",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 6 (odjeljak 1.3.6. Literatura)"
+      },
+      "ruleId": "unizd-tko-diplomski--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature (prilagodjeni Chicago, prema Bogoslovskoj smotri)",
+      "category": "citation",
+      "quote": "Cjeloviti popis korištene literature (Popis literature) navodi se na kraju članka prema abecednom redu prezimena autora. ... U slučaju da se navodi više izdanja iste godine i istog autora, u tekstu se uz godinu dodaje „a“, „b“ ..., a u popisu literature slova uz godinu dodaju se abecednim redom sukladno abecednom redu naslova djela.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 6 (odjeljak 1.3.6. Literatura)",
+      "scored": false
+    },
+    {
+      "id": "unizd-tko-diplomski--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Citiranje autor-godina-stranica (prilagodjeni Chicago)",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 6 (odjeljak 1.3.6. Literatura)"
+      },
+      "ruleId": "unizd-tko-diplomski--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Citiranje autor-godina-stranica (prilagodjeni Chicago)",
+      "category": "citation",
+      "quote": "Pri pisanju referenci koristi se prilagođeni (autor godina, broj stranice) Chicago stil (The Chicago Manual of Style). Reference se pišu u tekstu unutar zagrada na način: autor (prezime) godina, broj stranice. Broj stranice piše se bez obzira radi li se o parafrazi ili citatu.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 6 (odjeljak 1.3.6. Literatura)",
+      "scored": false
+    },
+    {
+      "id": "unizd-tko-diplomski--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": {
+        "order": ["summary-hr", "abstract", "table-list", "figure-list"],
+        "labels": {
+          "summary-hr": "Sažetak",
+          "abstract": "Sažetak na stranom jeziku",
+          "table-list": "Popis tablica (ako ih ima)",
+          "figure-list": "Popis ilustracija (ako ih ima)"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 4 (odjeljak 1.3. Osnovne cjeline diplomskog rada)"
+      },
+      "ruleId": "unizd-tko-diplomski--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "quote": "Završni rad treba sadržavati sljedeće cjeline: § Sadržaj § Uvod § Razradu teme § Zaključak § Sažetak § Sažetak na stranom jeziku (engleski, njemački, talijanski ili francuski) § Literaturu § Životopis § Popis tablica (ako ih ima) § Popis ilustracija (ako ih ima",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 4 (odjeljak 1.3. Osnovne cjeline diplomskog rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-tko-diplomski--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": {
+        "frontMatter": {
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "str. 1 (odjeljak 1.2. Izgled diplomskog rada)"
+      },
+      "ruleId": "unizd-tko-diplomski--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "Stranice rada potrebno je numerirati arapskim brojkama u donjem desnom uglu stranice. Naslovnica se ne numerira.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "str. 1 (odjeljak 1.2. Izgled diplomskog rada)",
+      "scored": false
+    }
+  ]
+}

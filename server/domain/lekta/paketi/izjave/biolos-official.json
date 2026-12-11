@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "biolos-official",
+  "fakultet": "biolos",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["biolos-pravilnik-zavrsni-2023"],
+  "sourcePage": 12,
+  "tekst": "IZJAVA O IZVORNOSTI ZAVRŠNOG/DIPLOMSKOG RADA Ja _______________________________ s punom {Ime i prezime studenta, JMBAG) materijalnom i moralnom odgovornošću izjavljujem kako sam ovaj rad samostalno izradio/izradila te da u njemu nema kopiranih ili prepisanih dijelova teksta tuđih radova, a da nisu označeni kao citati s napisanim izvorom odakle su preuzeti. U Osijeku, ---------- Vlastoručni potpis studenta ll",
+  "lokator": "biolos-official"
+}

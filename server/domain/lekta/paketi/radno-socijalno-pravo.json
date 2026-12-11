@@ -1,0 +1,147 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "radno-socijalno-pravo",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+      "sha256": "c37e637935f230e0e47c213fe7147a32b845352ef3a22beb63f0e1a4036971c1",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "radno-socijalno-pravo--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "lokator": "str. 2, odjeljak 1 (Opce napomene)"
+      },
+      "ruleId": "radno-socijalno-pravo--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Svi radovi moraju imati sadrzaj, uvod, razradu teme po smislenim cjelinama i zakljucak.",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
+      "sourcePage": "str. 2, odjeljak 1 (Opce napomene)"
+    },
+    {
+      "id": "radno-socijalno-pravo--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "lokator": "str. 3, odjeljak 2"
+      },
+      "ruleId": "radno-socijalno-pravo--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti oznacene arapskim brojevima (dolje desno), pri cemu se prva brojcana oznaka stavlja na prvu stranicu uvoda.",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
+      "sourcePage": "str. 3, odjeljak 2"
+    },
+    {
+      "id": "radno-socijalno-pravo--footnote-font",
+      "podrucje": "format",
+      "opis": "Font fusnota",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "lokator": "str. 3, odjeljak 2 (font fusnota implicitno)"
+      },
+      "ruleId": "radno-socijalno-pravo--footnote-font",
+      "checkId": "footnote-font",
+      "label": "Font fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tip slova Times New Roman; za tekst u biljeskama velicina slova 10.",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
+      "sourcePage": "str. 3, odjeljak 2 (font fusnota implicitno)"
+    },
+    {
+      "id": "radno-socijalno-pravo--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "lokator": "str. 3, odjeljak 2"
+      },
+      "ruleId": "radno-socijalno-pravo--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za tekst u biljeskama (fusnotama) potrebno je koristiti velicinu slova 10.",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
+      "sourcePage": "str. 3, odjeljak 2"
+    },
+    {
+      "id": "radno-socijalno-pravo--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "lokator": "str. 3, odjeljak 2 (bez proreda = jednostruki)"
+      },
+      "ruleId": "radno-socijalno-pravo--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za tekst u biljeskama potrebno je koristiti velicinu slova 10, bez proreda i razmaka nakon svake biljeske.",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
+      "sourcePage": "str. 3, odjeljak 2 (bez proreda = jednostruki)"
+    },
+    {
+      "id": "radno-socijalno-pravo--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "numberRequired": true,
+        "trailingDot": true,
+        "romanLevelOneAllowed": false,
+        "maxLevel": 3,
+        "levels": {
+          "1": {
+            "uppercase": true
+          },
+          "2": {},
+          "3": {}
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "lokator": "str. 3, odjeljak 5 (Oznacavanje cjelina i sadrzaj)"
+      },
+      "ruleId": "radno-socijalno-pravo--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Cjeline unutar pojedinog rada (glave, odjeljke i pododjeljke) oznacavajte samo arapskim brojevima i njihovom decimalnom kombinacijom, a nikako ne slovima ili rimskim brojevima.",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
+      "sourcePage": "str. 3, odjeljak 5 (Oznacavanje cjelina i sadrzaj)",
+      "scored": true
+    }
+  ]
+}

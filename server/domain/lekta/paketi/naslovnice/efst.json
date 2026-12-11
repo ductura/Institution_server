@@ -1,0 +1,110 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "efst",
+  "fakultet": "efst",
+  "naziv": "Ekonomski fakultet u Splitu: studentski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "http://www.efst.unist.hr/portals/0/upute_za_izradu_studentskih_radova.pdf",
+  "sourcePage": 4,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "label": "Sveučilište",
+      "fixedText": "SVEUČILIŠTE U SPLITU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "label": "Fakultet",
+      "fixedText": "EKONOMSKI FAKULTET"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "label": "Vrsta rada (ZAVRŠNI RAD, DIPLOMSKI RAD...)"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 20,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mentor (titula, ime i prezime)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "right",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Student (ime i prezime)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mjesto, mjesec i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+      "sha256": "04a74df6eab084c41f547b6a46ed5b8e26dcac5df4aceb296e82610fed983fbe",
+      "sourceId": "efst-upute-studentski-radovi-2013"
+    }
+  ],
+  "lokator": "efst"
+}

@@ -1,0 +1,68 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/pbf.json",
+      "sha256": "ff73e7057db128ca4af3b6b3ab1aac710a2660c09334604a6b0c76f4f583a99d"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "pbf",
+  "fakultet": "pbf",
+  "stil": "pbf",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "PBF harvardski sustav (službene upute za diplomski rad)",
+  "sourceId": "pbf-upute-diplomski-2018",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}) {title},[[ {volume}. izd.,]] {publisher}, {place}.",
+      "obaveznaPolja": ["authors", "title", "year", "publisher", "place"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}) {title}. U:[[ {editor} (ur.)]] {container},[[ {volume}. izd.,]] {publisher}, {place}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "container", "publisher", "place"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}) {title}. {container} {volume}, {pages}.[[ doi:{doi}]]",
+      "obaveznaPolja": ["authors", "title", "year", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}) {title}[[. {container}]], <{url}>. Pristupljeno {accessed}.",
+      "obaveznaPolja": ["authors", "title", "year", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}) {title}, diplomski rad, {institution}[[, {place}]].",
+      "obaveznaPolja": ["authors", "title", "year", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({year}) {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/pbf.json"
+}

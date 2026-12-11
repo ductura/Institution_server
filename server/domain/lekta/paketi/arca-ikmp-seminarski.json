@@ -1,0 +1,212 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "arca",
+  "profil": "arca-ikmp-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/arca/drafts/arca-ikmp-seminarski.json",
+      "sha256": "e86703484b50537341c0842781f9bb6ef13ebaf9d01d2e7972d5f97b2d49a984"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+      "sha256": "d7b4aaedae2744ff0c0441bf6591abb603aee87ead6a8d7df738ab2451276d31",
+      "sourceId": "arca-seminarski-upute-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "arca-ikmp-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "arca-ikmp-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font teksta treba biti Times New Roman, veličine 12.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "arca-ikmp-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font teksta treba biti Times New Roman, veličine 12.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "arca-ikmp-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "a tekst obostrano poravnati. Veličina proreda je 1,5.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "arca-ikmp-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "a tekst obostrano poravnati. Veličina proreda je 1,5.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova fusnote",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "arca-ikmp-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova fusnote",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Veličina slova za pisanje fusnota treba biti 10.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "arca-ikmp-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine su 3 cm sa lijeve i 2,5 cm sa desne strane, margine gore i dolje 2,5 cm.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "arca-ikmp-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice trebaju biti numerirane.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "arca-ikmp-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "te je potrebno koristiti automatsku izradu sadržaja (kazala).",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora",
+      "vrijednost": 5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "PDF str. 22"
+      },
+      "ruleId": "arca-ikmp-seminarski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Kvaliteta i broj izvora (najmanje 5), pravilna primjena citiranja.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "PDF str. 22",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "kbfst",
+  "profil": "kbfst-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "kbfst-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kbfst/drafts/kbfst-diplomski.json",
+      "sha256": "6a8549948df74415a46949f2a9f7c2f05781fa24f94d4fcf313db4de19a372ed"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/kbfst/kbfst.pdf",
+      "sha256": "f26ab82db48de3e7a94b580f4321ec163963bf9783cba2d6f41721df4f567f2d",
+      "sourceId": "kbfst-tehnicke-postavke"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kbfst-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst.pdf",
+        "lokator": "Pojedinosti, tehnicke postavke"
+      },
+      "ruleId": "kbfst-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "POJEDINOSTI O TEHNIČKIM POSTAVKAMA DIPLOMSKOGA RADA. Vrsta i veličina slova u tekstu: Times New Roman, 12 ili 13. Vrsta i veličina slova u bilješkama: Times New Roman, 10. Prored: 1,5. Uvlaka prvoga retka u odlomku: 1,25 cm.",
+      "sourceId": "kbfst-tehnicke-postavke",
+      "sourcePage": "Pojedinosti, tehnicke postavke",
+      "scored": true
+    },
+    {
+      "id": "kbfst-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (12 ili 13)",
+      "vrijednost": [12, 13],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst.pdf",
+        "lokator": "Pojedinosti, tehnicke postavke"
+      },
+      "ruleId": "kbfst-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (12 ili 13)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "POJEDINOSTI O TEHNIČKIM POSTAVKAMA DIPLOMSKOGA RADA. Vrsta i veličina slova u tekstu: Times New Roman, 12 ili 13. Vrsta i veličina slova u bilješkama: Times New Roman, 10. Prored: 1,5. Uvlaka prvoga retka u odlomku: 1,25 cm.",
+      "sourceId": "kbfst-tehnicke-postavke",
+      "sourcePage": "Pojedinosti, tehnicke postavke",
+      "scored": true
+    },
+    {
+      "id": "kbfst-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst.pdf",
+        "lokator": "Pojedinosti, tehnicke postavke"
+      },
+      "ruleId": "kbfst-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "POJEDINOSTI O TEHNIČKIM POSTAVKAMA DIPLOMSKOGA RADA. Vrsta i veličina slova u tekstu: Times New Roman, 12 ili 13. Vrsta i veličina slova u bilješkama: Times New Roman, 10. Prored: 1,5. Uvlaka prvoga retka u odlomku: 1,25 cm.",
+      "sourceId": "kbfst-tehnicke-postavke",
+      "sourcePage": "Pojedinosti, tehnicke postavke",
+      "scored": true
+    },
+    {
+      "id": "kbfst-diplomski--footnote-font",
+      "podrucje": "format",
+      "opis": "Vrsta slova biljeske",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst.pdf",
+        "lokator": "Pojedinosti, tehnicke postavke"
+      },
+      "ruleId": "kbfst-diplomski--footnote-font",
+      "checkId": "footnote-font",
+      "label": "Vrsta slova biljeske",
+      "category": "format",
+      "modality": "directive",
+      "quote": "POJEDINOSTI O TEHNIČKIM POSTAVKAMA DIPLOMSKOGA RADA. Vrsta i veličina slova u tekstu: Times New Roman, 12 ili 13. Vrsta i veličina slova u bilješkama: Times New Roman, 10. Prored: 1,5. Uvlaka prvoga retka u odlomku: 1,25 cm.",
+      "sourceId": "kbfst-tehnicke-postavke",
+      "sourcePage": "Pojedinosti, tehnicke postavke",
+      "scored": true
+    },
+    {
+      "id": "kbfst-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova biljeske",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst.pdf",
+        "lokator": "Pojedinosti, tehnicke postavke"
+      },
+      "ruleId": "kbfst-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova biljeske",
+      "category": "format",
+      "modality": "directive",
+      "quote": "POJEDINOSTI O TEHNIČKIM POSTAVKAMA DIPLOMSKOGA RADA. Vrsta i veličina slova u tekstu: Times New Roman, 12 ili 13. Vrsta i veličina slova u bilješkama: Times New Roman, 10. Prored: 1,5. Uvlaka prvoga retka u odlomku: 1,25 cm.",
+      "sourceId": "kbfst-tehnicke-postavke",
+      "sourcePage": "Pojedinosti, tehnicke postavke",
+      "scored": true
+    }
+  ]
+}

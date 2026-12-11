@@ -1,0 +1,68 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/vef.json",
+      "sha256": "45ddf5d3c9537826e5b384e192dae644ca06ff137256080bbfdcc4c005244237"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "vef",
+  "fakultet": "vef",
+  "stil": "vef",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "VEF autor-godina (službeni Naputak za diplomski rad)",
+  "sourceId": "vef-naputak-diplomski-2024",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "firstAuthorOnlyInverted": true,
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}): {title}. [[{volume}. izd., ]]{publisher}, {place}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "year", "title", "publisher", "place"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}): {title}. U: {container} ({editor}, Ur.), {publisher}, {place}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "year", "title", "container", "editor", "publisher", "place"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}): {title}. {container} {volume}[[({issue})]], {pages}.",
+      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}): {title}. [[{publisher}, ]]{place}. {url} ({accessed})",
+      "obaveznaPolja": ["authors", "year", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}): {title} (diplomski rad). {institution}, {place}.",
+      "obaveznaPolja": ["authors", "year", "title", "institution", "place"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({container}, br. {issue}).",
+      "obaveznaPolja": ["title", "container", "issue"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/vef.json"
+}

@@ -1,0 +1,210 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "logri",
+  "profil": "logri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/logri/drafts/logri-diplomski.json",
+      "sha256": "108dfff4039ec71ecb35c0d6da25f75c8b3c8a2b5bf8bc2d43a82a5473fe0a94"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+      "sha256": "bc87c88089a2b3c0a1f687ef9f6c56e9685a3c1225a82f44d29c730547f099a0",
+      "sourceId": "logri-smjernice-radovi"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "logri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial", "Calibri", "Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove, t.1 Format teksta"
+      },
+      "ruleId": "logri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "quote": "FONT: preporuča se upotreba fonta koji podržava znakove hrvatske latinice (npr. Arial, Calibri, Times New Roman); VELIČINA FONTA: 12; PRORED: 1,5 pt; MARGINE: Normalne (2.5 cm vrh, 2.5 cm dno, 2.5 cm lijevo i 2.5 cm desno); PORAVNANJE TEKSTA: obostrano; NUMERIRANJE: dolje desno (naslovna stranica se ne numerira).",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove, t.1 Format teksta",
+      "scored": false
+    },
+    {
+      "id": "logri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove, t.1 Format teksta"
+      },
+      "ruleId": "logri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "FONT: preporuča se upotreba fonta koji podržava znakove hrvatske latinice (npr. Arial, Calibri, Times New Roman); VELIČINA FONTA: 12; PRORED: 1,5 pt; MARGINE: Normalne (2.5 cm vrh, 2.5 cm dno, 2.5 cm lijevo i 2.5 cm desno); PORAVNANJE TEKSTA: obostrano; NUMERIRANJE: dolje desno (naslovna stranica se ne numerira).",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove, t.1 Format teksta",
+      "scored": true
+    },
+    {
+      "id": "logri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove, t.1 Format teksta"
+      },
+      "ruleId": "logri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "FONT: preporuča se upotreba fonta koji podržava znakove hrvatske latinice (npr. Arial, Calibri, Times New Roman); VELIČINA FONTA: 12; PRORED: 1,5 pt; MARGINE: Normalne (2.5 cm vrh, 2.5 cm dno, 2.5 cm lijevo i 2.5 cm desno); PORAVNANJE TEKSTA: obostrano; NUMERIRANJE: dolje desno (naslovna stranica se ne numerira).",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove, t.1 Format teksta",
+      "scored": true
+    },
+    {
+      "id": "logri-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove, t.1 Format teksta"
+      },
+      "ruleId": "logri-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "FONT: preporuča se upotreba fonta koji podržava znakove hrvatske latinice (npr. Arial, Calibri, Times New Roman); VELIČINA FONTA: 12; PRORED: 1,5 pt; MARGINE: Normalne (2.5 cm vrh, 2.5 cm dno, 2.5 cm lijevo i 2.5 cm desno); PORAVNANJE TEKSTA: obostrano; NUMERIRANJE: dolje desno (naslovna stranica se ne numerira).",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove, t.1 Format teksta",
+      "scored": true
+    },
+    {
+      "id": "logri-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove, t.1 Format teksta"
+      },
+      "ruleId": "logri-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "FONT: preporuča se upotreba fonta koji podržava znakove hrvatske latinice (npr. Arial, Calibri, Times New Roman); VELIČINA FONTA: 12; PRORED: 1,5 pt; MARGINE: Normalne (2.5 cm vrh, 2.5 cm dno, 2.5 cm lijevo i 2.5 cm desno); PORAVNANJE TEKSTA: obostrano; NUMERIRANJE: dolje desno (naslovna stranica se ne numerira).",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove, t.1 Format teksta",
+      "scored": true
+    },
+    {
+      "id": "logri-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove, t.1 Format teksta"
+      },
+      "ruleId": "logri-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "FONT: preporuča se upotreba fonta koji podržava znakove hrvatske latinice (npr. Arial, Calibri, Times New Roman); VELIČINA FONTA: 12; PRORED: 1,5 pt; MARGINE: Normalne (2.5 cm vrh, 2.5 cm dno, 2.5 cm lijevo i 2.5 cm desno); PORAVNANJE TEKSTA: obostrano; NUMERIRANJE: dolje desno (naslovna stranica se ne numerira).",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove, t.1 Format teksta",
+      "scored": true
+    },
+    {
+      "id": "logri-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "razrada",
+          "label": "Razrada teme",
+          "terms": ["Razrada teme", "Razrada"]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": ["Zaključak", "Zaključci"]
+        },
+        {
+          "key": "refs",
+          "label": "Literatura",
+          "terms": ["Literatura"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove (struktura seminarskih radova)"
+      },
+      "ruleId": "logri-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "quote": "Studentski seminarski radovi u pravilu se sastoje od: Uvoda, Razrade teme (nekoliko potpoglavlja), Zaključka i Literature.",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove (struktura seminarskih radova)",
+      "scored": false
+    },
+    {
+      "id": "logri-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "Smjernice za studentske radove, t.3 Navodjenje literature prema APA standardu"
+      },
+      "ruleId": "logri-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "Prilikom navođenja literature preporuča se koristiti APA standard/stil za citiranje, parafraziranje i popisivanje literature i izvora.",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "Smjernice za studentske radove, t.3 Navodjenje literature prema APA standardu",
+      "scored": false
+    }
+  ]
+}

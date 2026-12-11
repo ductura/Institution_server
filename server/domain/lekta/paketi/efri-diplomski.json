@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efri",
   "profil": "efri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efri-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efri/drafts/efri-diplomski.json",
       "sha256": "199acd1b01a78763dea7153412c69a54ab7437d6bc10f2a0e479429489f2105e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",

@@ -90,7 +90,7 @@ describe("lekta-naslovnice generator", () => {
   });
 });
 
-describe("shipped title-page descriptions for r..z", () => {
+describe("shipped title-page descriptions", () => {
   const files = readdirSync(DIR).filter((f) => f.endsWith(".json"));
   const items = files.map((f) => ({
     f,
@@ -103,12 +103,11 @@ describe("shipped title-page descriptions for r..z", () => {
     },
   }));
 
-  it("covers every template of units r..z, one file each, at one pinned commit", () => {
-    expect(items.length).toBe(53);
+  it("covers every template of every unit, one file each, at one pinned commit", () => {
+    expect(items.length).toBe(198);
     for (const { f, v } of items) {
       expect(f).toBe(`${v.id}.json`);
-      expect(v.fakultet.charAt(0) >= "r" && v.fakultet.charAt(0) <= "z", v.id).toBe(true);
-      expect(v.lektaCommit).toBe("d340aca91352");
+      expect(v.lektaCommit).toBe("272ea0f90c42");
     }
   });
 

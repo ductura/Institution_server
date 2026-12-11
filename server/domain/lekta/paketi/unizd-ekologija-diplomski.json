@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-ekologija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-ekologija-diplomski.json",
+      "sha256": "cedd8e33bcc20b53348d2c099b6709f0f8dc0c6b8c2d0b6d84d6b2e1cc7b3f9d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+      "sha256": "25b8f2fd0c8dfb3da6b603654d567318aacae9feb3fb1f4664c51f1b78bd539b",
+      "sourceId": "unizd-ekologija-upute-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-ekologija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    }
+  ]
+}

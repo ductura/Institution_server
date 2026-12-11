@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "effectus-official",
+  "fakultet": "effectus",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["effectus-pravilnik-2023"],
+  "sourcePage": 37,
+  "tekst": "IZJAVA O AKADEMSKOJ ČESTITOSTI, SUGLASNOSTI ZA OBJAVU RADA U REPOZITORIJIMA I ISTOVJETNOSTI DIGITALNE I TISKANE VERZIJE RADA 1. Kojom izjavljujem i svojim potpisom potvrđujem da je ________________________ (navesti vrstu rada: završni / diplomski) rad isključivo rezultat osobnoga rada koji se temelji na mojim istraživanjima i oslanja se na objavljenu literaturu. Potvrđujem poštivanje nepovredivosti autorstva te točno citiranje radova drugih autora i referiranje na njih. 2. Kojom izjavljujem da sam suglasan/suglasna da se trajno pohrani i objavi moj rad u javno dostupnom repozitoriju (u skladu s odredbama Zakona visokom obrazovanju i znanstvenoj djelatnosti, NN br. 119/2022). 3. izjavljujem da sam autor/autorica predanog rada i da je sadržaj predane elektroničke datoteke u potpunosti istovjetan sa dovršenom tiskanom verzijom rada predanom u svrhu obrane istog. Ime i prezime studenta/studentice: OIB: e-mail za kontakt: Naziv studija: Naslov rada:",
+  "lokator": "effectus-official"
+}

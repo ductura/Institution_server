@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildForProfile,
   draftEntries,
+  linkedId,
   sha256Of,
   lektaStatus as status,
 } from "../../../scripts/index.ts";
@@ -190,7 +191,7 @@ describe("shipped per-profile packages", () => {
     expect(catalog.ok).toBe(true);
     if (!catalog.ok) return;
     for (const pkg of Object.values(catalog.value)) {
-      expect(pkg.lektaCommit).toBe("d340aca91352");
+      expect(pkg.lektaCommit).toBe("272ea0f90c42");
       expect(pkg.pravila.length).toBeGreaterThan(0);
     }
   });
@@ -200,7 +201,7 @@ describe("shipped per-profile packages", () => {
       const parsed = parseLektaPackage(pkg);
       expect(parsed.ok, name).toBe(true);
       if (parsed.ok) {
-        expect(parsed.value.lektaCommit, name).toBe("d340aca91352");
+        expect(parsed.value.lektaCommit, name).toBe("272ea0f90c42");
         expect(parsed.value.pravila.length, name).toBeGreaterThan(0);
       }
     }
@@ -247,5 +248,88 @@ describe("shipped per-profile packages", () => {
       mutate(p);
       expect(parseLektaPackage(p).ok).toBe(false);
     }
+  });
+});
+
+// SRV-LEKTA-OSVJEZI: every profile of the pin has a package, and each package links its
+// title-page template and declaration by id.
+describe("shipped packages at the new pin (all profiles)", () => {
+  const dir = PAKETI;
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const load = (sub: string, f: string) =>
+    JSON.parse(readFileSync(new URL(`${sub}${f}`, dir), "utf8")) as Record<string, unknown>;
+
+  it("has a package for each of the 482 profiles with a draft", () => {
+    expect(files).toHaveLength(482);
+  });
+
+  it("names the verified-profiles file among the sources and links existing templates", () => {
+    const templates = new Set(
+      readdirSync(new URL("naslovnice/", dir)).map((f) => f.replace(/\.json$/, "")),
+    );
+    const declarations = new Set(
+      readdirSync(new URL("izjave/", dir)).map((f) => f.replace(/\.json$/, "")),
+    );
+    let withTemplate = 0;
+    let withDeclaration = 0;
+    for (const f of files) {
+      const pkg = load("", f) as {
+        izvori: { datoteka: string }[];
+        naslovnicaId?: string | null;
+        izjavaId?: string | null;
+        lektaCommit: string;
+      };
+      expect(pkg.lektaCommit, f).toBe("272ea0f90c42");
+      if (pkg.naslovnicaId) {
+        withTemplate += 1;
+        expect(templates.has(pkg.naslovnicaId), `${f} ${pkg.naslovnicaId}`).toBe(true);
+      }
+      if (pkg.izjavaId) {
+        withDeclaration += 1;
+        expect(declarations.has(pkg.izjavaId), `${f} ${pkg.izjavaId}`).toBe(true);
+      }
+      if (pkg.naslovnicaId !== undefined)
+        expect(pkg.izvori.map((s) => s.datoteka)).toContain("data/profiles/verified-profiles.json");
+    }
+    expect(withTemplate).toBeGreaterThan(100);
+    expect(withDeclaration).toBeGreaterThan(5);
+  });
+
+  it("ships the declarations (with wording, without extraction notes) and the citation settings", () => {
+    const izjave = readdirSync(new URL("izjave/", dir));
+    expect(izjave).toHaveLength(18);
+    for (const f of izjave) {
+      const d = load("izjave/", f);
+      expect(d.vrsta).toBe("izjava");
+      expect(d.lektaCommit).toBe("272ea0f90c42");
+      expect(d).not.toHaveProperty("notes");
+      expect(d).not.toHaveProperty("napomene");
+    }
+    const citati = readdirSync(new URL("citati/", dir));
+    expect(citati).toHaveLength(71);
+    for (const f of citati) {
+      const c = load("citati/", f);
+      expect(c.vrsta).toBe("citati");
+      expect(c.lektaCommit).toBe("272ea0f90c42");
+      // no quote of the source document and no verifier name
+      expect(JSON.stringify(c)).not.toMatch(/quoteRaw|verifiedBy|verifiedHash/);
+    }
+  });
+});
+
+describe("linkedId", () => {
+  const list = [
+    { id: "a-final", unitId: "a", level: "final" },
+    { id: "a-any", unitId: "a", level: null },
+    { id: "b-final", unitId: "b", level: "final" },
+    { id: "c-1", unitId: "c", level: "final" },
+    { id: "c-2", unitId: "c", level: "final" },
+  ];
+  it("takes the level of the work type, then the unit-wide entry, else null", () => {
+    expect(linkedId(list, "a", ["final"])).toBe("a-final");
+    expect(linkedId(list, "a", ["graduate"])).toBe("a-any");
+    expect(linkedId(list, "b", ["graduate"])).toBeNull();
+    expect(linkedId(list, "zz", ["final"])).toBeNull();
+    expect(linkedId(list, "c", ["final"])).toBeNull();
   });
 });

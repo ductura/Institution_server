@@ -1,0 +1,212 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "hks",
+  "profil": "hks-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "hks-graduate",
+  "izjavaId": "hks-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/hks/drafts/hks-diplomski.json",
+      "sha256": "8c5250d484be00840baeb5853dc6c1b0a5cb6c035d63e0533633d3fe5ca6ce7d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+      "sha256": "c3a0193ffb9b03ce3d04e79ff0a6f7827e50121326d3050b90a51783b3858f88",
+      "sourceId": "hks-opce-upute-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "hks-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad piše se: na računalu u formatu A4",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Book Antiqua"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo (font): Book Antiqua, veličina slova 11",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 11,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo (font): Book Antiqua, veličina slova 11",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: lijevo i desno 2,5 cm, gore i dolje 2,5 cm",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: 1,5",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "tekst mora biti obostrano poravnan (Paragraph, Justify)",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova u bilješkama",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova u bilješkama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "bilješke se pišu na dnu stranice (footnote), a pismo (font) je veličine 10, prored jednostruk s obostranim poravnanjem",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored u bilješkama",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored u bilješkama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "bilješke se pišu na dnu stranice (footnote), a pismo (font) je veličine 10, prored jednostruk s obostranim poravnanjem",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--footnote-justify",
+      "podrucje": "format",
+      "opis": "Poravnanje bilješaka",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Opce upute, dio I. (Diplomski rad pise se), str. 1"
+      },
+      "ruleId": "hks-diplomski--footnote-justify",
+      "checkId": "footnote-justify",
+      "label": "Poravnanje bilješaka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "bilješke se pišu na dnu stranice (footnote), a pismo (font) je veličine 10, prored jednostruk s obostranim poravnanjem",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    }
+  ]
+}

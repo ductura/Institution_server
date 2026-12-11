@@ -1,0 +1,68 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/mef.json",
+      "sha256": "eb4b2704aee123f08b41d5f2e4d5663e1c00ccf1cca773ac580d5aa86de1a137"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "mef",
+  "fakultet": "mef",
+  "stil": "mef",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "MEF autor-godina (službeni Pravilnik o diplomskom radu)",
+  "sourceId": "mef-pravilnik-diplomski-2023",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": false,
+  "autori": {
+    "order": "family-first",
+    "initials": "plain-compact",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}) {title}. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "title", "year", "place", "publisher"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}) {title}. U: {editor} (Ur.) {container}. {place}: {publisher}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "editor", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}) {title}. {container}[[ {volume}:{pages}]][[ doi:{doi}]]",
+      "obaveznaPolja": ["authors", "title", "year", "container"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}) {title}. {url}",
+      "obaveznaPolja": ["title", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}) {title}. {place}: {institution}.",
+      "obaveznaPolja": ["authors", "title", "year", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{authors} ({year}) {title}. {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/mef.json"
+}

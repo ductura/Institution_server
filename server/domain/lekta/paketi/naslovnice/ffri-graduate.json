@@ -1,0 +1,112 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "ffri-graduate",
+  "fakultet": "ffri",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Filozofski fakultet u Rijeci: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://ffri.uniri.hr/wp-content/uploads/Pravilnik_o_diplomskom_radu-2023.pdf",
+  "sourcePage": 4,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv sveucilista",
+      "fixedText": "Sveučilište u Rijeci"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv fakulteta",
+      "fixedText": "Filozofski fakultet"
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "confidence": 1
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "mentor",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "align": "left",
+      "sizePt": 12,
+      "confidence": 0.67
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "font": "Times New Roman",
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "sizePt": 12,
+      "label": "Vrsta rada",
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mjesto i godina izrade rada"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+      "sha256": "14a2c4b3bb48541e9573ca87532bfee262cf46ebb567891f39d9f4b9dc77bd24",
+      "sourceId": "ffri-pravilnik-diplomski-2023"
+    }
+  ],
+  "lokator": "ffri-graduate"
+}

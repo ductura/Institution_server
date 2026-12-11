@@ -1,0 +1,215 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "efst",
+  "profil": "efst-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efst",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efst/drafts/efst-specijalisticki.json",
+      "sha256": "4631b59a54fe13ce75d309538ea3d5616af54f3717cf6cc30121d0e31c162436"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+      "sha256": "88ae66d743d9334770b2e140e75b44022502246b63312d37c8d0896af086c13e",
+      "sourceId": "efst-upute-specijalisticki-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efst-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 15"
+      },
+      "ruleId": "efst-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "veličina stranice: A4 (210 x 297 mm)",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 15",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 15"
+      },
+      "ruleId": "efst-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: 2,5 cm",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 15",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Calibri"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 15"
+      },
+      "ruleId": "efst-specijalisticki--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font slova Calibri, veličina 11",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 15",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [11],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 15"
+      },
+      "ruleId": "efst-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font slova Calibri, veličina 11",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 15",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 15"
+      },
+      "ruleId": "efst-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored (razmak među redovima): 1,5",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 15",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 15"
+      },
+      "ruleId": "efst-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "obostrano poravnat tekst",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 15",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 15"
+      },
+      "ruleId": "efst-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "numeriranje stranica rada arapskim brojevima u donjem desnom uglu stranice počevši od stranice s uvodom nadalje",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 15",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 70,
+        "max": 90
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 17"
+      },
+      "ruleId": "efst-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "opsega od 70 do 90 stranica. Preporučeni obujam odnosi se na tekst rada, bez naslovnice, sadržaja, literature i priloga.",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 17",
+      "scored": true
+    },
+    {
+      "id": "efst-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-specijalisticki-2024.pdf",
+        "lokator": "str. 17"
+      },
+      "ruleId": "efst-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U radovima se treba primjenjivati stil American Psychological Association (APA)",
+      "sourceId": "efst-upute-specijalisticki-2024",
+      "sourcePage": "str. 17",
+      "scored": true
+    }
+  ]
+}

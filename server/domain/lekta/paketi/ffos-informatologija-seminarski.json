@@ -1,0 +1,203 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-informatologija-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-informatologija-seminarski.json",
+      "sha256": "5480889ddaed0703dc1c8b51e186f2a824762f62b24558e31d0ee2a6d248dfaa"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+      "sha256": "5829761a5561d3e710e98eaa174b119aaf7c7b91855e505685979ba04e25f747",
+      "sourceId": "ffos-informatologija-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-informatologija-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (preporuka)",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta"
+      },
+      "ruleId": "ffos-informatologija-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova (preporuka)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Za tekst se preporuča koristiti font Times New Roman, veličine 12 točaka, prored 1,5 i obostrano poravnanje.",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffos-informatologija-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta"
+      },
+      "ruleId": "ffos-informatologija-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Za tekst se preporuča koristiti font Times New Roman, veličine 12 točaka, prored 1,5 i obostrano poravnanje.",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffos-informatologija-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta"
+      },
+      "ruleId": "ffos-informatologija-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Za tekst se preporuča koristiti font Times New Roman, veličine 12 točaka, prored 1,5 i obostrano poravnanje.",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffos-informatologija-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje (preporuka)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta"
+      },
+      "ruleId": "ffos-informatologija-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje (preporuka)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Za tekst se preporuča koristiti font Times New Roman, veličine 12 točaka, prored 1,5 i obostrano poravnanje.",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffos-informatologija-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica (tekst rada treba biti paginiran; naslovna i sazetak ne numeriraju se)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta"
+      },
+      "ruleId": "ffos-informatologija-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica (tekst rada treba biti paginiran; naslovna i sazetak ne numeriraju se)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst seminarskog rada treba biti paginiran.",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "I. dio, 4. Tekst seminarskog rada, uređivanje teksta",
+      "scored": true
+    },
+    {
+      "id": "ffos-informatologija-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj na posebnoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "I. dio, 2. Sadržaj"
+      },
+      "ruleId": "ffos-informatologija-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj na posebnoj stranici",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Na posebnoj stranici naslovljenoj ‘Sadržaj’ potrebno je navesti popis naslova svih poglavlja i potpoglavlja u radu, kao i brojeve početnih stranica svakog poglavlja, slovima veličine 12 točaka.",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "I. dio, 2. Sadržaj",
+      "scored": true
+    },
+    {
+      "id": "ffos-informatologija-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada (Uvod, Zakljucak, Popis literature; popisani u odlomcima koji slijede citat)",
+      "vrijednost": [
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["Zaključak", "Zaključci"]
+        },
+        {
+          "key": "literatura",
+          "label": "Popis literature",
+          "terms": ["Popis literature", "Literatura"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "I. dio, 4. Tekst seminarskog rada, struktura teksta"
+      },
+      "ruleId": "ffos-informatologija-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada (Uvod, Zakljucak, Popis literature; popisani u odlomcima koji slijede citat)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora sadržavati sve elemente znanstvenog i stručnog rada:",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "I. dio, 4. Tekst seminarskog rada, struktura teksta",
+      "scored": false
+    },
+    {
+      "id": "ffos-informatologija-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Nacin citiranja (APA 7, u tekstu, ne u fusnotama)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
+        "lokator": "II. dio, Upute za citiranje"
+      },
+      "ruleId": "ffos-informatologija-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Nacin citiranja (APA 7, u tekstu, ne u fusnotama)",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Razvijeno je stotinjak stilova referenciranja, a ovdje se prikazuje APA stil (7. izd.).",
+      "sourceId": "ffos-informatologija-upute",
+      "sourcePage": "II. dio, Upute za citiranje",
+      "scored": false
+    }
+  ]
+}

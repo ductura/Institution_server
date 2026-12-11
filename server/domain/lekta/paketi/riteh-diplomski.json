@@ -1,0 +1,209 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "riteh",
+  "profil": "riteh-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "riteh-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/riteh/drafts/riteh-diplomski.json",
+      "sha256": "6df08b776c46733305a708aa9da46c1df4e6202852ac6c49630445fbc3833ed0"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/riteh/riteh.pdf",
+      "sha256": "017dda8a9896c3a7e61d4d44b00c9a209640e79eb5716742590b3a6167f8f2db",
+      "sourceId": "riteh-upute-radovi-2025"
+    },
+    {
+      "datoteka": "data/sources/riteh/riteh-pravilnik-diplomski-2025.pdf",
+      "sha256": "1d9e0dc6f257eb78430439bd9382cdf5ce7beb3a8250460a75c00edd3ee8eb12",
+      "sourceId": "riteh-pravilnik-diplomski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "riteh-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Pravila naslova (numerirano, razina 1 velika slova)",
+      "vrijednost": {
+        "numberRequired": true,
+        "romanLevelOneAllowed": false,
+        "maxLevel": 3,
+        "levels": {
+          "1": {
+            "uppercase": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh.pdf",
+        "lokator": "PDF str. 3 (tiskani broj 2), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "riteh-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Pravila naslova (numerirano, razina 1 velika slova)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Poglavlja moraju biti numerirana i svakom poglavlju treba pridijeliti odgovarajući naslov. Naslov poglavlja piše se velikim slovima veličine 14 pt. bold.",
+      "sourceId": "riteh-upute-radovi-2025",
+      "sourcePage": "PDF str. 3 (tiskani broj 2), pogl. 2. Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "riteh-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numericki, uglate zagrade)",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh.pdf",
+        "lokator": "PDF str. 6 (tiskani broj 5), odjeljak LITERATURA"
+      },
+      "ruleId": "riteh-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numericki, uglate zagrade)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Reference se navode pod rednim brojem pod kojim se pojavljuju u popisu, u uglatim zagradama (npr. [1] ili [1, 2, 3, 5]).",
+      "sourceId": "riteh-upute-radovi-2025",
+      "sourcePage": "PDF str. 6 (tiskani broj 5), odjeljak LITERATURA",
+      "scored": true
+    },
+    {
+      "id": "riteh-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh.pdf",
+        "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "riteh-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova 12 i prored 1,5; preporuča se font Times New Roman",
+      "sourceId": "riteh-upute-radovi-2025",
+      "sourcePage": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "riteh-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh.pdf",
+        "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "riteh-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova 12 i prored 1,5; preporuča se font Times New Roman",
+      "sourceId": "riteh-upute-radovi-2025",
+      "sourcePage": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "riteh-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh.pdf",
+        "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "riteh-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova 12 i prored 1,5; preporuča se font Times New Roman",
+      "sourceId": "riteh-upute-radovi-2025",
+      "sourcePage": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "riteh-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva asimetricna)",
+      "vrijednost": {
+        "top": 2,
+        "right": 2,
+        "bottom": 2,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh.pdf",
+        "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "riteh-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva asimetricna)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "margine dolje, gore i desno po 2 cm, margina lijevo 2,5 cm",
+      "sourceId": "riteh-upute-radovi-2025",
+      "sourcePage": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "riteh-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje na obje strane",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh.pdf",
+        "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "riteh-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje na obje strane",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati poravnavanje na obje strane",
+      "sourceId": "riteh-upute-radovi-2025",
+      "sourcePage": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "riteh-diplomski--page-count-pravilnik-2025",
+      "podrucje": "scope",
+      "opis": "Opseg stranica (ukupno s prilozima)",
+      "vrijednost": {
+        "min": 50,
+        "max": 150
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/riteh/riteh-pravilnik-diplomski-2025.pdf",
+        "lokator": "PDF str. 4, cl. 9(3)"
+      },
+      "ruleId": "riteh-diplomski--page-count-pravilnik-2025",
+      "checkId": "page-count",
+      "label": "Opseg stranica (ukupno s prilozima)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Preporuča se da diplomski rad bude obima od 50 do 100 stranica, a zajedno s prilozima do 150 stranica",
+      "sourceId": "riteh-pravilnik-diplomski-2025",
+      "sourcePage": "PDF str. 4, cl. 9(3)",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "apuri",
+  "fakultet": "apuri",
+  "naziv": "Akademija primijenjenih umjetnosti u Rijeci: naslovnica",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://apuri.uniri.hr/wp-content/uploads/2025/02/Pravilnik-o-diplomskom-radu-i-diplomskom-ispitu-veljaca-2025.pdf",
+  "margineCm": {
+    "top": 2.5,
+    "right": 2.5,
+    "bottom": 2.5,
+    "left": 2.5
+  },
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U RIJECI"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "AKADEMIJA PRIMIJENJENIH UMJETNOSTI"
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "sizePt": 14,
+      "uppercase": true
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "sizePt": 12
+    },
+    {
+      "role": "author",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "right",
+      "sizePt": 12
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "sizePt": 12
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
+      "sha256": "6ca953a7deac52d9d7272367a25f99a1e9ed135fa4b23425091e5ee09d86ea56",
+      "sourceId": "apuri-pravilnik-diplomski-2025"
+    }
+  ],
+  "lokator": "apuri"
+}

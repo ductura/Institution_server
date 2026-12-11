@@ -1,0 +1,83 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "umas",
+  "profil": "umas-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/umas/drafts/umas-diplomski.json",
+      "sha256": "17b92e8c7973b0bf474792c811b10b3e8e08735121f323d29a464f748baebc20"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/umas/umas-pravilnik-zavrsni-diplomski-2019.pdf",
+      "sha256": "c9729ea732cb6ac18a872eecf42d51a39a62be74dc3536a5225328b157bdb992",
+      "sourceId": "umas-pravilnik-zavrsni-diplomski-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "umas-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "naslovnica",
+          "label": "Naslovnica",
+          "terms": ["Naslovnica", "Sveučilište u Splitu", "Umjetnička akademija"]
+        },
+        {
+          "key": "izjava-cestitost",
+          "label": "Izjava o akademskoj čestitosti",
+          "terms": ["Izjava o akademskoj čestitosti", "akademskoj čestitosti"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak (Temeljna dokumentacijska kartica)",
+          "terms": [
+            "Sažetak",
+            "Temeljna dokumentacijska kartica",
+            "Summary",
+            "Basic documentation card"
+          ]
+        },
+        {
+          "key": "kljucne-rijeci",
+          "label": "Ključne riječi (hrvatski i engleski)",
+          "terms": ["Ključne riječi", "Keywords"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["Sadržaj", "Kazalo"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["Literatura", "Bibliografija", "Popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/umas/umas-pravilnik-zavrsni-diplomski-2019.pdf",
+        "lokator": "Članak 9. st. 2. t. c) (PDF str. 5; struktura navedena i u Cl. 9. st. 1. t. 1-6, PDF str. 4-5)"
+      },
+      "ruleId": "umas-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "pisani rad treba biti u PDF-u kompletan: korica, naslovna stranica, Izjava o akademskoj čestitosti, sažetak ( TDK ) na hrvatskom i engleskom jeziku, ključne riječi na hrvatskom i engleskom jeziku, sadržaj, literatura - na isti način kao da je otisnut i uvezan.",
+      "sourceId": "umas-pravilnik-zavrsni-diplomski-2019",
+      "sourcePage": "Članak 9. st. 2. t. c) (PDF str. 5; struktura navedena i u Cl. 9. st. 1. t. 1-6, PDF str. 4-5)",
+      "scored": true
+    }
+  ]
+}

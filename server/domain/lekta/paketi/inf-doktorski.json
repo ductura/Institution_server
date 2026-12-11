@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "inf",
+  "profil": "inf-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/inf/drafts/inf-doktorski.json",
+      "sha256": "42b5bfcb1d5f82086d1f2d0aac02ac58ac28856d1f9111f8d67e85e0a23040c7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+      "sha256": "ec78e920d90d13e7adb0ca0babc897d17ad2cd14457c3af5dd5384436912c4be",
+      "sourceId": "uniri-upute-doktorski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "inf-doktorski--font",
+      "podrucje": "format",
+      "opis": "Preporuceni font",
+      "vrijednost": ["Arial", "Times New Roman", "Calibri"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
+      },
+      "ruleId": "inf-doktorski--font",
+      "checkId": "font",
+      "label": "Preporuceni font",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "preporučuje se Arial, Times New Roman, Calibri ili sl.",
+      "sourceId": "uniri-upute-doktorski-2024",
+      "sourcePage": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica",
+      "scored": false
+    },
+    {
+      "id": "inf-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
+      },
+      "ruleId": "inf-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka s proredom od 1,15 retka",
+      "sourceId": "uniri-upute-doktorski-2024",
+      "sourcePage": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica",
+      "scored": true
+    },
+    {
+      "id": "inf-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
+      },
+      "ruleId": "inf-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka s proredom od 1,15 retka",
+      "sourceId": "uniri-upute-doktorski-2024",
+      "sourcePage": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica",
+      "scored": true
+    },
+    {
+      "id": "inf-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
+      },
+      "ruleId": "inf-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 3 cm. Gornja i donja margina: 3 cm.",
+      "sourceId": "uniri-upute-doktorski-2024",
+      "sourcePage": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica",
+      "scored": true
+    },
+    {
+      "id": "inf-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada"
+      },
+      "ruleId": "inf-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "a stranice moraju biti numerirane",
+      "sourceId": "uniri-upute-doktorski-2024",
+      "sourcePage": "PDF str. 10, odjeljak 2.3 Tehnicka obrada",
+      "scored": true
+    },
+    {
+      "id": "inf-doktorski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeracija od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada"
+      },
+      "ruleId": "inf-doktorski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeracija od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Arapskim brojevima numeriraju se sve stranice od Uvoda do kraja rada",
+      "sourceId": "uniri-upute-doktorski-2024",
+      "sourcePage": "PDF str. 10, odjeljak 2.3 Tehnicka obrada",
+      "scored": true
+    }
+  ]
+}

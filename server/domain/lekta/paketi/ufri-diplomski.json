@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ufri",
+  "profil": "ufri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ufri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ufri/drafts/ufri-diplomski.json",
+      "sha256": "819a1f5ae93b5c74e921c2822b6dd844594fe308e6848b4ff13e391f014464b7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ufri/ufri.pdf",
+      "sha256": "197d276efb3a25664922b84926d371776fb2619882b1ee8f4a9992347e145145",
+      "sourceId": "ufri-upute-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ufri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Upute, oblikovanje rada"
+      },
+      "ruleId": "ufri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Tekst se piše računalom u fontu «Times New Roman», stil fonta «običan», veličine 12., proreda 1,5 retka, poravnanje «obostrano». Naslovi poglavlja pišu se u veličini 14, a podnaslovi 12, «podebljano».",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Upute, oblikovanje rada"
+      },
+      "ruleId": "ufri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Tekst se piše računalom u fontu «Times New Roman», stil fonta «običan», veličine 12., proreda 1,5 retka, poravnanje «obostrano». Naslovi poglavlja pišu se u veličini 14, a podnaslovi 12, «podebljano».",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Upute, oblikovanje rada"
+      },
+      "ruleId": "ufri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Tekst se piše računalom u fontu «Times New Roman», stil fonta «običan», veličine 12., proreda 1,5 retka, poravnanje «obostrano». Naslovi poglavlja pišu se u veličini 14, a podnaslovi 12, «podebljano».",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Upute, oblikovanje rada"
+      },
+      "ruleId": "ufri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Tekst se piše računalom u fontu «Times New Roman», stil fonta «običan», veličine 12., proreda 1,5 retka, poravnanje «obostrano». Naslovi poglavlja pišu se u veličini 14, a podnaslovi 12, «podebljano».",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Upute, oblikovanje rada"
+      },
+      "ruleId": "ufri-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Tekst se piše računalom u fontu «Times New Roman», stil fonta «običan», veličine 12., proreda 1,5 retka, poravnanje «obostrano». Naslovi poglavlja pišu se u veličini 14, a podnaslovi 12, «podebljano».",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    }
+  ]
+}

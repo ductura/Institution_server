@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/efos.json",
+      "sha256": "227ede81fe5ca685a418a461eb2874aa5d7b42ecbcca02bcde76751fbf8c3bd0"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "efos",
+  "fakultet": "efos",
+  "stil": "efos",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Harvardski stil autor-godina (službene upute EFOS)",
+  "sourceId": "efos-upute-studentski-2023",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": " and "
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}). {title}. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "title", "year", "place", "publisher"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}). {title}. {container}.[[ {editor} (ur.).]] {place}: {publisher}.[[ str. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "year", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}). {title}. {container}. {volume}[[({issue})]]. str. {pages}.[[ doi:{doi}.]][[ Raspoloživo na: {url}.]][[ [pristupljeno: {accessed}].]]",
+      "obaveznaPolja": ["authors", "title", "year", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}). {title}. [Online] Raspoloživo na: {url}. [pristupljeno: {accessed}].",
+      "obaveznaPolja": ["authors", "title", "year", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}). {title}. Diplomski rad. {place}: {institution}.",
+      "obaveznaPolja": ["authors", "title", "year", "place", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{authors} ({year}). {title}. {container}[[ {issue}]].",
+      "obaveznaPolja": ["authors", "title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/efos.json"
+}

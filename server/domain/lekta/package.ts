@@ -31,6 +31,10 @@ export type LektaPackage = {
   izvori: LektaSource[];
   pravila: LektaRule[];
   profil?: string;
+  // SRV-LEKTA-OSVJEZI: ids of the title-page template and the declaration of the profile's unit and
+  // work type (null: none or not unique); absent in older packages.
+  naslovnicaId?: string | null;
+  izjavaId?: string | null;
 };
 export type LektaCatalog = Readonly<Record<string, LektaPackage>>;
 
@@ -129,10 +133,18 @@ export function parseLektaPackage(raw: unknown): Result<LektaPackage> {
   }
   if (raw.profil !== undefined && (!text(raw.profil) || !PROFILE_ID.test(raw.profil)))
     return bad("profil");
+  const links: Pick<LektaPackage, "naslovnicaId" | "izjavaId"> = {};
+  for (const key of ["naslovnicaId", "izjavaId"] as const) {
+    const v = raw[key];
+    if (v === undefined) continue;
+    if (v !== null && (!text(v) || !PROFILE_ID.test(v))) return bad(key);
+    links[key] = v;
+  }
   return {
     ok: true,
     value: {
       ...(raw.profil === undefined ? {} : { profil: raw.profil }),
+      ...links,
       packageVersion: raw.packageVersion,
       lektaCommit: raw.lektaCommit,
       jezik: "hr",

@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/ufzg.json",
+      "sha256": "0c284f601f8a8acef455d6f79193148c993510fa62a568f6c803b2e86d2cc8b6"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "ufzg",
+  "fakultet": "ufzg",
+  "stil": "apa7",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "APA (službene upute UFZG)",
+  "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/ufzg.json"
+}

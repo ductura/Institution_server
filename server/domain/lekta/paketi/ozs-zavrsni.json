@@ -1,0 +1,195 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ozs",
+  "profil": "ozs-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ozs/drafts/ozs-zavrsni.json",
+      "sha256": "fe1564fb357b6c86c3c71fb56840af9278314ba8d076b34b63e74df60f926d83"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
+      "sha256": "1c41b3cc27890550200b207f9381f992ae49c9f9cf9d978e409b8da39e5f1b35",
+      "sourceId": "ozs-tpl-zavrsni-istrazivacki"
+    },
+    {
+      "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-esejski.docx",
+      "sha256": "9cbed0c2ea91d8518f3a435482ecf91b35fb8a5d215460f9a006feb57c2543b9",
+      "sourceId": "ozs-tpl-zavrsni-esejski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ozs-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
+        "lokator": "word/styles.xml: w:style[w:styleId=\"Normal\", w:default=\"1\"] / w:rPr / w:rFonts"
+      },
+      "ruleId": "ozs-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "<w:rFonts w:ascii=\"Times New Roman\" w:eastAsia=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:cs=\"Times New Roman\"/> (stil Normal, zadani odlomak; isto u oba predloška za završni rad)",
+      "sourceId": "ozs-tpl-zavrsni-istrazivacki",
+      "sourcePage": "word/styles.xml: w:style[w:styleId=\"Normal\", w:default=\"1\"] / w:rPr / w:rFonts",
+      "scored": true
+    },
+    {
+      "id": "ozs-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
+        "lokator": "word/styles.xml: w:docDefaults / w:rPrDefault / w:rPr / w:sz (stil Normal nema vlastiti w:sz)"
+      },
+      "ruleId": "ozs-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "quote": "<w:sz w:val=\"24\"/> u docDefaults (24 half-pt = 12 pt); Normal ne nadjačava veličinu pa je efektivna veličina tijela 12 pt (posredno, naslijeđeno)",
+      "sourceId": "ozs-tpl-zavrsni-istrazivacki",
+      "sourcePage": "word/styles.xml: w:docDefaults / w:rPrDefault / w:rPr / w:sz (stil Normal nema vlastiti w:sz)",
+      "scored": false
+    },
+    {
+      "id": "ozs-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
+        "lokator": "word/styles.xml: w:style[w:styleId=\"Normal\"] / w:pPr / w:spacing"
+      },
+      "ruleId": "ozs-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "<w:spacing w:line=\"360\" w:lineRule=\"auto\"/> (360/240 = 1,5 prored; stil Normal)",
+      "sourceId": "ozs-tpl-zavrsni-istrazivacki",
+      "sourcePage": "word/styles.xml: w:style[w:styleId=\"Normal\"] / w:pPr / w:spacing",
+      "scored": true
+    },
+    {
+      "id": "ozs-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
+        "lokator": "word/document.xml: sectPr tijela / w:pgMar (uvodni dio ima drukčije margine)"
+      },
+      "ruleId": "ozs-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "<w:pgMar w:top=\"1701\" w:right=\"1701\" w:bottom=\"1701\" w:left=\"1701\" .../> (1701 twips = 3,0 cm u dijelu s tijelom rada); prednji/naslovni dio koristi <w:pgMar ... 1418 ...> = 2,5 cm, pa je predložak nejednolik",
+      "sourceId": "ozs-tpl-zavrsni-istrazivacki",
+      "sourcePage": "word/document.xml: sectPr tijela / w:pgMar (uvodni dio ima drukčije margine)",
+      "scored": false
+    },
+    {
+      "id": "ozs-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
+        "lokator": "word/document.xml: sectPr / w:pgNumType uz w:footerReference"
+      },
+      "ruleId": "ozs-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "<w:pgNumType w:fmt=\"upperRoman\"/> (prednji dio) te <w:pgNumType w:start=\"1\"/> (tijelo, arapski) uz <w:footerReference .../> — predložak numerira stranice",
+      "sourceId": "ozs-tpl-zavrsni-istrazivacki",
+      "sourcePage": "word/document.xml: sectPr / w:pgNumType uz w:footerReference",
+      "scored": true
+    },
+    {
+      "id": "ozs-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak", "sazetak", "summary"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj", "sadrzaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "cilj",
+          "label": "Cilj rada",
+          "terms": ["cilj rada", "cilj"]
+        },
+        {
+          "key": "rasprava",
+          "label": "Rasprava",
+          "terms": ["rasprava"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak", "zaključci", "zaključ"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura"]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Životopis",
+          "terms": ["životopis", "zivotopis"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-esejski.docx",
+        "lokator": "word/document.xml: odlomci w:pStyle=\"Heading1\" (zajednički skup dvaju predložaka za završni rad)"
+      },
+      "ruleId": "ozs-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "quote": "Heading1 u teorijsko-esejskom predlošku: 1. UVOD; 2. CILJ RADA; 3. RASPRAVA; 4. ZAKLJUČAK; 5. LITERATURA; 6. ŽIVOTOPIS (uz SAŽETAK, SUMMARY, SADRŽAJ). Istraživački predložak dodatno ima 3. ISPITANICI I METODE i 4. REZULTATI, pa je popis dualan (advisory je zajednički presjek)",
+      "sourceId": "ozs-tpl-zavrsni-esejski",
+      "sourcePage": "word/document.xml: odlomci w:pStyle=\"Heading1\" (zajednički skup dvaju predložaka za završni rad)",
+      "scored": false
+    }
+  ]
+}

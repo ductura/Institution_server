@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ktfst",
+  "profil": "ktfst-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ktfst-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ktfst/drafts/ktfst-zavrsni.json",
+      "sha256": "c90516b349389c4fcab1556c285eb5014456c268ea22e1a9102232a448706c4e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+      "sha256": "b08e0561fb2dfa8c1337fa15a20a2df281f62f8de3232b67c23a486cfdcd0bde",
+      "sourceId": "ktf-prilog3-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ktfst-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
+      },
+      "ruleId": "ktfst-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
+      },
+      "ruleId": "ktfst-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (TNR ili Arial)",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
+      },
+      "ruleId": "ktfst-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova (TNR ili Arial)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
+      },
+      "ruleId": "ktfst-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
+      },
+      "ruleId": "ktfst-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
+      },
+      "ruleId": "ktfst-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    }
+  ]
+}

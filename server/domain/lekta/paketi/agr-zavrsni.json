@@ -1,18 +1,30 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "agr-zavrsni",
   "profil": "agr-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "agr-final",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/agr-zavrsni/drafts/agr-zavrsni.json",
-      "sha256": "cb3b0e91c4682549da179ab46dfca39d33d916a4791967fa5590540ee3e21b32"
+      "sha256": "e82014bc63850bf083057ade6c233b191ff9848b40d9a7f6116f7b0afbe58e7b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
       "sha256": "b3ec76035faeedb729c41a046bb522e2b86dbe9f7ebdebee3ecfe7640a323781",
       "sourceId": "agr-upute-zavrsni-2017"
+    },
+    {
+      "datoteka": "data/sources/agr/agr-predlozak-zavrsni-2026.docx",
+      "sha256": "51afbe2f3c6be8d5513c976d800699175e5c035e1e18fe47393d61563214febd",
+      "sourceId": "agr-predlozak-zavrsni-2026"
     }
   ],
   "pravila": [
@@ -189,6 +201,26 @@
       "quote": "naslov / sazetak (do 1000 znakova, 3-5 kljucnih rijeci) / sadrzaj / uvod / ... / zakljucak / popis literature",
       "sourceId": "agr-upute-zavrsni-2017",
       "sourcePage": "odjeljak 2. Struktura i sadrzaj zavrsnog rada (str. 4)"
+    },
+    {
+      "id": "agr-zavrsni--justify-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje (justify)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-predlozak-zavrsni-2026.docx",
+        "lokator": "poglavlje Uvod predloska (docx bez stranica)"
+      },
+      "ruleId": "agr-zavrsni--justify-predlozak-2026",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje (justify)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Potrebno je koristiti obostrano poravnanje teksta (Justify).",
+      "sourceId": "agr-predlozak-zavrsni-2026",
+      "sourcePage": "poglavlje Uvod predloska (docx bez stranica)",
+      "scored": true
     }
   ]
 }

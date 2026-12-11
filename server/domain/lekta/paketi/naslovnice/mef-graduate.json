@@ -1,0 +1,102 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "mef-graduate",
+  "fakultet": "mef",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Medicinski fakultet: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://mef.unizg.hr/app/uploads/2023/07/Pravilnik-o-izradi-diplomskog-rada.pdf",
+  "sourcePage": 24,
+  "zadaniFont": "Arial",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "MEDICINSKI FAKULTET"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Arial",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Arial",
+      "bold": true,
+      "confidence": 0.67
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Arial",
+      "sizePt": 20,
+      "bold": true,
+      "label": "Puni naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Arial",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Zagreb, godina obrane"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+      "sha256": "2f1e177187c7871d78abba9d73b7827f92641587702269f83b44fea0d4792ec0",
+      "sourceId": "mef-pravilnik-diplomski-2023"
+    }
+  ],
+  "lokator": "mef-graduate"
+}

@@ -1,0 +1,232 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "kif",
+  "profil": "kif-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "kif-specialist",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kif/drafts/kif-specijalisticki.json",
+      "sha256": "e2a55125290ada65635f3271d57376d4c09d2fbe58c4f79884c5e3a113c1f67f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+      "sha256": "aa87190f7f1f28ff1aabcff1e92858edbe044e9bc2298f5cf7c90bf2c0383982",
+      "sourceId": "kif-upute-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kif-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 8, opce - oblikovanje"
+      },
+      "ruleId": "kif-specijalisticki--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman, veličina fonta – 12 pt, prored – 1,5 redak, razmak – prije i poslije – 0 pt, poravnanje – obostrano",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 8, opce - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 8, opce - oblikovanje"
+      },
+      "ruleId": "kif-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman, veličina fonta – 12 pt, prored – 1,5 redak, razmak – prije i poslije – 0 pt, poravnanje – obostrano",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 8, opce - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 8, opce - oblikovanje"
+      },
+      "ruleId": "kif-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman, veličina fonta – 12 pt, prored – 1,5 redak, razmak – prije i poslije – 0 pt, poravnanje – obostrano",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 8, opce - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 8, opce - oblikovanje"
+      },
+      "ruleId": "kif-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine 2,5 cm sa svake strane",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 8, opce - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 8, opce - oblikovanje"
+      },
+      "ruleId": "kif-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman, veličina fonta – 12 pt, prored – 1,5 redak, razmak – prije i poslije – 0 pt, poravnanje – obostrano",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 8, opce - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 26, odjeljak 7 sadrzaj, UVOD"
+      },
+      "ruleId": "kif-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Uvod je prva stranica na kojoj se mora naći napisana numeracija",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 26, odjeljak 7 sadrzaj, UVOD",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 28, Kako navoditi izvore, Sto je plagiranje"
+      },
+      "ruleId": "kif-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Kinezioloskom fakultetu koristi se American Psychological Association APA stil citiranja",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 28, Kako navoditi izvore, Sto je plagiranje",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg (rijeci, strucni/specijalisticki diplomski rad)",
+      "vrijednost": {
+        "min": 6000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 27, odjeljak 7 sadrzaj, OPSEG"
+      },
+      "ruleId": "kif-specijalisticki--word-count",
+      "checkId": "word-count",
+      "label": "Opseg (rijeci, strucni/specijalisticki diplomski rad)",
+      "category": "scope",
+      "modality": "prohibition",
+      "quote": "STRUCNI DIPLOMSKI RAD I SPECIJALISTICKI DIPLOMSKI RAD: Opseg ne smije biti manji od 6000 riječi, odnosno 25 kartica teksta",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 27, odjeljak 7 sadrzaj, OPSEG",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj referenci",
+      "vrijednost": 20,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 27, odjeljak 7 sadrzaj, LITERATURA"
+      },
+      "ruleId": "kif-specijalisticki--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj referenci",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "minimalno 20 referenci",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 27, odjeljak 7 sadrzaj, LITERATURA",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline strucnog/specijalistickog diplomskog rada",
+      "vrijednost": ["uvod", "razrada teme", "zakljucak", "literatura", "prilozi"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 26-27, odjeljak 7 sadrzaj"
+      },
+      "ruleId": "kif-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline strucnog/specijalistickog diplomskog rada",
+      "category": "structure",
+      "quote": "STRUCNI DIPLOMSKI RAD I SPECIJALISTICKI DIPLOMSKI RAD treba sadrzavati sljedeca poglavlja: 1. Uvod, 2. Razrada teme, 3. Zakljucak, 4. Literatura, 5. Prilozi",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 26-27, odjeljak 7 sadrzaj"
+    }
+  ]
+}

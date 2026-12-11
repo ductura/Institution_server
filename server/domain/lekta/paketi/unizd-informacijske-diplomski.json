@@ -1,0 +1,107 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-informacijske-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-informacijske-diplomski.json",
+      "sha256": "c1937f04170786125ce1c61f9c88da71abb9038e141d11ccf44b495e9755f6b6"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-informacijske-upute-diplomski-2020.pdf",
+      "sha256": "94caed2dea1d9940685282b3f650fea825eaf53f8f565c4fa55c8dbcb311eb78",
+      "sourceId": "unizd-informacijske-upute-2020"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-informacijske-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-informacijske-upute-diplomski-2020.pdf",
+        "lokator": "S1.3.1 \"Oblikovanje diplomskog rada\""
+      },
+      "ruleId": "unizd-informacijske-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad slaze se na stranici A4 formata (210x297mm), Times New Roman tip slova, velicina 12pt uz prored 1.5.",
+      "sourceId": "unizd-informacijske-upute-2020",
+      "sourcePage": "S1.3.1 \"Oblikovanje diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-informacijske-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-informacijske-upute-diplomski-2020.pdf",
+        "lokator": "S1.3.1 \"Oblikovanje diplomskog rada\""
+      },
+      "ruleId": "unizd-informacijske-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad slaze se na stranici A4 formata (210x297mm), Times New Roman tip slova, velicina 12pt uz prored 1.5.",
+      "sourceId": "unizd-informacijske-upute-2020",
+      "sourcePage": "S1.3.1 \"Oblikovanje diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-informacijske-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-informacijske-upute-diplomski-2020.pdf",
+        "lokator": "S1.3.1 \"Oblikovanje diplomskog rada\""
+      },
+      "ruleId": "unizd-informacijske-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad slaze se na stranici A4 formata (210x297mm), Times New Roman tip slova, velicina 12pt uz prored 1.5.",
+      "sourceId": "unizd-informacijske-upute-2020",
+      "sourcePage": "S1.3.1 \"Oblikovanje diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-informacijske-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-informacijske-upute-diplomski-2020.pdf",
+        "lokator": "S1.3.1 \"Oblikovanje diplomskog rada\""
+      },
+      "ruleId": "unizd-informacijske-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad slaze se na stranici A4 formata (210x297mm), Times New Roman tip slova, velicina 12pt uz prored 1.5.",
+      "sourceId": "unizd-informacijske-upute-2020",
+      "sourcePage": "S1.3.1 \"Oblikovanje diplomskog rada\"",
+      "scored": true
+    }
+  ]
+}

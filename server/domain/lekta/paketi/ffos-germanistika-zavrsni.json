@@ -1,0 +1,112 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-germanistika-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffos-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-germanistika-zavrsni.json",
+      "sha256": "a9026f14717983c05dc3c198c12e36dc1c1058f26c3f942eb70bf9fce2c5f62b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
+      "sha256": "2231b462e7c855817d3471ec0719cb447adb3a82329a79b0fa38ff15c5940575",
+      "sourceId": "ffos-germanistika-upute-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-germanistika-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font (tri opcije)",
+      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-zavrsni--font",
+      "checkId": "font",
+      "label": "Font (tri opcije)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (desna 2cm, ostale 2,5cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (desna 2cm, ostale 2,5cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    }
+  ]
+}

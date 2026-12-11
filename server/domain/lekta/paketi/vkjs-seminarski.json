@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vkjs",
+  "profil": "vkjs-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vkjs",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vkjs/drafts/vkjs-seminarski.json",
+      "sha256": "8eb1a21466c70a504eedb31df8af4a539e71574b5ba3c9a97a0f4d2abd3173e5"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+      "sha256": "dc70b004c0cd39251e645fdfe99c6e47924043eda26994aace9cf330f4250208",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vkjs-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, t. 1.1. (str. 12 PDF-a)"
+      },
+      "ruleId": "vkjs-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaki rad treba biti računalno napisan u formatu docx (kompatibilan s programom Microsoft Word), u formatu A4 (21 x 29,7 cm).",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, t. 1.1. (str. 12 PDF-a)",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, t. 1.2. (str. 12 PDF-a)"
+      },
+      "ruleId": "vkjs-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine trebaju biti: lijeva 2,5 cm, desna 2,0 cm, gornja i donja po 2,5 cm.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, t. 1.2. (str. 12 PDF-a)",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, t. 1.3. (str. 12 PDF-a)"
+      },
+      "ruleId": "vkjs-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblik i veličina slova (veličina: 12 točaka, font: Times New Roman) su jednaki u cijelom tekstu, osim u naslovima, podnaslovima i fusnotama, a prored je 1,5 redak u cijelom tekstu.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, t. 1.3. (str. 12 PDF-a)",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, t. 1.3. (str. 12 PDF-a)"
+      },
+      "ruleId": "vkjs-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblik i veličina slova (veličina: 12 točaka, font: Times New Roman) su jednaki u cijelom tekstu, osim u naslovima, podnaslovima i fusnotama, a prored je 1,5 redak u cijelom tekstu.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, t. 1.3. (str. 12 PDF-a)",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, t. 1.3. (str. 12 PDF-a)"
+      },
+      "ruleId": "vkjs-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblik i veličina slova (veličina: 12 točaka, font: Times New Roman) su jednaki u cijelom tekstu, osim u naslovima, podnaslovima i fusnotama, a prored je 1,5 redak u cijelom tekstu.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, t. 1.3. (str. 12 PDF-a)",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, t. 1.7. (str. 12 PDF-a)"
+      },
+      "ruleId": "vkjs-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše s obostranim poravnanjem.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, t. 1.7. (str. 12 PDF-a)",
+      "scored": true
+    }
+  ]
+}

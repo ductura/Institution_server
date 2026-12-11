@@ -1,0 +1,122 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fkit-final",
+  "fakultet": "fkit",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet kemijskog inženjerstva i tehnologije: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.fkit.unizg.hr/_download/repository/Pravilnik_o_izradi_zavrsnog-diplomskog_rada_i_polaganju_zavrsnog-diplomskog_ispita.pdf",
+  "sourcePage": 7,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "FAKULTET KEMIJSKOG INŽENJERSTVA I TEHNOLOGIJE"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠNI PRIJEDIPLOMSKI STUDIJ"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "uppercase": true,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "font": "Times New Roman",
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "font": "Times New Roman",
+      "uppercase": true,
+      "fixedText": "ZAVRŠNI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Mentor: radno mjesto mentora, Ime i prezime, ustanova zaposlenja"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Komentor: radno mjesto komentora, Ime i prezime, ustanova zaposlenja"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 5,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Zagreb, mjesec i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
+      "sha256": "9b26902c83bfa669b3cb723dc93fcd42a71ea08d4c9c3ef1eea859ed532d097b",
+      "sourceId": "fkit-pravilnik-2023"
+    },
+    {
+      "datoteka": "data/sources/fkit/fkit-izmjene-2025.pdf",
+      "sha256": "07bd744a3101ea851da5bfa3d49d38bb53ac6fa2b77a52dacb6dad0ff5c8d193",
+      "sourceId": "fkit-izmjene-2025"
+    }
+  ],
+  "lokator": "fkit-final"
+}

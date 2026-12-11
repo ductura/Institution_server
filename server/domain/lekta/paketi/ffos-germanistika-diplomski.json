@@ -1,0 +1,112 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-germanistika-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-germanistika-diplomski.json",
+      "sha256": "b2dcacc33062ee1a50ca92de8386252bd53fb6f96badf1ca744f208ffe64bb8e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+      "sha256": "bedb441d957c29a9b0293572fb6bad96bcf2d7c9473e86f7b583cb4ff830157a",
+      "sourceId": "ffos-germanistika-upute-diplomski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-germanistika-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (tri opcije)",
+      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-diplomski--font",
+      "checkId": "font",
+      "label": "Font (tri opcije)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-diplomski-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-diplomski-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-diplomski-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (desna 2cm, ostale 2,5cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "lokator": "S2.2 \"Allgemeine Textformatierung\""
+      },
+      "ruleId": "ffos-germanistika-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (desna 2cm, ostale 2,5cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
+      "sourceId": "ffos-germanistika-upute-diplomski-2025",
+      "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    }
+  ]
+}

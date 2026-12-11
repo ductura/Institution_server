@@ -1,0 +1,173 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ufri",
+  "profil": "ufri-katedra-druzstvenih-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ufri/drafts/ufri-katedra-druzstvenih-seminarski.json",
+      "sha256": "cca5fd480a8cadd2c085a7218ec6dafb618cf47d5bbb2157f12254356d285b2f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+      "sha256": "39fd795d9feab1aa89feb8458da90489a4685d7dc45ccb98487c391c53842a34",
+      "sourceId": "ufri-seminarski-katedra-dz-2006"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ufri-katedra-druzstvenih-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "lokator": "font"
+      },
+      "ruleId": "ufri-katedra-druzstvenih-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Page setup - Paper size: Top: 3,5 Bottom: 3 Left: 3 Right: 3 Gutter: 0,5 Header: 2 Footer: 2 Prored: 1,5 cm Slova u tekstu: Times new roman 12, justify (obostrano poravnato)",
+      "sourceId": "ufri-seminarski-katedra-dz-2006",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ufri-katedra-druzstvenih-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "lokator": "font-size"
+      },
+      "ruleId": "ufri-katedra-druzstvenih-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Page setup - Paper size: Top: 3,5 Bottom: 3 Left: 3 Right: 3 Gutter: 0,5 Header: 2 Footer: 2 Prored: 1,5 cm Slova u tekstu: Times new roman 12, justify (obostrano poravnato)",
+      "sourceId": "ufri-seminarski-katedra-dz-2006",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ufri-katedra-druzstvenih-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "lokator": "justify"
+      },
+      "ruleId": "ufri-katedra-druzstvenih-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Page setup - Paper size: Top: 3,5 Bottom: 3 Left: 3 Right: 3 Gutter: 0,5 Header: 2 Footer: 2 Prored: 1,5 cm Slova u tekstu: Times new roman 12, justify (obostrano poravnato)",
+      "sourceId": "ufri-seminarski-katedra-dz-2006",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ufri-katedra-druzstvenih-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (izvor navodi jedinicu cm)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "lokator": "line-spacing"
+      },
+      "ruleId": "ufri-katedra-druzstvenih-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (izvor navodi jedinicu cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Page setup - Paper size: Top: 3,5 Bottom: 3 Left: 3 Right: 3 Gutter: 0,5 Header: 2 Footer: 2 Prored: 1,5 cm Slova u tekstu: Times new roman 12, justify (obostrano poravnato)",
+      "sourceId": "ufri-seminarski-katedra-dz-2006",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ufri-katedra-druzstvenih-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine (bez uveza 0,5)",
+      "vrijednost": {
+        "top": 3.5,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "lokator": "margins"
+      },
+      "ruleId": "ufri-katedra-druzstvenih-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine (bez uveza 0,5)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Page setup - Paper size: Top: 3,5 Bottom: 3 Left: 3 Right: 3 Gutter: 0,5 Header: 2 Footer: 2 Prored: 1,5 cm Slova u tekstu: Times new roman 12, justify (obostrano poravnato)",
+      "sourceId": "ufri-seminarski-katedra-dz-2006",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ufri-katedra-druzstvenih-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi seminarskog rada",
+      "vrijednost": [
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "razrada",
+          "label": "Razrada (diskusija)",
+          "terms": ["Razrada", "Diskusija"]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": ["Zaključak"]
+        },
+        {
+          "key": "refs",
+          "label": "Literatura",
+          "terms": ["Literatura"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "lokator": "required-sections"
+      },
+      "ruleId": "ufri-katedra-druzstvenih-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi seminarskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "2. DIJELOVI SEMINARSKOG RADA I. Uvod - Jasna i precizna odredba teme - Način na koji će se tema obrađivati (pr. teorijski pristup, metode …) - Razlozi odabira teme II. Razrada (diskusija) - Formulacija teze, argumentiranje teze i protuargumenti III. Zaključak - Kritička (pro-)ocjena rada IV. Literatura",
+      "sourceId": "ufri-seminarski-katedra-dz-2006",
+      "sourcePage": null,
+      "scored": false
+    }
+  ]
+}

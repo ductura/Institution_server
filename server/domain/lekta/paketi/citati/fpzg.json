@@ -1,0 +1,71 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/fpzg.json",
+      "sha256": "770c87b3c43b7a3071c9730a837b17b177789254f62d034244dc21474a81d400"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "fpzg",
+  "fakultet": "fpzg",
+  "stil": "fpzg",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "FPZG autor-godina (službena Pravila navođenja)",
+  "sourceId": "fpzg-pravila-navodenja-citiranja",
+  "potvrdeno": "2026-07-09",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "none",
+    "separator": ", ",
+    "finalJoiner": " i ",
+    "etAlAfter": 2,
+    "etAlKeep": 1,
+    "etAlJoiner": " ",
+    "etAlText": "i dr."
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}) {title}. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "title", "year", "place", "publisher"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}) {title}. U: {editor} (ur) {container}[[ (str. {pages})]]. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "title", "year", "editor", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}) {title}. {container} {volume}[[({issue})]][[: {pages}]].[[ {url} Pristupljeno {accessed}.]]",
+      "obaveznaPolja": ["authors", "title", "year", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}) {title}. {url} Pristupljeno {accessed}.",
+      "obaveznaPolja": ["authors", "title", "year", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}) {title} (neobjavljen diplomski rad). {place}: {institution}.",
+      "obaveznaPolja": ["authors", "title", "year", "place", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{authors} ({year}) {title}. {container}[[ {issue}]].[[ {url} Pristupljeno {accessed}.]]",
+      "obaveznaPolja": ["authors", "title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/fpzg.json"
+}

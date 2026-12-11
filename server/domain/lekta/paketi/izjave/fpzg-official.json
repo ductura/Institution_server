@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "fpzg-official",
+  "fakultet": "fpzg",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["fpzg-upute-akademski-radovi"],
+  "sourcePage": 16,
+  "tekst": "izjava o autorstvu rada i poštivanju etičkih pravila u akademskom radu: Izjavljujem da sam diplomski rad / završni specijalistički rad (naslov) , koji sam predao/la na ocjenu mentoru/ici (titula ime prezime mentora/ice) , napisao/la samostalno i da je u potpunosti riječ o mojem autorskom radu. Također, izjavljujem da dotični rad nije objavljen ni korišten u svrhe ispunjenja nastavnih obaveza na ovom ili nekom drugom učilištu, te da na temelju njega nisam stekao/la ECTS- bodove. Nadalje, izjavljujem da sam u radu poštivao/la etička pravila znanstvenog i akademskog rada, a posebno članke 16-19. Etičkoga kodeksa Sveučilišta u Zagrebu. (ime i prezime studenta/ice) Sveučilište u Zagrebu Fakultet političkih znanosti Diplomski studij politologije Ime i prezime studenta/ice NASLOV RADA DIPLOMSKI RAD Zagreb, godina Sveučilište u Zagrebu Fakultet političkih znanosti Diplomski studij novinarstva Ime i prezime studenta/ice NASLOV RADA DIPLOMSKI RAD Zagreb, godina Sveučilište u Zagrebu Fakultet političkih znanosti Poslijediplomski sveučilišni specijalistički studij naziv studija Ime i prezime studenta/ice",
+  "lokator": "fpzg-official"
+}

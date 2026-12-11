@@ -1,0 +1,257 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "kif",
+  "profil": "kif-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "kif-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kif/drafts/kif.json",
+      "sha256": "0fcaf80d2f778af6cae14eb6ac46c4f9d2220397afd3493cb526723b73af5634"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+      "sha256": "12d97e98cfdf78455d0b67d48f272f8d74c108e8c4d444498fa948eb3e84e583",
+      "sourceId": "kif-upute-oblikovanje-diplomski"
+    },
+    {
+      "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+      "sha256": "aa87190f7f1f28ff1aabcff1e92858edbe044e9bc2298f5cf7c90bf2c0383982",
+      "sourceId": "kif-upute-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kif-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje"
+      },
+      "ruleId": "kif-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 14, Upute za izradu i opremanje rada, openito - oblikovanje"
+      },
+      "ruleId": "kif-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst Times New Roman veličina fonta – 12 pt",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 14, Upute za izradu i opremanje rada, openito - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje"
+      },
+      "ruleId": "kif-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "1,5 redak",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje"
+      },
+      "ruleId": "kif-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margina 2,5 cm sa svake strane",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 26, odjeljak 7 sadrzaj, UVOD"
+      },
+      "ruleId": "kif-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "se mora nai napisana numeracija",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 26, odjeljak 7 sadrzaj, UVOD",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, struktura diplomskog rada"
+      },
+      "ruleId": "kif-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Nakon ove stranice, slijedi sadrzaj diplomskog rada",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, struktura diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 28, Kako navoditi izvore, Sto je plagiranje"
+      },
+      "ruleId": "kif-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Kinezioloskom fakultetu koristi se American Psychological Association APA stil ci",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 28, Kako navoditi izvore, Sto je plagiranje",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg (rijeci, znanstveno-istrazivacki diplomski rad)",
+      "vrijednost": {
+        "min": 4000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 27, odjeljak 7 sadrzaj, OPSEG"
+      },
+      "ruleId": "kif-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg (rijeci, znanstveno-istrazivacki diplomski rad)",
+      "category": "scope",
+      "modality": "prohibition",
+      "quote": "Opseg ne smije biti manji od 4000 rijeci, odnosno",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 27, odjeljak 7 sadrzaj, OPSEG",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje"
+      },
+      "ruleId": "kif-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "poravnanje – obostrano",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, Openito - oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj referenci",
+      "vrijednost": 20,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "str. 27, odjeljak 7 sadrzaj, LITERATURA"
+      },
+      "ruleId": "kif-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj referenci",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "minimalno 20 referenci",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "str. 27, odjeljak 7 sadrzaj, LITERATURA",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": ["sazetak", "sadrzaj", "uvod", "zakljucak", "literatura"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, struktura diplomskog rada"
+      },
+      "ruleId": "kif-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "quote": "diplomski rad treba sadrzavati sljedea poglavlja",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, struktura diplomskog rada"
+    }
+  ]
+}

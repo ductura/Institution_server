@@ -1,18 +1,30 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "fsb",
   "profil": "fsb-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fsb-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/fsb/drafts/fsb.json",
-      "sha256": "91f0c5cb061abf5c07ca2fd946d564248fa56fb65d24364756c3267f3bf670ba"
+      "sha256": "23bf2766878195d4f1b541d71499c49b42da3d3d90b3b8e2bb215f3eca64ee19"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
       "sha256": "4f819abbde5b58cb7d1bec3dc7bded339c406ee93bb83bdbf8aafb2a4937f31e",
       "sourceId": "fsb-upute-radovi-2020"
+    },
+    {
+      "datoteka": "data/sources/fsb/fsb-upute-izrada-diplomskog.pdf",
+      "sha256": "a380abb3ecfb332ef0ed1b964a5eabdfd1c2a3056a2b9a9dfbf51c7698b2412b",
+      "sourceId": "fsb-upute-izrada-diplomskog"
     }
   ],
   "pravila": [
@@ -146,6 +158,79 @@
       "quote": "Obavezno treba napisati  sažetak  rada,  ključne  riječi,  popis  kratica  i",
       "sourceId": "fsb-upute-radovi-2020",
       "sourcePage": "odjeljak Vezano uz zavrsne i diplomske radove / Nacin pisanja"
+    },
+    {
+      "id": "fsb-diplomski--required-sections-upute-2026",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada (popis iz uputa)",
+      "vrijednost": [
+        "tekst zadatka",
+        "sadrzaj",
+        "popis slika",
+        "popis tablica",
+        "popis tehnicke dokumentacije",
+        "popis oznaka i mjernih jedinica",
+        "sazetak",
+        "izjava studenta o samostalnosti",
+        "zakljucak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-izrada-diplomskog.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-diplomski--required-sections-upute-2026",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada (popis iz uputa)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad treba sadržavati: — tekst zadatka rada (originalni zadatak mora biti uvezan u jednom primjerku rada), — sadržaj po poglavljima, — popis slika, — popis tablica, — popis tehničke dokumentacije, — popis oznaka i mjernih jedinica fizikalnih veličina, — sažetak rada, — razrada rada po poglavljima,",
+      "sourceId": "fsb-upute-izrada-diplomskog",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fsb-diplomski--citation-style-upute-2026",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-izrada-diplomskog.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "fsb-diplomski--citation-style-upute-2026",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se navodi po redu pojavljivanja u radu.",
+      "sourceId": "fsb-upute-izrada-diplomskog",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "fsb-diplomski--page-count-upute-2026",
+      "podrucje": "scope",
+      "opis": "Opseg (broj stranica)",
+      "vrijednost": {
+        "min": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-izrada-diplomskog.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-diplomski--page-count-upute-2026",
+      "checkId": "page-count",
+      "label": "Opseg (broj stranica)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora sadržavati najmanje 50 stranica.",
+      "sourceId": "fsb-upute-izrada-diplomskog",
+      "sourcePage": "PDF str. 1",
+      "scored": true
     }
   ]
 }

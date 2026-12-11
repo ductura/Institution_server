@@ -1,0 +1,70 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/pfst.json",
+      "sha256": "905937152a20362afad96fcf8c4b29c73154e66256eb05b8c13d18059ab55b14"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "pfst",
+  "fakultet": "pfst",
+  "stil": "pfst",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Numeričko navođenje u kutnim zagradama (službene upute PFST)",
+  "sourceId": "pfst-upute-ocjenski-2022",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "firstAuthorOnlyInverted": false,
+    "initials": "dotted-spaced",
+    "separator": "; ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": {
+    "referenceMarker": "[{n}]"
+  },
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}: {title}[[, {volume}]], {publisher}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}: {title}, {container}[[, {place}]], {volume}[[, {issue}]], {year}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "container", "volume", "year", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}: {title}, u: {editor} (ur.), {container}, {publisher}, {place}, {year}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors}: ]][[{title}. ]][[{year}. ]]{url}, (pristupljeno {accessed}).",
+      "obaveznaPolja": ["url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}: {title}, {container}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({container}, br. {issue}).",
+      "obaveznaPolja": ["title", "container", "issue"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/pfst.json"
+}
