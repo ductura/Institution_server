@@ -1463,6 +1463,8 @@ export {
   runAnalysis,
   type AnalysisRunOutcome,
 } from "../domain/index.ts";
+// SRV-LEKTA-REFERENCA-RUTA: the pure reference verdict, for the HTTP adapter (http may not import domain).
+export { referenceQuery, verdictFromCandidates, type ReferenceToCheck } from "../domain/index.ts";
 // SRV-GDOCS: the pure rules of the export to Google Docs, for the HTTP adapter (http may not import domain).
 export {
   GDOCS_ENABLED,
