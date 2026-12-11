@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "adu",
+  "profil": "adu-montaza-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "adu-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/adu/drafts/adu-montaza-diplomski.json",
+      "sha256": "79089abaa9cc8004f2c0b2c2673d0a70ad11a8f86e788d800d47ad05d82fe736"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/adu/adu-pravilnik-montaza-2018.pdf",
+      "sha256": "f6f86b249872d10a6dcb4bab96500efdccde29dc0b016e41075126915b966998",
+      "sourceId": "adu-montaza-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "adu-montaza-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-montaza-2018.pdf",
+        "lokator": "str. 5"
+      },
+      "ruleId": "adu-montaza-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani diplomski rad pise se racunalnim programom za pisanje i obradu teksta. Velicine je stranice A4 (210x297 mm). Rubovi (margine) teksta trebaju biti 25 mm, osim lijevog ruba koji treba biti sirok 40 mm. Rad treba pisati slovima Times New Roman, velicine 12 tocaka s proredom 1,5. Naziv pojedinih poglavlja treba biti ispisan slovima velicine 14 tocaka. Sve stranice moraju biti numerirane.",
+      "sourceId": "adu-montaza-diplomski",
+      "sourcePage": "str. 5",
+      "scored": true
+    },
+    {
+      "id": "adu-montaza-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-montaza-2018.pdf",
+        "lokator": "str. 5"
+      },
+      "ruleId": "adu-montaza-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani diplomski rad pise se racunalnim programom za pisanje i obradu teksta. Velicine je stranice A4 (210x297 mm). Rubovi (margine) teksta trebaju biti 25 mm, osim lijevog ruba koji treba biti sirok 40 mm. Rad treba pisati slovima Times New Roman, velicine 12 tocaka s proredom 1,5. Naziv pojedinih poglavlja treba biti ispisan slovima velicine 14 tocaka. Sve stranice moraju biti numerirane.",
+      "sourceId": "adu-montaza-diplomski",
+      "sourcePage": "str. 5",
+      "scored": true
+    },
+    {
+      "id": "adu-montaza-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-montaza-2018.pdf",
+        "lokator": "str. 5"
+      },
+      "ruleId": "adu-montaza-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani diplomski rad pise se racunalnim programom za pisanje i obradu teksta. Velicine je stranice A4 (210x297 mm). Rubovi (margine) teksta trebaju biti 25 mm, osim lijevog ruba koji treba biti sirok 40 mm. Rad treba pisati slovima Times New Roman, velicine 12 tocaka s proredom 1,5. Naziv pojedinih poglavlja treba biti ispisan slovima velicine 14 tocaka. Sve stranice moraju biti numerirane.",
+      "sourceId": "adu-montaza-diplomski",
+      "sourcePage": "str. 5",
+      "scored": true
+    },
+    {
+      "id": "adu-montaza-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-montaza-2018.pdf",
+        "lokator": "str. 5"
+      },
+      "ruleId": "adu-montaza-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani diplomski rad pise se racunalnim programom za pisanje i obradu teksta. Velicine je stranice A4 (210x297 mm). Rubovi (margine) teksta trebaju biti 25 mm, osim lijevog ruba koji treba biti sirok 40 mm. Rad treba pisati slovima Times New Roman, velicine 12 tocaka s proredom 1,5. Naziv pojedinih poglavlja treba biti ispisan slovima velicine 14 tocaka. Sve stranice moraju biti numerirane.",
+      "sourceId": "adu-montaza-diplomski",
+      "sourcePage": "str. 5",
+      "scored": true
+    },
+    {
+      "id": "adu-montaza-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-montaza-2018.pdf",
+        "lokator": "str. 5"
+      },
+      "ruleId": "adu-montaza-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani diplomski rad pise se racunalnim programom za pisanje i obradu teksta. Velicine je stranice A4 (210x297 mm). Rubovi (margine) teksta trebaju biti 25 mm, osim lijevog ruba koji treba biti sirok 40 mm. Rad treba pisati slovima Times New Roman, velicine 12 tocaka s proredom 1,5. Naziv pojedinih poglavlja treba biti ispisan slovima velicine 14 tocaka. Sve stranice moraju biti numerirane.",
+      "sourceId": "adu-montaza-diplomski",
+      "sourcePage": "str. 5",
+      "scored": true
+    },
+    {
+      "id": "adu-montaza-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-montaza-2018.pdf",
+        "lokator": "str. 5"
+      },
+      "ruleId": "adu-montaza-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Pisani diplomski rad pise se racunalnim programom za pisanje i obradu teksta. Velicine je stranice A4 (210x297 mm). Rubovi (margine) teksta trebaju biti 25 mm, osim lijevog ruba koji treba biti sirok 40 mm. Rad treba pisati slovima Times New Roman, velicine 12 tocaka s proredom 1,5. Naziv pojedinih poglavlja treba biti ispisan slovima velicine 14 tocaka. Sve stranice moraju biti numerirane.",
+      "sourceId": "adu-montaza-diplomski",
+      "sourcePage": "str. 5",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fzsri-final",
+  "fakultet": "fzsri",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet zdravstvenih studija u Rijeci: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.fzsri.uniri.hr/files/DOKUMENTI-I-OBRASCI/zavrsni_diplomski/Upute%20za%20izradu%20zavrsnog%20ili%20diplomskog%20rada.pdf",
+  "sourcePage": 6,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Sveučilište",
+      "fixedText": "SVEUČILIŠTE U RIJECI"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Fakultet",
+      "fixedText": "FAKULTET ZDRAVSTVENIH STUDIJA"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Vrsta rada",
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Mjesto, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fzsri/fzsri.pdf",
+      "sha256": "2bd0bf7a29cecd9496e461f0b8f4fcd08190d82fae90bdbc787bf8cfc9a20f1d",
+      "sourceId": "fzsri-upute-radovi-2022"
+    }
+  ],
+  "lokator": "fzsri-final"
+}

@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-diplomski.json",
+      "sha256": "d62dcf934513b862882d7ff84be958748bf05b12ae6abe91511cbe451ff0221e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+      "sha256": "14a2c4b3bb48541e9573ca87532bfee262cf46ebb567891f39d9f4b9dc77bd24",
+      "sourceId": "ffri-pravilnik-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11. (oblikovanje diplomskoga rada)"
+      },
+      "ruleId": "ffri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano.",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11. (oblikovanje diplomskoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11. (oblikovanje diplomskoga rada)"
+      },
+      "ruleId": "ffri-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano.",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11. (oblikovanje diplomskoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11. (oblikovanje diplomskoga rada)"
+      },
+      "ruleId": "ffri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano.",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11. (oblikovanje diplomskoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11. (oblikovanje diplomskoga rada)"
+      },
+      "ruleId": "ffri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano.",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11. (oblikovanje diplomskoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11. (oblikovanje diplomskoga rada)"
+      },
+      "ruleId": "ffri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano.",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11. (oblikovanje diplomskoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11. (oblikovanje diplomskoga rada)"
+      },
+      "ruleId": "ffri-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano.",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11. (oblikovanje diplomskoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11., stavak 2."
+      },
+      "ruleId": "ffri-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obrojčavanje stranica: u podnožju, desno, počevši od Uvoda",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11., stavak 2.",
+      "scored": false
+    }
+  ]
+}

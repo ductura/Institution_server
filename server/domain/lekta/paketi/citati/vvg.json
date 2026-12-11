@@ -1,0 +1,73 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/vvg.json",
+      "sha256": "b324d846a537cd2c99da8a8100e5919242d3915023380e582e44eda90ed59e52"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "vvg",
+  "fakultet": "vvg",
+  "stil": "vvg",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Numeričko citiranje u uglatim zagradama (službene upute VVG)",
+  "sourceId": "vvg-upute-radovi-2013",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "none",
+    "separator": "; ",
+    "finalJoiner": null,
+    "etAlAfter": 3,
+    "etAlKeep": 1,
+    "etAlJoiner": ", ",
+    "etAlText": "i dr."
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": {
+    "referenceMarker": "[{n}]"
+  },
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}: {title}, {publisher}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}: {title}. {container} {year};{volume}[[({issue})]]:{pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "URL: {url}, {accessed}",
+      "obaveznaPolja": ["url", "accessed"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}: {title}, U: {editor} (ur.), {container}, {publisher}, {year}.",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "publisher", "year"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}: {title}, {institution}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}[[, br. {issue}]], {year}.",
+      "obaveznaPolja": ["title", "container", "year"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/vvg.json"
+}

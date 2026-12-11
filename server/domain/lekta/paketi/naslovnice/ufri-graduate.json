@@ -1,6 +1,6 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ufri-graduate",
@@ -90,8 +90,12 @@
     {
       "datoteka": "data/title-pages/templates.json",
       "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/ufri/ufri.pdf",
+      "sha256": "197d276efb3a25664922b84926d371776fb2619882b1ee8f4a9992347e145145",
+      "sourceId": "ufri-upute-diplomski-2024"
     }
   ],
-  "nedostajuciIzvori": ["ufri-upute-diplomski-2024"],
   "lokator": "ufri-graduate"
 }

@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/ferit.json",
+      "sha256": "8ed30aa6c45138181d36508b7d5b85d370b4f7f9b59e9cf1b80963960b86984f"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "ferit",
+  "fakultet": "ferit",
+  "stil": "ferit-brojcani",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Brojčani stil citiranja (službene upute FERIT)",
+  "sourceId": "ferit-upute-diplomski",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": false,
+  "autori": {
+    "order": "given-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title}, {publisher}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, {container}[[, sv. {volume}]][[, str. {pages}]], {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {title}, {container}[[, br. {issue}]][[, sv. {volume}]], str. {pages}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "pages", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}, {title}, {url}[[, pristupljeno {accessed}]].",
+      "obaveznaPolja": ["authors", "title", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container} br. {issue} iz {year}.[[, str. {pages}.]]",
+      "obaveznaPolja": ["title", "container", "issue", "year"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/ferit.json"
+}

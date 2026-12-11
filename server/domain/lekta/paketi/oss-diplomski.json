@@ -1,0 +1,219 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "oss",
+  "profil": "oss-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/oss/drafts/oss-diplomski.json",
+      "sha256": "9599eb2179e2a1f6d125f22eb4879954bd58c06cbadb116c269e8580998d87a3"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+      "sha256": "68690a8d965192f85e8b7c64bc83b6206bec34f252581588bb45d7e205e66d73",
+      "sourceId": "oss-upute-drustveni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "oss-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'"
+      },
+      "ruleId": "oss-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "osnovnog teksta rada na papiru A4 formata",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'",
+      "scored": true
+    },
+    {
+      "id": "oss-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'"
+      },
+      "ruleId": "oss-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Standardna veličina slova za tekst završnog rada je 12 pt., font Times New Roman",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'",
+      "scored": true
+    },
+    {
+      "id": "oss-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'"
+      },
+      "ruleId": "oss-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Standardna veličina slova za tekst završnog rada je 12 pt., font Times New Roman",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'",
+      "scored": true
+    },
+    {
+      "id": "oss-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'"
+      },
+      "ruleId": "oss-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "proreda 1,5 i margina od 2,5 cm sa svih strana",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'",
+      "scored": true
+    },
+    {
+      "id": "oss-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'"
+      },
+      "ruleId": "oss-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "proreda 1,5 i margina od 2,5 cm sa svih strana",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'",
+      "scored": false
+    },
+    {
+      "id": "oss-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 9 (tiskana str. 7)"
+      },
+      "ruleId": "oss-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice rada završnog rada moraju biti numerirane arapskim brojevima u donjem desnom uglu stranice",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 9 (tiskana str. 7)",
+      "scored": true
+    },
+    {
+      "id": "oss-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 40,
+        "max": 50
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'"
+      },
+      "ruleId": "oss-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 35 stranica (na preddiplomskim stručnim studijima), odnosno između 40 i 50 stranica (na specijalističkim diplomskim stručnim studijima) osnovnog teksta rada na papiru A4 formata",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 3 (tiskana str. 1), odjeljak '1. UVOD'",
+      "scored": false
+    },
+    {
+      "id": "oss-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj", "sadrzaj", "table of contents"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak", "sazetak", "summary"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak", "zakljucak", "conclusion"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature", "references", "bibliografija"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "PDF str. 4 (tiskana str. 2), odjeljak '2. IZGLED ZAVRŠNOG RADA'"
+      },
+      "ruleId": "oss-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad sadrži sljedeće dijelove: naslovna stranica, prva stranica, sadržaj, naslov i sažetak (na hrvatskom, odnosno engleskom jeziku), uvod, izlaganje tematike (u pravilu sadrži oko pet analitički strukturiranih dijelova), zaključak, literatura, popis tablica, popis slika, popis grafikona i prilozi.",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "PDF str. 4 (tiskana str. 2), odjeljak '2. IZGLED ZAVRŠNOG RADA'",
+      "scored": true
+    }
+  ]
+}

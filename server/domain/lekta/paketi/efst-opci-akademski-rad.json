@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efst",
   "profil": "efst-opci-akademski-rad",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efst",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efst/drafts/efst-opci-akademski-rad.json",
       "sha256": "d2dcb43a3299e1ee4f72eefb8cae2e4052f41cc6a2db4428b1a00c1ccb46257b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",

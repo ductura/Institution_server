@@ -1,0 +1,212 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-francuski-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-francuski-seminarski.json",
+      "sha256": "d0f2763341eee8475c52dd334669836ea6824d5bae2725f93ebc71a783429b14"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+      "sha256": "f7ea1f7ae3fc00c6a98865669a833b11ba4a58d21723891f72abc6227ac8f15a",
+      "sourceId": "unizd-francuski-upute-seminarski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-francuski-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "koristiti font Times New Roman",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova 12 i prored 1.5 (za bilješke veličina 10 te jednostruki prored)",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova 12 i prored 1.5 (za bilješke veličina 10 te jednostruki prored)",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova bilježaka",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova bilježaka",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova 12 i prored 1.5 (za bilješke veličina 10 te jednostruki prored)",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored bilježaka",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored bilježaka",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova 12 i prored 1.5 (za bilješke veličina 10 te jednostruki prored)",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.54,
+        "right": 2.54,
+        "bottom": 2.54,
+        "left": 2.54
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "koristiti standardne margine – margine dolje, gore, lijevo i desno o 2,54 cm (1 inch)",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "obostrano poravnati tekst",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "numerirati stranice (u donjem desnom uglu, u istom tipu i veličini slova; počinje se numerirati tek od uvoda i to arapskim brojevima (1, 2, 3 itd.)",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "unizd-francuski-seminarski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje od uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "unizd-francuski-seminarski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje od uvoda",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "numerirati stranice (u donjem desnom uglu, u istom tipu i veličini slova; počinje se numerirati tek od uvoda i to arapskim brojevima (1, 2, 3 itd.)",
+      "sourceId": "unizd-francuski-upute-seminarski-2023",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    }
+  ]
+}

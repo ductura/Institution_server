@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "pbf",
   "profil": "pbf-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pbf-graduate",
+  "izjavaId": "pbf-official",
   "izvori": [
     {
       "datoteka": "data/profiles/pbf/drafts/pbf.json",
       "sha256": "1d00817b4266ce03a9f65ab73aba21d4ad901f4d87d7ef5c9199b1edebfc086f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",

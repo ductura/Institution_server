@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "mef",
   "profil": "mef-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "mef-doctoral",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/mef/drafts/mef-doktorski.json",
       "sha256": "23e593a8dbe6d78be75df41e0f2753d6629e8ae30d38052317a99d6d796ac940"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/mef/mef-naputci-tehnicka-obrada-doktorski-2022.docx",

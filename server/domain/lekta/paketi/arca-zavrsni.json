@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "arca",
   "profil": "arca-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/arca/drafts/arca-zavrsni.json",
       "sha256": "def9419982d6a564dbf4a232157b1e07a6f24ac322978cc6d28f5bbf9490fa86"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",

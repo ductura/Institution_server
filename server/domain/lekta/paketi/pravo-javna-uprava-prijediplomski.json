@@ -1,0 +1,364 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "pravo-javna-uprava-prijediplomski",
+  "statusProfila": "potvrdeno",
+  "naslovnicaId": "pravo-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+      "sha256": "1917a74d113d9b60dd5873958406be1317447ab55736df6d238b0253c1fb5959",
+      "sourceId": "pravo-upute-oblikovanje-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravo-javna-uprava-prijediplomski--font",
+      "podrucje": "format",
+      "opis": "Font glavnog teksta",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--font",
+      "checkId": "font",
+      "label": "Font glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni tekst (...) font: Times New Roman",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta glavnog teksta",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina fonta glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni tekst (...) velicina fonta: 12",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnog teksta",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni tekst (...) prored: 1,5 (razmak 0 i prije i poslije)",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+        "lokator": "margins"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "pravo-fusnote",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 5. Navodenje bibliografskih podataka (citiranje)"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Bibliografski podatci o koristenim izvorima navode se u biljeskama (fusnotama) koje moraju biti numerirane.",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 5. Navodenje bibliografskih podataka (citiranje)"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "declaration",
+          "label": "izjava o izvornosti",
+          "terms": ["izjava o izvornosti", "izjava autora o izvornosti"]
+        },
+        {
+          "key": "toc",
+          "label": "sadržaj",
+          "terms": ["sadrzaj", "contents", "table of contents"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "body",
+          "label": "središnji dio",
+          "terms": ["sredisnji dio", "razrada", "poglavlje", "glava", "chapter"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zakljucak", "conclusion"]
+        },
+        {
+          "key": "refs",
+          "label": "izvori i literatura / bibliografija",
+          "terms": [
+            "izvori i literatura",
+            "popis izvora i literature",
+            "popis literature",
+            "bibliografija",
+            "literatura",
+            "references"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4 (obvezni dijelovi rada) i odjeljak 2 (sadrzaj)"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Rad mora imati uvodni dio, sredisnji dio (s vise poglavlja i/ili potpoglavlja) te zakljucni dio. Na kraju rada treba biti popis koristenih izvora i literature (bibliografija). Nakon naslovne stranice treba biti stranica sa sadrzajem.",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4 (obvezni dijelovi rada) i odjeljak 2 (sadrzaj)"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 2. Sadrzaj"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Nakon naslovne stranice treba biti stranica sa sadrzajem.",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 2. Sadrzaj"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice rada trebaju biti numerirane, odnosno na svakoj stranici (osim naslovnice) treba biti automatski umetnut broj stranice.",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--footnote-font",
+      "podrucje": "format",
+      "opis": "Font fusnota",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--footnote-font",
+      "checkId": "footnote-font",
+      "label": "Font fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Biljeske (fusnote) (...) font: Times New Roman",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Biljeske (fusnote) (...) velicina fonta: 10",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Biljeske (fusnote) (...) prored: 1 (razmak 0 i prije i poslije)",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "size": 12,
+        "align": "left",
+        "numberRequired": true,
+        "trailingDot": true,
+        "romanLevelOneAllowed": true,
+        "maxLevel": 3,
+        "levels": {
+          "1": {
+            "uppercase": true
+          },
+          "2": {
+            "bold": true
+          },
+          "3": {
+            "bold": true,
+            "italic": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 3. Naslovi"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "naslov 1. razine: font 12, TISKANA SLOVA; naslov 2. razine: font 12, podebljano (bold); naslov 3. razine: font 12, podebljano i kurzivirano (bold i italik). Naslovi se poravnavaju slijeva (left aligned).",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 3. Naslovi"
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje glavnog teksta",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni tekst (...) poravnanje s obiju strana (justified)",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "odjeljak 4. Oblikovanje i uredenje teksta",
+      "scored": true
+    },
+    {
+      "id": "pravo-javna-uprava-prijediplomski--legal-footnote-repair-rules",
+      "podrucje": "citation",
+      "opis": "Oblik pravnih fusnota",
+      "vrijednost": {
+        "mode": "legal-notes",
+        "marker": {
+          "convertManualNumbers": true
+        },
+        "firstCitation": {
+          "requireFullCitation": true,
+          "standardize": true
+        },
+        "repeatedCitation": {
+          "ibidPolicy": "immediate-previous"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "str. 1 (uvod: upute su preporuka, mentor ima prvenstvo), str. 5 (odjeljak 5. i 6.1.), str. 10-11 (6.2. op. cit. i ibid.)"
+      },
+      "ruleId": "pravo-javna-uprava-prijediplomski--legal-footnote-repair-rules",
+      "checkId": "legal-footnote-repair-rules",
+      "label": "Oblik pravnih fusnota",
+      "category": "citation",
+      "quote": "Ako student/ica nije dobio/la drugacije upute od mentora, ove upute se preporucuju koristiti za oblikovanje i uredjenje teksta i navodjenje izvora. (...) Bibliografski podatci o koristenim izvorima navode se u biljeskama (fusnotama) koje moraju biti numerirane. Biljeske se ubacuju automatski preko izbornika Reference (References) i opcije Umetni fusnotu (Insert footnote). (...) Ako se biljeske koje slijede jedna iza druge odnose na isto djelo, rabi se oznaka ibid.",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "str. 1 (uvod: upute su preporuka, mentor ima prvenstvo), str. 5 (odjeljak 5. i 6.1.), str. 10-11 (6.2. op. cit. i ibid.)",
+      "scored": false
+    }
+  ]
+}

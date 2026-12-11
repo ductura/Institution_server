@@ -1,0 +1,154 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pfri",
+  "profil": "pfri-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pfri-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pfri/drafts/pfri-zavrsni.json",
+      "sha256": "3f985e8a99354de06b4ea33e848cc98042d60f5c2119360b693605f6cea9493a"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+      "sha256": "2b6ab8d65a527cce5338a9bdc26ab6b7c104027d74ffb86dedafafccdef25859",
+      "sourceId": "pfri-upute-zavrsni-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pfri-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnog rada minimalno bi trebao iznositi 30 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnog rada minimalno bi trebao iznositi 30 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnog rada minimalno bi trebao iznositi 30 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnog rada minimalno bi trebao iznositi 30 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnog rada minimalno bi trebao iznositi 30 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 30 str.)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
+      },
+      "ruleId": "pfri-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 30 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog rada minimalno bi trebao iznositi 30 stranica. Tekst rada piše se u Times New Roman fontu, veličine 12, s proredom od 1,5 (jednim i pol redom razmaka), poravnan s obje strane, te s uvlačenjem prvog retka pasusa na 1,0 cm. Lijeva margina se podešava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
+      "scored": true
+    }
+  ]
+}

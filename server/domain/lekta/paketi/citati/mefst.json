@@ -1,0 +1,82 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/mefst.json",
+      "sha256": "cd374ef3247f459659333adfc301debe7b592abeabf2f464034f8adab5e84ed9"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "mefst",
+  "fakultet": "mefst",
+  "stil": "mefst",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Vancouver numeričko (službena Uputa MEFST)",
+  "sourceId": "mefst-uputa-diplomski-2021",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "plain-compact",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": 6,
+    "etAlKeep": 6,
+    "etAlJoiner": " ",
+    "etAlText": "i sur."
+  },
+  "uTekstu": {
+    "nacin": "paren-number"
+  },
+  "numeriranje": {
+    "referenceMarker": "({n})"
+  },
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}. {title}.[[ {volume} izdanje.]] {place}: {publisher}; {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}. {title}. U: {editor}, urednici. {container}.[[ {volume} izdanje.]] {place}: {publisher}; {year}.[[ str. {pages}.]]",
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "editor",
+        "container",
+        "place",
+        "publisher",
+        "year",
+        "pages"
+      ]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}. {title}. {container}. {year};{volume}:{pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}. {title} [Internet]. {place}: {publisher}; {year} [citirano {accessed}]. Dostupno na: {url}",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year", "accessed", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}. {title} [diplomski rad]. {place}: {institution}; {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/mefst.json"
+}

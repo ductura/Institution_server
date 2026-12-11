@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "grad",
+  "profil": "grad-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/grad/drafts/grad-specijalisticki.json",
+      "sha256": "596940df2b44b57c3cb035f7a0d4c111153226e61a4f7b64da22e7359c1389fc"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+      "sha256": "72aa174ed1ab95c542351c92281fe51f85f52be413846371f15815461a190e0e",
+      "sourceId": "grad-predlozak-specijalisticki"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "grad-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina i oblik papira je A4",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Titillium"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-specijalisticki--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U pisanju teksta koristite font Titillium 12 pt, s proredom 1,15 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U pisanju teksta koristite font Titillium 12 pt, s proredom 1,15 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U pisanju teksta koristite font Titillium 12 pt, s proredom 1,15 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "grad-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Od 1. poglavlja nadalje, stranice se numeriraju arapskim brojevima.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada",
+      "scored": true
+    }
+  ]
+}

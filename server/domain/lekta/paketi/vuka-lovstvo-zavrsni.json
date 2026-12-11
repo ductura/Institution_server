@@ -1,0 +1,85 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuka",
+  "profil": "vuka-lovstvo-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vuka-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuka/drafts/vuka-lovstvo-zavrsni.json",
+      "sha256": "6d534d70160b780f61dd9ed90d7e223100bd0286c4c0d13652f6b27d2c71fd82"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+      "sha256": "4d73f33fdd210a54a5bcb6ca0a729250c2d979c0ae2cec220c4c52ab6ac8e618",
+      "sourceId": "vuka-lovstvo-upute-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuka-lovstvo-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "\"Nacin pisanja zavrsnog rada\""
+      },
+      "ruleId": "vuka-lovstvo-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad ne moze biti pisan... znakovima manjim od 3 niti vecim od 4 mm (visina slova 12 tocaka). Preporuca se font \"Arial CE\" ili \"Times New Roman CE\". Rad se pise ili tiska samo na... papira formata A4.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "\"Nacin pisanja zavrsnog rada\"",
+      "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "\"Nacin pisanja zavrsnog rada\""
+      },
+      "ruleId": "vuka-lovstvo-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad ne moze biti pisan... znakovima manjim od 3 niti vecim od 4 mm (visina slova 12 tocaka). Preporuca se font \"Arial CE\" ili \"Times New Roman CE\". Rad se pise ili tiska samo na... papira formata A4.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "\"Nacin pisanja zavrsnog rada\"",
+      "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Arial", "Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "\"Nacin pisanja zavrsnog rada\""
+      },
+      "ruleId": "vuka-lovstvo-zavrsni--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Rad ne moze biti pisan... znakovima manjim od 3 niti vecim od 4 mm (visina slova 12 tocaka). Preporuca se font \"Arial CE\" ili \"Times New Roman CE\". Rad se pise ili tiska samo na... papira formata A4.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "\"Nacin pisanja zavrsnog rada\""
+    }
+  ]
+}

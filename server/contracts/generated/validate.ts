@@ -1270,6 +1270,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 3
     )
   }),
+  "institution.mentor-workload.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "institution.milestone-template.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1625,6 +1631,26 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['limit'] !== undefined ? ((typeof value['limit'] === 'string') && local0.test(value['limit'])) : true) &&
       (value['after'] !== undefined ? ((typeof value['after'] === 'string') && local1.test(value['after'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['stage', 'limit', 'after'].includes(key))
+    )
+  }
+  })(),
+  "institution.thesis-report-csv.get:query": (() => {
+  const local0 = /^[0-9]{4}\/[0-9]{4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['academicYear'] !== undefined ? ((typeof value['academicYear'] === 'string') && local0.test(value['academicYear'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['academicYear'].includes(key))
+    )
+  }
+  })(),
+  "institution.thesis-report.get:query": (() => {
+  const local0 = /^[0-9]{4}\/[0-9]{4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['academicYear'] !== undefined ? ((typeof value['academicYear'] === 'string') && local0.test(value['academicYear'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['academicYear'].includes(key))
     )
   }
   })(),
@@ -3710,6 +3736,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }),
   "student.work-sources.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      (typeof value['sourceId'] === 'string') &&
+      value['sourceId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "student.work-sources.existence.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['assignmentId'] === 'string') &&
@@ -5941,6 +5977,37 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.cloud-imports.milestone-versions.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (((value['provider'] === 'microsoft')) || ((value['provider'] === 'google'))) &&
+      (typeof value['milestoneId'] === 'string') &&
+      local1.test(value['milestoneId']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "work.cloud-imports.milestone-versions.post:body": (() => {
+  const local0 = /^[A-Za-z0-9!._-]{1,256}(?::[A-Za-z0-9!._-]{1,256})?(?![\s\S])/;
+  const local1 = /^[A-Za-z0-9!._:-]{1,256}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['fileRef'] === 'string') &&
+      local0.test(value['fileRef']) &&
+      Array.isArray(value['versionIds']) &&
+      value['versionIds'].length <= 10 &&
+      value['versionIds'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local1.test(value)))) { return false }; return true; })(value['versionIds']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "work.cloud-imports.versions.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -7044,6 +7111,20 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.milestone-versions.cloud-source.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['versionId'] === 'string') &&
+      local1.test(value['versionId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "work.milestone-versions.compare.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -7722,6 +7803,111 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local0.test(value['text']) &&
       (value['place'] !== undefined ? ((((typeof value['place'] === 'object' && value['place'] !== null && !Array.isArray(value['place'])) && (typeof nestedPlace['nodeId'] === 'string') && local1.test(nestedPlace['nodeId']) && (typeof nestedPlace['offset'] === 'number' && Number.isInteger(nestedPlace['offset'])) && nestedPlace['offset'] <= 1000000 && nestedPlace['offset'] >= 0 && Object.getOwnPropertyNames(value['place']).length === 2) || ((value['place'] === null)))) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['text', 'place'].includes(key))
+    )
+  }
+  })(),
+  "work.source-annotations.delete:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['id'] === 'string') &&
+      local0.test(value['id']) &&
+      (typeof value['sourceId'] === 'string') &&
+      local1.test(value['sourceId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.source-annotations.delete:query": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['annotationId'] === 'string') &&
+      local0.test(value['annotationId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.source-annotations.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['id'] === 'string') &&
+      local0.test(value['id']) &&
+      (typeof value['sourceId'] === 'string') &&
+      local1.test(value['sourceId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.source-annotations.patch:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['id'] === 'string') &&
+      local0.test(value['id']) &&
+      (typeof value['sourceId'] === 'string') &&
+      local1.test(value['sourceId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.source-annotations.patch:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/;
+  const local1 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF]){1,4000}(?![\s\S])/;
+  const local2 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF]){1,4000}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['annotationId'] === 'string') &&
+      local0.test(value['annotationId']) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'number' && Number.isInteger(value['page'])) && value['page'] <= 100000 && value['page'] >= 1) : true) &&
+      (value['quote'] !== undefined ? ((typeof value['quote'] === 'string') && local1.test(value['quote'])) : true) &&
+      (value['paragraph'] !== undefined ? ((((typeof value['paragraph'] === 'number' && Number.isInteger(value['paragraph'])) && value['paragraph'] <= 10000 && value['paragraph'] >= 1) || ((value['paragraph'] === null)))) : true) &&
+      (value['textStart'] !== undefined ? ((((typeof value['textStart'] === 'number' && Number.isInteger(value['textStart'])) && value['textStart'] <= 9999999 && value['textStart'] >= 0) || ((value['textStart'] === null)))) : true) &&
+      (value['textEnd'] !== undefined ? ((((typeof value['textEnd'] === 'number' && Number.isInteger(value['textEnd'])) && value['textEnd'] <= 10000000 && value['textEnd'] >= 1) || ((value['textEnd'] === null)))) : true) &&
+      (value['note'] !== undefined ? ((((typeof value['note'] === 'string') && local2.test(value['note'])) || ((value['note'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['annotationId', 'page', 'quote', 'paragraph', 'textStart', 'textEnd', 'note'].includes(key))
+    )
+  }
+  })(),
+  "work.source-annotations.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['id'] === 'string') &&
+      local0.test(value['id']) &&
+      (typeof value['sourceId'] === 'string') &&
+      local1.test(value['sourceId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.source-annotations.post:body": (() => {
+  const local0 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF]){1,4000}(?![\s\S])/;
+  const local1 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF]){1,4000}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['page'] === 'number' && Number.isInteger(value['page'])) &&
+      value['page'] <= 100000 &&
+      value['page'] >= 1 &&
+      (typeof value['quote'] === 'string') &&
+      local0.test(value['quote']) &&
+      (value['paragraph'] !== undefined ? ((((typeof value['paragraph'] === 'number' && Number.isInteger(value['paragraph'])) && value['paragraph'] <= 10000 && value['paragraph'] >= 1) || ((value['paragraph'] === null)))) : true) &&
+      (value['textStart'] !== undefined ? ((((typeof value['textStart'] === 'number' && Number.isInteger(value['textStart'])) && value['textStart'] <= 9999999 && value['textStart'] >= 0) || ((value['textStart'] === null)))) : true) &&
+      (value['textEnd'] !== undefined ? ((((typeof value['textEnd'] === 'number' && Number.isInteger(value['textEnd'])) && value['textEnd'] <= 10000000 && value['textEnd'] >= 1) || ((value['textEnd'] === null)))) : true) &&
+      (value['note'] !== undefined ? ((((typeof value['note'] === 'string') && local1.test(value['note'])) || ((value['note'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['page', 'quote', 'paragraph', 'textStart', 'textEnd', 'note'].includes(key))
     )
   }
   })(),

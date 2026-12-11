@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravri",
+  "profil": "pravri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pravri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravri/drafts/pravri-diplomski.json",
+      "sha256": "08b0adaf563f2796a80423efe2f391c8708f1cca08824c335580328a19ab2245"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+      "sha256": "1943a0cbb283419c152c8d42da42080384c73297d2f69ea643ce1251d74b1e08",
+      "sourceId": "pravri-upute-radovi-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
+      },
+      "ruleId": "pravri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format papira: A4 (21,0 cm × 29,7 cm) Margine (praznine od tekstualnog sloga do ruba papira): 2,5 cm sa svih strana (gore, dolje, lijevo, desno) Prored teksta: 1,5 redak Vrsta slova: Times New Roman Veličina slova: 12 (tipografskih točaka).",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "poglavlje 2.1 Normativ stranice (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "pravri-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
+      },
+      "ruleId": "pravri-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format papira: A4 (21,0 cm × 29,7 cm) Margine (praznine od tekstualnog sloga do ruba papira): 2,5 cm sa svih strana (gore, dolje, lijevo, desno) Prored teksta: 1,5 redak Vrsta slova: Times New Roman Veličina slova: 12 (tipografskih točaka).",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "poglavlje 2.1 Normativ stranice (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "pravri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
+      },
+      "ruleId": "pravri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format papira: A4 (21,0 cm × 29,7 cm) Margine (praznine od tekstualnog sloga do ruba papira): 2,5 cm sa svih strana (gore, dolje, lijevo, desno) Prored teksta: 1,5 redak Vrsta slova: Times New Roman Veličina slova: 12 (tipografskih točaka).",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "poglavlje 2.1 Normativ stranice (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "pravri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
+      },
+      "ruleId": "pravri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format papira: A4 (21,0 cm × 29,7 cm) Margine (praznine od tekstualnog sloga do ruba papira): 2,5 cm sa svih strana (gore, dolje, lijevo, desno) Prored teksta: 1,5 redak Vrsta slova: Times New Roman Veličina slova: 12 (tipografskih točaka).",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "poglavlje 2.1 Normativ stranice (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "pravri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
+      },
+      "ruleId": "pravri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format papira: A4 (21,0 cm × 29,7 cm) Margine (praznine od tekstualnog sloga do ruba papira): 2,5 cm sa svih strana (gore, dolje, lijevo, desno) Prored teksta: 1,5 redak Vrsta slova: Times New Roman Veličina slova: 12 (tipografskih točaka).",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "poglavlje 2.1 Normativ stranice (str. 7)",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fer-graduate",
+  "fakultet": "fer",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Fakultet elektrotehnike i računarstva: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.zemris.fer.hr/~leonardo/studenti/Upute_za_izradu_rada.pdf",
+  "sourcePage": 1,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Sveučilište",
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Fakultet",
+      "fixedText": "FAKULTET ELEKTROTEHNIKE I RAČUNARSTVA"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Vrsta rada s brojem (DIPLOMSKI RAD br. XXXX)"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 20,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Mjesto i datum (npr. Zagreb, rujan 2013.)"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+      "sha256": "853f096a6496ccb2a838f46bbf26a78bd57c0ca841cc7702261f2e4acfa4a188",
+      "sourceId": "fer-upute-diplomski-zemris"
+    }
+  ],
+  "lokator": "fer-graduate"
+}

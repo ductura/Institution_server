@@ -1,0 +1,109 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fizri",
+  "profil": "fizri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fizri/drafts/fizri-diplomski.json",
+      "sha256": "289983748b9f79091bcdbd1584d702ae67f95a97438aa833cb5adf693dfc4ed5"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fizri/fizri.pdf",
+      "sha256": "ef5ebc353a6db86a8770f32975e599cda1bb219aaf9103c183e68fcbc66c94bb",
+      "sourceId": "fizri-pravilnik-radovi-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fizri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizri/fizri.pdf",
+        "lokator": "Pravilnik, cl. 8"
+      },
+      "ruleId": "fizri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30 stranica. Preporuča se da diplomski rad ima najviše 100 stranica. Glavni tekst mora imati veličinu slova 12 i širinu proreda 1,5 normalnih proreda.",
+      "sourceId": "fizri-pravilnik-radovi-2023",
+      "sourcePage": "Pravilnik, cl. 8",
+      "scored": true
+    },
+    {
+      "id": "fizri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizri/fizri.pdf",
+        "lokator": "Pravilnik, cl. 8"
+      },
+      "ruleId": "fizri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30 stranica. Preporuča se da diplomski rad ima najviše 100 stranica. Glavni tekst mora imati veličinu slova 12 i širinu proreda 1,5 normalnih proreda.",
+      "sourceId": "fizri-pravilnik-radovi-2023",
+      "sourcePage": "Pravilnik, cl. 8",
+      "scored": true
+    },
+    {
+      "id": "fizri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizri/fizri.pdf",
+        "lokator": "Pravilnik, cl. 8"
+      },
+      "ruleId": "fizri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30 stranica. Preporuča se da diplomski rad ima najviše 100 stranica. Glavni tekst mora imati veličinu slova 12 i širinu proreda 1,5 normalnih proreda.",
+      "sourceId": "fizri-pravilnik-radovi-2023",
+      "sourcePage": "Pravilnik, cl. 8",
+      "scored": true
+    },
+    {
+      "id": "fizri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 30 str.)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizri/fizri.pdf",
+        "lokator": "Pravilnik, cl. 8"
+      },
+      "ruleId": "fizri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 30 str.)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30 stranica. Preporuča se da diplomski rad ima najviše 100 stranica. Glavni tekst mora imati veličinu slova 12 i širinu proreda 1,5 normalnih proreda.",
+      "sourceId": "fizri-pravilnik-radovi-2023",
+      "sourcePage": "Pravilnik, cl. 8",
+      "scored": true
+    }
+  ]
+}

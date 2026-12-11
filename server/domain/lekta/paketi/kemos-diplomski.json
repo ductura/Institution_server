@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "kemos",
+  "profil": "kemos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "kemos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kemos/drafts/kemos-diplomski.json",
+      "sha256": "8ef944055209dfa06078285e24856d322f27a640882d5d99d5136100031d973c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/kemos/kemos-upute-radovi-2024.pdf",
+      "sha256": "c4e0f565e1303f7beeae1e5ec75a0c787045071266716209a109288368baeddf",
+      "sourceId": "kemos-upute-radovi-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kemos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kemos/kemos-upute-radovi-2024.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kemos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cjelokupni se tekst piše na A4 papiru (210x297 mm) s 1,5 proredom. Svi dijelovi teksta pišu se slovima Times New Roman, veličina slova 12 pt. Poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "kemos-upute-radovi-2024",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kemos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kemos/kemos-upute-radovi-2024.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kemos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cjelokupni se tekst piše na A4 papiru (210x297 mm) s 1,5 proredom. Svi dijelovi teksta pišu se slovima Times New Roman, veličina slova 12 pt. Poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "kemos-upute-radovi-2024",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kemos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kemos/kemos-upute-radovi-2024.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kemos-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cjelokupni se tekst piše na A4 papiru (210x297 mm) s 1,5 proredom. Svi dijelovi teksta pišu se slovima Times New Roman, veličina slova 12 pt. Poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "kemos-upute-radovi-2024",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kemos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kemos/kemos-upute-radovi-2024.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kemos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cjelokupni se tekst piše na A4 papiru (210x297 mm) s 1,5 proredom. Svi dijelovi teksta pišu se slovima Times New Roman, veličina slova 12 pt. Poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "kemos-upute-radovi-2024",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "kemos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kemos/kemos-upute-radovi-2024.pdf",
+        "lokator": "Upute, oblikovanje teksta"
+      },
+      "ruleId": "kemos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cjelokupni se tekst piše na A4 papiru (210x297 mm) s 1,5 proredom. Svi dijelovi teksta pišu se slovima Times New Roman, veličina slova 12 pt. Poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "kemos-upute-radovi-2024",
+      "sourcePage": "Upute, oblikovanje teksta",
+      "scored": true
+    }
+  ]
+}

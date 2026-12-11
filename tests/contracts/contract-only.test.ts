@@ -37,12 +37,14 @@ import {
   createTeacherSubmissionDetailRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
+  createOpsBackupsRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
@@ -120,6 +122,7 @@ import {
   createFormatRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createSourceNotebookRoutesFor,
+  createSourceAnnotationRoutesFor,
   createWorkVersionRouteFor,
   createWorkCompareRouteFor,
   createAcknowledgmentRouteFor,
@@ -385,7 +388,12 @@ const SRV_V16_TEMA = [
   "work.thesis-topic-decision.post",
 ];
 const SRV_V16_POVJERENSTVO = ["work.thesis-committee.get", "work.thesis-committee.put"];
-const SRV_V16_POPIS = ["institution.thesis-overview.get"];
+const SRV_V16_POPIS = [
+  // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
+  "institution.thesis-report.get",
+  "institution.thesis-report-csv.get",
+  "institution.thesis-overview.get",
+];
 // The teacher contracts of SRV-27 (Ductus#2028 c.7009405737): contract now,
 // handlers in SRV-29, SRV-30 and SRV-31.
 const SRV_27 = [
@@ -665,6 +673,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createInstitutionUsageMetricsRouteFor(NO_ACTOR).contract.id],
   },
   {
+    call: "createMentorWorkloadRouteFor(databases.main)",
+    ids: ["institution.mentor-workload.get"],
+    routes: () => [createMentorWorkloadRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     call: "createInstitutionUsageRouteFor(databases.main)",
     ids: ["ops.institution-usage.get"],
     routes: () => [createInstitutionUsageRouteFor(NO_ACTOR).contract.id],
@@ -708,6 +721,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
         { serverVersion: "0.0.0", release: { tag: null, commit: null, builtAt: null } },
       ).contract.id,
     ],
+  },
+  {
+    call: "createOpsBackupsRouteFor(databases.main, process.env)",
+    ids: ["ops.backups.get"],
+    routes: () => [createOpsBackupsRouteFor({ actorReader: NO_READER }, {}).contract.id],
   },
   {
     call: "createRetentionRouteFor(databases.main)",
@@ -1212,6 +1230,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createSourceNotebookRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "createSourceAnnotationRoutesFor(databases.main)",
+    ids: [
+      "work.source-annotations.get",
+      "work.source-annotations.post",
+      "work.source-annotations.patch",
+      "work.source-annotations.delete",
+    ],
+    routes: () => createSourceAnnotationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "createWorkVersionRouteFor(databases.main, evidenceDeps)",
     ids: ["work.version.get"],
     routes: () => [
@@ -1562,6 +1590,7 @@ describe("routes the entry point mounts itself", () => {
       "analysis.runs.post",
       "ops.pilot-metrics.get",
       "institution.usage-metrics.get",
+      "institution.mentor-workload.get",
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
@@ -1574,6 +1603,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-action-log.get",
       "student.action-log.get",
       "ops.status.get",
+      "ops.backups.get",
       "institution.retention.get",
       "work.access.get",
       ...TEACHER_ROSTER_ROUTES,
@@ -1748,6 +1778,10 @@ describe("routes the entry point mounts itself", () => {
       "work.source-notes.post",
       "work.source-notes.patch",
       "work.source-notes.delete",
+      "work.source-annotations.get",
+      "work.source-annotations.post",
+      "work.source-annotations.patch",
+      "work.source-annotations.delete",
       "work.version.get",
       "work.compare.get",
       "institution.acknowledgment.post",

@@ -1,0 +1,135 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "zvu",
+  "profil": "zvu-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "zvu",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/zvu/drafts/zvu-specijalisticki.json",
+      "sha256": "d304246aff27003360b0dec1ef24dae60ffb41b0ee0121f5f053cc9d0221f5ac"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+      "sha256": "4f171b8ed92a9f80fe5400ba81e1f5797aa494317fd635f25ce611243c29dcea",
+      "sourceId": "zvu-pravilnik-zavrsni-2015"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "zvu-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 4."
+      },
+      "ruleId": "zvu-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 4.",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 4."
+      },
+      "ruleId": "zvu-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 4.",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 4."
+      },
+      "ruleId": "zvu-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 4.",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 4."
+      },
+      "ruleId": "zvu-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 4.",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (25-50 str.)",
+      "vrijednost": {
+        "min": 25,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 4."
+      },
+      "ruleId": "zvu-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (25-50 str.)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 4.",
+      "scored": true
+    }
+  ]
+}

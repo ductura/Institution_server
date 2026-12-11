@@ -1,0 +1,71 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/veleri.json",
+      "sha256": "44b180f2504381afb6be8b1d697ab2e66bb63da16acafd808379ab66cfd63e85"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "veleri",
+  "fakultet": "veleri",
+  "stil": "veleri",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Autor-godina (službene upute Veleučilišta u Rijeci)",
+  "sourceId": "veleri-upute-formalni-izgled",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": 3,
+    "etAlKeep": 1,
+    "etAlJoiner": " ",
+    "etAlText": "et al."
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title}[[, {volume}]], {publisher}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, {container}, {publisher}, {place}, {year}.[[, str. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "container", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {title}, {container}[[, vol. {volume}]][[, {year}.]][[, br. {issue}]][[, str. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "container", "year", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}, {title}, {container}[[, vol. {volume}]][[, {year}.]][[, br. {issue}.]], Dostupno na: {url} ({accessed})",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({container}, {issue}[[; u daljnjem tekstu: {institution}]]).",
+      "obaveznaPolja": ["title", "container", "issue"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/veleri.json"
+}

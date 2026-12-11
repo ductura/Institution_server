@@ -1,0 +1,217 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-biologija-graduate",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pmf-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf-biologija-graduate.json",
+      "sha256": "d63e79c342b331bff19efa5aa7d4ada476f06bd821874b50ddec85518ccff079"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+      "sha256": "ee15276e21d30ee18c921eed75a144a111a51e913f411047b7d122ab67bbc641",
+      "sourceId": "pmf-biol-upute-diplomski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-biologija-graduate--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Predaja i oblikovanje diplomskog rada"
+      },
+      "ruleId": "pmf-biologija-graduate--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format tiska diplomskih radova je A4 (210 X 297 mm), prored 1,5 i margine 2,5 cm sa svake strane.",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Predaja i oblikovanje diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Predaja i oblikovanje diplomskog rada"
+      },
+      "ruleId": "pmf-biologija-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format tiska diplomskih radova je A4 (210 X 297 mm), prored 1,5 i margine 2,5 cm sa svake strane.",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Predaja i oblikovanje diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Predaja i oblikovanje diplomskog rada"
+      },
+      "ruleId": "pmf-biologija-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format tiska diplomskih radova je A4 (210 X 297 mm), prored 1,5 i margine 2,5 cm sa svake strane.",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Predaja i oblikovanje diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [11, 12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Predaja i oblikovanje diplomskog rada"
+      },
+      "ruleId": "pmf-biologija-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Velicina slova u tekstu treba biti 11 ili 12 pt.",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Predaja i oblikovanje diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada, 7) Sadrzaj"
+      },
+      "ruleId": "pmf-biologija-graduate--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica zapocinje na prvoj stranici Uvoda diplomskog rada, a numeriraju se sve",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada, 7) Sadrzaj",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 30,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Predaja i oblikovanje diplomskog rada"
+      },
+      "ruleId": "pmf-biologija-graduate--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad treba sadrzavati najmanje 30 i najvise 80 numeriranih stranica.",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Predaja i oblikovanje diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj (decimalna numeracija)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada, 7) Sadrzaj"
+      },
+      "ruleId": "pmf-biologija-graduate--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj (decimalna numeracija)",
+      "category": "structure",
+      "quote": "Preporuca se decimalna numeracija poglavlja i odlomaka u poglavljima",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada, 7) Sadrzaj"
+    },
+    {
+      "id": "pmf-biologija-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (autor-godina)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada, 16) Literatura"
+      },
+      "ruleId": "pmf-biologija-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (autor-godina)",
+      "category": "citation",
+      "quote": "ne navode numericki, ve prezimenom/prezimenima autora i godinom",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada, 16) Literatura"
+    },
+    {
+      "id": "pmf-biologija-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada",
+      "vrijednost": [
+        "uvod",
+        "materijal i metode",
+        "rezultati",
+        "rasprava",
+        "zakljucak",
+        "literatura",
+        "zivotopis"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada"
+      },
+      "ruleId": "pmf-biologija-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi diplomskog rada",
+      "category": "structure",
+      "quote": "Diplomski rad mora sadrzavati sljedee dijelove:",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada"
+    }
+  ]
+}

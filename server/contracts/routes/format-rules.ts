@@ -58,6 +58,20 @@ const FacultyRules = closed({
     Type.String({ minLength: 1, maxLength: 40, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
     Type.Null(),
   ]),
+  /** The id of the faculty's title-page template (Lekta); null when it has none or none is unique. */
+  titlePageTemplateId: Type.Optional(
+    Type.Union([
+      Type.String({ minLength: 1, maxLength: 120, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
+      Type.Null(),
+    ]),
+  ),
+  /** The id of the faculty's declaration of authorship (Lekta); null as above. */
+  declarationId: Type.Optional(
+    Type.Union([
+      Type.String({ minLength: 1, maxLength: 120, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
+      Type.Null(),
+    ]),
+  ),
   /** Every rule of the package, verified or not, in the package's order. */
   rules: Type.Array(FacultyRule, { maxItems: FACULTY_RULES_MAX }),
 });

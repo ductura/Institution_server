@@ -50,6 +50,11 @@ export {
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
+export {
+  SourceAnnotation,
+  SourceAnnotations,
+  sourceAnnotationRoutes,
+} from "./source-annotations.ts";
 export { SourceProof, sourceProofsRoutes } from "./source-proofs.ts";
 export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
@@ -219,7 +224,11 @@ export {
 export {
   THESIS_OVERVIEW_DEFAULT_LIMIT,
   THESIS_OVERVIEW_MAX_LIMIT,
+  THESIS_REPORT_MIN_GROUP,
+  THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  institutionThesisReportCsvGet,
+  institutionThesisReportGet,
   thesisOverviewRoutes,
 } from "./thesis-overview.ts";
 export { settingsRoutes } from "./settings.ts";
@@ -268,7 +277,7 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsStatus } from "./platform.ts";
+export { opsBackupsGet, opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
 export { consultationRecordsRoutes } from "./consultation-records.ts";
@@ -413,6 +422,12 @@ export {
   USAGE_STUDENT_STEPS,
   USAGE_TEACHER_STEPS,
 } from "./pilot-metrics.ts";
+export {
+  InstitutionMentorWorkload,
+  institutionMentorWorkloadGet,
+  MENTOR_WORKLOAD_MAX_MENTORS,
+  MentorWorkloadRow,
+} from "./mentor-workload.ts";
 export {
   institutionSessionsLiveGet,
   LiveSession,

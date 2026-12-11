@@ -1,0 +1,123 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "pravo-final",
+  "fakultet": "pravo",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Pravni fakultet: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.pravo.unizg.hr/wp-content/uploads/2024/05/Upute-za-oblikovanje-i-uredenje-teksta-i-navodenje-izvora_diplomski_zavrsni_rad.pdf",
+  "sourcePage": 2,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Sveučilište",
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Fakultet",
+      "fixedText": "PRAVNI FAKULTET"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Katedra"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "worktype",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Vrsta rada"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 20,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mentor"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 5,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mjesto i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+      "sha256": "1917a74d113d9b60dd5873958406be1317447ab55736df6d238b0253c1fb5959",
+      "sourceId": "pravo-upute-oblikovanje-2024"
+    }
+  ],
+  "lokator": "pravo-final"
+}

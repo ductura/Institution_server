@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "alu-graduate",
+  "izjavaId": "alu-official",
   "izvori": [
     {
       "datoteka": "data/profiles/alu/drafts/alu.json",
-      "sha256": "59ca440a58e23e9b54e7179a482634c0a07de122a6808c119e76dba60326a9ed"
+      "sha256": "ffc495a9d0077b34eb59c6931aaceb6e5f1872ee202105f1bed59d3fb917d07d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
@@ -76,7 +83,7 @@
       "opis": "Opseg pisanog obrazlozenja (kartice)",
       "vrijednost": {
         "min": 5,
-        "max": 25
+        "max": 15
       },
       "status": "nepotvrdeno",
       "izvor": {

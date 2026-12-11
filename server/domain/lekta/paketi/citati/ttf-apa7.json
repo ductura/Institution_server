@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/ttf-apa7.json",
+      "sha256": "4fc6ee4b9c9101d6483b4d9c7f54462f3a60f63d4f24e675f2ed7831feb07182"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "ttf-apa7",
+  "fakultet": "ttf",
+  "stil": "apa7",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "APA (7. izdanje) (službene upute TTF)",
+  "sourceId": "ttf-upute-zavrsni-diplomski",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/ttf-apa7.json"
+}

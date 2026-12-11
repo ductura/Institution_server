@@ -1,0 +1,213 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "logri",
+  "profil": "logri-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/logri/drafts/logri-seminarski.json",
+      "sha256": "c1a25b10c39cd3fb0945c1c34ef3c1ded40931333007286e15c5213136078e2c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+      "sha256": "bc87c88089a2b3c0a1f687ef9f6c56e9685a3c1225a82f44d29c730547f099a0",
+      "sourceId": "logri-smjernice-radovi"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "logri-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (preporuka, primjeri)",
+      "vrijednost": ["Arial", "Calibri", "Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "font"
+      },
+      "ruleId": "logri-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova (preporuka, primjeri)",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "FONT: preporuča se upotreba fonta koji podržava znakove hrvatske latinice (npr. Arial, Calibri, Times New Roman)",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "logri-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "logri-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "VELIČINA FONTA: 12",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "logri-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "logri-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "PRORED: 1,5 pt",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "logri-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "logri-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "MARGINE: Normalne (2.5 cm vrh, 2.5 cm dno, 2.5 cm lijevo i 2.5 cm desno)",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "logri-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "logri-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "PORAVNANJE TEKSTA: obostrano",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "logri-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica (dolje desno)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "logri-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica (dolje desno)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "NUMERIRANJE: dolje desno (naslovna stranica se ne numerira)",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "logri-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi seminarskog rada (u pravilu)",
+      "vrijednost": [
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "razrada",
+          "label": "Razrada teme",
+          "terms": ["Razrada teme", "Razrada"]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": ["Zaključak", "Zaključci"]
+        },
+        {
+          "key": "refs",
+          "label": "Literatura",
+          "terms": ["Literatura"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "logri-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi seminarskog rada (u pravilu)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "studentski seminarski radovi u pravilu se sastoje od: Uvoda, Razrade teme (nekoliko potpoglavlja), Zaključka i Literature",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "logri-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA, preporuka)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "logri-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA, preporuka)",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Prilikom navođenja literature preporuča se koristiti APA standard/stil za citiranje, parafraziranje i popisivanje literature i izvora",
+      "sourceId": "logri-smjernice-radovi",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    }
+  ]
+}

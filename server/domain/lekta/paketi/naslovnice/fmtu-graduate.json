@@ -1,0 +1,93 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fmtu-graduate",
+  "fakultet": "fmtu",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Fakultet za menadzment u turizmu i ugostiteljstvu, Opatija: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://fthm.uniri.hr/wp-content/uploads/2025/11/5-Upute-za-diplomski-rad-2025-1.pdf",
+  "sourcePage": 16,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Naziv i sjediste sveucilista"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Naziv i sjediste fakulteta"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Smjer studija"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "label": "Naslov pisanog rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Vrsta pisanog rada",
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Mentor (ime i prezime, akademska titula i zvanje)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Student (ime i prezime)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 5,
+      "label": "Mjesto sjedista fakulteta, mjesec i godina izrade rada"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+      "sha256": "6d4e6bae73986a31b758e0c5e71a907228fddc2eedca77f74b369f9d9169cc2c",
+      "sourceId": "fmtu-upute-diplomski-2025"
+    }
+  ],
+  "lokator": "fmtu-graduate"
+}

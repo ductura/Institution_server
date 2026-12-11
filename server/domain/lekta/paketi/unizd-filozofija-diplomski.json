@@ -1,0 +1,81 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-filozofija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-filozofija-diplomski.json",
+      "sha256": "d58478b7fbc5cff43640137de24581ce059e9f2f6e61dcec4235d22544d1e99d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-diplomski.html",
+      "sha256": "ca5c558bd06b2a76f47a11b04f62a8b75b22781e85e1c7e2443c8c80a13ab0c8",
+      "sourceId": "unizd-filozofija-preporuke-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-filozofija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-diplomski.html",
+        "lokator": "Preporuke Strucnog vijeca (diplomski)"
+      },
+      "ruleId": "unizd-filozofija-diplomski--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Preporuke Strucnog vijeca Odjela za filozofiju o izgledu i opsegu zavrsnog rada: font Times New Roman, velicina 12 (sazeci/fusnote 10), prored 1,5.",
+      "sourceId": "unizd-filozofija-preporuke-diplomski",
+      "sourcePage": "Preporuke Strucnog vijeca (diplomski)"
+    },
+    {
+      "id": "unizd-filozofija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-diplomski.html",
+        "lokator": "Preporuke Strucnog vijeca (diplomski)"
+      },
+      "ruleId": "unizd-filozofija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Preporuke Strucnog vijeca Odjela za filozofiju o izgledu i opsegu zavrsnog rada: font Times New Roman, velicina 12 (sazeci/fusnote 10), prored 1,5.",
+      "sourceId": "unizd-filozofija-preporuke-diplomski",
+      "sourcePage": "Preporuke Strucnog vijeca (diplomski)"
+    },
+    {
+      "id": "unizd-filozofija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-diplomski.html",
+        "lokator": "Preporuke Strucnog vijeca (diplomski)"
+      },
+      "ruleId": "unizd-filozofija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Preporuke Strucnog vijeca Odjela za filozofiju o izgledu i opsegu zavrsnog rada: font Times New Roman, velicina 12 (sazeci/fusnote 10), prored 1,5.",
+      "sourceId": "unizd-filozofija-preporuke-diplomski",
+      "sourcePage": "Preporuke Strucnog vijeca (diplomski)"
+    }
+  ]
+}

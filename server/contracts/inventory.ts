@@ -220,6 +220,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST", "PATCH", "DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063426191",
   },
+  // SRV-PDF-CITAC (graditelj c.7627669847, nalog c.7627894403): the student's
+  // annotations on the PDF of a source; no Ductus route.
+  "app/api/works/[id]/sources/[sourceId]/annotations/route.ts": {
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
   "app/api/notifications/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063562265",
@@ -492,6 +498,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7598044548",
   },
+  // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
+  "app/api/student/assignments/[assignmentId]/sources/[sourceId]/existence/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627244190",
+  },
   "app/api/student/assignments/[assignmentId]/sources/[sourceId]/route.ts": {
     methods: ["PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7037456743",
@@ -706,6 +717,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/thesis-overview/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7177488643",
+  },
+  // NF-A-IZVJESCE-DEKANAT-SRV: counts per group for the dean's office, JSON and CSV, read only.
+  "app/api/institution/thesis-overview/report/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7605997169",
+  },
+  "app/api/institution/thesis-overview/report/csv/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7605997169",
   },
   "app/api/works/[documentId]/assistant-match/explanation/route.ts": {
     methods: ["POST"],
@@ -1046,6 +1066,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7621833759",
   },
+  // SRV-MENTOR-OPTEREC (owner 11. 12. 2026.): the mentor workload for the
+  // administrator; no Ductus route.
+  "app/api/institution/mentor-workload/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7628078878",
+  },
   // NF-O-POTROSNJA-SRV (orchestrator 6. 12. 2026.): the usage of one
   // institution per month for the operator; no Ductus route.
   "app/api/ops/institutions/[institutionSlug]/usage/route.ts": {
@@ -1095,6 +1121,12 @@ export const SERVER_SOURCES: Readonly<
   "app/api/ops/status/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584925065",
+  },
+  // NF-O-KOPIJE-SRV (Ductus#2071): the operator's read of the backups; no
+  // Ductus route.
+  "app/api/ops/backups/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7628079958",
   },
   // SRV-1406: the versioned rules of the institution; no Ductus route.
   "app/api/institution/config/route.ts": {
@@ -1497,6 +1529,17 @@ export const SERVER_SOURCES: Readonly<
   "app/api/cloud-imports/[provider]/disconnect/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // PROC-DRIVE-SRV (Ustav C-14 izvor 2; Ductus#2064 c.7589215915): the chosen versions of one cloud file become milestone versions; Ductus has no such route.
+  "app/api/works/[documentId]/cloud-imports/[provider]/milestones/[milestoneId]/versions/route.ts":
+    {
+      methods: ["POST"],
+      source: "danielrisavi77-create/Ductus#2064:issuecomment-7589215915",
+    },
+  // PROC-DRIVE-SRV (Ductus#2064 c.7589215915): the provider and its time beside an imported milestone version; Ductus has no such route.
+  "app/api/works/[documentId]/milestone-versions/[versionId]/cloud-source/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7589215915",
   },
   "app/api/student/assignments/[assignmentId]/attachments/route.ts": {
     methods: ["POST"],

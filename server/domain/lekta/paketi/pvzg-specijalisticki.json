@@ -1,0 +1,174 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pvzg",
+  "profil": "pvzg-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pvzg",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pvzg/drafts/pvzg-specijalisticki.json",
+      "sha256": "48a4c89c1a6c8fef527d0d59dd9820a2eb26f94831f1d8bb09eee0c935920225"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+      "sha256": "c91b7f2873513a6bbdc1c53433fc72d1cb48ceedae154fd9409d10ac970b54e8",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pvzg-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
+      },
+      "ruleId": "pvzg-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na papiru A 4 formata, a tekst se piše u fontu Times New Roman, veličine 12 s jednim i pol (1,5) redom razmaka, poravnan s obje strane s marginama od 30 mm gore, dolje i lijevo te 20 mm desno, bez oblikovanja zaglavlja i podnožja rada.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Članak 18. (Tehnicko uredivanje teksta)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
+      },
+      "ruleId": "pvzg-specijalisticki--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na papiru A 4 formata, a tekst se piše u fontu Times New Roman, veličine 12 s jednim i pol (1,5) redom razmaka, poravnan s obje strane s marginama od 30 mm gore, dolje i lijevo te 20 mm desno, bez oblikovanja zaglavlja i podnožja rada.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Članak 18. (Tehnicko uredivanje teksta)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
+      },
+      "ruleId": "pvzg-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na papiru A 4 formata, a tekst se piše u fontu Times New Roman, veličine 12 s jednim i pol (1,5) redom razmaka, poravnan s obje strane s marginama od 30 mm gore, dolje i lijevo te 20 mm desno, bez oblikovanja zaglavlja i podnožja rada.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Članak 18. (Tehnicko uredivanje teksta)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
+      },
+      "ruleId": "pvzg-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na papiru A 4 formata, a tekst se piše u fontu Times New Roman, veličine 12 s jednim i pol (1,5) redom razmaka, poravnan s obje strane s marginama od 30 mm gore, dolje i lijevo te 20 mm desno, bez oblikovanja zaglavlja i podnožja rada.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Članak 18. (Tehnicko uredivanje teksta)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
+      },
+      "ruleId": "pvzg-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na papiru A 4 formata, a tekst se piše u fontu Times New Roman, veličine 12 s jednim i pol (1,5) redom razmaka, poravnan s obje strane s marginama od 30 mm gore, dolje i lijevo te 20 mm desno, bez oblikovanja zaglavlja i podnožja rada.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Članak 18. (Tehnicko uredivanje teksta)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 2,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
+      },
+      "ruleId": "pvzg-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se na papiru A 4 formata, a tekst se piše u fontu Times New Roman, veličine 12 s jednim i pol (1,5) redom razmaka, poravnan s obje strane s marginama od 30 mm gore, dolje i lijevo te 20 mm desno, bez oblikovanja zaglavlja i podnožja rada.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Članak 18. (Tehnicko uredivanje teksta)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 40 str.)",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Članak 10. (Opseg)"
+      },
+      "ruleId": "pvzg-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 40 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog rada na specijalističkim diplomskim stručnim studijima treba imati najmanje četrdeset (40) stranica u koje se ne ubrajaju naslovnica, sadržaj i popis literature.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Članak 10. (Opseg)",
+      "scored": true
+    }
+  ]
+}

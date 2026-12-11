@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fzsri",
+  "profil": "fzsri-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fzsri-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fzsri/drafts/fzsri-zavrsni.json",
+      "sha256": "b55e12b463d6e8964959390e751daa5a5e75798177f2d45f7b549fbcd7eec8cf"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fzsri/fzsri.pdf",
+      "sha256": "2bd0bf7a29cecd9496e461f0b8f4fcd08190d82fae90bdbc787bf8cfc9a20f1d",
+      "sourceId": "fzsri-upute-radovi-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fzsri-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
+      },
+      "ruleId": "fzsri-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "- završni ili diplomski rad treba biti oblikovan na papiru standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; - tekst je potrebno pisati s obostranim poravnanjem, prored 1,5; - za ispis treba rabiti pismo veličine 12 tipografskih točaka, slova Calibri, Times New Roman ili Arial, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "fzsri-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
+      },
+      "ruleId": "fzsri-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "- završni ili diplomski rad treba biti oblikovan na papiru standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; - tekst je potrebno pisati s obostranim poravnanjem, prored 1,5; - za ispis treba rabiti pismo veličine 12 tipografskih točaka, slova Calibri, Times New Roman ili Arial, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "fzsri-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
+      },
+      "ruleId": "fzsri-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "- završni ili diplomski rad treba biti oblikovan na papiru standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; - tekst je potrebno pisati s obostranim poravnanjem, prored 1,5; - za ispis treba rabiti pismo veličine 12 tipografskih točaka, slova Calibri, Times New Roman ili Arial, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "fzsri-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
+      },
+      "ruleId": "fzsri-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "- završni ili diplomski rad treba biti oblikovan na papiru standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; - tekst je potrebno pisati s obostranim poravnanjem, prored 1,5; - za ispis treba rabiti pismo veličine 12 tipografskih točaka, slova Calibri, Times New Roman ili Arial, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "fzsri-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
+      },
+      "ruleId": "fzsri-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "- završni ili diplomski rad treba biti oblikovan na papiru standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; - tekst je potrebno pisati s obostranim poravnanjem, prored 1,5; - za ispis treba rabiti pismo veličine 12 tipografskih točaka, slova Calibri, Times New Roman ili Arial, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "fzsri-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (Calibri/TNR/Arial)",
+      "vrijednost": ["Calibri", "Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
+      },
+      "ruleId": "fzsri-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova (Calibri/TNR/Arial)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "- završni ili diplomski rad treba biti oblikovan na papiru standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; - tekst je potrebno pisati s obostranim poravnanjem, prored 1,5; - za ispis treba rabiti pismo veličine 12 tipografskih točaka, slova Calibri, Times New Roman ili Arial, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)",
+      "scored": true
+    }
+  ]
+}

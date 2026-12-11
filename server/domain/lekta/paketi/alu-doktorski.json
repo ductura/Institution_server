@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "alu-doctoral",
+  "izjavaId": "alu-official",
   "izvori": [
     {
       "datoteka": "data/profiles/alu/drafts/alu-doktorski.json",
       "sha256": "654ba107d0cf881e15a688de42d1d50afc0aae158e0ac1c0e90bf46a029f5fc2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.pdf",

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efos",
   "profil": "efos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efos-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efos/drafts/efos-diplomski.json",
       "sha256": "7c9c29d245ec9f47655ff0e196700f25598bc552a207c32abf59c3226eeb8cdb"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",

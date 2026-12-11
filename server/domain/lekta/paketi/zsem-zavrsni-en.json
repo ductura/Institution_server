@@ -1,0 +1,149 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "zsem",
+  "profil": "zsem-zavrsni-en",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/zsem/drafts/zsem-zavrsni-en.json",
+      "sha256": "78db5df02b03af2ae238d1bcf17ff2d05390f19ba691b8db09e4aa81b8f25d35"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+      "sha256": "0c254d268e6ce707d176f8e0aa871d95a2d98df86d6773c292879aeb96a2167b",
+      "sourceId": "zsem-pravilnik-zavrsni-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "zsem-zavrsni-en--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)"
+      },
+      "ruleId": "zsem-zavrsni-en--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan na racunalu u formatu A4 u pravilu na ne manje od 30 stranica sadrzaja. Prilikom pisanja koristi se font Times New Roman, size 12, obostrano poravnavanje teksta, razmak izmeu redova 1,5pt, uvlaka za prvi red odlomka 1,27pt, razmak izmeu pojedinog odlomka 6pt.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "zsem-zavrsni-en--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)"
+      },
+      "ruleId": "zsem-zavrsni-en--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan na racunalu u formatu A4 u pravilu na ne manje od 30 stranica sadrzaja. Prilikom pisanja koristi se font Times New Roman, size 12, obostrano poravnavanje teksta, razmak izmeu redova 1,5pt, uvlaka za prvi red odlomka 1,27pt, razmak izmeu pojedinog odlomka 6pt.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "zsem-zavrsni-en--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)"
+      },
+      "ruleId": "zsem-zavrsni-en--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan na racunalu u formatu A4 u pravilu na ne manje od 30 stranica sadrzaja. Prilikom pisanja koristi se font Times New Roman, size 12, obostrano poravnavanje teksta, razmak izmeu redova 1,5pt, uvlaka za prvi red odlomka 1,27pt, razmak izmeu pojedinog odlomka 6pt.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "zsem-zavrsni-en--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)"
+      },
+      "ruleId": "zsem-zavrsni-en--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan na racunalu u formatu A4 u pravilu na ne manje od 30 stranica sadrzaja. Prilikom pisanja koristi se font Times New Roman, size 12, obostrano poravnavanje teksta, razmak izmeu redova 1,5pt, uvlaka za prvi red odlomka 1,27pt, razmak izmeu pojedinog odlomka 6pt.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "zsem-zavrsni-en--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)"
+      },
+      "ruleId": "zsem-zavrsni-en--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan na racunalu u formatu A4 u pravilu na ne manje od 30 stranica sadrzaja. Prilikom pisanja koristi se font Times New Roman, size 12, obostrano poravnavanje teksta, razmak izmeu redova 1,5pt, uvlaka za prvi red odlomka 1,27pt, razmak izmeu pojedinog odlomka 6pt.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "zsem-zavrsni-en--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 30 str.)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)"
+      },
+      "ruleId": "zsem-zavrsni-en--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 30 str.)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Zavrsni rad treba biti napisan na racunalu u formatu A4 u pravilu na ne manje od 30 stranica sadrzaja. Prilikom pisanja koristi se font Times New Roman, size 12, obostrano poravnavanje teksta, razmak izmeu redova 1,5pt, uvlaka za prvi red odlomka 1,27pt, razmak izmeu pojedinog odlomka 6pt.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
+      "scored": true
+    }
+  ]
+}

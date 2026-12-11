@@ -1,0 +1,203 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-psihologija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-psihologija-diplomski.json",
+      "sha256": "dc27073e48756ab5aec4363eed0f84bcb4792e6af9ee2dc68833693d28e80374"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+      "sha256": "e65363cbefec01e79e410e053d952e8856b4c739559f0e7954a5037c1e2c204d",
+      "sourceId": "ffri-psihologija-brosura-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-psihologija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tehnicku opremu diplomskog rada potrebno je izvesti sukladno Clanku 11. Pravilnika: format A4, font Times New Roman 12pt (fusnote 10pt), prored 1,5, obostrano poravnanje. [Margine NAMJERNO izostavljene - izvor si proturjeci: str.10 kaze 3cm lijevo/gore/dolje + 2cm desno, str.11 S6.6 kaze 2,5cm opcenito.]",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 9 (temeljem Clanka 11 Pravilnika)",
+      "scored": true
+    },
+    {
+      "id": "ffri-psihologija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblikovanje teksta u cijelom diplomskom radu mora biti veličine 12 pt (fusnote 10 pt) te u vrsti Times New Roman, obostrano poravnano, s marginama od 2,5 cm.",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 9 (temeljem Clanka 11 Pravilnika)",
+      "scored": true
+    },
+    {
+      "id": "ffri-psihologija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Razmak se u tipkanju provodi proredom 1,5.",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 9 (temeljem Clanka 11 Pravilnika)",
+      "scored": true
+    },
+    {
+      "id": "ffri-psihologija-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tehnicku opremu diplomskog rada potrebno je izvesti sukladno Clanku 11. Pravilnika: format A4, font Times New Roman 12pt (fusnote 10pt), prored 1,5, obostrano poravnanje. [Margine NAMJERNO izostavljene - izvor si proturjeci: str.10 kaze 3cm lijevo/gore/dolje + 2cm desno, str.11 S6.6 kaze 2,5cm opcenito.]",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 9 (temeljem Clanka 11 Pravilnika)",
+      "scored": true
+    },
+    {
+      "id": "ffri-psihologija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tehnicku opremu diplomskog rada potrebno je izvesti sukladno Clanku 11. Pravilnika: format A4, font Times New Roman 12pt (fusnote 10pt), prored 1,5, obostrano poravnanje. [Margine NAMJERNO izostavljene - izvor si proturjeci: str.10 kaze 3cm lijevo/gore/dolje + 2cm desno, str.11 S6.6 kaze 2,5cm opcenito.]",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 9 (temeljem Clanka 11 Pravilnika)",
+      "scored": true
+    },
+    {
+      "id": "ffri-psihologija-diplomski--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada (odjeljak 6.3)",
+      "vrijednost": {
+        "order": ["originality-statement", "summary-hr", "appendices"],
+        "labels": {
+          "originality-statement": "Izjava o autorstvu, vlastoručno potpisana",
+          "summary-hr": "Sažetak s ključnim riječima",
+          "appendices": "Prilozi"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 10 (odjeljak 6.3 Dijelovi rada)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Obvezni dijelovi diplomskog rada (odjeljak 6.3)",
+      "category": "structure",
+      "quote": "6.3. Dijelovi rada su ovim redom: ▪ Izjava o autorstvu, vlastoručno potpisana (Prilog 3.) ▪ Sadržaj ▪ Sažetak s ključnim riječima na hrvatskome jeziku te naslov diplomskog rada i sažetak s ključnim riječima na engleskome jeziku, ▪ Predgovor (ako postoji) ▪ Tekst rada (uvod, glavni dio, zaključak) ▪ Literatura ▪ Prilozi (ako ih ima",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 10 (odjeljak 6.3 Dijelovi rada)",
+      "scored": false
+    },
+    {
+      "id": "ffri-psihologija-diplomski--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (bez broja do Uvoda, arapski od Uvoda)",
+      "vrijednost": {
+        "frontMatter": {
+          "numbering": "none",
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 11 (odjeljak 6.4 Numeriranje stranica)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica (bez broja do Uvoda, arapski od Uvoda)",
+      "category": "format",
+      "quote": "6.4. Numeriranje stranica ide od prve stranice UVODA do zadnje stranice teksta diplomskog rada. Brojevi stranica pišu se arapskim brojkama, u desnom podnožju stranice. Prilozi dobivaju svoju numeraciju.",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 11 (odjeljak 6.4 Numeriranje stranica)",
+      "scored": false
+    },
+    {
+      "id": "ffri-psihologija-diplomski--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Citiranje prema APA standardu, biljeske uz obveznu stranicu",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 10 (odjeljak 6.3.5 Literatura)"
+      },
+      "ruleId": "ffri-psihologija-diplomski--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Citiranje prema APA standardu, biljeske uz obveznu stranicu",
+      "category": "citation",
+      "quote": "6.3.5. Literatura korištena u radu stavlja se na kraju i popisuje u skladu sa standardom navođenja literature u znanstvenim radovima (vidi APA priručnik i časopis Psihologijske teme). Na isti način pišu se i bilješke ispod teksta. Bilješke obavezno moraju imati naznačenu stranicu na koju se autor u tekstu poziva.",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 10 (odjeljak 6.3.5 Literatura)",
+      "scored": false
+    }
+  ]
+}

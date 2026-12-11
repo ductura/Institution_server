@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "veleknin",
+  "profil": "veleknin-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "veleknin-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/veleknin/drafts/veleknin-diplomski.json",
+      "sha256": "808c8db780a5581a76504ca947cce03a41f42eec7487cd3f4cb1b31c5c989eb9"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/veleknin/veleknin-upute-diplomski.doc",
+      "sha256": "48bc6464d66af61463fe93c5e65d16d0979d4afe7201af49e18a734d8c48d05c",
+      "sourceId": "veleknin-upute-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "veleknin-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin-upute-diplomski.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "veleknin-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise velicinom slova 12 pt, prored 1,5. Font Times New Roman. Margine rada trebaju iznositi 2,5 cm. Tekst s obostranim poravnanjem (\"Justify\"). Student/studentica treba koristiti najmanje 15 bibliografskih jedinica.",
+      "sourceId": "veleknin-upute-diplomski",
+      "sourcePage": "Upute, opci dio",
+      "scored": true
+    },
+    {
+      "id": "veleknin-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin-upute-diplomski.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "veleknin-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise velicinom slova 12 pt, prored 1,5. Font Times New Roman. Margine rada trebaju iznositi 2,5 cm. Tekst s obostranim poravnanjem (\"Justify\"). Student/studentica treba koristiti najmanje 15 bibliografskih jedinica.",
+      "sourceId": "veleknin-upute-diplomski",
+      "sourcePage": "Upute, opci dio",
+      "scored": true
+    },
+    {
+      "id": "veleknin-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin-upute-diplomski.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "veleknin-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise velicinom slova 12 pt, prored 1,5. Font Times New Roman. Margine rada trebaju iznositi 2,5 cm. Tekst s obostranim poravnanjem (\"Justify\"). Student/studentica treba koristiti najmanje 15 bibliografskih jedinica.",
+      "sourceId": "veleknin-upute-diplomski",
+      "sourcePage": "Upute, opci dio",
+      "scored": true
+    },
+    {
+      "id": "veleknin-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin-upute-diplomski.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "veleknin-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise velicinom slova 12 pt, prored 1,5. Font Times New Roman. Margine rada trebaju iznositi 2,5 cm. Tekst s obostranim poravnanjem (\"Justify\"). Student/studentica treba koristiti najmanje 15 bibliografskih jedinica.",
+      "sourceId": "veleknin-upute-diplomski",
+      "sourcePage": "Upute, opci dio",
+      "scored": true
+    },
+    {
+      "id": "veleknin-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin-upute-diplomski.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "veleknin-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise velicinom slova 12 pt, prored 1,5. Font Times New Roman. Margine rada trebaju iznositi 2,5 cm. Tekst s obostranim poravnanjem (\"Justify\"). Student/studentica treba koristiti najmanje 15 bibliografskih jedinica.",
+      "sourceId": "veleknin-upute-diplomski",
+      "sourcePage": "Upute, opci dio",
+      "scored": true
+    },
+    {
+      "id": "veleknin-diplomski--reference-count",
+      "podrucje": "references",
+      "opis": "Najmanji broj izvora literature (15)",
+      "vrijednost": 15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin-upute-diplomski.doc",
+        "lokator": "Upute, opci dio"
+      },
+      "ruleId": "veleknin-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora literature (15)",
+      "category": "references",
+      "modality": "directive",
+      "quote": "Rad se pise velicinom slova 12 pt, prored 1,5. Font Times New Roman. Margine rada trebaju iznositi 2,5 cm. Tekst s obostranim poravnanjem (\"Justify\"). Student/studentica treba koristiti najmanje 15 bibliografskih jedinica.",
+      "sourceId": "veleknin-upute-diplomski",
+      "sourcePage": "Upute, opci dio",
+      "scored": true
+    }
+  ]
+}

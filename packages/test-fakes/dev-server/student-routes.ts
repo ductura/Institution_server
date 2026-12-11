@@ -461,6 +461,25 @@ export const STUDENT_HANDLERS: Handlers = {
       },
     };
   },
+  // SRV-LEKTA-REFERENCA-RUTA: the fake has no catalogue, so a source without an identifier is
+  // "found" under its own title; one with a DOI or ISBN is has_identifier, as on the server.
+  "student.work-sources.existence.post": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const source = state.workSources.find(
+      (s) =>
+        s.assignmentId === assignment.id && s.studentId === account.id && s.id === params.sourceId,
+    );
+    if (source === undefined) return { error: "not_found" };
+    const identified = source.doi !== null || source.isbn !== null;
+    return {
+      status: 200 as const,
+      body: identified
+        ? { sourceId: source.id, outcome: "has_identifier" as const }
+        : { sourceId: source.id, outcome: "found" as const, matchedTitle: source.record.title },
+    };
+  },
   "student.work-sources.delete": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);
@@ -472,6 +491,7 @@ export const STUDENT_HANDLERS: Handlers = {
     if (old === undefined || old.requirement !== null) return { error: "not_found" };
     state.workSources = state.workSources.filter((s) => s !== old);
     state.sourceNotes.delete(`${old.assignmentId}:${old.studentId}:${old.id}`);
+    state.sourceAnnotations.delete(`${old.assignmentId}:${old.studentId}:${old.id}`);
     // The proofs of the source go with it, as institution.delete_work_source removes them.
     state.sourceProofs = state.sourceProofs.filter(
       (p) =>

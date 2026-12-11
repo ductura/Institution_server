@@ -1,0 +1,294 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "adu",
+  "profil": "adu-snimanje-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "adu-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/adu/drafts/adu-snimanje-diplomski.json",
+      "sha256": "86249f640458a6a7d25d0a8bb58ac31e8e067dedb003c432306fc54c292a68f7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+      "sha256": "415041489cbdd15af8ba1ede8c25cc26753dc3c9b0f162bc6cfb96e144b381e0",
+      "sourceId": "adu-pravilnik-snimanje-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "adu-snimanje-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog dijela (min. 30 kartica)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 1"
+      },
+      "ruleId": "adu-snimanje-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg pisanog dijela (min. 30 kartica)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Pisani dio diplomskog rada treba biti napisan na računalu i mora sadržavati najmanje 30 kartica (54000 znakova uključujući praznine) teksta.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 1",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani dio diplomskog rada treba biti otisnut na papiru A4 formata, slovima od 12 točaka za glavni tekst i 10 točaka za bilješke, s proredom 1,5 u glavnom dijelu teksta i 1 u bilješkama.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova glavnog teksta",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani dio diplomskog rada treba biti otisnut na papiru A4 formata, slovima od 12 točaka za glavni tekst i 10 točaka za bilješke, s proredom 1,5 u glavnom dijelu teksta i 1 u bilješkama.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova bilješki",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova bilješki",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani dio diplomskog rada treba biti otisnut na papiru A4 formata, slovima od 12 točaka za glavni tekst i 10 točaka za bilješke, s proredom 1,5 u glavnom dijelu teksta i 1 u bilješkama.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnog teksta",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnog teksta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani dio diplomskog rada treba biti otisnut na papiru A4 formata, slovima od 12 točaka za glavni tekst i 10 točaka za bilješke, s proredom 1,5 u glavnom dijelu teksta i 1 u bilješkama.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored bilješki",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored bilješki",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisani dio diplomskog rada treba biti otisnut na papiru A4 formata, slovima od 12 točaka za glavni tekst i 10 točaka za bilješke, s proredom 1,5 u glavnom dijelu teksta i 1 u bilješkama.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2,
+        "right": 2,
+        "bottom": 2,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine trebaju iznositi po 2 cm s gornje, donje i desne strane i 3 cm s lijeve strane stranice.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica arapskim brojevima",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica arapskim brojevima",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice je obavezno numerirati arapskim brojevima",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--page-number-title-suppression",
+      "podrucje": "format",
+      "opis": "Naslovnica, unutarnja naslovnica i sadrzaj bez broja stranice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--page-number-title-suppression",
+      "checkId": "page-number-title-suppression",
+      "label": "Naslovnica, unutarnja naslovnica i sadrzaj bez broja stranice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeracija se ne stavlja na naslovnu i unutarnju naslovnu stranicu, kao niti na stranicu sa sadržajem.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font glavnog teksta (preporuka)",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--font",
+      "checkId": "font",
+      "label": "Font glavnog teksta (preporuka)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučeno je obostrano poravnanje teksta, te korištenje fonta Times New Roman za glavni tekst, a Arial za tekst u tabelama.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje (preporuka)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 2"
+      },
+      "ruleId": "adu-snimanje-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje (preporuka)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučeno je obostrano poravnanje teksta, te korištenje fonta Times New Roman za glavni tekst, a Arial za tekst u tabelama.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 2",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj s brojevima stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 4, t. 4.1"
+      },
+      "ruleId": "adu-snimanje-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj s brojevima stranica",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj s naslovima i brojevima stranica poglavlja i potpoglavlja",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 4, t. 4.1",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi pisanog dijela",
+      "vrijednost": ["sadrzaj", "uvod", "glavni dio", "zakljucak", "popis literature", "sazetak"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 4"
+      },
+      "ruleId": "adu-snimanje-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi pisanog dijela",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Pisani dio diplomskog rada treba sadržavati:",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 4",
+      "scored": false
+    }
+  ]
+}

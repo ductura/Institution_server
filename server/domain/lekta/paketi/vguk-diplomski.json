@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vguk",
+  "profil": "vguk-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vguk/drafts/vguk-diplomski.json",
+      "sha256": "4052f849f4a88ee9de3d565afe770ef74666487a585bb71cc371ffe88c23ef53"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+      "sha256": "f9c219728ec92f68199a5973d33d9730451bab3e7db9e1b5ff4b89f3ee735b34",
+      "sourceId": "vguk-smjernice-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vguk-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)"
+      },
+      "ruleId": "vguk-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicina slova - 12 pt; font - Times New Roman; prored - 1,5; tekst obostrano poravnat, a razmak prije i poslije 0 pt; oblikovanje: 3,00 cm lijeva, 2,5 cm ostale margine; stranice se numeriraju brojem u donjem desnom kutu, prva numerirana stranica je Uvod, zadnja numerirana stranica je Literatura.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)"
+      },
+      "ruleId": "vguk-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicina slova - 12 pt; font - Times New Roman; prored - 1,5; tekst obostrano poravnat, a razmak prije i poslije 0 pt; oblikovanje: 3,00 cm lijeva, 2,5 cm ostale margine; stranice se numeriraju brojem u donjem desnom kutu, prva numerirana stranica je Uvod, zadnja numerirana stranica je Literatura.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)"
+      },
+      "ruleId": "vguk-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicina slova - 12 pt; font - Times New Roman; prored - 1,5; tekst obostrano poravnat, a razmak prije i poslije 0 pt; oblikovanje: 3,00 cm lijeva, 2,5 cm ostale margine; stranice se numeriraju brojem u donjem desnom kutu, prva numerirana stranica je Uvod, zadnja numerirana stranica je Literatura.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "left": 3,
+        "right": 2.5,
+        "top": 2.5,
+        "bottom": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)"
+      },
+      "ruleId": "vguk-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicina slova - 12 pt; font - Times New Roman; prored - 1,5; tekst obostrano poravnat, a razmak prije i poslije 0 pt; oblikovanje: 3,00 cm lijeva, 2,5 cm ostale margine; stranice se numeriraju brojem u donjem desnom kutu, prva numerirana stranica je Uvod, zadnja numerirana stranica je Literatura.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)"
+      },
+      "ruleId": "vguk-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicina slova - 12 pt; font - Times New Roman; prored - 1,5; tekst obostrano poravnat, a razmak prije i poslije 0 pt; oblikovanje: 3,00 cm lijeva, 2,5 cm ostale margine; stranice se numeriraju brojem u donjem desnom kutu, prva numerirana stranica je Uvod, zadnja numerirana stranica je Literatura.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)"
+      },
+      "ruleId": "vguk-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "velicina slova - 12 pt; font - Times New Roman; prored - 1,5; tekst obostrano poravnat, a razmak prije i poslije 0 pt; oblikovanje: 3,00 cm lijeva, 2,5 cm ostale margine; stranice se numeriraju brojem u donjem desnom kutu, prva numerirana stranica je Uvod, zadnja numerirana stranica je Literatura.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
+      "scored": true
+    }
+  ]
+}

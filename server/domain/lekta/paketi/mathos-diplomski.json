@@ -1,0 +1,173 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "mathos",
+  "profil": "mathos-diplomski",
+  "statusProfila": "potvrdeno",
+  "naslovnicaId": "mathos",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mathos/drafts/mathos-diplomski.json",
+      "sha256": "a06e25d1995d2d7167722e9e185e4a90dfee05f3b6b183f6f73f4ca82f13d1ec"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+      "sha256": "ac7fb707920ca89d618e4ff8ac19ea698f76adb3b75ea79947f36ca2a8c3ff57",
+      "sourceId": "mathos-pravilnik-diplomski-2023"
+    },
+    {
+      "datoteka": "data/sources/mathos/mathos-predlozak-diplomski-2026.rar",
+      "sha256": "8d280764934c41a5890a3ca090bb66002603d24618823b6a8a29abdf770873d7",
+      "sourceId": "mathos-predlozak-diplomski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mathos-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
+      },
+      "ruleId": "mathos-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad sadrži sljedeće cjeline i to navedenim redoslijedom: Sadržaj [...] Uvod [...] Glavni dio rada [...] Literatura: korištenu literaturu treba navesti abecednim redom prema prezimenu prvog autora. [...] Sažetak [...] Ključne riječi [...] Engleski prijevod [...] Životopis",
+      "sourceId": "mathos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline",
+      "scored": true
+    },
+    {
+      "id": "mathos-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["Sadržaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "glavni",
+          "label": "Glavni dio rada",
+          "terms": ["Glavni dio"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["Literatura"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["Sažetak"]
+        },
+        {
+          "key": "kljucne",
+          "label": "Ključne riječi",
+          "terms": ["Ključne riječi"]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Životopis",
+          "terms": ["Životopis"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
+      },
+      "ruleId": "mathos-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad sadrži sljedeće cjeline i to navedenim redoslijedom: Sadržaj [...] Uvod [...] Glavni dio rada [...] Literatura: korištenu literaturu treba navesti abecednim redom prema prezimenu prvog autora. [...] Sažetak [...] Ključne riječi [...] Engleski prijevod [...] Životopis",
+      "sourceId": "mathos-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline",
+      "scored": true
+    },
+    {
+      "id": "mathos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-predlozak-diplomski-2026.rar",
+        "lokator": "mathos.cls (Prilog 1)"
+      },
+      "ruleId": "mathos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "\\LoadClass[a4paper, twoside,openright]{report} ... \\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry} ... \\usepackage[fontsize=12pt]{scrextend}",
+      "sourceId": "mathos-predlozak-diplomski-2026",
+      "sourcePage": "mathos.cls (Prilog 1)",
+      "scored": true
+    },
+    {
+      "id": "mathos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-predlozak-diplomski-2026.rar",
+        "lokator": "mathos.cls (Prilog 1)"
+      },
+      "ruleId": "mathos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "\\LoadClass[a4paper, twoside,openright]{report} ... \\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry} ... \\usepackage[fontsize=12pt]{scrextend}",
+      "sourceId": "mathos-predlozak-diplomski-2026",
+      "sourcePage": "mathos.cls (Prilog 1)",
+      "scored": true
+    },
+    {
+      "id": "mathos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-predlozak-diplomski-2026.rar",
+        "lokator": "mathos.cls (Prilog 1)"
+      },
+      "ruleId": "mathos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "\\LoadClass[a4paper, twoside,openright]{report} ... \\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry} ... \\usepackage[fontsize=12pt]{scrextend}",
+      "sourceId": "mathos-predlozak-diplomski-2026",
+      "sourcePage": "mathos.cls (Prilog 1)",
+      "scored": true
+    }
+  ]
+}

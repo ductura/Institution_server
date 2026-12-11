@@ -11,8 +11,9 @@ const EXPECTED =
   `agr-diplomski rgnf-diplomski rgnf-zavrsni sfzg-diplomski simet-zavrsni sumfak-diplomski
 sumfak-zavrsni ttf-diplomski ttf-dizajn-diplomski ttf-dizajn-zavrsni ttf-zavrsni ufzg-diplomski
 ufzg-zavrsni vef-diplomski`.split(/\s+/);
-// Their drafts cite a source id that has no file in Lekta (d340aca91352); never guessed.
-const NO_SOURCE_FILE = [
+// Their drafts cite a source id that the source registry resolves since the pin 272ea0f90c42
+// (the older pin looked a source up by file name and left these profiles out).
+const NOW_PRESENT = [
   "sfzg-doktorski",
   "ttf-doktorski",
   "ufzg-doktorski",
@@ -39,12 +40,15 @@ describe("rule packages of institutions r..z", () => {
     if (!catalog.ok) return;
     for (const id of EXPECTED) {
       expect(catalog.value[id], id).toBeDefined();
-      expect(catalog.value[id]?.lektaCommit).toBe("d340aca91352");
+      expect(catalog.value[id]?.lektaCommit).toBe("272ea0f90c42");
       expect(catalog.value[id]?.pravila.length, id).toBeGreaterThan(0);
     }
   });
 
-  it("leave out profiles whose cited source file does not exist", () => {
-    for (const id of NO_SOURCE_FILE) expect(raw[id], id).toBeUndefined();
+  it("include the profiles the older pin left out, each with a resolved source", () => {
+    for (const id of NOW_PRESENT) {
+      expect(raw[id], id).toBeDefined();
+      expect(raw[id].izvori.length, id).toBeGreaterThan(1);
+    }
   });
 });

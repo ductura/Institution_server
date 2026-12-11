@@ -1,0 +1,130 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "oss",
+  "profil": "oss-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/oss/drafts/oss-specijalisticki.json",
+      "sha256": "0a7c926ec1568e5120ad93c31602f0f5dbe4d9435ec5f1bf5c226a8ec77bbbf7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+      "sha256": "635ec8844eb2626d745706d6f4169519b4d931685b01504bc61dbe8a9ae09e46",
+      "sourceId": "oss-upute-zavrsni-strucni-2018"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "oss-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "str. 3"
+      },
+      "ruleId": "oss-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format papira A4.",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "str. 3",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "str. 3"
+      },
+      "ruleId": "oss-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font Times New Roman ili neki sličan, veličina 12pt.",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "str. 3",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "str. 3"
+      },
+      "ruleId": "oss-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta 1.5 (engl. line spacing).",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "str. 3",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "str. 3"
+      },
+      "ruleId": "oss-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Obostrano poravnanje.",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "str. 3",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 40,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "str. 2"
+      },
+      "ruleId": "oss-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "odnosno između 40 i 50 stranica (na specijalističkim diplomskim stručnim studijima) osnovnog teksta rada na papiru A4 formata",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "str. 2",
+      "scored": true
+    }
+  ]
+}

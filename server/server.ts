@@ -75,8 +75,10 @@ import {
   createWorkRevisionDueRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceCheckRouteFor,
+  createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
   createSourceNotebookRoutesFor,
+  createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportRouteFor,
@@ -121,6 +123,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -132,6 +135,7 @@ import {
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
+  createOpsBackupsRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -518,7 +522,11 @@ async function main(): Promise<void> {
       ...createWorkSourceRoutesFor(databases.main),
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).
       createWorkSourceCheckRouteFor(databases.main, process.env),
+      // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
+      createWorkSourceExistenceRouteFor(databases.main, process.env),
       ...createSourceNotebookRoutesFor(databases.main),
+      // SRV-PDF-CITAC: the student's annotations on the PDF of an own source.
+      ...createSourceAnnotationRoutesFor(databases.main),
       ...createSourceProofRoutesFor(databases.main),
       createTextCheckConfigRoute(databases.main),
       // The teacher's read of one work by its document id (SRV-2003).
@@ -780,6 +788,9 @@ async function main(): Promise<void> {
       // PIL-KORISTENJE-SRV: the usage numbers of the pilot for the
       // institution's administrator (its own institution, aggregate only).
       createInstitutionUsageMetricsRouteFor(databases.main),
+      // SRV-MENTOR-OPTEREC: the mentor workload for the institution's
+      // administrator (its own institution, counts per mentor only).
+      createMentorWorkloadRouteFor(databases.main),
       // NF-O-POTROSNJA-SRV: the usage of one institution per month, for the
       // operator behind step 8; only totals of the institution.
       createInstitutionUsageRouteFor(databases.main),
@@ -800,6 +811,10 @@ async function main(): Promise<void> {
         serverVersion: SERVER_VERSION,
         release: releaseOf(process.env),
       }),
+      // NF-O-KOPIJE-SRV: the operator's read of the backups (last set, offsite,
+      // last failure, last restore proof), from the journal file named by
+      // DUCTURA_BACKUP_STATUS_FILE; 404 where none is named.
+      createOpsBackupsRouteFor(databases.main, process.env),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
       ...createAnalysisRoutesFor(databases.main, { enabled: ANALYSIS_LOCAL }),
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their

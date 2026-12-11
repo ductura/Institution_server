@@ -182,3 +182,63 @@ describe("facultyFormatOf", () => {
     }
   });
 });
+
+describe("title-page template and declaration ids (SRV-LEKTA-OSVJEZI)", () => {
+  const withLinks = (extra: Record<string, unknown>): LektaPackage => {
+    const parsed = parseLektaPackage({
+      packageVersion: "2.1.0",
+      lektaCommit: "0123456789ab",
+      jezik: "hr",
+      fakultet: "izmisljen",
+      profil: "izmisljen-profil",
+      izvori: [{ datoteka: "izmisljen.json", sha256: SHA }],
+      pravila: [
+        {
+          id: "izmisljen-profil--font",
+          podrucje: "format",
+          opis: "Font",
+          vrijednost: "Izmisljeni Font",
+          status: "potvrdeno",
+          izvor: { datoteka: "izmisljen.json", lokator: "font" },
+        },
+      ],
+      ...extra,
+    });
+    if (!parsed.ok) throw new Error("must parse");
+    return parsed.value;
+  };
+
+  it("carries the ids of the package, null without them", () => {
+    const format = facultyFormatOf(
+      "izmisljen-profil",
+      withLinks({ naslovnicaId: "izmisljen-final", izjavaId: "izmisljen-official" }),
+    );
+    expect(format.titlePageTemplateId).toBe("izmisljen-final");
+    expect(format.declarationId).toBe("izmisljen-official");
+    const none = facultyFormatOf("izmisljen-profil", withLinks({ naslovnicaId: null }));
+    expect([none.titlePageTemplateId, none.declarationId]).toEqual([null, null]);
+  });
+
+  it("rejects a package whose id is not a slug", () => {
+    expect(parseLektaPackage({ ...JSON.parse("{}"), naslovnicaId: "X Y" }).ok).toBe(false);
+    const bad = parseLektaPackage({
+      packageVersion: "1.0.0",
+      lektaCommit: "0123456789ab",
+      jezik: "hr",
+      fakultet: "izmisljen",
+      izvori: [{ datoteka: "i.json", sha256: SHA }],
+      pravila: [
+        {
+          id: "a--b",
+          podrucje: "p",
+          opis: "o",
+          vrijednost: 1,
+          status: "potvrdeno",
+          izvor: { datoteka: "i.json", lokator: "l" },
+        },
+      ],
+      izjavaId: "Nije Slug",
+    });
+    expect(bad.ok).toBe(false);
+  });
+});

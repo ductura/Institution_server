@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fpzpu",
+  "profil": "fpzpu-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fpzpu-final",
+  "izjavaId": "fpzpu-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fpzpu/drafts/fpzpu-zavrsni.json",
+      "sha256": "d9a5b8e0cbd091d263f3fa5b6d87c3f3a64976e04a08ef3a98ae020cdfd762af"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+      "sha256": "0f01443e7fd2262428cf643c3192e692a1979734c5c629d754d1f9abd1f0714d",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fpzpu-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Clanak 5, stavak 1"
+      },
+      "ruleId": "fpzpu-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan u formatu A4; vrsta slova: Arial; velicina slova teksta 12; podrubne biljeske 10; prored 1,5; prored u biljesci 1,0; margine 2,5 cm...",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Clanak 5, stavak 1",
+      "scored": true
+    },
+    {
+      "id": "fpzpu-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Clanak 5, stavak 1"
+      },
+      "ruleId": "fpzpu-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan u formatu A4; vrsta slova: Arial; velicina slova teksta 12; podrubne biljeske 10; prored 1,5; prored u biljesci 1,0; margine 2,5 cm...",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Clanak 5, stavak 1",
+      "scored": true
+    },
+    {
+      "id": "fpzpu-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Clanak 5, stavak 1"
+      },
+      "ruleId": "fpzpu-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan u formatu A4; vrsta slova: Arial; velicina slova teksta 12; podrubne biljeske 10; prored 1,5; prored u biljesci 1,0; margine 2,5 cm...",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Clanak 5, stavak 1",
+      "scored": true
+    },
+    {
+      "id": "fpzpu-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Clanak 5, stavak 1"
+      },
+      "ruleId": "fpzpu-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan u formatu A4; vrsta slova: Arial; velicina slova teksta 12; podrubne biljeske 10; prored 1,5; prored u biljesci 1,0; margine 2,5 cm...",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Clanak 5, stavak 1",
+      "scored": true
+    },
+    {
+      "id": "fpzpu-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Clanak 5, stavak 1"
+      },
+      "ruleId": "fpzpu-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan u formatu A4; vrsta slova: Arial; velicina slova teksta 12; podrubne biljeske 10; prored 1,5; prored u biljesci 1,0; margine 2,5 cm...",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Clanak 5, stavak 1",
+      "scored": true
+    },
+    {
+      "id": "fpzpu-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Clanak 5, stavak 1"
+      },
+      "ruleId": "fpzpu-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan u formatu A4; vrsta slova: Arial; velicina slova teksta 12; podrubne biljeske 10; prored 1,5; prored u biljesci 1,0; margine 2,5 cm...",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Clanak 5, stavak 1",
+      "scored": true
+    },
+    {
+      "id": "fpzpu-zavrsni--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Clanak 5, stavak 1"
+      },
+      "ruleId": "fpzpu-zavrsni--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad treba biti napisan u formatu A4; vrsta slova: Arial; velicina slova teksta 12; podrubne biljeske 10; prored 1,5; prored u biljesci 1,0; margine 2,5 cm...",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Clanak 5, stavak 1",
+      "scored": true
+    }
+  ]
+}

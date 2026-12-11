@@ -1,0 +1,103 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "hks-graduate",
+  "fakultet": "hks",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Hrvatsko katoličko sveučilište: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.unicath.hr/sites/default/files/2024-10/Opc%CC%81e-upute-za-izradu-diplomskog-rada-izmjene-prosinac-2023.pdf",
+  "sourcePage": 5,
+  "zadaniFont": "Book Antiqua",
+  "polja": [
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Book Antiqua",
+      "sizePt": 14,
+      "uppercase": true,
+      "label": "Sveučilišni odjel (npr. SVEUČILIŠNI ODJEL ZA PSIHOLOGIJU)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Book Antiqua",
+      "sizePt": 14,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Book Antiqua",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Book Antiqua",
+      "sizePt": 14,
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Book Antiqua",
+      "sizePt": 14,
+      "label": "Mentor: titula, ime i prezime"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Book Antiqua",
+      "sizePt": 14,
+      "label": "Komentor: titula, ime i prezime"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Book Antiqua",
+      "sizePt": 14,
+      "label": "Zagreb, mjesec i godina obrane"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+      "sha256": "c3a0193ffb9b03ce3d04e79ff0a6f7827e50121326d3050b90a51783b3858f88",
+      "sourceId": "hks-opce-upute-diplomski-2023"
+    }
+  ],
+  "lokator": "hks-graduate"
+}

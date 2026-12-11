@@ -1,0 +1,194 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fazos",
+  "profil": "fazos-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fazos-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fazos/drafts/fazos-zavrsni.json",
+      "sha256": "842a5b07532d7e601cf18446f3d725c3b5f15a95fe80d5079a419ffd9c03cad0"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+      "sha256": "eb5b2331f173ba14ea3ca5472200945cdd8a38d503e15669048ea7e3d41b9779",
+      "sourceId": "fazos-upute-zavrsni-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fazos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst cijelog rada treba pisati fontom veličine 12 pt.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 20 str.)",
+      "vrijednost": {
+        "min": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. opseg rada"
+      },
+      "ruleId": "fazos-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 20 str.)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Završni rad mora imati minimalno 20 stranica.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. opseg rada",
+      "scored": true
+    },
+    {
+      "id": "fazos-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA, autor-godina)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. citiranje"
+      },
+      "ruleId": "fazos-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA, autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za citiranje u tekstu rada treba koristiti APA stil citiranja.",
+      "sourceId": "fazos-upute-zavrsni-2024",
+      "sourcePage": "pogl. citiranje",
+      "scored": true
+    }
+  ]
+}

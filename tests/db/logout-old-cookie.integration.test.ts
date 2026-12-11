@@ -149,11 +149,13 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
+  createOpsBackupsRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -200,8 +202,10 @@ import {
   createWebAuthnRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceCheckRouteFor,
+  createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
   createSourceNotebookRoutesFor,
+  createSourceAnnotationRoutesFor,
   createTextCheckConfigRoute,
   createTeacherWorkRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
@@ -295,6 +299,7 @@ const WORK_SOURCE = {
 };
 const SOURCE_NOTES = `/api/v1/works/doc-izmisljeni-rad/sources/${WORK_SOURCE.id}/notes`;
 const SOURCE_NOTE_ID = "00000000-0000-4000-8000-00000000b001";
+const SOURCE_ANNOTATIONS = `/api/v1/works/doc-izmisljeni-rad/sources/${WORK_SOURCE.id}/annotations`;
 
 const IMPORT_ID = randomUUID();
 /** A submission that does not exist; the package link is signed for it (SRV-1807). */
@@ -912,6 +917,18 @@ const SESSION_ROUTES = {
     path: "/api/v1/cloud-imports/google/disconnect",
     body: () => undefined,
     live: 204,
+  },
+  // PROC-DRIVE-SRV: a work it does not own is 404 before the provider is asked.
+  "work.cloud-imports.milestone-versions.post": {
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/google/milestones/${randomUUID()}/versions`,
+    body: () => ({ fileRef: "izmisljenaDatoteka", versionIds: ["r1"] }),
+    live: 404,
+  },
+  "work.milestone-versions.cloud-source.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/${IMPORT_ID}/cloud-source`,
+    body: () => undefined,
+    live: 404,
   },
   // SRV-18: a live session naming a work it does not own gets 404 and submits nothing.
   "submission.submit.post": {
@@ -1566,6 +1583,19 @@ const SESSION_ROUTES = {
   "institution.thesis-overview.get": {
     method: "GET",
     path: "/api/v1/institution/thesis-overview",
+    body: () => undefined,
+    live: 403,
+  },
+  // NF-A-IZVJESCE-DEKANAT-SRV: the same, for the report and its CSV.
+  "institution.thesis-report.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.thesis-report-csv.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report/csv",
     body: () => undefined,
     live: 403,
   },
@@ -2528,6 +2558,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-O-KOPIJE-SRV: the same door as ops.status.get, and this server names no
+  // backup journal, so a live session is 404 and the old cookie still 401.
+  "ops.backups.get": {
+    method: "GET",
+    path: "/api/v1/ops/backups",
+    body: () => undefined,
+    live: 404,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -2545,6 +2583,14 @@ const SESSION_ROUTES = {
   "institution.usage-metrics.get": {
     method: "GET",
     path: "/api/v1/institution/usage-metrics",
+    body: () => undefined,
+    live: 403,
+  },
+  // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
+  // none, so a live session is 403 and the old cookie still 401.
+  "institution.mentor-workload.get": {
+    method: "GET",
+    path: "/api/v1/institution/mentor-workload",
     body: () => undefined,
     live: 403,
   },
@@ -2748,6 +2794,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.work-sources.existence.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/sources/${WORK_SOURCE.id}/existence`,
+    body: () => undefined,
+    live: 404,
+  },
   "work.source-notes.get": { method: "GET", path: SOURCE_NOTES, body: () => undefined, live: 404 },
   "work.source-notes.post": {
     method: "POST",
@@ -2764,6 +2816,32 @@ const SESSION_ROUTES = {
   "work.source-notes.delete": {
     method: "DELETE",
     path: `${SOURCE_NOTES}?noteId=${SOURCE_NOTE_ID}`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-PDF-CITAC: only the student of the work; a live session without the
+  // work gets 404, the old cookie 401.
+  "work.source-annotations.get": {
+    method: "GET",
+    path: SOURCE_ANNOTATIONS,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.source-annotations.post": {
+    method: "POST",
+    path: SOURCE_ANNOTATIONS,
+    body: () => ({ page: 3, quote: "Izmišljeni označeni odlomak." }),
+    live: 404,
+  },
+  "work.source-annotations.patch": {
+    method: "PATCH",
+    path: SOURCE_ANNOTATIONS,
+    body: () => ({ annotationId: SOURCE_NOTE_ID, note: "Izmišljena bilješka." }),
+    live: 404,
+  },
+  "work.source-annotations.delete": {
+    method: "DELETE",
+    path: `${SOURCE_ANNOTATIONS}?annotationId=${SOURCE_NOTE_ID}`,
     body: () => undefined,
     live: 404,
   },
@@ -4054,7 +4132,9 @@ const FACTORIES = [
   "createStudentNotesRoutesFor",
   "createWorkSourceRoutesFor",
   "createWorkSourceCheckRouteFor",
+  "createWorkSourceExistenceRouteFor",
   "createSourceNotebookRoutesFor",
+  "createSourceAnnotationRoutesFor",
   "createSourceProofRoutesFor",
   "createTextCheckConfigRoute",
   "createTeacherWorkRoutesFor",
@@ -4199,11 +4279,13 @@ const FACTORIES = [
   "createCourseAggregateRouteFor",
   "createPilotMetricsRouteFor",
   "createInstitutionUsageMetricsRouteFor",
+  "createMentorWorkloadRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
+  "createOpsBackupsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
@@ -4280,7 +4362,9 @@ const MOUNTED = [
   ...createStudentNotesRoutesFor(databases.main),
   ...createWorkSourceRoutesFor(databases.main),
   createWorkSourceCheckRouteFor(databases.main, process.env),
+  createWorkSourceExistenceRouteFor(databases.main, process.env),
   ...createSourceNotebookRoutesFor(databases.main),
+  ...createSourceAnnotationRoutesFor(databases.main),
   ...createSourceProofRoutesFor(databases.main),
   createTextCheckConfigRoute(databases.main),
   ...createTeacherWorkRoutesFor(databases.main),
@@ -4427,6 +4511,7 @@ const MOUNTED = [
   createCourseAggregateRouteFor(databases.main),
   createPilotMetricsRouteFor(databases.main),
   createInstitutionUsageMetricsRouteFor(databases.main),
+  createMentorWorkloadRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
@@ -4438,6 +4523,8 @@ const MOUNTED = [
     serverVersion: "0.0.0",
     release: { tag: null, commit: null, builtAt: null },
   }),
+  // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
+  createOpsBackupsRouteFor(databases.main, {}),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),

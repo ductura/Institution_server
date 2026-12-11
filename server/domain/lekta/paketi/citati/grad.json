@@ -1,0 +1,68 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/grad.json",
+      "sha256": "c4a6c94248086b506b3a7198e04f5b8ddd693f2190b8c2fc3f2aeb8fa51151ef"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "grad",
+  "fakultet": "grad",
+  "stil": "grad",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Numeričko navođenje u uglatim zagradama (službeni predlozak GRAD)",
+  "sourceId": "grad-predlozak-2024",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "firstAuthorOnlyInverted": false,
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}: {title}, {publisher}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}: {title}, {container}[[, {publisher}]], Vol. {volume}[[, {issue}]], {pages}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "volume", "pages", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}: {title}, u: {editor} (ur.), {container}, {publisher}[[, {pages}]], {year}.",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "publisher", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}: {title}[[, {container}]], {url}[[ (pristupljeno {accessed})]].",
+      "obaveznaPolja": ["authors", "title", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}: {title}, {institution}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}[[, {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/grad.json"
+}

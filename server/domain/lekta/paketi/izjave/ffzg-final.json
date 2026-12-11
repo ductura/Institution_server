@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "ffzg-final",
+  "fakultet": "ffzg",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "status": "nepotvrdeno",
+  "porijeklo": "guidance",
+  "izvoriId": ["ffzg-inf-diplomski-2024"],
+  "lokator": "ffzg-final"
+}

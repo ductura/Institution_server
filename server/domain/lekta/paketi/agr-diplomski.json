@@ -1,18 +1,30 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "unizg-agr",
   "profil": "agr-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "agr-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/unizg-agr/drafts/unizg-agr.json",
-      "sha256": "7d6639fc6da7f509648d3a26cc77e4c3fee1c6dafe41a69a1905fb296c049220"
+      "sha256": "9d962d0c77f10f6b4812eaab874a0956b8229537d694f6d01ff3326f42f14ec2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
       "sha256": "1d09e18e819b157f83479f5a035c1c3868fecc04a0144aa36c4dec091600c778",
       "sourceId": "agr-upute-diplomski-2019"
+    },
+    {
+      "datoteka": "data/sources/agr/agr-predlozak-diplomski-2026.docx",
+      "sha256": "063ac1590d83a26cc5330392bd822dae0833596401a4c3ca548b8537f6c4c7a9",
+      "sourceId": "agr-predlozak-diplomski-2026"
     }
   ],
   "pravila": [
@@ -189,6 +201,26 @@
       "quote": "sazetak s kljucnim rijecima (na HR i ENGL.) / sadrzaj / uvod / sredisnji dio rada / zakljucak ili zakljucna razmatranja / literatura",
       "sourceId": "agr-upute-diplomski-2019",
       "sourcePage": "odjeljak 2. Struktura i sadrzaj diplomskog rada (str. 4)"
+    },
+    {
+      "id": "agr-diplomski--justify-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje (justify)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/agr/agr-predlozak-diplomski-2026.docx",
+        "lokator": "poglavlje Uvod predloska (docx bez stranica)"
+      },
+      "ruleId": "agr-diplomski--justify-predlozak-2026",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje (justify)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Potrebno je koristiti obostrano poravnanje teksta (Justify).",
+      "sourceId": "agr-predlozak-diplomski-2026",
+      "sourcePage": "poglavlje Uvod predloska (docx bez stranica)",
+      "scored": true
     }
   ]
 }

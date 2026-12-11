@@ -1,0 +1,97 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "mathos",
+  "fakultet": "mathos",
+  "naziv": "Fakultet primijenjene matematike i informatike (Osijek): naslovnica",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.mathos.unios.hr/wp-content/uploads/2026/03/Predlozak_diplomski_rad.rar",
+  "margineCm": {
+    "top": 2.5,
+    "right": 2.5,
+    "bottom": 2.5,
+    "left": 2.5
+  },
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12,
+      "fixedText": "Sveučilište Josipa Jurja Strossmayera u Osijeku"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12,
+      "fixedText": "Fakultet primijenjene matematike i informatike"
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "sizePt": 18,
+      "bold": true
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "sizePt": 12
+    },
+    {
+      "role": "author",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "sizePt": 12
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "sizePt": 12
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/mathos/mathos-predlozak-diplomski.rar",
+      "sha256": "8d280764934c41a5890a3ca090bb66002603d24618823b6a8a29abdf770873d7",
+      "sourceId": "mathos-predlozak-diplomski"
+    },
+    {
+      "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski.pdf",
+      "sha256": "ac7fb707920ca89d618e4ff8ac19ea698f76adb3b75ea79947f36ca2a8c3ff57",
+      "sourceId": "mathos-pravilnik-diplomski"
+    }
+  ],
+  "lokator": "mathos"
+}

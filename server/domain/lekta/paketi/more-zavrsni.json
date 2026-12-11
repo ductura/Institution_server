@@ -1,0 +1,234 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "more",
+  "profil": "more-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/more/drafts/more-zavrsni.json",
+      "sha256": "69be7e9e5371d1e55ec2e853d9d74d8d6b99b0c20a2c68077145a8272cfc13b3"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+      "sha256": "e1733e2cb428ceb635561276131fc83a17916d8c666bcff8567f8df6183c51ff",
+      "sourceId": "more-upute-zavrsni-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "more-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Format')"
+      },
+      "ruleId": "more-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Format')",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Margine')"
+      },
+      "ruleId": "more-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine: 2,5 cm",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Margine')",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Font')"
+      },
+      "ruleId": "more-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Font')",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Tekst')"
+      },
+      "ruleId": "more-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst: 12",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Tekst')",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Prored')"
+      },
+      "ruleId": "more-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Prored')",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Numeracija stranice')"
+      },
+      "ruleId": "more-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeracija stranice: dno, desno (arapski brojevi), počinje od poglavlja Uvod",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Odjeljak 'Oblikovanje teksta završnog/diplomskog rada', blok formata (natuknica 'Numeracija stranice')",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 15
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Uvodni popis zahtjeva, natuknica o opsegu završnog rada"
+      },
+      "ruleId": "more-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog rada je najmanje 15 stranica.",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Uvodni popis zahtjeva, natuknica o opsegu završnog rada",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "razrada-teme",
+          "label": "Razrada teme",
+          "terms": ["Razrada teme", "Razrada"]
+        },
+        {
+          "key": "zakljucci",
+          "label": "Zaključci",
+          "terms": ["Zaključci", "Zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["Literatura"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Uvodni popis zahtjeva, natuknica o sadržaju završnog rada"
+      },
+      "ruleId": "more-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Sadržaj završnog rada mora uključivati sljedeća poglavlja: Uvod, Razrada teme, Zaključci i Literatura.",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Uvodni popis zahtjeva, natuknica o sadržaju završnog rada",
+      "scored": true
+    },
+    {
+      "id": "more-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/more/more-upute-zavrsni-diplomski.doc",
+        "lokator": "Odjeljak 'Smjernice za citiranje i poglavlje Literatura', pododjeljak 'citiranje u tekstu', t. 1"
+      },
+      "ruleId": "more-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "Jedan autor: ime autora (bez inicijala) i godina publikacije (npr. Petrić (2011) opisuje ..., odnosno (Petrić, 2011)).",
+      "sourceId": "more-upute-zavrsni-diplomski",
+      "sourcePage": "Odjeljak 'Smjernice za citiranje i poglavlje Literatura', pododjeljak 'citiranje u tekstu', t. 1",
+      "scored": false
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "efos-specialist",
+  "fakultet": "efos",
+  "razina": "specialist",
+  "naziv": "Ekonomski fakultet u Osijeku: specijalistički rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.efos.unios.hr/wp-content/uploads/2024/01/Upute_za_pisanje_studentskih_radova_travanj-2023_lekt.docx",
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 14,
+      "fixedText": "Sveučilište Josipa Jurja Strossmayera u Osijeku"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 14,
+      "fixedText": "Ekonomski fakultet u Osijeku"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 14,
+      "label": "Sveučilišni specijalistički studij (naziv studija / smjera)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "sizePt": 16,
+      "label": "Ime i prezime autora"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "sizePt": 18,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov specijalističkog rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "sizePt": 14,
+      "fixedText": "Specijalistički rad sveučilišnog specijalističkog studija"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "sizePt": 12,
+      "label": "Mentor: (titula, ime i prezime)"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "label": "Komentor (ako ga ima)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "sizePt": 12,
+      "label": "Osijek, godina (zadnji red)"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+      "sha256": "1f107aa41b7ada99964f2163c486a0e455d15c3059ce4fbeb6b8392a5b2f4493",
+      "sourceId": "efos-upute-studentski-2023"
+    }
+  ],
+  "lokator": "efos-specialist"
+}

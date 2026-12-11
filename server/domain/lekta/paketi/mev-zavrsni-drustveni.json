@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "mev",
+  "profil": "mev-zavrsni-drustveni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "mev",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mev/drafts/mev-zavrsni-drustveni.json",
+      "sha256": "32239e09cd178b8cf830aee715c83204872482fadfb82160949abe1bf1ae02cd"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+      "sha256": "7959f9530bfffe1ae3b969bd1e24578db08538ab4fbdffb6fece8cf200574a19",
+      "sourceId": "mev-predlozak-prilog2"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mev-zavrsni-drustveni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, str. 3"
+      },
+      "ruleId": "mev-zavrsni-drustveni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Zavrsni/diplomski rad mora biti oblikovan na sljedeci nacin: Format: A4; Margine: 2,5 cm; Font Times New Roman; Velicina fonta: font 18 - naslov rada / font 14 - naslovi poglavlja / font 12 - tekst rada i naslovi potpoglavlja / font 10 - fusnote; Prored: 1,5 u glavnom dijelu teksta / 1 u FUSNOTAMA; Poravnanje reda: obostrano.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, str. 3",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, str. 3"
+      },
+      "ruleId": "mev-zavrsni-drustveni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni/diplomski rad mora biti oblikovan na sljedeci nacin: Format: A4; Margine: 2,5 cm; Font Times New Roman; Velicina fonta: font 18 - naslov rada / font 14 - naslovi poglavlja / font 12 - tekst rada i naslovi potpoglavlja / font 10 - fusnote; Prored: 1,5 u glavnom dijelu teksta / 1 u FUSNOTAMA; Poravnanje reda: obostrano.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, str. 3",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, str. 3"
+      },
+      "ruleId": "mev-zavrsni-drustveni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni/diplomski rad mora biti oblikovan na sljedeci nacin: Format: A4; Margine: 2,5 cm; Font Times New Roman; Velicina fonta: font 18 - naslov rada / font 14 - naslovi poglavlja / font 12 - tekst rada i naslovi potpoglavlja / font 10 - fusnote; Prored: 1,5 u glavnom dijelu teksta / 1 u FUSNOTAMA; Poravnanje reda: obostrano.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, str. 3",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (tekst rada)",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, str. 3"
+      },
+      "ruleId": "mev-zavrsni-drustveni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (tekst rada)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni/diplomski rad mora biti oblikovan na sljedeci nacin: Format: A4; Margine: 2,5 cm; Font Times New Roman; Velicina fonta: font 18 - naslov rada / font 14 - naslovi poglavlja / font 12 - tekst rada i naslovi potpoglavlja / font 10 - fusnote; Prored: 1,5 u glavnom dijelu teksta / 1 u FUSNOTAMA; Poravnanje reda: obostrano.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, str. 3",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, str. 3"
+      },
+      "ruleId": "mev-zavrsni-drustveni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni/diplomski rad mora biti oblikovan na sljedeci nacin: Format: A4; Margine: 2,5 cm; Font Times New Roman; Velicina fonta: font 18 - naslov rada / font 14 - naslovi poglavlja / font 12 - tekst rada i naslovi potpoglavlja / font 10 - fusnote; Prored: 1,5 u glavnom dijelu teksta / 1 u FUSNOTAMA; Poravnanje reda: obostrano.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, str. 3",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, str. 3"
+      },
+      "ruleId": "mev-zavrsni-drustveni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Zavrsni/diplomski rad mora biti oblikovan na sljedeci nacin: Format: A4; Margine: 2,5 cm; Font Times New Roman; Velicina fonta: font 18 - naslov rada / font 14 - naslovi poglavlja / font 12 - tekst rada i naslovi potpoglavlja / font 10 - fusnote; Prored: 1,5 u glavnom dijelu teksta / 1 u FUSNOTAMA; Poravnanje reda: obostrano.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, str. 3",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, str. 3"
+      },
+      "ruleId": "mev-zavrsni-drustveni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni/diplomski rad mora biti oblikovan na sljedeci nacin: Format: A4; Margine: 2,5 cm; Font Times New Roman; Velicina fonta: font 18 - naslov rada / font 14 - naslovi poglavlja / font 12 - tekst rada i naslovi potpoglavlja / font 10 - fusnote; Prored: 1,5 u glavnom dijelu teksta / 1 u FUSNOTAMA; Poravnanje reda: obostrano.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, str. 3",
+      "scored": true
+    }
+  ]
+}

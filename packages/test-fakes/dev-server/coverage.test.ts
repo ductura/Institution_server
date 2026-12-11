@@ -22,7 +22,11 @@ import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
-import { fakeMilestoneVersionIds, fakeMilestoneVersionRead } from "./milestone-version-routes.ts";
+import {
+  fakeMilestoneVersionIds,
+  fakeMilestoneVersionRead,
+  registerFakeCloudMilestoneVersion,
+} from "./milestone-version-routes.ts";
 import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
@@ -473,6 +477,27 @@ const ADD_NOTE: Step = {
   method: "POST",
   headers: ORIGIN,
   body: { note: "Izmišljena bilješka." },
+};
+const SOURCE_ANNOTATIONS = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/annotations`;
+const ADD_ANNOTATION: Step = {
+  path: SOURCE_ANNOTATIONS,
+  as: "student",
+  method: "POST",
+  headers: ORIGIN,
+  body: { page: 3, quote: "Izmišljeni označeni odlomak.", textStart: 4, textEnd: 30 },
+};
+const seedAnnotation = (state: State) => {
+  state.sourceAnnotations.set(`${IDS.assignment}:${IDS.student}:${WORK_SOURCE.id}`, [
+    {
+      id: NOTE_ID,
+      page: 3,
+      paragraph: null,
+      textStart: null,
+      textEnd: null,
+      quote: "Izmišljeni označeni odlomak.",
+      note: null,
+    },
+  ]);
 };
 const QUAL_MATERIAL_ID = "00000000-0000-4000-8000-00000018a001";
 const seedQualMaterialOfStudent = (state: State) => {
@@ -996,6 +1021,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   // SRV-V16-POPIS-FAKULTET: the theses of the faculty, read by the administrator.
   "institution.thesis-overview.get": {
     request: { path: "/api/v1/institution/thesis-overview?limit=1", as: "administrator" },
+  },
+  // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office.
+  "institution.thesis-report.get": {
+    request: { path: "/api/v1/institution/thesis-overview/report", as: "administrator" },
+  },
+  "institution.thesis-report-csv.get": {
+    request: { path: "/api/v1/institution/thesis-overview/report/csv", as: "administrator" },
   },
   "mentorship.request-approve.post": {
     before: [REQUEST_MENTORSHIP],
@@ -2094,6 +2126,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: SOURCE_NOTES, as: "student", method: "GET" },
   },
   "work.source-notes.post": { before: [SAVE_SOURCE], request: ADD_NOTE },
+  "work.source-annotations.get": {
+    before: [SAVE_SOURCE, ADD_ANNOTATION],
+    request: { path: SOURCE_ANNOTATIONS, as: "student", method: "GET" },
+  },
+  "work.source-annotations.post": { before: [SAVE_SOURCE], request: ADD_ANNOTATION },
+  "work.source-annotations.patch": {
+    before: [SAVE_SOURCE],
+    prepare: seedAnnotation,
+    request: {
+      ...ADD_ANNOTATION,
+      method: "PATCH",
+      body: { annotationId: NOTE_ID, note: "Izmišljena bilješka." },
+    },
+  },
+  "work.source-annotations.delete": {
+    before: [SAVE_SOURCE],
+    prepare: seedAnnotation,
+    request: {
+      path: `${SOURCE_ANNOTATIONS}?annotationId=${NOTE_ID}`,
+      as: "student",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
   "work.source-notes.patch": {
     before: [SAVE_SOURCE],
     prepare: seedNote,
@@ -2114,6 +2170,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [SAVE_SOURCE],
     request: {
       path: `${STUDENT_ASSIGNMENT}/sources/${WORK_SOURCE.id}/check`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "student.work-sources.existence.post": {
+    before: [SAVE_SOURCE],
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/sources/${WORK_SOURCE.id}/existence`,
       as: "student",
       method: "POST",
       headers: ORIGIN,
@@ -3295,6 +3360,33 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     prepare: (state) => fakeCloudConnect(state, "google"),
     request: CLOUD_PREVIEW,
   },
+  // PROC-DRIVE-SRV: versions of the picked file against a milestone, then their source.
+  "work.cloud-imports.milestone-versions.post": {
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    request: {
+      path: `/api/v1/works/${IDS.document}/cloud-imports/google/milestones/${IDS.milestone}/versions`,
+      as: "student",
+      headers: ORIGIN,
+      body: { fileRef: CLOUD_FILE, versionIds: ["izmisljena-verzija-0002"] },
+    },
+  },
+  "work.milestone-versions.cloud-source.get": {
+    prepare: (state) => {
+      registerFakeCloudMilestoneVersion(state, {
+        documentId: IDS.document,
+        milestoneId: IDS.milestone.toLowerCase(),
+        provider: "google",
+        providerSavedAt: "2026-11-20T10:15:00.000Z",
+        rawByteLength: 1024,
+        preparedAt: Date.parse("2026-11-21T09:00:00.000Z"),
+        content: () => ({ schemaVersion: 2, nodes: [], sources: [] }),
+      });
+    },
+    request: {
+      path: `/api/v1/works/${IDS.document}/milestone-versions/${milestoneVersion(1).versionId}/cloud-source`,
+      as: "student",
+    },
+  },
   "cloud-imports.disconnect.post": {
     prepare: (state) => fakeCloudConnect(state, "google"),
     request: { path: "/api/v1/cloud-imports/google/disconnect", as: "student", headers: ORIGIN },
@@ -3634,9 +3726,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
+  "ops.backups.get": { request: { path: "/api/v1/ops/backups", as: "administrator" } },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
+  },
+  "institution.mentor-workload.get": {
+    request: { path: "/api/v1/institution/mentor-workload", as: "administrator" },
   },
   "institution.usage-metrics.get": {
     request: { path: "/api/v1/institution/usage-metrics", as: "administrator" },

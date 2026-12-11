@@ -1,0 +1,253 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-ekologija-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-ekologija-zavrsni.json",
+      "sha256": "21bf2683fb40f57104ac89a255d38600aae73c9d78095575cefac07a15527b98"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+      "sha256": "fd76f1f3416ffefa085dc206b72206ade3c15ca79698b58dd05f3aaa59ae71f0",
+      "sourceId": "unizd-ekologija-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-ekologija-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "cijeli dokument"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (,,justify\"). Margine rada trebaju biti standardne prema Word-om dokumentu.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "cijeli dokument",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature (modificirani Harvardski stil)",
+      "vrijednost": {
+        "sort": "alphabetical"
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "str. 3 (odjeljak Izgled zavrsnog rada) i str. 6 (odjeljak Popis literature)"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature (modificirani Harvardski stil)",
+      "category": "citation",
+      "quote": "Literatura se navodi sažeto abecedno (modificirani harvardski stil) ... U poglavlju Popis literature abecednim redom se navodi sva korištena literatura (znanstveni i stručni članci, knjige, udžbenici, internetski izvori i ostalo).",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "str. 3 (odjeljak Izgled zavrsnog rada) i str. 6 (odjeljak Popis literature)",
+      "scored": false
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Citiranje autor-godina",
+      "vrijednost": {
+        "mode": "author-year"
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "str. 7 (odjeljak Citiranje i referiranje literature)"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Citiranje autor-godina",
+      "category": "citation",
+      "quote": "Kada se u tekstu referencira na rad nekog autora (ili više autora) navodi se prezime autora i u zagradi godina objave rada: U svom radu Joys (2010.) navodi kako...",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "str. 7 (odjeljak Citiranje i referiranje literature)",
+      "scored": false
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi zavrsnog rada",
+      "vrijednost": {
+        "order": ["originality-statement", "summary-hr", "abstract"],
+        "labels": {
+          "originality-statement": "Izjava o akademskoj čestitosti",
+          "summary-hr": "Sažetak na hrvatskom jeziku",
+          "abstract": "Sažetak na engleskom jeziku"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "str. 3 (Okvirna struktura zavrsnog rada) i str. 3 (Izgled zavrsnog rada)"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Obvezni dijelovi zavrsnog rada",
+      "category": "structure",
+      "quote": "U rad mora biti umetnuta Izjava o akademskoj čestitosti. ... Okvirna struktura završnog rada: ... 3. Sažeci na hrvatskom i engleskom jeziku 4. Uvod ...",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "str. 3 (Okvirna struktura zavrsnog rada) i str. 3 (Izgled zavrsnog rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": {
+        "frontMatter": {
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "str. 3 (odjeljak Izgled zavrsnog rada)"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "Stranice rada je potrebno numerirati arapskim brojkama u donjem desnom uglu stranice. Naslovna stranica, sadržaj i sažetci se ne numeriraju. Numeracija počinje od Uvoda i počinje od broja 1.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "str. 3 (odjeljak Izgled zavrsnog rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Pozicija natpisa tablica, slika i grafikona",
+      "vrijednost": {
+        "labels": {
+          "table": "Tablica",
+          "figure": "Slika",
+          "chart": "Grafikon"
+        },
+        "captionPosition": {
+          "table": "above",
+          "figure": "below",
+          "chart": "below"
+        },
+        "sourceRequired": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "str. 9 (odjeljak Tablice, crtezi, slike i grafikoni)"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Pozicija natpisa tablica, slika i grafikona",
+      "category": "format",
+      "quote": "Svaku tablicu, crtež, sliku i grafikon valja označiti odgovarajućim rednim brojem. Njihov naslov mora ukratko sadržavati odgovor na pitanja što se njima želi pokazati te se uz njih, mora naznačiti i izvor iz kojeg su preuzeti. ... Naslov tablice se piše iznad tablice, a slike i grafikona i dr. ispod u veličini pisma 12.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "str. 9 (odjeljak Tablice, crtezi, slike i grafikoni)",
+      "scored": false
+    }
+  ]
+}

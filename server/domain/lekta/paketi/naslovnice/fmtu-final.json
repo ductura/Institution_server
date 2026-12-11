@@ -1,0 +1,112 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fmtu-final",
+  "fakultet": "fmtu",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet za menadzment u turizmu i ugostiteljstvu, Opatija: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://fthm.uniri.hr/wp-content/uploads/2025/11/3-Upute-za-zavrsni-rad-2025-2.pdf",
+  "sourcePage": 16,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv i sjediste sveucilista"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Naziv i sjediste fakulteta"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "bold": true,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "bold": true,
+      "label": "Smjer studija"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov pisanog rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Vrsta pisanog rada",
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "label": "Mentor (ime i prezime, akademska titula i zvanje)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Student (ime i prezime)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 5,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Mjesto sjedista fakulteta, mjesec i godina izrade rada"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+      "sha256": "700b66c3100a84cfe078b3144359aaba609ef27f5f4d12feb43d931c2f8bd7cd",
+      "sourceId": "fmtu-upute-zavrsni-2025"
+    }
+  ],
+  "lokator": "fmtu-final"
+}

@@ -1,0 +1,282 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-pedagogija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-pedagogija-diplomski.json",
+      "sha256": "69c799e26b4790e805478147c6ac58a819d7d65a1246f9518c38ab77d95f2222"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+      "sha256": "380e2f937442f9fd06470b6f03f23b28dbd957b32df38405e0681d3647903ac1",
+      "sourceId": "unizd-pedagogija-upute-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-pedagogija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja, potrebno je pridržavati se sljedećih smjernica za oblikovanje diplomskog rada: profesionalni font Times New Roman, veličina slova 12, prored 1,5 (s razmakom prije 0pt i razmakom poslije 0pt), standardne margine (2,5cm gornje, donje i desne margine te 3,5cm lijeve margine), obostrano poravnanje teksta te pisanje u odlomcima.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja, potrebno je pridržavati se sljedećih smjernica za oblikovanje diplomskog rada: profesionalni font Times New Roman, veličina slova 12, prored 1,5 (s razmakom prije 0pt i razmakom poslije 0pt), standardne margine (2,5cm gornje, donje i desne margine te 3,5cm lijeve margine), obostrano poravnanje teksta te pisanje u odlomcima.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja, potrebno je pridržavati se sljedećih smjernica za oblikovanje diplomskog rada: profesionalni font Times New Roman, veličina slova 12, prored 1,5 (s razmakom prije 0pt i razmakom poslije 0pt), standardne margine (2,5cm gornje, donje i desne margine te 3,5cm lijeve margine), obostrano poravnanje teksta te pisanje u odlomcima.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja, potrebno je pridržavati se sljedećih smjernica za oblikovanje diplomskog rada: profesionalni font Times New Roman, veličina slova 12, prored 1,5 (s razmakom prije 0pt i razmakom poslije 0pt), standardne margine (2,5cm gornje, donje i desne margine te 3,5cm lijeve margine), obostrano poravnanje teksta te pisanje u odlomcima.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja, potrebno je pridržavati se sljedećih smjernica za oblikovanje diplomskog rada: profesionalni font Times New Roman, veličina slova 12, prored 1,5 (s razmakom prije 0pt i razmakom poslije 0pt), standardne margine (2,5cm gornje, donje i desne margine te 3,5cm lijeve margine), obostrano poravnanje teksta te pisanje u odlomcima.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvard)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "Upute, citiranje"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvard)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Bibliografske jedinice navode se prema harvardskom sustavu referiranja.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "Upute, citiranje",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature (Harvard)",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "str. 4 (odjeljak 7. Popis literature)"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature (Harvard)",
+      "category": "citation",
+      "quote": "Popis literature sačinjava numerirani popis bibliografskih jedinica koje je potrebno navesti prema abecednom redu prezimena autora te zasebno grupirati u pisane i mrežne izvore (URL). ... Ukoliko se navodi više radova istog autora s istom godinom izdanja, koristi se podklasifikacija a, b, c itd., koja se kasnije istovjetno navodi u popisu literature.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "str. 4 (odjeljak 7. Popis literature)",
+      "scored": false
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Citiranje autor-godina (Harvard)",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "str. 7 (tablica Uputa/Primjer, citiranje)"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Citiranje autor-godina (Harvard)",
+      "category": "citation",
+      "quote": "Bibliografske jedinice navode se prema harvardskom sustavu referiranja... U slučaju izravnog navođenja, tj. citiranja navodi se izvor podataka u zagradama i to prezime autora, godina izdanja, dvotočka te stranica na kojoj se nalazi navedeni podatak.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "str. 7 (tablica Uputa/Primjer, citiranje)",
+      "scored": false
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Okvirna struktura diplomskog rada",
+      "vrijednost": {
+        "order": ["originality-statement", "table-list", "figure-list", "appendices", "summary-hr"],
+        "labels": {
+          "originality-statement": "Izjava o akademskoj čestitosti (nepotpisana inačica)",
+          "table-list": "Popis tablica",
+          "figure-list": "Popis slika",
+          "appendices": "Prilozi",
+          "summary-hr": "Sažetak i Ključne riječi / Summary & Key words"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "str. 3 (odjeljak 1. Okvirna struktura diplomskog rada)"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Okvirna struktura diplomskog rada",
+      "category": "structure",
+      "quote": "1. Korice i naslovnica 2. Izjava o akademskoj čestitosti (nepotpisana inačica) 3. Sadržaj 4. Uvod ... 9. Literatura 10. Popis tablica i popis slika 11. Prilozi 12. Naslov, Sažetak i Ključne riječi / Title, Summary & Key words",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "str. 3 (odjeljak 1. Okvirna struktura diplomskog rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": {
+        "frontMatter": {
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "str. 3 (odjeljak 3. Sadrzaj)"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "Stranice diplomskog rada potrebno je numerirati arapskim brojkama u donjem desnom uglu stranice. Na naslovnoj stranici i Sadržaju ne navode se brojevi stranica. Numeriranje stranica započinje na stranici na kojoj započinje Uvod.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "str. 3 (odjeljak 3. Sadrzaj)",
+      "scored": false
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Pozicija natpisa tablica i slika",
+      "vrijednost": {
+        "labels": {
+          "table": "Tablica",
+          "figure": "Slika",
+          "chart": "Slika"
+        },
+        "captionPosition": {
+          "table": "above",
+          "figure": "below",
+          "chart": "below"
+        },
+        "sourceRequired": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "str. 6 (odjeljak 11. Opce upute)"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Pozicija natpisa tablica i slika",
+      "category": "format",
+      "quote": "Tablice i slike moraju imati naznaku (Tablica, Slika i sl.), odgovarajući redni broj, naslov i izvor podataka (izuzev u slučaju originalno kreiranih grafičkih prikaza). Naslovi tablica pišu se iznad dotične tablice, a naslovi slika (fotografija, dijagrama i sl.) pišu se ispod istih uz navođenje izvora (ukoliko ih nije izradio diplomand/ica).",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "str. 6 (odjeljak 11. Opce upute)",
+      "scored": false
+    }
+  ]
+}

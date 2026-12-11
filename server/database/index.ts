@@ -72,6 +72,10 @@ export {
 } from "./repository-package/index.ts";
 export {
   createThesisOverviewStore,
+  reportCount,
+  type ReportCount,
+  shapeReport,
+  type ThesisReport,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,
   type ThesisOverviewStore,
@@ -467,6 +471,7 @@ export {
   type TeacherSources,
 } from "./teacher-sources/index.ts";
 export { createSourceNotebook, type SourceNoteFields } from "./source-notebook/index.ts";
+export { createSourceAnnotations } from "./source-annotations/index.ts";
 export {
   createSourceProofs,
   isSourceProofJpeg,
@@ -1361,6 +1366,12 @@ export {
   type MilestoneFileFactsRefusal,
   type MilestoneFileFactsRow,
 } from "./milestone-file-facts/index.ts";
+export {
+  createMilestoneCloudSources,
+  type CloudMilestoneVersionInput,
+  type MilestoneCloudSources,
+  type MilestoneCloudSourceRefusal,
+} from "./milestone-cloud-sources/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export {
@@ -1369,6 +1380,7 @@ export {
   type PilotMetricsResult,
   type UsageMetricsResult,
 } from "./pilot-metrics/index.ts";
+export { createMentorWorkloadReader, type MentorWorkloadResult } from "./mentor-workload/index.ts";
 export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,
@@ -1453,3 +1465,5 @@ export {
   runAnalysis,
   type AnalysisRunOutcome,
 } from "../domain/index.ts";
+// SRV-LEKTA-REFERENCA-RUTA: the pure reference verdict, for the HTTP adapter (http may not import domain).
+export { referenceQuery, verdictFromCandidates, type ReferenceToCheck } from "../domain/index.ts";

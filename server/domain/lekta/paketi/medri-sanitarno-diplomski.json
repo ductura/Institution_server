@@ -1,0 +1,175 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "medri",
+  "profil": "medri-sanitarno-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "medri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/medri/drafts/medri-sanitarno-diplomski.json",
+      "sha256": "048576fce1ff49520db4f71fe8692f123acbfe35192b908d4942351039e952e0"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+      "sha256": "b9463695ff4eb36af2400a80fc37d6ad41801e21f0c992dd404b9648b572c61c",
+      "sourceId": "medri-sanitarno-diplomski-2025-26"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "medri-sanitarno-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+        "lokator": "PDF str. 1, opće upute"
+      },
+      "ruleId": "medri-sanitarno-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "na stranici standardne veličine (A4, 210x297 mm)",
+      "sourceId": "medri-sanitarno-diplomski-2025-26",
+      "sourcePage": "PDF str. 1, opće upute",
+      "scored": true
+    },
+    {
+      "id": "medri-sanitarno-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+        "lokator": "PDF str. 1, opće upute"
+      },
+      "ruleId": "medri-sanitarno-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "sa slobodnim rubnicima od 2,5 cm",
+      "sourceId": "medri-sanitarno-diplomski-2025-26",
+      "sourcePage": "PDF str. 1, opće upute",
+      "scored": true
+    },
+    {
+      "id": "medri-sanitarno-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+        "lokator": "PDF str. 1, opće upute"
+      },
+      "ruleId": "medri-sanitarno-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "i s proredom 1,5",
+      "sourceId": "medri-sanitarno-diplomski-2025-26",
+      "sourcePage": "PDF str. 1, opće upute",
+      "scored": true
+    },
+    {
+      "id": "medri-sanitarno-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+        "lokator": "PDF str. 1, opće upute"
+      },
+      "ruleId": "medri-sanitarno-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo veličine 12 tipografskih točaka",
+      "sourceId": "medri-sanitarno-diplomski-2025-26",
+      "sourcePage": "PDF str. 1, opće upute",
+      "scored": true
+    },
+    {
+      "id": "medri-sanitarno-diplomski--font",
+      "podrucje": "format",
+      "opis": "Pismo",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+        "lokator": "PDF str. 1, opće upute"
+      },
+      "ruleId": "medri-sanitarno-diplomski--font",
+      "checkId": "font",
+      "label": "Pismo",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Potrebno je rabiti Times New Roman pismo veličine 12 tipografskih točaka",
+      "sourceId": "medri-sanitarno-diplomski-2025-26",
+      "sourcePage": "PDF str. 1, opće upute",
+      "scored": true
+    },
+    {
+      "id": "medri-sanitarno-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+        "lokator": "PDF str. 1, opće upute"
+      },
+      "ruleId": "medri-sanitarno-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve stranice moraju biti numerirane",
+      "sourceId": "medri-sanitarno-diplomski-2025-26",
+      "sourcePage": "PDF str. 1, opće upute",
+      "scored": true
+    },
+    {
+      "id": "medri-sanitarno-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (40-90 str.)",
+      "vrijednost": {
+        "min": 40,
+        "max": 90
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-sanitarno-diplomski-format-2025-26.pdf",
+        "lokator": "PDF str. 1, opseg rada"
+      },
+      "ruleId": "medri-sanitarno-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (40-90 str.)",
+      "category": "scope",
+      "modality": "prohibition",
+      "quote": "Diplomski rad ne može sadržavati manje od 40 niti više od 90 stranica.",
+      "sourceId": "medri-sanitarno-diplomski-2025-26",
+      "sourcePage": "PDF str. 1, opseg rada",
+      "scored": true
+    }
+  ]
+}

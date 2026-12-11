@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/fpz.json",
+      "sha256": "bb138ac1b5e86d97f067e440ade766ad7ec864268d1a7d909928bbc334b18c85"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "fpz",
+  "fakultet": "fpz",
+  "stil": "vancouver",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Vancouver, inačica FPZ (službene upute FPZ)",
+  "sourceId": "fpz-upute-zavrsni-diplomski-2018",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/fpz.json"
+}

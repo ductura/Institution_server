@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-pomorski-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-pomorski-diplomski.json",
+      "sha256": "206307587c3b6fd5f92bec712dfd236bbe0de1ad9507e1ab34e979b9e3495235"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+      "sha256": "565b7562713a2be746c20ad556cc95e8106eb7c5cab8bf7407013b46d3e7e420",
+      "sourceId": "unizd-pomorski-pravilnik-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-pomorski-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Merriweather"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Upute diplomski"
+      },
+      "ruleId": "unizd-pomorski-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Merriweather, velicine 10 pt, uz prored 1,5. Format rada je A4 (210x297mm). Rad treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Upute diplomski",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Upute diplomski"
+      },
+      "ruleId": "unizd-pomorski-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Merriweather, velicine 10 pt, uz prored 1,5. Format rada je A4 (210x297mm). Rad treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Upute diplomski",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Upute diplomski"
+      },
+      "ruleId": "unizd-pomorski-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Merriweather, velicine 10 pt, uz prored 1,5. Format rada je A4 (210x297mm). Rad treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Upute diplomski",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Upute diplomski"
+      },
+      "ruleId": "unizd-pomorski-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Merriweather, velicine 10 pt, uz prored 1,5. Format rada je A4 (210x297mm). Rad treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Upute diplomski",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Upute diplomski"
+      },
+      "ruleId": "unizd-pomorski-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Merriweather, velicine 10 pt, uz prored 1,5. Format rada je A4 (210x297mm). Rad treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Upute diplomski",
+      "scored": true
+    }
+  ]
+}

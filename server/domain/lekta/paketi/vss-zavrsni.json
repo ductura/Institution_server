@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vss",
+  "profil": "vss-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vss",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vss/drafts/vss-zavrsni.json",
+      "sha256": "6db91f22b612fa617ddb5af10eabcf86c9d3745d37544fda4a0c04c27abc8fe7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+      "sha256": "d6e5f7a64404b213ea7d86d24dfa486aeacbe8ae26f5d8f27f65f3a4938d824e",
+      "sourceId": "vss-upute-zavrsni-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vss-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
+      },
+      "ruleId": "vss-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (\"justify\"). Numeracija stranica: na desnoj strani podnozja stranice. Lijeva margina se podesava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
+      },
+      "ruleId": "vss-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (\"justify\"). Numeracija stranica: na desnoj strani podnozja stranice. Lijeva margina se podesava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
+      },
+      "ruleId": "vss-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (\"justify\"). Numeracija stranica: na desnoj strani podnozja stranice. Lijeva margina se podesava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3cm zbog uveza)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
+      },
+      "ruleId": "vss-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3cm zbog uveza)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (\"justify\"). Numeracija stranica: na desnoj strani podnozja stranice. Lijeva margina se podesava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
+      },
+      "ruleId": "vss-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (\"justify\"). Numeracija stranica: na desnoj strani podnozja stranice. Lijeva margina se podesava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
+      },
+      "ruleId": "vss-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (\"justify\"). Numeracija stranica: na desnoj strani podnozja stranice. Lijeva margina se podesava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (desno podnozje)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
+      },
+      "ruleId": "vss-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica (desno podnozje)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, velicine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem (\"justify\"). Numeracija stranica: na desnoj strani podnozja stranice. Lijeva margina se podesava na 3,0 cm, a ostale margine na 2,5 cm.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (vankuverski)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Odjeljak \"LITERATURA\", str. 18"
+      },
+      "ruleId": "vss-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (vankuverski)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pri pisanju zavrsnih radova na Veleucilistu studija sigurnosti u Zagrebu potrebno je koristiti tzv. vankuverski stil citiranja.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Odjeljak \"LITERATURA\", str. 18",
+      "scored": true
+    }
+  ]
+}
