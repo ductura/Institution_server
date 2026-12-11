@@ -161,6 +161,24 @@ it("refuses an answer for another month than the one asked", async () => {
   expect((await get(`${PATH}?month=2026-12`)).status).toBe(503);
 });
 
+it.each([
+  ["ZD401", 401],
+  ["ZD403", 403],
+  ["ZD422", 422],
+] as const)("maps the database's %s to %i", async (code, status) => {
+  query.mockRejectedValue(Object.assign(new Error("izmišljeno odbijanje"), { code }));
+  const response = await get();
+  expect(response.status).toBe(status);
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+it("an account the database does not hold as an operator gets 403, even past step 8", async () => {
+  query.mockRejectedValue(Object.assign(new Error("forbidden"), { code: "ZD403" }));
+  const response = await get();
+  expect(response.status).toBe(403);
+  expect(await response.text()).not.toContain("seats");
+});
+
 it("a failing database is 503", async () => {
   query.mockRejectedValue(new Error("izmišljeni pad"));
   expect((await get()).status).toBe(503);

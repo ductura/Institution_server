@@ -51,6 +51,8 @@ export function createInstitutionUsageRouteFor({ withActor }: { withActor: WithA
         if (result.status === "unauthenticated") {
           return sendProblem(response, 401, "unauthenticated");
         }
+        // Step 8 already passed; the database checks the operator again.
+        if (result.status === "forbidden") return sendProblem(response, 403, "forbidden");
         // A month after the current one in Zagreb, by the database's clock.
         if (result.status === "invalid_month") return sendProblem(response, 422, "invalid_input");
         if (result.status === "not_found") return sendProblem(response, 404, "not_found");

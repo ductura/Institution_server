@@ -7,11 +7,16 @@
 -- text or an AI measure of a person; no measure of the writing (PRODUCT §5).
 --
 -- One definer function, read only, owned by the identity owner (it owns
--- identity.* and assistant.* and already reads the role relations for
--- app.my_account). Only an operator path calls it: the operator list and the
--- second factor are the server's (step 8), as for app.pilot_metrics().
+-- identity.*, platform_operator included, and assistant.* and already reads
+-- the role relations for app.my_account). Only an operator reads it: the caller's account has a row
+-- in identity.platform_operator that is not revoked (as
+-- app.operator_live_sessions, 20261221460000). The server also mounts it only
+-- behind an operator path (/api/v1/ops, step 8: the operator list and the
+-- second factor); the check here holds even if a route ever calls it
+-- elsewhere.
 --
 --   ZD401  no live session
+--   ZD403  any account that is not an operator
 --   ZD422  a month that is not the first day of a month, before 2000 or
 --          after the current month in Zagreb; NULL is the current month
 --   NULL   no institution with that slug (the route answers 404)
@@ -62,6 +67,11 @@ BEGIN
   SELECT * INTO v_actor FROM app.current_actor();
   IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM identity.platform_operator o
+                  WHERE o.user_id = v_actor.user_id AND o.institution_id = v_actor.institution_id
+                    AND o.revoked_at IS NULL AND o.created_at <= pg_catalog.now()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   p_month := coalesce(p_month, v_current);
   IF p_month < DATE '2000-01-01' OR p_month > v_current

@@ -1,13 +1,15 @@
 import type { WithActor } from "../index.ts";
 
 // One call of the definer RPC (db/main/migrations/20261222110000_institution_usage.sql).
-// The answer is a jsonb object of totals of one institution, or NULL for an
-// unknown slug. The reader passes it on unchanged; server/metrics checks its
+// Only an operator reads it (ZD403 for any other account, in the database
+// itself). The answer is a jsonb object of totals of one institution, or NULL
+// for an unknown slug. The reader passes it on unchanged; server/metrics checks its
 // shape before it reaches the wire.
 const SQL = `SELECT app.institution_usage($1::text, $2::date) AS usage`;
 
 export type InstitutionUsageReadResult =
   | { readonly status: "unauthenticated" }
+  | { readonly status: "forbidden" }
   | { readonly status: "invalid_month" }
   | { readonly status: "not_found" }
   | { readonly status: "ok"; readonly usage: unknown };
@@ -33,6 +35,8 @@ export function createInstitutionUsageReader(withActor: WithActor) {
     } catch (error) {
       const code = codeOf(error);
       if (code === "ZD401") return { status: "unauthenticated" };
+      // The database's own operator check (identity.platform_operator).
+      if (code === "ZD403") return { status: "forbidden" };
       if (code === "ZD422") return { status: "invalid_month" };
       throw error;
     }

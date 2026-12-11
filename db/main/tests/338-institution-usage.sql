@@ -12,7 +12,7 @@ SET LOCAL lc_messages TO 'C';
 SELECT no_plan();
 
 -- Privileges: a read-only definer with an empty path; only the web role (and
--- the owner) executes it.
+-- the owner) executes it, and within it only an operator reads.
 SELECT ok(p.prosecdef AND p.provolatile = 's' AND 'search_path=""' = ANY(p.proconfig),
   'usage: a stable definer with an empty path')
   FROM pg_proc p WHERE p.oid = to_regprocedure('app.institution_usage(text,date)');
@@ -36,17 +36,44 @@ LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT app.institution_usage(%L, %L)::text', p_slug, p_month))
 $$;
 
--- Session, month and institution.
+-- Session and operator. Only an account with a row in
+-- identity.platform_operator that is in force reads the usage; the check is
+-- the database's own, not only step 8 of the server. Before any operator
+-- exists every account with a session is ZD403, for its own institution, the
+-- other one and an unknown slug alike (nothing tells which slugs exist).
 SELECT is(pg_temp.usage(a, 'fak-a', pg_temp.month(0)), 'ZD401: not authenticated',
   'usage: without a live session (' || a || ') ZD401')
   FROM unnest(ARRAY['anon', 'closed', 'unknown']) a;
-SELECT is(pg_temp.usage('iva', 'fak-a', m), 'ZD422: invalid month', 'usage: month ' || coalesce(m::text, 'NULL') || ' is ZD422')
+SELECT is(pg_temp.usage(a, s, pg_temp.month(0)), 'ZD403: forbidden',
+  format('usage: %s, not an operator, is ZD403 for %s', a, s))
+  FROM unnest(ARRAY['iva', 'lea', 'vesna', 'marko', 'petra', 'ana', 'dora', 'boris', 'nina', 'tomo']) a
+  CROSS JOIN unnest(ARRAY['fak-a', 'fak-b', 'nema-je']) s;
+SELECT is(pg_temp.usage('iva', 'fak-a', DATE '1999-12-01'), 'ZD403: forbidden',
+  'usage: a non-operator is ZD403 before the month is checked');
+-- Petra (fak-b) becomes an operator, as a superuser (the only writer). Tomo's
+-- row is revoked and Lea's starts tomorrow: neither is in force.
+INSERT INTO identity.platform_operator (user_id, institution_id) VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
+INSERT INTO identity.platform_operator (user_id, institution_id, created_at, revoked_at)
+VALUES (pg_temp.id('tomo'), pg_temp.id('fak_b'), now() - interval '2 days', now() - interval '1 day');
+INSERT INTO identity.platform_operator (user_id, institution_id, created_at)
+VALUES (pg_temp.id('lea'), pg_temp.id('fak_b'), now() + interval '1 day');
+SELECT is(pg_temp.usage(a, 'fak-a', pg_temp.month(0)), 'ZD403: forbidden',
+  'usage: ' || a || ', whose operator row is not in force, is ZD403')
+  FROM unnest(ARRAY['tomo', 'lea']) a;
+SELECT is(pg_temp.usage(a, 'fak-a', pg_temp.month(0)), 'ZD403: forbidden',
+  'usage: ' || a || ' is still ZD403 once another account is an operator')
+  FROM unnest(ARRAY['iva', 'vesna', 'ana', 'dora']) a;
+
+-- Month and institution, read by the operator.
+SELECT is(pg_temp.usage('petra', 'fak-a', m), 'ZD422: invalid month', 'usage: month ' || coalesce(m::text, 'NULL') || ' is ZD422')
   FROM unnest(ARRAY[pg_temp.month(0) + 1, pg_temp.month(-1), DATE '1999-12-01']) m;
-SELECT is(pg_temp.usage('iva', 'fak-a', NULL)::jsonb ->> 'month', to_char(pg_temp.month(0), 'YYYY-MM'),
+SELECT is(pg_temp.usage('petra', 'fak-a', NULL)::jsonb ->> 'month', to_char(pg_temp.month(0), 'YYYY-MM'),
   'usage: without a month the current one in Zagreb');
-SELECT is(pg_temp.usage('iva', 'nema-je', pg_temp.month(0)), NULL, 'usage: an unknown slug is NULL');
-SELECT is(pg_temp.usage('iva', 'fak-b', pg_temp.month(0)) IS NOT NULL, true,
-  'usage: the operator path reads any institution by slug (step 8 is the server''s)');
+SELECT is(pg_temp.usage('petra', 'nema-je', pg_temp.month(0)), NULL, 'usage: an unknown slug is NULL');
+SELECT is(pg_temp.usage('petra', 'fak-a', pg_temp.month(0)) IS NOT NULL, true,
+  'usage: the operator reads another institution by slug');
+SELECT is(pg_temp.usage('petra', 'fak-b', pg_temp.month(0)) IS NOT NULL, true,
+  'usage: the operator reads the own institution by slug');
 
 -- Seats of the current month: allowed from institution_seat, occupied from the
 -- relations in force. Boris becomes a network engineer, so no longer a student.
@@ -56,7 +83,7 @@ VALUES (pg_temp.id('fak_a'), 'student', 200), (pg_temp.id('fak_a'), 'teacher', 2
 INSERT INTO identity.network_engineer_appointment (institution_id, user_id, appointed_by)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('boris'), pg_temp.id('iva'));
 SELECT is(
-  pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb -> 'seats',
+  pg_temp.usage('petra', 'fak-a', pg_temp.month(0))::jsonb -> 'seats',
   '[{"role": "student", "allowed": 200, "occupied": 3},
     {"role": "teacher", "allowed": 20, "occupied": 2},
     {"role": "network_engineer", "allowed": null, "occupied": 1},
@@ -64,11 +91,11 @@ SELECT is(
   'usage: seats per role, allowed and occupied; no row is no allowance'
 );
 SELECT is(
-  (pg_temp.usage('iva', 'fak-b', pg_temp.month(0))::jsonb -> 'seats' -> 0 ->> 'occupied'), '1',
+  (pg_temp.usage('petra', 'fak-b', pg_temp.month(0))::jsonb -> 'seats' -> 0 ->> 'occupied'), '1',
   'usage: the other institution counts only its own student'
 );
 SELECT ok(
-  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'databaseBytes')::bigint > 0,
+  (pg_temp.usage('petra', 'fak-a', pg_temp.month(0))::jsonb ->> 'databaseBytes')::bigint > 0,
   'usage: the current month carries the size of the shared database'
 );
 
@@ -123,7 +150,7 @@ SELECT pg_temp.req('fak_b', 'izmisljeni-a', 'settled', 900, 800, pg_temp.at(2, 3
 SELECT pg_temp.req('fak_a', 'izmisljeni-c', 'settled', 900, 800, now());
 
 SELECT is(
-  pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb - 'asOf',
+  pg_temp.usage('petra', 'fak-a', pg_temp.month(2))::jsonb - 'asOf',
   jsonb_build_object(
     'month', to_char(pg_temp.month(2), 'YYYY-MM'),
     'seats', NULL,
@@ -135,21 +162,21 @@ SELECT is(
   'usage: a past month: requests and estimated cost per provider, no seats and no storage'
 );
 SELECT is(
-  (pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb ->> 'asOf')::timestamptz,
+  (pg_temp.usage('petra', 'fak-a', pg_temp.month(2))::jsonb ->> 'asOf')::timestamptz,
   pg_temp.month(1)::timestamp AT TIME ZONE 'Europe/Zagreb',
   'usage: a past month ends at its end in Zagreb'
 );
 SELECT is(
-  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'asOf')::timestamptz,
+  (pg_temp.usage('petra', 'fak-a', pg_temp.month(0))::jsonb ->> 'asOf')::timestamptz,
   date_trunc('day', now(), 'Europe/Zagreb'),
   'usage: the current month ends at the start of today in Zagreb'
 );
 SELECT is(
-  pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb -> 'providers', '[]'::jsonb,
+  pg_temp.usage('petra', 'fak-a', pg_temp.month(0))::jsonb -> 'providers', '[]'::jsonb,
   'usage: a request of today is not counted before tomorrow'
 );
 SELECT is(
-  (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb) k),
+  (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(pg_temp.usage('petra', 'fak-a', pg_temp.month(0))::jsonb) k),
   ARRAY['asOf', 'databaseBytes', 'month', 'objectBytes', 'providers', 'refusedRequests', 'seats'],
   'usage: only totals of the institution, no identifier'
 );
