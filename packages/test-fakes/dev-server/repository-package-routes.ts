@@ -36,6 +36,7 @@ export const REPOSITORY_PACKAGE_HANDLERS: Handlers = {
         body: { members: unknown[] };
       }
     ).body.members;
+    const mentor = state.accounts.find((entry) => entry.roles.includes("teacher"));
     const title = topic.current?.title ?? "Izmišljeni rad";
     return {
       status: 200,
@@ -44,10 +45,10 @@ export const REPOSITORY_PACKAGE_HANDLERS: Handlers = {
         metadata: {
           title,
           creator: `${account.givenName} ${account.familyName}`,
-          advisor: null,
+          advisor: mentor === undefined ? null : `${mentor.givenName} ${mentor.familyName}`,
           committee: committee as never,
           date: stageReply.body.defenseAt ?? stageReply.body.changedAt ?? new Date().toISOString(),
-          type: null,
+          type: "master_thesis" as const,
           publisher: "Izmišljeni fakultet",
           language: null,
           subject: [],
@@ -62,7 +63,7 @@ export const REPOSITORY_PACKAGE_HANDLERS: Handlers = {
           outputSha256: createHash("sha256").update(PDF).digest("hex"),
           reportHash: null,
         },
-        gaps: ["advisor", "keywords", "language", "licence", "pdfa", "workType"],
+        gaps: ["keywords", "language", "licence", "pdfa"] as const,
       },
     };
   },

@@ -35,7 +35,14 @@ const BODY = JSON.stringify({
 });
 
 const OWNER = [
-  { institution: "Izmišljeni fakultet", student: "Ivana Izmišljenović", title: "Završni rad" },
+  {
+    institution: "Izmišljeni fakultet",
+    student: "Ivana Izmišljenović",
+    title: "Završni rad",
+    workType: "master_thesis",
+    mentorGivenName: "Marko",
+    mentorFamilyName: "Izmišljenić",
+  },
 ];
 const DEFENDED = [{ stage: "defended", defenseAt: DEFENSE, changedAt: SAVED }];
 const TOPIC = [{ state: "approved", title: "Izmišljena tema", summary: "Izmišljeni sažetak." }];
@@ -115,13 +122,13 @@ it("answers the package of a defended thesis and it matches the contract", async
   expect(body.metadata).toEqual({
     title: "Izmišljena tema",
     creator: "Ivana Izmišljenović",
-    advisor: null,
+    advisor: "Marko Izmišljenić",
     committee: [
       { name: { givenName: "Marko", familyName: "Izmišljenić" }, role: "chair" },
       { name: null, role: "member" },
     ],
     date: DEFENSE.toISOString(),
-    type: null,
+    type: "master_thesis",
     publisher: "Izmišljeni fakultet",
     language: null,
     subject: [],
@@ -136,7 +143,7 @@ it("answers the package of a defended thesis and it matches the contract", async
   });
   expect(Buffer.from(body.pdf.pdfBase64, "base64").equals(PDF)).toBe(true);
   expect(body.licence).toBeNull();
-  expect(body.gaps).toContain("pdfa");
+  expect(body.gaps).toEqual(["keywords", "language", "licence", "pdfa"]);
   // The text of the submitted revision and nothing about who wrote it.
   expect(JSON.stringify(body)).not.toMatch(/author|autor|provenance|podrijetlo/iu);
   expect(spy.mock.calls.map((call) => call[1])).toEqual([
@@ -242,4 +249,29 @@ it("does not take a topic that is only proposed or returned for the title or the
     expect(body.metadata.title).toBe("Završni rad");
     expect(body.metadata.description).toBe("");
   }
+});
+
+it("leaves the mentor and the kind empty when the institution holds no name or the kind is unknown", async () => {
+  const unnamed = [
+    { ...OWNER[0], mentorGivenName: null, mentorFamilyName: null, workType: "essay" },
+  ];
+  const { url } = await serve([DEFENDED, unnamed, TOPIC, COMMITTEE, EXPORT]);
+  const body = (await (await get(url())).json()) as {
+    metadata: { advisor: unknown; type: unknown };
+  };
+  expect(body.metadata.advisor).toBeNull();
+  expect(body.metadata.type).toBeNull();
+});
+
+it("is 503 for half a mentor name", async () => {
+  const half = [{ ...OWNER[0], mentorGivenName: "Marko", mentorFamilyName: null }];
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const { url } = await serve([DEFENDED, half, TOPIC, COMMITTEE, EXPORT]);
+  expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
+  quiet.mockRestore();
+});
+
+it("is 503 for a PDF over the bound of the contract", async () => {
+  const { url } = await serve(full, async () => Buffer.alloc(32 * 1024 * 1024 + 1, 0x41));
+  expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
 });

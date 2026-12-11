@@ -16,6 +16,10 @@ export type RepositoryPackageSource =
       readonly institution: string;
       /** The title of the assignment version the work belongs to. */
       readonly workTitle: string;
+      /** The mentor's name as the institution holds it; null while it holds none. */
+      readonly advisor: string | null;
+      /** The kind of thesis of the mentorship; null when it is not one the contract lists. */
+      readonly workType: ThesisWorkType | null;
       /** The title the mentor approved, else null. */
       readonly topicTitle: string | null;
       /** The summary of the topic application ("" when there is none). */
@@ -44,6 +48,13 @@ export type RepositoryPackageReader = (
 ) => Promise<RepositoryPackageSource>;
 
 type Row = Record<string, unknown>;
+const WORK_TYPES = [
+  "bachelor_thesis",
+  "master_thesis",
+  "specialist_thesis",
+  "doctoral_thesis",
+] as const;
+export type ThesisWorkType = (typeof WORK_TYPES)[number];
 const MALFORMED = { status: "unavailable", reason: "rows_malformed" } as const;
 const REVISION = /^[1-9][0-9]{0,15}$/;
 
@@ -51,13 +62,18 @@ const OWNER = `WITH me AS MATERIALIZED (
   SELECT coalesce(institution_display_name, institution_slug) AS institution, display_name AS student
   FROM app.my_account()
 )
-SELECT me.institution, me.student, v.title
+SELECT me.institution, me.student, v.title, m.work_type AS "workType",
+  m.mentor_given_name AS "mentorGivenName", m.mentor_family_name AS "mentorFamilyName"
 FROM me
 CROSS JOIN evidence.document d
 JOIN evidence.project p
   ON p.id = d.project_id AND p.institution_id = d.institution_id AND p.principal_id = d.principal_id
 JOIN institution.assignment a ON a.id = p.assignment_id
 JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
+LEFT JOIN LATERAL (
+  SELECT x.work_type, x.mentor_given_name, x.mentor_family_name
+  FROM institution.student_mentored_assignments() x WHERE x.assignment_id = a.id LIMIT 1
+) m ON true
 WHERE d.id = $1
   AND d.principal_id = (SELECT app.current_user_id())
   AND d.institution_id = (SELECT app.current_institution_id())
@@ -106,6 +122,12 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         ) {
           return MALFORMED;
         }
+        const given: unknown = me.mentorGivenName;
+        const family: unknown = me.mentorFamilyName;
+        const namedMentor = text(given, 255) && text(family, 255);
+        if (!namedMentor && (given !== null || family !== null)) return MALFORMED;
+        const advisor = namedMentor ? `${given} ${family}` : null;
+        const workType = WORK_TYPES.find((type) => type === me.workType) ?? null;
         const [stage] = stages;
         if (stages.length !== 1 || stage === undefined) return MALFORMED;
         if (stage.stage !== "defended") return { status: "not_defended" };
@@ -164,6 +186,8 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
           student: me.student,
           institution: me.institution,
           workTitle: me.title,
+          advisor,
+          workType,
           topicTitle,
           abstract,
           date: when.toISOString(),

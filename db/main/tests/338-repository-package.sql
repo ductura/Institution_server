@@ -46,6 +46,16 @@ SELECT is(pg_temp.owner_rows('ana', 'doc-nema'), '0:-', 'a missing document give
 SELECT is(pg_temp.owner_rows(a, pg_temp.mdoc()), '0:-', a || ' is not signed in and gets no row')
   FROM unnest(ARRAY['anon', 'expired', 'closed']) AS a;
 
+-- The kind of thesis and the mentor come from the student's own mentored list (no new RPC).
+CREATE FUNCTION pg_temp.mentored(p_actor text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format($q$SELECT coalesce(max(x.work_type || ':' || (x.mentor_id = %L::uuid)), 'none')
+    FROM institution.student_mentored_assignments() x WHERE x.assignment_id = %L::uuid$q$,
+    pg_temp.id('marko'), pg_temp.id('zm1')))
+$$;
+SELECT is(pg_temp.mentored('ana'), 'master_thesis:true', 'Ana reads the kind of her thesis and that Marko is her mentor');
+SELECT is(pg_temp.mentored('dora'), 'none', 'Dora reads nothing of Ana''s mentorship');
+
 -- The stage read comes first in the adapter: it refuses a session that is not the
 -- work's (ZD404) before the owner test, and a closed session (ZD401).
 SELECT is(pg_temp.ask('dora', format('SELECT stage FROM app.read_work_thesis_stage(%L)', pg_temp.mdoc())),

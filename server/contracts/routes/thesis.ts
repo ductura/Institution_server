@@ -352,14 +352,7 @@ export const thesisRoutes = [
 const PackageTitle = Type.String({ minLength: 1, maxLength: 512 });
 const PackageText = Type.String({ minLength: 1, maxLength: 512 });
 /** What the package cannot carry yet, so a client never mistakes a gap for a value. */
-export const REPOSITORY_PACKAGE_GAPS = [
-  "advisor",
-  "keywords",
-  "language",
-  "licence",
-  "pdfa",
-  "workType",
-] as const;
+export const REPOSITORY_PACKAGE_GAPS = ["keywords", "language", "licence", "pdfa"] as const;
 const RepositoryPackage = closed({
   standard: Type.Literal("dublin-core"),
   metadata: closed({
@@ -367,7 +360,7 @@ const RepositoryPackage = closed({
     title: PackageTitle,
     /** dc:creator: the name the institution holds for the student owner. */
     creator: PackageText,
-    /** dc:contributor (advisor): the mentor, null while this route cannot read the name. */
+    /** dc:contributor (advisor): the mentor, null while the institution holds no name. */
     advisor: Type.Union([PackageText, Type.Null()]),
     /** dc:contributor (committee): the chair first, then by user id; empty while none was named. */
     committee: Type.Array(
@@ -379,7 +372,7 @@ const RepositoryPackage = closed({
     ),
     /** dc:date: the date of the defense, or the moment the stage was set when none was kept. */
     date: Instant,
-    /** dc:type: the kind of thesis, null while this route cannot read it. */
+    /** dc:type: the kind of thesis of the mentorship. */
     type: Type.Union([WorkType, Type.Null()]),
     /** dc:publisher: the institution of the student. */
     publisher: PackageText,
@@ -390,13 +383,18 @@ const RepositoryPackage = closed({
     /** dc:description: the abstract, the summary of the topic application; "" when none. */
     description: Type.String({ maxLength: 1000 }),
   }),
-  /** The student's choice of licence or embargo; none can be written yet. */
+  /**
+   * The student's choice of licence or embargo; none can be written yet. A later
+   * version of this contract replaces null with the choice (a known, planned change
+   * of shape: it needs a table and RPCs of its own, decided by the owner).
+   */
   licence: Type.Null(),
   pdf: closed({
     filename: Type.Literal("rad.pdf"),
     revision: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
     format: Type.Union([Type.Literal("pdfa-2u"), Type.Literal("pdf")]),
-    pdfBase64: Type.String({ pattern: "^JVBERi0[A-Za-z0-9+/]*={0,2}$" }),
+    /** At most 32 MiB of PDF as base64; a larger one is not packaged (503), as the PDF export. */
+    pdfBase64: Type.String({ pattern: "^JVBERi0[A-Za-z0-9+/]*={0,2}$", maxLength: 44_739_244 }),
     outputSha256: Type.String({ pattern: "^[0-9a-f]{64}$" }),
     /** The veraPDF report hash; present only for certified PDF/A bytes. */
     reportHash: Type.Union([Type.String({ pattern: "^[0-9a-f]{64}$" }), Type.Null()]),

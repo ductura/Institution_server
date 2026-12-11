@@ -41,8 +41,10 @@ const CONTRACT = (() => {
 const DAY_MS = 24 * 60 * 60 * 1_000;
 /** A verifier of PDF/A bytes; none is wired at runtime, so the package is a plain PDF and says so. */
 type Verify = Parameters<typeof createSnapshotPdf>[3];
-const GAPS = ["advisor", "keywords", "language", "licence", "workType"] as const;
-const GAPS_PLAIN = ["advisor", "keywords", "language", "licence", "pdfa", "workType"] as const;
+/** The PDF as the contract bounds it: 32 MiB, which is 44 739 244 characters of base64. */
+const MAX_PDF_BYTES = 32 * 1024 * 1024;
+const GAPS = ["keywords", "language", "licence"] as const;
+const GAPS_PLAIN = ["keywords", "language", "licence", "pdfa"] as const;
 
 export function createRepositoryPackageRoute(
   read: RepositoryPackageReader,
@@ -73,7 +75,7 @@ export function createRepositoryPackageRoute(
             unit: "",
             workType: "",
             student: source.student,
-            mentor: "",
+            mentor: source.advisor ?? "",
           },
         });
         if (snapshot === null) return sendProblem(response, 503, "unavailable");
@@ -83,15 +85,16 @@ export function createRepositoryPackageRoute(
           convert,
           verify,
         );
+        if (pdf.byteLength > MAX_PDF_BYTES) return sendProblem(response, 503, "unavailable");
         return sendJson(response, 200, {
           standard: "dublin-core",
           metadata: {
             title: source.topicTitle ?? source.workTitle,
             creator: source.student,
-            advisor: null,
+            advisor: source.advisor,
             committee: source.committee,
             date: source.date,
-            type: null,
+            type: source.workType,
             publisher: source.institution,
             language: null,
             subject: [],

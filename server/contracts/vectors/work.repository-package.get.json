@@ -23,7 +23,7 @@
           "metadata": {
             "title": "Izmi\u0161ljena tema zavr\u0161nog rada",
             "creator": "Ivana Izmi\u0161ljenovi\u0107",
-            "advisor": null,
+            "advisor": "Marko Izmi\u0161ljeni\u0107",
             "committee": [
               {
                 "name": {
@@ -38,7 +38,7 @@
               }
             ],
             "date": "2026-12-01T09:00:00.000Z",
-            "type": null,
+            "type": "master_thesis",
             "publisher": "Izmi\u0161ljeni fakultet",
             "language": null,
             "subject": [],
@@ -53,7 +53,7 @@
             "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "reportHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           },
-          "gaps": ["advisor", "keywords", "language", "licence", "workType"]
+          "gaps": ["keywords", "language", "licence"]
         }
       }
     },
@@ -79,7 +79,7 @@
           "metadata": {
             "title": "Izmi\u0161ljena tema zavr\u0161nog rada",
             "creator": "Ivana Izmi\u0161ljenovi\u0107",
-            "advisor": null,
+            "advisor": "Marko Izmi\u0161ljeni\u0107",
             "committee": [
               {
                 "name": {
@@ -94,7 +94,7 @@
               }
             ],
             "date": "2026-12-01T09:00:00.000Z",
-            "type": null,
+            "type": "master_thesis",
             "publisher": "Izmi\u0161ljeni fakultet",
             "language": null,
             "subject": [],
@@ -109,7 +109,7 @@
             "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "reportHash": null
           },
-          "gaps": ["advisor", "keywords", "language", "licence", "pdfa", "workType"]
+          "gaps": ["keywords", "language", "licence", "pdfa"]
         }
       }
     },

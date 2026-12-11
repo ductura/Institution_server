@@ -181693,7 +181693,7 @@
         "metadata": {
           "title": "Izmišljena tema završnog rada",
           "creator": "Ivana Izmišljenović",
-          "advisor": null,
+          "advisor": "Marko Izmišljenić",
           "committee": [
             {
               "name": {
@@ -181708,7 +181708,7 @@
             }
           ],
           "date": "2026-12-01T09:00:00.000Z",
-          "type": null,
+          "type": "master_thesis",
           "publisher": "Izmišljeni fakultet",
           "language": null,
           "subject": [],
@@ -181724,11 +181724,9 @@
           "reportHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "gaps": [
-          "advisor",
           "keywords",
           "language",
-          "licence",
-          "workType"
+          "licence"
         ]
       }
     }
@@ -181755,7 +181753,7 @@
         "metadata": {
           "title": "Izmišljena tema završnog rada",
           "creator": "Ivana Izmišljenović",
-          "advisor": null,
+          "advisor": "Marko Izmišljenić",
           "committee": [
             {
               "name": {
@@ -181770,7 +181768,7 @@
             }
           ],
           "date": "2026-12-01T09:00:00.000Z",
-          "type": null,
+          "type": "master_thesis",
           "publisher": "Izmišljeni fakultet",
           "language": null,
           "subject": [],
@@ -181786,12 +181784,10 @@
           "reportHash": null
         },
         "gaps": [
-          "advisor",
           "keywords",
           "language",
           "licence",
-          "pdfa",
-          "workType"
+          "pdfa"
         ]
       }
     }

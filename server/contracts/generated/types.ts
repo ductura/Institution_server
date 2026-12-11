@@ -3743,7 +3743,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "standard": "dublin-core"; "metadata": { "title": string; "creator": string; "advisor": string | null; "committee": ({ "name": { "givenName": string; "familyName": string } | null; "role": "chair" | "member" })[]; "date": string; "type": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis" | null; "publisher": string; "language": string | null; "subject": (string)[]; "description": string }; "licence": null; "pdf": { "filename": "rad.pdf"; "revision": number; "format": "pdfa-2u" | "pdf"; "pdfBase64": string; "outputSha256": string; "reportHash": string | null }; "gaps": ("advisor" | "keywords" | "language" | "licence" | "pdfa" | "workType")[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "standard": "dublin-core"; "metadata": { "title": string; "creator": string; "advisor": string | null; "committee": ({ "name": { "givenName": string; "familyName": string } | null; "role": "chair" | "member" })[]; "date": string; "type": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis" | null; "publisher": string; "language": string | null; "subject": (string)[]; "description": string }; "licence": null; "pdf": { "filename": "rad.pdf"; "revision": number; "format": "pdfa-2u" | "pdf"; "pdfBase64": string; "outputSha256": string; "reportHash": string | null }; "gaps": ("keywords" | "language" | "licence" | "pdfa")[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "conflict" | "unavailable";
   };
   "work.restore.post": {
