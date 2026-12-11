@@ -122,7 +122,7 @@ export const RoutedProblemReport = closed({
   /** True when the last change was the reader's own; never a name. */
   statusChangedByMe: Type.Boolean(),
   // PIL-PRIJAVA-PROBLEMA-SRV (owner decision 11. 12. 2026.; migration
-  // 20261222150000): the automatic context gains the reporter's role when
+  // 20261222160000): the automatic context gains the reporter's role when
   // sending (from the session, never the request; a role, never a person) and
   // the server's API version. Both null for a report sent before they were
   // recorded. Optional, so the change is additive (server/contracts/breaking.ts).

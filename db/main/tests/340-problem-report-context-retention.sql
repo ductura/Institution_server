@@ -1,4 +1,4 @@
--- PIL-PRIJAVA-PROBLEMA-SRV (20261222150000_problem_report_context_retention.sql;
+-- PIL-PRIJAVA-PROBLEMA-SRV (20261222160000_problem_report_context_retention.sql;
 -- owner decision 11. 12. 2026.): a problem report carries, besides what the
 -- reporter wrote, the reporter's role (from the session, never the request)
 -- and the API version of the server; the confirmed administrator reads both,

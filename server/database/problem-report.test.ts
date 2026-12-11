@@ -315,7 +315,7 @@ describe("problem report port: a course report (SRV-ADMIN-1)", () => {
   });
 });
 
-// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222150000): the server's API version
+// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222160000): the server's API version
 // goes with every report, set for the transaction before the call.
 describe("problem report port: the API version", () => {
   it("sets the API version once, in the same transaction, before the plain call", async () => {

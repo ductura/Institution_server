@@ -1040,6 +1040,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064713035",
   },
+  // PIL-KORISTENJE-SRV (owner 11. 12. 2026.): the administrator's usage
+  // numbers of the pilot; no Ductus route.
+  "app/api/institution/usage-metrics/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7621833759",
+  },
   // NF-O-POTROSNJA-SRV (orchestrator 6. 12. 2026.): the usage of one
   // institution per month for the operator; no Ductus route.
   "app/api/ops/institutions/[institutionSlug]/usage/route.ts": {

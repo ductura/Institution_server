@@ -41,8 +41,8 @@ SELECT is_empty(
        'identity.problem_report_routed_to(text,uuid,uuid,boolean,boolean)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'the routing helpers are the owner''s alone');
--- PIL-PRIJAVA-PROBLEMA-SRV (20261222150000) adds reporter_role, the role when
--- sending from a closed set (pgTAP 122, 339), never a person; only that one
+-- PIL-PRIJAVA-PROBLEMA-SRV (20261222160000) adds reporter_role, the role when
+-- sending from a closed set (pgTAP 122, 340), never a person; only that one
 -- column is set aside, every other match still fails.
 SELECT ok(regexp_replace(pg_get_function_result('identity.routed_problem_reports()'::regprocedure),
                          ', reporter_role text,', ',') !~* '(user|reporter|actor_id|name)',

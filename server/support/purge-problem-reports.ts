@@ -2,7 +2,7 @@
 // deletion of problem reports are defined): the scheduled job that removes a
 // problem report, with its state trail, 180 days after it was sent. Once a day
 // (slot from midnight UTC) it calls identity.purge_problem_reports (migration
-// 20261222150000), which only the retention role may execute and which
+// 20261222160000), which only the retention role may execute and which
 // refuses a cut inside the 180 days.
 //
 // The cut is the slot's start minus the 180 days, never the clock at the time

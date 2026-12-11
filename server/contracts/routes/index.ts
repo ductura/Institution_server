@@ -404,9 +404,14 @@ export {
   INSTITUTION_USAGE_SLUG_PATTERN,
   InstitutionUsage,
   institutionUsageGet,
+  InstitutionUsageMetrics,
+  institutionUsageMetricsGet,
   PILOT_METRICS_MIN_GROUP,
   PilotMetrics,
   pilotMetricsGet,
+  USAGE_METRICS_DAYS,
+  USAGE_STUDENT_STEPS,
+  USAGE_TEACHER_STEPS,
 } from "./pilot-metrics.ts";
 export {
   institutionSessionsLiveGet,

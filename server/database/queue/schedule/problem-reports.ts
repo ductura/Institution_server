@@ -1,5 +1,5 @@
 // PIL-PRIJAVA-PROBLEMA-SRV (owner decision 11. 12. 2026.): the retention
-// role's call of identity.purge_problem_reports (migration 20261222150000),
+// role's call of identity.purge_problem_reports (migration 20261222160000),
 // the port of the scheduled job in server/support. As createEndedSessionsPurge:
 // `purge` removes the reports sent before the cut, with their state trail, and
 // returns how many reports went; `count` runs the same call in a transaction

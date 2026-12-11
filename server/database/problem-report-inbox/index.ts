@@ -16,7 +16,7 @@ const SYNC_STATES = [
   ...["EDITING", "SAVING_LOCAL", "LOCAL_DURABLE", "SYNCING", "SYNCED", "CONFLICT", "ERROR"],
   "RECOVERY_REQUIRED",
 ] as const;
-// PIL-PRIJAVA-PROBLEMA-SRV (20261222150000): the reporter's role when sending,
+// PIL-PRIJAVA-PROBLEMA-SRV (20261222160000): the reporter's role when sending,
 // never a person, and the server's API version; both null for a report sent
 // before they were recorded.
 const REPORTER_ROLES = [

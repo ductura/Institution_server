@@ -7,7 +7,7 @@ import { createWithActor } from "../../server/database/index.ts";
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
-// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222150000; Codex review on #1470):
+// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222160000; review on #1470):
 // pgTAP runs in one transaction and cannot race the purge against a change of
 // state. Here an administrator marks an expired report "resolved" and keeps
 // her transaction open while the retention role purges. The purge locks the

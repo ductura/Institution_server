@@ -1,6 +1,6 @@
 // PIL-PRIJAVA-PROBLEMA-SRV: the problem reports' retention adapter over a
 // scripted connection. The function itself is tested on PostgreSQL in
-// db/main/tests/339-problem-report-context-retention.sql.
+// db/main/tests/340-problem-report-context-retention.sql.
 import { describe, expect, it } from "vitest";
 
 import type { RetentionClient } from "./ended-sessions.ts";

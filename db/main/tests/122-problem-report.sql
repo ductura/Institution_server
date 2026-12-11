@@ -57,7 +57,7 @@ SELECT is(
   'p_browser_major integer, p_sync_state text) text v definer search_path="" app',
   'the calls for ductus_app (submit, the course report, and since SRV-ADMIN-1 the routed read and the state) take no '
   'user, institution or work, the helpers (since PIL-PRIJAVA-PROBLEMA-SRV also role, retention and trail guard) are '
-  'the owner''s, the purge is not the web role''s (339), and PUBLIC calls none'
+  'the owner''s, the purge is not the web role''s (340), and PUBLIC calls none'
 );
 SELECT ok(
   (SELECT c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole

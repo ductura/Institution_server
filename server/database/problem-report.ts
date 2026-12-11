@@ -11,7 +11,7 @@
 // that code), reading `code` cannot throw, and rows that are not an array are
 // ROW_MALFORMED.
 //
-// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222150000): the server's API
+// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222160000): the server's API
 // version goes with the report as app.problem_report_api_version, set for
 // this transaction alone (a transaction-local setting) before the call, so the
 // RPC's signature, and PROBLEM_REPORT_PARAMETERS with it, stay as they were.
