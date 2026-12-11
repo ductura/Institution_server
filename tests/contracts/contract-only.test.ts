@@ -120,6 +120,7 @@ import {
   createFormatRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createSourceNotebookRoutesFor,
+  createSourceAnnotationRoutesFor,
   createWorkVersionRouteFor,
   createWorkCompareRouteFor,
   createAcknowledgmentRouteFor,
@@ -1213,6 +1214,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createSourceNotebookRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "createSourceAnnotationRoutesFor(databases.main)",
+    ids: [
+      "work.source-annotations.get",
+      "work.source-annotations.post",
+      "work.source-annotations.patch",
+      "work.source-annotations.delete",
+    ],
+    routes: () => createSourceAnnotationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "createWorkVersionRouteFor(databases.main, evidenceDeps)",
     ids: ["work.version.get"],
     routes: () => [
@@ -1749,6 +1760,10 @@ describe("routes the entry point mounts itself", () => {
       "work.source-notes.post",
       "work.source-notes.patch",
       "work.source-notes.delete",
+      "work.source-annotations.get",
+      "work.source-annotations.post",
+      "work.source-annotations.patch",
+      "work.source-annotations.delete",
       "work.version.get",
       "work.compare.get",
       "institution.acknowledgment.post",

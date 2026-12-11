@@ -77,6 +77,7 @@ import {
   createWorkSourceCheckRouteFor,
   createWorkSourceRoutesFor,
   createSourceNotebookRoutesFor,
+  createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportRouteFor,
@@ -515,6 +516,8 @@ async function main(): Promise<void> {
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).
       createWorkSourceCheckRouteFor(databases.main, process.env),
       ...createSourceNotebookRoutesFor(databases.main),
+      // SRV-PDF-CITAC: the student's annotations on the PDF of an own source.
+      ...createSourceAnnotationRoutesFor(databases.main),
       ...createSourceProofRoutesFor(databases.main),
       createTextCheckConfigRoute(databases.main),
       // The teacher's read of one work by its document id (SRV-2003).
