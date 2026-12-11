@@ -448,6 +448,7 @@ export {
   type OperatorTrailOptions,
   type TrailRefusal,
 } from "./operator-trail.ts";
+export { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";

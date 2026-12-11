@@ -253,6 +253,7 @@ import {
   createSettingsReadRoutes,
   createSettingsValuesPutRoute,
   operatorTrailFor,
+  withAdminTrail,
   evidenceIngestDependencies,
   createLayers,
   createMetricsSampling,
@@ -956,7 +957,8 @@ async function main(): Promise<void> {
   };
   const running = await startServer({
     ...options,
-    routes: limitAccount(options.routes),
+    // SIG-ADMIN-TRAG: every route of an institution's administrator runs through the trail.
+    routes: limitAccount(withAdminTrail(options.routes, operatorTrail)),
     idle: createIdleTracker({ minutesFor: idleMinutesFor }),
   }).catch((error: unknown) => {
     // A system error has a code (EADDRINUSE, EACCES); anything else is a
