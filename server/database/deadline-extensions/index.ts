@@ -23,3 +23,16 @@ export {
   type DeadlineExtensionSomeResult,
   type DeadlineExtensionsSome,
 } from "./some.ts";
+export {
+  createExtensionRequests,
+  type ExtensionRequest,
+  type ExtensionRequestCreate,
+  type ExtensionRequestDecision,
+  type ExtensionRequestDecisionInput,
+  type ExtensionRequestInput,
+  type ExtensionRequestList,
+  type ExtensionRequests,
+  type ExtensionRequestState,
+  type OwnExtensionRequest,
+  type OwnExtensionRequestList,
+} from "./extension-requests.ts";

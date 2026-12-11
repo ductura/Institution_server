@@ -13,7 +13,9 @@ import { studentAssignments } from "./student-routes.ts";
 
 type TeacherRequest =
   Operations["teacher.deadline-requests.get"]["success"]["body"]["requests"][number];
-type Stored = TeacherRequest & { assignmentId: string };
+/** STU-PRODUZENJE-ZAHTJEV: the student's reason of N-13, on requests made through extension-requests. */
+type ReasonId = Operations["student.extension-request.post"]["body"]["reasonId"];
+type Stored = TeacherRequest & { assignmentId: string; reasonId?: ReasonId };
 
 const REQUESTS = new WeakMap<State, Stored[]>();
 
@@ -53,8 +55,25 @@ function own(stored: Stored) {
   const { id, kind, proposedAt, reason, state, response, createdAt, decidedAt } = stored;
   return { id, kind, proposedAt, reason, state, response, createdAt, decidedAt };
 }
-function teacherView({ assignmentId: _, ...request }: Stored): TeacherRequest {
+function teacherView({ assignmentId: _, reasonId: _reasonId, ...request }: Stored): TeacherRequest {
   return request;
+}
+function ownExtension(stored: Stored) {
+  const { id, proposedAt, reason, state, response, createdAt, decidedAt } = stored;
+  return {
+    id,
+    reasonId: stored.reasonId ?? null,
+    note: reason,
+    proposedAt,
+    state,
+    response,
+    createdAt,
+    decidedAt,
+  };
+}
+function teacherExtension(stored: Stored) {
+  const { studentId, decidedBy, recordId } = stored;
+  return { ...ownExtension(stored), studentId, decidedBy, extensionId: recordId };
 }
 
 function studied(state: State, account: Account | null, id: string) {
@@ -80,6 +99,55 @@ function dueFor(state: State, assignmentId: string, dueAt: string, studentId: st
       (e) => e.assignmentId === assignmentId && (e.studentId === null || e.studentId === studentId),
     )
     .reduce((latest, e) => (e.dueAt > latest ? e.dueAt : latest), new Date(dueAt).toISOString());
+}
+
+/** Approves or declines a pending request; an approved extension is recorded as by hand. */
+function decide(
+  state: State,
+  assignment: { id: string; content: { dueAt: string } },
+  account: Account,
+  stored: Stored,
+  decision: { decision: "approve" | "decline"; reasonId?: ReasonId | undefined; response?: string },
+  now: Date,
+): "invalid_input" | undefined {
+  const at = now.toISOString();
+  let recordId: string | null = null;
+  if (decision.decision === "approve") {
+    const reasonId = decision.reasonId;
+    if (reasonId === undefined) return "invalid_input";
+    const previousDueAt = dueFor(state, assignment.id, assignment.content.dueAt, stored.studentId);
+    if (stored.proposedAt <= previousDueAt) return "invalid_input";
+    recordId = randomUUID();
+    if (stored.kind === "extension") {
+      state.deadlineExtensions.push({
+        assignmentId: assignment.id,
+        id: recordId,
+        scope: "one",
+        studentId: stored.studentId,
+        previousDueAt,
+        dueAt: stored.proposedAt,
+        reasonId,
+        createdBy: account.id,
+        createdAt: at,
+      });
+    } else {
+      state.lateExceptions.push({
+        assignmentId: assignment.id,
+        id: recordId,
+        studentId: stored.studentId,
+        untilAt: stored.proposedAt,
+        reasonId,
+        createdBy: account.id,
+        createdAt: at,
+      });
+    }
+  }
+  stored.state = decision.decision === "approve" ? "approved" : "declined";
+  stored.response = decision.response?.trim() ?? null;
+  stored.decidedBy = account.id;
+  stored.decidedAt = at;
+  stored.recordId = recordId;
+  return undefined;
 }
 
 export const DEADLINE_REQUEST_HANDLERS: Handlers = {
@@ -162,46 +230,89 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
       return { error: "not_found" };
     }
     if (stored.state !== "pending") return { error: "conflict" };
-    const at = now.toISOString();
-    let recordId: string | null = null;
-    if (body.decision === "approve") {
-      const previousDueAt = dueFor(
-        state,
-        assignment.id,
-        assignment.content.dueAt,
-        stored.studentId,
-      );
-      if (stored.proposedAt <= previousDueAt) return { error: "invalid_input" };
-      recordId = randomUUID();
-      if (stored.kind === "extension") {
-        state.deadlineExtensions.push({
-          assignmentId: assignment.id,
-          id: recordId,
-          scope: "one",
-          studentId: stored.studentId,
-          previousDueAt,
-          dueAt: stored.proposedAt,
-          reasonId: body.reasonId,
-          createdBy: account.id,
-          createdAt: at,
-        });
-      } else {
-        state.lateExceptions.push({
-          assignmentId: assignment.id,
-          id: recordId,
-          studentId: stored.studentId,
-          untilAt: stored.proposedAt,
-          reasonId: body.reasonId,
-          createdBy: account.id,
-          createdAt: at,
-        });
-      }
-    }
-    stored.state = body.decision === "approve" ? "approved" : "declined";
-    stored.response = body.response?.trim() ?? null;
-    stored.decidedBy = account.id;
-    stored.decidedAt = at;
-    stored.recordId = recordId;
+    const refused = decide(state, assignment, account, stored, body, now);
+    if (refused !== undefined) return { error: refused };
     return { status: 200, body: { request: teacherView(stored) } };
+  },
+  // STU-PRODUZENJE-ZAHTJEV: the same requests, kind extension, with the reason of N-13 and a note;
+  // only while the deadline that holds lasts, at most one open request of either kind.
+  "student.extension-requests.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = studied(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const requests = requestsOf(state)
+      .filter(
+        (r) =>
+          r.assignmentId === assignment.id && r.studentId === account.id && r.kind === "extension",
+      )
+      .map(ownExtension);
+    return { status: 200, body: { requests } };
+  },
+  "student.extension-request.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = studied(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const note = body.note.trim();
+    if (note.length === 0) return { error: "invalid_input" };
+    const due = dueFor(state, assignment.id, assignment.content.dueAt, account.id);
+    if (now.toISOString() > due) return { error: "not_open" };
+    if (body.proposedAt <= due) return { error: "invalid_input" };
+    const list = requestsOf(state);
+    if (
+      list.some(
+        (r) =>
+          r.assignmentId === assignment.id && r.studentId === account.id && r.state === "pending",
+      )
+    ) {
+      return { error: "conflict" };
+    }
+    const stored: Stored = {
+      id: randomUUID(),
+      assignmentId: assignment.id,
+      studentId: account.id,
+      kind: "extension",
+      proposedAt: body.proposedAt,
+      reason: note,
+      reasonId: body.reasonId,
+      state: "pending",
+      response: null,
+      decidedBy: null,
+      createdAt: now.toISOString(),
+      decidedAt: null,
+      recordId: null,
+    };
+    list.push(stored);
+    return { status: 201, body: { request: ownExtension(stored) } };
+  },
+  "teacher.extension-requests.get": ({ state, account, params }) => {
+    const assignment = taught(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const requests = requestsOf(state)
+      .filter((r) => r.assignmentId === assignment.id && r.kind === "extension")
+      .map(teacherExtension);
+    return { status: 200, body: { requests } };
+  },
+  "teacher.extension-request-decision.post": ({ state, account, params, body, now }) => {
+    const assignment = taught(state, account, params.assignmentId);
+    const stored = requestsOf(state).find(
+      (r) =>
+        r.assignmentId === assignment?.id &&
+        r.id === params.requestId.toLowerCase() &&
+        r.kind === "extension",
+    );
+    if (assignment === undefined || account === null || stored === undefined) {
+      return { error: "not_found" };
+    }
+    if (stored.state !== "pending") return { error: "conflict" };
+    const refused = decide(
+      state,
+      assignment,
+      account,
+      stored,
+      body.decision === "approve" ? { ...body, reasonId: body.reasonId ?? stored.reasonId } : body,
+      now,
+    );
+    if (refused !== undefined) return { error: refused };
+    return { status: 200, body: { request: teacherExtension(stored) } };
   },
 };

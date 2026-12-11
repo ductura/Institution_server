@@ -767,6 +767,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.deadline-request-decision.post",
       // NF-N-SKUPNO-SRV: the extension for hand-picked students over the same database.
       "teacher.deadline-extension-some.post",
+      // STU-PRODUZENJE-ZAHTJEV: the requests for a longer deadline with a reason of N-13.
+      "student.extension-requests.get",
+      "student.extension-request.post",
+      "teacher.extension-requests.get",
+      "teacher.extension-request-decision.post",
     ],
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1622,6 +1627,10 @@ describe("routes the entry point mounts itself", () => {
       "teacher.deadline-requests.get",
       "teacher.deadline-request-decision.post",
       "teacher.deadline-extension-some.post",
+      "student.extension-requests.get",
+      "student.extension-request.post",
+      "teacher.extension-requests.get",
+      "teacher.extension-request-decision.post",
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",

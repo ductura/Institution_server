@@ -3512,6 +3512,33 @@ const SESSION_ROUTES = {
     body: () => ({ decision: "decline" }),
     live: 404,
   },
+  // STU-PRODUZENJE-ZAHTJEV: a live session that studies or teaches no such assignment gets 404.
+  "student.extension-requests.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.extension-request.post": {
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests`,
+    body: () => ({
+      reasonId: "technical",
+      note: "Napomena.",
+      proposedAt: "2030-01-01T12:00:00.000Z",
+    }),
+    live: 404,
+  },
+  "teacher.extension-requests.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.extension-request-decision.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests/${randomUUID()}/decision`,
+    body: () => ({ decision: "decline" }),
+    live: 404,
+  },
   // NF-N-SKUPNO-SRV: a live session that teaches no such assignment gets 404.
   "teacher.deadline-extension-some.post": {
     path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-extensions/some`,

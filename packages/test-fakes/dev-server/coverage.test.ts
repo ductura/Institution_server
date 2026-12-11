@@ -4199,6 +4199,53 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { decision: "approve", reasonId: "justified" },
     },
   },
+  // STU-PRODUZENJE-ZAHTJEV: the student asks for a longer deadline with a reason of N-13 while
+  // the deadline lasts (lengthened here so the scenario does not age); the teacher lists and decides.
+  "student.extension-request.post": {
+    prepare: (state) =>
+      state.deadlineExtensions.push({
+        assignmentId: IDS.assignment,
+        id: "d2e00000-0000-4000-8000-0000000000e1",
+        scope: "one",
+        studentId: IDS.student,
+        previousDueAt: "2027-01-31T22:59:00.000Z",
+        dueAt: "2029-12-31T22:59:00.000Z",
+        reasonId: "agreement",
+        createdBy: IDS.teacher,
+        createdAt: "2026-12-01T09:00:00.000Z",
+      }),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests`,
+      as: "student",
+      body: {
+        reasonId: "technical",
+        note: "Izmišljena napomena.",
+        proposedAt: "2030-01-01T12:00:00.000Z",
+      },
+    },
+  },
+  "student.extension-requests.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.extension-requests.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.extension-request-decision.post": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests/${PENDING_REQUEST.id}/decision`,
+      as: "nastavnik",
+      body: { decision: "approve", reasonId: "justified" },
+    },
+  },
   // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.
   "teacher.deadline-extension-some.post": {
     request: {
