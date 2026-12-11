@@ -105,8 +105,10 @@ REVOKE CREATE ON SCHEMA identity FROM ductus_identity;
 
 -- migrate:down
 -- Local only; staging and production migrate forward. Restores the bodies of
--- 20261215100000_problem_report_routing.sql.
+-- 20261215100000_problem_report_routing.sql. CREATE OR REPLACE needs CREATE
+-- on the schema, which up revoked: granted here only for the down, as in up.
 SET LOCAL ROLE ductus_migrator;
+GRANT CREATE ON SCHEMA identity TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 CREATE OR REPLACE FUNCTION identity.problem_report_routed_to(
   p_category text, p_course_id uuid, p_user_id uuid, p_is_admin boolean, p_is_engineer boolean)
@@ -165,3 +167,4 @@ BEGIN
 END
 $$;
 SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA identity FROM ductus_identity;
