@@ -61,6 +61,7 @@ import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
 import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
 import { MILESTONE_HANDLERS } from "./milestone-routes.ts";
 import { ASSIGNMENT_RUBRIC_HANDLERS } from "./assignment-rubric-routes.ts";
+import { WRITING_PACE_HANDLERS } from "./writing-pace-routes.ts";
 import { ASSIGNMENT_MILESTONES_HANDLERS } from "./assignment-milestones-routes.ts";
 import { ASSIGNMENT_CODE_TESTS_HANDLERS } from "./assignment-code-tests-routes.ts";
 import { QUESTIONNAIRE_HANDLERS } from "./questionnaire-routes.ts";
@@ -232,6 +233,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MILESTONE_HANDLERS,
   ...MILESTONE_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_RUBRIC_HANDLERS,
+  ...WRITING_PACE_HANDLERS,
   ...ASSIGNMENT_MILESTONES_HANDLERS,
   ...ASSIGNMENT_CODE_TESTS_HANDLERS,
   ...QUESTIONNAIRE_HANDLERS,
