@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/fazos.json",
+      "sha256": "c2ddf9c4b6a735d0bc35988b31e74254e889228ba9560122e2beb4a374090a7a"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "fazos",
+  "fakultet": "fazos",
+  "stil": "apa7",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "APA stil citiranja (službene upute FAZOS)",
+  "sourceId": "fazos-upute-zavrsni-2024",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/fazos.json"
+}

@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/erf.json",
+      "sha256": "5ffeb98bc47565d76f5eebd49c7a23abcd69be222afbf702134817864cef626f"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "erf",
+  "fakultet": "erf",
+  "stil": "erf",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "APA 7 autor-godina (ERF upute preko časopisa HRRI)",
+  "sourceId": "erf-hrri-upute-autorima",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": false,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": ", & "
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}). {title}. {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}). {title}. {container}, {volume}[[({issue})]], {pages}.[[ {doiUrl}]]",
+      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}). {title}. In {editor} (Eds.), {container}[[ (pp. {pages})]]. {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "publisher"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}). {title}.[[ {container}.]] {url}",
+      "obaveznaPolja": ["authors", "year", "title", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}). {title} [Diplomski rad, {institution}].[[ {url}]]",
+      "obaveznaPolja": ["authors", "year", "title", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({year}). {container}[[, {issue}]].[[ {url}]]",
+      "obaveznaPolja": ["title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/erf.json"
+}
