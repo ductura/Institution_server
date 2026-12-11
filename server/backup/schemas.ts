@@ -1,2 +1,4 @@
-// Request and response schemas of server/backup. Empty until a task adds one (S-1A-a).
-export const BACKUP_SCHEMAS = {} as const;
+// Response schema of server/backup: the operator's read of the backups (NF-O-KOPIJE-SRV).
+import { opsBackupsGet } from "../contracts/index.ts";
+
+export const BACKUP_SCHEMAS = { status: opsBackupsGet.responses[0]!.body! } as const;

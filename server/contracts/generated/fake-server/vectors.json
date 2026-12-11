@@ -62589,6 +62589,165 @@
     }
   },
   {
+    "route": "ops.backups.get",
+    "name": "recorded",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "lastSuccess": {
+          "at": "2026-12-11T03:15:00.000Z",
+          "bytes": 52428800,
+          "durationMs": 184000,
+          "databases": 3
+        },
+        "offsite": {
+          "state": "verified",
+          "at": "2026-12-11T03:15:00.000Z"
+        },
+        "lastFailure": {
+          "at": "2026-12-09T03:15:00.000Z",
+          "reason": "run_failed"
+        },
+        "lastRestore": {
+          "at": "2026-12-01T04:00:00.000Z",
+          "ok": true,
+          "durationMs": 95000
+        }
+      }
+    }
+  },
+  {
+    "route": "ops.backups.get",
+    "name": "nothing-recorded",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "lastSuccess": null,
+        "offsite": null,
+        "lastFailure": null,
+        "lastRestore": null
+      }
+    }
+  },
+  {
+    "route": "ops.backups.get",
+    "name": "unauthenticated",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-002071000001"
+      }
+    }
+  },
+  {
+    "route": "ops.backups.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-002071000002"
+      }
+    }
+  },
+  {
+    "route": "ops.backups.get",
+    "name": "no-journal",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-002071000003"
+      }
+    }
+  },
+  {
+    "route": "ops.backups.get",
+    "name": "query-refused",
+    "request": {
+      "query": {
+        "x": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-002071000004"
+      }
+    }
+  },
+  {
+    "route": "ops.backups.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-002071000005"
+      }
+    }
+  },
+  {
     "route": "ops.events.get",
     "name": "page",
     "request": {
@@ -68546,7 +68705,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.296.0",
+        "apiVersion": "1.297.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -68562,7 +68721,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.296.0",
+        "apiVersion": "1.297.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
