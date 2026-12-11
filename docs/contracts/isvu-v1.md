@@ -29,7 +29,8 @@ Retci popisa imaju oblik koji čitač uvoza popisa (`server/institution/roster-i
 
 ## 3. Ocjene
 
-- Ductura ne računa, ne predlaže i ne pohranjuje ocjenu (PG-10). Ocjenu upisuje nastavnik, cijeli broj 1 do 5; serija ima 1 do 1000 redaka, student je u njoj najviše jednom.
+- Ductura ne računa i ne predlaže ocjenu (PG-10). Ocjenu upisuje nastavnik, cijeli broj 1 do 5; serija ima 1 do 1000 redaka, student je u njoj najviše jednom.
+- Dopuna (Daniel 6. 12. 2026., PG-10 odlučen; NF-N-OCJENA-SRV): Ductura pohranjuje nastavnikovu **radnu** ocjenu rada (`collaboration.work_grade`, rute `teacher.work-grade.get`, `teacher.work-grade.put`, `student.work-grade.get`). Ta ocjena nije službena ni konačna: službena ocjena upisuje se u ISVU. Svaki odgovor zato nosi `official: false`. Radna ocjena se ne šalje u ISVU sama od sebe; serija iz ovog porta i dalje nastaje samo nastavnikovim upisom i potvrdom (`confirmGradeBatch`).
 - Adapter prima seriju samo uz `GradeConfirmation`. Tip stvara isključivo `confirmGradeBatch`, nakon što je nastavnik potvrdio pregled; literal objekta se odbija.
 - Otisak serije je SHA-256 (hex) redaka poredanih po identifikatoru, `identifikator TAB ocjena LF` po retku. Redoslijed unosa ne utječe na otisak.
 - Razlozi odbijanja: `no_confirmation` (nema potvrde ili je za drugi kolegij), `batch_mismatch` (serija ne odgovara potvrđenom otisku), `invalid_batch`, `unknown_course`, `not_enrolled`. U odbijenom pozivu ništa se ne prosljeđuje.
