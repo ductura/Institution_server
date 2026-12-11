@@ -11,9 +11,9 @@ import {
   type PilotMetrics,
 } from "../../contracts/index.ts";
 import {
-  createInstitutionUsageReader,
+  createUsageMetricsReader,
   createPilotMetricsReader,
-  type InstitutionUsageResult,
+  type UsageMetricsResult,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -65,7 +65,7 @@ export function createPilotMetricsRouteFor({ withActor }: { withActor: WithActor
   };
 }
 
-type UsageRows = Extract<InstitutionUsageResult, { status: "ok" }>;
+type UsageRows = Extract<UsageMetricsResult, { status: "ok" }>;
 
 /**
  * The answer of the database as the contract's body, or undefined when a day,
@@ -101,7 +101,7 @@ export function usageBodyOf(result: UsageRows): InstitutionUsageMetrics | undefi
   return Value.Check(InstitutionUsageMetrics, body) ? body : undefined;
 }
 
-export type InstitutionUsageReader = (token: string) => Promise<InstitutionUsageResult>;
+export type UsageMetricsReader = (token: string) => Promise<UsageMetricsResult>;
 
 /**
  * GET /api/v1/institution/usage-metrics (PIL-KORISTENJE-SRV): the usage
@@ -110,7 +110,7 @@ export type InstitutionUsageReader = (token: string) => Promise<InstitutionUsage
  * groups; the handler adds the same-origin read, no query and the contract
  * check of the answer (anything outside it is 503).
  */
-export function createInstitutionUsageMetricsRoute(read: InstitutionUsageReader): Route {
+export function createInstitutionUsageMetricsRoute(read: UsageMetricsReader): Route {
   return {
     contract: institutionUsageMetricsGet,
     async handle(request, response) {
@@ -151,5 +151,5 @@ export function createInstitutionUsageMetricsRouteFor({
 }: {
   withActor: WithActor;
 }): Route {
-  return createInstitutionUsageMetricsRoute(createInstitutionUsageReader(withActor));
+  return createInstitutionUsageMetricsRoute(createUsageMetricsReader(withActor));
 }

@@ -8,7 +8,7 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Context, Handlers } from "./server.ts";
-import { isOperatorAccount, teachesCourse, type State } from "./state.ts";
+import { INSTITUTION, isOperatorAccount, teachesCourse, type State } from "./state.ts";
 
 const MIN_GROUP = 5;
 /** The days of the active accounts in institution.usage-metrics.get. */
@@ -28,6 +28,45 @@ const SESSION_ROLE_ORDER = [
   "none",
 ] as const;
 const CURSOR_KEYS = ["afterIssuedAt", "afterSessionId"];
+const ZAGREB = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Zagreb",
+  hourCycle: "h23",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+/** The Europe/Zagreb wall clock at `ms`: year, month (1-12), day, hour, minute, second. */
+function zagrebParts(ms: number): [number, number, number, number, number, number] {
+  const part = (parts: Intl.DateTimeFormatPart[], type: string) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const parts = ZAGREB.formatToParts(ms);
+  return [
+    part(parts, "year"),
+    part(parts, "month"),
+    part(parts, "day"),
+    part(parts, "hour"),
+    part(parts, "minute"),
+    part(parts, "second"),
+  ];
+}
+/** The offset of Europe/Zagreb from UTC at `ms`, in milliseconds (+1 h CET, +2 h CEST). */
+function zagrebOffset(ms: number): number {
+  const [y, mo, d, h, mi, s] = zagrebParts(ms);
+  return Date.UTC(y, mo - 1, d, h, mi, s) - (ms - (ms % 1000));
+}
+/**
+ * The instant of 00:00 in Europe/Zagreb on the given local date, as
+ * `date::timestamp AT TIME ZONE 'Europe/Zagreb'` gives it. A month past 12
+ * rolls into the next year. Zagreb never changes its offset at midnight, so
+ * the offset of the candidate instant is the right one.
+ */
+function zagrebMidnight(year: number, month: number, day: number): Date {
+  const wall = Date.UTC(year, month - 1, day);
+  return new Date(wall - zagrebOffset(wall - zagrebOffset(wall)));
+}
 const shown = (count: number): 0 | number | null =>
   count > 0 && count < MIN_GROUP ? null : count - (count % MIN_GROUP);
 
@@ -206,6 +245,54 @@ export const OPS_HANDLERS: Handlers = {
         helpRequests: { total: 0, saveProblems: 0 },
         receiptTime:
           recorded >= MIN_GROUP ? { p50Ms: 1200, p95Ms: 2500 } : { p50Ms: null, p95Ms: null },
+      },
+    };
+  },
+  // NF-O-POTROSNJA-SRV: the usage of the fake's one institution per month.
+  // Seats are counted from the invented accounts (no allowance is bought in
+  // the fake); the fake keeps no assistant ledger and no storage, so a month
+  // has no requests and the database size is a fixed invented number.
+  "ops.institution-usage.get": ({ state, account, header, params, query, now }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    // Like app.institution_usage: the month is a Zagreb calendar month and
+    // asOf is a Zagreb midnight (the start of today, or of the next month),
+    // given in UTC.
+    const [nowYear, nowMonth, nowDay] = zagrebParts(now.getTime());
+    const current = `${nowYear}-${String(nowMonth).padStart(2, "0")}`;
+    const month = query.month ?? current;
+    if (month > current) return { error: "invalid_input" };
+    if (params.institutionSlug !== INSTITUTION.slug) return { error: "not_found" };
+    const isCurrent = month === current;
+    const [year, monthNo] = month.split("-").map(Number) as [number, number];
+    const asOf = isCurrent
+      ? zagrebMidnight(nowYear, nowMonth, nowDay)
+      : zagrebMidnight(year, monthNo + 1, 1);
+    const roles = ["student", "teacher", "network_engineer", "institution_admin"] as const;
+    return {
+      status: 200,
+      body: {
+        month,
+        asOf: asOf.toISOString(),
+        seats: isCurrent
+          ? roles.map((role) => ({
+              role,
+              allowed: null,
+              occupied: state.accounts.filter((a) =>
+                role === "student"
+                  ? a.roles.length === 0 || a.roles.includes(role)
+                  : a.roles.includes(role),
+              ).length,
+            }))
+          : null,
+        assistant: { providers: [], refusedRequests: 0 },
+        storage: {
+          serverDatabaseBytes: isCurrent ? 52_428_800 : null,
+          objectBytes: null,
+          objectSource: "not_available",
+        },
       },
     };
   },

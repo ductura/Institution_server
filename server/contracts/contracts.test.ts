@@ -213,6 +213,7 @@ describe("route inventory", () => {
       "course.aggregate.get: app/api/courses/[id]/aggregate/route.ts is not in the inventory",
       "ops.pilot-metrics.get: app/api/ops/pilot-metrics/route.ts is not in the inventory",
       "institution.usage-metrics.get: app/api/institution/usage-metrics/route.ts is not in the inventory",
+      "ops.institution-usage.get: app/api/ops/institutions/[institutionSlug]/usage/route.ts is not in the inventory",
       "ops.sessions-live.get: app/api/ops/sessions/live/route.ts is not in the inventory",
       "institution.sessions-live.get: app/api/institution/sessions/live/route.ts is not in the inventory",
       "platform.app-state.get: app/api/app-state/route.ts is not in the inventory",

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8125);
+SELECT plan(8143);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -107,7 +107,7 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
                ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'),
                ('assistant.create_ai_transfer(text,uuid,text)'),
                -- PROC-RAZGOVOR-SRV (326).
-               ('assistant.begin_interview_suggestion(text)'),
+               ('assistant.begin_interview_suggestion(text,text)'),
                ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 SELECT ok('search_path=""' = ANY(p.proconfig)
@@ -1484,6 +1484,30 @@ FROM (VALUES
   ('vesna', '1'), ('ana', '1'), ('iva', '1'), ('tomo', '1'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- NF-O-POTROSNJA-SRV: the operator's usage of one institution per month.
+-- Only the web role executes the RPC, and within it only an operator
+-- (identity.platform_operator in force) reads the totals; the server's step 8
+-- is not the only check. Here no account is an operator yet, so every account
+-- with a session is ZD403 and none without a session gets past ZD401; Petra
+-- reads them once she is made an operator below (SRV-OP-SESIJE-UZIVO). The
+-- rest (seats, requests, cutoff, revoked rows) is in 338-institution-usage.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_usage'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_usage(text,date)', 'EXECUTE') $$,
+  'NF-O-POTROSNJA-SRV: only ductus_app and the owner execute the institution usage'
+);
+SELECT is(pg_temp.ask(c.actor, $$SELECT (app.institution_usage('fak-a',
+    date_trunc('month', now() AT TIME ZONE 'Europe/Zagreb')::date) ? 'seats')::text$$), c.result,
+  format('NF-O-POTROSNJA-SRV: %s reads the institution usage: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'),
+  ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-ADMIN-1 (NF-7 OA-7, OA-3): the problem reports routed by kind and the
 -- log of administrator and operator actions. Only the web role executes the
 -- RPCs; a reader position gets its (here empty) list, anybody else ZD403, no
@@ -1527,6 +1551,15 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
   'SRV-OP-SESIJE-UZIVO: platform_operator has forced RLS, its owner only reads it and no other role holds a right')
   FROM pg_class c WHERE c.oid = 'identity.platform_operator'::regclass;
 INSERT INTO identity.platform_operator (user_id, institution_id) VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
+-- NF-O-POTROSNJA-SRV: the operator reads the usage of any institution;
+-- every other account stays ZD403.
+SELECT is(pg_temp.ask(c.actor, format($$SELECT (app.institution_usage(%L,
+    date_trunc('month', now() AT TIME ZONE 'Europe/Zagreb')::date) ? 'seats')::text$$, c.slug)), c.result,
+  format('NF-O-POTROSNJA-SRV: %s reads the usage of %s: %s', c.actor, c.slug, c.result))
+FROM (VALUES
+  ('petra', 'fak-a', 'true'), ('petra', 'fak-b', 'true'),
+  ('lea', 'fak-b', 'ZD403: forbidden'), ('iva', 'fak-a', 'ZD403: forbidden'), ('ana', 'fak-a', 'ZD403: forbidden')
+) AS c (actor, slug, result);
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
@@ -4364,7 +4397,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('assistant.complete_request(uuid,text,bigint)'), ('assistant.create_ai_transfer(text,uuid,text)'),
   ('assistant.fail_request(uuid,text,bigint)'),
   -- PROC-RAZGOVOR-SRV: in 326-interview-question-suggestion.sql.
-  ('assistant.begin_interview_suggestion(text)'), ('assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
+  ('assistant.begin_interview_suggestion(text,text)'), ('assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
   ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'), ('assistant.mark_outcome_unknown(uuid)'),
   ('assistant.mark_sent(uuid)'), ('assistant.publish_cost_config(integer,bigint,bigint,bigint)'),
   ('assistant.read_assignment_tools(uuid)'), ('assistant.read_conversation(uuid)'),

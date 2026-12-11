@@ -1345,11 +1345,15 @@ export {
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export {
-  createInstitutionUsageReader,
   createPilotMetricsReader,
-  type InstitutionUsageResult,
+  createUsageMetricsReader,
   type PilotMetricsResult,
+  type UsageMetricsResult,
 } from "./pilot-metrics/index.ts";
+export {
+  createInstitutionUsageReader,
+  type InstitutionUsageReadResult,
+} from "./institution-usage/index.ts";
 export {
   createProblemReportInbox,
   type ProblemReportInbox,

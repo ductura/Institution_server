@@ -398,6 +398,12 @@ export {
   type AnalysisId,
 } from "./analysis.ts";
 export {
+  INSTITUTION_USAGE_MAX_PROVIDERS,
+  INSTITUTION_USAGE_MONTH_PATTERN,
+  INSTITUTION_USAGE_ROLES,
+  INSTITUTION_USAGE_SLUG_PATTERN,
+  InstitutionUsage,
+  institutionUsageGet,
   InstitutionUsageMetrics,
   institutionUsageMetricsGet,
   PILOT_METRICS_MIN_GROUP,

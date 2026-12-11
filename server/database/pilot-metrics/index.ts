@@ -119,7 +119,7 @@ export type UsageFlowRow = {
   readonly stoppedAfter: number | null;
 };
 
-export type InstitutionUsageResult =
+export type UsageMetricsResult =
   | { readonly status: "unauthenticated" }
   | { readonly status: "forbidden" }
   | {
@@ -144,8 +144,8 @@ const instantOf = (value: unknown): Date => {
   return Number.isNaN(at.getTime()) ? invalid() : at;
 };
 
-export function createInstitutionUsageReader(withActor: WithActor) {
-  return async (token: string): Promise<InstitutionUsageResult> => {
+export function createUsageMetricsReader(withActor: WithActor) {
+  return async (token: string): Promise<UsageMetricsResult> => {
     let rows: readonly Row[];
     try {
       ({ rows } = await withActor(token, (tx) => tx.query<Row>(USAGE_SQL)));

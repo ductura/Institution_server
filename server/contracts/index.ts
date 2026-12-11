@@ -23,6 +23,7 @@ import {
   courseAggregateGet,
   institutionConfigRoutes,
   institutionBrandingRoutes,
+  institutionUsageGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
   sessionsLiveRoutes,
@@ -315,6 +316,12 @@ export {
   selfNoteSealedRoutes,
 } from "./routes/index.ts";
 export {
+  INSTITUTION_USAGE_MAX_PROVIDERS,
+  INSTITUTION_USAGE_MONTH_PATTERN,
+  INSTITUTION_USAGE_ROLES,
+  INSTITUTION_USAGE_SLUG_PATTERN,
+  InstitutionUsage,
+  institutionUsageGet,
   InstitutionUsageMetrics,
   institutionUsageMetricsGet,
   PILOT_METRICS_MIN_GROUP,
@@ -665,6 +672,7 @@ export const ROUTES: readonly RouteContract[] = [
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
+  institutionUsageGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
   ...actionLogRoutes,
