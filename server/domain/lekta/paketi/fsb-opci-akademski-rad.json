@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "fsb",
   "profil": "fsb-opci-akademski-rad",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/fsb/drafts/fsb-opci-akademski-rad.json",
       "sha256": "39a2fa62250c515ceaec984c8d2f5ed4caf8f563137136ad2987e3024fa6638d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",

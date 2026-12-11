@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ftrr",
+  "profil": "ftrr-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "ftrr-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ftrr/drafts/ftrr-diplomski.json",
+      "sha256": "19d04434f7324b06ad83728db2dc425b15d0fda01e648f8bf0bd8bc855e43022"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+      "sha256": "022952e068eb6cfc45cfad4300a99c64f2f11200a8623e6656894d5300d46bdf",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ftrr-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Clanak 29., stavak 2"
+      },
+      "ruleId": "ftrr-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za pisanje rada je potrebno: - odabrati velicinu slova Times New Roman 12 pt i prored 1.5, - koristiti standardne margine (gore, dolje, lijevo, desno po 25 mm)",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Clanak 29., stavak 2",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Clanak 29., stavak 2"
+      },
+      "ruleId": "ftrr-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za pisanje rada je potrebno: - odabrati velicinu slova Times New Roman 12 pt i prored 1.5, - koristiti standardne margine (gore, dolje, lijevo, desno po 25 mm)",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Clanak 29., stavak 2",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Clanak 29., stavak 2"
+      },
+      "ruleId": "ftrr-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za pisanje rada je potrebno: - odabrati velicinu slova Times New Roman 12 pt i prored 1.5, - koristiti standardne margine (gore, dolje, lijevo, desno po 25 mm)",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Clanak 29., stavak 2",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Clanak 29., stavak 2"
+      },
+      "ruleId": "ftrr-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za pisanje rada je potrebno: - odabrati velicinu slova Times New Roman 12 pt i prored 1.5, - koristiti standardne margine (gore, dolje, lijevo, desno po 25 mm)",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Clanak 29., stavak 2",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Clanak 12., stavak 1"
+      },
+      "ruleId": "ftrr-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni/diplomski rad se pise na racunalu na papiru formata A4.",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Clanak 12., stavak 1",
+      "scored": true
+    }
+  ]
+}

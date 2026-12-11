@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fsb",
+  "profil": "fsb-polimeri-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fsb/drafts/fsb-polimeri-seminarski.json",
+      "sha256": "8f0892b3f1a6b8f069da1355e3d0b87ea453b23f014805d864d2063122223b3e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+      "sha256": "a7845943261f7f6fbc9d303c6da0ded25e8b3599ff1e06ff99e7c5b126fda4a7",
+      "sourceId": "fsb-upute-radovi-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fsb-polimeri-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (izbor)",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-polimeri-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova (izbor)",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 1",
+      "scored": false
+    },
+    {
+      "id": "fsb-polimeri-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-polimeri-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina fonta: 12 pt",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-polimeri-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored (Line spacing): 1,5 lines",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-polimeri-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje (Alingment): Justified",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2,
+        "right": 2,
+        "bottom": 2,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "fsb-polimeri-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine: lijeva 2,5 cm, ostale 2 cm.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj literaturnih izvora",
+      "vrijednost": 5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fsb-polimeri-seminarski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj literaturnih izvora",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "(minimalno 5 literaturnih izvora za seminarski rad, za završni i diplomski i više)",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    }
+  ]
+}

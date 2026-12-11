@@ -1,0 +1,176 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fpzg",
+  "profil": "fpzg-doktorski-politologija",
+  "statusProfila": "potvrdeno",
+  "naslovnicaId": "fpzg-doctoral",
+  "izjavaId": "fpzg-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
+      "sha256": "ff7e0a07b393b253b05095d70d5982a78f09fb944efc572055ec9d3e23167df2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-drsc08-doktorski-oblikovanje.doc",
+      "sha256": "a38f06f9e72255ade0010197674965fae0715f1f476044ba29a53886151f069c",
+      "sourceId": "fpzg-drsc08-doktorski"
+    },
+    {
+      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+      "sha256": "2bbd3be0b660b49e4dfd5ef35a2438b338c4708b395946a8934cff9c4f8344a0",
+      "sourceId": "unizg-dr08-doktorski-2025"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
+      "sha256": "56df35ca9ab16a3650f6599ca481928dfdc7a2d081321529ba3219a34fe9be9b",
+      "sourceId": "fpzg-pravila-navodenja-citiranja"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fpzg-doktorski-politologija--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-drsc08-doktorski-oblikovanje.doc",
+        "lokator": "odjeljak 'Postavke stranice' (DR.SC.-08, Upute za oblikovanje doktorskog rada)"
+      },
+      "ruleId": "fpzg-doktorski-politologija--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Postavke stranice: Font (tip pisma): obavezna potpora svih hrvatskih znakova - Times New Roman. Velicina pisma: 12 tipografskih tocaka. Prored: 1,5 redak.",
+      "sourceId": "fpzg-drsc08-doktorski",
+      "sourcePage": "odjeljak 'Postavke stranice' (DR.SC.-08, Upute za oblikovanje doktorskog rada)",
+      "scored": false
+    },
+    {
+      "id": "fpzg-doktorski-politologija--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+      },
+      "ruleId": "fpzg-doktorski-politologija--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+    },
+    {
+      "id": "fpzg-doktorski-politologija--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+      },
+      "ruleId": "fpzg-doktorski-politologija--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+    },
+    {
+      "id": "fpzg-doktorski-politologija--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+      },
+      "ruleId": "fpzg-doktorski-politologija--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+    },
+    {
+      "id": "fpzg-doktorski-politologija--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+      },
+      "ruleId": "fpzg-doktorski-politologija--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210 mm x 297 mm).",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+    },
+    {
+      "id": "fpzg-doktorski-politologija--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+      },
+      "ruleId": "fpzg-doktorski-politologija--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane. Broje se sve stranice od Uvoda do kraja rada. Numeracija se piše u donjem desnom kutu.",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+    },
+    {
+      "id": "fpzg-doktorski-politologija--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "fpzg",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
+        "lokator": "str. 1, naslov i primjeri unutartekstnih citatnica"
+      },
+      "ruleId": "fpzg-doktorski-politologija--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pravila navodenja bibliografskih jedinica i citatnica na Fakultetu politickih znanosti. Unutartekstna citatnica navodi se u obliku (prezime, godina), npr. (Becker, 2007), (Petak, 2001).",
+      "sourceId": "fpzg-pravila-navodenja-citiranja",
+      "sourcePage": "str. 1, naslov i primjeri unutartekstnih citatnica"
+    }
+  ]
+}

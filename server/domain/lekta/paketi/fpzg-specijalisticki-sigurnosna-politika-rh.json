@@ -1,0 +1,365 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fpzg",
+  "profil": "fpzg-specijalisticki-sigurnosna-politika-rh",
+  "statusProfila": "potvrdeno",
+  "naslovnicaId": "fpzg-specialist",
+  "izjavaId": "fpzg-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
+      "sha256": "ff7e0a07b393b253b05095d70d5982a78f09fb944efc572055ec9d3e23167df2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+      "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
+      "sourceId": "fpzg-upute-akademski-radovi"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
+      "sha256": "56df35ca9ab16a3650f6599ca481928dfdc7a2d081321529ba3219a34fe9be9b",
+      "sourceId": "fpzg-pravila-navodenja-citiranja"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski i zavrsni specijalisticki rad trebaju biti napisani fontom/ pismom Times New Roman, velicinom slova 12 s proredom 1,5, te obostrano poravnati (Justify).",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski i zavrsni specijalisticki rad trebaju biti napisani fontom/ pismom Times New Roman, velicinom slova 12 s proredom 1,5, te obostrano poravnati (Justify).",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski i zavrsni specijalisticki rad trebaju biti napisani fontom/ pismom Times New Roman, velicinom slova 12 s proredom 1,5, te obostrano poravnati (Justify).",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski ili zavrsni specijalisticki rad treba biti otisnut racunalnim pisacem na papiru formata A4 (21x29,7 cm), te ukoricen (meki ili tvrdi uvez).",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice rada se numeriraju, ali ne i naslovnice; prethodni dijelovi numeriraju se rimskim brojkama, a osnovni tekst arapskima tako da brojka 1 bude na prvoj stranici uvoda.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "odjeljak 'STRUKTURA RADA' (str. 9) i 'FORMAT I OPREMA RADA' (izjava o autorstvu, str. 16)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj. Kratak sadrzaj daje pregled naslova poglavlja i potpoglavlja.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "odjeljak 'STRUKTURA RADA' (str. 9) i 'FORMAT I OPREMA RADA' (izjava o autorstvu, str. 16)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "declaration",
+          "label": "izjava o autorstvu",
+          "terms": ["izjava o autorstvu", "izjava o izvornosti", "izjava o akademskoj cestitosti"]
+        },
+        {
+          "key": "toc",
+          "label": "sadržaj",
+          "terms": ["sadrzaj", "contents", "table of contents"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zakljucak", "conclusion"]
+        },
+        {
+          "key": "refs",
+          "label": "literatura",
+          "terms": [
+            "literatura",
+            "popis literature",
+            "izvori i literatura",
+            "bibliografija",
+            "references"
+          ]
+        },
+        {
+          "key": "abstract",
+          "label": "sažetak / abstract",
+          "terms": ["sazetak", "abstract"]
+        },
+        {
+          "key": "keywords",
+          "label": "ključne riječi / keywords",
+          "terms": ["kljucne rijeci", "keywords"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "odjeljak 'STRUKTURA RADA' (str. 9) i 'FORMAT I OPREMA RADA' (izjava o autorstvu, str. 16)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Akademski radovi sastoje se od tri cjeline: prethodnoga dijela, osnovnog teksta i zavrsnoga dijela. U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj, a u zavrsnome sazetak, kljucne rijeci i popis literature. Njih mora sadrzavati svaki diplomski i zavrsni specijalisticki rad. Na prvoj sljedecoj stranici treba stajati izjava o autorstvu.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "odjeljak 'STRUKTURA RADA' (str. 9) i 'FORMAT I OPREMA RADA' (izjava o autorstvu, str. 16)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg rijeci",
+      "vrijednost": {
+        "min": 8000,
+        "max": 12000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--word-count",
+      "checkId": "word-count",
+      "label": "Opseg rijeci",
+      "category": "scope",
+      "modality": "prohibition",
+      "quote": "Ne smije sadrzavati manje od 8.000 ni vise od 12.000 rijeci (zavrsni specijalisticki rad).",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "fpzg",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
+        "lokator": "str. 1, naslov i primjeri unutartekstnih citatnica"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pravila navodenja bibliografskih jedinica i citatnica na Fakultetu politickih znanosti. Unutartekstna citatnica navodi se u obliku (prezime, godina), npr. (Becker, 2007), (Petak, 2001).",
+      "sourceId": "fpzg-pravila-navodenja-citiranja",
+      "sourcePage": "str. 1, naslov i primjeri unutartekstnih citatnica"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski i zavrsni specijalisticki rad trebaju biti napisani fontom/ pismom Times New Roman, velicinom slova 12 s proredom 1,5, te obostrano poravnati (Justify). Stranice rada se numeriraju, ali ne i naslovnice; prethodni dijelovi numeriraju se rimskim brojkama, a osnovni tekst arapskima tako da brojka 1 bude na prvoj stranici uvoda.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)",
+      "scored": true
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 18, odjeljak 'Popis literature'"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Popis literature gradi se tako da se izvori redaju abecedno prema prezimenu autora i kronoloskim redom za radove istog autora. Ako se navodi vise radova istog autora koji imaju istu godinu izdanja, treba ih razlikovati slovima (a, b, c itd) iza godine izdanja.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 18, odjeljak 'Popis literature'"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Sinkronizacija citata i bibliografije",
+      "vrijednost": {
+        "mode": "author-year"
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 21, odjeljak 'Citatnice'"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Sinkronizacija citata i bibliografije",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pri izradi diplomskog i zavrsnog specijalistickog rada na Fakultetu politickih znanosti studenti/ce trebaju koristiti citatni stil s citatnicama u obliku unutartekstnih biljezaka (tekstnote), te bibliografskim jedinicama u obliku autor - godina.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 21, odjeljak 'Citatnice'"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica po dijelovima rada",
+      "vrijednost": {
+        "frontMatter": {
+          "numbering": "roman",
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 15, odjeljak 'Format rada'"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeriranje stranica po dijelovima rada",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice rada se numeriraju, ali ne i naslovnice; prethodni dijelovi numeriraju se rimskim brojkama, a osnovni tekst arapskima tako da brojka 1 bude na prvoj stranici uvoda.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 15, odjeljak 'Format rada'"
+    },
+    {
+      "id": "fpzg-specijalisticki-sigurnosna-politika-rh--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+      "vrijednost": {
+        "order": ["originality-statement", "summary-hr", "keywords-hr"],
+        "labels": {
+          "originality-statement": "Izjava o autorstvu",
+          "summary-hr": "Sažetak",
+          "keywords-hr": "Ključne riječi"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+      },
+      "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+    }
+  ]
+}

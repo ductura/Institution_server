@@ -1,18 +1,30 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "geof",
   "profil": "geof-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "geof-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/geof/drafts/geof.json",
-      "sha256": "f1bd32aec37f1fdd688a1ea316f0ea4b833cd263eeaf447fb1a0a2cd4df83b9f"
+      "sha256": "a0532b00e9d825d29ba07b37bbb89606a8cbb13b9a732aa4bc95ca5735871a20"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
       "sha256": "c68ba17ed2595d7b6686e66d9be59d4c576d01c9012f41bf1316df398c4f0be6",
       "sourceId": "geof-naputak-ocjenski-2000"
+    },
+    {
+      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
+      "sha256": "9dc111f480a11830d9f72e3abc9c39ff7ea9d1a41412feaa6615f9777f997441",
+      "sourceId": "geof-naputak-ocjenski-2026"
     }
   ],
   "pravila": [
@@ -21,7 +33,7 @@
       "podrucje": "structure",
       "opis": "Sadrzaj",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
         "lokator": "odjeljak 1. Ustroj (kompozicija)"
@@ -34,14 +46,14 @@
       "quote": "Obvezatni dijelovi oznaceni su zvjezdicom ( * )",
       "sourceId": "geof-naputak-ocjenski-2000",
       "sourcePage": "odjeljak 1. Ustroj (kompozicija)",
-      "scored": true
+      "scored": false
     },
     {
       "id": "geof-diplomski--citation-style",
       "podrucje": "citation",
       "opis": "Stil citiranja (autor-godina)",
       "vrijednost": "harvard",
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
         "lokator": "odjeljak 1. Ustroj (kompozicija), Literatura"
@@ -54,7 +66,7 @@
       "quote": "Literatura se u tekstu citira navodenjem u zagradi prezimena autora i godine",
       "sourceId": "geof-naputak-ocjenski-2000",
       "sourcePage": "odjeljak 1. Ustroj (kompozicija), Literatura",
-      "scored": true
+      "scored": false
     },
     {
       "id": "geof-diplomski--required-sections",
@@ -85,7 +97,48 @@
       "category": "structure",
       "quote": "Rad ne mora nuzno",
       "sourceId": "geof-naputak-ocjenski-2000",
-      "sourcePage": "odjeljak 1. Ustroj (kompozicija)"
+      "sourcePage": "odjeljak 1. Ustroj (kompozicija)",
+      "scored": false
+    },
+    {
+      "id": "geof-diplomski--toc-naputak-2026",
+      "podrucje": "structure",
+      "opis": "Sadrzaj (obvezan dio)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "geof-diplomski--toc-naputak-2026",
+      "checkId": "toc",
+      "label": "Sadrzaj (obvezan dio)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Obvezatni dijelovi označeni su zvjezdicom ( * )",
+      "sourceId": "geof-naputak-ocjenski-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "geof-diplomski--citation-style-naputak-2026",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "geof-diplomski--citation-style-naputak-2026",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se u tekstu citira navođenjem u zagradi prezimena autora i godine izdanja, npr.: (Lovrić 1988)",
+      "sourceId": "geof-naputak-ocjenski-2026",
+      "sourcePage": "PDF str. 2",
+      "scored": true
     }
   ]
 }

@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "foozos",
+  "profil": "foozos-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/foozos/drafts/foozos-doktorski.json",
+      "sha256": "1d1cb88b292f6915111cf4236e8e67c7b1c6a7582262606604ad0ff601c140f3"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+      "sha256": "3fa6c5a79be1337500fe42e07c95bb3bc831f56852ef888155339d51cc0f5994",
+      "sourceId": "foozos-upute-doktorski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "foozos-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "foozos-doktorski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tip pisma (font): obavezna potpora svih hrvatskih znakova – preporučuje se Times New Roman",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "foozos-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "foozos-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "foozos-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "foozos-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tiskan kompjuterskim pisačem na papiru formata A-4 (21x29,7 cm)",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "foozos-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst se tiska jednostrano ili obostrano, a stranice trebaju biti numerirane.",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "foozos-doktorski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Sadržaj (predstavlja brojčano-tekstualni pregled poglavlja i potpoglavlja doktorskog rada)",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "foozos-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Literatura (APA)",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    }
+  ]
+}
