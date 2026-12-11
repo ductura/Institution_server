@@ -149,6 +149,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -2532,6 +2533,34 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // KONZ-CITANJE-SRV: the scope is decided by the main database, which also
+  // knows the session, so the old cookie is each route's 401. The live
+  // actor is no operator and no administrator (403), the course is random
+  // (404), and the own view reads the empty logs stub (200).
+  "ops.action-log.get": {
+    method: "GET",
+    path: "/api/v1/ops/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.action-log.get": {
+    method: "GET",
+    path: "/api/v1/institution/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+    body: () => undefined,
+    live: 403,
+  },
+  "teacher.course-action-log.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.action-log.get": {
+    method: "GET",
+    path: "/api/v1/student/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+    body: () => undefined,
+    live: 200,
+  },
   // SRV-V15-HTTP: the stateless analysis, mounted switched on in this file; the
   // session is read and nothing else of the database, so the old cookie is 401.
   "analysis.catalogue.get": {
@@ -4101,6 +4130,7 @@ const FACTORIES = [
   "createPilotMetricsRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
+  "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
@@ -4325,6 +4355,8 @@ const MOUNTED = [
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.
   createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),
+  // KONZ-CITANJE-SRV: no logs reader login here either; an empty logs stub.
+  ...createActionLogRoutesFor(databases.main, { actionLog: async () => ({ rows: [] }) }),
   createOpsStatusRouteFor(databases.main, {
     serverVersion: "0.0.0",
     release: { tag: null, commit: null, builtAt: null },

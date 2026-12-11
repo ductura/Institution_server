@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7979);
+SELECT plan(7991);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1564,6 +1564,31 @@ FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- KONZ-CITANJE-SRV: the scope of the reads of the action record
+-- (20261222030000). Only the web role executes the two RPCs; each view is
+-- decided by the caller's own relation (administrator, operator, teacher of
+-- the course, the account itself). The rest is in 336-action-log-scope.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.action_log_scope(text,uuid)', 'app.action_log_actor_names(uuid[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'KONZ-CITANJE-SRV: only ductus_app and the owner execute the scope of the action record'
+);
+SELECT is(pg_temp.ask(c.actor, format('SELECT s.viewer_role FROM app.action_log_scope(%L, %s) s', c.view, c.course)),
+  c.result, format('KONZ-CITANJE-SRV: %s reads the action record as %s: %s', c.actor, c.view, c.result))
+FROM (VALUES
+  ('iva', 'institution', 'NULL', 'institution_admin'), ('lea', 'institution', 'NULL', 'institution_admin'),
+  ('vesna', 'institution', 'NULL', 'ZD403: forbidden'), ('petra', 'operator', 'NULL', 'operator'),
+  ('iva', 'operator', 'NULL', 'ZD403: forbidden'), ('ana', 'course', '{k1}', 'ZD404: not found'),
+  ('tomo', 'own', 'NULL', 'own'), ('anon', 'own', 'NULL', 'ZD401: not authenticated'),
+  ('ana', 'all', 'NULL', 'ZD422: invalid input')
+) AS c (actor, view, course, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.action_log_actor_names(ARRAY[{ana}]::uuid[])'), c.result,
+  format('KONZ-CITANJE-SRV: %s asks the name of a student: %s', c.actor, c.result))
+FROM (VALUES ('ana', '0'), ('anon', 'ZD401: not authenticated')) AS c (actor, result);
 -- SRV-DOPUSTENJE-INFRA: the permission "infrastructure". Only the web role
 -- executes the five RPCs, the helpers are the owner's alone. No account of
 -- this file is an operator and none holds a grant, so every account with a
