@@ -105,6 +105,20 @@ describe("registry pools", () => {
     expect(byName("logsReader")).toBeUndefined();
   });
 
+  // PIL-PRIJAVA-PROBLEMA-SRV: the retention login is its own pool, never the worker's or the web's.
+  it("opens the retention pool only from its own variable, with one connection", () => {
+    const { registry, made } = setup();
+    expect(POOLS.retention.variable).toBe("RETENTION_DATABASE_URL");
+    expect(() => registry.pool("retention")).toThrow("RETENTION_DATABASE_URL is not set");
+    expect(made).toHaveLength(0);
+    const full = setup({ ...ENV, [POOLS.retention.variable]: url("retention") });
+    full.registry.pool("retention");
+    expect(full.byName("retention")?.config).toMatchObject({
+      connectionString: url("retention"),
+      max: 1,
+    });
+  });
+
   it("leaves the logs reader out of health: it is a login, not a database", async () => {
     const { registry, made } = setup();
     expect(Object.keys(await registry.health()).sort()).toEqual(["legal", "logs", "main"]);

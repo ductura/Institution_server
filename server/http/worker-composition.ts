@@ -1,16 +1,18 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all six here: the receipt signing worker, the
+// server/worker-main.ts builds all seven here: the receipt signing worker, the
 // reconstruction checkpoint worker, the submission verdict worker, the nightly
 // chain check (EVID-ULOGE-BAZE), the daily checkpoint worker
-// (EVID-DNEVNI-ZIG) and the student data export worker (PRAVO-IZVOZ-STUDENT,
-// SRV-1308). Every
+// (EVID-DNEVNI-ZIG), the student data export worker (PRAVO-IZVOZ-STUDENT,
+// SRV-1308) and the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
+// reports' purge, over the retention login RETENTION_DATABASE_URL). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
 // the environment itself.
 import {
   createEvidenceChainCheck,
+  createProblemReportRetention,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
@@ -18,7 +20,9 @@ import {
   closePools,
   logsChainCheck,
   readReceiptKeys,
+  retentionDatabase,
   workerDatabase,
+  type RetentionPool,
 } from "../database/index.ts";
 import {
   createStudentDataExportJobWorker,
@@ -56,17 +60,21 @@ import {
   type TsaClientDeps,
 } from "../external/tsa/index.ts";
 import { logEvent, type LogEvent } from "../log/index.ts";
+import { PURGE_PROBLEM_REPORTS_JOB, registerPurgeProblemReports } from "../support/index.ts";
 import {
   createChainCheckWorker,
   createDailyRootWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
+  createRetentionWorker,
   createSubmissionVerdictWorker,
   type ChainCheckWorker,
   type DailyRootWorker,
   type LogsChainCheckPort,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
+  type RetentionJob,
+  type RetentionWorker,
   type SubmissionVerdictWorker,
 } from "../worker/index.ts";
 
@@ -103,6 +111,13 @@ export const WORKER_DAILY_ROOT_ORIGIN_VARIABLE = "WORKER_DAILY_ROOT_ORIGIN";
 export const WORKER_ANCHOR_PUBLISH_URL_VARIABLE = "WORKER_ANCHOR_PUBLISH_URL";
 export const WORKER_ANCHOR_PUBLISH_TOKEN_VARIABLE = "WORKER_ANCHOR_PUBLISH_TOKEN";
 export const WORKER_ANCHOR_WITNESSES_VARIABLE = "WORKER_ANCHOR_WITNESSES";
+/**
+ * PIL-PRIJAVA-PROBLEMA-SRV: the login of the retention jobs, a member of
+ * ductus_retention only (pool `retention` in server/database/registry.ts).
+ * Optional: until the operator sets it the jobs that need it do not run, and
+ * the worker names them on start (`worker.retention.not_configured`).
+ */
+export const RETENTION_DATABASE_VARIABLE = "RETENTION_DATABASE_URL";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** What is wrong with the worker's configuration, without a value; empty for a good one. */
@@ -148,7 +163,7 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The six workers of the process and the one call that ends them and the pool. */
+/** The seven workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
@@ -159,6 +174,8 @@ export type WorkerProcess = {
   readonly dailyRoot: DailyRootWorker;
   /** The packages and links of the student data exports (PRAVO-IZVOZ-STUDENT, SRV-1308). */
   readonly studentDataExport: StudentDataExportWorker;
+  /** The retention jobs: the problem reports' purge after 180 days (PIL-PRIJAVA-PROBLEMA-SRV). */
+  readonly retention: RetentionWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -198,6 +215,12 @@ export type WorkerProcessOptions = {
    * every pass writes `not_configured` naming `delivery`.
    */
   readonly deliverStudentDataExportLink?: (link: StudentDataExportLink) => Promise<void>;
+  /**
+   * The pool of the retention login; absent is the registry's `retention`
+   * pool when RETENTION_DATABASE_URL is set, otherwise none (null), and the
+   * retention jobs do not run. Tests pass a fake.
+   */
+  readonly retentionDatabase?: RetentionPool | null;
 };
 
 type AnchorParts =
@@ -262,8 +285,19 @@ function dailyTimeStamperOf(
   });
 }
 
+/** The registry's retention pool, asked on every call: nothing opens before a job runs, nothing after stop. */
+function lazyRetentionPool(): RetentionPool {
+  return {
+    query: ((...args: Parameters<RetentionPool["query"]>) =>
+      (retentionDatabase().query as (...a: unknown[]) => unknown)(
+        ...args,
+      )) as RetentionPool["query"],
+    connect: (() => retentionDatabase().connect()) as RetentionPool["connect"],
+  };
+}
+
 /**
- * Builds the six workers over one pool, one signer and one storage. Throws
+ * Builds the seven workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
@@ -369,6 +403,26 @@ export function createWorkerProcess(
     log,
   });
 
+  // PIL-PRIJAVA-PROBLEMA-SRV: the retention jobs, each registered by its own area over the
+  // retention login's port. Without that login nothing is registered and the worker says so.
+  const retentionPool =
+    options.retentionDatabase !== undefined
+      ? options.retentionDatabase
+      : (env[RETENTION_DATABASE_VARIABLE] ?? "").trim() !== ""
+        ? lazyRetentionPool()
+        : null;
+  const retentionJobs: RetentionJob[] = [];
+  if (retentionPool !== null)
+    registerPurgeProblemReports(
+      (job) => retentionJobs.push(job),
+      createProblemReportRetention(retentionPool),
+    );
+  const retention = createRetentionWorker({
+    jobs: retentionJobs,
+    notConfigured: retentionPool === null ? [PURGE_PROBLEM_REPORTS_JOB] : [],
+    log,
+  });
+
   const workers = [
     signing,
     reconstruction,
@@ -376,6 +430,7 @@ export function createWorkerProcess(
     chainCheck,
     dailyRoot,
     studentDataExport,
+    retention,
   ] as const;
   let stopping: Promise<void> | null = null;
   return {
@@ -385,6 +440,7 @@ export function createWorkerProcess(
     chainCheck,
     dailyRoot,
     studentDataExport,
+    retention,
     start() {
       for (const worker of workers) worker.start();
     },

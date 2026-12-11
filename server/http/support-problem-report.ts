@@ -8,7 +8,7 @@
 // counted after the 201 is written, and a 503 is logged with a closed reason,
 // never a SQLSTATE. server/server.ts mounts it over the main database through
 // createProblemReportRouteFor (DAN-851-2d2a).
-import { ROUTES } from "../contracts/index.ts";
+import { API_VERSION, ROUTES } from "../contracts/index.ts";
 import { createProblemReportStore, type ProblemReportStore } from "../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../session/index.ts";
 import { createSupportService } from "../support/index.ts";
@@ -121,7 +121,7 @@ export function createProblemReportRoute(options: ProblemReportRouteOptions): Ro
  */
 export function createProblemReportRouteFor(main: Pick<Databases["main"], "withActor">): Route {
   return createProblemReportRoute({
-    store: createProblemReportStore(main.withActor),
+    store: createProblemReportStore(main.withActor, API_VERSION),
     recordActivity: (token) => recordActivity(token, main.withActor),
   });
 }
