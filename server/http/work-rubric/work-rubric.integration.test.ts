@@ -259,19 +259,22 @@ it("keeps private marks out of every student-facing and export contract", () => 
       ),
     )
     .map((route) => route.id);
-  expect(found).toEqual(["student.exercise-rubric-publication.get"]);
-  const publication = ROUTES.find(
-    (route) => route.id === "student.exercise-rubric-publication.get",
-  );
-  expect(publication?.access).toBe("student_owner");
-  const publicSchema = JSON.stringify(
-    publication?.responses.find(({ status }) => status === 200)?.body,
-  );
-  expect(publicSchema).toMatch(/"selectedLevels"/u);
-  expect(publicSchema).toMatch(/"feedback"/u);
-  expect(publicSchema).not.toMatch(
-    /"(?:marks|note|private[^"]*|grade|score|points|rank|weight|total)":/iu,
-  );
+  expect(found).toEqual([
+    "student.exercise-rubric-publication.get",
+    "student.assessment-publication.get",
+  ]);
+  for (const id of found) {
+    const publication = ROUTES.find((route) => route.id === id);
+    expect(publication?.access).toBe("student_owner");
+    const publicSchema = JSON.stringify(
+      publication?.responses.find(({ status }) => status === 200)?.body,
+    );
+    expect(publicSchema).toMatch(/"selectedLevels"/u);
+    expect(publicSchema).toMatch(/"feedback"/u);
+    expect(publicSchema).not.toMatch(
+      /"(?:marks|note|private[^"]*|grade|score|points|rank|weight|total|author[^"]*)":/iu,
+    );
+  }
   for (const id of ids)
     expect(ROUTES.find((route) => route.id === id)?.access).toBe("course_teacher");
 });

@@ -7,3 +7,11 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - Student, drugi nastavnik, nepoznat rad i kriterij izvan zadnje verzije dobivaju isti 404; nevaljana sesija 401; nevaljano tijelo 422.
 - Oznake nema ni u jednom studentskom odgovoru ni izvozu; to čuvaju pgTAP (nema grantova za studenta) i integracijski test.
 - Čitanje i pisanje ne dira dokument, hash lanac ni dnevnik pristupa.
+
+## Objava razina i obrazloženja za ocjenjivani rad (NF-N-OBRAZ-SRV)
+
+- `POST /api/v1/teacher/works/{documentId}/assessment-publication` (`teacher.assessment-publication.post`): nastavnik predanog rada redovnog (ne probnog) zadatka objavljuje odabrane razine po kriteriju i obrazloženje, `{rubricVersion, selectedLevels, feedback}`. Isti sadržaj ponovno ne dodaje ništa; drukčiji sadržaj je ispravak koji u `replaces` upućuje na prethodnu objavu, a ona ostaje nepromijenjena.
+- `POST /api/v1/teacher/assignments/{assignmentId}/assessment-publications` (`teacher.assessment-publications.post`): objava nacrta za više radova istog zadatka odjednom, sve ili ništa. Razine nacrta su nastavnikove radne oznake te verzije rubrike, bez privatnih bilježaka (D-130); obrazloženje stiže u tijelu. Ponovljeni poziv s istim nacrtima je idempotentan (`created: false`).
+- `GET /api/v1/works/{documentId}/assessment-publication` (`student.assessment-publication.get`): student vlasnik čita zadnju objavu svog rada, ili `publication: null` prije prve objave.
+- Rad koji nije predan i zastarjela verzija rubrike su 409; tuđi nastavnik, sumentor, administrator, student i nepoznat ili probni rad na nastavničkim rutama dobivaju isti 403, a na studentskoj ruti isti 404.
+- Bez ocjene, bodova i zbroja. Objava ne dira predaju ni evidenciju; obrazloženje je nastavnikov tekst, ništa ga ne generira.
