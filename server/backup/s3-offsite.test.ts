@@ -7,7 +7,7 @@ import { SignatureV4 } from "@smithy/signature-v4";
 import { describe, expect, it } from "vitest";
 
 import { BACKUP_ERROR_CODES } from "./age-encryptor.ts";
-import { S3_OFFSITE_ENV, s3OffsiteFromEnv, signS3Request } from "./s3-offsite.ts";
+import { S3_OFFSITE_ENV, S3_RETENTION_OFF, s3OffsiteFromEnv, signS3Request } from "./s3-offsite.ts";
 
 const SECRET = "invented-secret/Key+0123456789";
 const FULL = {
@@ -41,6 +41,18 @@ describe("s3OffsiteFromEnv", () => {
     });
     expect(custom.state === "on" && custom.destination.prefix).toBe("pilot-fpzg");
     expect(custom.state === "on" && custom.destination.retentionDays).toBe(90);
+  });
+
+  it("reads retention off, the bucket's own rule, only as the exact word (POGON-BACKUP-RASPORED)", () => {
+    const off = s3OffsiteFromEnv({ ...FULL, [S3_OFFSITE_ENV.retentionDays]: S3_RETENTION_OFF });
+    expect(S3_RETENTION_OFF).toBe("off");
+    expect(off.state === "on" && off.destination.retentionDays).toBe("off");
+    for (const text of ["OFF", " off", "off ", "none", "false", "-1"]) {
+      expect(s3OffsiteFromEnv({ ...FULL, [S3_OFFSITE_ENV.retentionDays]: text })).toEqual({
+        state: "invalid",
+        variables: [S3_OFFSITE_ENV.retentionDays],
+      });
+    }
   });
 
   it("never shows the keys when the destination is printed or serialised", () => {

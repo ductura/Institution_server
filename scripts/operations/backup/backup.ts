@@ -9,7 +9,13 @@
 //   DUCTURA_BACKUP_RETENTION_DAYS   days a set is kept (default 30)
 //   DUCTURA_PG_BIN_DIR              directory of pg_dump and psql (default PATH)
 //   DUCTURA_BACKUP_S3_*             offsite copy on S3-compatible storage
-//                                   (POG-BACKUP-S3; off when none is set)
+//                                   (POG-BACKUP-S3; off when none is set;
+//                                   DUCTURA_BACKUP_S3_RETENTION_DAYS=off leaves
+//                                   expiry to the bucket's lifecycle rule)
+//
+// --require-offsite (the nightly Render cron job, POGON-BACKUP-RASPORED): its
+// disk is gone after the run, so without an offsite destination it refuses
+// with exit 2 instead of reporting a copy that would not survive.
 //
 // Exit 0: the set is written and expired sets removed. Exit 1: the backup
 // failed and its set was removed, or the offsite copy failed and the local
@@ -27,6 +33,8 @@ import {
   createDatabaseBackup,
   DEFAULT_RETENTION_DAYS,
   isAgeRecipient,
+  S3_OFFSITE_ENV,
+  S3_RETENTION_OFF,
   s3OffsiteFromEnv,
   uploadBackupSet,
   type Encryptor,
@@ -38,6 +46,8 @@ import { processLaunch, splitPassword } from "./launch.ts";
 export const BACKUP_DIR_ENV = "DUCTURA_BACKUP_DIR";
 export const RETENTION_ENV = "DUCTURA_BACKUP_RETENTION_DAYS";
 export const PG_BIN_DIR_ENV = "DUCTURA_PG_BIN_DIR";
+/** The argument of the nightly cron job: no copy without an offsite destination. */
+export const REQUIRE_OFFSITE_ARG = "--require-offsite";
 
 /** DUCTURA_BACKUP_URL_<NAME> of a database in scripts/db/databases.ts. */
 export function urlEnvOf(name: string): string {
@@ -89,7 +99,13 @@ export async function main(
   write: (line: string) => void,
   launch: Launch = processLaunch(env["PATH"]),
   offsiteOptions: Pick<UploadBackupSetOptions, "fetch" | "retryDelaysMs" | "now"> = {},
+  args: readonly string[] = [],
 ): Promise<number> {
+  const unknown = args.filter((arg) => arg !== REQUIRE_OFFSITE_ARG);
+  if (unknown.length > 0) {
+    write("backup refused: argument_invalid");
+    return 2;
+  }
   const recipientList = env[AGE_RECIPIENT_ENV];
   if (recipientList === undefined || recipientList.trim() === "") {
     write(`backup refused: recipient_missing (${AGE_RECIPIENT_ENV})`);
@@ -109,6 +125,13 @@ export async function main(
   if (offsite.state === "invalid") {
     write(`backup refused: s3_config_invalid (${offsite.variables.join(", ")})`);
     return 2;
+  }
+  if (offsite.state === "off" && args.includes(REQUIRE_OFFSITE_ARG)) {
+    write(`backup refused: offsite_missing (${S3_OFFSITE_ENV.endpoint} and the rest)`);
+    return 2;
+  }
+  if (offsite.state === "on" && offsite.destination.retentionDays === S3_RETENTION_OFF) {
+    write("backup offsite retention: off (left to the bucket's lifecycle rule)");
   }
   const missing = DATABASES.map((db) => urlEnvOf(db.name)).filter((name) => !env[name]);
   if (missing.length > 0) {
@@ -195,5 +218,11 @@ export async function main(
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  process.exitCode = await main(process.env, (line) => process.stdout.write(`${line}\n`));
+  process.exitCode = await main(
+    process.env,
+    (line) => process.stdout.write(`${line}\n`),
+    undefined,
+    undefined,
+    process.argv.slice(2),
+  );
 }

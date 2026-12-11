@@ -24,6 +24,7 @@ import {
   AGE_IDENTITY_ENV,
   AGE_RECIPIENT_ENV,
   RESTORE_CONFIRM_ENV,
+  S3_OFFSITE_ENV,
   ageEncryptor,
   type Launch,
   type LaunchedProcess,
@@ -33,6 +34,7 @@ import {
   backupEncryptor,
   main as backup,
   parseAgeRecipients,
+  REQUIRE_OFFSITE_ARG,
   urlEnvOf,
 } from "./backup.ts";
 import { splitPassword } from "./launch.ts";
@@ -93,6 +95,8 @@ describe("backup:create", () => {
     ["DUCTURA_BACKUP_URL_MAIN", "mysql://u@localhost/db"],
     ["DUCTURA_BACKUP_RETENTION_DAYS", "0"],
     ["DUCTURA_BACKUP_RETENTION_DAYS", "7 days"],
+    ["DUCTURA_BACKUP_S3_RETENTION_DAYS", "never"],
+    ["DUCTURA_BACKUP_S3_RETENTION_DAYS", "Off"],
   ])("exits 2 with %s=%j, starts nothing and writes nothing", async (name, value) => {
     const directory = join(mkdtempSync(join(tmpdir(), "backup-cli-")), "sets");
     dirs.push(directory);
@@ -102,6 +106,54 @@ describe("backup:create", () => {
     expect(r.started).toEqual([]);
     expect(existsSync(directory)).toBe(false);
     expect(r.lines.join("\n")).not.toContain("secret-main");
+  });
+
+  // POGON-BACKUP-RASPORED: the Render cron job's disk is gone after the run.
+  it("exits 2 under --require-offsite without an offsite destination", async () => {
+    const directory = join(mkdtempSync(join(tmpdir(), "backup-cli-")), "sets");
+    dirs.push(directory);
+    const r = run();
+    expect(await backup(backupEnv(directory), r.write, r.launch, {}, [REQUIRE_OFFSITE_ARG])).toBe(
+      2,
+    );
+    expect(REQUIRE_OFFSITE_ARG).toBe("--require-offsite");
+    expect(r.lines).toEqual([
+      "backup refused: offsite_missing (DUCTURA_BACKUP_S3_ENDPOINT and the rest)",
+    ]);
+    expect(r.started).toEqual([]);
+    expect(existsSync(directory)).toBe(false);
+  });
+
+  it("exits 2 on an argument it does not know", async () => {
+    const directory = join(mkdtempSync(join(tmpdir(), "backup-cli-")), "sets");
+    dirs.push(directory);
+    const r = run();
+    expect(await backup(backupEnv(directory), r.write, r.launch, {}, ["--require-ofsite"])).toBe(2);
+    expect(r.lines).toEqual(["backup refused: argument_invalid"]);
+    expect(r.started).toEqual([]);
+  });
+
+  it("goes past the offsite check under --require-offsite with a destination, retention off logged", async () => {
+    const directory = join(mkdtempSync(join(tmpdir(), "backup-cli-")), "sets");
+    dirs.push(directory);
+    const r = run();
+    // Built from pairs: the names are environment variables (naming-convention).
+    const env = {
+      ...backupEnv(directory),
+      ...Object.fromEntries([
+        [S3_OFFSITE_ENV.endpoint, "https://s3.eu-central-1.example.invalid"],
+        [S3_OFFSITE_ENV.bucket, "ductura-kopije"],
+        [S3_OFFSITE_ENV.region, "eu-central-1"],
+        [S3_OFFSITE_ENV.accessKeyId, "INVENTEDKEYID0001"],
+        [S3_OFFSITE_ENV.secretAccessKey, "invented-secret-value"],
+        [S3_OFFSITE_ENV.retentionDays, "off"],
+      ]),
+    };
+    // The launch refuses every process, so the run stops at the first dump (exit 1).
+    expect(await backup(env, r.write, r.launch, {}, [REQUIRE_OFFSITE_ARG])).toBe(1);
+    expect(r.lines[0]).toBe("backup offsite retention: off (left to the bucket's lifecycle rule)");
+    expect(r.started.length).toBeGreaterThan(0);
+    expect(r.lines.join("\n")).not.toContain("invented-secret-value");
   });
 });
 
