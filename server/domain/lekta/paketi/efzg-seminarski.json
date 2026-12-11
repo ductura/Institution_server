@@ -1,18 +1,30 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efzg-seminar",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efzg/drafts/efzg-seminarski.json",
-      "sha256": "b774406d18d7b4e19a82b38aff541ba97b76b061984c82df1e238089643d6f3e"
+      "sha256": "66d462a873c140f15fdc27948bfb9559b4bc63b35a552e5790cbe9bb4b967ff7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
       "sha256": "a9144962b6935e040a6138550d51e606917884f8f1b3c216bef6fc212e3f5eda",
       "sourceId": "efzg-upute-diplomski-seminarski"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+      "sha256": "87142ff678165e2b9e42dbc36b7dceed0025f91d0da242859e11d5397f2ae044",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011"
     }
   ],
   "pravila": [
@@ -73,7 +85,8 @@
       "category": "format",
       "quote": "koristiti standardne margine – margine dolje, gore, lijevo i desno po 2,54 cm (1 inch)",
       "sourceId": "efzg-upute-diplomski-seminarski",
-      "sourcePage": "Metodologija izrade rada, Izgled rada"
+      "sourcePage": "Metodologija izrade rada, Izgled rada",
+      "scored": false
     },
     {
       "id": "efzg-seminarski--footnote-size",
@@ -112,7 +125,133 @@
       "category": "scope",
       "quote": "Preporučljiv opseg seminarskoga rada je 10 - 15 stranica.",
       "sourceId": "efzg-upute-diplomski-seminarski",
-      "sourcePage": "str. 2, Svrha seminarskoga rada"
+      "sourcePage": "str. 2, Svrha seminarskoga rada",
+      "scored": false
+    },
+    {
+      "id": "efzg-seminarski--paper-size-pravilnik-2011",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "efzg-seminarski--paper-size-pravilnik-2011",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "na papiru A4 formata",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "efzg-seminarski--font-size-pravilnik-2011",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "efzg-seminarski--font-size-pravilnik-2011",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "veličine slova 12",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "efzg-seminarski--line-spacing-pravilnik-2011",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "efzg-seminarski--line-spacing-pravilnik-2011",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "proreda 1,5",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "efzg-seminarski--margins-pravilnik-2011",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "efzg-seminarski--margins-pravilnik-2011",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "margina od 2,5 cm sa svih strana",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "efzg-seminarski--toc-pravilnik-2011",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "efzg-seminarski--toc-pravilnik-2011",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Sadržaj je popis poglavlja i potpoglavlja te brojeva stranica na kojima ona započinju.",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "PDF str. 9",
+      "scored": true
+    },
+    {
+      "id": "efzg-seminarski--reference-count-pravilnik-2011",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora literature",
+      "vrijednost": 7,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "efzg-seminarski--reference-count-pravilnik-2011",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora literature",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "minimalno 7 izvora literature značajnih za dogovorenu temu rada odnosno manje ako to mentor studentu izričito predloži",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "PDF str. 9",
+      "scored": true
     }
   ]
 }

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efst",
   "profil": "efst-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efst",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efst/drafts/efst-diplomski.json",
       "sha256": "11a43e156935926e686d4725f23b5e100001bfdd18a11c970f8ca1c25aa82e5f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",

@@ -1,0 +1,194 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fazos",
+  "profil": "fazos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fazos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fazos/drafts/fazos-diplomski.json",
+      "sha256": "934c828c1c5f3620493b220e5961664979b8e278fc54ed0da46db806ec9465a9"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+      "sha256": "1cbdae23100b323e1ced2ce71724d3d26c276ad4d2a7a1bb558ab550686b668d",
+      "sourceId": "fazos-upute-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fazos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati na papiru formata A4 (210*297 mm), s marginama 3 cm lijevo te 2,5 cm desno, gore i dolje, s obostranim poravnavanjem. Tekst se mora pisati samo s jedne strane lista, fontom Times New Roman uz razmak redova 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. 3 Izgled rada i obrada teksta"
+      },
+      "ruleId": "fazos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst cijelog rada treba pisati fontom veličine 12 pt.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. 3 Izgled rada i obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 30 str.)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. opseg rada"
+      },
+      "ruleId": "fazos-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 30 str.)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora imati minimalno 30 stranica.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. opseg rada",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA, autor-godina)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "pogl. citiranje"
+      },
+      "ruleId": "fazos-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA, autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za citiranje u tekstu rada treba koristiti APA stil citiranja.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "pogl. citiranje",
+      "scored": true
+    }
+  ]
+}

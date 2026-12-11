@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efos",
   "profil": "efos-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efos-doctoral",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efos/drafts/efos-doktorski.json",
       "sha256": "6f3108bcb263bfe847b1ea3baf4f7db2e6b221e54c170db516019138e56966b8"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",

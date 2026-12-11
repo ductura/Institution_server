@@ -1,0 +1,69 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "cps",
+  "profil": "cps-ekoinzenjerstvo-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/cps/drafts/cps-ekoinzenjerstvo-specijalisticki.json",
+      "sha256": "a03c925eed1e5c327e45c2b620425084e0d082833f75bd2a7f1584d47bd958c3"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/cps/cps-ekoinzenjerstvo-upute-zavrsni-2009.pdf",
+      "sha256": "87d832686662d46cedbf0e41de33bbd7ece267b33cdb64d336d00666c1140fdb",
+      "sourceId": "cps-ekoinzenjerstvo-upute-zavrsni-2009"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "cps-ekoinzenjerstvo-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/cps/cps-ekoinzenjerstvo-upute-zavrsni-2009.pdf",
+        "lokator": "str. 2"
+      },
+      "ruleId": "cps-ekoinzenjerstvo-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rukopis završnog rada treba biti napisan računalom ili pisaćim strojem, sa srednjim razmakom na bijelom papiru formata A4 (210x297).",
+      "sourceId": "cps-ekoinzenjerstvo-upute-zavrsni-2009",
+      "sourcePage": "str. 2",
+      "scored": true
+    },
+    {
+      "id": "cps-ekoinzenjerstvo-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/cps/cps-ekoinzenjerstvo-upute-zavrsni-2009.pdf",
+        "lokator": "str. 2"
+      },
+      "ruleId": "cps-ekoinzenjerstvo-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad ima najmanje 20 stranica teksta pisanih računalom sa srednjim proredom bez priloga.",
+      "sourceId": "cps-ekoinzenjerstvo-upute-zavrsni-2009",
+      "sourcePage": "str. 2",
+      "scored": true
+    }
+  ]
+}

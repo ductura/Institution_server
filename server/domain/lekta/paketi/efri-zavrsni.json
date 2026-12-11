@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "efri",
   "profil": "efri-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efri-final",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/efri/drafts/efri-zavrsni.json",
       "sha256": "c923c5a55ff602fb563aac54ae20bcd00f24d8621fe0e51ad0e3d598e74000ec"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
