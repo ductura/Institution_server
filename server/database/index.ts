@@ -494,6 +494,28 @@ export {
   type WorkAttachments,
 } from "./work-attachments/index.ts";
 export {
+  createResearchAttachments,
+  type ResearchAttachment,
+  type ResearchAttachmentAdd,
+  type ResearchAttachmentDescribe,
+  type ResearchAttachmentInput,
+  type ResearchAttachmentList,
+  type ResearchAttachmentRead,
+  type ResearchAttachmentRecord,
+  type ResearchAttachments,
+  type ResearchPackage,
+  type ResearchPackageItem,
+  bytesMatchMediaType,
+  checkResearchAttachmentDescription,
+  isResearchAttachmentKind,
+  mediaTypeOfFileName,
+  RESEARCH_ATTACHMENT_MAX_BYTES,
+  researchAttachmentCitation,
+  researchAttachmentManifestSha256,
+  type ResearchAttachmentDescription,
+  type ResearchAttachmentKind,
+} from "./research-attachments/index.ts";
+export {
   createDeadlineExtensions,
   type DeadlineExtension,
   type DeadlineExtensionAdd,
