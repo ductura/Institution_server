@@ -1,0 +1,130 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vnt",
+  "profil": "vnt-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "vnt-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vnt/drafts/vnt-seminarski.json",
+      "sha256": "901581b2e5dc8ef34b674d141446f580ba052461ca2b0f375f50aea17548e2c5"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
+      "sha256": "72622b33e82f94a5ff5cde7de741c56abfb1d0eeed6d4acaafb7e43c48880f9b",
+      "sourceId": "vnt-upute-seminarski-2012"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vnt-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vnt-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučuje se veličina slova 12, font Times New Roman, prored 1,5 te poravnanje uz oba ruba stranice.",
+      "sourceId": "vnt-upute-seminarski-2012",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vnt-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vnt-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučuje se veličina slova 12, font Times New Roman, prored 1,5 te poravnanje uz oba ruba stranice.",
+      "sourceId": "vnt-upute-seminarski-2012",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vnt-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vnt-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučuje se veličina slova 12, font Times New Roman, prored 1,5 te poravnanje uz oba ruba stranice.",
+      "sourceId": "vnt-upute-seminarski-2012",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vnt-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vnt-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučuje se veličina slova 12, font Times New Roman, prored 1,5 te poravnanje uz oba ruba stranice.",
+      "sourceId": "vnt-upute-seminarski-2012",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vnt-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 15,
+        "max": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vnt-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg seminarskog rada obuhvaća 15 do 20 stranica.",
+      "sourceId": "vnt-upute-seminarski-2012",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    }
+  ]
+}

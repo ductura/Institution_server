@@ -1,0 +1,227 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-turizam-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-turizam-zavrsni.json",
+      "sha256": "fbeeaaefad2c750ad45d41a3e110fe9f66930e1e7caa537f2519b9d5f2d5f18b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+      "sha256": "96d4895ec69f1dd6648ca946f324eb7032cc25ed6a3184e55ef7b5e64c7b5728",
+      "sourceId": "unizd-turizam-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-turizam-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-turizam-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem („justify“). Margine rada uglavnom su već zadane u standardnim postavkama računalnog programa u kojem se piše, a trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-turizam-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-turizam-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem („justify“). Margine rada uglavnom su već zadane u standardnim postavkama računalnog programa u kojem se piše, a trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-turizam-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-turizam-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem („justify“). Margine rada uglavnom su već zadane u standardnim postavkama računalnog programa u kojem se piše, a trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-turizam-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-turizam-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem („justify“). Margine rada uglavnom su već zadane u standardnim postavkama računalnog programa u kojem se piše, a trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-turizam-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-turizam-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem („justify“). Margine rada uglavnom su već zadane u standardnim postavkama računalnog programa u kojem se piše, a trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-turizam-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "Upute, oblikovanje"
+      },
+      "ruleId": "unizd-turizam-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm). Rad treba pisati fontom Times New Roman, veličine 12 pt, uz prored 1,5. Rad treba pisati s obostranim poravnanjem („justify“). Margine rada uglavnom su već zadane u standardnim postavkama računalnog programa u kojem se piše, a trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "Upute, oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unizd-turizam-zavrsni--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature",
+      "vrijednost": {
+        "sort": "alphabetical"
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "str. 8 (odjeljak 1.2.6. Literatura)"
+      },
+      "ruleId": "unizd-turizam-zavrsni--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature",
+      "category": "citation",
+      "quote": "Na kraju završnog rada potrebno je navesti popis korištene literature koji mora biti naveden abecednim slijedom (prema prezimenu autora, a ako ne postoji autor ili urednik, prema prvoj riječi naslova, označena arapskim brojkama).",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "str. 8 (odjeljak 1.2.6. Literatura)",
+      "scored": false
+    },
+    {
+      "id": "unizd-turizam-zavrsni--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline zavrsnog rada",
+      "vrijednost": {
+        "order": ["summary-hr", "abstract", "table-list", "figure-list", "appendices"],
+        "labels": {
+          "summary-hr": "Sažetak",
+          "abstract": "Sažetak na stranom jeziku (engleski, njemački, talijanski ili francuski)",
+          "table-list": "Popis tablica (ukoliko ih ima)",
+          "figure-list": "Popis ilustracija (ukoliko ih ima)",
+          "appendices": "Prilozi (ako ih ima)"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "str. 7 (odjeljak 1.1.3. Osnovne cjeline zavrsnog rada)"
+      },
+      "ruleId": "unizd-turizam-zavrsni--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Obvezne cjeline zavrsnog rada",
+      "category": "structure",
+      "quote": "Završni rad treba sadržavati sljedeće cjeline: \u0001 Sadržaj \u0001 Uvod \u0001 Razradu teme \u0001 Zaključak \u0001 Sažetak \u0001 Sažetak na stranom jeziku (engleski, njemački, talijanski ili francuski) \u0001 Literaturu \u0001 Popis tablica (ukoliko ih ima) \u0001 Popis ilustracija (ukoliko ih ima) \u0001 Priloge (ako ih ima) \u0001 Životopis",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "str. 7 (odjeljak 1.1.3. Osnovne cjeline zavrsnog rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-turizam-zavrsni--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": {
+        "frontMatter": {
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",
+        "lokator": "str. 4 (odjeljak 1.1. Izgled zavrsnog rada)"
+      },
+      "ruleId": "unizd-turizam-zavrsni--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "Stranice rada potrebno je numerirati arapskim brojkama u donjem desnom uglu stranice. Naslovnica se ne numerira.",
+      "sourceId": "unizd-turizam-upute",
+      "sourcePage": "str. 4 (odjeljak 1.1. Izgled zavrsnog rada)",
+      "scored": false
+    }
+  ]
+}
