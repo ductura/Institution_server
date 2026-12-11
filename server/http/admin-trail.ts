@@ -1,0 +1,112 @@
+// SIG-ADMIN-TRAG: the audit trail of the actions of an institution's
+// administrator, over the operator trail (operator-trail.ts, SIG-OPERATER-TRAG).
+// Every route of ADMIN_TRAIL_ACTIONS is one only a confirmed administrator of
+// the institution may take; server/server.ts wraps the mounted routes once
+// with withAdminTrail, so a route of the table cannot be mounted without it.
+//
+// Before the handler the trail reads who acts from the session and checks the
+// admin.action record against the catalog: without an actor the answer is 401
+// and without a record it can make, 503, and in both cases the handler never
+// runs. After the handler exactly one record is written when the answer is a
+// success (2xx). Only the database knows the caller's role, and only a success
+// proves it held the administrator's: a refused attempt (403, 404, 409, 422)
+// proves nothing, so it leaves no record that would name an account kind the
+// caller may not hold.
+import { ROUTES } from "../contracts/index.ts";
+import { sessionTokenFromCookie } from "../session/index.ts";
+
+import type { OperatorTrail } from "./operator-trail.ts";
+import type { Route } from "./router.ts";
+import { refuse } from "./security-headers.ts";
+
+/**
+ * Route id → the action its record names. Closed: a route of an
+ * administrator that changes state is added here with its action. Previews
+ * (roster and year imports) change nothing a person sees and are not listed;
+ * routes an administrator shares with a teacher or mentor are not listed,
+ * because a success there does not prove the administrator's role.
+ */
+export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
+  // The institution's rules and settings.
+  ["institution.config-versions.post", "change_institution_settings"],
+  ["institution.faculty-rules.post", "change_institution_settings"],
+  ["institution.faculty-exam-terms.post", "change_institution_settings"],
+  ["institution.faculty-exam-terms.delete", "change_institution_settings"],
+  ["institution.faculty-exam-terms.second.post", "change_institution_settings"],
+  ["institution.faculty-exam-term-proposals.post", "change_institution_settings"],
+  ["institution.faculty-exam-term-proposals.confirm.post", "change_institution_settings"],
+  ["institution.faculty-exam-term-proposals.reject.post", "change_institution_settings"],
+  ["institution.milestone-template.put", "change_institution_settings"],
+  ["institution.work-template.put", "change_institution_settings"],
+  ["institution.thesis-forms.post", "change_institution_settings"],
+  ["institution.thesis-settings.put", "change_institution_settings"],
+  ["institution.assistant-request-limit.put", "change_institution_settings"],
+  ["institution.origin-threshold.put", "change_institution_settings"],
+  ["institution.origin-threshold.delete", "change_institution_settings"],
+  // Courses, members and committees.
+  ["institution.admin-courses.post", "manage_courses_and_members"],
+  ["institution.admin-course-opening-resolution.post", "manage_courses_and_members"],
+  ["institution.admin-year-openings.post", "manage_courses_and_members"],
+  ["institution.roster-import-confirm.post", "manage_courses_and_members"],
+  ["work.thesis-committee.put", "manage_courses_and_members"],
+  // Roles.
+  ["institution.role-confirmation.post", "assign_student_teacher_roles"],
+  ["institution.role-revocation.post", "assign_student_teacher_roles"],
+  // Legal holds and the export of a student's data.
+  ["institution.legal-holds.post", "place_legal_hold"],
+  ["institution.legal-hold-release.post", "release_legal_hold"],
+  ["institution.student-data-exports-approve.post", "approve_student_data_export"],
+]);
+
+const KNOWN: ReadonlySet<string> = new Set(ROUTES.map((route) => route.id));
+for (const id of ADMIN_TRAIL_ACTIONS.keys()) {
+  if (!KNOWN.has(id)) throw new Error(`admin trail: no contract ${id}`);
+}
+
+const succeeded = (status: number) => status >= 200 && status < 300;
+
+/** One route with the trail around its handler. */
+function trailed(route: Route, action: string, trail: OperatorTrail): Route {
+  const handle: Route["handle"] = async (request, response, params) => {
+    const token = sessionTokenFromCookie(request.headers.cookie);
+    // No session: the handler refuses it as before, and nothing can run.
+    if (token === undefined) return route.handle(request, response, params);
+    let ran = false;
+    let traced: Awaited<ReturnType<OperatorTrail>>;
+    try {
+      traced = await trail(
+        token,
+        response,
+        { accountKind: "institution_admin", action, recordWhen: succeeded },
+        async () => {
+          ran = true;
+          await route.handle(request, response, params);
+          return response.statusCode;
+        },
+        succeeded,
+      );
+    } catch (error) {
+      // The handler's own fault stays the handler's (the router answers it);
+      // a fault of the trail before it ran means no record, so no action.
+      if (ran) throw error;
+      return refuse(response, 503, "unavailable");
+    }
+    if ("refused" in traced) {
+      return traced.refused === 401
+        ? refuse(response, 401, "unauthorized")
+        : refuse(response, 503, "unavailable");
+    }
+  };
+  return { contract: route.contract, handle };
+}
+
+/**
+ * The mounted routes with the trail around each route of ADMIN_TRAIL_ACTIONS;
+ * every other route is returned as it is.
+ */
+export function withAdminTrail(routes: readonly Route[], trail: OperatorTrail): Route[] {
+  return routes.map((route) => {
+    const action = ADMIN_TRAIL_ACTIONS.get(route.contract.id);
+    return action === undefined ? route : trailed(route, action, trail);
+  });
+}

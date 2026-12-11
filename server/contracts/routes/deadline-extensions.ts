@@ -327,6 +327,10 @@ export const studentDeadlineRequestPost = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/deadline-requests/route.ts",
   access: "student_enrolled",
   summary: `A student of the assignment asks its teacher for a longer deadline (kind extension) or a late submission (kind late_exception) until proposedAt, with a reason of 1 to ${DEADLINE_REQUEST_TEXT_MAX} characters (trimmed; no document is asked for). proposedAt must be later than now and than the deadline that holds for the student, for a late submission also than the student's latest exception (422). At most one pending request of a kind: a second is 409. The request changes no deadline until the teacher approves it. ${C23_REQUEST}`,
+  // The summary above stays as published (contracts:breaking counts a summary change
+  // as breaking); the description narrows "of a kind" to the rule that holds.
+  description:
+    "At most one request per student and assignment is open at a time, of either kind and through either route (this one or student.extension-request.post): while one is pending, a second of the same or the other kind is 409 conflict. Withdrawing the open one (student.deadline-request.delete) or the teacher's decision frees the place.",
   request: {
     params: AssignmentParams,
     contentType: "application/json",
@@ -507,6 +511,160 @@ export const teacherDeadlineExtensionSomePost = defineRoute({
   ],
 });
 
+// STU-PRODUZENJE-ZAHTJEV (Ductus#2071; Daniel 11. 12. 2026): the student asks for a longer
+// deadline with a reason from the closed list of N-13 and a short note, only while the deadline
+// that holds for the student lasts; the teacher of the assignment lists the requests and approves
+// (the extension of SRV-1108 is made, so the deadline in force of SRV-1509 moves) or declines with
+// a note. The same requests as NF-S-PRODULJ-SRV above, kind extension only (one table,
+// institution.deadline_request): withdrawing stays student.deadline-request.delete. At most one
+// open request per student and assignment, of either kind. Every request, decision and withdrawal
+// is appended to the request's event trail in the same transaction. Nothing approves or declines
+// a request but a teacher. Database: 20261223010000.
+
+/** The reasons a student may give: N-13 without "all", which is the teacher's scope, not a reason. */
+export const EXTENSION_REQUEST_REASONS = LATE_EXCEPTION_REASONS;
+
+const OwnExtensionRequest = closed({
+  id: Uuid,
+  /** Null on a request made without one (student.deadline-request.post). */
+  reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
+  note: Type.String(),
+  proposedAt: Instant,
+  state: RequestState,
+  /** The teacher's note on the decision, or null. */
+  response: Type.Union([Type.String(), Type.Null()]),
+  createdAt: Instant,
+  decidedAt: Type.Union([Instant, Type.Null()]),
+});
+
+const ExtensionRequest = closed({
+  id: Uuid,
+  studentId: Uuid,
+  reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
+  note: Type.String(),
+  proposedAt: Instant,
+  state: RequestState,
+  response: Type.Union([Type.String(), Type.Null()]),
+  decidedBy: Type.Union([Uuid, Type.Null()]),
+  createdAt: Instant,
+  decidedAt: Type.Union([Instant, Type.Null()]),
+  /** The extension an approval made; null otherwise. */
+  extensionId: Type.Union([Uuid, Type.Null()]),
+});
+
+export const studentExtensionRequestsGet = defineRoute({
+  id: "student.extension-requests.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/extension-requests",
+  inventory: "app/api/student/assignments/[assignmentId]/extension-requests/route.ts",
+  access: "student_enrolled",
+  summary: `The caller's own requests for a longer deadline on the assignment, oldest first, with their state (pending, approved, declined, withdrawn) and the teacher's note. Nothing of another student. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the student's requests, possibly none",
+      body: closed({ requests: Type.Array(OwnExtensionRequest) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const studentExtensionRequestPost = defineRoute({
+  id: "student.extension-request.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/extension-requests",
+  inventory: "app/api/student/assignments/[assignmentId]/extension-requests/route.ts",
+  access: "student_enrolled",
+  summary: `A student of the assignment asks its teacher for a longer deadline until proposedAt, with a reason from the closed list of N-13 and a note of 1 to ${DEADLINE_REQUEST_TEXT_MAX} characters (trimmed; no document is asked for). Only while the deadline that holds for the student lasts: after it, or on an assignment without a deadline, 409 not_open. proposedAt must be later than that deadline (422). At most one open request per student and assignment, of either kind: a second is 409 conflict. The request changes no deadline until the teacher approves it. ${C23_REQUEST}`,
+  request: {
+    params: AssignmentParams,
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: closed({ reasonId: ExceptionReasonId, note: RequestText, proposedAt: Instant }),
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the pending request",
+      body: closed({ request: OwnExtensionRequest }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(409, "not_open"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherExtensionRequestsGet = defineRoute({
+  id: "teacher.extension-requests.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/extension-requests",
+  inventory: "app/api/teacher/assignments/[assignmentId]/extension-requests/route.ts",
+  access: "course_teacher",
+  summary: `The requests for a longer deadline of the assignment's students inside the teacher's boundary, oldest first, with their reason and note. extensionId is the extension an approval made. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the requests, possibly none",
+      body: closed({ requests: Type.Array(ExtensionRequest) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherExtensionRequestDecisionPost = defineRoute({
+  id: "teacher.extension-request-decision.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/extension-requests/{requestId}/decision",
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/extension-requests/[requestId]/decision/route.ts",
+  access: "course_teacher",
+  summary: `The teacher of the assignment decides a pending request for a longer deadline. approve: the extension (teacher.deadline-extension.post) is made until proposedAt in the same transaction, with reasonId or else the student's reason; if that command refuses (the time is no longer later than the deadline in force) or there is no reason, the answer is 422 and the request stays pending. decline: nothing else changes. An optional note of 1 to ${DEADLINE_REQUEST_TEXT_MAX} characters is shown to the student. A request that is no longer pending is 409. Success follows the database commit. ${C23_REQUEST}`,
+  request: {
+    params: RequestParams,
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: Type.Union([
+      closed({
+        decision: Type.Literal("approve"),
+        reasonId: Type.Optional(ExceptionReasonId),
+        response: Type.Optional(RequestText),
+      }),
+      closed({ decision: Type.Literal("decline"), response: Type.Optional(RequestText) }),
+    ]),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the decided request",
+      body: closed({ request: ExtensionRequest }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const deadlineExtensionRoutes = [
   teacherDeadlineExtensionsGet,
   teacherDeadlineExtensionPost,
@@ -520,4 +678,8 @@ export const deadlineExtensionRoutes = [
   teacherDeadlineRequestsGet,
   teacherDeadlineRequestDecisionPost,
   teacherDeadlineExtensionSomePost,
+  studentExtensionRequestsGet,
+  studentExtensionRequestPost,
+  teacherExtensionRequestsGet,
+  teacherExtensionRequestDecisionPost,
 ] as const;

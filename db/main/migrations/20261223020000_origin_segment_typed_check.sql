@@ -248,6 +248,6 @@ REVOKE CREATE ON SCHEMA app FROM ductus_identity, ductus_evidence;
 -- cannot go back. A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'ED-NEMOGUC-UNOS-SRV (20261222260000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'ED-NEMOGUC-UNOS-SRV (20261223020000) does not go down; recreate the local database';
 END
 $$;

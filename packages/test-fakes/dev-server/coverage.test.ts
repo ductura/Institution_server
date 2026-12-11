@@ -20,6 +20,7 @@ import {
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
+import { plantCalendarFeed } from "./calendar-feed-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import {
@@ -1907,6 +1908,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [WEEK_PDF_STEP],
     request: { path: `/api/v1/student/courses/${IDS.course}/weekly-plan`, as: "student" },
   },
+  "student.materials.list.get": {
+    before: [WEEK_PDF_STEP],
+    request: { path: "/api/v1/student/materials", as: "student" },
+  },
   "course.weekly-plan-material.get": {
     before: [WEEK_PDF_STEP],
     request: {
@@ -2014,6 +2019,36 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
+  "student.calendar-feed.get": {
+    request: { path: "/api/v1/student/calendar-feed", as: "student" },
+  },
+  "student.calendar-feed.post": {
+    request: {
+      path: "/api/v1/student/calendar-feed",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
+  "student.calendar-feed.delete": {
+    request: {
+      path: "/api/v1/student/calendar-feed",
+      method: "DELETE",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
+  "public.calendar-feed.get": {
+    prepare: (state) =>
+      plantCalendarFeed(
+        state,
+        IDS.student,
+        "izmisljeniKalendarskiToken0000000000000000".slice(0, 43),
+      ),
+    request: {
+      path: `/api/v1/public/calendar/${"izmisljeniKalendarskiToken0000000000000000".slice(0, 43)}`,
+    },
   },
   "teacher.deadline-calendar.get": {
     request: {
@@ -4250,6 +4285,53 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-requests/${PENDING_REQUEST.id}/decision`,
+      as: "nastavnik",
+      body: { decision: "approve", reasonId: "justified" },
+    },
+  },
+  // STU-PRODUZENJE-ZAHTJEV: the student asks for a longer deadline with a reason of N-13 while
+  // the deadline lasts (lengthened here so the scenario does not age); the teacher lists and decides.
+  "student.extension-request.post": {
+    prepare: (state) =>
+      state.deadlineExtensions.push({
+        assignmentId: IDS.assignment,
+        id: "d2e00000-0000-4000-8000-0000000000e1",
+        scope: "one",
+        studentId: IDS.student,
+        previousDueAt: "2027-01-31T22:59:00.000Z",
+        dueAt: "2029-12-31T22:59:00.000Z",
+        reasonId: "agreement",
+        createdBy: IDS.teacher,
+        createdAt: "2026-12-01T09:00:00.000Z",
+      }),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests`,
+      as: "student",
+      body: {
+        reasonId: "technical",
+        note: "Izmišljena napomena.",
+        proposedAt: "2030-01-01T12:00:00.000Z",
+      },
+    },
+  },
+  "student.extension-requests.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.extension-requests.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.extension-request-decision.post": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests/${PENDING_REQUEST.id}/decision`,
       as: "nastavnik",
       body: { decision: "approve", reasonId: "justified" },
     },
