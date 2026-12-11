@@ -117,7 +117,7 @@
           "tool": "cache_clear"
         },
         "headers": {
-          "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
           "origin": "https://ductura.example.invalid",
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
@@ -136,7 +136,7 @@
           "run": {
             "runId": "00000000-0000-4000-8000-00000000c102",
             "tool": "cache_clear",
-            "actorId": "00000000-0000-4000-8000-00000000c0e1",
+            "actorId": "00000000-0000-4000-8000-00000000c0a1",
             "startedAt": "2026-12-10T08:30:00.000Z",
             "finishedAt": "2026-12-10T08:30:00.004Z",
             "outcome": "completed",
@@ -569,6 +569,36 @@
       }
     },
     {
+      "name": "repair-network-engineer",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "tool": "cache_clear"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "confirm": true
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000c0017"
+        }
+      }
+    },
+    {
       "name": "unknown-tool",
       "kind": "error",
       "code": "not_found",
@@ -607,7 +637,7 @@
           "tool": "stuck_job_restart"
         },
         "headers": {
-          "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
           "origin": "https://ductura.example.invalid",
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"

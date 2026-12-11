@@ -18,18 +18,60 @@ describe("dev fake server: sessions and switches", () => {
     expect(contractProblems("profile.me.get", me)).toEqual([]);
   });
 
-  // SEED-OIDC-OPERATER: demo-operater of db/main/local/seed.sql, a second
-  // administrator who stands in for the operator, as on the real stack.
-  it("the operater switch opens a session of the seed's operator, Oto Operić", async () => {
+  // OP-LAZNI-RACUN: the operater switch opens a real operator account, a
+  // network engineer; the administrator stays a separate account.
+  it("the operater switch opens a session of the operator, Oto Operić, a network engineer", async () => {
     const state = createState();
     expect((await send(state, "/__lazni/uloga")).body).toContain("kao=operater");
     const headers = await signIn(state, "operater");
     const me = await send(state, "/api/v1/me", { headers });
-    expect(me.json).toMatchObject({ roles: ["institution_admin"], displayName: "Oto Operić" });
+    expect(me.json).toMatchObject({ roles: ["network_engineer"], displayName: "Oto Operić" });
     expect(contractProblems("profile.me.get", me)).toEqual([]);
     const ops = await send(state, "/api/v1/ops/pilot-metrics", { headers });
     expect(ops.status).toBe(200);
     expect(FAKE_AAI_IDENTIFIERS.operater).toBe("demo-operater@demo.ductus.test");
+    // The administrator is another invented person, with the administrator's role only.
+    const admin = await send(state, "/api/v1/me", {
+      headers: await signIn(state, "administrator"),
+    });
+    expect(admin.json).toMatchObject({
+      roles: ["institution_admin"],
+      displayName: "Vesna Upravić",
+    });
+    // The operator is no administrator: an administrator-only route stays closed to it.
+    const closed = await send(state, "/api/v1/institution/config", { headers });
+    expect(closed.status).toBe(403);
+  });
+
+  // OP-PRAVA-ALATI: the operator runs a diagnostic only; a repair is the administrator's.
+  it("lets the operator run the connection check but no repair, the administrator both", async () => {
+    const state = createState();
+    const operator = await signIn(state, "operater");
+    const list = await send(state, "/api/v1/network-tools", { headers: operator });
+    expect(list.status).toBe(200);
+    expect(contractProblems("support.network-tools.get", list)).toEqual([]);
+    expect((list.json as { tools: { tool: string; allowed: boolean }[] }).tools).toEqual([
+      expect.objectContaining({ tool: "connection_check", allowed: true }),
+      expect.objectContaining({ tool: "cache_clear", allowed: false }),
+      expect.objectContaining({ tool: "stuck_job_restart", allowed: false }),
+    ]);
+    const run = (tool: string, headers: Record<string, string>) =>
+      send(state, `/api/v1/network-tools/${tool}/runs`, { body: { confirm: true }, headers });
+    expect((await run("connection_check", operator)).status).toBe(200);
+    expect((await run("cache_clear", operator)).status).toBe(403);
+    expect((await run("stuck_job_restart", operator)).status).toBe(403);
+    expect((await run("no_such_tool", operator)).status).toBe(404);
+    const admin = await signIn(state, "administrator");
+    const cleared = await run("cache_clear", admin);
+    expect(cleared.status).toBe(200);
+    expect(contractProblems("support.network-tool-runs.post", cleared)).toEqual([]);
+    expect((await run("stuck_job_restart", admin)).status).toBe(409);
+    // Only the operator's diagnostic and the administrator's clear are in the trail.
+    const trail = await send(state, "/api/v1/network-tools", { headers: admin });
+    expect((trail.json as { runs: { tool: string }[] }).runs.map((entry) => entry.tool)).toEqual([
+      "cache_clear",
+      "connection_check",
+    ]);
   });
 
   it("login sends the browser to the role switch, never to a provider", async () => {

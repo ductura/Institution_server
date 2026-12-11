@@ -1,0 +1,38 @@
+# server/downloads/student-data-export
+
+Posao izvoza podataka studenta (SRV-1308; plan M10.5; D-271 MQ02), nad bazom iz SRV-1307, i radnik koji ga izvodi (PRAVO-IZVOZ-STUDENT). Mapa je premještena iz `server/privacy` (kopirana mapa izvan karte, koju `http` ne smije uvoziti) u područje `downloads`, uz pakete potvrde i ZIP-a koje već koristi.
+
+## Što radi
+
+`runStudentDataExportPass` za svaki odobreni izvoz, od najstarijeg: pročita sadržaj osobe (port workera), složi paket (`buildStudentDataExportPackage`), spremi ga kroz port pohrane, stvori jednokratni token od 32 slučajna bajta, označi izvoz spremnim sa SHA-256 tokena (sam token se nikad ne sprema) i preda token portu dostave. Paket se sprema prije nego što izvoz postane spreman, pa spremna poveznica uvijek ima paket; pad između ostavlja izvoz odobrenim i sljedeći prolaz zapiše iste bajtove. Na kraju prolaza istječu poveznice starije od 24 sata. Jedan neuspjeli izvoz ne zaustavlja ostale; prolaz javlja samo zatvorene razloge, nikad id, token ni sadržaj.
+
+`buildStudentDataExportPackage` slaže deterministički ZIP (`writeZip`: spremljeni unosi, fiksno vrijeme, imena u fiksnom redu): isti sadržaj, ishodište i oznake daju iste bajtove.
+
+| Datoteka                                    | Sadržaj                                                                                                           |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `manifest.json`                             | format, popis predaja i svaka datoteka sa SHA-256                                                                 |
+| `predaje/NNN-<predaja>/predani-tekst.json`  | točan predani tekst (`.txt` kad tekst nije JSON objekt)                                                           |
+| `predaje/NNN-<predaja>/potvrda-predaje.pdf` | PDF potvrde predaje istim crtačem i s istim kodom potvrde kao studentova potvrda; nema ga dok potvrda čeka potpis |
+| `biljeske.json`                             | studentove bilješke uz predaje                                                                                    |
+| `dnevnik-pristupa.json`                     | tko je otvarao studentove radove, po danima Europe/Zagreb (isti model kao S-42, bez zbrajanja)                    |
+
+`createStudentDataExportJobWorker` (`worker.ts`) svakih `intervalMs` (zadano minuta):
+
+- uz kanal dostave, ishodište ustanove i pohranu izvodi jedan prolaz posla;
+- bez ijednog od njih ne priprema nijedan izvoz (poveznica koju nitko ne može predati samo bi istekla, a osoba bi morala tražiti ponovno), ali i dalje pušta da istekne poveznica starija od 24 sata i piše `worker.student_data_export.not_configured` s imenima onoga što nedostaje (`delivery`, `origin`, `storage`), nikad vrijednost;
+- zatim, uz pohranu, briše svaki paket napisan prije 24 sata (ugovor export-recipient-v1 §6, C7 i C8: paket ima svoj rok bez obzira na to je li poveznica iskorištena, a njegovo brisanje ne produžuje poveznicu).
+
+Svaki prolaz piše jedan zapis (`worker.student_data_export.pass`) samo s brojevima i zatvorenim razlozima, nikad id izvoza, token ni sadržaj.
+
+## Tko ga zove
+
+Proces radnika: sastavljač `server/http/worker-composition.ts` (`createWorkerProcess`, šesti radnik `studentDataExport`) gradi radnika nad portom baze radnika (`createStudentDataExportWorker`), pohranom iz `DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY` (lokalno `.local/student-data-exports`; ista mapa iz koje web proces poslužuje preuzimanje), ishodištem `APP_ORIGIN` (ulaz `server/worker-main.ts` ga čita kroz `server/config`; neispravna vrijednost odbija pokretanje) i oznakama PDF-a potvrde iz `server/http/receipt-pdf.ts`. Preuzimanje poslužuje `server/http/student-data-export`.
+
+## Koje podatke dira
+
+Samo kroz portove: čitanje workera (`server/database/student-data-export`, `app.worker_student_data_export_*`, uz kod potvrde iz `app.worker_student_data_export_confirmation_codes`), pohranu paketa i dostavu poveznice. Sat, mrežu ni bazu ne otvara sam.
+
+## Otvorene stavke
+
+- Kanal dostave poveznice nije odlučen. D-271 MQ02 kaže da poveznicu predaje referada, ali nijedna ruta ni pohrana ne vodi token do referade (token se nikad ne sprema), a e-pošta (P-17, NZ-9) je zadržana do nakon pilota. Do odluke sastavljač nema kanal (`deliverStudentDataExportLink` nije postavljen), pa radnik ne priprema izvoze; odobreni izvozi čekaju u stanju `approved`. Kanal se spaja jednom opcijom sastavljača.
+- Web proces i radnik moraju dijeliti istu mapu paketa (`DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY`); u produkciji to postavlja vlasnik pri deployu.

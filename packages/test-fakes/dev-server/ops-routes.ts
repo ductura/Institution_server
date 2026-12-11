@@ -8,7 +8,7 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Context, Handlers } from "./server.ts";
-import { teachesCourse, type State } from "./state.ts";
+import { isOperatorAccount, teachesCourse, type State } from "./state.ts";
 
 const MIN_GROUP = 5;
 /** The longest window of the action-log reads: 31 days, exactly 31 allowed. */
@@ -53,7 +53,7 @@ function sessionsLive({
   const site = header("sec-fetch-site");
   if (site !== undefined && site !== "same-origin") return "forbidden";
   if (account === null) return "unauthenticated";
-  if (!account.roles.includes("institution_admin")) return "forbidden";
+  if (!isOperatorAccount(account)) return "forbidden";
   const keys = Object.keys(query);
   if (!(keys.length === 0 || (keys.length === 2 && CURSOR_KEYS.every((key) => key in query)))) {
     return "invalid_input";
@@ -64,11 +64,13 @@ function sessionsLive({
     if (owner === undefined) return [];
     const role: (typeof SESSION_ROLE_ORDER)[number] = owner.roles.includes("institution_admin")
       ? "institution_admin"
-      : owner.roles.includes("teacher")
-        ? "teacher"
-        : owner.roles.includes("student")
-          ? "student"
-          : "none";
+      : owner.roles.includes("network_engineer")
+        ? "network_engineer"
+        : owner.roles.includes("teacher")
+          ? "teacher"
+          : owner.roles.includes("student")
+            ? "student"
+            : "none";
     return [
       {
         sessionId: `00000000-0000-4000-8000-5e55${String(i + 1).padStart(8, "0")}`,
@@ -140,7 +142,7 @@ export const OPS_HANDLERS: Handlers = {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     if (Object.keys((query as object | undefined) ?? {}).length > 0) {
       return { error: "invalid_input" };
     }
@@ -154,7 +156,7 @@ export const OPS_HANDLERS: Handlers = {
   },
   "ops.app-state.put": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     const message = body.message ?? null;
     if (
       !validText(body.reason, REASON_MIN, REASON_MAX) ||
@@ -181,7 +183,7 @@ export const OPS_HANDLERS: Handlers = {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     if (Object.keys(query).length > 0) return { error: "invalid_input" };
     const midnight = new Date(now);
     midnight.setUTCHours(0, 0, 0, 0);
@@ -211,7 +213,7 @@ export const OPS_HANDLERS: Handlers = {
   // the contract's bounds (from before to, at most 24 hours apart).
   "ops.events.get": ({ account, query }) => {
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     const from = Date.parse(query.from);
     const to = Date.parse(query.to);
     if (!(from < to) || to - from > WINDOW_MS) return { error: "invalid_input" };
@@ -247,7 +249,7 @@ export const OPS_HANDLERS: Handlers = {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     if (Object.keys((query as object | undefined) ?? {}).length > 0) {
       return { error: "invalid_input" };
     }

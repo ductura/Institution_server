@@ -45,7 +45,11 @@ export function seedOpening(
   });
 }
 
-const readName = (name: string) => name.replace(/\s+/gu, " ").toLowerCase();
+/** A course an administrator merged into another one (it stands for that course). */
+export const isMergedAway = (state: State, courseId: string): boolean =>
+  openingsOf(state).some((o) => o.courseId === courseId && o.resolution === "merged");
+
+export const readName = (name: string) => name.replace(/\s+/gu, " ").toLowerCase();
 
 function newCode(): string {
   const hex = randomBytes(8).toString("hex").toUpperCase();
