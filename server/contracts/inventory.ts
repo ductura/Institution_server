@@ -1590,6 +1590,14 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "NF-N-OBRAZ-SRV",
   },
+  "app/api/teacher/works/[documentId]/grade/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "NF-N-OCJENA-SRV",
+  },
+  "app/api/works/[documentId]/grade/route.ts": {
+    methods: ["GET"],
+    source: "NF-N-OCJENA-SRV",
+  },
   // SRV-1521 (Ductus#2052, N-15 etape): the template of milestones and the plan of one work; Ductus has no such route.
   "app/api/institution/milestone-template/route.ts": {
     methods: ["GET", "PUT"],

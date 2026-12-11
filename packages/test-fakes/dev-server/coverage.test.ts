@@ -3777,6 +3777,24 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assessment-publication.get": {
     request: { path: `/api/v1/works/${IDS.document}/assessment-publication`, as: "student" },
   },
+  "teacher.work-grade.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/grade`, as: "nastavnik" },
+  },
+  "teacher.work-grade.put": {
+    prepare(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/grade`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { grade: "4", reason: null, publish: false },
+    },
+  },
+  "student.work-grade.get": {
+    request: { path: `/api/v1/works/${IDS.document}/grade`, as: "student" },
+  },
   "teacher.mentorship.get": {
     request: { path: `/api/v1/teacher/mentorships/${IDS.mentorship}`, as: "nastavnik" },
   },
