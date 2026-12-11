@@ -1,5 +1,5 @@
 // NF-A-IZVJESCE-DEKANAT-SRV: the report for the dean's office, only through
-// app.read_thesis_report of 20261222110000_thesis_report.sql. The RPC returns
+// app.read_thesis_report of 20261222120000_thesis_report.sql. The RPC returns
 // raw counts per academic year and group, for every year of the faculty; here
 // the counts below five are hidden ("<5") together with the counts that would
 // let a reader work them out by subtraction (null, see disclosure.ts), and the
