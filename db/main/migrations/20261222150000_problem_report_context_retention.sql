@@ -231,6 +231,13 @@ BEGIN
      OR p_before > pg_catalog.now() - identity.problem_report_retention() THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
+  -- Parent first, as identity.set_problem_report_status: a change of state
+  -- that holds an expired report makes the purge wait here, so the DELETE of
+  -- the trail below (a new snapshot) sees its row; a change that comes after
+  -- finds the report gone (ZD404). Without this lock such a row could commit
+  -- between the two DELETEs and abort the whole run on the foreign key
+  -- (tests/db/problem-report-purge-concurrency.integration.test.ts).
+  PERFORM 1 FROM identity.problem_report p WHERE p.created_at < p_before ORDER BY p.id FOR UPDATE;
   DELETE FROM identity.problem_report_status_event s
    USING identity.problem_report p
    WHERE p.id = s.report_id AND p.institution_id = s.institution_id AND p.created_at < p_before;
