@@ -707,6 +707,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7177488643",
   },
+  // NF-A-IZVJESCE-DEKANAT-SRV: counts per group for the dean's office, JSON and CSV, read only.
+  "app/api/institution/thesis-overview/report/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7605997169",
+  },
+  "app/api/institution/thesis-overview/report/csv/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7605997169",
+  },
   "app/api/works/[documentId]/assistant-match/explanation/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7092390512",

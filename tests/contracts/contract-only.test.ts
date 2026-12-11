@@ -382,7 +382,12 @@ const SRV_V16_TEMA = [
   "work.thesis-topic-decision.post",
 ];
 const SRV_V16_POVJERENSTVO = ["work.thesis-committee.get", "work.thesis-committee.put"];
-const SRV_V16_POPIS = ["institution.thesis-overview.get"];
+const SRV_V16_POPIS = [
+  // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
+  "institution.thesis-report.get",
+  "institution.thesis-report-csv.get",
+  "institution.thesis-overview.get",
+];
 // The teacher contracts of SRV-27 (Ductus#2028 c.7009405737): contract now,
 // handlers in SRV-29, SRV-30 and SRV-31.
 const SRV_27 = [
