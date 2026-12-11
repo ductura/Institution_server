@@ -960,7 +960,13 @@ async function main(): Promise<void> {
     coordinator: shutdown,
     listener: running,
     // EVID-ZIG-PREDAJE: the receipt time stamps still running are written first.
-    hooks: serverShutdownHooks({ metrics, databases, timeStamping: submissionDeps.timeStamping }),
+    // KONZ-PREGLED-VIDLJIV-SRV: the queued action records before the databases close.
+    hooks: serverShutdownHooks({
+      metrics,
+      databases,
+      timeStamping: submissionDeps.timeStamping,
+      actionRecords: consoleLog.record,
+    }),
     exit: (code) => process.exit(code),
   });
   // Announced only once the signals are handled: a SIGTERM sent on this line

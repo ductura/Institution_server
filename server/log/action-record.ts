@@ -277,15 +277,47 @@ export type ActionRecorderOptions = { readonly store: ActionRecordStore };
 export const ACTION_RECORD_QUEUE_WAIT_MS = 25_000;
 
 /**
+ * The longest wait of the shutdown for the rows still in the queue, well
+ * inside SHUTDOWN_GRACE_MS (8 s), so the databases still close after it.
+ */
+export const ACTION_RECORD_DRAIN_MS = 5_000;
+
+/** A recorder whose queue the shutdown empties before the databases close. */
+export type DrainableActionRecorder = ActionRecorder & {
+  /**
+   * Resolves once every row recorded so far, and every row recorded while it
+   * waits, is appended or given up, or after `withinMs`; it never rejects.
+   */
+  readonly drain: (withinMs?: number) => Promise<void>;
+};
+
+/** One append, given up for the queue (not cancelled) after `ms`. */
+function appendWithin(store: ActionRecordStore, row: ActionRecordRow, ms: number): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    timer.unref();
+    void Promise.resolve()
+      .then(() => store.append(row))
+      .catch(() => undefined)
+      .finally(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+  });
+}
+
+/**
  * Checks a record and appends it without waiting; it never throws. The
  * appends of one recorder run one after another, in the order of the calls:
  * every insert waits on the one head row of the chain anyway, so a read that
  * records many rows at once (one per account it showed) holds one connection
- * of the logs pool, not one per row.
+ * of the logs pool, not one per row. The wait bound of a row starts when the
+ * append before it starts, never at the call, so a long queue still sends one
+ * append at a time.
  */
-export function createActionRecorder({ store }: ActionRecorderOptions): ActionRecorder {
-  let tail: Promise<unknown> = Promise.resolve();
-  return (input) => {
+export function createActionRecorder({ store }: ActionRecorderOptions): DrainableActionRecorder {
+  let tail: Promise<void> = Promise.resolve();
+  const record: ActionRecorder = (input) => {
     let checked: ActionRecordResult;
     try {
       checked = checkActionRecord(input);
@@ -294,19 +326,30 @@ export function createActionRecorder({ store }: ActionRecorderOptions): ActionRe
     }
     if (!checked.ok) return checked;
     const row = checked.value;
-    const previous = tail;
-    tail = new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, ACTION_RECORD_QUEUE_WAIT_MS);
-      timer.unref();
-      void previous.then(() => {
-        clearTimeout(timer);
-        resolve();
-      });
-    })
-      .then(() => store.append(row))
-      .catch(() => undefined);
+    tail = tail.then(() => appendWithin(store, row, ACTION_RECORD_QUEUE_WAIT_MS));
     return checked;
   };
+  const drain = async (withinMs: number = ACTION_RECORD_DRAIN_MS): Promise<void> => {
+    let expired = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<void>((resolve) => {
+      timer = setTimeout(() => {
+        expired = true;
+        resolve();
+      }, withinMs);
+      timer.unref();
+    });
+    try {
+      // A row recorded while the queue empties joins the same wait.
+      for (let seen: Promise<void> | undefined; !expired && seen !== tail;) {
+        seen = tail;
+        await Promise.race([seen, deadline]);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  return Object.assign(record, { drain });
 }
 
 const INSERT =
@@ -338,6 +381,6 @@ export function actionRecordStoreFor(logs: {
 /** The recorder of the server: the store over the logs database, as trafficLogFor. */
 export function actionRecorderFor(logs: {
   readonly query: (text: string, values: unknown[]) => unknown;
-}): ActionRecorder {
+}): DrainableActionRecorder {
   return createActionRecorder({ store: actionRecordStoreFor(logs) });
 }

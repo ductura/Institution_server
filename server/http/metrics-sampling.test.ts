@@ -2,6 +2,8 @@
 // contract Ductus#1836 c.6932720649). Fake clock, fake health and store.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createActionRecorder } from "../log/action-record.ts";
+
 import { createMetricsSampling, serverShutdownHooks } from "./metrics-sampling.ts";
 import { createShutdownCoordinator, installShutdown } from "./shutdown.ts";
 
@@ -119,6 +121,65 @@ describe("serverShutdownHooks", () => {
       "logs",
       "databases",
     ]);
+  });
+
+  // KONZ-PREGLED-VIDLJIV-SRV: the rows still queued are appended, not lost.
+  it("through installShutdown, appends the queued action records before the databases close", async () => {
+    vi.useRealTimers();
+    const order: string[] = [];
+    const pending: (() => void)[] = [];
+    const recorder = createActionRecorder({
+      store: {
+        append: (row) =>
+          new Promise<void>((resolve) =>
+            pending.push(() => {
+              order.push(`append ${row.subjectId}`);
+              resolve();
+            }),
+          ),
+      },
+    });
+    const at = (n: number) => `acc00000-0000-4000-8000-00000000000${n}`;
+    for (const n of [1, 2, 3]) {
+      recorder({
+        actorKind: "account",
+        actorId: "00000000-0000-4000-8000-0000000000a1",
+        actorRole: "institution_admin",
+        action: "sessions_viewed",
+        subjectKind: "account",
+        subjectId: at(n),
+        requestId: "00000000-0000-4000-8000-0000000000c1",
+      });
+    }
+    const metrics = { hook: { name: "metrics", run: () => undefined } };
+    const close = vi.fn(() => (order.push("databases"), Promise.resolve()));
+    const hooks = serverShutdownHooks({ metrics, databases: { close }, actionRecords: recorder });
+    expect(hooks.map((hook) => hook.name)).toEqual([
+      "metrics",
+      "action_records",
+      "logs",
+      "databases",
+    ]);
+    let onSignal: () => void = () => undefined;
+    const exited = new Promise<number>((exit) =>
+      installShutdown(
+        { on: (_, listener) => (onSignal = listener), off: () => undefined },
+        {
+          coordinator: createShutdownCoordinator({ graceMs: 5_000 }),
+          listener: { stopAccepting: () => undefined, closeAllConnections: () => undefined },
+          hooks,
+          exit,
+        },
+      ),
+    );
+    onSignal();
+    for (let n = 0; n < 3; n += 1) {
+      await vi.waitFor(() => expect(pending.length).toBe(1));
+      expect(close).not.toHaveBeenCalled();
+      pending.shift()!();
+    }
+    expect(await exited).toBe(0);
+    expect(order).toEqual([`append ${at(1)}`, `append ${at(2)}`, `append ${at(3)}`, "databases"]);
   });
 
   it("through installShutdown, closing the databases waits until metrics have stopped", async () => {
