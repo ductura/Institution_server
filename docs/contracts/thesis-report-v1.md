@@ -1,6 +1,6 @@
 # Ugovor: izvješće za dekanat (thesis-report-v1)
 
-NF-A-IZVJESCE-DEKANAT-SRV (Ductus#2064). Zbrojevi po skupinama za administratora fakulteta. API 1.283.0, aditivno uz `openapi/v1.json`.
+NF-A-IZVJESCE-DEKANAT-SRV (Ductus#2064). Zbrojevi po skupinama za administratora fakulteta. API 1.284.0, aditivno uz `openapi/v1.json`.
 
 ## Rute
 
@@ -20,4 +20,4 @@ Akademska godina rada je godina početka mentorstva, računano od 1. listopada (
 
 ## Granice (PRODUCT §5)
 
-Samo zbrojevi. Nema podataka po studentu ni mentoru, nema AI pokazatelja, ocjene rizika, sumnje ni rangiranja, nema mjera iz vremena pisanja. Skupina manja od 5 prikazuje se kao `"<5"`; shema odbija svaki drugi broj od 1 do 4. Skupina bez ikakvog zbroja se izostavlja. Pristup odlučuje baza (`app.read_thesis_report`, migracija `20261222040000_thesis_report.sql`): samo administrator fakulteta i samo vlastiti fakultet.
+Samo zbrojevi. Nema podataka po studentu ni mentoru, nema AI pokazatelja, ocjene rizika, sumnje ni rangiranja, nema mjera iz vremena pisanja. Skupina manja od 5 prikazuje se kao `"<5"`; shema odbija svaki drugi broj od 1 do 4. Skupina bez ikakvog zbroja se izostavlja. Pristup odlučuje baza (`app.read_thesis_report`, migracija `20261222050000_thesis_report.sql`): samo administrator fakulteta i samo vlastiti fakultet.

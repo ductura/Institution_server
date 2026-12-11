@@ -4343,8 +4343,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
   ('collaboration.publish_live_state(text,uuid,text)'),
   ('collaboration.publish_teacher_direct_edit(text,text,text)'),
+  -- NF-N-OCJENA-SRV: actor-level cases are in 337-work-grade.sql.
+  ('collaboration.put_work_grade(text,text,text,boolean)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
+  ('collaboration.read_work_grade(text)'), ('collaboration.read_work_grade_history(text)'),
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),
   ('collaboration.read_live_state(text,text)'),

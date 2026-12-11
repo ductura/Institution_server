@@ -2667,6 +2667,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-N-OCJENA-SRV: without a relation to the work, the reads are 404 and the write 403.
+  "teacher.work-grade.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/grade",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-grade.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/grade",
+    body: () => ({ grade: "4", reason: null, publish: false }),
+    live: 403,
+  },
+  "student.work-grade.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/grade",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-7C: a live session that is no student of the work gets 404 on each source route.
   "student.work-sources.get": {
     method: "GET",
