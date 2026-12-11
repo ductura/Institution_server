@@ -1840,6 +1840,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  "teacher.course-announcements.post": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/announcements`,
+      method: "POST",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { title: "Izmišljena obavijest", body: "Izmišljeni tekst obavijesti." },
+    },
+  },
+  "teacher.course-announcements.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/announcements`, as: "nastavnik" },
+  },
+  "student.course-announcements.get": {
+    request: { path: `/api/v1/student/courses/${IDS.course}/announcements`, as: "student" },
+  },
   "student.course.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}`, as: "student" },
   },
@@ -3156,6 +3171,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
   "notifications.work-events.list.get": {
     request: { path: "/api/v1/notifications/work-events", as: "nastavnik" },
+  },
+  "notifications.course-announcements.list.get": {
+    request: { path: "/api/v1/notifications/course-announcements", as: "student" },
   },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },

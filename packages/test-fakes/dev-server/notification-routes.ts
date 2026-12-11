@@ -6,6 +6,10 @@ import {
   stateOf,
 } from "./notification-archive-routes.ts";
 import { IDS, type State } from "./state.ts";
+import {
+  announcementReadAt,
+  DEMO_ANNOUNCEMENT_NOTIFICATION_ID,
+} from "./course-announcements-routes.ts";
 
 export const DEMO_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001701";
 export const DEMO_REVISION_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001711";
@@ -20,6 +24,7 @@ setKnownNotificationIds([
   DEMO_REVISION_NOTIFICATION_ID,
   DEMO_MESSAGE_SLOT_NOTIFICATION_ID,
   DEMO_QUESTIONNAIRE_NOTIFICATION_ID,
+  DEMO_ANNOUNCEMENT_NOTIFICATION_ID,
 ]);
 const readAt = new WeakMap<State, string>();
 const messageSlotReadAt = new WeakMap<State, string>();
@@ -168,7 +173,9 @@ export const NOTIFICATION_HANDLERS: Handlers = {
           ? messageSlotReadAt
           : id === DEMO_QUESTIONNAIRE_NOTIFICATION_ID
             ? questionnaireReadAt
-            : undefined;
+            : id === DEMO_ANNOUNCEMENT_NOTIFICATION_ID
+              ? announcementReadAt
+              : undefined;
     if (id === DEMO_WORK_EVENT_NOTIFICATION_ID) {
       if (account.id !== IDS.teacher) return { error: "not_found" };
       if (!workEventReadAt.has(state)) workEventReadAt.set(state, now.toISOString());
