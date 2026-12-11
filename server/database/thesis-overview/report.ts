@@ -7,7 +7,14 @@
 // can ask for (each year and all years together), so comparing two answers
 // gives nothing back either. A group with no count at all is left out. Nothing
 // names a person.
-import { exposedCells, protectSmallCounts, type Relation } from "./disclosure.ts";
+import {
+  disclosureMemo,
+  exposedCells,
+  protectSmallCounts,
+  type Relation,
+  type WorkBudget,
+  workBudget,
+} from "./disclosure.ts";
 
 const MIN_GROUP = 5;
 const SMALL = "<5";
@@ -227,14 +234,21 @@ export type ThesisReport = ReturnType<typeof shapeReport>;
  * or all years (null). Counts below five are "<5", the counts hidden to
  * protect them are null.
  */
-export function shapeReport(rows: readonly ReportRow[], academicYear: string | null = null) {
+export function shapeReport(
+  rows: readonly ReportRow[],
+  academicYear: string | null = null,
+  work: WorkBudget = workBudget(),
+) {
   const cube = buildCube(rows);
   const floors = floorsOf(cube.index);
-  const hidden = protectSmallCounts(cube.values, cube.relations, MIN_GROUP, floors);
+  // One budget for the whole report: past it, DisclosureBudgetExceeded is
+  // thrown and no report is sent (503), never one cut short.
+  const memo = disclosureMemo();
+  const hidden = protectSmallCounts(cube.values, cube.relations, MIN_GROUP, floors, memo, work);
   // Last check: no count from 1 to 4 may be left that the shown ones determine.
   // If the cover failed, send no report (the route answers 503) rather than one
   // from which a small group can be worked out.
-  for (const at of exposedCells(cube.values, hidden, cube.relations, floors))
+  for (const at of exposedCells(cube.values, hidden, cube.relations, floors, undefined, memo, work))
     if (hidden.get(at) === "small" && (cube.values[at] as number) > 0)
       throw new Error("thesis report: a small count cannot be hidden");
   const show = (key: string): ReportCount => {

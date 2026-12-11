@@ -4,6 +4,7 @@
 // ZD401, ZD403 or ZD422; this file maps rows to the contract shape and keeps the
 // paging key. Read only.
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
+import { REPORT_WORK_BUDGET, workBudget } from "./disclosure.ts";
 import { shapeReport, type ReportRow } from "./report.ts";
 
 export {
@@ -98,21 +99,32 @@ async function page(
   };
 }
 
-export function createThesisOverviewStore(withActor: WithActor) {
+/**
+ * `reportWorkUnits` is the budget of one report (disclosure.ts); a report
+ * that needs more is refused whole. Only tests pass a smaller one.
+ */
+export function createThesisOverviewStore(
+  withActor: WithActor,
+  reportWorkUnits: number = REPORT_WORK_BUDGET,
+) {
   return {
     /** The counts per group for the dean's office; null year is every year. */
-    report: (token: string, academicYear: string | null) =>
-      withActor(token, async (tx) => {
-        // Every year comes back; the hiding is decided over all of them.
-        const { rows } = await tx.query<ReportRow>(
+    report: async (token: string, academicYear: string | null) => {
+      // Every year comes back; the hiding is decided over all of them. It is
+      // decided after the transaction has ended, so the search holds no
+      // connection; its own budget bounds how long it holds the event loop.
+      const rows = await withActor(token, async (tx) => {
+        const result = await tx.query<ReportRow>(
           `SELECT academic_year AS "academicYear", dimension, group_key AS "groupKey",
                   to_char(group_start, 'YYYY-MM-DD') AS "groupStart",
                   works, submitted, defended, courses, active_assignments AS "activeAssignments"
              FROM app.read_thesis_report($1)`,
           [academicYear],
         );
-        return shapeReport(rows, academicYear);
-      }),
+        return result.rows;
+      });
+      return shapeReport(rows, academicYear, workBudget(reportWorkUnits));
+    },
     /**
      * Who may read, without reading: the RPC refuses a caller who is no
      * administrator (ZD403) before it judges the year, so a year it can

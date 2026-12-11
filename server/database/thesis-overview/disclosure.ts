@@ -197,14 +197,72 @@ export function deriveBounds(
 const NODE_BUDGET = 3_000;
 
 /**
+ * The work one report may cost in all, in visits of a term of a relation
+ * (what the search spends its time on), shared by every check of the report.
+ * The search is synchronous, so this also bounds how long one report holds
+ * the event loop (about a second on the CI machines). Measured (presuda
+ * srv#1454, nit report.ts:233): without it an invented faculty of three years
+ * of 20 works took about 50 s and one of ten years did not end in ten minutes.
+ */
+export const REPORT_WORK_BUDGET = 40_000_000;
+
+/** The work left for one report; `left` goes down as the search works. */
+export type WorkBudget = { left: number };
+
+/**
+ * Thrown when a report would cost more than its budget. The report is not
+ * sent at all (the route answers 503): a report cut short could show a count
+ * that the rest of the check would have hidden.
+ */
+export class DisclosureBudgetExceeded extends Error {
+  constructor() {
+    super("thesis report: the check of small counts ran over its budget");
+    this.name = "DisclosureBudgetExceeded";
+  }
+}
+
+export function workBudget(units = REPORT_WORK_BUDGET): WorkBudget {
+  return { left: units };
+}
+
+function spend(work: WorkBudget, units: number) {
+  work.left -= units;
+  if (work.left < 0) throw new DisclosureBudgetExceeded();
+}
+
+/**
+ * What the checks of one report have learnt, kept between the rounds of the
+ * cover. Hiding one more count only widens what the reader must allow (a
+ * shown count of five or more becomes "at least 5"), so every solution found
+ * stays a solution and a count once shown to have two possible values keeps
+ * them: both may be reused while cells are only added to the hidden set.
+ */
+export type DisclosureMemo = {
+  /** For each count below five, values it was seen to take in some solution. */
+  witnesses: Map<number, Set<number>>;
+  /** Counts proven to have two or more possible values. */
+  safe: Set<number>;
+};
+
+export function disclosureMemo(): DisclosureMemo {
+  return { witnesses: new Map(), safe: new Set() };
+}
+
+/**
  * Tightens the bounds of every cell with every relation, until nothing
  * changes; false when some cell is left with no value (the relations cannot
  * all hold). Integer bounds, exact.
  */
-function propagate(lo: number[], hi: number[], relations: readonly Relation[]): boolean {
+function propagate(
+  lo: number[],
+  hi: number[],
+  relations: readonly Relation[],
+  work: WorkBudget,
+): boolean {
   for (let round = 0; round < 10_000; round += 1) {
     let changed = false;
     for (const relation of relations) {
+      spend(work, relation.terms.size);
       let sumLo = 0;
       let sumHi = 0;
       for (const [cell, coef] of relation.terms) {
@@ -255,10 +313,11 @@ function solvable(
   hi: number[],
   relations: readonly Relation[],
   budget: { left: number },
+  work: WorkBudget,
 ): number[] | false | undefined {
   budget.left -= 1;
   if (budget.left < 0) return undefined;
-  if (!propagate(lo, hi, relations)) return false;
+  if (!propagate(lo, hi, relations, work)) return false;
   let pick = -1;
   let width = Number.POSITIVE_INFINITY;
   for (let cell = 0; cell < lo.length; cell += 1) {
@@ -279,7 +338,7 @@ function solvable(
     const nextHi = [...hi];
     nextLo[pick] = from;
     nextHi[pick] = to;
-    const result = solvable(nextLo, nextHi, relations, budget);
+    const result = solvable(nextLo, nextHi, relations, budget, work);
     if (result !== undefined && result !== false) return result;
     if (result === undefined) undecided = true;
   }
@@ -287,12 +346,16 @@ function solvable(
 }
 
 /**
- * The hidden counts below five that a reader can work out exactly. Exact:
- * for each such count, each value it may have (1 to 4, or from its floor) is
- * tried against all the relations at once (equalities, "at least" and the
- * floors), by integer search; a count with one possible value is exposed. A
- * count the search cannot decide within its budget is counted as exposed, so
- * the report errs towards hiding more. `only` limits the check to some cells.
+ * The hidden counts from 1 to 4 that a reader can work out exactly (a 0 that
+ * can be worked out names nobody and is not checked). Exact: for each such
+ * count, each value it may have (1 to 4, or from its floor) is tried against
+ * all the relations at once (equalities, "at least" and the floors), by
+ * integer search; a count with one possible value is exposed. A count the
+ * search cannot decide within its budget is counted as exposed, so the report
+ * errs towards hiding more. `only` limits the check to some cells. `memo`
+ * carries what earlier checks of the same report learnt; it must only be
+ * shared between checks whose hidden sets grow (see DisclosureMemo). When the
+ * whole report runs over `work`, DisclosureBudgetExceeded is thrown.
  */
 export function exposedCells(
   values: readonly number[],
@@ -300,6 +363,8 @@ export function exposedCells(
   relations: readonly Relation[],
   floors: ReadonlyMap<number, number> = new Map(),
   only?: ReadonlySet<number>,
+  memo: DisclosureMemo = disclosureMemo(),
+  work: WorkBudget = workBudget(),
 ): Set<number> {
   // No count of the report is above the sum of all of them: a cap for a count
   // hidden only to protect another, which has no upper bound of its own.
@@ -314,15 +379,15 @@ export function exposedCells(
     hi0.push(kind === undefined ? value : kind === "small" ? SMALL_MAX : BIG);
   });
   const exposed = new Set<number>();
-  if (!propagate(lo0, hi0, relations)) return new Set(hidden.keys());
+  if (!propagate(lo0, hi0, relations, work)) return new Set(hidden.keys());
   // The real counts are one solution; each solution found adds its values.
-  const witnesses = new Map<number, Set<number>>(
-    [...hidden]
-      .filter(([, kind]) => kind === "small")
-      .map(([cell]) => [cell, new Set([values[cell] as number])]),
-  );
+  const { witnesses, safe } = memo;
+  for (const [cell, kind] of hidden)
+    if (kind === "small" && !witnesses.has(cell))
+      witnesses.set(cell, new Set([values[cell] as number]));
   for (const [cell, kind] of hidden) {
     if (kind !== "small" || (only !== undefined && !only.has(cell))) continue;
+    if ((values[cell] as number) === 0 || safe.has(cell)) continue;
     const seen = witnesses.get(cell) as Set<number>;
     let undecided = false;
     for (let v = lo0[cell] as number; v <= (hi0[cell] as number); v += 1) {
@@ -331,17 +396,30 @@ export function exposedCells(
       const hi = [...hi0];
       lo[cell] = v;
       hi[cell] = v;
-      const result = solvable(lo, hi, relations, { left: NODE_BUDGET });
+      const result = solvable(lo, hi, relations, { left: NODE_BUDGET }, work);
       if (result === undefined) {
         undecided = true;
         break;
       }
       // A solution shows one possible value of every hidden count at once.
-      if (result !== false) for (const [other, set] of witnesses) set.add(result[other] as number);
+      if (result !== false)
+        for (const [other, set] of witnesses) {
+          set.add(result[other] as number);
+          if (set.size > 1) safe.add(other);
+        }
     }
     if (undecided || seen.size <= 1) exposed.add(cell);
+    else safe.add(cell);
   }
   return exposed;
+}
+
+/** A copy of a memo, for a trial whose hidden set may be thrown away. */
+function copyMemo(memo: DisclosureMemo): DisclosureMemo {
+  return {
+    witnesses: new Map([...memo.witnesses].map(([cell, set]) => [cell, new Set(set)])),
+    safe: new Set(memo.safe),
+  };
 }
 
 /**
@@ -356,6 +434,8 @@ export function protectSmallCounts(
   relations: readonly Relation[],
   minimum = SMALL_MAX + 1,
   floors: ReadonlyMap<number, number> = new Map(),
+  memo: DisclosureMemo = disclosureMemo(),
+  work: WorkBudget = workBudget(),
 ): Map<number, Hidden> {
   const hidden = new Map<number, Hidden>();
   values.forEach((value, cell) => {
@@ -366,7 +446,7 @@ export function protectSmallCounts(
     for (const a of relation.terms.keys())
       for (const b of relation.terms.keys()) if (a !== b) neighbours[a]?.add(b);
   for (let guard = 0; guard <= values.length; guard += 1) {
-    const first = exposedCells(values, hidden, relations, floors);
+    const first = exposedCells(values, hidden, relations, floors, undefined, memo, work);
     const leaks = [...first].filter(
       (cell) => hidden.get(cell) === "small" && (values[cell] as number) > 0,
     );
@@ -379,16 +459,34 @@ export function protectSmallCounts(
     let exposed: Set<number> | undefined = first;
     for (const leak of leaks.sort((a, b) => a - b)) {
       // An earlier cover in this round may have covered this leak too.
-      exposed ??= exposedCells(values, hidden, relations, floors);
+      exposed ??= exposedCells(values, hidden, relations, floors, undefined, memo, work);
       if (!exposed.has(leak)) continue;
       // The smallest shown neighbour that covers the leak on its own (a few
       // are tried); else the smallest shown neighbour; else the smallest
       // shown cell in any relation; else nothing is left to hide behind.
       const candidates = shown(neighbours[leak] as Set<number>);
+      // A trial's hidden set may be dropped, so it learns on a copy of the
+      // memo; the copy of the chosen one becomes the memo.
+      let chosenMemo: DisclosureMemo | undefined;
       const covering = candidates.slice(0, TRIALS).find((cell) => {
         const trial = new Map(hidden).set(cell, "complement");
-        return !exposedCells(values, trial, relations, floors, new Set([leak])).has(leak);
+        const trialMemo = copyMemo(memo);
+        const covered = !exposedCells(
+          values,
+          trial,
+          relations,
+          floors,
+          new Set([leak]),
+          trialMemo,
+          work,
+        ).has(leak);
+        if (covered) chosenMemo = trialMemo;
+        return covered;
       });
+      if (covering !== undefined && chosenMemo !== undefined) {
+        memo.witnesses = chosenMemo.witnesses;
+        memo.safe = chosenMemo.safe;
+      }
       const next =
         covering ??
         candidates[0] ??

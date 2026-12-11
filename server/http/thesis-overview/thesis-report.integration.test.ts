@@ -21,6 +21,9 @@ afterEach(async () => {
 
 type Answer = object[] | Error;
 async function serve(...answers: Answer[]) {
+  return serveWith(undefined, ...answers);
+}
+async function serveWith(reportWorkUnits: number | undefined, ...answers: Answer[]) {
   await running?.close();
   const query = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
     const answer = answers.shift() ?? [];
@@ -41,7 +44,7 @@ async function serve(...answers: Answer[]) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createThesisOverviewRoutesFor({ withActor }),
+    routes: createThesisOverviewRoutesFor({ withActor }, reportWorkUnits),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/institution/thesis-overview/report`;
   const get = (search = "", headers: Record<string, string> = { cookie: COOKIE }, suffix = "") =>
@@ -239,4 +242,16 @@ it("the schema itself refuses a number from 1 to 4 and carries no person, AI or 
   expect(JSON.stringify(schema)).not.toMatch(
     /student|mentor|"ai|risk|rank|duration|minutes|rhythm/iu,
   );
+});
+
+// Review thread report.ts:233: a report whose check of small counts would run
+// over its budget is refused whole, for JSON and CSV alike: 503, no counts.
+it("a report over its budget of work is 503, never part of a report", async () => {
+  const { get } = await serveWith(1, ROWS, ROWS);
+  const json = await get();
+  expect(json.status).toBe(503);
+  expect(JSON.stringify(await json.json())).not.toContain("academicYears");
+  const csv = await get("", { cookie: COOKIE }, "/csv");
+  expect(csv.status).toBe(503);
+  expect(csv.headers.get("content-type")).not.toMatch(/csv/u);
 });

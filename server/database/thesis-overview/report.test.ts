@@ -7,6 +7,7 @@ import {
   type ReportRow,
   type ThesisReport,
 } from "./index.ts";
+import { DisclosureBudgetExceeded, REPORT_WORK_BUDGET, workBudget } from "./disclosure.ts";
 
 // NF-A-IZVJESCE-DEKANAT-SRV: small groups are hidden, empty groups are left
 // out, and no small group comes back by subtraction (presuda srv#1454, nalaz 1).
@@ -292,7 +293,7 @@ it("hides each count below five, keeps the others, newest year first", () => {
 });
 
 /** Invented faculties: random works in years, kinds, stages and terms, every sum true. */
-function inventedRows(seed: number, nYears: number, perYear: number): ReportRow[] {
+function inventedRows(seed: number, nYears: number, perYear: number, nTerms = 3): ReportRow[] {
   let state = seed;
   const next = () => {
     state = (state * 1103515245 + 12345) % 2147483648;
@@ -307,7 +308,7 @@ function inventedRows(seed: number, nYears: number, perYear: number): ReportRow[
     const works = Array.from({ length: n }, () => {
       const kind = kinds[Math.floor(next() ** 2 * 4)] as string;
       const step = steps[Math.floor(next() * 4)] as string;
-      const term = next() < 0.5 ? -1 : Math.floor(next() * 3);
+      const term = next() < 0.5 ? -1 : Math.floor(next() * nTerms);
       // Only a work with a day of the defence is in a term.
       const dated = step === "defense_scheduled" || step === "defended";
       return { kind, step, term: dated ? term : -1 };
@@ -328,13 +329,13 @@ function inventedRows(seed: number, nYears: number, perYear: number): ReportRow[
       const group = works.filter((w) => w.step === step);
       if (group.length > 0) rows.push(raw(year, "stage", step, counts(group)));
     }
-    for (let term = 0; term < 3; term += 1) {
+    for (let term = 0; term < nTerms; term += 1) {
       const group = works.filter((w) => w.term === term);
       if (group.length > 0)
         rows.push(
           raw(year, "exam_term", `Rok ${term}`, {
             ...counts(group),
-            groupStart: `2027-0${term + 1}-01`,
+            groupStart: `2027-${String(term + 1).padStart(2, "0")}-01`,
           }),
         );
     }
@@ -526,4 +527,53 @@ it("an exam term does not pin the stage defense_scheduled", () => {
     raw(y, "exam_term", "Zimski rok", { groupStart: "2027-02-01", works: 9, defended: 5 }),
   ];
   expect(attackExhaustive(rows)).toEqual([]);
+});
+
+// The review thread at report.ts:233 (presuda c.7609631319, t. 3): the search
+// is synchronous and, measured before this fix, an invented faculty of three
+// years of up to 20 works took about 50 s and one of ten years did not end in
+// ten minutes, holding the event loop all that time. Now one report has one
+// budget of work; past it the report is refused whole (the route answers 503).
+it("a report over its budget is refused whole, never cut short", () => {
+  const rows = inventedRows(3, 2, 20);
+  const work = workBudget(1_000);
+  expect(() => shapeReport(rows, null, work)).toThrow(DisclosureBudgetExceeded);
+  // The same faculty within the default budget is a whole report.
+  expect(shapeReport(rows, null).academicYears).toHaveLength(2);
+});
+
+it("ten years of up to 200 works and 50 exam terms end within the budget, as a report or a refusal", () => {
+  const rows = Array.from({ length: 10 }, (_, y) =>
+    inventedRows(100 + y, 1, 20, 5).map((row) => {
+      const year = `${2010 + y}/${2011 + y}`;
+      return {
+        ...row,
+        academicYear: year,
+        groupKey: row.dimension === "academic_year" ? year : row.groupKey,
+      };
+    }),
+  ).flat();
+  expect(new Set(rows.map((r) => r.academicYear)).size).toBe(10);
+  const work = workBudget();
+  const started = performance.now();
+  let report: ThesisReport | undefined;
+  try {
+    report = shapeReport(rows, null, work);
+  } catch (error) {
+    expect(error).toBeInstanceOf(DisclosureBudgetExceeded);
+  }
+  const elapsed = performance.now() - started;
+  // The work spent never runs past the budget by more than one relation.
+  expect(REPORT_WORK_BUDGET - work.left).toBeLessThanOrEqual(REPORT_WORK_BUDGET + 1_000);
+  // About a second or two of work; the bound is loose for slow CI machines.
+  expect(elapsed).toBeLessThan(15_000);
+  if (report !== undefined) expect(leaks([report])).toEqual([]);
+}, 60_000);
+
+it("a large faculty with few small groups is a whole report, well within the budget", () => {
+  const rows = inventedRows(7, 10, 300, 5);
+  const work = workBudget();
+  const report = shapeReport(rows, null, work);
+  expect(report.academicYears).toHaveLength(10);
+  expect(work.left).toBeGreaterThan(REPORT_WORK_BUDGET / 2);
 });

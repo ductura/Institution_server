@@ -167,8 +167,12 @@ function reportRoute(
   };
 }
 
-export function createThesisOverviewRoutesFor(main: { withActor: WithActor }): Route[] {
-  const store = createThesisOverviewStore(main.withActor);
+/** `reportWorkUnits`: the budget of one report, smaller only in tests. */
+export function createThesisOverviewRoutesFor(
+  main: { withActor: WithActor },
+  reportWorkUnits?: number,
+): Route[] {
+  const store = createThesisOverviewStore(main.withActor, reportWorkUnits);
   const contract = institutionThesisOverviewGet;
   return [
     reportRoute(institutionThesisReportGet, store, false),
