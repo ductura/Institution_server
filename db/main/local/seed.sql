@@ -641,3 +641,62 @@ BEGIN
   RESET ROLE;
 END
 $import$;
+
+-- SEED-DEMO-OPERATER-SRV (Ductus#2071, demo 14. 12. 2026.): demo-operater is
+-- the invented operator of the platform, so the operator's database checks
+-- (identity.platform_operator, e.g. app.pilot_metrics and the operator log)
+-- pass for it locally. identity.platform_operator is written only by a
+-- superuser outside the application (20261221460000), so this block writes the
+-- row only as a superuser (the local stack); for any other role (staging, step 6
+-- of docs/STAGING.md) it writes nothing and says so in a NOTICE.
+-- Then the operator grants the permission "infrastructure" through the
+-- application function, under its own session (the product flow, with its log
+-- row), to demo-mrezni-inzenjer: the network engineer may hold it, the
+-- operator's own account may not (ZD409, 20261221910000). A rerun adds only one
+-- closed session: the row in force stays, the grant answers changed false.
+DO $operater$
+DECLARE
+  c_issuer constant text := 'http://localhost:8090';
+  c_home_org constant text := 'demo.ductus.test';
+  v_institution uuid;
+  v_token text;
+  v_operator uuid;
+  v_engineer uuid;
+BEGIN
+  IF NOT coalesce((SELECT r.rolsuper FROM pg_catalog.pg_roles r WHERE r.rolname = current_user), false) THEN
+    RAISE NOTICE 'demo operator skipped: identity.platform_operator is written only by a superuser';
+    RETURN;
+  END IF;
+  SELECT id INTO STRICT v_institution FROM identity.institution
+   WHERE slug = 'demo-fakultet' AND aai_home_org = c_home_org;
+  SELECT u.id INTO STRICT v_operator FROM identity.user_account u
+   WHERE u.oidc_issuer = c_issuer AND u.oidc_subject = 'demo-operater' AND u.institution_id = v_institution;
+  SELECT u.id INTO STRICT v_engineer FROM identity.user_account u
+   WHERE u.oidc_issuer = c_issuer AND u.oidc_subject = 'demo-mrezni-inzenjer'
+     AND u.institution_id = v_institution;
+
+  -- 1. The operator row, as the owner of the platform writes it (no actor).
+  INSERT INTO identity.platform_operator (user_id, institution_id)
+  SELECT v_operator, v_institution
+   WHERE NOT EXISTS (SELECT 1 FROM identity.platform_operator o
+                      WHERE o.user_id = v_operator AND o.institution_id = v_institution
+                        AND o.revoked_at IS NULL);
+
+  -- 2. The operator signs in and grants the permission (product flow).
+  v_token := rtrim(translate(encode(
+    sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), 'base64'), '+/', '-_'), '=');
+  SET LOCAL ROLE ductus_auth;
+  PERFORM identity.open_session(c_issuer, 'demo-operater', 'demo-operater@' || c_home_org, c_home_org,
+                                sha256(convert_to(v_token, 'UTF8')), 'Oto', 'Operić', NULL,
+                                'hrEduPersonAffiliation', NULL, false);
+  RESET ROLE;
+  SET LOCAL ROLE ductus_app;
+  PERFORM set_config('app.session_token', v_token, true);
+  PERFORM app.operator_infrastructure_grant(v_engineer);
+  IF NOT identity.close_current_session() THEN
+    RAISE EXCEPTION 'demo session did not close';
+  END IF;
+  PERFORM set_config('app.session_token', '', true);
+  RESET ROLE;
+END
+$operater$;

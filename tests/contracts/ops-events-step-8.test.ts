@@ -125,6 +125,7 @@ import {
   createOperatorDenialLog,
   createOriginCompositionRoutesFor,
   createPilotMetricsRouteFor,
+  createInstitutionUsageMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
@@ -815,6 +816,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherSubmissionNotesRouteFor", () => [createTeacherSubmissionNotesRouteFor(STAND_IN)]],
   ["createCourseAggregateRouteFor", () => [createCourseAggregateRouteFor(STAND_IN)]],
   ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
+  [
+    "createInstitutionUsageMetricsRouteFor",
+    () => [createInstitutionUsageMetricsRouteFor(STAND_IN)],
+  ],
   ["createInstitutionUsageRouteFor", () => [createInstitutionUsageRouteFor(STAND_IN)]],
   ["createSessionsLiveRoutesFor", () => createSessionsLiveRoutesFor(STAND_IN)],
   ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],

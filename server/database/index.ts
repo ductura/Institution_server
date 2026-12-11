@@ -1350,7 +1350,12 @@ export {
 } from "./milestone-cloud-sources/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
-export { createPilotMetricsReader, type PilotMetricsResult } from "./pilot-metrics/index.ts";
+export {
+  createPilotMetricsReader,
+  createUsageMetricsReader,
+  type PilotMetricsResult,
+  type UsageMetricsResult,
+} from "./pilot-metrics/index.ts";
 export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,
