@@ -369,6 +369,35 @@ describe("createGdocsUpload", () => {
     });
   });
 
+  it("an answer over 64 KiB is unavailable and its stream is cancelled, declared or not", async () => {
+    const big = `{"id":"${FILE_ID}","mimeType":"${GOOGLE_DOC}","x":"${"a".repeat(70_000)}"}`;
+    const declared = vi.fn<CloudDriveFetch>().mockResolvedValue(new Response(big, { status: 200 }));
+    expect(await createGdocsUpload(declared)("t", "n", DOCX)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    let cancelled = false;
+    let sent = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 1;
+        controller.enqueue(new Uint8Array(16 * 1024).fill(0x61));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const streamed = vi
+      .fn<CloudDriveFetch>()
+      .mockResolvedValue(new Response(endless, { status: 200 }));
+    expect(await createGdocsUpload(streamed)("t", "n", DOCX)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    expect(cancelled).toBe(true);
+    expect(sent).toBeLessThan(8);
+  });
+
   it("a network failure or a body that is not JSON is unavailable", async () => {
     const thrown = vi.fn<CloudDriveFetch>().mockRejectedValue(new Error("mreza"));
     expect(await createGdocsUpload(thrown)("t", "n", DOCX)).toEqual({

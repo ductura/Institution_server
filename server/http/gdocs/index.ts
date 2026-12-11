@@ -123,14 +123,51 @@ export function createGdocsUpload(fetch: CloudDriveFetch): GdocsUpload {
       await answer.body?.cancel().catch(() => undefined);
       return gdocsUploadOutcome(answer.status, null);
     }
+    const bytes = await boundedBytes(answer, MAX_ANSWER_BYTES);
+    if (bytes === null) return { ok: false, reason: "unavailable" };
     try {
-      const text = await answer.text();
-      if (text.length > MAX_ANSWER_BYTES) return { ok: false, reason: "unavailable" };
-      return gdocsUploadOutcome(200, JSON.parse(text));
+      return gdocsUploadOutcome(200, await new Response(bytes).json());
     } catch {
       return { ok: false, reason: "unavailable" };
     }
   };
+}
+
+/**
+ * The body of an answer, read chunk by chunk and cancelled once it passes
+ * `max` bytes (declared or counted); null when too large or broken.
+ */
+async function boundedBytes(answer: Response, max: number): Promise<Uint8Array | null> {
+  const declared = Number(answer.headers.get("content-length") ?? Number.NaN);
+  if (Number.isFinite(declared) && declared > max) {
+    await answer.body?.cancel().catch(() => undefined);
+    return null;
+  }
+  const reader = answer.body?.getReader();
+  if (reader === undefined) return new Uint8Array(0);
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return bytes;
 }
 
 export function createGdocsRoutes(deps: GdocsDeps): Route[] {
