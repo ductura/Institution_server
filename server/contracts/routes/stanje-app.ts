@@ -127,7 +127,7 @@ export const opsAppStatePut = defineRoute({
   path: "/api/v1/ops/app-state",
   inventory: "app/api/ops/app-state/route.ts",
   access: "operator",
-  summary: `The operator switches the application, one switch for the whole system: {state, reason, message?} as application/json, at most 4096 bytes. state is running or stopped; reason is required, 3 to 500 characters, and is kept only in the operator's log, never shown to anyone else; message is optional, 1 to 280 characters or null, and is what every client shows on its entry screen. Neither may hold a control character, a lone surrogate or white space at either end (422). The same state and message as now is 409 and logs nothing. Every switch is one row of the log, appended and never changed, and also the log event operator.app_state_changed; the answer is that row. ${STEP_8}`,
+  summary: `The operator switches the application, one switch for the whole system: {state, reason, message?} as application/json, at most 4096 bytes. state is running or stopped; reason is required, 3 to 500 characters, and is kept only in the operator's log, never shown to anyone else; message is optional, 1 to 280 characters or null, and is what every client shows on its entry screen. Neither may hold a control character, a lone surrogate or white space at either end (422). The same state and message as now is 409 and adds no row to the log. Every switch is one row of the log, appended and never changed; the answer is that row. Every attempt that reaches the switch also leaves one admin.action record of the operator (change_app_state, succeeded or failed), without the reason or the message. ${STEP_8}`,
   request: { contentType: "application/json", maxBodyBytes: 4096, body: AppStateInput },
   responses: [
     {

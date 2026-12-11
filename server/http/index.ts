@@ -430,7 +430,14 @@ export {
   workerEnvironmentProblems,
   type WorkerProcess,
 } from "./worker-composition.ts";
-export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
+export { REQUEST_ID_HEADER, requestIdOf, requestIdQuiet } from "./request-id.ts";
+export {
+  createOperatorTrail,
+  operatorTrailFor,
+  type OperatorTrail,
+  type OperatorTrailOptions,
+  type TrailRefusal,
+} from "./operator-trail.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";

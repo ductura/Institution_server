@@ -241,6 +241,7 @@ import {
   createTeacherFastPathRouteFor,
   createSettingsReadRoutes,
   createSettingsValuesPutRoute,
+  operatorTrailFor,
   evidenceIngestDependencies,
   createLayers,
   createMetricsSampling,
@@ -432,6 +433,9 @@ async function main(): Promise<void> {
         record: actionRecorderFor(databases.metricSamples),
       }
     : {};
+  // SIG-OPERATER-TRAG: the audit trail of the operator paths and of the
+  // settings of institution and system, one trail for every route that needs it.
+  const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);
   // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
   const recordTeaching = teachingRecordFor(databases.main.actorReader, consoleLog.record);
   // F4-PM2-R11 (D-316): OpenAI behind the assistant port; null without a key and
@@ -546,7 +550,7 @@ async function main(): Promise<void> {
       // The desktop packages over the release configuration built in (S-1H.5-b, DAN-932).
       createDownloadsManifestRoute(),
       // Settings by level (S-1J-g, DAN-826; SRV-7E).
-      createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),
+      createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
       ...createSettingsReadRoutes(databases.main),
       // The interface language (S-M-1, DAN-851): GET and POST over the profile service.
       ...createInterfaceLocaleRoutesFor(databases.main),
@@ -820,7 +824,7 @@ async function main(): Promise<void> {
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
-      ...createOpsAlarmBoardRoutesFor(databases.main),
+      ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
       // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
       // with the permission infrastructure in force (the holder's check above);
       // numbers and closed words only, never a host, an address or a secret.
@@ -833,7 +837,7 @@ async function main(): Promise<void> {
       // session, kept 5 s per process); the operator switches it behind step 8,
       // with a reason, each switch a row of the log in the database and, when
       // the logs database is set, the log event operator.app_state_changed.
-      ...createAppStateRoutesFor(databases.main, consoleLog),
+      ...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail }),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.

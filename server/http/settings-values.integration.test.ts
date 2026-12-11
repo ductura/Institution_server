@@ -13,6 +13,7 @@ import type { SettingsWriteOutcome, SettingsWriter, SettingWriteInput } from "..
 
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
+import type { OperatorTrail } from "./operator-trail.ts";
 import { createSettingsValuesPutRoute } from "./settings-values.ts";
 import { type Running, startServer } from "./start.ts";
 
@@ -42,6 +43,9 @@ function outcomeOf(v: Vector): SettingsWriteOutcome {
   return byCode.get(v.response.body.code) ?? { status: "invalid" };
 }
 
+// The trail is its own test (operator-trail.test.ts): here it only runs the write.
+const PASS: OperatorTrail = async (_token, _response, _who, run) => ({ ran: await run() });
+
 let server: Running | undefined;
 const calls: { token: string; write: SettingWriteInput }[] = [];
 let answer: (write: SettingWriteInput) => Promise<SettingsWriteOutcome>;
@@ -59,7 +63,7 @@ async function start(outcome: () => Promise<SettingsWriteOutcome> | SettingsWrit
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createSettingsValuesPutRoute({ writer, timeoutMs: 300 })],
+    routes: [createSettingsValuesPutRoute({ writer, trail: PASS, timeoutMs: 300 })],
   });
 }
 afterEach(async () => {

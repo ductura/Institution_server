@@ -5,7 +5,13 @@ import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createActionRecorder } from "../../log/index.ts";
 import { deviceLabel } from "../../session/index.ts";
 
-import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  createOperatorTrail,
+  startServer,
+  type Running,
+} from "../index.ts";
 import { createAppStateRoutesFor } from "./index.ts";
 
 // SRV-STANJE-APP. Step 8 is the real one: `server` lists every account as an
@@ -34,6 +40,30 @@ const withActor: WithActor = (token, run) =>
     },
   } as ActorTransaction);
 const log = vi.fn(async (_record: unknown) => ({ ok: true }) as never);
+// SIG-OPERATER-TRAG: the real trail over the fake log; the session is the operator's.
+const trail = createOperatorTrail({
+  actors: {
+    currentActor: async () => ({ userId: OPERATOR, institutionId: FAK_A }),
+    currentActorWithInstitution: () => Promise.reject(new Error("not read")),
+  } as never,
+  write: log,
+  now: () => AT,
+});
+/** The admin.action records of the trail, as the log got them. */
+const records = () =>
+  log.mock.calls.map(([record]) => {
+    const { event, accountKind, fields } = record as {
+      event: string;
+      accountKind: string;
+      fields: Record<string, unknown>;
+    };
+    return { event, accountKind, fields };
+  });
+const failed = {
+  event: "admin.action",
+  accountKind: "operator",
+  fields: { action: "change_app_state", outcome: "failed", institutionId: FAK_A, userId: OPERATOR },
+};
 // KONZ-ZAPIS-SRV: the real check of the action record over a fake store.
 const appended: unknown[] = [];
 const recordAction = createActionRecorder({ store: { append: (row) => appended.push(row) } });
@@ -77,7 +107,7 @@ async function start(layers: Parameters<typeof createLayers>[0]): Promise<Runnin
     databases: createDatabases(),
     routes: createAppStateRoutesFor(
       { withActor },
-      { log, record: recordAction, now: () => AT, monotonic: () => clock },
+      { trail, record: recordAction, monotonic: () => clock },
     ),
   });
 }
@@ -188,7 +218,8 @@ it("a non-operator is 403: by step 8, and by the database behind it", async () =
   const forbidden = await put(server, JSON.stringify({ state: "stopped", reason: "Nadogradnja." }));
   expect(forbidden.status).toBe(403);
   expect(await forbidden.json()).toMatchObject({ code: "forbidden" });
-  expect(log).not.toHaveBeenCalled();
+  // Only the switch that reached the database leaves a record: it failed.
+  await vi.waitFor(() => expect(records()).toEqual([failed]));
 });
 
 it("without a session the operator routes are 401", async () => {
@@ -235,7 +266,7 @@ it("the operator reads the log, newest first, with the reason and who", async ()
   expect(statements.every((s) => s.token === TOKEN)).toBe(true);
 });
 
-it("the operator switches with a reason: one row of the log, one log event without the reason", async () => {
+it("the operator switches with a reason: one row of the log, one trail record without the reason", async () => {
   database(RUNNING, [], echo);
   // The public read is kept before the switch...
   await get(server, PUBLIC, false);
@@ -260,13 +291,8 @@ it("the operator switches with a reason: one row of the log, one log event witho
   ]);
   await vi.waitFor(() => expect(log).toHaveBeenCalledTimes(1));
   const record = log.mock.calls[0]![0] as { event: string; fields: Record<string, unknown> };
-  expect(record.event).toBe("operator.app_state_changed");
-  expect(record.fields).toEqual({
-    state: "stopped",
-    changeId: 7,
-    userId: OPERATOR,
-    institutionId: FAK_A,
-  });
+  expect(records()).toEqual([{ ...failed, fields: { ...failed.fields, outcome: "succeeded" } }]);
+  expect(record.event).toBe("admin.action");
   expect(JSON.stringify(record)).not.toContain("Planirana");
   // One action record: the operator, the row of the log, never the reason.
   expect(appended).toEqual([
@@ -290,7 +316,7 @@ it("the operator switches with a reason: one row of the log, one log event witho
   expect(((await after.json()) as { state: string }).state).toBe("stopped");
 });
 
-it("a missing message is null; the same state and message is 409 and logs nothing", async () => {
+it("a missing message is null; the same state and message is 409, recorded as failed", async () => {
   database(RUNNING, [], echo);
   expect((await put(server, JSON.stringify({ state: "running", reason: "Gotovo." }))).status).toBe(
     200,
@@ -300,8 +326,8 @@ it("a missing message is null; the same state and message is 409 and logs nothin
   const again = await put(server, JSON.stringify({ state: "running", reason: "Gotovo." }));
   expect(again.status).toBe(409);
   expect(await again.json()).toMatchObject({ code: "conflict" });
-  await new Promise((resolve) => setTimeout(resolve, 10));
-  expect(log).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() => expect(log).toHaveBeenCalledTimes(2));
+  expect(records()[1]).toEqual(failed);
 });
 
 it.each([
@@ -361,5 +387,5 @@ it("a database answer that is not the asked switch, or an unknown error, is 503"
   expect(
     (await put(server, JSON.stringify({ state: "stopped", reason: "Nadogradnja." }))).status,
   ).toBe(503);
-  expect(log).not.toHaveBeenCalled();
+  await vi.waitFor(() => expect(records()).toEqual([failed, failed]));
 });

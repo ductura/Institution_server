@@ -229,6 +229,7 @@ import {
   routesOf,
   startServer,
   createWorkAccommodationRoutesFor,
+  operatorTrailFor,
 } from "../../server/http/index.ts";
 import { issuePackageLink } from "../../server/downloads/index.ts";
 import { newSessionToken } from "../../server/session/index.ts";
@@ -260,6 +261,7 @@ const issuer = `https://issuer-loc-${suffix}.test`;
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 const databases = createDatabases();
+const operatorTrail = operatorTrailFor(databases.main, undefined);
 let auth: pg.Pool;
 let server: Running;
 
@@ -4296,7 +4298,7 @@ const MOUNTED = [
   createSourceSearchRouteFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
   createDownloadsManifestRoute(),
-  createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),
+  createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
   ...createSettingsReadRoutes(databases.main),
   ...createInterfaceLocaleRoutesFor(databases.main),
   createProblemReportRouteFor(databases.main),
@@ -4445,11 +4447,11 @@ const MOUNTED = [
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
-  ...createOpsAlarmBoardRoutesFor(databases.main),
+  ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // SRV-INFRA-METRIKE: no sampler here; the session is asked of the real database.
   createInfrastructureMetricsRouteFor(databases.main, { health: databases.health }),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
-  ...createAppStateRoutesFor(databases.main),
+  ...createAppStateRoutesFor(databases.main, { trail: operatorTrail }),
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
