@@ -1,7 +1,7 @@
 -- NF-S-PRODULJ-SRV: the student asks the teacher of an assignment for a longer deadline or a late
 -- submission; the teacher approves or declines. Every cell of institution.deadline_request and of
 -- its five RPCs is here: forced RLS and no direct privilege; a student reads and writes only the
--- own requests, at most one pending per kind; only the teacher of the assignment reads them and
+-- own requests, at most one pending of either kind (STU-PRODUZENJE-ZAHTJEV); only the teacher of the assignment reads them and
 -- decides; an administrator, another teacher, another institution and an unknown id are the same
 -- refusal; an approval makes the extension or the exception through the existing command in the
 -- same transaction, a decline changes nothing else. Every person, course and date below is
@@ -84,10 +84,11 @@ SELECT is(pg_temp.ask_for('ana', '{z3}', 'extension', 40, 'Razlog.'), 'ZD403', '
 SELECT is(pg_temp.ask_for('ana', '''00000000-0000-4000-8000-00000000ffff''', 'extension', 40, 'Razlog.'), 'ZD403',
   'an unknown assignment is the same refusal');
 
--- At most one pending request of a kind; the other kind is separate.
+-- At most one pending request of either kind (STU-PRODUZENJE-ZAHTJEV, 20261223010000): Ana's
+-- late-submission request waits until her extension request is decided (section 4).
 SELECT is(pg_temp.ask_for('ana', '{z1}', 'extension', 50, 'Opet.'), 'ZD409', 'a second pending extension request is refused');
-INSERT INTO req SELECT 'a_late', pg_temp.ask_for('ana', '{z1}', 'late_exception', 45, 'Tehnički problem.');
-SELECT ok((SELECT id FROM req WHERE name = 'a_late') ~ '^[0-9a-f-]{36}$', 'a late-submission request is a kind of its own');
+SELECT is(pg_temp.ask_for('ana', '{z1}', 'late_exception', 45, 'Tehnički problem.'), 'ZD409',
+  'and so is a late-submission request while the extension request is pending');
 
 -- Input: the kind, a time later than now and the deadline, a reason of 1 to 500 characters.
 SELECT is(pg_temp.ask_for('dora', '{z1}', k.kind, k.days, k.reason), 'ZD422', k.what)
@@ -103,11 +104,11 @@ SELECT is(pg_temp.ask('dora', $$ SELECT id::text FROM institution.request_deadli
   'ZD422: invalid input', 'an infinite time is refused');
 SELECT is(pg_temp.ask_for('dora', '{z1}', 'extension', 40, repeat('x', 500)) ~ '^[0-9a-f-]{36}$', true,
   'a reason of exactly 500 characters is accepted');
-SELECT is((SELECT count(*)::int FROM institution.deadline_request), 3, 'refusals wrote nothing');
+SELECT is((SELECT count(*)::int FROM institution.deadline_request), 2, 'refusals wrote nothing');
 
 -- 3. Reading: the student only the own requests; the teacher of the assignment all of them.
 SELECT is(pg_temp.ask('ana', 'SELECT string_agg(kind, '','') FROM institution.student_deadline_requests({z1})'),
-  'extension,late_exception', 'Ana reads her two requests, oldest first');
+  'extension', 'Ana reads her own request');
 SELECT is(pg_temp.ask('dora', 'SELECT count(*)::text FROM institution.student_deadline_requests({z1})'), '1',
   'Dora reads only her own request, nothing of Ana''s');
 SELECT is(pg_temp.ask('dora', $$ SELECT count(*)::text FROM institution.student_deadline_requests({z1}) WHERE reason LIKE 'Bolest%' $$), '0',
@@ -115,10 +116,10 @@ SELECT is(pg_temp.ask('dora', $$ SELECT count(*)::text FROM institution.student_
 SELECT is(pg_temp.ask(a.name, 'SELECT count(*)::text FROM institution.student_deadline_requests({z1})'), 'ZD403: forbidden',
   a.name || ' is no student of Z1 and reads nothing')
 FROM (VALUES ('vesna'), ('marko'), ('iva'), ('boris'), ('petra'), ('tomo')) AS a (name);
-SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.deadline_requests({z1})'), '3',
-  'Vesna, the teacher of Z1, reads its three requests');
-SELECT is(pg_temp.ask('vesna', $$ SELECT reason FROM institution.deadline_requests({z1}) WHERE kind = 'late_exception' $$),
-  'Tehnički problem.', 'and their reasons');
+SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.deadline_requests({z1})'), '2',
+  'Vesna, the teacher of Z1, reads its two requests');
+SELECT is(pg_temp.ask('vesna', $$ SELECT reason FROM institution.deadline_requests({z1}) WHERE student_id = {ana} $$),
+  'Bolest u obitelji.', 'and their reasons');
 SELECT is(pg_temp.ask(a.name, 'SELECT count(*)::text FROM institution.deadline_requests({z1})'), 'ZD403: forbidden',
   a.name || ' is not the teacher of Z1 and reads nothing, the reason included')
 FROM (VALUES ('marko'), ('iva'), ('ana'), ('dora'), ('nina'), ('petra'), ('lea'), ('tomo')) AS a (name);
@@ -162,6 +163,23 @@ SELECT is(pg_temp.decide('vesna', 'a_ext', 'decline', NULL, NULL), 'ZD409', 'a d
 SELECT is(pg_temp.withdraw('ana', 'a_ext'), 'ZD409', 'nor withdrawn');
 SELECT is((SELECT count(*)::int FROM institution.deadline_extension), 1, 'one extension, no second one');
 
+-- With nothing pending, Ana asks for a late submission (STU-PRODUZENJE-ZAHTJEV: not while the
+-- extension request was pending), and Vesna reads its reason.
+INSERT INTO req SELECT 'a_late', pg_temp.ask_for('ana', '{z1}', 'late_exception', 45, 'Tehnički problem.');
+SELECT ok((SELECT id FROM req WHERE name = 'a_late') ~ '^[0-9a-f-]{36}$', 'Ana makes a late-submission request once nothing is pending');
+SELECT is(pg_temp.ask('vesna', $$ SELECT reason FROM institution.deadline_requests({z1}) WHERE kind = 'late_exception' $$),
+  'Tehnički problem.', 'Vesna reads its reason');
+
+-- Approval of a late submission: the exception through its own command, with its audit row.
+SELECT is(pg_temp.decide('vesna', 'a_late', 'approve', 'technical', NULL), 'approved', 'Vesna approves Ana''s late submission');
+SELECT is((SELECT format('%s|%s|%s', x.until_at = r.proposed_at, x.reason_id, x.id = r.exception_id)
+             FROM institution.late_submission_exception x, institution.deadline_request r
+            WHERE r.id = (SELECT id::uuid FROM req WHERE name = 'a_late')),
+  't|technical|t', 'the exception has the proposed time and is named by the request');
+SELECT is((SELECT count(*)::int FROM audit.late_submission_exception_event), 1, 'its audit row is written by the same command');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM institution.deadline_requests({z1}) WHERE record_id IS NOT NULL $$),
+  '2', 'the teacher''s list names the two records');
+
 -- After an approval a new request of the kind may be made.
 INSERT INTO req SELECT 'a_ext2', pg_temp.ask_for('ana', '{z1}', 'extension', 60, 'Još malo.');
 SELECT ok((SELECT id FROM req WHERE name = 'a_ext2') ~ '^[0-9a-f-]{36}$', 'Ana may ask again once nothing is pending');
@@ -175,16 +193,6 @@ SELECT is((SELECT count(*)::int FROM institution.deadline_extension), 1, 'and ma
 SELECT is((SELECT count(*)::int FROM institution.deadline_request
             WHERE id = (SELECT id::uuid FROM req WHERE name = 'a_ext2') AND extension_id IS NULL AND exception_id IS NULL),
   1, 'a declined request names no record');
-
--- Approval of a late submission: the exception through its own command, with its audit row.
-SELECT is(pg_temp.decide('vesna', 'a_late', 'approve', 'technical', NULL), 'approved', 'Vesna approves Ana''s late submission');
-SELECT is((SELECT format('%s|%s|%s', x.until_at = r.proposed_at, x.reason_id, x.id = r.exception_id)
-             FROM institution.late_submission_exception x, institution.deadline_request r
-            WHERE r.id = (SELECT id::uuid FROM req WHERE name = 'a_late')),
-  't|technical|t', 'the exception has the proposed time and is named by the request');
-SELECT is((SELECT count(*)::int FROM audit.late_submission_exception_event), 1, 'its audit row is written by the same command');
-SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM institution.deadline_requests({z1}) WHERE record_id IS NOT NULL $$),
-  '2', 'the teacher''s list names the two records');
 
 -- An approval the existing command refuses writes nothing and leaves the request pending.
 INSERT INTO req SELECT 'd_ext', id::text FROM institution.deadline_request WHERE student_id = pg_temp.id('dora');

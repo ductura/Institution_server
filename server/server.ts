@@ -48,6 +48,7 @@ import {
   createStudentAssignmentsProgressRouteFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
+  createStudentMaterialsRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
   createStudentNoticeRouteFor,
@@ -56,6 +57,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentWriteRoutesFor,
@@ -251,6 +253,7 @@ import {
   createSettingsReadRoutes,
   createSettingsValuesPutRoute,
   operatorTrailFor,
+  withAdminTrail,
   evidenceIngestDependencies,
   createLayers,
   createMetricsSampling,
@@ -527,6 +530,7 @@ async function main(): Promise<void> {
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
+      createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
       ...createWorkSourceRoutesFor(databases.main),
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).
@@ -782,6 +786,8 @@ async function main(): Promise<void> {
       createUpcomingDeadlinesRouteFor(databases.main),
       // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor, one statement per read.
       createTeacherDeadlineCalendarRouteFor(databases.main),
+      // STU-KALENDAR-VEZA: the student's calendar link and its public feed (no session, D-09).
+      ...createCalendarFeedRoutesFor(databases.main),
       // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the
       // public signing keys; the checkpoint from the evidence storage, the keys from the signer.
       ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
@@ -951,7 +957,8 @@ async function main(): Promise<void> {
   };
   const running = await startServer({
     ...options,
-    routes: limitAccount(options.routes),
+    // SIG-ADMIN-TRAG: every route of an institution's administrator runs through the trail.
+    routes: limitAccount(withAdminTrail(options.routes, operatorTrail)),
     idle: createIdleTracker({ minutesFor: idleMinutesFor }),
   }).catch((error: unknown) => {
     // A system error has a code (EADDRINUSE, EACCES); anything else is a

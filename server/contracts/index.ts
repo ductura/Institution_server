@@ -113,6 +113,7 @@ import {
   courseAssistantRoutes,
   practiceFeedbackRoutes,
   upcomingDeadlinesRoutes,
+  calendarFeedRoutes,
   teacherDeadlineCalendarRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
@@ -143,6 +144,7 @@ import {
   teacherCoursePassingRulesRoutes,
   courseSyllabusRoutes,
   courseWeeklyPlanRoutes,
+  studentMaterialsRoutes,
   courseAnnouncementsRoutes,
   workCompareRoutes,
   directEditRoutes,
@@ -276,6 +278,8 @@ export {
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
 } from "./routes/index.ts";
+// SRV-STU-GRADIVO-SVE: every material of the student's courses.
+export { StudentMaterial, studentMaterialsListGet } from "./routes/index.ts";
 // NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
 export {
   COURSE_ANNOUNCEMENT_BODY_MAX,
@@ -486,6 +490,20 @@ export {
   UPCOMING_DEADLINES_LIMIT,
   UpcomingDeadlinesBody,
   upcomingDeadlinesGet,
+} from "./routes/index.ts";
+// STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student.
+export {
+  CALENDAR_FEED_MAX_EVENTS,
+  CALENDAR_FEED_PAST_DAYS,
+  CALENDAR_FEED_PUBLIC_PATH,
+  CALENDAR_FEED_TOKEN_PATTERN,
+  CalendarFeedCreated,
+  CalendarFeedState,
+  calendarFeedRoutes,
+  publicCalendarFeedGet,
+  studentCalendarFeedDelete,
+  studentCalendarFeedGet,
+  studentCalendarFeedPost,
 } from "./routes/index.ts";
 export {
   DEADLINE_CALENDAR_KINDS,
@@ -782,6 +800,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherCoursePassingRulesRoutes,
   ...courseSyllabusRoutes,
   ...courseWeeklyPlanRoutes,
+  ...studentMaterialsRoutes,
   ...courseAnnouncementsRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
@@ -820,6 +839,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
   ...upcomingDeadlinesRoutes,
+  ...calendarFeedRoutes,
   ...teacherDeadlineCalendarRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,

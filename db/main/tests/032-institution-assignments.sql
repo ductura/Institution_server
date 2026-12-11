@@ -406,6 +406,8 @@ ALTER TABLE institution.addin_link DISABLE TRIGGER addin_link_no_truncate;
 ALTER TABLE institution.addin_record DISABLE TRIGGER addin_record_no_truncate;
 -- A student's deadline request (NF-S-PRODULJ-SRV) references the assignment; only the retention role removes it.
 ALTER TABLE institution.deadline_request DISABLE TRIGGER deadline_request_no_truncate;
+-- Its trail (STU-PRODUZENJE-ZAHTJEV) references the assignment too and is append only.
+ALTER TABLE audit.deadline_request_event DISABLE TRIGGER deadline_request_event_no_truncate;
 -- The trail of the teacher's export of submission states (NF-N-IZVOZ-SRV) references the assignment; it is append only.
 ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_truncate;
 SELECT is(
@@ -418,6 +420,7 @@ ALTER TABLE evidence.revision_point ENABLE TRIGGER revision_point_no_truncate;
 ALTER TABLE institution.addin_link ENABLE TRIGGER addin_link_no_truncate;
 ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
 ALTER TABLE institution.deadline_request ENABLE TRIGGER deadline_request_no_truncate;
+ALTER TABLE audit.deadline_request_event ENABLE TRIGGER deadline_request_event_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;

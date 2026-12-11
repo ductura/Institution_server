@@ -38,6 +38,7 @@ const VectorSchema = closed({
         Type.Literal("image/webp"),
         Type.Literal("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
         Type.Literal("text/csv"),
+        Type.Literal("text/calendar"),
         Type.Literal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
         Type.Literal("application/vnd.openxmlformats-officedocument.presentationml.presentation"),
         Type.Literal("application/pdf"),
@@ -78,6 +79,7 @@ export type Vector = {
       | "image/webp"
       | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       | "text/csv"
+      | "text/calendar"
       | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
       | "application/pdf";
@@ -209,6 +211,9 @@ const ZIP_BASE64 = /^UEsDB[A-Za-z0-9+/]*={0,2}$/u;
 /** Base64 of bytes that start with the UTF-8 byte order mark EF BB BF (the CSV of a sheet). */
 const BOM_BASE64 = /^77u\/[A-Za-z0-9+/]*={0,2}$/u;
 
+/** Base64 of bytes that start with "BEGIN:VCALENDAR\r\n" (the feed of a calendar link). */
+const ICS_BASE64 = /^QkVHSU46VkNBTEVOREFSDQ[opqr][A-Za-z0-9+/]*={0,2}$/u;
+
 function checkBody(
   expected:
     | TSchema
@@ -219,6 +224,7 @@ function checkBody(
     | "image/webp"
     | typeof DOCX_TYPE
     | "text/csv"
+    | "text/calendar"
     | typeof XLSX_TYPE
     | typeof PPTX_TYPE
     | "application/pdf",
@@ -274,6 +280,13 @@ function checkBody(
       BOM_BASE64.test(response.body)
       ? []
       : ["the contract answers with CSV bytes"];
+  }
+  if (expected === "text/calendar") {
+    return response.contentType === "text/calendar" &&
+      typeof response.body === "string" &&
+      ICS_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with iCalendar bytes"];
   }
   if (expected === "none") {
     return response.body === undefined && response.contentType === undefined

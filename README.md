@@ -99,7 +99,7 @@ Lokalna pravila su u `scripts/lint-rules/`, a testovi nad fixtureima u `tests/li
 Prettier (`.prettierrc.json`) formatira cijeli repo osim izlaza alata i generiranog koda (`.prettierignore`).
 
 - `pnpm format` formatira, `pnpm format:check` samo provjerava; CI pokreće `pnpm format:check` i pada na neformatiranu datoteku.
-- `pnpm install` postavlja lefthook (`lefthook.yml`): prije commita formatira staged datoteke i ponovno ih stavlja u commit. Datoteke koje nisu staged ne dira.
+- `pnpm install` postavlja lefthook (`lefthook.yml`): prije commita formatira staged datoteke i ponovno ih stavlja u commit. Datoteke koje nisu staged ne dira. Formatiranje radi `scripts/format-staged.ts`: Prettieru daje datoteke u dijelovima i bez cmd ljuske, pa velik commit (npr. spajanje maina sa stotinama datoteka) na Windowsu ne pada s „The command line is too long”.
 - ESLint ne provjerava oblik koda: `eslint-config-prettier` je zadnji blok u `eslint.config.ts` i gasi svako pravilo koje bi se sukobilo s Prettierom.
 
 Testovi su u `tests/format/format.test.ts`.

@@ -792,6 +792,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
   },
+  // STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student; Ductus has no such route.
+  "app/api/student/calendar-feed/route.ts": {
+    methods: ["GET", "POST", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630015676",
+  },
+  // STU-KALENDAR-VEZA (Ductus#2071): the public ICS feed behind that link; Ductus has no such route.
+  "app/api/public/calendar/[token]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630015676",
+  },
   // NF-N-KAL-SRV (Ductus#2064): the deadline calendar of a teacher and mentor; Ductus has no such route.
   "app/api/teacher/deadline-calendar/route.ts": {
     methods: ["GET"],
@@ -1414,6 +1424,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
   },
+  // SRV-STU-GRADIVO-SVE (Ductus#2071): the materials of the student's courses; Ductus has no such route.
+  "app/api/student/materials/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7635445702",
+  },
   // NF-N-OBJAVA-SRV (Ductus#2064): announcements of a teacher to a course or a seminar group; Ductus has no such routes.
   "app/api/teacher/courses/[courseId]/announcements/route.ts": {
     methods: ["GET", "POST"],
@@ -1903,6 +1918,19 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/deadline-requests/[requestId]/decision/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584921421",
+  },
+  // STU-PRODUZENJE-ZAHTJEV (Ductus#2071): a student's request for a longer deadline with a reason of N-13; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/extension-requests/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  "app/api/teacher/assignments/[assignmentId]/extension-requests/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  "app/api/teacher/assignments/[assignmentId]/extension-requests/[requestId]/decision/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
   },
   // NF-N-SKUPNO-SRV (Ductus#2064): the teacher's actions on hand-picked students or works of one
   // assignment; Ductus has no such route.

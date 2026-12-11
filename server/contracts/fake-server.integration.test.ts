@@ -49,6 +49,7 @@ function send(
               res.headers["content-type"] === "image/png" ||
               res.headers["content-type"] === "image/webp" ||
               res.headers["content-type"] === "text/csv" ||
+              res.headers["content-type"] === "text/calendar" ||
               res.headers["content-type"] === "application/pdf" ||
               String(res.headers["content-type"]).startsWith(
                 "application/vnd.openxmlformats-officedocument.",
@@ -261,7 +262,9 @@ describe("fake server over HTTP", () => {
     // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1372);
+    // STU-PRODUZENJE-ZAHTJEV: student.extension-request.post and teacher.extension-request-decision.post five each.
+    // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
+    expect(VECTORS.length - overHttp.length).toBe(1392);
     expect(
       VECTORS.filter(
         (v) =>
