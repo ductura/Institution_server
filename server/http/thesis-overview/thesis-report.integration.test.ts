@@ -71,8 +71,8 @@ const ROWS = [
   line(Y1, "work_type", "master_thesis", { works: 12, submitted: 7 }),
   line(Y0, "work_type", "bachelor_thesis", { works: 2, submitted: 2 }),
   line(Y1, "stage", "none", { works: 5 }),
-  line(Y1, "stage", "submitted_to_office", { works: 7, submitted: 7 }),
-  line(Y0, "stage", "submitted_to_office", { works: 2, submitted: 2 }),
+  line(Y1, "stage", "defense_scheduled", { works: 7, submitted: 7 }),
+  line(Y0, "stage", "defense_scheduled", { works: 2, submitted: 2 }),
   line(Y1, "exam_term", "Zimski rok", { groupStart: "2027-02-01", works: 5, submitted: 5 }),
   line(Y1, "stage", "defended", { works: 0 }),
 ];
@@ -106,11 +106,11 @@ it("reads the counts, hides every group below five and leaves out empty groups",
       { workType: "bachelor_thesis", works: "<5", submitted: "<5", defended: "<5" },
       { workType: "master_thesis", works: 12, submitted: 7, defended: "<5" },
     ],
-    // Over all years 9 works are with the office, 7 of 2026/2027: the 9 would
+    // Over all years 9 works have a defence day, 7 of 2026/2027: the 9 would
     // give back the 2 of 2025/2026, so it is hidden too.
     stages: [
+      { stage: "defense_scheduled", works: null },
       { stage: "none", works: 5 },
-      { stage: "submitted_to_office", works: null },
     ],
     examTerms: [{ name: "Zimski rok", startsOn: "2027-02-01", works: 5, defended: "<5" }],
   });
@@ -131,15 +131,15 @@ it("narrows to one academic year, hiding as over all years", async () => {
   const body = (await response.json()) as { academicYears: unknown[]; stages: unknown[] };
   expect(body.academicYears).toHaveLength(1);
   expect(body.stages).toEqual([
+    { stage: "defense_scheduled", works: 7 },
     { stage: "none", works: 5 },
-    { stage: "submitted_to_office", works: 7 },
   ]);
 });
 
 it("gives the same counts as CSV: byte order mark, semicolons, CRLF, formula text escaped", async () => {
   const { get } = await serve([
     ...ROWS,
-    line(Y1, "exam_term", "=Rok", { groupStart: "2027-06-01", works: 6, submitted: 6 }),
+    line(Y1, "exam_term", "=Rok", { groupStart: "2027-06-01", works: 2, submitted: 2 }),
   ]);
   const response = await get("", { cookie: COOKIE }, "/csv");
   expect(response.status).toBe(200);
@@ -159,9 +159,9 @@ it("gives the same counts as CSV: byte order mark, semicolons, CRLF, formula tex
   expect(text).toContain("workType;master_thesis;;12;7;<5;;\r\n");
   expect(text).toContain("stage;none;;5;;;;\r\n");
   // A count hidden to protect a "<5" is "x", not empty (which means "does not apply").
-  expect(text).toContain("stage;submitted_to_office;;x;;;;\r\n");
+  expect(text).toContain("stage;defense_scheduled;;x;;;;\r\n");
   expect(text).toContain("examTerm;Zimski rok;2027-02-01;5;;<5;;\r\n");
-  expect(text).toContain("examTerm;'=Rok;2027-06-01;6;;<5;;\r\n");
+  expect(text).toContain("examTerm;'=Rok;2027-06-01;<5;;<5;;\r\n");
   expect(text.endsWith("\r\n")).toBe(true);
 });
 

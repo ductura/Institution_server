@@ -1,5 +1,5 @@
 // NF-A-IZVJESCE-DEKANAT-SRV: the report for the dean's office, only through
-// app.read_thesis_report of 20261222100000_thesis_report.sql. The RPC returns
+// app.read_thesis_report of 20261222110000_thesis_report.sql. The RPC returns
 // raw counts per academic year and group, for every year of the faculty; here
 // the counts below five are hidden ("<5") together with the counts that would
 // let a reader work them out by subtraction (null, see disclosure.ts), and the
@@ -166,6 +166,18 @@ function buildCube(rows: readonly ReportRow[]) {
     ew.forEach((w, i) => relate("ge", [w], [ed[i] as number]));
     relate("ge", ys("works"), ew);
     relate("ge", ys("defended"), ed);
+    // Only a work with a day of the defence is in a term (the stages
+    // defense_scheduled and defended have one, no other stage does), so the
+    // works of the terms that are not defended are scheduled ones, and the
+    // defended ones of the terms are among the defended. A stage with no row
+    // has no work.
+    const stageOf = (key: string) => {
+      const found = stageRows.find(([, r]) => r.groupKey === key);
+      return found === undefined ? [] : [stageCell(found)];
+    };
+    relate("ge", [...stageOf("defense_scheduled"), ...ed], ew);
+    relate("ge", stageOf("defended"), ed);
+    relate("ge", [...stageOf("defense_scheduled"), ...stageOf("defended")], ew);
   }
   // All years together are the sum of each year.
   for (const [dimension, slicesOf, columns] of [
@@ -186,6 +198,28 @@ function buildCube(rows: readonly ReportRow[]) {
   return { values, index, alias, relations, years, types, stages, terms };
 }
 
+/**
+ * What the hiding is decided on, for the tests of the hiding: the counts, the
+ * relations a reader knows between them, the floors, and which counts are hidden.
+ */
+export function disclosureModel(rows: readonly ReportRow[]) {
+  const cube = buildCube(rows);
+  const floors = floorsOf(cube.index);
+  return {
+    values: cube.values,
+    relations: cube.relations,
+    floors,
+    hidden: protectSmallCounts(cube.values, cube.relations, MIN_GROUP, floors),
+  };
+}
+
+/** The row of a kind, stage or term is there only when it has a work: its works are at least 1. */
+function floorsOf(index: ReadonlyMap<string, number>): Map<number, number> {
+  const floors = new Map<number, number>();
+  for (const [key, at] of index) if (/^[TSE]\u0000.*\u0000works$/u.test(key)) floors.set(at, 1);
+  return floors;
+}
+
 export type ThesisReport = ReturnType<typeof shapeReport>;
 
 /**
@@ -195,11 +229,7 @@ export type ThesisReport = ReturnType<typeof shapeReport>;
  */
 export function shapeReport(rows: readonly ReportRow[], academicYear: string | null = null) {
   const cube = buildCube(rows);
-  // The row of a kind, stage or term is there only when it has a work, so the
-  // count of its works is at least 1 (the reader knows it from the row).
-  const floors = new Map<number, number>();
-  for (const [key, at] of cube.index)
-    if (/^[TSE]\u0000.*\u0000works$/u.test(key)) floors.set(at, 1);
+  const floors = floorsOf(cube.index);
   const hidden = protectSmallCounts(cube.values, cube.relations, MIN_GROUP, floors);
   // Last check: no count from 1 to 4 may be left that the shown ones determine.
   // If the cover failed, send no report (the route answers 503) rather than one

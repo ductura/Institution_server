@@ -183,3 +183,164 @@ describe("createAdminCourses with groups", () => {
     expect(db.texts).toHaveLength(1);
   });
 });
+
+// NF-A-NOVA-GODINA-SRV: the preview and the confirmation of opening an academic year.
+describe("createAdminCourses: the opening of an academic year", () => {
+  const YEAR = "2027/2028";
+  const A = "00000000-0000-4000-8000-000000510101";
+  const B = "00000000-0000-4000-8000-000000510103";
+  const C = "00000000-0000-4000-8000-000000510104";
+  const NEW_A = "00000000-0000-4000-8000-000000510111";
+  const NEW_B = "00000000-0000-4000-8000-000000510113";
+  const GROUP = "00000000-0000-4000-8000-000000510121";
+  const row = (id: string, action: string, extra: Record<string, unknown> = {}) => ({
+    sourceCourseId: id,
+    name: `Izmišljeni kolegij ${id.slice(-1)}`,
+    aiPolicy: "encouraged",
+    holderId: HOLDER,
+    groups: [],
+    action,
+    courseId: action === "exists" ? NEW_B : null,
+    ...extra,
+  });
+  const PREVIEW = {
+    academicYear: YEAR,
+    sourceYear: "2026/2027",
+    courses: [row(A, "create", { groups: ["Grupa 1"] }), row(B, "exists"), row(C, "no_holder")],
+    settings: { facultyRules: [], milestoneTemplate: null, workTemplates: [] },
+  };
+  /** A transaction that answers each statement by its first words. */
+  const byStatement =
+    (answers: ReadonlyMap<string, unknown[]>): WithActor =>
+    async (_token, fn) =>
+      fn({
+        query: async (text: string, values: readonly unknown[] = []) => {
+          seen.push({ text, values });
+          const key = [...answers.keys()].find((k) => text.includes(k));
+          const rows = key === undefined ? [] : answers.get(key)!;
+          return { rows: rows as never[], rowCount: rows.length };
+        },
+      });
+  const CONFIRMING: ReadonlyMap<string, unknown[]> = new Map([
+    ["admin_year_opening_preview", [{ preview: PREVIEW }]],
+    ["admin_create_course", [{ id: NEW_A.toUpperCase() }]],
+    ["course_groups", []],
+    ["create_seminar_group", [{ id: GROUP }]],
+  ]);
+
+  it("previews through admin_year_opening_preview(year) and writes nothing", async () => {
+    seen.length = 0;
+    const port = createAdminCourses(answering([{ preview: PREVIEW }]));
+    expect(await port.previewYearOpening(TOKEN, YEAR)).toEqual({ status: "ok", preview: PREVIEW });
+    expect(seen).toEqual([
+      {
+        text: "SELECT institution.admin_year_opening_preview($1::text) AS preview",
+        values: [YEAR],
+      },
+    ]);
+  });
+
+  it("confirms: the preview again, then admin_create_course and its groups for a row to create", async () => {
+    seen.length = 0;
+    const port = createAdminCourses(byStatement(CONFIRMING));
+    expect(await port.openYear(TOKEN, YEAR, [B, A])).toEqual({
+      status: "opened",
+      courses: [
+        { sourceCourseId: A, courseId: NEW_A },
+        { sourceCourseId: B, courseId: NEW_B },
+      ],
+    });
+    expect(seen.map((s) => [s.text.split("(")[0], s.values])).toEqual([
+      ["SELECT institution.admin_year_opening_preview", [YEAR]],
+      [
+        "SELECT institution.admin_create_course",
+        ["Izmišljeni kolegij 1", YEAR, "encouraged", HOLDER],
+      ],
+      ["SELECT group_id, name FROM institution.course_groups", [NEW_A.toUpperCase()]],
+      ["SELECT institution.create_seminar_group", [NEW_A.toUpperCase(), "Grupa 1"]],
+    ]);
+  });
+
+  it("an existing course alone creates nothing", async () => {
+    seen.length = 0;
+    const port = createAdminCourses(byStatement(CONFIRMING));
+    expect(await port.openYear(TOKEN, YEAR, [B])).toEqual({
+      status: "opened",
+      courses: [{ sourceCourseId: B, courseId: NEW_B }],
+    });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("an id not in the preview is not_found and a row of another action conflict, before any write", async () => {
+    for (const [ids, status] of [
+      [["00000000-0000-4000-8000-00000051dead"], "not_found"],
+      [[A, "00000000-0000-4000-8000-00000051dead"], "not_found"],
+      [[C], "conflict"],
+      [[A, C], "conflict"],
+    ] as const) {
+      seen.length = 0;
+      const port = createAdminCourses(byStatement(CONFIRMING));
+      expect(await port.openYear(TOKEN, YEAR, ids)).toEqual({ status });
+      expect(seen.some((s) => s.text.includes("admin_create_course"))).toBe(false);
+    }
+  });
+
+  it.each([
+    ["ZD401", "unauthenticated"],
+    ["ZD403", "forbidden"],
+    ["ZD422", "invalid"],
+  ])("maps %s to %s on both steps", async (code, status) => {
+    const port = createAdminCourses(failing(code));
+    expect(await port.previewYearOpening(TOKEN, YEAR)).toEqual({ status });
+    expect(await port.openYear(TOKEN, YEAR, [A])).toEqual({ status });
+  });
+
+  it("ZD404 and ZD409 are the confirmation's; from the preview they are faults", async () => {
+    for (const [code, status] of [
+      ["ZD404", "not_found"],
+      ["ZD409", "conflict"],
+    ] as const) {
+      const port = createAdminCourses(failing(code));
+      expect(await port.openYear(TOKEN, YEAR, [A])).toEqual({ status });
+      expect(await port.previewYearOpening(TOKEN, YEAR)).toEqual({
+        status: "unavailable",
+        reason: "database_error",
+      });
+    }
+  });
+
+  it("any other error is unavailable, never a throw", async () => {
+    const port = createAdminCourses(failing("23505"));
+    expect(await port.openYear(TOKEN, YEAR, [A])).toEqual({
+      status: "unavailable",
+      reason: "database_error",
+    });
+  });
+
+  it.each([
+    [[]],
+    [[{ preview: null }]],
+    [[{ preview: [] }]],
+    [[{ preview: { courses: "x" } }]],
+    [[{ preview: { courses: [{ ...row(A, "create"), action: "copy" }] } }]],
+    [[{ preview: { courses: [{ ...row(A, "exists"), courseId: null }] } }]],
+    [[{ preview: { courses: [{ ...row(A, "create"), holderId: null }] } }]],
+    [[{ preview: { courses: [{ ...row(A, "create"), groups: [1] }] } }]],
+    [[{}, {}]],
+  ])("a preview of another form (%j) is unavailable on both steps", async (rows) => {
+    const port = createAdminCourses(answering(rows));
+    const malformed = { status: "unavailable", reason: "year_opening_malformed" };
+    expect(await port.previewYearOpening(TOKEN, YEAR)).toEqual(malformed);
+    expect(await port.openYear(TOKEN, YEAR, [A])).toEqual(malformed);
+  });
+
+  it("a created id of another form is unavailable", async () => {
+    const port = createAdminCourses(
+      byStatement(new Map([...CONFIRMING, ["admin_create_course", [{ id: "x" }]]])),
+    );
+    expect(await port.openYear(TOKEN, YEAR, [A])).toEqual({
+      status: "unavailable",
+      reason: "year_opening_malformed",
+    });
+  });
+});

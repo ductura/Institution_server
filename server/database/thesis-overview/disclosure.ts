@@ -193,33 +193,155 @@ export function deriveBounds(
   return { lo, hi };
 }
 
-/** The cells a reader can work out exactly, among the hidden ones. */
+/** How many search nodes one check may use before it is counted as undecided. */
+const NODE_BUDGET = 3_000;
+
+/**
+ * Tightens the bounds of every cell with every relation, until nothing
+ * changes; false when some cell is left with no value (the relations cannot
+ * all hold). Integer bounds, exact.
+ */
+function propagate(lo: number[], hi: number[], relations: readonly Relation[]): boolean {
+  for (let round = 0; round < 10_000; round += 1) {
+    let changed = false;
+    for (const relation of relations) {
+      let sumLo = 0;
+      let sumHi = 0;
+      for (const [cell, coef] of relation.terms) {
+        if (coef > 0) {
+          sumLo += coef * (lo[cell] as number);
+          sumHi += coef * (hi[cell] as number);
+        } else {
+          sumLo += coef * (hi[cell] as number);
+          sumHi += coef * (lo[cell] as number);
+        }
+      }
+      if (sumHi < 0 || (relation.kind === "eq" && sumLo > 0)) return false;
+      for (const [cell, coef] of relation.terms) {
+        const l = lo[cell] as number;
+        const h = hi[cell] as number;
+        const restLo = sumLo - (coef > 0 ? coef * l : coef * h);
+        const restHi = sumHi - (coef > 0 ? coef * h : coef * l);
+        // coef * cell >= -restHi, and for an equality also <= -restLo.
+        let newLo = l;
+        let newHi = h;
+        if (coef > 0) {
+          newLo = Math.max(l, Math.ceil(-restHi / coef));
+          if (relation.kind === "eq") newHi = Math.min(h, Math.floor(-restLo / coef));
+        } else {
+          newHi = Math.min(h, Math.floor(-restHi / coef));
+          if (relation.kind === "eq") newLo = Math.max(l, Math.ceil(-restLo / coef));
+        }
+        if (newLo > newHi) return false;
+        if (newLo !== l || newHi !== h) {
+          lo[cell] = newLo;
+          hi[cell] = newHi;
+          changed = true;
+        }
+      }
+    }
+    if (!changed) return true;
+  }
+  return true;
+}
+
+/**
+ * Whether the relations have an integer solution inside the bounds: true,
+ * false, or undefined when the search ran out of its budget. Exact search:
+ * propagate, then split the widest-unfixed cell in two.
+ */
+function solvable(
+  lo: number[],
+  hi: number[],
+  relations: readonly Relation[],
+  budget: { left: number },
+): number[] | false | undefined {
+  budget.left -= 1;
+  if (budget.left < 0) return undefined;
+  if (!propagate(lo, hi, relations)) return false;
+  let pick = -1;
+  let width = Number.POSITIVE_INFINITY;
+  for (let cell = 0; cell < lo.length; cell += 1) {
+    const w = (hi[cell] as number) - (lo[cell] as number);
+    if (w > 0 && w < width) {
+      width = w;
+      pick = cell;
+    }
+  }
+  if (pick < 0) return lo;
+  const mid = Math.floor(((lo[pick] as number) + (hi[pick] as number)) / 2);
+  let undecided = false;
+  for (const [from, to] of [
+    [lo[pick] as number, mid],
+    [mid + 1, hi[pick] as number],
+  ] as const) {
+    const nextLo = [...lo];
+    const nextHi = [...hi];
+    nextLo[pick] = from;
+    nextHi[pick] = to;
+    const result = solvable(nextLo, nextHi, relations, budget);
+    if (result !== undefined && result !== false) return result;
+    if (result === undefined) undecided = true;
+  }
+  return undecided ? undefined : false;
+}
+
+/**
+ * The hidden counts below five that a reader can work out exactly. Exact:
+ * for each such count, each value it may have (1 to 4, or from its floor) is
+ * tried against all the relations at once (equalities, "at least" and the
+ * floors), by integer search; a count with one possible value is exposed. A
+ * count the search cannot decide within its budget is counted as exposed, so
+ * the report errs towards hiding more. `only` limits the check to some cells.
+ */
 export function exposedCells(
   values: readonly number[],
   hidden: ReadonlyMap<number, Hidden>,
   relations: readonly Relation[],
   floors: ReadonlyMap<number, number> = new Map(),
+  only?: ReadonlySet<number>,
 ): Set<number> {
+  // No count of the report is above the sum of all of them: a cap for a count
+  // hidden only to protect another, which has no upper bound of its own.
+  const BIG = values.reduce((n, value) => n + value, 0) + SMALL_MAX;
+  const lo0: number[] = [];
+  const hi0: number[] = [];
+  values.forEach((value, cell) => {
+    const kind = hidden.get(cell);
+    lo0.push(
+      kind === undefined ? value : kind === "small" ? (floors.get(cell) ?? 0) : SMALL_MAX + 1,
+    );
+    hi0.push(kind === undefined ? value : kind === "small" ? SMALL_MAX : BIG);
+  });
   const exposed = new Set<number>();
-  // A cell pinned by its bounds is known; with it known, the equalities may
-  // fix more, which tighten the bounds again.
-  for (;;) {
-    const unknown = new Map([...hidden].filter(([cell]) => !exposed.has(cell)));
-    const { lo, hi } = deriveBounds(values, unknown, relations, floors);
-    let grew = false;
-    for (const cell of unknown.keys()) {
-      if ((lo[cell] as number) >= (hi[cell] as number)) {
-        exposed.add(cell);
-        grew = true;
+  if (!propagate(lo0, hi0, relations)) return new Set(hidden.keys());
+  // The real counts are one solution; each solution found adds its values.
+  const witnesses = new Map<number, Set<number>>(
+    [...hidden]
+      .filter(([, kind]) => kind === "small")
+      .map(([cell]) => [cell, new Set([values[cell] as number])]),
+  );
+  for (const [cell, kind] of hidden) {
+    if (kind !== "small" || (only !== undefined && !only.has(cell))) continue;
+    const seen = witnesses.get(cell) as Set<number>;
+    let undecided = false;
+    for (let v = lo0[cell] as number; v <= (hi0[cell] as number); v += 1) {
+      if (seen.has(v)) continue;
+      const lo = [...lo0];
+      const hi = [...hi0];
+      lo[cell] = v;
+      hi[cell] = v;
+      const result = solvable(lo, hi, relations, { left: NODE_BUDGET });
+      if (result === undefined) {
+        undecided = true;
+        break;
       }
+      // A solution shows one possible value of every hidden count at once.
+      if (result !== false) for (const [other, set] of witnesses) set.add(result[other] as number);
     }
-    const left = new Set([...unknown.keys()].filter((cell) => !exposed.has(cell)));
-    for (const cell of determinedByEqualities(relations, left)) {
-      exposed.add(cell);
-      grew = true;
-    }
-    if (!grew) return exposed;
+    if (undecided || seen.size <= 1) exposed.add(cell);
   }
+  return exposed;
 }
 
 /**
@@ -265,7 +387,7 @@ export function protectSmallCounts(
       const candidates = shown(neighbours[leak] as Set<number>);
       const covering = candidates.slice(0, TRIALS).find((cell) => {
         const trial = new Map(hidden).set(cell, "complement");
-        return !exposedCells(values, trial, relations, floors).has(leak);
+        return !exposedCells(values, trial, relations, floors, new Set([leak])).has(leak);
       });
       const next =
         covering ??

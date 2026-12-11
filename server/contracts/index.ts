@@ -553,6 +553,13 @@ export {
   CourseOpeningInput,
   CourseOpeningResolutionInput,
   teacherCourseOpeningsPost,
+  adminYearOpeningPreviewPost,
+  adminYearOpeningsPost,
+  YEAR_OPENING_MAX_COURSES,
+  YEAR_OPENING_MAX_GROUPS,
+  YearOpeningInput,
+  YearOpeningPreview,
+  YearOpeningPreviewInput,
 } from "./routes/index.ts";
 export {
   ADMIN_ACTION_KINDS,

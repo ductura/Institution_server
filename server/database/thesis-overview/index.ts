@@ -7,6 +7,7 @@ import type { ActorTransaction as Tx, WithActor } from "../index.ts";
 import { shapeReport, type ReportRow } from "./report.ts";
 
 export {
+  disclosureModel,
   reportCount,
   shapeReport,
   type ReportCount,

@@ -185,6 +185,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
@@ -3465,6 +3466,17 @@ const SESSION_ROUTES = {
     body: () => ({ resolution: "kept", targetCourseId: null }),
     live: 403,
   },
+  // NF-A-NOVA-GODINA-SRV: a live session without a confirmed administrator role gets 403.
+  "institution.admin-year-opening-preview.post": {
+    path: "/api/v1/institution/admin/year-openings/preview",
+    body: () => ({ academicYear: "2027/2028" }),
+    live: 403,
+  },
+  "institution.admin-year-openings.post": {
+    path: "/api/v1/institution/admin/year-openings",
+    body: () => ({ academicYear: "2027/2028", sourceCourseIds: [randomUUID()] }),
+    live: 403,
+  },
   // A1-AUTOTIPKAC-ZASTAVICA: a live session that owns or reads no such work gets 404.
   "work.autotyper-flag.get": {
     method: "GET",
@@ -4193,6 +4205,7 @@ const FACTORIES = [
   "createAssignmentCopyRouteFor",
   "createCourseCopyRouteFor",
   "createCourseOpeningRoutesFor",
+  "createYearOpeningRoutesFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
   "createTeacherSubmissionsBulkRoutesFor",
@@ -4429,6 +4442,7 @@ const MOUNTED = [
   createAssignmentCopyRouteFor(databases.main),
   createCourseCopyRouteFor(databases.main),
   ...createCourseOpeningRoutesFor(databases.main),
+  ...createYearOpeningRoutesFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),
   ...createTeacherSubmissionsBulkRoutesFor(databases.main, ORIGIN),

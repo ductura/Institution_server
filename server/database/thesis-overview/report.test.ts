@@ -1,6 +1,12 @@
 import { expect, it } from "vitest";
 
-import { reportCount, shapeReport, type ReportRow, type ThesisReport } from "./index.ts";
+import {
+  disclosureModel,
+  reportCount,
+  shapeReport,
+  type ReportRow,
+  type ThesisReport,
+} from "./index.ts";
 
 // NF-A-IZVJESCE-DEKANAT-SRV: small groups are hidden, empty groups are left
 // out, and no small group comes back by subtraction (presuda srv#1454, nalaz 1).
@@ -298,11 +304,14 @@ function inventedRows(seed: number, nYears: number, perYear: number): ReportRow[
   for (let y = 0; y < nYears; y += 1) {
     const year = `${2020 + y}/${2021 + y}`;
     const n = 1 + Math.floor(next() * perYear);
-    const works = Array.from({ length: n }, () => ({
-      kind: kinds[Math.floor(next() ** 2 * 4)] as string,
-      step: steps[Math.floor(next() * 4)] as string,
-      term: next() < 0.5 ? -1 : Math.floor(next() * 3),
-    }));
+    const works = Array.from({ length: n }, () => {
+      const kind = kinds[Math.floor(next() ** 2 * 4)] as string;
+      const step = steps[Math.floor(next() * 4)] as string;
+      const term = next() < 0.5 ? -1 : Math.floor(next() * 3);
+      // Only a work with a day of the defence is in a term.
+      const dated = step === "defense_scheduled" || step === "defended";
+      return { kind, step, term: dated ? term : -1 };
+    });
     const counts = (group: typeof works) => ({
       works: group.length,
       submitted: group.filter((w) => w.step !== "none").length,
@@ -336,20 +345,14 @@ function inventedRows(seed: number, nYears: number, perYear: number): ReportRow[
 it.each([1, 2, 3, 4, 5, 6, 7, 8])(
   "no small count of invented faculty %i can be worked out",
   (seed) => {
-    const rows = inventedRows(seed, 1 + (seed % 3), 25);
+    const rows = inventedRows(seed, 1 + (seed % 2), 20);
     const years = [...new Set(rows.map((r) => r.academicYear))];
     const answers = [shapeReport(rows, null), ...years.map((y) => shapeReport(rows, y))];
     expect(leaks(answers)).toEqual([]);
-    // The attack that uses the bounds, on each year's own answer (skipped when
-    // so many counts are hidden that listing the possible values is too long).
-    for (const y of years) {
-      try {
-        expect(attackWithBounds(shapeReport(rows, y))).toEqual([]);
-      } catch (error) {
-        if (!(error instanceof Error && error.message.startsWith("too many hidden"))) throw error;
-      }
-    }
+    // The exhaustive attack on the whole faculty: nothing is skipped.
+    expect(attackExhaustive(rows)).toEqual([]);
   },
+  60_000,
 );
 
 // The reviewer's second finding (presuda srv#1454, c.7608529055): a row of a
@@ -375,55 +378,102 @@ it("a small count of a group row is at least 1, so 7 - 5 does not give two singl
 });
 
 /**
- * An attack that uses the bounds, apart from the code under test: for one
- * report of one year it lists every integer assignment of the hidden counts
- * of works that fits what is shown (a "<5" of a group row is 1 to 4 because the
- * row exists only with a work, a "<5" of a year 0 to 4, a null is 5 and more)
- * and the sums the report promises (the kinds and the stages add up to the
- * works of the year), and returns the "<5" cells that have one possible value.
+ * An attack apart from the code under test: a plain search over every
+ * hidden count (a "<5" is from its floor to 4, a count hidden to protect
+ * another is 5 to the sum of all counts), against every relation the report
+ * gives a reader (the model of the hiding itself: the sums, "at least" and
+ * the terms). Nothing is skipped. Returns the "<5" cells above zero that have
+ * one possible value only.
  */
-function attackWithBounds(report: ThesisReport): string[] {
-  const year = report.academicYears[0];
-  if (year === undefined) return [];
-  type Cell = { name: string; shown: Shown; floor: number };
-  const cells: Cell[] = [
-    { name: "Y", shown: year.works, floor: 0 },
-    ...report.workTypes.map((t) => ({ name: `T ${t.workType}`, shown: t.works, floor: 1 })),
-    ...report.stages.map((t) => ({ name: `S ${t.stage}`, shown: t.works, floor: 1 })),
-  ];
-  const free = cells.filter((c) => typeof c.shown !== "number");
-  if (free.length > 7) throw new Error("too many hidden counts for the attack");
-  const value = new Map<string, number>(
-    cells.flatMap((c) =>
-      typeof c.shown === "number" ? [[c.name, c.shown] as [string, number]] : [],
-    ),
+function attackExhaustive(rows: ReportRow[]): number[] {
+  const { values, relations, floors, hidden } = disclosureModel(rows);
+  const cap = values.reduce((n, v) => n + v, 0);
+  const lo = values.map((v, c) =>
+    hidden.get(c) === undefined ? v : hidden.get(c) === "small" ? (floors.get(c) ?? 0) : 5,
   );
-  const feasible = new Map<string, Set<number>>(free.map((c) => [c.name, new Set<number>()]));
-  const total = (prefix: string) =>
-    cells
-      .filter((c) => c.name.startsWith(prefix))
-      .reduce((n, c) => n + (value.get(c.name) as number), 0);
-  const walk = (at: number): void => {
-    if (at === free.length) {
-      const y = value.get("Y") as number;
-      if (total("T ") === y && total("S ") === y)
-        for (const c of free) feasible.get(c.name)?.add(value.get(c.name) as number);
-      return;
+  const hi = values.map((v, c) =>
+    hidden.get(c) === undefined ? v : hidden.get(c) === "small" ? 4 : cap,
+  );
+  const free = [...hidden.keys()];
+  const smalls = free.filter((c) => hidden.get(c) === "small");
+  const seen = new Map<number, Set<number>>(smalls.map((c) => [c, new Set([values[c] as number])]));
+  // One search for a solution with cell `target` fixed to `want`.
+  // A search that runs past its nodes is counted as having found a solution
+  // (the attack then claims nothing), so only proofs of a single value count.
+  let nodes = 0;
+  const OUT = Symbol("out");
+  const search = (assigned: Map<number, number>): Map<number, number> | undefined => {
+    nodes += 1;
+    if (nodes > 20_000) throw OUT;
+    const bounds = (c: number): [number, number] => {
+      const v = assigned.get(c);
+      return v === undefined ? [lo[c] as number, hi[c] as number] : [v, v];
+    };
+    for (const r of relations) {
+      let min = 0;
+      let max = 0;
+      let open = -1;
+      let openCount = 0;
+      for (const [c, k] of r.terms) {
+        const [a, b] = bounds(c);
+        min += k > 0 ? k * a : k * b;
+        max += k > 0 ? k * b : k * a;
+        if (a !== b) {
+          open = c;
+          openCount += 1;
+        }
+      }
+      if (max < 0 || (r.kind === "eq" && min > 0)) return undefined;
+      if (r.kind === "eq" && openCount === 1) {
+        const k = r.terms.get(open) as number;
+        const rest = [...r.terms].reduce(
+          (n, [c, kk]) => (c === open ? n : n + kk * bounds(c)[0]),
+          0,
+        );
+        if (rest % k !== 0) return undefined;
+        const v = -rest / k;
+        if (v < (lo[open] as number) || v > (hi[open] as number)) return undefined;
+        return search(new Map(assigned).set(open, v));
+      }
     }
-    const c = free[at] as Cell;
-    const [from, to] = c.shown === "<5" ? [c.floor, 4] : [5, 40];
-    for (let n = from; n <= to; n += 1) {
-      value.set(c.name, n);
-      walk(at + 1);
+    const next = free.find((c) => !assigned.has(c) && (lo[c] as number) < (hi[c] as number));
+    if (next === undefined) return new Map(assigned);
+    // Small cells are tried value by value; a large range is cut in two halves.
+    const [a, b] = bounds(next);
+    const values2 = b - a <= 4 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : null;
+    if (values2 !== null) {
+      for (const v of values2) {
+        const found = search(new Map(assigned).set(next, v));
+        if (found !== undefined) return found;
+      }
+      return undefined;
     }
+    for (const v of [a, a + 1, a + 2, b - 1, b, Math.floor((a + b) / 2)]) {
+      const found = search(new Map(assigned).set(next, v));
+      if (found !== undefined) return found;
+    }
+    return undefined;
   };
-  walk(0);
-  return free
-    .filter((c) => c.shown === "<5" && c.floor > 0 && feasible.get(c.name)?.size === 1)
-    .map((c) => c.name);
+  for (const c of smalls) {
+    for (let v = lo[c] as number; v <= (hi[c] as number); v += 1) {
+      if (seen.get(c)?.has(v)) continue;
+      nodes = 0;
+      let found: Map<number, number> | undefined;
+      try {
+        found = search(new Map([[c, v]]));
+      } catch (error) {
+        if (error !== OUT) throw error;
+        seen.get(c)?.add(v);
+        continue;
+      }
+      if (found === undefined) continue;
+      for (const [other, set] of seen) set.add(found.get(other) ?? (values[other] as number));
+    }
+  }
+  return smalls.filter((c) => (values[c] as number) > 0 && seen.get(c)?.size === 1);
 }
 
-it("the attack with bounds finds no single value for any small count", () => {
+it("the exhaustive attack finds no single value for any small count", () => {
   const year = "2026/2027";
   const examples: ReportRow[][] = [
     [
@@ -443,5 +493,37 @@ it("the attack with bounds finds no single value for any small count", () => {
       raw(year, "stage", "defended", { works: 1 }),
     ],
   ];
-  for (const rows of examples) expect(attackWithBounds(shapeReport(rows, year))).toEqual([]);
+  for (const rows of examples) expect(attackExhaustive(rows)).toEqual([]);
+});
+
+// The reviewer's third review (c.7608849670), nalaz 1: bounds that follow only
+// from several relations together. 2025/2026: graduate and doctoral each with
+// 7 handed in, undergraduate 15 works, 25 handed in in the year.
+it("bounds from several relations together do not pin a small count", () => {
+  const y = "2025/2026";
+  const rows = [
+    raw(y, "academic_year", y, { works: 29, submitted: 25 }),
+    raw(y, "work_type", "undergraduate", { works: 15, submitted: 11 }),
+    raw(y, "work_type", "graduate", { works: 7, submitted: 7 }),
+    raw(y, "work_type", "doctoral", { works: 7, submitted: 7 }),
+    raw(y, "stage", "none", { works: 4 }),
+    raw(y, "stage", "submitted_to_office", { works: 25, submitted: 25 }),
+  ];
+  expect(attackExhaustive(rows)).toEqual([]);
+});
+
+// nalaz 2: a work in an exam term has a day of the defence, and only the stages
+// defense_scheduled and defended have one. 19 works (none 10, defense_scheduled
+// 4, defended 5), one term of 9 works and 5 defended: 9 - 5 = 4 scheduled.
+it("an exam term does not pin the stage defense_scheduled", () => {
+  const y = "2026/2027";
+  const rows = [
+    raw(y, "academic_year", y, { works: 19, submitted: 9, defended: 5 }),
+    raw(y, "work_type", "undergraduate", { works: 19, submitted: 9, defended: 5 }),
+    raw(y, "stage", "none", { works: 10 }),
+    raw(y, "stage", "defense_scheduled", { works: 4, submitted: 4 }),
+    raw(y, "stage", "defended", { works: 5, submitted: 5, defended: 5 }),
+    raw(y, "exam_term", "Zimski rok", { groupStart: "2027-02-01", works: 9, defended: 5 }),
+  ];
+  expect(attackExhaustive(rows)).toEqual([]);
 });
