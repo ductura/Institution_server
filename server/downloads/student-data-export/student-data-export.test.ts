@@ -18,7 +18,7 @@ import {
   TEXT,
   unzipStored,
 } from "../../../test-support/portable-record/index.ts";
-import { renderReceiptPdf } from "../../downloads/index.ts";
+import { renderReceiptPdf } from "../receipt-pdf/index.ts";
 
 import {
   ACCESS_LOG_FILE,

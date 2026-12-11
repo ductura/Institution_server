@@ -23,6 +23,7 @@ Za sada samo konfiguraciju izdanja ugrađenu u build (`releases.ts`); bazu i poh
 - `DOWNLOADS_ROUTES`: popis ruta, prazan; ruta manifesta je u `http` (`routes.ts`);
 - `DOWNLOADS_SCHEMAS`: sheme, prazne; shema je u ugovoru (`schemas.ts`);
 - `createDownloadsService`, `DownloadsService`, `DownloadsManifest`, `DownloadsPackage` (`service.ts`);
+- izvoz podataka studenta (`student-data-export/`, SRV-1308 i PRAVO-IZVOZ-STUDENT): paket (`buildStudentDataExportPackage`), prolaz posla (`runStudentDataExportPass`, `studentDataExportTokenHash`) i radnik koji ga izvodi u procesu radnika (`createStudentDataExportJobWorker`, imena događaja i rok paketa); sastavljač je `server/http/worker-composition.ts`;
 - `DOWNLOADS_ERRORS` i tri koda odbijanja `DOWNLOADS_RELEASES_UNREADABLE`, `DOWNLOADS_RELEASES_INVALID`, `DOWNLOADS_RELEASES_ORDER` (`service.ts`).
 
 ## Što ne smije uvoziti

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { freezeExportSnapshot } from "../../../domain/index.ts";
 import { A4_PAGE, type ExportLabels } from "../index.ts";
-import { createSnapshotPdf } from "./index.ts";
+import { createSnapshotPdf, freezePdfSource } from "./index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Listing",
@@ -88,5 +88,33 @@ describe("PDF/A labelling is bound to the exact PDF and its report", () => {
       reportHash: null,
     });
     expect(convert.mock.calls.map(([, mode]) => mode)).toEqual(["plain"]);
+  });
+});
+
+describe("freezePdfSource without a hash (the text comes straight from the database)", () => {
+  const COVER = { institution: "Demo", unit: "", workType: "", student: "", mentor: "" };
+  const base = { kind: "submitted", cover: COVER, expiresAt: "2026-11-22T00:00:00Z" } as const;
+  const BODY = JSON.stringify({
+    schemaVersion: 4,
+    sources: [],
+    nodes: [
+      {
+        type: "paragraph",
+        id: "00000000-0000-4000-8000-000000000002",
+        children: [{ type: "text", text: "Izmišljeni odlomak.", marks: [] }],
+      },
+    ],
+  });
+
+  it("freezes a readable document with the hash of its bytes as version", async () => {
+    const snapshot = await freezePdfSource({ ...base, body: BODY });
+    expect(snapshot).not.toBeNull();
+    expect(snapshot?.versionId).toBe(sha(BODY));
+  });
+
+  it("is null for text that is not JSON and for JSON that is not a document", async () => {
+    expect(await freezePdfSource({ ...base, body: "not json" })).toBeNull();
+    expect(await freezePdfSource({ ...base, body: '{"schemaVersion":4,"nodes":"x"}' })).toBeNull();
+    expect(await freezePdfSource({ ...base, body: "[]" })).toBeNull();
   });
 });

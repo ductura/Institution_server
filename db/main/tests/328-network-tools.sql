@@ -7,6 +7,9 @@
 -- run's id, the account's internal id, the tool, two times, the outcome and one
 -- number, never a name or an e-mail. All people are invented
 -- (fixtures/institution.inc).
+-- OP-PRAVA-ALATI (20261222090000_network_tool_repair_admin.sql): a repair
+-- (cache_clear) only for the administrator, the caller's role for the tools,
+-- and a completed repair of an administrator in the action log.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
@@ -52,9 +55,24 @@ FROM (VALUES
 SELECT is(pg_temp.ask('boris', format($$ SELECT count(*)::text FROM app.network_tool_begin(%L) $$, c.tool)), c.result,
   format('a tool named %s: %s', coalesce(c.tool, 'NULL'), c.result))
 FROM (VALUES
-  ('cache_clear', '1'), ('stuck_work_restart', 'ZD422: invalid input'), ('CONNECTION_CHECK', 'ZD422: invalid input'),
+  ('cache_clear', 'ZD403: forbidden'), ('stuck_work_restart', 'ZD422: invalid input'), ('CONNECTION_CHECK', 'ZD422: invalid input'),
   ('', 'ZD422: invalid input'), (NULL, 'ZD422: invalid input')
 ) AS c (tool, result);
+-- OP-PRAVA-ALATI: a repair is the administrator's; the engineers' refused
+-- clears left no run, the administrator's clear is one.
+SELECT is(pg_temp.ask('tomo', $$ SELECT count(*)::text FROM app.network_tool_begin('cache_clear') $$),
+  'ZD403: forbidden', 'the engineer of fak-b starts no cache clear either');
+SELECT is((SELECT count(*)::int FROM identity.network_tool_run WHERE tool = 'cache_clear'), 0,
+  'a refused repair records nothing');
+SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM app.network_tool_begin('cache_clear') $$), '1',
+  'the administrator of fak-a starts a cache clear');
+SELECT is(pg_temp.ask(c.actor, 'SELECT actor_role FROM app.network_tool_caller()'), c.result,
+  format('the tools role of %s: %s', c.actor, c.result))
+FROM (VALUES
+  ('boris', 'network_engineer'), ('tomo', 'network_engineer'), ('iva', 'institution_admin'),
+  ('lea', 'institution_admin'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('petra', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- Only the closed list reaches the table, for the owner too.
 SELECT throws_ok($$ SET LOCAL ROLE ductus_identity;
                     INSERT INTO identity.network_tool_run (institution_id, user_id, tool)
@@ -118,7 +136,7 @@ SELECT throws_ok(format($$ SET LOCAL ROLE ductus_identity;
 RESET ROLE;
 SELECT throws_ok(format($$ SET LOCAL ROLE ductus_identity;
                            UPDATE identity.network_tool_run SET tool = 'connection_check' WHERE id = %L $$,
-                        (SELECT id FROM run WHERE user_id = pg_temp.id('boris') AND tool = 'cache_clear')),
+                        (SELECT id FROM run WHERE user_id = pg_temp.id('iva') AND tool = 'cache_clear')),
   'ZD409', 'conflict', 'the tool of a run does not change');
 RESET ROLE;
 SELECT throws_ok($$ SET LOCAL ROLE ductus_identity; DELETE FROM identity.network_tool_run $$,
@@ -134,8 +152,10 @@ SELECT is(pg_temp.ask('iva', 'SELECT identity.revoke_network_engineer({boris})::
 SELECT is(pg_temp.ask('boris', $$ SELECT count(*)::text FROM app.network_tool_begin('connection_check') $$),
   'ZD403: forbidden', 'a revoked engineer starts nothing');
 SELECT is(pg_temp.ask('boris', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
-                                      (SELECT id FROM run WHERE user_id = pg_temp.id('boris') AND tool = 'cache_clear'))),
+                                      (SELECT id FROM run WHERE user_id = pg_temp.id('boris') AND tool = 'connection_check'))),
   'ZD403: forbidden', 'nor finishes a run');
+SELECT is(pg_temp.ask('boris', 'SELECT actor_role FROM app.network_tool_caller()'),
+  'ZD403: forbidden', 'nor has a tools role');
 SELECT is(pg_temp.ask('boris', 'SELECT count(*)::text FROM app.network_tool_runs(100)'),
   'ZD403: forbidden', 'nor reads the trail');
 
@@ -152,22 +172,57 @@ SELECT is(pg_temp.ask('iva', $$ SELECT string_agg(DISTINCT user_id::text, ',' OR
 SELECT is(pg_temp.ask('lea', 'SELECT count(*)::text FROM app.network_tool_runs(100)'), '2',
   'the administrator of fak-b reads only the two runs of fak-b');
 SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
-                                    (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('iva')))),
+                                    (SELECT r.id FROM identity.network_tool_run r
+                                      WHERE r.user_id = pg_temp.id('iva') AND r.tool = 'connection_check'))),
   '1', 'the administrator finishes its own run');
 SELECT is(pg_temp.ask('lea', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
                                     (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('tomo')))),
   'ZD404: not found', 'nor the administrator of fak-b the run of fak-b''s engineer');
 SELECT is(pg_temp.ask('iva', 'SELECT identity.appoint_network_engineer({nina})::text'), 'true',
   'the administrator of fak-a appoints Nina');
-SELECT is(pg_temp.ask('nina', $$ SELECT actor_role FROM app.network_tool_begin('cache_clear') $$),
+SELECT is(pg_temp.ask('nina', $$ SELECT actor_role FROM app.network_tool_begin('connection_check') $$),
   'network_engineer', 'an engineer''s start says network_engineer');
+SELECT is(pg_temp.ask('nina', $$ SELECT actor_role FROM app.network_tool_begin('cache_clear') $$),
+  'ZD403: forbidden', 'an engineer''s repair is refused (OP-PRAVA-ALATI)');
 
 -- 9. At most 20 runs a minute per account.
-SELECT is(pg_temp.ask('tomo', $$ SELECT count(*)::text FROM app.network_tool_begin('cache_clear') $$), '1',
+SELECT is(pg_temp.ask('tomo', $$ SELECT count(*)::text FROM app.network_tool_begin('connection_check') $$), '1',
   format('Tomo''s run %s of 20 in a minute', n))
 FROM generate_series(2, 20) n;
-SELECT is(pg_temp.ask('tomo', $$ SELECT count(*)::text FROM app.network_tool_begin('cache_clear') $$),
+SELECT is(pg_temp.ask('tomo', $$ SELECT count(*)::text FROM app.network_tool_begin('connection_check') $$),
   'ZD429: too many runs', 'the 21st run in a minute is refused');
+
+-- 10. OP-PRAVA-ALATI: a completed repair of an administrator is an entry of
+-- the action log ("Dnevnik radnji"); a diagnostic, an unfinished or failed
+-- repair, an engineer's clear from before the change and another
+-- institution's repair are none.
+SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM app.admin_action_log() WHERE action = 'tool_repair_completed' $$),
+  '0', 'an unfinished repair is no entry');
+SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 7) $$,
+                                    (SELECT id FROM run WHERE user_id = pg_temp.id('iva') AND tool = 'cache_clear'))),
+  '1', 'the administrator finishes its cache clear');
+SELECT is(pg_temp.ask('lea', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'failed', NULL) $$,
+                                    (SELECT r.id FROM identity.network_tool_run r
+                                      WHERE r.user_id = pg_temp.id('lea') AND r.tool = 'cache_clear'))),
+  '1', 'the administrator of fak-b''s cache clear fails');
+-- An engineer's clear from before 20261222090000, written as the owner.
+SET LOCAL ROLE ductus_identity;
+INSERT INTO identity.network_tool_run (institution_id, user_id, tool)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('nina'), 'cache_clear');
+UPDATE identity.network_tool_run SET finished_at = clock_timestamp(), outcome = 'completed', result_count = 1
+ WHERE user_id = pg_temp.id('nina') AND tool = 'cache_clear';
+RESET ROLE;
+SELECT is(pg_temp.ask('iva', $$ SELECT string_agg(actor_role || ':' || outcome || ':' || coalesce(subject_role, '-')
+                                                  || ':' || coalesce(actor_name, '-'), ',')
+                                  FROM app.admin_action_log() WHERE action = 'tool_repair_completed' $$),
+  (SELECT 'institution_admin:completed:-:' || coalesce(n.given_name || ' ' || n.family_name, '-')
+     FROM (SELECT 1) x LEFT JOIN identity.person_name n
+       ON n.user_id = pg_temp.id('iva') AND n.institution_id = pg_temp.id('fak_a')),
+  'fak-a''s log has the administrator''s completed clear alone, by the administrator, without a subject');
+SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.admin_action_log() WHERE action = 'tool_repair_completed' $$),
+  '0', 'a failed repair is no entry, nor another institution''s');
+SELECT is(pg_temp.ask('boris', $$ SELECT count(*)::text FROM app.admin_action_log() $$),
+  'ZD403: forbidden', 'the engineer does not read the action log');
 
 SELECT * FROM finish();
 ROLLBACK;

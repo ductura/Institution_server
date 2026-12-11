@@ -20,6 +20,7 @@ import {
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createRepositoryPackageRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createPublicVerificationRoutesFor,
@@ -63,6 +64,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
@@ -419,6 +421,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
     ids: ["work.export-pdf.get"],
     routes: () => [createWorkPdfRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+    call: "createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
+    ids: ["work.repository-package.get"],
+    routes: () => [createRepositoryPackageRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     call: "createStudentAssignmentWorkRouteFor(databases.main)",
@@ -793,6 +801,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.admin-course-opening-resolution.post",
     ],
     routes: () => createCourseOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of a year.
+    call: "...createYearOpeningRoutesFor(databases.main)",
+    ids: ["institution.admin-year-opening-preview.post", "institution.admin-year-openings.post"],
+    routes: () => createYearOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1109: the Merlin roster of an assignment and its CSV over the main database.
@@ -1465,6 +1479,7 @@ describe("routes the entry point mounts itself", () => {
   it("server.ts mounts the settings PUT, the interface language and WebAuthn over the main database", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
+      "work.repository-package.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
@@ -1576,6 +1591,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-openings.post",
       "institution.admin-course-openings.get",
       "institution.admin-course-opening-resolution.post",
+      "institution.admin-year-opening-preview.post",
+      "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",
       "teacher.merlin-roster-csv.get",
       "teacher.merlin-packages.post",
