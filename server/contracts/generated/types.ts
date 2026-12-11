@@ -1016,6 +1016,13 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error";
   };
+  "notifications.course-announcements.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "course_announcement"; "targetId": string; "courseId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "notifications.list.get": {
     params: undefined;
     query: { "before"?: string };
@@ -1652,6 +1659,13 @@ export type Operations = {
     body: { "assignmentId": string; "conversationId": string | null; "purposeCatalogVersion": number; "purposeKey": string; "paragraph": string };
     success: { status: 200; body: { "outcome": "completed"; "requestId": string; "conversationId": string; "response": { "id": string; "text": string } } | { "outcome": "idempotency_conflict" | "forbidden" | "ai_disabled" | "purpose_not_allowed" | "budget_exceeded" | "in_progress" | "request_outcome_unknown" | "provider_failed"; "requestId": string | null; "conversationId": string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "precondition_required" | "invalid_input" | "unavailable";
+  };
+  "student.course-announcements.get": {
+    params: { "courseId": string };
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "courseId": string; "announcements": ({ "announcementId": string; "groupId": string | null; "title": string; "body": string; "authorId": string; "correctsId": string | null; "createdAt": string })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "student.course-literature.get": {
     params: { "courseId": string };
@@ -2352,6 +2366,20 @@ export type Operations = {
     body: { "requestKey": string; "documentIds": (string)[] };
     success: { status: 200; body: { "items": ({ "documentId": string; "outcome": "published"; "published": number } | { "documentId": string; "outcome": "skipped"; "reason": "no_drafts" })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
+  "teacher.course-announcements.get": {
+    params: { "courseId": string };
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "courseId": string; "announcements": ({ "announcementId": string; "groupId": string | null; "title": string; "body": string; "authorId": string; "correctsId": string | null; "createdAt": string })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "teacher.course-announcements.post": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "title": string; "body": string; "groupId"?: string | null; "correctsId"?: string | null };
+    success: { status: 201; body: { "announcement": { "announcementId": string; "groupId": string | null; "title": string; "body": string; "authorId": string; "correctsId": string | null; "createdAt": string } }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "teacher.course-assignments-copy.post": {
     params: { "courseId": string };

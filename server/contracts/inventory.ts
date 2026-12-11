@@ -1329,6 +1329,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
   },
+  // NF-N-OBJAVA-SRV (Ductus#2064): announcements of a teacher to a course or a seminar group; Ductus has no such routes.
+  "app/api/teacher/courses/[courseId]/announcements/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/student/courses/[courseId]/announcements/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/notifications/course-announcements/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",

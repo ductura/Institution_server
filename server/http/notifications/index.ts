@@ -10,6 +10,7 @@ import {
   NOTIFICATIONS_PAGE_SIZE,
   RevisionNotificationsPage,
   WorkEventNotificationsPage,
+  CourseAnnouncementNotificationsPage,
   notificationsRoutes,
 } from "../../contracts/index.ts";
 import { createNotifications, type WithActor } from "../../database/index.ts";
@@ -28,11 +29,15 @@ const [LIST, READ, REVISIONS, MESSAGES_AND_SLOTS, QUESTIONNAIRES] = notification
 const WORK_EVENTS = notificationsRoutes.find(
   (route) => route.id === "notifications.work-events.list.get",
 )!;
+const COURSE_ANNOUNCEMENTS = notificationsRoutes.find(
+  (route) => route.id === "notifications.course-announcements.list.get",
+)!;
 // SRV-1607: its own list (REVISIONS); a new kind in LIST would break clients.
 // SRV-MENTOR-1: mentorship_opened has its own list too (notifications.mentorship-opened.list.get).
 // F4-MEN-R10-SRV: message_posted, slot_requested and slot_proposed have one too (MESSAGES_AND_SLOTS).
 // SRV-DS-OBAVIJESTI: questionnaire_opened has one too (QUESTIONNAIRES).
 // NF-N-OBAV-SRV: the teacher's work events have one too (WORK_EVENTS).
+// NF-N-OBJAVA-SRV: course_announcement has one too (COURSE_ANNOUNCEMENTS).
 const OWN_LIST_KINDS = new Set([
   "returned_for_revision",
   "mentorship_opened",
@@ -44,6 +49,7 @@ const OWN_LIST_KINDS = new Set([
   "submission_received",
   "revision_sent",
   "mentorship_requested",
+  "course_announcement",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;
@@ -197,6 +203,31 @@ export function createNotificationsRoutesFor(
           return sendJson(response, 200, body);
         } catch (error) {
           return databaseFailure(response, error, WORK_EVENTS.id);
+        }
+      },
+    },
+    {
+      contract: COURSE_ANNOUNCEMENTS,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const query = new URLSearchParams((request.url ?? "").split("?").slice(1).join("?"));
+        const before = query.get("before");
+        if (
+          query.size > Number(before !== null) ||
+          (before !== null && !Value.Check(NotificationId, before))
+        )
+          return sendProblem(response, 422, "invalid_input");
+        try {
+          const rows = await notifications.listCourseAnnouncements(token, before);
+          const page = rows.slice(0, NOTIFICATIONS_PAGE_SIZE);
+          const nextBefore = rows.length > page.length ? page.at(-1)?.id : null;
+          const body = { notifications: page, nextBefore };
+          if (!Value.Check(CourseAnnouncementNotificationsPage, body))
+            throw new Error("course announcement inbox response outside its contract");
+          return sendJson(response, 200, body);
+        } catch (error) {
+          return databaseFailure(response, error, COURSE_ANNOUNCEMENTS.id);
         }
       },
     },
