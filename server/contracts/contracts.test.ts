@@ -194,6 +194,7 @@ describe("route inventory", () => {
       "teacher.assignment-rubric.get: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "teacher.assignment-rubric.put: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "student.assignment-rubric.get: app/api/student/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
+      "student.assignment-writing-pace.get: app/api/student/assignments/[assignmentId]/writing-pace/route.ts is not in the inventory",
       "teacher.assignment-milestones.get: app/api/teacher/assignments/[assignmentId]/milestones/route.ts is not in the inventory",
       "teacher.assignment-milestones.put: app/api/teacher/assignments/[assignmentId]/milestones/route.ts is not in the inventory",
       "teacher.assignment-code-tests.get: app/api/teacher/assignments/[assignmentId]/code-tests/route.ts is not in the inventory",
@@ -226,6 +227,9 @@ describe("route inventory", () => {
       "platform.app-state.get: app/api/app-state/route.ts is not in the inventory",
       "ops.app-state.get: app/api/ops/app-state/route.ts is not in the inventory",
       "ops.app-state.put: app/api/ops/app-state/route.ts is not in the inventory",
+      "gdocs.status.get: app/api/gdocs/route.ts is not in the inventory",
+      "gdocs.connect.post: app/api/gdocs/connect/route.ts is not in the inventory",
+      "work.gdocs-export.post: app/api/works/[documentId]/gdocs-export/route.ts is not in the inventory",
       "ops.action-log.get: app/api/ops/action-log/route.ts is not in the inventory",
       "institution.action-log.get: app/api/institution/action-log/route.ts is not in the inventory",
       "teacher.course-action-log.get: app/api/teacher/courses/[courseId]/action-log/route.ts is not in the inventory",
@@ -387,6 +391,8 @@ describe("route inventory", () => {
       "work.export-pdf.get: app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts is not in the inventory",
       "sources.lookup.post: app/api/sources/lookup/route.ts is not in the inventory",
       "sources.search.post: app/api/sources/search/route.ts is not in the inventory",
+      "citations.verify-existence.get: app/api/citations/verify-existence/route.ts is not in the inventory",
+      "citations.enrich.get: app/api/citations/enrich/route.ts is not in the inventory",
       "public.verification.post: app/api/public/verification/route.ts is not in the inventory",
       "public.verification-code.post: app/api/public/verification/code/route.ts is not in the inventory",
       "work.versions.get: app/api/works/[documentId]/versions/route.ts is not in the inventory",
@@ -632,6 +638,11 @@ describe("route inventory", () => {
       "student.qual-segments.post: app/api/student/qual/materials/[id]/segments/route.ts is not in the inventory",
       "student.qual-segment.delete: app/api/student/qual/segments/[id]/route.ts is not in the inventory",
       "student.qual-export.get: app/api/student/qual/export/route.ts is not in the inventory",
+      "student.research-attachments.post: app/api/student/assignments/[assignmentId]/research-attachments/route.ts is not in the inventory",
+      "student.research-attachments.get: app/api/student/assignments/[assignmentId]/research-attachments/route.ts is not in the inventory",
+      "student.research-attachment.put: app/api/student/research-attachments/[attachmentId]/route.ts is not in the inventory",
+      "work.research-attachment.get: app/api/research-attachments/[attachmentId]/route.ts is not in the inventory",
+      "teacher.research-attachments.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/research-attachments/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(

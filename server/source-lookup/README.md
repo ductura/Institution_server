@@ -19,6 +19,11 @@ Za lokalni stog `pnpm lokalno` postavi `SOURCE_LOOKUP_CONTACT` na službenu
 adresu operatera za zaglavlje User-Agent. Pristup zahtijeva razvojni poslužitelj
 s lažnim OIDC-om i aktivnu studentsku sesiju u `demo-fakultet` (D-201, D-232, D-252).
 
+Uz to `citation-check.ts` provjerava postojanje jedne reference i dohvaća
+njezine metapodatke za bibliografiju (`GET /api/v1/citations/verify-existence`
+i `/enrich`, [ugovor](../../docs/contracts/citation-check-v1.md)); odgovori se
+pamte sat vremena, a ograničenje je isto zajedničko.
+
 ## Koje podatke dira
 
 Šalje identifikator i kontakt operatera. Predmemorija u memoriji procesa čuva

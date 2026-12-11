@@ -494,6 +494,28 @@ export {
   type WorkAttachments,
 } from "./work-attachments/index.ts";
 export {
+  createResearchAttachments,
+  type ResearchAttachment,
+  type ResearchAttachmentAdd,
+  type ResearchAttachmentDescribe,
+  type ResearchAttachmentInput,
+  type ResearchAttachmentList,
+  type ResearchAttachmentRead,
+  type ResearchAttachmentRecord,
+  type ResearchAttachments,
+  type ResearchPackage,
+  type ResearchPackageItem,
+  bytesMatchMediaType,
+  checkResearchAttachmentDescription,
+  isResearchAttachmentKind,
+  mediaTypeOfFileName,
+  RESEARCH_ATTACHMENT_MAX_BYTES,
+  researchAttachmentCitation,
+  researchAttachmentManifestSha256,
+  type ResearchAttachmentDescription,
+  type ResearchAttachmentKind,
+} from "./research-attachments/index.ts";
+export {
   createDeadlineExtensions,
   type DeadlineExtension,
   type DeadlineExtensionAdd,
@@ -636,6 +658,13 @@ export {
   type AssignmentRubricStore,
   type RubricCriterion,
 } from "./assignment-rubric/index.ts";
+export {
+  createWritingPaceReader,
+  type WritingPace,
+  type WritingPacePlan,
+  type WritingPaceRead,
+  type WritingPaceReader,
+} from "./writing-pace/index.ts";
 export {
   createAssignmentMilestonesStore,
   type AssignmentMilestoneChange,
@@ -1474,3 +1503,13 @@ export {
 } from "../domain/index.ts";
 // SRV-LEKTA-REFERENCA-RUTA: the pure reference verdict, for the HTTP adapter (http may not import domain).
 export { referenceQuery, verdictFromCandidates, type ReferenceToCheck } from "../domain/index.ts";
+// SRV-GDOCS: the pure rules of the export to Google Docs, for the HTTP adapter (http may not import domain).
+export {
+  GDOCS_ENABLED,
+  GDOCS_UPLOAD_URL,
+  gdocsExportName,
+  gdocsUploadBody,
+  gdocsUploadOutcome,
+  MAX_GDOCS_UPLOAD_BYTES,
+  type GdocsUploadOutcome,
+} from "../domain/index.ts";

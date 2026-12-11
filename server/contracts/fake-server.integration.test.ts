@@ -259,9 +259,11 @@ describe("fake server over HTTP", () => {
     // PROC-DRIVE-SRV: work.cloud-imports.milestone-versions.post five.
     // KOL-SILABUS-SRV: teacher.course-syllabus.put five.
     // SRV-LEKTA-REFERENCA-RUTA: student.work-sources.existence.post five.
+    // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
+    // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
-    expect(VECTORS.length - overHttp.length).toBe(1362);
+    expect(VECTORS.length - overHttp.length).toBe(1382);
     expect(
       VECTORS.filter(
         (v) =>

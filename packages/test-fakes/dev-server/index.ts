@@ -8,6 +8,7 @@ import { ACCOUNT_HANDLERS } from "./account-routes.ts";
 import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
 import { ATTACHMENT_HANDLERS } from "./attachment-routes.ts";
+import { RESEARCH_ATTACHMENT_HANDLERS } from "./research-attachment-routes.ts";
 import { COLLABORATION_HANDLERS } from "./collaboration-routes.ts";
 import { CONSULTATION_SLOT_HANDLERS } from "./consultation-slots.ts";
 import { WORK_INTERVIEW_HANDLERS } from "./work-interview.ts";
@@ -38,6 +39,7 @@ import { NOTIFICATION_ARCHIVE_HANDLERS } from "./notification-archive-routes.ts"
 import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
 import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
+import { GDOCS_HANDLERS } from "./gdocs-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
@@ -60,6 +62,7 @@ import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
 import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
 import { MILESTONE_HANDLERS } from "./milestone-routes.ts";
 import { ASSIGNMENT_RUBRIC_HANDLERS } from "./assignment-rubric-routes.ts";
+import { WRITING_PACE_HANDLERS } from "./writing-pace-routes.ts";
 import { ASSIGNMENT_MILESTONES_HANDLERS } from "./assignment-milestones-routes.ts";
 import { ASSIGNMENT_CODE_TESTS_HANDLERS } from "./assignment-code-tests-routes.ts";
 import { QUESTIONNAIRE_HANDLERS } from "./questionnaire-routes.ts";
@@ -125,6 +128,8 @@ import type { Handlers } from "./server.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
+type CitationVerifyBody = Operations["citations.verify-existence.get"]["success"]["body"];
+type CitationEnrichBody = Operations["citations.enrich.get"]["success"]["body"];
 type PublicVerificationBody = Operations["public.verification.post"]["success"]["body"];
 
 export {
@@ -162,6 +167,7 @@ export {
  */
 export const DEV_HANDLERS: Handlers = {
   ...ATTACHMENT_HANDLERS,
+  ...RESEARCH_ATTACHMENT_HANDLERS,
   ...ACCOUNT_HANDLERS,
   ...INSTITUTION_HANDLERS,
   ...COURSE_SETUP_HANDLERS,
@@ -212,6 +218,7 @@ export const DEV_HANDLERS: Handlers = {
   ...IMPORT_HANDLERS,
   ...MILESTONE_VERSION_HANDLERS,
   ...CLOUD_IMPORT_HANDLERS,
+  ...GDOCS_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
@@ -229,6 +236,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MILESTONE_HANDLERS,
   ...MILESTONE_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_RUBRIC_HANDLERS,
+  ...WRITING_PACE_HANDLERS,
   ...ASSIGNMENT_MILESTONES_HANDLERS,
   ...ASSIGNMENT_CODE_TESTS_HANDLERS,
   ...QUESTIONNAIRE_HANDLERS,
@@ -317,6 +325,25 @@ export const DEV_HANDLERS: Handlers = {
       ? (successBody("sources.search.post") as SourceSearchBody)
       : { results: [] };
     return { status: 200, body: result };
+  },
+  // SRV-CITAT-PROVJERA: only the invented DOI of the contract's "doi-found" vectors is known.
+  "citations.verify-existence.get": ({ account, query }) => {
+    if (!account?.roles.includes("student")) return { error: "forbidden" };
+    if (query.doi === undefined && query.title === undefined) return { error: "invalid_input" };
+    const known = query.doi?.toLowerCase() === "10.99999/izmisljeni";
+    const body: CitationVerifyBody = known
+      ? { verdict: "found", doiResolved: true }
+      : { verdict: "not-found", score: 0 };
+    return { status: 200, body };
+  },
+  "citations.enrich.get": ({ account, query }) => {
+    if (!account?.roles.includes("student")) return { error: "forbidden" };
+    if (query.doi === undefined && query.title === undefined) return { error: "invalid_input" };
+    const known = query.doi?.toLowerCase() === "10.99999/izmisljeni";
+    const body: CitationEnrichBody = known
+      ? (successBody("citations.enrich.get") as CitationEnrichBody)
+      : { candidate: null };
+    return { status: 200, body };
   },
   // SRV-9B (C-6): only the invented pair of the contract's "match" vector matches.
   "public.verification.post": ({ body }) => {

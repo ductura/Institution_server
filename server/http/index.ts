@@ -54,6 +54,7 @@ export {
   createEventExplanationRoutesFor,
 } from "./event-explanations/index.ts";
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
+export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
   createStudentDataExportRoutes,
   createStudentDataExportRoutesFor,
@@ -62,6 +63,7 @@ export {
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export { createWritingPaceRouteFor } from "./writing-pace/index.ts";
 export {
   createAssignmentMilestonesRoutes,
   createAssignmentMilestonesRoutesFor,
@@ -207,6 +209,7 @@ export {
 export { openAiBaseUrlOf, openAiBaseUrlProblems } from "../external/assistant/index.ts";
 export { createSourceLookupRouteFor } from "./source-lookup.ts";
 export { createSourceSearchRouteFor } from "./source-search.ts";
+export { createCitationCheckRoutesFor } from "./citation-check.ts";
 export { createPublicVerificationRoutesFor } from "./public-verification.ts";
 export {
   CLIENT_CONTEXT_MAX_BYTES,
@@ -437,7 +440,14 @@ export {
   workerEnvironmentProblems,
   type WorkerProcess,
 } from "./worker-composition.ts";
-export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
+export { REQUEST_ID_HEADER, requestIdOf, requestIdQuiet } from "./request-id.ts";
+export {
+  createOperatorTrail,
+  operatorTrailFor,
+  type OperatorTrail,
+  type OperatorTrailOptions,
+  type TrailRefusal,
+} from "./operator-trail.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
@@ -663,6 +673,8 @@ export {
   type CloudImportDeps,
   type CloudSessionStore,
 } from "./cloud-import/index.ts";
+// SRV-GDOCS: import from and export to Google Docs, off behind GDOCS_ENABLED.
+export { createGdocsRoutes, createGdocsRoutesFor, type GdocsDeps } from "./gdocs/index.ts";
 export {
   createStudentSubmissionRoutes,
   createStudentSubmissionRoutesFor,

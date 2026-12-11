@@ -2088,6 +2088,7 @@ const en = {
     closed: "The time for this action has passed.",
     cloudImportDisabled: "Importing from the cloud is not switched on.",
     cloudNotConnected: "The connection to the cloud is not open or has expired. Connect again.",
+    gdocsDisabled: "Import from and export to Google Docs are not switched on.",
     unknownAnalysisVersion:
       "This version of the analysis is no longer available. Choose an analysis from the list.",
     tooFewSubmissions:
