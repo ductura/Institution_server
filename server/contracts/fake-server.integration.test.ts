@@ -263,8 +263,9 @@ describe("fake server over HTTP", () => {
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
     // SRV-LIT-UVOZ: student.work-sources.import.post five.
+    // STU-PRODUZENJE-ZAHTJEV: student.extension-request.post and teacher.extension-request-decision.post five each.
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
-    expect(VECTORS.length - overHttp.length).toBe(1387);
+    expect(VECTORS.length - overHttp.length).toBe(1397);
     expect(
       VECTORS.filter(
         (v) =>

@@ -14,6 +14,7 @@ import {
   createDeadlineExtensions,
   createDeadlineExtensionsSome,
   createDeadlineRequests,
+  createExtensionRequests,
   type DeadlineExtensions,
   type WithActor,
 } from "../../database/index.ts";
@@ -32,6 +33,7 @@ import {
   type TeachingRecord,
 } from "../index.ts";
 
+import { createExtensionRequestRoutes } from "./extension-requests.ts";
 import { createDeadlineRequestRoutes } from "./requests.ts";
 import { createDeadlineExtensionSomeRoute } from "./some.ts";
 
@@ -286,8 +288,11 @@ export function createDeadlineExtensionRoutesFor(
     ...createDeadlineRequestRoutes(createDeadlineRequests(main.withActor), recordTeaching),
     // NF-N-SKUPNO-SRV: the extension for hand-picked students of the assignment (scope some).
     createDeadlineExtensionSomeRoute(createDeadlineExtensionsSome(main.withActor), recordTeaching),
+    // STU-PRODUZENJE-ZAHTJEV: the students' requests for a longer deadline, with a reason.
+    ...createExtensionRequestRoutes(createExtensionRequests(main.withActor), recordTeaching),
   ];
 }
 
+export { createExtensionRequestRoutes } from "./extension-requests.ts";
 export { createDeadlineRequestRoutes } from "./requests.ts";
 export { createDeadlineExtensionSomeRoute } from "./some.ts";

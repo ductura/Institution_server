@@ -1923,6 +1923,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584921421",
   },
+  // STU-PRODUZENJE-ZAHTJEV (Ductus#2071): a student's request for a longer deadline with a reason of N-13; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/extension-requests/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  "app/api/teacher/assignments/[assignmentId]/extension-requests/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  "app/api/teacher/assignments/[assignmentId]/extension-requests/[requestId]/decision/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
   // NF-N-SKUPNO-SRV (Ductus#2064): the teacher's actions on hand-picked students or works of one
   // assignment; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/deadline-extensions/some/route.ts": {
