@@ -69511,7 +69511,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.305.0",
+        "apiVersion": "1.306.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -69527,7 +69527,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.305.0",
+        "apiVersion": "1.306.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -110143,6 +110143,163 @@
     }
   },
   {
+    "route": "student.work-sources.export.get",
+    "name": "bibtex",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "query": {
+        "format": "bibtex"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "format": "bibtex",
+        "fileName": "literatura.bib",
+        "count": 1,
+        "text": "@book{Izmisljeni2019,\n  author = {Izmišljeni, Autor},\n  title = {Izmišljena knjiga o kućnom kompostiranju},\n  year = {2019},\n  address = {Izmišljeni grad},\n  publisher = {Izmišljena naklada},\n  doi = {10.1234/izmisljeno.2019}\n}\n"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.export.get",
+    "name": "empty-ris",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "query": {
+        "format": "ris"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "format": "ris",
+        "fileName": "literatura.ris",
+        "count": 0,
+        "text": ""
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.export.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "query": {
+        "format": "bibtex"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000002000"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.export.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      },
+      "query": {
+        "format": "bibtex"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000002001"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.export.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      },
+      "query": {
+        "format": "bibtex"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000002002"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.export.get",
+    "name": "unknown-format",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "query": {
+        "format": "docx"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002010"
+      }
+    }
+  },
+  {
     "route": "student.work-sources.get",
     "name": "empty",
     "request": {
@@ -110298,6 +110455,516 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000002002"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "imported-one",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "imported": [
+          {
+            "id": "00000000-0000-4000-8000-00000000c0b1",
+            "record": {
+              "id": "00000000-0000-4000-8000-00000000c0b1",
+              "type": "book",
+              "authors": [
+                {
+                  "kind": "person",
+                  "family": "Izmišljeni",
+                  "given": "Autor"
+                }
+              ],
+              "year": 2019,
+              "title": "Izmišljena knjiga o kućnom kompostiranju",
+              "place": "Izmišljeni grad",
+              "publisher": "Izmišljena naklada"
+            },
+            "doi": "10.1234/izmisljeno.2019",
+            "isbn": null,
+            "undated": false,
+            "requirement": null,
+            "createdAt": "2026-12-11T09:00:00.000Z",
+            "updatedAt": "2026-12-11T09:00:00.000Z"
+          }
+        ],
+        "duplicates": [],
+        "rejected": []
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "duplicate-and-rejected",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "ris",
+        "text": "TY  - BOOK\nAU  - Izmišljeni, Autor\nTI  - Izmišljena knjiga o kućnom kompostiranju\nDO  - 10.1234/izmisljeno.2019\nER  - \n\nTY  - GEN\nTI  - Nepoznata vrsta\nAU  - Drugi, Autor\nER  - \n\nTY  - CHAP\nAU  - Autor, Treći\nTI  - Poglavlje bez urednika\nT2  - Zbornik\nER  - \n"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "imported": [],
+        "duplicates": [
+          {
+            "index": 0,
+            "of": "00000000-0000-4000-8000-00000000c0b1",
+            "by": "doi"
+          }
+        ],
+        "rejected": [
+          {
+            "index": 1,
+            "reason": "unsupported_type"
+          },
+          {
+            "index": 2,
+            "reason": "missing_field",
+            "field": "editors"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000002003"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000002004"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000002005"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "65537"
+      },
+      "rawBody": "{\"record\":"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000002006"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"record\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000002007"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000002008"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000002009"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"rec"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000200a"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000200b"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000200c"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000200d"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000000200e"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"record\":"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000200f"
+      }
+    }
+  },
+  {
+    "route": "student.work-sources.import.post",
+    "name": "unreadable-file",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "format": "bibtex",
+        "text": "@book{k, title = {nezatvoreno"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002010"
       }
     }
   },

@@ -9,6 +9,9 @@ import { WorkSourceRecord } from "../../../server/contracts/index.ts";
 import {
   documentWordCount,
   enabledCheckIdsFor,
+  EXPORT_FILE_NAMES,
+  planImport,
+  serializeBibliography,
   validateVersionedDocument,
 } from "../../../server/domain/index.ts";
 import type { Operations } from "../../contracts/index.ts";
@@ -478,6 +481,66 @@ export const STUDENT_HANDLERS: Handlers = {
       body: identified
         ? { sourceId: source.id, outcome: "has_identifier" as const }
         : { sourceId: source.id, outcome: "found" as const, matchedTitle: source.record.title },
+    };
+  },
+  // SRV-LIT-UVOZ: the same plan as the real route, kept in memory.
+  "student.work-sources.import.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const mine = state.workSources.filter(
+      (s) => s.assignmentId === assignment.id && s.studentId === account.id,
+    );
+    const plan = planImport({
+      format: body.format,
+      text: body.text,
+      today: now.toISOString().slice(0, 10),
+      existing: mine.map((s) => ({ id: s.id, doi: s.doi, title: s.record.title })),
+      newId: randomUUID,
+    });
+    if (!plan.ok) return { error: "invalid_input" };
+    const at = now.toISOString();
+    const imported = plan.added.map(({ record, entry }) => ({
+      id: record.id,
+      record,
+      doi: entry.doi,
+      isbn: entry.isbn,
+      undated: entry.undated,
+      requirement: null,
+      createdAt: at,
+      updatedAt: at,
+    }));
+    for (const source of imported) {
+      state.workSources.push({
+        ...source,
+        assignmentId: assignment.id,
+        studentId: account.id,
+      } as WorkSource);
+    }
+    return {
+      status: 200 as const,
+      body: {
+        imported: imported as never,
+        duplicates: plan.duplicates.map((d) => ({ ...d })) as never,
+        rejected: plan.rejected.map((r) => ({ ...r })) as never,
+      },
+    };
+  },
+  "student.work-sources.export.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const mine = state.workSources
+      .filter((s) => s.assignmentId === assignment.id && s.studentId === account.id)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    return {
+      status: 200 as const,
+      body: {
+        format: query.format,
+        fileName: EXPORT_FILE_NAMES[query.format],
+        count: mine.length,
+        text: serializeBibliography(query.format, mine as never),
+      },
     };
   },
   "student.work-sources.delete": ({ state, account, params }) => {
