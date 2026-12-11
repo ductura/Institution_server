@@ -141,7 +141,7 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         const hasTopic = topic.state === "approved";
         const topicTitle = hasTopic && text(topic.title, 512) ? topic.title : null;
         const abstract = hasTopic && typeof topic.summary === "string" ? topic.summary : "";
-        if (abstract.length > 1000) return MALFORMED;
+        if ([...abstract].length > 1000) return MALFORMED;
 
         const committees = await one(tx, COMMITTEE, documentId);
         const members: unknown = committees[0]?.members;

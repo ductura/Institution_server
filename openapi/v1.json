@@ -266956,7 +266956,7 @@
                           }
                         },
                         "description": {
-                          "maxLength": 1000,
+                          "maxLength": 2000,
                           "type": "string"
                         }
                       }

@@ -360,7 +360,7 @@ const RepositoryPackage = closed({
     title: PackageTitle,
     /** dc:creator: the name the institution holds for the student owner. */
     creator: PackageText,
-    /** dc:contributor (advisor): the mentor, null while the institution holds no name. */
+    /** dc:contributor (advisor): the mentor; null when the institution holds no name, and also when the mentorship has ended or the mentor's teacher role was revoked, because the student's own list no longer shows it. */
     advisor: Type.Union([PackageText, Type.Null()]),
     /** dc:contributor (committee): the chair first, then by user id; empty while none was named. */
     committee: Type.Array(
@@ -372,7 +372,7 @@ const RepositoryPackage = closed({
     ),
     /** dc:date: the date of the defense, or the moment the stage was set when none was kept. */
     date: Instant,
-    /** dc:type: the kind of thesis of the mentorship. */
+    /** dc:type: the kind of thesis of the mentorship; null for the same reasons as the advisor, or when it is not one of the four kinds. */
     type: Type.Union([WorkType, Type.Null()]),
     /** dc:publisher: the institution of the student. */
     publisher: PackageText,
@@ -380,8 +380,8 @@ const RepositoryPackage = closed({
     language: Type.Union([Type.String({ pattern: `^[a-z]{2,3}${END}` }), Type.Null()]),
     /** dc:subject: the keywords; empty while the application holds none. */
     subject: Type.Array(PackageText, { maxItems: 20 }),
-    /** dc:description: the abstract, the summary of the topic application; "" when none. */
-    description: Type.String({ maxLength: 1000 }),
+    /** dc:description: the abstract, the summary of the approved topic; "" when none. At most 1000 code points (the bound is 2000 because the validator counts UTF-16 units). */
+    description: Type.String({ maxLength: 2000 }),
   }),
   /**
    * The student's choice of licence or embargo; none can be written yet. A later

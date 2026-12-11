@@ -3,6 +3,8 @@
 // before the defense, 404 for another's work and for a work that is not a
 // thesis, the cookie and the id, the statements in order and every refusal as
 // the contract's. Every person and value is invented.
+import { createHash } from "node:crypto";
+
 import { Value } from "@sinclair/typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -65,7 +67,11 @@ afterEach(async () => {
 
 type Answer = object[] | Error;
 type Convert = (docx: Buffer, mode: "plain" | "archive") => Promise<Buffer>;
-async function serve(answers: Answer[], convert: Convert | null = async () => PDF) {
+async function serve(
+  answers: Answer[],
+  convert: Convert | null = async () => PDF,
+  verify?: Parameters<typeof createRepositoryPackageRoute>[2],
+) {
   const queue = [...answers];
   const spy = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
     const answer = queue.shift() ?? [];
@@ -87,7 +93,11 @@ async function serve(answers: Answer[], convert: Convert | null = async () => PD
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
     routes: [
-      createRepositoryPackageRoute(createRepositoryPackageReader(withActor), convert ?? undefined),
+      createRepositoryPackageRoute(
+        createRepositoryPackageReader(withActor),
+        convert ?? undefined,
+        verify,
+      ),
     ],
   });
   const url = (id = DOCUMENT) =>
@@ -274,4 +284,51 @@ it("is 503 for half a mentor name", async () => {
 it("is 503 for a PDF over the bound of the contract", async () => {
   const { url } = await serve(full, async () => Buffer.alloc(32 * 1024 * 1024 + 1, 0x41));
   expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
+});
+
+it("takes an abstract of 1000 code points outside the BMP and refuses one of 1001", async () => {
+  const ok = await serve([
+    DEFENDED,
+    OWNER,
+    [{ ...TOPIC[0], summary: "𝑥".repeat(1000) }],
+    COMMITTEE,
+    EXPORT,
+  ]);
+  const response = await get(ok.url());
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as { metadata: { description: string } };
+  expect([...body.metadata.description]).toHaveLength(1000);
+  expect(body.metadata.description.length).toBe(2000);
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const over = await serve([
+    DEFENDED,
+    OWNER,
+    [{ ...TOPIC[0], summary: "𝑥".repeat(1001) }],
+    COMMITTEE,
+    EXPORT,
+  ]);
+  expect(await problem(await get(over.url()))).toEqual([503, "unavailable"]);
+  quiet.mockRestore();
+});
+
+it("reports PDF/A and its report hash, and no gap pdfa, only when a verifier confirmed the bytes", async () => {
+  const candidate = Buffer.from(
+    "%PDF-1.7\n<pdfaid:part>2</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>\n%%EOF",
+  );
+  const report =
+    '<report><jobs><job><validationReport jobEndStatus="normal" profileName="PDF/A-2U validation profile" isCompliant="true"><details failedRules="0"/></validationReport></job></jobs></report>';
+  const sha = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
+  const { url } = await serve(
+    full,
+    async (_docx, mode) => (mode === "plain" ? PDF : candidate),
+    async (pdf) => ({ outputSha256: sha(pdf), xml: report }),
+  );
+  const body = (await (await get(url())).json()) as {
+    gaps: string[];
+    pdf: { format: string; reportHash: string; outputSha256: string; pdfBase64: string };
+  };
+  expect(body.pdf.format).toBe("pdfa-2u");
+  expect(body.pdf.reportHash).toBe(sha(report));
+  expect(body.pdf.outputSha256).toBe(sha(Buffer.from(body.pdf.pdfBase64, "base64")));
+  expect(body.gaps).toEqual(["keywords", "language", "licence"]);
 });
