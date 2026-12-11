@@ -126,6 +126,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
@@ -810,6 +811,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
   ["createSessionsLiveRoutesFor", () => createSessionsLiveRoutesFor(STAND_IN)],
   ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],
+  ["createActionLogRoutesFor", () => createActionLogRoutesFor(STAND_IN, STAND_IN)],
   [
     "createOpsStatusRouteFor",
     () => [
