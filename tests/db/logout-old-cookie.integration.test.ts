@@ -101,6 +101,7 @@ import {
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
   createCourseWeeklyPlanRoutesFor,
+  createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
@@ -682,6 +683,13 @@ const SESSION_ROUTES = {
   "notifications.work-events.list.get": {
     method: "GET",
     path: "/api/v1/notifications/work-events",
+    body: () => undefined,
+    live: 200,
+  },
+  // NF-N-OBJAVA-SRV: the student's list of announcement notices.
+  "notifications.course-announcements.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/course-announcements",
     body: () => undefined,
     live: 200,
   },
@@ -2265,6 +2273,26 @@ const SESSION_ROUTES = {
   "teacher.course-week-materials.delete": {
     method: "DELETE",
     path: `/api/v1/teacher/courses/${randomUUID()}/weekly-plan/materials/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  // NF-N-OBJAVA-SRV: a live session that is no teacher or student of such a course gets 404 and
+  // posts nothing.
+  "teacher.course-announcements.post": {
+    method: "POST",
+    path: `/api/v1/teacher/courses/${randomUUID()}/announcements`,
+    body: () => ({ title: "Promjena termina", body: "Izmišljena obavijest o novom terminu." }),
+    live: 404,
+  },
+  "teacher.course-announcements.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/announcements`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.course-announcements.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}/announcements`,
     body: () => undefined,
     live: 404,
   },
@@ -3888,6 +3916,7 @@ const FACTORIES = [
   "createStudentCoursePageRouteFor",
   "createTeacherCoursePassingRulesRoutesFor",
   "createCourseWeeklyPlanRoutesFor",
+  "createCourseAnnouncementsRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
@@ -4107,6 +4136,7 @@ const MOUNTED = [
   createStudentCoursePageRouteFor(databases.main),
   ...createTeacherCoursePassingRulesRoutesFor(databases.main),
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
+  ...createCourseAnnouncementsRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
