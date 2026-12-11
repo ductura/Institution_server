@@ -265,6 +265,9 @@ import {
   metricsIntervalMs,
   metricsIntervalProblems,
   nonProductionAddressProblems,
+  originTypedBound,
+  originTypedBoundProblems,
+  originTypedBoundUnsetLine,
   testModeProblems,
 } from "./settings/index.ts";
 
@@ -313,6 +316,7 @@ const problems = [
   ...originProblems(process.env),
   ...cloudImportProblems(process.env),
   ...metricsIntervalProblems(process.env),
+  ...originTypedBoundProblems(process.env),
   ...errorReportProblems(process.env),
   ...institutionsProblems(),
   ...facultyRulesProblems(),
@@ -406,6 +410,9 @@ async function main(): Promise<void> {
       }),
     );
   }
+  // ED-NEMOGUC-UNOS-SRV: one line when the check of typed ranges is off.
+  const typedBoundUnset = originTypedBoundUnsetLine(process.env);
+  if (typedBoundUnset !== null) console.warn(typedBoundUnset);
   const { host, port } = listenAddress(process.env);
   const databases = createDatabases();
   // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's.
@@ -500,7 +507,8 @@ async function main(): Promise<void> {
       ...createTeacherWorkRoutesFor(databases.main),
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
-      ...createOriginCompositionRoutesFor(databases.main),
+      // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
+      ...createOriginCompositionRoutesFor(databases.main, originTypedBound(process.env)),
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
       ...createAiTransferRoutesFor(databases.main),
