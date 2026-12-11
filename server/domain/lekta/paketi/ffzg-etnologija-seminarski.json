@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-etnologija-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-etnologija-seminarski.json",
+      "sha256": "3a374ab4db813c1f19fc3f93c035eafd84f936f5b1602ab22d551d74415421f6"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+      "sha256": "241a79fcb1c0b27a1f291a37cdfb94348cc46e096010e9302767f3edade42683",
+      "sourceId": "ffzg-etnologija-upute-seminarski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-etnologija-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ffzg-etnologija-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se Times New Roman, veliĉina slova 12 toĉaka, prored 1,5 linija, obostrano poravnat tekstualni blok te paginirane stranice.",
+      "sourceId": "ffzg-etnologija-upute-seminarski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ffzg-etnologija-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se Times New Roman, veliĉina slova 12 toĉaka, prored 1,5 linija, obostrano poravnat tekstualni blok te paginirane stranice.",
+      "sourceId": "ffzg-etnologija-upute-seminarski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ffzg-etnologija-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se Times New Roman, veliĉina slova 12 toĉaka, prored 1,5 linija, obostrano poravnat tekstualni blok te paginirane stranice.",
+      "sourceId": "ffzg-etnologija-upute-seminarski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ffzg-etnologija-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristi se Times New Roman, veliĉina slova 12 toĉaka, prored 1,5 linija, obostrano poravnat tekstualni blok te paginirane stranice.",
+      "sourceId": "ffzg-etnologija-upute-seminarski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Način citiranja (Chicago, autor-godina)",
+      "vrijednost": "chicago-author",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ffzg-etnologija-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Način citiranja (Chicago, autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ostalo navoditi prema The Chicago Manual of Style (author-date style, reference list entry).",
+      "sourceId": "ffzg-etnologija-upute-seminarski",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    }
+  ]
+}

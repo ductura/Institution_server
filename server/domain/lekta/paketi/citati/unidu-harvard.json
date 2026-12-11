@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/unidu-harvard.json",
+      "sha256": "b0c183cff87b8a7be5c9e70da31bb61b1b658801a982a25906975d2ee39c85d8"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "unidu-harvard",
+  "fakultet": "unidu",
+  "stil": "harvard",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Harvard (službene upute Odjela za komunikologiju, unidu)",
+  "sourceId": "unidu-komunikologija-upute-2025",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/unidu-harvard.json"
+}

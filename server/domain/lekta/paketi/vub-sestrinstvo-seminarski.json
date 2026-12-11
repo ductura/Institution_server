@@ -1,0 +1,190 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vub",
+  "profil": "vub-sestrinstvo-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vub/drafts/vub-sestrinstvo-seminarski.json",
+      "sha256": "186c9c83aa07ba7241261600cbfbb248c1eb0e2462ef714142412e4cc01bdd9b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+      "sha256": "153ebd3a4ca91368779de04f2c583c0facb08ef141c4f25587aef3ecfb517def",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vub-sestrinstvo-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, 1. Opce upute"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm)",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, 1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, 1. Opce upute"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Pri pisanju koristiti font Times New Roman (12 pt).",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, 1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, 1. Opce upute"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Pri pisanju koristiti font Times New Roman (12 pt).",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, 1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, 1. Opce upute"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Poravnanje treba biti obostrano, prored 1,5.",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, 1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, 1. Opce upute"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Poravnanje treba biti obostrano, prored 1,5.",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, 1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, 1. Opce upute"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice je potrebno numerirati",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, 1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 2000,
+        "max": 3500
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "2. Opce upute"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Preporučljiv opseg seminarskog rada je od 2000 do 3500 riječi.",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "2. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Nacin citiranja",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Citiranje i navodjenje literature"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Nacin citiranja",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Literatura se navodi Vancouverskim stilom citiranja",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Citiranje i navodjenje literature",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/biotech.json",
+      "sha256": "4f08477b509afbde28a17619d7c3209b71b79de0ba1d06b02a57e803e8a2f377"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "biotech",
+  "fakultet": "biotech",
+  "stil": "biotech",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Vancouver numeričko (službene upute Odjela za biotehnologiju)",
+  "sourceId": "biotech-upute-radovi",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "plain-compact",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": null
+  },
+  "uTekstu": {
+    "nacin": "paren-number"
+  },
+  "numeriranje": {
+    "referenceMarker": "({n})"
+  },
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}. {title}. {container} {year}; {volume}: {pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}. {title}. {place}: {publisher}; {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}. {title}. U: {editor}, ur. {container}. {place}: {publisher}; {year}[[. str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}. {title}.[[ {container}.]] Dostupno na: {url} (pristupljeno {accessed}).",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}. {title} (diplomski rad). {place}: {institution}; {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/biotech.json"
+}

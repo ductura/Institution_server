@@ -1,0 +1,95 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "ffrz-final",
+  "fakultet": "ffrz",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet filozofije i religijskih znanosti: bakalaureatski (zavrsni) rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.ffrz.unizg.hr/wp-content/uploads/2021/12/Upute-za-formalno-oblikovanje-bakalaureatskog-rada.pdf",
+  "sourcePage": 3,
+  "margineCm": {
+    "top": 3,
+    "right": 3,
+    "bottom": 3,
+    "left": 3
+  },
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 17,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U ZAGREBU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 17,
+      "uppercase": true,
+      "fixedText": "FAKULTET FILOZOFIJE I RELIGIJSKIH ZNANOSTI"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 25,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "BAKALAUREATSKI RAD"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Zagreb, godina."
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+      "sha256": "4e0e81a72bdadd5bb0e216c423e3183f98c1b3c7b1fed921f85ed84d669786ea",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021"
+    }
+  ],
+  "lokator": "ffrz-final"
+}

@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-matematika-graduate",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pmf-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf-matematika-graduate.json",
+      "sha256": "93db8c7d00c458601b38d6d3dd1a66355259be59b4ce386727ee58f1099bd565"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+      "sha256": "d3109c012d242807de80c829ce2242a4e99a4bbdb82d3c6ba1caf06c66f96f6a",
+      "sourceId": "pmf-math-upute-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-matematika-graduate--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut racunalnim pisacem na papiru formata A4",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-matematika-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti otisnut fontom velicine 12pt s proredom od 15pt.",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-matematika-graduate--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada, I. Osnovne cjeline diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad treba sadrzavati sljedee cjeline: sadrzaj, uvod, glavni dio, literaturu, sazetak, summary i zivotopis, navedenim redoslijedom.",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, I. Osnovne cjeline diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-matematika-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (15pt)",
+      "vrijednost": 15,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (15pt)",
+      "category": "format",
+      "quote": "Rad treba biti otisnut fontom velicine 12pt s proredom od 15pt.",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+    },
+    {
+      "id": "pmf-matematika-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine (jednostrani tisak)",
+      "vrijednost": {
+        "top": 3.5,
+        "bottom": 3.8,
+        "left": 3.5,
+        "right": 2.3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine (jednostrani tisak)",
+      "category": "format",
+      "quote": "lijeva 35 mm, desna 23 mm, gornja 35 mm i donja 38 mm.",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+    },
+    {
+      "id": "pmf-matematika-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numericki, uglate zagrade)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numericki, uglate zagrade)",
+      "category": "citation",
+      "quote": "Na literaturu se poziva stavljanjem rednog broja reference unutar uglatih zagrada",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
+    },
+    {
+      "id": "pmf-matematika-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Osnovne cjeline diplomskog rada",
+      "vrijednost": [
+        "sadrzaj",
+        "uvod",
+        "glavni dio",
+        "literatura",
+        "sazetak",
+        "summary",
+        "zivotopis"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1: Upute za izradu diplomskog rada, I. Osnovne cjeline diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Osnovne cjeline diplomskog rada",
+      "category": "structure",
+      "quote": "Diplomski rad treba sadrzavati sljedee cjeline: sadrzaj, uvod, glavni dio, literaturu, sazetak, summary i zivotopis, navedenim redoslijedom.",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, I. Osnovne cjeline diplomskog rada"
+    }
+  ]
+}

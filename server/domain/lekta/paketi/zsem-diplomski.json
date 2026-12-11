@@ -1,0 +1,141 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "zsem",
+  "profil": "zsem-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "zsem-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/zsem/drafts/zsem-diplomski.json",
+      "sha256": "1296360bb8c50b202a29cb948d94a599ec933bf52b33440dd44f592120814ad2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+      "sha256": "14cbc4cdbbffae19d900bb8cc806a69bb20c8615b005b9e29ec040554108e7f0",
+      "sourceId": "zsem-pravilnik-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "zsem-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Clanak 28. (Tehnicko uredenje rada)"
+      },
+      "ruleId": "zsem-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tehnicko ureenje rada. Pismo: Times New Roman. Font: 12. Poravnanje teksta: obostrano. Razmak izmeu redova: 1,5.",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Clanak 28. (Tehnicko uredenje rada)",
+      "scored": true
+    },
+    {
+      "id": "zsem-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Clanak 28. (Tehnicko uredenje rada)"
+      },
+      "ruleId": "zsem-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tehnicko ureenje rada. Pismo: Times New Roman. Font: 12. Poravnanje teksta: obostrano. Razmak izmeu redova: 1,5.",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Clanak 28. (Tehnicko uredenje rada)",
+      "scored": true
+    },
+    {
+      "id": "zsem-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Clanak 28. (Tehnicko uredenje rada)"
+      },
+      "ruleId": "zsem-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tehničko uređenje rada Pismo: Times New Roman Font: 12 Poravnanje teksta: obostrano Uvlaka za prvi redak odlomka (pasusa): 1,27 cm Razmak između redova: 1,5",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Clanak 28. (Tehnicko uredenje rada)",
+      "scored": true
+    },
+    {
+      "id": "zsem-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Clanak 28. (Tehnicko uredenje rada)"
+      },
+      "ruleId": "zsem-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tehnicko ureenje rada. Pismo: Times New Roman. Font: 12. Poravnanje teksta: obostrano. Razmak izmeu redova: 1,5.",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Clanak 28. (Tehnicko uredenje rada)",
+      "scored": true
+    },
+    {
+      "id": "zsem-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "numberRequired": true,
+        "romanLevelOneAllowed": false,
+        "maxLevel": 3,
+        "trailingDot": true,
+        "levels": {
+          "1": {
+            "uppercase": true
+          },
+          "2": {
+            "uppercase": true
+          },
+          "3": {}
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Clanak 28. (Tehnicko uredenje rada)"
+      },
+      "ruleId": "zsem-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Naslovi poglavlja i potpoglavlja moraju biti kratki i jasni, te redom numerirani arapskim brojevima, najvise do tri (3) razine, ali ne vise od toga (Primjer 1., 1.1., 1.1.1.).",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Clanak 28. (Tehnicko uredenje rada)",
+      "scored": true
+    }
+  ]
+}

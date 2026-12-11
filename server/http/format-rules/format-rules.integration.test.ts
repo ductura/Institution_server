@@ -170,6 +170,8 @@ it("fills font, size and spacing from the verified rules of the institution's pa
       profileId: PROFILE,
       packageVersion: "3.2.1",
       citationStyle: null,
+      titlePageTemplateId: null,
+      declarationId: null,
       rules: INVENTED.pravila.map((r) => ({
         ruleId: r.ruleId,
         label: r.label,

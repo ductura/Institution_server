@@ -1,0 +1,100 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "agr-doctoral",
+  "fakultet": "agr",
+  "razina": "doctoral",
+  "vrstaRada": "doktorski",
+  "naziv": "Agronomski fakultet: doktorski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.agr.unizg.hr/upload/nastava/dr_08_upute_za_oblikovanje_doktorskog_rada_20260512.pdf",
+  "sourcePage": 5,
+  "margineCm": {
+    "top": 3,
+    "right": 3,
+    "bottom": 3,
+    "left": 3
+  },
+  "zadaniFont": "Arial",
+  "polja": [
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Arial",
+      "sizePt": 16,
+      "uppercase": true,
+      "label": "Naziv sastavnice"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Arial",
+      "sizePt": 16,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Arial",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Arial",
+      "sizePt": 16,
+      "uppercase": true,
+      "fixedText": "DOKTORSKI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Arial",
+      "sizePt": 16,
+      "label": "Mentor(i):"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 5,
+      "align": "center",
+      "font": "Arial",
+      "sizePt": 14,
+      "label": "Zagreb, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
+      "sha256": "7d88702516094d932f4eac67a91bf49d8119c214cc6aa56f03954b4e9bcd0f4c",
+      "sourceId": "agr-upute-doktorski-2026"
+    }
+  ],
+  "lokator": "agr-doctoral"
+}

@@ -1,0 +1,248 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffpu",
+  "profil": "ffpu-zavrsni",
+  "statusProfila": "potvrdeno",
+  "naslovnicaId": "ffpu",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffpu/drafts/ffpu-zavrsni.json",
+      "sha256": "ba8b686c45d54c68269cbb7d5857dcaff2cb981fb62cf09bef2c2eaa37d7903c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+      "sha256": "196ba803ff4e8cd9c0f95e7265c2a056b0ac1f52a51c7044df0ca49a48468da3",
+      "sourceId": "unipu-zavrsni-izmjene-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffpu-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova u bilješkama",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova u bilješkama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored u bilješkama",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored u bilješkama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    },
+    {
+      "id": "ffpu-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["Sadržaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "obrada",
+          "label": "Obrada teme",
+          "terms": ["Obrada teme", "Razrada"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["Zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Popis literature",
+          "terms": ["Literatura", "Popis literature"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["Sažetak"]
+        },
+        {
+          "key": "kljucne",
+          "label": "Ključne riječi",
+          "terms": ["Ključne riječi"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
+      },
+      "ruleId": "ffpu-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad treba biti napisan u digitalnom obliku u formatu A4; vrsta slova: Arial; veličina slova teksta 12; podrubne bilješke 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm, a sastoji se od: - prve ili vanjske naslovne stranice (prilog 1 Pravilnika) - druge ili unutarnje naslovne stranice (prilog 1 Pravilnika) - potpisane izjave o akademskoj čestitosti - potpisane izjave o korištenju autorskog djela - sadržaja - uvoda - obrade teme - zaključka - popisa literature i drugih izvora podataka koji su upotrijebljeni u izradi završnog rada - priloga (ako postoje) - sažetka na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku - ključne riječi na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "unipu-zavrsni-izmjene-2021",
+      "sourcePage": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "grafos",
+  "profil": "grafos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "grafos",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/grafos/drafts/grafos-diplomski.json",
+      "sha256": "4b3fcfbcb795cac2f2c260cda7ec9e93ddf7ee6fbc58bd07e9b8d5681aa74f33"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+      "sha256": "6916e4f1620c6187e79db4a06c9ba23d49fa35e330481e26bbe94282fdf307b3",
+      "sourceId": "grafos-smjernice-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "grafos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "t. 3.1 Oblikovanje teksta"
+      },
+      "ruleId": "grafos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst rada mora biti oblikovan na sljedeći način: rad se ispisuje jednostrano na papiru formata A4 (210x297 mm), naslovi i podnaslovi trebaju biti 14 ili 16 pt, podebljano (bold), poravnati uz lijevi rub, veličina slova u tekstu (font size) treba biti 12 pt, vrsta slova (font) može biti Times New Roman, Arial ili Arial Narrow, poravnanje teksta treba biti obostrano (justify), prored (line spacing) treba biti 1,5, margine teksta moraju biti: lijeva i gornja 25 mm, desna i donja 20 mm.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "t. 3.1 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman", "Arial", "Arial Narrow"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "t. 3.1"
+      },
+      "ruleId": "grafos-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "permission",
+      "quote": "Tekst rada mora biti oblikovan na sljedeći način: rad se ispisuje jednostrano na papiru formata A4 (210x297 mm), naslovi i podnaslovi trebaju biti 14 ili 16 pt, podebljano (bold), poravnati uz lijevi rub, veličina slova u tekstu (font size) treba biti 12 pt, vrsta slova (font) može biti Times New Roman, Arial ili Arial Narrow, poravnanje teksta treba biti obostrano (justify), prored (line spacing) treba biti 1,5, margine teksta moraju biti: lijeva i gornja 25 mm, desna i donja 20 mm.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "t. 3.1",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "t. 3.1"
+      },
+      "ruleId": "grafos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst rada mora biti oblikovan na sljedeći način: rad se ispisuje jednostrano na papiru formata A4 (210x297 mm), naslovi i podnaslovi trebaju biti 14 ili 16 pt, podebljano (bold), poravnati uz lijevi rub, veličina slova u tekstu (font size) treba biti 12 pt, vrsta slova (font) može biti Times New Roman, Arial ili Arial Narrow, poravnanje teksta treba biti obostrano (justify), prored (line spacing) treba biti 1,5, margine teksta moraju biti: lijeva i gornja 25 mm, desna i donja 20 mm.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "t. 3.1",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "t. 3.1"
+      },
+      "ruleId": "grafos-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst rada mora biti oblikovan na sljedeći način: rad se ispisuje jednostrano na papiru formata A4 (210x297 mm), naslovi i podnaslovi trebaju biti 14 ili 16 pt, podebljano (bold), poravnati uz lijevi rub, veličina slova u tekstu (font size) treba biti 12 pt, vrsta slova (font) može biti Times New Roman, Arial ili Arial Narrow, poravnanje teksta treba biti obostrano (justify), prored (line spacing) treba biti 1,5, margine teksta moraju biti: lijeva i gornja 25 mm, desna i donja 20 mm.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "t. 3.1",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "t. 3.1"
+      },
+      "ruleId": "grafos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst rada mora biti oblikovan na sljedeći način: rad se ispisuje jednostrano na papiru formata A4 (210x297 mm), naslovi i podnaslovi trebaju biti 14 ili 16 pt, podebljano (bold), poravnati uz lijevi rub, veličina slova u tekstu (font size) treba biti 12 pt, vrsta slova (font) može biti Times New Roman, Arial ili Arial Narrow, poravnanje teksta treba biti obostrano (justify), prored (line spacing) treba biti 1,5, margine teksta moraju biti: lijeva i gornja 25 mm, desna i donja 20 mm.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "t. 3.1",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "t. 3.1"
+      },
+      "ruleId": "grafos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst rada mora biti oblikovan na sljedeći način: rad se ispisuje jednostrano na papiru formata A4 (210x297 mm), naslovi i podnaslovi trebaju biti 14 ili 16 pt, podebljano (bold), poravnati uz lijevi rub, veličina slova u tekstu (font size) treba biti 12 pt, vrsta slova (font) može biti Times New Roman, Arial ili Arial Narrow, poravnanje teksta treba biti obostrano (justify), prored (line spacing) treba biti 1,5, margine teksta moraju biti: lijeva i gornja 25 mm, desna i donja 20 mm.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "t. 3.1",
+      "scored": true
+    }
+  ]
+}

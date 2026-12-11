@@ -1,0 +1,195 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ftrr",
+  "profil": "ftrr-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "ftrr-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ftrr/drafts/ftrr-seminarski.json",
+      "sha256": "9569820239de3b0375c06372a4577d51fe3cd8487521930f7b7de34cbec76bf9"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+      "sha256": "968a21f3de4d26f686b035219ce55a7f894bc39fad5475c6b3eb2c59bd65a370",
+      "sourceId": "ftrr-pravilnik-seminarski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ftrr-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "ftrr-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Seminarski rad piše se na računalu na papiru formata A4.",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "ftrr-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova Times New Roman 12 pt i prored 1.5,",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "ftrr-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova Times New Roman 12 pt i prored 1.5,",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "ftrr-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova Times New Roman 12 pt i prored 1.5,",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "ftrr-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "koristiti standardne margine (gore, dolje, lijevo, desno po 25 mm),",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 8,
+        "max": 12
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "ftrr-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Rad bez priloga bi trebao sadržavati od 8-12 stranica od Uvoda do Zaključka.",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ftrr-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "te je potrebno koristiti automatsku izradu sadržaja (kazala).",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Nacin citiranja",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "ftrr-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Nacin citiranja",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "obvezno navodi izvor korištene literature harvardskim načinom citiranja.",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    }
+  ]
+}

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "agr-doktorski",
   "profil": "agr-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "agr-doctoral",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/agr-doktorski/drafts/agr-doktorski.json",
       "sha256": "ce3d86b5a17a03ae6ecca9e003b733247d73bc2351054d4e6cd333e73b0b8a90"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",

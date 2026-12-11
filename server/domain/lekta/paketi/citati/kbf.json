@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/kbf.json",
+      "sha256": "336cf2b0e312525e9840bda077effd31cce5ed5c061c2d567d9403ef1d154ee2"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "kbf",
+  "fakultet": "kbf",
+  "stil": "kbf-fusnote",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Fusnotni stil Bogoslovske smotre (službene upute KBF)",
+  "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "given-first",
+    "initials": "none",
+    "separator": " � ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "note-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, u: {editor} (ur.), {container}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {title}, u: {container}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}, {title}[[ ({year})]], u: {url} ({accessed}).",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "place", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, u: {container}[[, br. {issue}]][[, {year}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/kbf.json"
+}

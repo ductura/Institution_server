@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "kbf-official",
+  "fakultet": "kbf",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["kbf-upute-zavrsni-diplomski-2017"],
+  "sourcePage": 16,
+  "tekst": "Izjava o autorstvu rada SVEUČILIŠTE U ZAGREBU KATOLIČKI BOGOSLOVNI FAKULTET Prilog 5 IZJAVA O AUTORSTVU ZAVRŠNOGA/DIPLOMSKOGA RADA (izaberite odgovarajuću riječ s obzirom na vrstu svojega rada) Izjavljujem da je moj završni/diplomski rad ___________________________________________ (napišite naslov svojega rada) izvorni rezultat mojeg rada te da su svi korišteni izvori, kako objavljeni tako i neobjavljeni, primjereno citirani ili parafrazirani te navedeni u popisu literature na kraju rada. U Zagrebu, ________________________ (datum i godina) ______________________________________ (vlastoručni potpis studenta/studentice)",
+  "lokator": "kbf-official"
+}

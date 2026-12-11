@@ -1,0 +1,164 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-zdravstvo-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-zdravstvo-zavrsni.json",
+      "sha256": "9de1dd398ee1b7edeb871772dcd741c38c101440da182e277c1ea2478a903392"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+      "sha256": "8daaa26933e050582a2253681f943a9caf765cd12760de91ebd283b84097d3c7",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-zdravstvo-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Clanak 8 + Prilog 4"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad, bez priloga, treba sadrzavati najmanje 16 kartica ispisanih fontom Times New Roman 12 Pt. Zavrsni rad treba biti oblikovan prema uputama u Prilogu 4: format papira je A4.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Clanak 8 + Prilog 4",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Clanak 8 + Prilog 4"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad, bez priloga, treba sadrzavati najmanje 16 kartica ispisanih fontom Times New Roman 12 Pt. Zavrsni rad treba biti oblikovan prema uputama u Prilogu 4: format papira je A4.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Clanak 8 + Prilog 4",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Clanak 8 + Prilog 4"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad, bez priloga, treba sadrzavati najmanje 16 kartica ispisanih fontom Times New Roman 12 Pt. Zavrsni rad treba biti oblikovan prema uputama u Prilogu 4: format papira je A4.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Clanak 8 + Prilog 4",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature (Vancouver, brojcano po redoslijedu navodjenja)",
+      "vrijednost": {
+        "sort": "appearance"
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "str. 13 (Prilog 4, odjeljak Popis literature)"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature (Vancouver, brojcano po redoslijedu navodjenja)",
+      "category": "citation",
+      "quote": "Popis literature - sadržava jedino radove koji su navedeni u tekstu. Popis literature pisati s rednim brojem pod kojim se nalaze u tekstu. Naslove na engleskom jeziku, osim prve riječi, pisati malim početnim slovom.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "str. 13 (Prilog 4, odjeljak Popis literature)",
+      "scored": false
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Struktura zavrsnog rada (Prilog 4)",
+      "vrijednost": {
+        "order": ["originality-statement", "abbreviation-list", "summary-hr", "appendices"],
+        "labels": {
+          "originality-statement": "Izjava o akademskoj čestitosti",
+          "abbreviation-list": "Popis kratica i simbola",
+          "summary-hr": "Sažetak / Summary",
+          "appendices": "Prilozi"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "str. 13 (Prilog 4. Kako bi rad trebao tehnicki izgledati)"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Struktura zavrsnog rada (Prilog 4)",
+      "category": "structure",
+      "quote": "Naslovna stranica ( prva i druga) ... Izjava o akademskoj čestitosti ... Zahvala ... Popis kratica i simbola ... Sažetak / Summary na hrvatskom i na engleskom jeziku s naslovom i ključnim riječima ... Sadržaj ... Prilozi ... Kratki životopis studenta.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "str. 13 (Prilog 4. Kako bi rad trebao tehnicki izgledati)",
+      "scored": false
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Pozicija natpisa tablica i slika",
+      "vrijednost": {
+        "labels": {
+          "table": "Tablica",
+          "figure": "Slika"
+        },
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        },
+        "sourceRequired": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "str. 13 (Prilog 4. Kako bi rad trebao tehnicki izgledati)"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Pozicija natpisa tablica i slika",
+      "category": "format",
+      "quote": "Tablice- izraditi s rednim brojem i naslovom iznad tablice. Riječi u tablicama ne smiju se kratiti. ... Slike i crteže- izraditi s rednim brojem i naslovom te opisom ispod slike. Za reprodukcije slika i tablica iz drugih izvora naznačiti njihove autore.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "str. 13 (Prilog 4. Kako bi rad trebao tehnicki izgledati)",
+      "scored": false
+    }
+  ]
+}

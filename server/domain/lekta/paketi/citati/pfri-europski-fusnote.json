@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/pfri-europski-fusnote.json",
+      "sha256": "f59de0a4365ab39ed35784b9ee2aa72549e598125315827de36bf2cff944c936"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "pfri-europski-fusnote",
+  "fakultet": "pfri",
+  "stil": "europski-fusnote",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Europski fusnotni sustav (službene upute PFRI)",
+  "sourceId": "pfri-upute-zavrsni-2025",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "note-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}: {title}[[, {volume}]], {publisher}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}: {title}, u: {container}, {publisher}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "container", "publisher", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}: {title}, {container}[[, {volume}]][[, {issue}]], {year}[[, p. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "container", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors}: ]]{title}[[, {year}]], online: {url} ({accessed})",
+      "obaveznaPolja": ["title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}: {title}, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}[[, {issue}]], {year}.",
+      "obaveznaPolja": ["title", "container", "year"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/pfri-europski-fusnote.json"
+}

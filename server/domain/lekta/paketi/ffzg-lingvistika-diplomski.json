@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-lingvistika-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffzg-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-lingvistika-diplomski.json",
       "sha256": "227a50e60fa165c9fefb1800a72c3e24e38262d4d381d9da8525f6209a9d3f22"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-lingvistika-diplomski-2024.pdf",

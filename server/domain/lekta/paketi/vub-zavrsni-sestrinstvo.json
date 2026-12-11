@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vub",
+  "profil": "vub-zavrsni-sestrinstvo",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vub-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vub/drafts/vub-zavrsni-sestrinstvo.json",
+      "sha256": "74f4264ed741ee21c9c77f993379f2d3ccad316fe640d07b2b65b5e179f2c9a2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+      "sha256": "8a7313e1f4aada0b0c5d567c6408187fb4c2c117f71e037a344fc80deb9ff559",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vub-zavrsni-sestrinstvo--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-sestrinstvo--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-sestrinstvo--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-sestrinstvo--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-sestrinstvo--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-sestrinstvo--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3cm za uvez)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3cm za uvez)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-sestrinstvo--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-sestrinstvo--reference-count",
+      "podrucje": "references",
+      "opis": "Najmanji broj izvora literature (20)",
+      "vrijednost": 20,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "lokator": "Upute, opce + Cl.11"
+      },
+      "ruleId": "vub-zavrsni-sestrinstvo--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora literature (20)",
+      "category": "references",
+      "modality": "obligation",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm. Literatura se navodi Vancouverskim stilom citiranja. Svi zavrsni radovi moraju imati barem 20 referencija iz kvalitetne akademske literature.",
+      "sourceId": "vub-sestrinstvo-upute-zavrsni",
+      "sourcePage": "Upute, opce + Cl.11",
+      "scored": true
+    }
+  ]
+}

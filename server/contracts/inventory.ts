@@ -712,6 +712,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7177488643",
   },
+  // NF-A-IZVJESCE-DEKANAT-SRV: counts per group for the dean's office, JSON and CSV, read only.
+  "app/api/institution/thesis-overview/report/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7605997169",
+  },
+  "app/api/institution/thesis-overview/report/csv/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7605997169",
+  },
   "app/api/works/[documentId]/assistant-match/explanation/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7092390512",
@@ -1502,6 +1511,17 @@ export const SERVER_SOURCES: Readonly<
   "app/api/cloud-imports/[provider]/disconnect/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7261317666",
+  },
+  // PROC-DRIVE-SRV (Ustav C-14 izvor 2; Ductus#2064 c.7589215915): the chosen versions of one cloud file become milestone versions; Ductus has no such route.
+  "app/api/works/[documentId]/cloud-imports/[provider]/milestones/[milestoneId]/versions/route.ts":
+    {
+      methods: ["POST"],
+      source: "danielrisavi77-create/Ductus#2064:issuecomment-7589215915",
+    },
+  // PROC-DRIVE-SRV (Ductus#2064 c.7589215915): the provider and its time beside an imported milestone version; Ductus has no such route.
+  "app/api/works/[documentId]/milestone-versions/[versionId]/cloud-source/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7589215915",
   },
   "app/api/student/assignments/[assignmentId]/attachments/route.ts": {
     methods: ["POST"],

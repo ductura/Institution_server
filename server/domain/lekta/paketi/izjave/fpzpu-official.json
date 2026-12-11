@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "fpzpu-official",
+  "fakultet": "fpzpu",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["fpzpu-pravilnik-zavrsni-2019-procisceni"],
+  "sourcePage": 7,
+  "tekst": "IZJAVA O AKADEMSKOJ ČESTITOSTI Ja, dolje potpisani _________________________, kandidat za prvostupnika ______________________________________________ovime izjavljujem da je ovaj Završni rad rezultat isključivo mojega vlastitog rada, da se temelji na mojim istraživanjima te da se oslanja na objavljenu literaturu kao što to pokazuju korištene bilješke i bibliografija. Izjavljujem da niti jedan dio Završnog rada nije napisan na nedozvoljen način, odnosno da je prepisan iz kojega necitiranog rada, te da ikoji dio rada krši bilo čija autorska prava. Izjavljujem, također, da nijedan dio rada nije iskorišten za koji drugi rad pri bilo kojoj drugoj visokoškolskoj, znanstvenoj ili radnoj ustanovi. Student ______________________ U Puli, _________, ________ godine",
+  "lokator": "fpzpu-official"
+}

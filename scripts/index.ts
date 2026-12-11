@@ -16,6 +16,7 @@ export {
   buildPackage,
   draftEntries,
   findSource,
+  linkedId,
   sha256Of,
   status as lektaStatus,
 } from "./lekta-izvadak.ts";

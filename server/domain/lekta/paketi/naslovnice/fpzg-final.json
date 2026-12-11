@@ -1,0 +1,97 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fpzg-final",
+  "fakultet": "fpzg",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Fakultet političkih znanosti: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "derived",
+  "polja": [
+    {
+      "role": "university",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "confidence": 1
+    },
+    {
+      "role": "faculty",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "confidence": 1
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "confidence": 1
+    },
+    {
+      "role": "title",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Times New Roman",
+      "uppercase": true,
+      "confidence": 0.67
+    },
+    {
+      "role": "worktype",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "confidence": 0.67
+    },
+    {
+      "role": "mentor",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 2,
+      "align": "right",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "confidence": 1
+    },
+    {
+      "role": "author",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 2,
+      "align": "right",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "confidence": 1
+    },
+    {
+      "role": "placeyear",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "confidence": 0.67
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    }
+  ],
+  "lokator": "fpzg-final"
+}

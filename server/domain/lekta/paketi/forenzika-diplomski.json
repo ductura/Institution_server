@@ -1,0 +1,264 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "forenzika",
+  "profil": "forenzika-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "forenzika-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/forenzika/drafts/forenzika-diplomski.json",
+      "sha256": "b49ebb7c30fff87be20c3bd6229673748fe84189bc60237e3b1bdbe5840ce4c4"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+      "sha256": "6eed97bb4df913d63e75e9875b112e634c8964554f6805012cde652ae1972841",
+      "sourceId": "forenzika-pravilnik-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "forenzika-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 9., st. 1 (str. 5)"
+      },
+      "ruleId": "forenzika-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisano djelo treba biti tiskano na papiru formata A4, s označenim stranicama na donjem (gornjem) desnom rubu teksta.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 9., st. 1 (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 9., st. 1 (str. 5)"
+      },
+      "ruleId": "forenzika-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pisano djelo treba biti tiskano na papiru formata A4, s označenim stranicama na donjem (gornjem) desnom rubu teksta.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 9., st. 1 (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 9., st. 3 (str. 5)"
+      },
+      "ruleId": "forenzika-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst se piše proredom od 1,5 reda, stilom Times New Roman i veličinom slova 12 pri čemu rubovi na obje strane, gore i dolje, moraju biti široki najmanje 2,5 cm, uz obostrano poravnavanje teksta.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 9., st. 3 (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 9., st. 3 (str. 5)"
+      },
+      "ruleId": "forenzika-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst se piše proredom od 1,5 reda, stilom Times New Roman i veličinom slova 12 pri čemu rubovi na obje strane, gore i dolje, moraju biti široki najmanje 2,5 cm, uz obostrano poravnavanje teksta.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 9., st. 3 (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 9., st. 3 (str. 5)"
+      },
+      "ruleId": "forenzika-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst se piše proredom od 1,5 reda, stilom Times New Roman i veličinom slova 12 pri čemu rubovi na obje strane, gore i dolje, moraju biti široki najmanje 2,5 cm, uz obostrano poravnavanje teksta.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 9., st. 3 (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "minimum": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 9., st. 3 (str. 5)"
+      },
+      "ruleId": "forenzika-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "rubovi na obje strane, gore i dolje, moraju biti široki najmanje 2,5 cm, uz obostrano poravnavanje teksta.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 9., st. 3 (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "cilj-rada",
+          "label": "Cilj rada",
+          "terms": ["cilj rada", "cilj"]
+        },
+        {
+          "key": "izvori-podataka-i-metode",
+          "label": "Izvori podataka i metode",
+          "terms": ["izvori podataka i metode", "materijali i metode", "metode"]
+        },
+        {
+          "key": "rezultati",
+          "label": "Rezultati",
+          "terms": ["rezultati"]
+        },
+        {
+          "key": "rasprava",
+          "label": "Rasprava",
+          "terms": ["rasprava", "diskusija"]
+        },
+        {
+          "key": "zakljucci",
+          "label": "Zaključci",
+          "terms": ["zaključci", "zaključak"]
+        },
+        {
+          "key": "sazetak-hr",
+          "label": "Sažetak na hrvatskom jeziku",
+          "terms": ["sažetak", "sažetak na hrvatskom"]
+        },
+        {
+          "key": "sazetak-en",
+          "label": "Sažetak na engleskom jeziku",
+          "terms": ["summary", "abstract", "sažetak na engleskom"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature", "reference"]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Životopis",
+          "terms": ["životopis", "curriculum vitae"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 8., st. 3 (str. 3)"
+      },
+      "ruleId": "forenzika-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Poglavlja diplomskog rada su: Uvod, Cilj rada, Izvori podataka i metode, Rezultati, Rasprava, Zaključci, Sažetak na hrvatskom jeziku, Sažetak na engleskom jeziku, Literatura i Životopis.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 8., st. 3 (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 8., st. 2 (str. 3)"
+      },
+      "ruleId": "forenzika-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "quote": "Preporučuje se da rad ima minimalno 30 stranica teksta.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 8., st. 2 (str. 3)",
+      "scored": false
+    },
+    {
+      "id": "forenzika-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": ["apa", "vancouver", "chicago"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 8., poglavlje g. Literatura (str. 4)"
+      },
+      "ruleId": "forenzika-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "Svaki rad treba imati 15 - 30 (pročitanih) referencija, koje je potrebno propisno citirati. S obzirom na interdisciplinarnost studijskog programa Forenzika moguće je rabiti jedan od sljedeća tri stila za navođenje literature: APA sustav citiranja, Vancouverski sustav citiranja ili Chicago sustav citiranja. Student u dogovoru s mentorom odabire odgovarajući stil te odabrani stil dosljedno primjenjuje.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 8., poglavlje g. Literatura (str. 4)",
+      "scored": false
+    }
+  ]
+}

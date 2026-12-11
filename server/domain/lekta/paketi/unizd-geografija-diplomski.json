@@ -1,0 +1,107 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-geografija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-geografija-diplomski.json",
+      "sha256": "6ce4b9946ef0ae0dfa92e49b4491821a545fd90185c197a0fbee87eb8ee21e39"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+      "sha256": "8435a47e0f77ff754c1c9c64b92414e00c29e62d80f751288753d30fd0861226",
+      "sourceId": "unizd-geografija-upute-2015"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-geografija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
+      },
+      "ruleId": "unizd-geografija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise jednostranicno na papiru formata A4. Kartica teksta je jedna stranica teksta ispisana na racunalu u Times New Romanu (CE) s velicinom slova 12 te proredom velicine 1.5.",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
+      },
+      "ruleId": "unizd-geografija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise jednostranicno na papiru formata A4. Kartica teksta je jedna stranica teksta ispisana na racunalu u Times New Romanu (CE) s velicinom slova 12 te proredom velicine 1.5.",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
+      },
+      "ruleId": "unizd-geografija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise jednostranicno na papiru formata A4. Kartica teksta je jedna stranica teksta ispisana na racunalu u Times New Romanu (CE) s velicinom slova 12 te proredom velicine 1.5.",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
+      },
+      "ruleId": "unizd-geografija-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise jednostranicno na papiru formata A4. Kartica teksta je jedna stranica teksta ispisana na racunalu u Times New Romanu (CE) s velicinom slova 12 te proredom velicine 1.5.",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\"",
+      "scored": true
+    }
+  ]
+}

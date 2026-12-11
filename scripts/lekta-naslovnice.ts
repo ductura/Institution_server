@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // SRV-LEKTA-SVI-4: one title-page (naslovnica) description per template of the
-// institutions whose unit id starts with r..z, from a read-only Lekta checkout at
+// institutions (default: unit id a..z; --od/--do narrow it), from a read-only Lekta checkout at
 // ONE pinned commit.
-//   node scripts/lekta-naslovnice.ts --lekta <dir> --commit <sha> [--od r] [--do z] [--out <dir>]
+//   node scripts/lekta-naslovnice.ts --lekta <dir> --commit <sha> [--od a] [--do z] [--out <dir>]
 // Reads data/title-pages/templates.json and writes
 // server/domain/lekta/paketi/naslovnice/<template id>.json. Only the field
 // descriptions (role, typography, order) go in; document text, quotes and notes
@@ -111,7 +111,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ),
   );
   mkdirSync(out, { recursive: true });
-  for (const t of inRange(readTemplates(lekta), arg("od", "r"), arg("do", "z"))) {
+  for (const t of inRange(readTemplates(lekta), arg("od", "a"), arg("do", "z"))) {
     const pkg = buildNaslovnica(lekta, commit, t);
     writeFileSync(join(out, `${t.id}.json`), `${JSON.stringify(pkg, null, 2)}\n`);
     console.log(`${t.id}: ${pkg.polja.length} fields`);

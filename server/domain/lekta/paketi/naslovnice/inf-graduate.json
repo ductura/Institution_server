@@ -1,0 +1,77 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "inf-graduate",
+  "fakultet": "inf",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Fakultet informatike i digitalnih tehnologija, Rijeka: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "derived",
+  "polja": [
+    {
+      "role": "university",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "confidence": 1
+    },
+    {
+      "role": "author",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 18,
+      "confidence": 1
+    },
+    {
+      "role": "title",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Arial",
+      "sizePt": 28,
+      "confidence": 1
+    },
+    {
+      "role": "worktype",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 18,
+      "confidence": 1
+    },
+    {
+      "role": "mentor",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 2,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "confidence": 1
+    },
+    {
+      "role": "placeyear",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "confidence": 1
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    }
+  ],
+  "lokator": "inf-graduate"
+}

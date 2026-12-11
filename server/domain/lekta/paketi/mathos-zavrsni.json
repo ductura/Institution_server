@@ -1,0 +1,173 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "mathos",
+  "profil": "mathos-zavrsni",
+  "statusProfila": "potvrdeno",
+  "naslovnicaId": "mathos",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mathos/drafts/mathos-zavrsni.json",
+      "sha256": "d5152dfcf535a0528ce1f9f6dc196ff7052ec0002f0cc7626ff6e2c93d08ea15"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+      "sha256": "587634d10fc5e9e54b5f1135297bf3a6f4a67d43373a159317d14d4f4fac8d7d",
+      "sourceId": "mathos-pravilnik-zavrsni-2026"
+    },
+    {
+      "datoteka": "data/sources/mathos/mathos-predlozak-zavrsni-2026.rar",
+      "sha256": "a853241d2b72cff22076a68405b4a4aef802d54d7eddfce309c0faf14eb34026",
+      "sourceId": "mathos-predlozak-zavrsni-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mathos-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
+      },
+      "ruleId": "mathos-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad sadrži sljedeće cjeline i to navedenim redoslijedom: Sadržaj [...] Uvod [...] Glavni dio rada [...] Literatura: korištenu literaturu treba navesti abecednim redom prema prezimenu prvog autora. [...] Sažetak [...] Ključne riječi [...] Engleski prijevod [...] Životopis",
+      "sourceId": "mathos-pravilnik-zavrsni-2026",
+      "sourcePage": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline",
+      "scored": true
+    },
+    {
+      "id": "mathos-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["Sadržaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "glavni",
+          "label": "Glavni dio rada",
+          "terms": ["Glavni dio"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["Literatura"]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["Sažetak"]
+        },
+        {
+          "key": "kljucne",
+          "label": "Ključne riječi",
+          "terms": ["Ključne riječi"]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Životopis",
+          "terms": ["Životopis"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
+      },
+      "ruleId": "mathos-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad sadrži sljedeće cjeline i to navedenim redoslijedom: Sadržaj [...] Uvod [...] Glavni dio rada [...] Literatura: korištenu literaturu treba navesti abecednim redom prema prezimenu prvog autora. [...] Sažetak [...] Ključne riječi [...] Engleski prijevod [...] Životopis",
+      "sourceId": "mathos-pravilnik-zavrsni-2026",
+      "sourcePage": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline",
+      "scored": true
+    },
+    {
+      "id": "mathos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-predlozak-zavrsni-2026.rar",
+        "lokator": "mathos.cls (Prilog 1)"
+      },
+      "ruleId": "mathos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "\\LoadClass[a4paper, twoside,openright]{report} ... \\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry} ... \\usepackage[fontsize=12pt]{scrextend}",
+      "sourceId": "mathos-predlozak-zavrsni-2026",
+      "sourcePage": "mathos.cls (Prilog 1)",
+      "scored": true
+    },
+    {
+      "id": "mathos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-predlozak-zavrsni-2026.rar",
+        "lokator": "mathos.cls (Prilog 1)"
+      },
+      "ruleId": "mathos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "\\LoadClass[a4paper, twoside,openright]{report} ... \\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry} ... \\usepackage[fontsize=12pt]{scrextend}",
+      "sourceId": "mathos-predlozak-zavrsni-2026",
+      "sourcePage": "mathos.cls (Prilog 1)",
+      "scored": true
+    },
+    {
+      "id": "mathos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-predlozak-zavrsni-2026.rar",
+        "lokator": "mathos.cls (Prilog 1)"
+      },
+      "ruleId": "mathos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "\\LoadClass[a4paper, twoside,openright]{report} ... \\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry} ... \\usepackage[fontsize=12pt]{scrextend}",
+      "sourceId": "mathos-predlozak-zavrsni-2026",
+      "sourcePage": "mathos.cls (Prilog 1)",
+      "scored": true
+    }
+  ]
+}

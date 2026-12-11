@@ -1,0 +1,77 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "adu",
+  "profil": "adu-kazalisna-rezija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "adu-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/adu/drafts/adu-kazalisna-rezija-diplomski.json",
+      "sha256": "e9682a42aa7c37fee70a9ba7163a0e402fadcfc4f716e269e2cbe58c0b794f4c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/adu/adu-pravilnik-krr-2023.pdf",
+      "sha256": "e6a27b0d4bb801c459f88ea8bc729e2843714ac9e5424368f22213493ec7d240",
+      "sourceId": "adu-pravilnik-krr-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "adu-kazalisna-rezija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog diplomskog rada (min. 25 kartica)",
+      "vrijednost": {
+        "min": 25
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-krr-2023.pdf",
+        "lokator": "PDF str. 10, cl. 9.3.1"
+      },
+      "ruleId": "adu-kazalisna-rezija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg pisanog diplomskog rada (min. 25 kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad treba imati minimalno 25 kartica. Kartica teksta sadrži 1500 znakova sa prazninama, što odgovara zbroju od minimalno 37500 znakova sa prazninama, ne računajući sadržaj, popis literature i priloge.",
+      "sourceId": "adu-pravilnik-krr-2023",
+      "sourcePage": "PDF str. 10, cl. 9.3.1",
+      "scored": true
+    },
+    {
+      "id": "adu-kazalisna-rezija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi pisanog diplomskog rada",
+      "vrijednost": [
+        "naslovni list",
+        "sadrzaj",
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "zivotopis",
+        "popis literature"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-krr-2023.pdf",
+        "lokator": "PDF str. 10, cl. 9.2"
+      },
+      "ruleId": "adu-kazalisna-rezija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi pisanog diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad treba sadržavati sljedeće dijelove:",
+      "sourceId": "adu-pravilnik-krr-2023",
+      "sourcePage": "PDF str. 10, cl. 9.2",
+      "scored": false
+    }
+  ]
+}

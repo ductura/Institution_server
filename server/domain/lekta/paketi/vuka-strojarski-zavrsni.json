@@ -1,0 +1,234 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuka",
+  "profil": "vuka-strojarski-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vuka-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuka/drafts/vuka-strojarski-zavrsni.json",
+      "sha256": "721eaff66ae8b40a3a410601630d99c057d2b0bc3008a8fd6cab79ed6c51a0e8"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+      "sha256": "d73de07034527be55b6b5c4a80422ed4d61844292ad0c4427d70474ae7fbf7f2",
+      "sourceId": "vuka-strojarski-upute-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuka-strojarski-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "predlozak korica, oznake 'Lijeva/Gornja/Donja/Desna margina'"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva margina 3.0 cm Gornja margina 3.0 cm ... Donja margina 3.0 cm Desna margina 3.0 cm",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "predlozak korica, oznake 'Lijeva/Gornja/Donja/Desna margina'",
+      "scored": false
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Arial", "Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font je ARIAL ili TNR veličine 12 koji se koristi za pisanje teksta.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font je ARIAL ili TNR veličine 12 koji se koristi za pisanje teksta.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored u radu: 1,5.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje teksta: obostrano.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4, a iznimno se pojedini prilozi mogu iz većeg formata presaviti na format A4.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obavezno je numeriranje stranica, koje počinje brojem 1 od stranice na kojoj je uvod.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje pocinje od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje pocinje od Uvoda",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obavezno je numeriranje stranica, koje počinje brojem 1 od stranice na kojoj je uvod.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (broj stranica)",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (broj stranica)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Preporučeni opseg rada: ne manje od 40 stranica za prijediplomski studij i ne manje od 50 stranica za diplomski studij.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "vuka-strojarski-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za citiranje literature u tekstu koriste se uglate zagrade i brojevi, na primjer: [1], [2].",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    }
+  ]
+}

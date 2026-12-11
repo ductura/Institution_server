@@ -1,0 +1,154 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fetpu",
+  "profil": "fetpu-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fetpu-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fetpu/drafts/fetpu-zavrsni.json",
+      "sha256": "b65ab309052f4d43c154653b4cc790a87978ccc18cd7c34e3382003a664167d5"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+      "sha256": "68059a4cab8cfba53cccd01711313b9bef9b12b90d228e90b0f2064728cc06b2",
+      "sourceId": "fet-naputak-radovi"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fetpu-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 25 str.)",
+      "vrijednost": {
+        "min": 25
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, opseg"
+      },
+      "ruleId": "fetpu-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 25 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog rada je minimalno 25 stranica.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, opseg",
+      "scored": true
+    }
+  ]
+}

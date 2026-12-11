@@ -1,0 +1,179 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "sois-ft",
+  "profil": "sois-ft-vojno-inzenjerstvo-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/sois-ft/drafts/sois-ft-vojno-inzenjerstvo-diplomski.json",
+      "sha256": "51fb3f3afcc250e4d79b45f31f80c71b3872d40e76773a641a910a34abd397e4"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+      "sha256": "613fad0e40a69395108cc1934c92707e6472543146e0abe132ff1ce1aaf8937d",
+      "sourceId": "sois-ft-upute-zavrsni-diplomski-2025"
+    },
+    {
+      "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+      "sha256": "04f0516d78c27cd15f2952e85bff8add691bcc3213ccec2b756f414b34a8da24",
+      "sourceId": "sois-ft-pravilnik-zavrsni-diplomski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "sois-ft-vojno-inzenjerstvo-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
+      },
+      "ruleId": "sois-ft-vojno-inzenjerstvo-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada treba biti A4. Zadani font koji se treba koristiti je Times New Roman, velicina 12 pt, prored 1,5 pri cemu tekst treba biti obostrano poravnat (\"justify\"). Margine rada trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "sois-ft-upute-zavrsni-diplomski-2025",
+      "sourcePage": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-inzenjerstvo-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
+      },
+      "ruleId": "sois-ft-vojno-inzenjerstvo-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada treba biti A4. Zadani font koji se treba koristiti je Times New Roman, velicina 12 pt, prored 1,5 pri cemu tekst treba biti obostrano poravnat (\"justify\"). Margine rada trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "sois-ft-upute-zavrsni-diplomski-2025",
+      "sourcePage": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-inzenjerstvo-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
+      },
+      "ruleId": "sois-ft-vojno-inzenjerstvo-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada treba biti A4. Zadani font koji se treba koristiti je Times New Roman, velicina 12 pt, prored 1,5 pri cemu tekst treba biti obostrano poravnat (\"justify\"). Margine rada trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "sois-ft-upute-zavrsni-diplomski-2025",
+      "sourcePage": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-inzenjerstvo-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
+      },
+      "ruleId": "sois-ft-vojno-inzenjerstvo-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada treba biti A4. Zadani font koji se treba koristiti je Times New Roman, velicina 12 pt, prored 1,5 pri cemu tekst treba biti obostrano poravnat (\"justify\"). Margine rada trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "sois-ft-upute-zavrsni-diplomski-2025",
+      "sourcePage": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-inzenjerstvo-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
+      },
+      "ruleId": "sois-ft-vojno-inzenjerstvo-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada treba biti A4. Zadani font koji se treba koristiti je Times New Roman, velicina 12 pt, prored 1,5 pri cemu tekst treba biti obostrano poravnat (\"justify\"). Margine rada trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "sois-ft-upute-zavrsni-diplomski-2025",
+      "sourcePage": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-inzenjerstvo-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
+      },
+      "ruleId": "sois-ft-vojno-inzenjerstvo-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada treba biti A4. Zadani font koji se treba koristiti je Times New Roman, velicina 12 pt, prored 1,5 pri cemu tekst treba biti obostrano poravnat (\"justify\"). Margine rada trebaju biti 2,5 cm sa svake strane.",
+      "sourceId": "sois-ft-upute-zavrsni-diplomski-2025",
+      "sourcePage": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-inzenjerstvo-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg (50 stranica)",
+      "vrijednost": {
+        "min": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "lokator": "Clanak 10(3)"
+      },
+      "ruleId": "sois-ft-vojno-inzenjerstvo-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Najmanji opseg (50 stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog rada (uključujući bilješke, grafičke priloge, literaturu i ostale elemente rada) treba biti najmanje 30 stranica, a opseg diplomskog rada (uključujući bilješke, grafičke priloge, literaturu i ostale elemente rada) najmanje 50 stranica.",
+      "sourceId": "sois-ft-pravilnik-zavrsni-diplomski-2025",
+      "sourcePage": "Clanak 10(3)",
+      "scored": true
+    }
+  ]
+}

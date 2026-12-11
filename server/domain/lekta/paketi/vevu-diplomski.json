@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vevu",
+  "profil": "vevu-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vevu-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vevu/drafts/vevu-diplomski.json",
+      "sha256": "737df0f9abbeb798fe44a58fda757d828e385f57388514d8ff684edf52e73d29"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+      "sha256": "8bc9008e9fcc705c1cbcb74a3608acbc4d3b36eab00d6a070819d0aa5f35d026",
+      "sourceId": "vevu-prilog4-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vevu-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Prilog 4, odjeljak \"OBRADA TEKSTA\""
+      },
+      "ruleId": "vevu-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvucen.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Prilog 4, odjeljak \"OBRADA TEKSTA\"",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Prilog 4, odjeljak \"OBRADA TEKSTA\""
+      },
+      "ruleId": "vevu-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvucen.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Prilog 4, odjeljak \"OBRADA TEKSTA\"",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Prilog 4, odjeljak \"OBRADA TEKSTA\""
+      },
+      "ruleId": "vevu-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvucen.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Prilog 4, odjeljak \"OBRADA TEKSTA\"",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Prilog 4, odjeljak \"OBRADA TEKSTA\""
+      },
+      "ruleId": "vevu-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Naslove poglavlja pisati velikim slovima veličina fonta 14 pt Bold, naslove potpoglavlja malim slovima 12 pt Bold, a običan tekst 12 pt. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvucen.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Prilog 4, odjeljak \"OBRADA TEKSTA\"",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Prilog 4, odjeljak \"OBRADA TEKSTA\""
+      },
+      "ruleId": "vevu-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvucen.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Prilog 4, odjeljak \"OBRADA TEKSTA\"",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Prilog 4, odjeljak \"OBRADA TEKSTA\""
+      },
+      "ruleId": "vevu-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvucen.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Prilog 4, odjeljak \"OBRADA TEKSTA\"",
+      "scored": true
+    }
+  ]
+}

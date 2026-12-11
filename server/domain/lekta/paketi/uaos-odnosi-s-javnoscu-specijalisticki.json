@@ -1,0 +1,50 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "uaos",
+  "profil": "uaos-odnosi-s-javnoscu-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/uaos/drafts/uaos-odnosi-s-javnoscu-specijalisticki.json",
+      "sha256": "72f42a62ca3bd0f0324e8406b945294e1361c6f0647240c837ec866e0109ad0d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/uaos/uaos-izvadak-specijalisticki-opr-2024.doc",
+      "sha256": "d4b7f0dc5adbafb27c14a2068364f9d4df3b6d8718e4af861c6ea41172a7988d",
+      "sourceId": "uaos-izvadak-specijalisticki-opr-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "uaos-odnosi-s-javnoscu-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 30,
+        "max": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-izvadak-specijalisticki-opr-2024.doc",
+        "lokator": "izvadak iz studijskog programa, odjeljak o zavrsnom specijalistickom radu (opseg pisanog dijela)"
+      },
+      "ruleId": "uaos-odnosi-s-javnoscu-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg pisanog dijela završnog specijalističkog rada je od 30 do 60 stranica teksta",
+      "sourceId": "uaos-izvadak-specijalisticki-opr-2024",
+      "sourcePage": "izvadak iz studijskog programa, odjeljak o zavrsnom specijalistickom radu (opseg pisanog dijela)",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffos-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-zavrsni.json",
+      "sha256": "32257a1fb220a4c2745b271525c44c4a2a406ce46affb928f9f516fe35e9619f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+      "sha256": "a90110ee6f7882e7f0cd75b60fb40a85365eb53a5029c2f4a3fe11d34deeffc3",
+      "sourceId": "ffos-pravilnik-radovi"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+      "sha256": "eeb985fe742f0ffff2e2e9a3421515737c09f79a63bcccf31206b097a56b327a",
+      "sourceId": "ffos-pravilnik-radovi-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "lokator": "Upute za zavrsni rad (dio II)"
+      },
+      "ruleId": "ffos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi",
+      "sourcePage": "Upute za zavrsni rad (dio II)",
+      "scored": false
+    },
+    {
+      "id": "ffos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "lokator": "Upute za zavrsni rad (dio II)"
+      },
+      "ruleId": "ffos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi",
+      "sourcePage": "Upute za zavrsni rad (dio II)",
+      "scored": false
+    },
+    {
+      "id": "ffos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "lokator": "Upute za zavrsni rad (dio II)"
+      },
+      "ruleId": "ffos-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi",
+      "sourcePage": "Upute za zavrsni rad (dio II)",
+      "scored": false
+    },
+    {
+      "id": "ffos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "lokator": "Upute za zavrsni rad (dio II)"
+      },
+      "ruleId": "ffos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi",
+      "sourcePage": "Upute za zavrsni rad (dio II)",
+      "scored": false
+    },
+    {
+      "id": "ffos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "lokator": "Upute za zavrsni rad (dio II)"
+      },
+      "ruleId": "ffos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi",
+      "sourcePage": "Upute za zavrsni rad (dio II)",
+      "scored": false
+    },
+    {
+      "id": "ffos-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (15-20 str.)",
+      "vrijednost": {
+        "min": 15,
+        "max": 20
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "lokator": "Upute za zavrsni rad"
+      },
+      "ruleId": "ffos-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (15-20 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad treba imati između 15 i 20 stranica ne računajući sažetak, sadržaj, popis literature i priloge.",
+      "sourceId": "ffos-pravilnik-radovi",
+      "sourcePage": "Upute za zavrsni rad",
+      "scored": false
+    },
+    {
+      "id": "ffos-zavrsni--paper-size-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
+      },
+      "ruleId": "ffos-zavrsni--paper-size-pravilnik-2025",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Veličina je stranice A4 (210 x 297 mm).",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-zavrsni--margins-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
+      },
+      "ruleId": "ffos-zavrsni--margins-pravilnik-2025",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-zavrsni--font-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
+      },
+      "ruleId": "ffos-zavrsni--font-pravilnik-2025",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati fontom Times New Roman, ili fontom Calibri, ili fontom Arial veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-zavrsni--font-size-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
+      },
+      "ruleId": "ffos-zavrsni--font-size-pravilnik-2025",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati fontom Times New Roman, ili fontom Calibri, ili fontom Arial veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-zavrsni--line-spacing-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
+      },
+      "ruleId": "ffos-zavrsni--line-spacing-pravilnik-2025",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati fontom Times New Roman, ili fontom Calibri, ili fontom Arial veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
+      "scored": true
+    }
+  ]
+}

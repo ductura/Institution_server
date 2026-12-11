@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/grf.json",
+      "sha256": "18d6677bfc0ee3a57989beaf969945bbab603c0feaa193530a43ff861460bea6"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "grf",
+  "fakultet": "grf",
+  "stil": "grf",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "GRF numerički stil (službene upute za završni rad)",
+  "sourceId": "grf-upute-zavrsni",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "given-first",
+    "initials": "dotted-compact",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {title},[[ {publisher},]] {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {title}, u {container}, ({editor}, ur.), {place}, {year}.[[ {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "container", "editor", "place", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {container}, {volume} ({year}), {pages}.",
+      "obaveznaPolja": ["authors", "container", "volume", "year", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors}, ]][[{title}, ]]{url}, {accessed}.",
+      "obaveznaPolja": ["url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {title}, diplomski rad, {institution}, {place}, {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "place", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}, {issue}.",
+      "obaveznaPolja": ["title", "container", "issue"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/grf.json"
+}

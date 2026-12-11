@@ -1,0 +1,235 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuv",
+  "profil": "vuv-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuv/drafts/vuv-seminarski.json",
+      "sha256": "8ac5c01dcbdc472649d26268a19f1b54f29eda6727b39098e9493189467fa05b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+      "sha256": "45c25ab80cef759e43a0d9c90329565a6c4b39443b82f921d151fa509ecd8cd7",
+      "sourceId": "vuv-upute-seminarski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuv-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta papira: standardni A4 papir",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: - 2,5 cm s gornje i donje strane - 2 cm s desne i 3 cm s lijeve strane",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: - 1,5 u glavnom dijelu teksta",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "1 u pozivnim bilješkama (fusnotama)",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta slova: Times New Roman",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font 12 u tekstu",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova fusnote",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova fusnote",
+      "category": "format",
+      "modality": "directive",
+      "quote": "font 10 u fusnotama (pozivnim bilješkama)",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "poravnanje reda (margine): obostrano",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuv-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "numeracija stranica: na desnoj strani podnožja stranice",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 10,
+        "max": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "vuv-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "opseg rada (ne računajući naslovnu stranicu, sadržaj i priloge): između 10-20 stranica",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    }
+  ]
+}

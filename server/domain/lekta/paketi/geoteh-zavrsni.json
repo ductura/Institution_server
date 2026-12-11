@@ -1,0 +1,243 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "geoteh",
+  "profil": "geoteh-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/geoteh/drafts/geoteh-zavrsni.json",
+      "sha256": "263d7ac992c44766314c62e148e1d71eeb94b1276775b2246387b6426409a405"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+      "sha256": "1edff69085d117284d67d72c15786e072394dbabd228f5398a7ccd25e8ed8e99",
+      "sourceId": "geoteh-upute-zavrsni-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "geoteh-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "geoteh-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na papiru formata A4.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "geoteh-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine (rubove) u radu treba postaviti na sljedeći način: Lijeva margina 3,5 cm Desna margina 2,5 cm Gornja margina 2,5 cm Donja margina 2,5 cm",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Arial", "Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "geoteh-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše veličinom slova 12, fontom «Arial» ili «Times New Roman» s proredom 1,15 redak.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "geoteh-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše veličinom slova 12, fontom «Arial» ili «Times New Roman» s proredom 1,15 redak.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "geoteh-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše veličinom slova 12, fontom «Arial» ili «Times New Roman» s proredom 1,15 redak.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "geoteh-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice se označavaju brojevima dolje desno (kontinuirano od prve do posljednje).",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje pocinje od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "geoteh-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje pocinje od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica započinje s poglavljem Uvod, tako da je prva stranica Uvoda ujedno i prva numerirana stranica rada, a završava s Popisom literature.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (broj stranica)",
+      "vrijednost": {
+        "min": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "geoteh-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (broj stranica)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Rad mora imati najmanje 20 numeriranih stranica tekstualnog dijela.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Pozicija natpisa tablica i slika",
+      "vrijednost": {
+        "labels": {
+          "table": "Tablica",
+          "figure": "Slika"
+        },
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "geoteh-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Pozicija natpisa tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri tome se nazivi i opisi slika uvijek pišu ISPOD slike, a nazivi i opisi tablica IZNAD tablice.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada (sazetak, kljucne rijeci)",
+      "vrijednost": ["sazetak", "kljucne rijeci"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "geoteh-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada (sazetak, kljucne rijeci)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Na sljedećoj stranici nalazi se „Sažetak rada“ i „Ključne riječi“ na hrvatskom i engleskom jeziku.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    }
+  ]
+}

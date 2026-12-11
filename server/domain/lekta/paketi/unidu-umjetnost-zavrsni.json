@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unidu",
+  "profil": "unidu-umjetnost-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unidu-povijest-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unidu/drafts/unidu-umjetnost-zavrsni.json",
+      "sha256": "ec1313a334500308cad50d51037938b4ec778681586820a50d024c58a6970f41"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+      "sha256": "e10113ff0d155a61d73928d06cb7d8bbfaf68dcfd5133338f8a247c870efa398",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unidu-umjetnost-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje, str. 5"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad pisati u formatu dokumenta A4. Margine: lijeva 3 cm, desna 2,5 cm, gornja 2,5 cm, donja 2,5 cm. Prored (Line spacing) 1,15 (osim za biljeske). Za pisanje rada koristiti font slova Times New Roman ili Arial. Glavni tekst pisati velicinom slova 12 pt, poravnanje obostrano.",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje, str. 5",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje, str. 5"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad pisati u formatu dokumenta A4. Margine: lijeva 3 cm, desna 2,5 cm, gornja 2,5 cm, donja 2,5 cm. Prored (Line spacing) 1,15 (osim za biljeske). Za pisanje rada koristiti font slova Times New Roman ili Arial. Glavni tekst pisati velicinom slova 12 pt, poravnanje obostrano.",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje, str. 5",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje, str. 5"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad pisati u formatu dokumenta A4. Margine: lijeva 3 cm, desna 2,5 cm, gornja 2,5 cm, donja 2,5 cm. Prored (Line spacing) 1,15 (osim za biljeske). Za pisanje rada koristiti font slova Times New Roman ili Arial. Glavni tekst pisati velicinom slova 12 pt, poravnanje obostrano.",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje, str. 5",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje, str. 5"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad pisati u formatu dokumenta A4. Margine: lijeva 3 cm, desna 2,5 cm, gornja 2,5 cm, donja 2,5 cm. Prored (Line spacing) 1,15 (osim za biljeske). Za pisanje rada koristiti font slova Times New Roman ili Arial. Glavni tekst pisati velicinom slova 12 pt, poravnanje obostrano.",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje, str. 5",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje, str. 5"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad pisati u formatu dokumenta A4. Margine: lijeva 3 cm, desna 2,5 cm, gornja 2,5 cm, donja 2,5 cm. Prored (Line spacing) 1,15 (osim za biljeske). Za pisanje rada koristiti font slova Times New Roman ili Arial. Glavni tekst pisati velicinom slova 12 pt, poravnanje obostrano.",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje, str. 5",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje, str. 5"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad pisati u formatu dokumenta A4. Margine: lijeva 3 cm, desna 2,5 cm, gornja 2,5 cm, donja 2,5 cm. Prored (Line spacing) 1,15 (osim za biljeske). Za pisanje rada koristiti font slova Times New Roman ili Arial. Glavni tekst pisati velicinom slova 12 pt, poravnanje obostrano.",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje, str. 5",
+      "scored": true
+    }
+  ]
+}

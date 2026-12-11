@@ -1,0 +1,235 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "alu",
+  "profil": "alu-konzerviranje-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "alu-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/alu/drafts/alu-konzerviranje-seminarski.json",
+      "sha256": "1b12b60b8b69af3825185b0eae71ec49ae736d1b90d94c2b97796e450dbd9da3"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+      "sha256": "fd2b0a520f3af4d7c5de0e1a2ffb641e18a5638c1fc08ebde8ca884b7dc6a177",
+      "sourceId": "alu-okiru-upute-seminarski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "alu-konzerviranje-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format papira: A4 (21,0 cm x 29,7 cm)",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine (praznine od tekstualnog sloga do ruba papira): 2,5 cm sa svih strana papira",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta: 1,5 redak",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Vrsta slova: Times New Roman",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina slova: 12 točaka",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 5",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova fusnota",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Fusnote se pišu veličinom od 10 točaka uz jednostruki prored teksta.",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Fusnote se pišu veličinom od 10 točaka uz jednostruki prored teksta.",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 8",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje (u pravilu)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje (u pravilu)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst znanstvenog odnosno stručnog rada se u pravilu piše samo na desnoj stranici lista, poravnava obostrano",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg seminarskog rada (u pravilu)",
+      "vrijednost": {
+        "min": 10,
+        "max": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg seminarskog rada (u pravilu)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "U pravilu je minimalan broj stranica seminarskog rada 10, a maksimalan 20.",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Navođenje izvora fusnotama",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Navođenje izvora fusnotama",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pri izradi seminarskih radova koristi se sustav navođenja literature korištenjem fusnota (engl. footnotes referencing system).",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "PDF str. 9",
+      "scored": false
+    }
+  ]
+}

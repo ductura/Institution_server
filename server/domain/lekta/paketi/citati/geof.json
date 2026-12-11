@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/geof.json",
+      "sha256": "b8a058d2f7ddf9a86b779d7e915e8660cfd6c1a81365a6e34bfa4d42effe580c"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "geof",
+  "fakultet": "geof",
+  "stil": "geof",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "GEOF autor-godina (službeni Naputak za ocjenske radove)",
+  "sourceId": "geof-naputak-ocjenski-2000",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": false,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}): {title}, {publisher}, {place}.",
+      "obaveznaPolja": ["authors", "year", "title", "publisher", "place"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}): {title}, {container} {volume}, {pages}.",
+      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}): {title}, u: {editor} (ur.), {container}, {publisher}, {place}[[, {pages}]].",
+      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "publisher", "place"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}): {title}, {url}[[, pristupljeno {accessed}]].",
+      "obaveznaPolja": ["authors", "year", "title", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}): {title}, {institution}, {place}.",
+      "obaveznaPolja": ["authors", "year", "title", "institution", "place"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({year}): {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/geof.json"
+}

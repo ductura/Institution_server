@@ -1,0 +1,253 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "iv",
+  "profil": "iv-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/iv/drafts/iv-diplomski.json",
+      "sha256": "da53623a3c2433abda7ad46216fd26ba715adfc0291a9693243bfa136b7b8a19"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+      "sha256": "591cc934a85b7ded7a1ebdfd157e7262c407c09e3444eb82a63e1babf0cf4b22",
+      "sourceId": "iv-pravilnik-2025"
+    },
+    {
+      "datoteka": "data/sources/iv/iv-naslovnica-2025.docx",
+      "sha256": "97b90192482c28e27e9128b029bf9de3fef24c6d3505597adfa444f01a892858",
+      "sourceId": "iv-naslovnica-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "iv-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 3 Tehnički zahtjevi (str. 2)"
+      },
+      "ruleId": "iv-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Arial, 12 pt. Uspravno, strani izrazi kurziv (italic)",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 3 Tehnički zahtjevi (str. 2)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 3 Tehnički zahtjevi (str. 2)"
+      },
+      "ruleId": "iv-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Arial, 12 pt. Uspravno, strani izrazi kurziv (italic)",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 3 Tehnički zahtjevi (str. 2)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 3 Tehnički zahtjevi (str. 2)"
+      },
+      "ruleId": "iv-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 3 Tehnički zahtjevi (str. 2)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 3 Tehnički zahtjevi (str. 2)"
+      },
+      "ruleId": "iv-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine: 2,5 cm sa svih strana.",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 3 Tehnički zahtjevi (str. 2)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 3 Tehnički zahtjevi (str. 2)"
+      },
+      "ruleId": "iv-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeriranje stranica: arapskim brojevima, dolje desno; naslovnica se ne numerira.",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 3 Tehnički zahtjevi (str. 2)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "sadržaj",
+          "terms": ["sadrzaj", "contents", "table of contents"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod", "introduction"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zakljucak", "conclusion"]
+        },
+        {
+          "key": "refs",
+          "label": "popis literature",
+          "terms": ["popis literature", "literatura", "bibliografija", "references"]
+        },
+        {
+          "key": "abstract",
+          "label": "sažetak",
+          "terms": ["sazetak"]
+        },
+        {
+          "key": "summary",
+          "label": "summary",
+          "terms": ["summary", "abstract"]
+        },
+        {
+          "key": "keywords",
+          "label": "ključne riječi / keywords",
+          "terms": ["kljucne rijeci", "keywords"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 5 Struktura završnog i diplomskog rada (str. 3)"
+      },
+      "ruleId": "iv-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad mora sadržavati sljedeće cjeline: NASLOVNA STRANICA PRVA; NASLOVNA STRANICA DRUGA; IZJAVA O AKADEMSKOJ ČESTITOSTI; IZJAVA O KORIŠTENJU AUTRORSKOG DJELA; SADRŽAJ; UVOD; TEORIJSKI I/ILI ANALITIČKI DIO (GLAVNI DIO); METODOLOGIJA ISTRAŽIVANJA (obvezno kod empirijskih radova); REZULTATI I RASPRAVA (mogu biti objedinjeni); ZAKLJUČAK; POPIS LITERATURE; POPIS TABLICA I SLIKA (ako je primjenjivo); PRILOZI (ako postoje); SAŽETAK (hrvatski jezik); SUMMARY (engleski jezik)",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 5 Struktura završnog i diplomskog rada (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 40,
+        "max": 60
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 2 Opseg rada (str. 2)"
+      },
+      "ruleId": "iv-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "quote": "Diplomski rad: optimalno između 40 i 60 stranica teksta. ... Vrijednost i kvaliteta rada ne određuju se opsegom, već jasnoćom ciljeva, ispravnošću primijenjenih metoda te kvalitetom analize i zaključaka.",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 2 Opseg rada (str. 2)",
+      "scored": false
+    },
+    {
+      "id": "iv-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 7 Citiranje i referenciranje (str. 4–5)"
+      },
+      "ruleId": "iv-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "Društvene znanosti – APA stil citiranja (autor–godina) [...] Tehničke znanosti – numerički stil",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 7 Citiranje i referenciranje (str. 4–5)",
+      "scored": false
+    },
+    {
+      "id": "iv-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-naslovnica-2025.docx",
+        "lokator": "word/document.xml → w:sectPr/w:pgSz w:w=\"11906\" w:h=\"16838\" (A4)"
+      },
+      "ruleId": "iv-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "quote": "<w:pgSz w:w=\"11906\" w:h=\"16838\" w:code=\"9\"/> (A4 210x297 mm; iz službenog predloška naslovnice, Prilog Pravilniku; sam tekst Pravilnika ne navodi izrijekom veličinu papira)",
+      "sourceId": "iv-naslovnica-2025",
+      "sourcePage": "word/document.xml → w:sectPr/w:pgSz w:w=\"11906\" w:h=\"16838\" (A4)",
+      "scored": false
+    }
+  ]
+}

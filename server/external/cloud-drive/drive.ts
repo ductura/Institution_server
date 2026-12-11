@@ -62,6 +62,30 @@ export const MICROSOFT_SCOPE =
   "https://graph.microsoft.com/Files.Read.All https://graph.microsoft.com/User.Read";
 /** Only files the user opened with this application (the Google Picker); no other Drive file. */
 export const GOOGLE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+/**
+ * The scopes a granted token may carry, per provider. Microsoft names a Graph
+ * scope with or without its resource prefix and may add the OpenID ones it
+ * always grants; nothing else is accepted.
+ */
+const ALLOWED_SCOPES: Readonly<Record<CloudProvider, ReadonlySet<string>>> = {
+  google: new Set([GOOGLE_SCOPE]),
+  microsoft: new Set([
+    ...MICROSOFT_SCOPE.split(" "),
+    "Files.Read.All",
+    "User.Read",
+    "openid",
+    "profile",
+    "email",
+  ]),
+};
+
+/** True when the granted scope is present and every part of it is allowed. */
+export function scopeWithin(provider: CloudProvider, granted: unknown): boolean {
+  if (typeof granted !== "string") return false;
+  const parts = granted.split(/\s+/u).filter((part) => part.length > 0);
+  return parts.length > 0 && parts.every((part) => ALLOWED_SCOPES[provider].has(part));
+}
+
 export const GOOGLE_DOCUMENT_TYPE = "application/vnd.google-apps.document";
 export const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /** The most versions offered from one list: the newest by the provider's full time. */
@@ -198,6 +222,16 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
     } catch {
       return null;
     }
+  };
+  const revoke = async (provider: CloudProvider, accessToken: string): Promise<void> => {
+    if (provider !== "google") return;
+    const response = await call(GOOGLE_REVOKE, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: accessToken }).toString(),
+      redirect: "error",
+    });
+    await response?.body?.cancel().catch(() => undefined);
   };
   const bearer = (token: string) => ({
     authorization: `Bearer ${token}`,
@@ -353,6 +387,12 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       ) {
         return { ok: false };
       }
+      // Fail closed: a grant without a scope, or with any scope beyond the
+      // narrowest one asked for, is refused and the token revoked at once.
+      if (!scopeWithin(provider, answer?.scope)) {
+        await revoke(provider, token);
+        return { ok: false };
+      }
       return { ok: true, accessToken: token, expiresInSeconds: expires };
     },
 
@@ -495,16 +535,7 @@ export function createCloudDrive(config: CloudDriveConfig, fetch: CloudDriveFetc
       return { ok: true, value: { bytes: bytes.value, savedAt } };
     },
 
-    async revoke(provider, accessToken) {
-      if (provider !== "google") return;
-      const response = await call(GOOGLE_REVOKE, {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ token: accessToken }).toString(),
-        redirect: "error",
-      });
-      await response?.body?.cancel().catch(() => undefined);
-    },
+    revoke,
   };
 }
 

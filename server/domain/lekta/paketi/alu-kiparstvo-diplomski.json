@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-kiparstvo-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "alu-graduate",
+  "izjavaId": "alu-official",
   "izvori": [
     {
       "datoteka": "data/profiles/alu/drafts/alu-kiparstvo-diplomski.json",
       "sha256": "437348ce0cf1803b7b368b01b5c4a4e03f25aa51587e6a8108aab76f8bb95c00"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",

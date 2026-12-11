@@ -1,0 +1,195 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravos",
+  "profil": "pravos-radno-pravo-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravos/drafts/pravos-radno-pravo-seminarski.json",
+      "sha256": "751ca30e2c8c740322ff6714d663bc295a75387fc28e24b20e79fcd6ab52fb6a"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+      "sha256": "6216cd491e9565281162372f95e3cc07efaa00ff801da819dd17f6c142186cac",
+      "sourceId": "pravos-radno-pravo-seminar-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravos-radno-pravo-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.5. Tehničke upute za pisanje, b."
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice A4 (210x297 mm).",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.5. Tehničke upute za pisanje, b.",
+      "scored": false
+    },
+    {
+      "id": "pravos-radno-pravo-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 25, desna 20, gornja i donja 25 mm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.5. Tehničke upute za pisanje, b."
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 25, desna 20, gornja i donja 25 mm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm.",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.5. Tehničke upute za pisanje, b.",
+      "scored": false
+    },
+    {
+      "id": "pravos-radno-pravo-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.5. Tehničke upute za pisanje, c."
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst rada treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5,",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.5. Tehničke upute za pisanje, c.",
+      "scored": false
+    },
+    {
+      "id": "pravos-radno-pravo-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.5. Tehničke upute za pisanje, c."
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst rada treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5,",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.5. Tehničke upute za pisanje, c.",
+      "scored": false
+    },
+    {
+      "id": "pravos-radno-pravo-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.5. Tehničke upute za pisanje, c."
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst rada treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5,",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.5. Tehničke upute za pisanje, c.",
+      "scored": false
+    },
+    {
+      "id": "pravos-radno-pravo-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova u fusnotama",
+      "vrijednost": 10,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.5. Tehničke upute za pisanje, c."
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova u fusnotama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Fusnote treba pisati fontom Times New Roman veličine 10 točaka uz prored 1.",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.5. Tehničke upute za pisanje, c.",
+      "scored": false
+    },
+    {
+      "id": "pravos-radno-pravo-seminarski--footnote-font",
+      "podrucje": "format",
+      "opis": "Vrsta slova fusnota",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.5. Tehničke upute za pisanje, c."
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--footnote-font",
+      "checkId": "footnote-font",
+      "label": "Vrsta slova fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Fusnote treba pisati fontom Times New Roman veličine 10 točaka uz prored 1.",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.5. Tehničke upute za pisanje, c.",
+      "scored": false
+    },
+    {
+      "id": "pravos-radno-pravo-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (13-20 str. bez naslovne, sazetka, sadrzaja i literature)",
+      "vrijednost": {
+        "min": 13,
+        "max": 20
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-radno-pravo-seminar-smjernice-2025.pdf",
+        "lokator": "3.2. Opseg rada"
+      },
+      "ruleId": "pravos-radno-pravo-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (13-20 str. bez naslovne, sazetka, sadrzaja i literature)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg rada iznosi od 13 do 20 stranica ne računajući naslovnu stranicu, sažetak, sadržaj i popis literature.",
+      "sourceId": "pravos-radno-pravo-seminar-2025",
+      "sourcePage": "3.2. Opseg rada",
+      "scored": false
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "vhzk-official",
+  "fakultet": "vhzk",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["vhzk-pravilnik-zavrsni-2022"],
+  "sourcePage": 14,
+  "tekst": "Izjava o akademskoj čestitosti i dozvoli za javno objavljivanje VELEUČILIŠTE HRVATSKO ZAGORJE KRAPINA I ZJ AV A O AK ADEMSKOJ ČESTITOSTI Ja, upišite Ime i Prezime izjavljujem da je moj završni rad pod naslovom upišite naslov rada izvorni rezultat mojeg rada, da se temelji na mojim istraživanjima, te da se u njegovoj izradi nisam koristio drugim izvorima osim onima koji su u njemu navedeni u bilješkama i popisu literature. Za izradu rada su korištene etički prikladne i prihvatljive metode i tehnike rada. Izjavljujem da nijedan dio rada nije napisan na nedozvoljen način, odnosno da nije prepisan iz necitiranog rada te da nijedan dio rada ne krši bilo čija autorska prava. Također izjavljujem, da nijedan dio rada nije iskorišten za bilo koji drugi rad u bilo kojoj drugoj visokoškolskoj, znanstvenoj ili obrazovnoj ustanovi. Sadržaj mojega rada u potpunosti odgovara sadržaju obranjenoga rada. Svojim vlastoručnim potpisom potvrđujem da sam suglasan da se moj završni rad javno objavi na internetu. U Krapini, datum ime i prezime studenta",
+  "lokator": "vhzk-official"
+}

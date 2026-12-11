@@ -1,0 +1,68 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/pmf.json",
+      "sha256": "1d0b784c773684744433face32afcbab7c7a1805d6e369f3ed62a972e0ddeb16"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "pmf",
+  "fakultet": "pmf",
+  "stil": "pmf",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Harvardski sustav (upute Geografskog odsjeka PMF)",
+  "sourceId": "pmf-geog-upute-diplomski-2026",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "firstAuthorOnlyInverted": false,
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {year}: {title}, {publisher}, {place}.",
+      "obaveznaPolja": ["authors", "title", "year", "publisher", "place"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {year}: {title}, {container} {volume}[[ ({issue})]], {pages}[[, DOI: {doi}]].",
+      "obaveznaPolja": ["authors", "title", "year", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {year}: {title}, u: {editor} (ur.), {container}, {publisher}, {place}[[, {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "editor", "container", "publisher", "place"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}[[, {year}]]: {title}, {url} ({accessed})",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {year}: {title}, {institution}, {place}.",
+      "obaveznaPolja": ["authors", "title", "year", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{authors}, {year}: {title}, {container}[[ {issue}]][[, {url} ({accessed})]].",
+      "obaveznaPolja": ["authors", "title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/pmf.json"
+}
