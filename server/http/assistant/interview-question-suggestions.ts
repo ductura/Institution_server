@@ -114,7 +114,13 @@ export function createInterviewQuestionSuggestionRoutes(
           return sendProblem(response, 404, "not_found");
         }
         try {
-          const begun = await suggestions.begin(token, documentId);
+          // The row names the provider, so the institution's usage puts the
+          // cost under it (NF-O-POTROSNJA-SRV); none is ai_disabled.
+          const begun = await suggestions.begin(
+            token,
+            documentId,
+            deps.provider?.config.provider.providerId ?? null,
+          );
           if (begun.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
           if (begun.status === "not_found") return sendProblem(response, 404, "not_found");
           if (begun.status === "ai_disabled") return sendProblem(response, 503, "ai_disabled");
