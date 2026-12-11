@@ -3608,6 +3608,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "ops.action-log.get": {
+    request: {
+      path: "/api/v1/ops/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "administrator",
+    },
+  },
+  "institution.action-log.get": {
+    request: {
+      path: "/api/v1/institution/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "administrator",
+    },
+  },
+  "teacher.course-action-log.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z`,
+      as: "nastavnik",
+    },
+  },
+  "student.action-log.get": {
+    request: {
+      path: "/api/v1/student/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "student",
+    },
+  },
   "institution.retention.get": {
     request: { path: "/api/v1/institution/retention", as: "administrator" },
   },

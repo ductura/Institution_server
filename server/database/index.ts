@@ -12,9 +12,25 @@ import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
 import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
+import type { ActionLogQuery } from "./action-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
 
+export {
+  ACTION_LOG_NAMES_MAX,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_VIEWS,
+  ACTION_LOG_WINDOW_MS,
+  createActionLogReader,
+  type ActionLogQuery,
+  type ActionLogReader,
+  type ActionLogRow,
+  type ActionLogScope,
+  type ActionLogScopeRead,
+  type ActionLogView,
+  type ActionLogWindow,
+  type ActorName,
+} from "./action-log/index.ts";
 export {
   createOperatorLogReader,
   OPERATOR_LOG_PAGE,
@@ -1125,6 +1141,13 @@ export const operatorLogReader: OperatorLogReader = createOperatorLogReader(
   // async, so a missing variable or a closed registry rejects, never throws.
   async (text, values) => registry.pool("logsReader").query(text, [...values]),
 );
+
+/**
+ * KONZ-CITANJE-SRV: the scoped reads of the action record
+ * (public.scoped_action_records) on the same reader pool, never the writer's.
+ */
+export const actionLogQuery: ActionLogQuery = async (text, values) =>
+  registry.pool("logsReader").query(text, [...values]);
 
 /**
  * The nightly chain check's read of the logs database (EVID-ULOGE-BAZE) over
