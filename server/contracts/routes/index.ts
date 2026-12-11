@@ -406,6 +406,21 @@ export {
   SessionsLiveCursor,
   sessionsLiveRoutes,
 } from "./sessions-live.ts";
+export {
+  ACTION_LOG_ACTIONS,
+  ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_SUBJECT_KINDS,
+  ACTION_LOG_SYSTEM_JOBS,
+  ACTION_LOG_WINDOW_DAYS,
+  ActionLogEntry,
+  ActionLogPage,
+  actionLogRoutes,
+  institutionActionLogGet,
+  opsActionLogGet,
+  studentActionLogGet,
+  teacherCourseActionLogGet,
+} from "./action-log.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";

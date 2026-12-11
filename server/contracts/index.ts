@@ -26,6 +26,7 @@ import {
   pilotMetricsGet,
   sessionsLiveRoutes,
   appStateRoutes,
+  actionLogRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -332,6 +333,21 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsEventsGet, opsStatus } from "./routes/index.ts";
+// KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
+export {
+  ACTION_LOG_ACTIONS,
+  ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_SUBJECT_KINDS,
+  ACTION_LOG_SYSTEM_JOBS,
+  ACTION_LOG_WINDOW_DAYS,
+  ActionLogEntry,
+  ActionLogPage,
+  institutionActionLogGet,
+  opsActionLogGet,
+  studentActionLogGet,
+  teacherCourseActionLogGet,
+} from "./routes/index.ts";
 // SRV-STANJE-APP: the application switch, for server/http/stanje-app.
 export {
   APP_STATE_CACHE_MS,
@@ -630,6 +646,7 @@ export const ROUTES: readonly RouteContract[] = [
   pilotMetricsGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
+  ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,
