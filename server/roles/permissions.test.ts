@@ -137,13 +137,15 @@ describe("permissions table v2", () => {
     // The network_security level is application-wide, so the admin's cell is
     // `all`; the network engineer keeps only reading it (settings.read_values).
     for (const action of ["change_network_security_settings", "manage_ip_rules"] as const) {
-      expect(rowOf(action)).toEqual({
-        student: "none",
-        teacher: "none",
-        institution_admin: "all",
-        app_admin: "all",
-        network_engineer: "none",
-      });
+      // Columns in the order of ACCOUNT_KINDS: student, teacher,
+      // institution_admin, app_admin, network_engineer.
+      expect(ACCOUNT_KINDS.map((kind) => scopeOf(kind, action))).toEqual([
+        "none",
+        "none",
+        "all",
+        "all",
+        "none",
+      ]);
     }
   });
 

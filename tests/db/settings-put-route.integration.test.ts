@@ -283,11 +283,12 @@ describe("PUT for another's level is 404 and never carries its value", () => {
         { key: IDLE, value, bound: null, changed: true },
       ]);
       const history = await admin.query(
-        "SELECT level, key, new_value, changed_by_institution FROM settings.change WHERE changed_by = $1",
+        `SELECT level, key, new_value AS "newValue", changed_by_institution AS "institution"
+         FROM settings.change WHERE changed_by = $1`,
         [user.adminA],
       );
       expect(history.rows).toEqual([
-        { level: "network_security", key: IDLE, new_value: value, changed_by_institution: inst.a },
+        { level: "network_security", key: IDLE, newValue: value, institution: inst.a },
       ]);
     } finally {
       // Back to what was there, as the superuser, so no other file sees the value.
