@@ -99,6 +99,7 @@ describe("server/domain imports nothing outside itself", () => {
       "text",
       "time",
       "work-team",
+      "writing-pace",
     ]);
   });
 

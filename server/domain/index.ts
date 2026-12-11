@@ -87,3 +87,5 @@ export {
 } from "./projection/index.ts";
 // SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
 export * from "./mentor-workload/index.ts";
+// SRV-TEMPO-PISANJA: the scope and deadline as words a day, and the words by day from saved versions.
+export * from "./writing-pace/index.ts";
