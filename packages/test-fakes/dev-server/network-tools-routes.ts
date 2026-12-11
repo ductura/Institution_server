@@ -1,14 +1,13 @@
 // MI-ALATI-SRV in the dev fake: the network engineer's tools and their trail.
 // The institution's administrator has every tool the engineer has (DOPUNA
-// Ductus#2064 c.7569305021); the fake has no network engineer account, so the
-// administrators are the ones who run them here. A teacher, a student or an
+// Ductus#2064 c.7569305021). A teacher, a student or an
 // account without a role gets 403. A run is kept before its result, every tool finds everything in
 // order, and no run names a person. All values are invented.
 // OP-PRAVA-ALATI: as the server, a repair only for the administrator; the
 // list says per tool whether the caller may run it (allowed).
 import { randomUUID } from "node:crypto";
 
-import type { Account } from "./state.ts";
+import { isOperatorAccount, type Account } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
 const TOOLS = [
@@ -21,8 +20,8 @@ const PAGE = 100;
 const PER_MINUTE = 20;
 const RUNNABLE = ["connection_check", "cache_clear"] as const;
 
-const isEngineer = (account: Account): boolean => account.roles.includes("institution_admin");
-/** A diagnostic for both, a repair for the administrator only. */
+const isEngineer = isOperatorAccount;
+/** A diagnostic for both, a repair for the administrator only (OP-PRAVA-ALATI). */
 const mayRun = (account: Account, kind: "diagnostic" | "repair"): boolean =>
   kind === "diagnostic" || account.roles.includes("institution_admin");
 

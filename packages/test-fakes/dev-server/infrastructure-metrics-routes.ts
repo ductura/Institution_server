@@ -2,11 +2,11 @@
 // decided as in infrastructure-permission-routes.ts (a grant in memory on an
 // institution administrator); the numbers are invented and fixed, the series
 // one point every 15 seconds back from `now`, so a board has something to draw.
-import type { Account } from "./state.ts";
+import { isOperatorAccount } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
 const RANGES = { "5m": 5, "15m": 15, "1h": 60 } as const;
-const isEligible = (account: Account): boolean => account.roles.includes("institution_admin");
+const isEligible = isOperatorAccount;
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 
