@@ -2056,6 +2056,21 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/server@ae3bf3c:db/logs/migrations/20261116190000_operator_log.sql",
   },
+  // SRV-GDOCS (Graditelj, Ductus#2071 c.7627669847): whether import from and export to Google Docs is on; Ductus has no such route.
+  "app/api/gdocs/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
+  // SRV-GDOCS (Ductus#2071 c.7627669847): start the delegated access to Google Drive not bound to one work; Ductus has no such route.
+  "app/api/gdocs/connect/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
+  // SRV-GDOCS (Ductus#2071 c.7627669847): save a version of a work as a Google document; Ductus has no such route.
+  "app/api/works/[documentId]/gdocs-export/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
 };
 
 /**

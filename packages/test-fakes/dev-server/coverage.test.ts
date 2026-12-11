@@ -3425,6 +3425,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { fileRef: CLOUD_FILE, versionIds: ["izmisljena-verzija-0002"] },
     },
   },
+  // SRV-GDOCS: Google Docs is on in the fake; the export needs the Google connection and a saved version.
+  "gdocs.status.get": { request: { path: "/api/v1/gdocs", as: "student" } },
+  "gdocs.connect.post": {
+    request: {
+      path: "/api/v1/gdocs/connect",
+      as: "student",
+      headers: ORIGIN,
+      body: { returnPath: "/" },
+    },
+  },
+  "work.gdocs-export.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    request: {
+      path: `/api/v1/works/${IDS.document}/gdocs-export`,
+      as: "student",
+      headers: ORIGIN,
+      body: {},
+    },
+  },
   "work.milestone-versions.cloud-source.get": {
     prepare: (state) => {
       registerFakeCloudMilestoneVersion(state, {

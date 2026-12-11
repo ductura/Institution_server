@@ -74,6 +74,7 @@ describe("server/domain imports nothing outside itself", () => {
       "evidence",
       "export-snapshot",
       "forensics",
+      "gdocs",
       "jobs",
       "json",
       "lekta",
