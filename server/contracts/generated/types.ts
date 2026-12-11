@@ -841,6 +841,13 @@ export type Operations = {
     success: { status: 200; body: { "mentorConsentRequired": boolean; "changedAt": string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unavailable" | "invalid_json" | "forbidden" | "unsupported_media_type" | "invalid_input";
   };
+  "institution.usage-metrics.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "asOf": string; "minimumGroup": 5; "active": ({ "day": string; "byRole": ({ "role": "institution_admin" | "network_engineer" | "mentor" | "teacher" | "student" | "none"; "users": 0 | number | null })[] })[]; "flows": { "student": ({ "step": "signed_in" | "opened_assignment" | "writing" | "submitted"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[]; "teacher": ({ "step": "submitted" | "reviewed" | "feedback" | "graded"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[] } }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.work-language.post": {
     params: { "assignmentId": string };
     query: undefined;

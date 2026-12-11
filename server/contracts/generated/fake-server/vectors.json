@@ -45256,6 +45256,2748 @@
     }
   },
   {
+    "route": "institution.usage-metrics.get",
+    "name": "usage",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "asOf": "2026-12-10T23:00:00.000Z",
+        "minimumGroup": 5,
+        "active": [
+          {
+            "day": "2026-11-13",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-14",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 25
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-15",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 30
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-16",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 35
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-17",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 20
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-18",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-19",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-20",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 30
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-21",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 35
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-22",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 20
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-23",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-24",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 25
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-25",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-26",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-27",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 20
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-28",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-29",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 25
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-30",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 30
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-01",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 35
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-02",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-03",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-04",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 25
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-05",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 30
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-06",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 35
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-07",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 20
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-08",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 5
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-09",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-10",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": null
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": null
+              },
+              {
+                "role": "student",
+                "users": 5
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          }
+        ],
+        "flows": {
+          "student": [
+            {
+              "step": "signed_in",
+              "reached": 40,
+              "stoppedAfter": 5
+            },
+            {
+              "step": "opened_assignment",
+              "reached": 35,
+              "stoppedAfter": 10
+            },
+            {
+              "step": "writing",
+              "reached": 25,
+              "stoppedAfter": 5
+            },
+            {
+              "step": "submitted",
+              "reached": 20,
+              "stoppedAfter": null
+            }
+          ],
+          "teacher": [
+            {
+              "step": "submitted",
+              "reached": 20,
+              "stoppedAfter": null
+            },
+            {
+              "step": "reviewed",
+              "reached": 15,
+              "stoppedAfter": 5
+            },
+            {
+              "step": "feedback",
+              "reached": 10,
+              "stoppedAfter": null
+            },
+            {
+              "step": "graded",
+              "reached": 5,
+              "stoppedAfter": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "institution.usage-metrics.get",
+    "name": "small-groups-hidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "asOf": "2026-12-10T23:00:00.000Z",
+        "minimumGroup": 5,
+        "active": [
+          {
+            "day": "2026-11-13",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-14",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-15",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-16",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-17",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-18",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-19",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-20",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-21",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-22",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-23",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-24",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-25",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-26",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-27",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-28",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-29",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-30",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-01",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-02",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-03",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-04",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-05",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-06",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-07",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-08",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-09",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-10",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": null
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          }
+        ],
+        "flows": {
+          "student": [
+            {
+              "step": "signed_in",
+              "reached": null,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "opened_assignment",
+              "reached": null,
+              "stoppedAfter": null
+            },
+            {
+              "step": "writing",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "submitted",
+              "reached": 0,
+              "stoppedAfter": null
+            }
+          ],
+          "teacher": [
+            {
+              "step": "submitted",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "reviewed",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "feedback",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "graded",
+              "reached": 0,
+              "stoppedAfter": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "institution.usage-metrics.get",
+    "name": "no-data",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "asOf": "2026-12-10T23:00:00.000Z",
+        "minimumGroup": 5,
+        "active": [
+          {
+            "day": "2026-11-13",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-14",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-15",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-16",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-17",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-18",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-19",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-20",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-21",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-22",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-23",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-24",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-25",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-26",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-27",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-28",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-29",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-11-30",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-01",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-02",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-03",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-04",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-05",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-06",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-07",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-08",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-09",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          },
+          {
+            "day": "2026-12-10",
+            "byRole": [
+              {
+                "role": "institution_admin",
+                "users": 0
+              },
+              {
+                "role": "network_engineer",
+                "users": 0
+              },
+              {
+                "role": "mentor",
+                "users": 0
+              },
+              {
+                "role": "teacher",
+                "users": 0
+              },
+              {
+                "role": "student",
+                "users": 0
+              },
+              {
+                "role": "none",
+                "users": 0
+              }
+            ]
+          }
+        ],
+        "flows": {
+          "student": [
+            {
+              "step": "signed_in",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "opened_assignment",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "writing",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "submitted",
+              "reached": 0,
+              "stoppedAfter": null
+            }
+          ],
+          "teacher": [
+            {
+              "step": "submitted",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "reviewed",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "feedback",
+              "reached": 0,
+              "stoppedAfter": 0
+            },
+            {
+              "step": "graded",
+              "reached": 0,
+              "stoppedAfter": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "institution.usage-metrics.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000007a5001"
+      }
+    }
+  },
+  {
+    "route": "institution.usage-metrics.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000007a5002"
+      }
+    }
+  },
+  {
+    "route": "institution.usage-metrics.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000007a5003"
+      }
+    }
+  },
+  {
+    "route": "institution.usage-metrics.get",
+    "name": "query",
+    "request": {
+      "query": {
+        "ustanova": "fak-a"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000007a5004"
+      }
+    }
+  },
+  {
+    "route": "institution.usage-metrics.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000007a5005"
+      }
+    }
+  },
+  {
     "route": "institution.work-language.post",
     "name": "set",
     "request": {
@@ -65162,7 +67904,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.288.0",
+        "apiVersion": "1.289.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -65178,7 +67920,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.288.0",
+        "apiVersion": "1.289.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
