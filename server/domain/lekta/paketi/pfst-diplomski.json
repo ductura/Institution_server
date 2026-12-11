@@ -1,0 +1,107 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pfst",
+  "profil": "pfst-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pfst-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pfst/drafts/pfst-diplomski.json",
+      "sha256": "a3ffd6994f8b91568493f52d59f39cfc551a4e4f4321d1a6d91bc7442b17894c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+      "sha256": "a0cff8bd6cc0b1c4e29ec151e56f61f4bc18841b69dc67698c8774421eeb4afd",
+      "sourceId": "pfst-upute-ocjenski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pfst-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova (TNR ili Arial)",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova (TNR ili Arial)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cijeli tekst rada treba biti napisan jednim (istim) fontom (Times New Roman ili Arial) veličine 12 točaka (pt). Prored među redcima mora biti 1,5 redak, a razmak iznad/ispod (space before/after) je 0.",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    },
+    {
+      "id": "pfst-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Cijeli tekst rada treba biti napisan jednim (istim) fontom (Times New Roman ili Arial) veličine 12 točaka (pt). Prored među redcima mora biti 1,5 redak, a razmak iznad/ispod (space before/after) je 0.",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    },
+    {
+      "id": "pfst-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Cijeli tekst rada treba biti napisan jednim (istim) fontom (Times New Roman ili Arial) veličine 12 točaka (pt). Prored među redcima mora biti 1,5 redak, a razmak iznad/ispod (space before/after) je 0.",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    },
+    {
+      "id": "pfst-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.1 Postavke stranice (str. 10-11)"
+      },
+      "ruleId": "pfst-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba pisati s obostranim poravnanjem (\"justify\").",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
+      "scored": true
+    }
+  ]
+}

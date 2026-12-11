@@ -1,0 +1,240 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-geografija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pmf-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf.json",
+      "sha256": "6ae199ad3b1809e4415bc35c1fe9de0484be3268c018c5bf3b6022ce97b7b752"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+      "sha256": "bef096b5167bde781d833fa92d850022e8bc7abcf63168f798810a1afac941b1",
+      "sourceId": "pmf-geog-upute-diplomski-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-geografija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Opseg i forma rada"
+      },
+      "ruleId": "pmf-geografija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise fontom Times New Roman, velicina 12 tocaka, s proredom od 1,5 redaka",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Opseg i forma rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Opseg i forma rada"
+      },
+      "ruleId": "pmf-geografija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise fontom Times New Roman, velicina 12 tocaka, s proredom od 1,5 redaka",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Opseg i forma rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Opseg i forma rada"
+      },
+      "ruleId": "pmf-geografija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise fontom Times New Roman, velicina 12 tocaka, s proredom od 1,5 redaka",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Opseg i forma rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Opseg i forma rada"
+      },
+      "ruleId": "pmf-geografija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba oblikovati kao dokument formata A4. Margine trebaju biti 2,5 cm.",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Opseg i forma rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Opseg i forma rada"
+      },
+      "ruleId": "pmf-geografija-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba oblikovati kao dokument formata A4. Margine trebaju biti 2,5 cm.",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Opseg i forma rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Struktura i oblikovanje teksta, a) Pocetne stranice"
+      },
+      "ruleId": "pmf-geografija-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pocetne stranice do ukljucivo Sadrzaja (ili Predgovora) ne numeriraju se.",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Struktura i oblikovanje teksta, a) Pocetne stranice",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Citiranje"
+      },
+      "ruleId": "pmf-geografija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se citira prema harvardskom sustavu.",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Citiranje",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi strukture diplomskog rada",
+      "vrijednost": [
+        "uvod",
+        "pregled dosadasnjih istrazivanja i literature",
+        "teorijski pristup",
+        "metode istrazivanja",
+        "rezultati",
+        "rasprava",
+        "zakljucak",
+        "literatura i izvori"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Struktura i oblikovanje teksta, b) Struktura rada"
+      },
+      "ruleId": "pmf-geografija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi strukture diplomskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Navedeni dijelovi koji slijede su obvezni dijelovi strukture diplomskog rada, a ne naslovi",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Struktura i oblikovanje teksta, b) Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 50,
+        "max": 50
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Opseg i forma rada"
+      },
+      "ruleId": "pmf-geografija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "quote": "Optimalni opseg diplomskog rada je oko 50 stranica.",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Opseg i forma rada"
+    },
+    {
+      "id": "pmf-geografija-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Struktura i oblikovanje teksta, a) Pocetne stranice"
+      },
+      "ruleId": "pmf-geografija-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "quote": "Sadrzaj: Preporucuje se decimalno oznacavanje poglavlja i potpoglavlja.",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Struktura i oblikovanje teksta, a) Pocetne stranice"
+    }
+  ]
+}
