@@ -252,7 +252,12 @@ it("keeps criteria out of every other student-facing and export contract", () =>
   )
     .filter((route) => route.id !== RUBRIC_ROUTE && route.id !== STUDENT_ROUTE)
     .filter((route) =>
-      /criteri|assessment|working/iu.test(JSON.stringify([route.responses, route.request])),
+      /criteri|assessment|working/iu.test(
+        // KONZ-CITANJE-SRV: the action log names the event `criteria_changed`
+        // (a code of its closed list of actions, KONZ-NASTAVA-SRV), never a
+        // criterion; only that exact code is left out of the search.
+        JSON.stringify([route.responses, route.request]).replaceAll('"criteria_changed"', ""),
+      ),
     )
     .map((route) => route.id);
   expect(found).toEqual([EXERCISE_PUBLICATION_ROUTE]);
