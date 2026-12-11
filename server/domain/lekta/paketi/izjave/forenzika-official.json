@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "forenzika-official",
+  "fakultet": "forenzika",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["forenzika-pravilnik-diplomski"],
+  "sourcePage": 14,
+  "tekst": "Izjava o akademskoj čestitosti Ja, _____________________________, izjavljujem da je moj diplomski rad pod naslovom __________________________________________________ __________________________________________________________________________ rezultat mojega vlastitog rada, da se temelji na mojim istraživanjima te da se oslanja na izvore i radove navedene u bilješkama i popisu literature. Nijedan dio ovoga rada nije napisan na nedopušten način, odnosno nije prepisan bez citiranja i ne krši ničija autorska prava. Izjavljujem da nijedan dio ovoga rada nije iskorišten u nijednom drugom radu pri bilo kojoj drugoj visokoškolskoj, znanstvenoj, obrazovnoj ili inoj ustanovi. Sadržaj mojega rada u potpunosti odgovara sadržaju obranjenoga i nakon obrane uređenoga rada. Split, __________________ Potpis studenta/studentice: ______________________",
+  "lokator": "forenzika-official"
+}

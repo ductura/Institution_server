@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "alu-official",
+  "fakultet": "alu",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["alu-okiru-upute-2015"],
+  "sourcePage": 8,
+  "tekst": "IZJAVA O AUTORSTVU Izjava o autorstvu: Na temelju člana 0000000 statuta Sveučilišta u Zagrebu izjavljujem da sam autor(ica) diplomskog rada pod naslovom ........(naslov diplomskog rada) U Zagrebu ........dan, mjesec i godina Ime i prezime Potpis 12) 9. PRILOZI",
+  "lokator": "alu-official"
+}

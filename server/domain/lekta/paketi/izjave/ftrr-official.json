@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "ftrr-official",
+  "fakultet": "ftrr",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["ftrr-pravilnik-zavrsni-diplomski"],
+  "sourcePage": 5,
+  "tekst": "Izjavu o autorstvu rada (Prilog 5) − postupati sukladno napucima mentora, komentora i članova povjerenstva − pristupiti izradi rada na način da pokaže sposobnost povezivanja stečenog znanja s konkretnim zadatkom, kao i samostalnost u rješavanju problema struke na razini zvanja stečenog završetkom studija. II. Prijava teme završnog/diplomskog rada Članak 8. (1) Student ispunjava obrazac Prijava teme završnog/diplomskog rada (Prilog 2) te ga u pisanom ili elektroničkom obliku predaje u Ured za studente i studije. (2) Naslov teme rada mora biti specifičan i informativan te što je više moguće određivati sadržaj rada. U naslovu rada treba izbjegavati kratice.",
+  "lokator": "ftrr-official"
+}
