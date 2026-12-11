@@ -40,7 +40,7 @@ function isPoint(value: unknown): value is WordsPoint {
  * The words by day from `from` to `to` (both included), out of the versions
  * already saved. The last version of a day (highest revision) says where the
  * day ended; a day with no version keeps the day before, so the history has
- * one entry per day and no gaps. Versions before `from` set the start, those
+ * one entry per day and no gaps. Versions before `from` give the starting count, those
  * after `to` are ignored. Nothing here is a judgement about how much, or how
  * little, was written.
  */
