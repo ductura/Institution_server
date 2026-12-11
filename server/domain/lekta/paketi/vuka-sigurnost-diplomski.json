@@ -1,0 +1,121 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuka",
+  "profil": "vuka-sigurnost-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vuka-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuka/drafts/vuka-sigurnost-diplomski.json",
+      "sha256": "abeb6a6a64777fd24a93cfcf4762782543574ad0e36544a8580e035aff1a6311"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+      "sha256": "53f81d674eab02246a2fdca11e8c440fe55b3713de085b3a4910793a96608245",
+      "sourceId": "vuka-sigurnost-upute-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuka-sigurnost-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Arial", "Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "Upute SIZ 2026"
+      },
+      "ruleId": "vuka-sigurnost-diplomski--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Prilikom pisanja preporuca se koristenje font-a Arial ili Times New Roman, velicina slova 12, pri cemu je prored teksta 1,5. U tekstu je obavezno citiranje literature prema redoslijedu pojavljivanja.",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": "Upute SIZ 2026"
+    },
+    {
+      "id": "vuka-sigurnost-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "Upute SIZ 2026"
+      },
+      "ruleId": "vuka-sigurnost-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Prilikom pisanja preporuca se koristenje font-a Arial ili Times New Roman, velicina slova 12, pri cemu je prored teksta 1,5. U tekstu je obavezno citiranje literature prema redoslijedu pojavljivanja.",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": "Upute SIZ 2026"
+    },
+    {
+      "id": "vuka-sigurnost-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "Upute SIZ 2026"
+      },
+      "ruleId": "vuka-sigurnost-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Prilikom pisanja preporuca se koristenje font-a Arial ili Times New Roman, velicina slova 12, pri cemu je prored teksta 1,5. U tekstu je obavezno citiranje literature prema redoslijedu pojavljivanja.",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": "Upute SIZ 2026"
+    },
+    {
+      "id": "vuka-sigurnost-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (obavezno, numericki po redoslijedu)",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "Upute SIZ 2026"
+      },
+      "ruleId": "vuka-sigurnost-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (obavezno, numericki po redoslijedu)",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Prilikom pisanja preporuca se koristenje font-a Arial ili Times New Roman, velicina slova 12, pri cemu je prored teksta 1,5. U tekstu je obavezno citiranje literature prema redoslijedu pojavljivanja.",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": "Upute SIZ 2026",
+      "scored": true
+    },
+    {
+      "id": "vuka-sigurnost-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada (predgovor)",
+      "vrijednost": ["predgovor"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "vuka-sigurnost-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada (predgovor)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Završni/diplomski rad mora imati predgovor pri čemu je potrebno imati sljedeće:",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": "PDF str. 10",
+      "scored": true
+    }
+  ]
+}

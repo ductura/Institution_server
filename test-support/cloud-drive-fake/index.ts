@@ -61,13 +61,16 @@ const bytesOf = (bytes: Uint8Array) =>
 /**
  * The fake provider. `files.microsoft` is keyed by `{driveId}:{itemId}`,
  * `files.google` by the file id. `expiresIn` is the token's lifetime in
- * seconds; `refuseToken` makes the provider refuse every token (401).
+ * seconds; `refuseToken` makes the provider refuse every token (401);
+ * `grantedScope` is the scope the token answer states (the asked scope by
+ * default, `null` for none).
  */
 export function createFakeCloudProvider(
   options: {
     files?: { microsoft?: Record<string, FakeFile>; google?: Record<string, FakeFile> };
     expiresIn?: number;
     refuseToken?: boolean;
+    grantedScope?: string | null;
   } = {},
 ) {
   const calls: FakeCall[] = [];
@@ -101,10 +104,17 @@ export function createFakeCloudProvider(
         return json(400, { error: "invalid_grant" });
       }
       verifiers.push(body.get("code_verifier") ?? "");
+      // By default the provider grants what was asked (Microsoft sends the
+      // scope with the code, Google asked for drive.file alone).
+      const granted =
+        options.grantedScope === undefined
+          ? (body.get("scope") ?? "https://www.googleapis.com/auth/drive.file")
+          : options.grantedScope;
       return json(200, {
         access_token: FAKE_ACCESS_TOKEN,
         token_type: "Bearer",
         expires_in: options.expiresIn ?? 3600,
+        ...(granted === null ? {} : { scope: granted }),
       });
     }
     if (

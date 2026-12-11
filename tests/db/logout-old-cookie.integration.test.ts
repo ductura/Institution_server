@@ -911,6 +911,18 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 204,
   },
+  // PROC-DRIVE-SRV: a work it does not own is 404 before the provider is asked.
+  "work.cloud-imports.milestone-versions.post": {
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/google/milestones/${randomUUID()}/versions`,
+    body: () => ({ fileRef: "izmisljenaDatoteka", versionIds: ["r1"] }),
+    live: 404,
+  },
+  "work.milestone-versions.cloud-source.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/${IMPORT_ID}/cloud-source`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-18: a live session naming a work it does not own gets 404 and submits nothing.
   "submission.submit.post": {
     path: "/api/v1/submission",
@@ -1564,6 +1576,19 @@ const SESSION_ROUTES = {
   "institution.thesis-overview.get": {
     method: "GET",
     path: "/api/v1/institution/thesis-overview",
+    body: () => undefined,
+    live: 403,
+  },
+  // NF-A-IZVJESCE-DEKANAT-SRV: the same, for the report and its CSV.
+  "institution.thesis-report.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.thesis-report-csv.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report/csv",
     body: () => undefined,
     live: 403,
   },
