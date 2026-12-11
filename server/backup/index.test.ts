@@ -22,6 +22,7 @@ describe("server/backup public interface", () => {
       "RESTORE_CONFIRM_ENV",
       "S3OffsiteDestination",
       "S3_OFFSITE_ENV",
+      "S3_RETENTION_OFF",
       "ageEncryptor",
       "ageEncryptorFromEnv",
       "createBackupScheduler",
