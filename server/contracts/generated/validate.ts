@@ -1628,6 +1628,26 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.thesis-report-csv.get:query": (() => {
+  const local0 = /^[0-9]{4}\/[0-9]{4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['academicYear'] !== undefined ? ((typeof value['academicYear'] === 'string') && local0.test(value['academicYear'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['academicYear'].includes(key))
+    )
+  }
+  })(),
+  "institution.thesis-report.get:query": (() => {
+  const local0 = /^[0-9]{4}\/[0-9]{4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['academicYear'] !== undefined ? ((typeof value['academicYear'] === 'string') && local0.test(value['academicYear'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['academicYear'].includes(key))
+    )
+  }
+  })(),
   "institution.thesis-settings.put:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
