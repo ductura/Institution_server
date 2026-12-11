@@ -536,6 +536,19 @@ export {
   type DeadlineExtensionsSome,
 } from "./deadline-extensions/index.ts";
 export {
+  createExtensionRequests,
+  type ExtensionRequest,
+  type ExtensionRequestCreate,
+  type ExtensionRequestDecision,
+  type ExtensionRequestDecisionInput,
+  type ExtensionRequestInput,
+  type ExtensionRequestList,
+  type ExtensionRequests,
+  type ExtensionRequestState,
+  type OwnExtensionRequest,
+  type OwnExtensionRequestList,
+} from "./deadline-extensions/index.ts";
+export {
   createDeadlineRequests,
   type DeadlineDecision,
   type DeadlineDecisionInput,

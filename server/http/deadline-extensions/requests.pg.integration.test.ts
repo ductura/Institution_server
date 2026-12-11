@@ -213,16 +213,17 @@ describe("deadline requests over the real database", () => {
       proposedAt: inDays(45),
       reason: "Razlog.",
     });
-    const late = await ask("ana", Z1, {
+    const lateAsk = {
       kind: "late_exception",
       proposedAt: inDays(50),
       reason: "Tehnički problem.",
-    });
-    expect([ext.status, late.status]).toEqual([201, 201]);
-    // One pending per kind.
+    } as const;
+    expect(ext.status).toBe(201);
+    // One pending request of either kind (STU-PRODUZENJE-ZAHTJEV).
     expect(
       (await ask("ana", Z1, { kind: "extension", proposedAt: inDays(60), reason: "Opet." })).status,
     ).toBe(409);
+    expect((await ask("ana", Z1, lateAsk)).status).toBe(409);
 
     expect(
       (await decide("vesna", Z1, ext.body.request.id, { decision: "decline", response: "Ne." }))
@@ -231,6 +232,8 @@ describe("deadline requests over the real database", () => {
     expect(await dueOf("ana")).toBe(await dueOf("dora"));
     expect(recordTeaching).not.toHaveBeenCalled(); // a decline moves no deadline
 
+    const late = await ask("ana", Z1, lateAsk); // nothing is pending any more
+    expect(late.status).toBe(201);
     const approved = await decide("vesna", Z1, late.body.request.id, {
       decision: "approve",
       reasonId: "technical",
