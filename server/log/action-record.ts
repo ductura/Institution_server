@@ -268,8 +268,23 @@ export function checkActionRecord(input: unknown): ActionRecordResult {
 
 export type ActionRecorderOptions = { readonly store: ActionRecordStore };
 
-/** Checks a record and appends it without waiting; it never throws. */
+/**
+ * KONZ-PREGLED-VIDLJIV-SRV: the longest wait of one append for the one before
+ * it. The driver ends a query after APP_QUERY_TIMEOUT_MS (20 s), so a real
+ * append is over before this; the bound keeps a store that never answers
+ * from holding every later record.
+ */
+export const ACTION_RECORD_QUEUE_WAIT_MS = 25_000;
+
+/**
+ * Checks a record and appends it without waiting; it never throws. The
+ * appends of one recorder run one after another, in the order of the calls:
+ * every insert waits on the one head row of the chain anyway, so a read that
+ * records many rows at once (one per account it showed) holds one connection
+ * of the logs pool, not one per row.
+ */
 export function createActionRecorder({ store }: ActionRecorderOptions): ActionRecorder {
+  let tail: Promise<unknown> = Promise.resolve();
   return (input) => {
     let checked: ActionRecordResult;
     try {
@@ -279,7 +294,15 @@ export function createActionRecorder({ store }: ActionRecorderOptions): ActionRe
     }
     if (!checked.ok) return checked;
     const row = checked.value;
-    void Promise.resolve()
+    const previous = tail;
+    tail = new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, ACTION_RECORD_QUEUE_WAIT_MS);
+      timer.unref();
+      void previous.then(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    })
       .then(() => store.append(row))
       .catch(() => undefined);
     return checked;

@@ -6,6 +6,7 @@ import {
   ACTION_RECORD_ACTIONS,
   ACTION_RECORD_ACTOR_ROLES,
   ACTION_RECORD_JOB_ACTIONS,
+  ACTION_RECORD_QUEUE_WAIT_MS,
   ACTION_RECORD_SESSION_ACTIONS,
   ACTION_RECORD_SUBJECT_KINDS,
   ACTION_RECORD_SYSTEM_JOBS,
@@ -56,6 +57,16 @@ const grade = {
   actorRole: "teacher",
   action: "grade_changed",
   subjectKind: "work",
+  subjectId: SUBJECT,
+  requestId: REQUEST,
+};
+
+const viewerRead = {
+  actorKind: "account",
+  actorId: ACCOUNT,
+  actorRole: "institution_admin",
+  action: "sessions_viewed",
+  subjectKind: "account",
   subjectId: SUBJECT,
   requestId: REQUEST,
 };
@@ -281,6 +292,53 @@ describe("createActionRecorder", () => {
     expect(throwing(job)).toMatchObject({ ok: true });
     expect(rejecting(job)).toMatchObject({ ok: true });
     await new Promise((resolve) => setImmediate(resolve));
+  });
+
+  // KONZ-PREGLED-VIDLJIV-SRV: one read may record a row per account it showed.
+  it("appends one row at a time, in the order of the calls, after a failed one too", async () => {
+    const pending: (() => void)[] = [];
+    const started: string[] = [];
+    const append = vi.fn((row: { subjectId: string | null }) => {
+      started.push(row.subjectId!);
+      if (started.length === 2) return Promise.reject(new Error("down"));
+      return new Promise<void>((resolve) => pending.push(resolve));
+    });
+    const record = createActionRecorder({ store: { append } });
+    const at = (n: number) => `acc00000-0000-4000-8000-00000000000${n}`;
+    for (const n of [1, 2, 3]) {
+      expect(record({ ...viewerRead, subjectKind: "account", subjectId: at(n) })).toMatchObject({
+        ok: true,
+      });
+    }
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+    await settle();
+    expect(started).toEqual([at(1)]);
+    pending.shift()!();
+    await settle();
+    // The second fails; the third still follows it.
+    expect(started).toEqual([at(1), at(2), at(3)]);
+  });
+
+  it("waits for the row before at most ACTION_RECORD_QUEUE_WAIT_MS", async () => {
+    vi.useFakeTimers();
+    try {
+      const started: string[] = [];
+      const append = vi.fn((row: { subjectId: string | null }) => {
+        started.push(row.subjectId!);
+        return new Promise<never>(() => undefined);
+      });
+      const record = createActionRecorder({ store: { append } });
+      const first = "acc00000-0000-4000-8000-000000000001";
+      const second = "acc00000-0000-4000-8000-000000000002";
+      record({ ...viewerRead, subjectKind: "account", subjectId: first });
+      record({ ...viewerRead, subjectKind: "account", subjectId: second });
+      await vi.advanceTimersByTimeAsync(ACTION_RECORD_QUEUE_WAIT_MS - 1);
+      expect(started).toEqual([first]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(started).toEqual([first, second]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
