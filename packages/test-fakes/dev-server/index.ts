@@ -74,6 +74,7 @@ import { PROFILE_TOOLS_HANDLERS } from "./profile-tools-routes.ts";
 import { ADDIN_LINK_HANDLERS } from "./addin-link-routes.ts";
 import { COURSE_PAGE_HANDLERS } from "./course-page-routes.ts";
 import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-rules-routes.ts";
+import { COURSE_SYLLABUS_HANDLERS } from "./course-syllabus-routes.ts";
 import { COURSE_WEEKLY_PLAN_HANDLERS } from "./course-weekly-plan-routes.ts";
 import { COURSE_ANNOUNCEMENT_HANDLERS } from "./course-announcements-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
@@ -239,6 +240,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ADDIN_LINK_HANDLERS,
   ...COURSE_PAGE_HANDLERS,
   ...TEACHER_COURSE_PASSING_RULES_HANDLERS,
+  ...COURSE_SYLLABUS_HANDLERS,
   ...COURSE_WEEKLY_PLAN_HANDLERS,
   ...COURSE_ANNOUNCEMENT_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
