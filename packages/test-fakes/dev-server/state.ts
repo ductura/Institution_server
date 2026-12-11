@@ -439,6 +439,7 @@ export type State = {
   >;
   workSources: WorkSource[];
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
+  sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
   consultationSlots: {
     documentId: string;
@@ -797,6 +798,7 @@ export function createState(
     withdrawalSettings: new Map(),
     workSources: [],
     sourceNotes: new Map(),
+    sourceAnnotations: new Map(),
     sourceProofs: [],
     consultationSlots: [],
     mentorshipOpenings: [],

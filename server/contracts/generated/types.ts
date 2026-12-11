@@ -638,6 +638,13 @@ export type Operations = {
     success: { status: 201; body: { "holdId": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
   };
+  "institution.mentor-workload.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "asOf": string; "mentors": ({ "mentorId": string; "name": { "givenName": string; "familyName": string } | null; "mentees": number; "awaitingReview": number })[] }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.milestone-template.get": {
     params: undefined;
     query: { [key: string]: unknown };
@@ -1190,6 +1197,13 @@ export type Operations = {
     body: { "state": "running" | "stopped"; "reason": string; "message"?: string | null };
     success: { status: 200; body: { "change": { "changeId": number; "state": "running" | "stopped"; "message": string | null; "reason": string; "changedAt": string; "actorId": string; "actorInstitutionId": string } }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "unavailable";
+  };
+  "ops.backups.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "lastSuccess": { "at": string; "bytes": number; "durationMs": number; "databases": number } | null; "offsite": { "state": "off" | "verified" | "failed"; "at": string } | null; "lastFailure": { "at": string; "reason": "busy" | "settings_unavailable" | "enabled_missing" | "enabled_invalid" | "disabled" | "interval_invalid" | "run_failed" } | null; "lastRestore": { "at": string; "ok": boolean; "durationMs": number } | null }; headers: {  } };
+    errorCode: "unauthenticated" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "ops.events.get": {
     params: undefined;
@@ -3920,6 +3934,34 @@ export type Operations = {
     body: { "text": string; "place"?: { "nodeId": string; "offset": number } | null };
     success: { status: 200; body: { "note": { "text": string; "place": { "nodeId": string; "offset": number } | null; "updatedAt": string } | null; "readingPlace": { "place": { "nodeId": string; "offset": number }; "updatedAt": string } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
+  };
+  "work.source-annotations.delete": {
+    params: { "id": string; "sourceId": string };
+    query: { "annotationId": string };
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "invalid_input";
+  };
+  "work.source-annotations.get": {
+    params: { "id": string; "sourceId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "annotations": ({ "id": string; "page": number; "paragraph": number | null; "textStart": number | null; "textEnd": number | null; "quote": string; "note": string | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.source-annotations.patch": {
+    params: { "id": string; "sourceId": string };
+    query: undefined;
+    body: { "annotationId": string; "page"?: number; "quote"?: string; "paragraph"?: number | null; "textStart"?: number | null; "textEnd"?: number | null; "note"?: string | null };
+    success: { status: 200; body: { "id": string; "page": number; "paragraph": number | null; "textStart": number | null; "textEnd": number | null; "quote": string; "note": string | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
+  };
+  "work.source-annotations.post": {
+    params: { "id": string; "sourceId": string };
+    query: undefined;
+    body: { "page": number; "quote": string; "paragraph"?: number | null; "textStart"?: number | null; "textEnd"?: number | null; "note"?: string | null };
+    success: { status: 201; body: { "id": string; "page": number; "paragraph": number | null; "textStart": number | null; "textEnd": number | null; "quote": string; "note": string | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
   };
   "work.source-notes.delete": {
     params: { "id": string; "sourceId": string };

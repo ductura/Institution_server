@@ -16,6 +16,7 @@ export {
 } from "./work-sources/index.ts";
 export { CROSSREF_GATE } from "./crossref-gate.ts";
 export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
+export { createSourceAnnotationRoutesFor } from "./source-annotations/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
@@ -93,6 +94,7 @@ export {
   createInstitutionUsageMetricsRouteFor,
   createPilotMetricsRouteFor,
 } from "./pilot-metrics/index.ts";
+export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
@@ -112,6 +114,7 @@ export {
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
+export { createOpsBackupsRoute, createOpsBackupsRouteFor } from "./ops-backups/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,

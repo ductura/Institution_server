@@ -1,7 +1,21 @@
 // Public interface of server/backup; other areas import only this file.
 export { BACKUP_ROUTES } from "./routes.ts";
 export { BACKUP_SCHEMAS } from "./schemas.ts";
-export type { BackupService } from "./service.ts";
+export { createBackupService, type BackupService, type BackupStatusResult } from "./service.ts";
+export {
+  BACKUP_STATUS_FILE_ENV,
+  EMPTY_BACKUP_JOURNAL,
+  OFFSITE_STATES,
+  backupStatusFile,
+  backupStatusFromEnv,
+  parseBackupJournal,
+  withBackupFailure,
+  withBackupSuccess,
+  withRestoreProof,
+  type BackupStatusJournal,
+  type BackupStatusSource,
+  type OffsiteState,
+} from "./status.ts";
 export {
   BACKUP_CHECK_MS,
   BACKUP_SKIP_REASONS,
