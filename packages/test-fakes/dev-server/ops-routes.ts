@@ -363,6 +363,47 @@ export const OPS_HANDLERS: Handlers = {
   // institution routes). The fake keeps no history of sessions, so every day
   // is 0; the flows come from the invented works before the start of today
   // (UTC here) and keep the real rule: 1 to 4 null, the rest rounded down.
+  // SRV-MENTOR-OPTEREC: the mentor workload. Only an account with the
+  // institution_admin role reads. Every teacher and every mentor of the one
+  // invented institution, by name; the fake records no review mark, so every
+  // submitted work of a mentorship waits.
+  "institution.mentor-workload.get": ({ state, account, header, query, now }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    const mentors = state.accounts
+      .filter(
+        (candidate) =>
+          candidate.roles.includes("teacher") ||
+          state.mentorships.some((m) => m.mentorId === candidate.id),
+      )
+      .sort(
+        (a, b) =>
+          a.familyName.localeCompare(b.familyName, "hr") ||
+          a.givenName.localeCompare(b.givenName, "hr") ||
+          a.id.localeCompare(b.id),
+      )
+      .map((mentor) => {
+        const own = state.mentorships.filter((m) => m.mentorId === mentor.id);
+        const waiting = own.filter((m) =>
+          state.works.some(
+            (work) =>
+              work.assignmentId === m.assignmentId &&
+              work.studentId === m.studentId &&
+              work.state === "submitted",
+          ),
+        );
+        return {
+          mentorId: mentor.id,
+          name: { givenName: mentor.givenName, familyName: mentor.familyName },
+          mentees: new Set(own.map((m) => m.studentId)).size,
+          awaitingReview: waiting.length,
+        };
+      });
+    return { status: 200, body: { asOf: new Date(now).toISOString(), mentors } };
+  },
   "institution.usage-metrics.get": ({ state, account, header, query, now }) => {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };

@@ -149,6 +149,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -2572,6 +2573,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
+  // none, so a live session is 403 and the old cookie still 401.
+  "institution.mentor-workload.get": {
+    method: "GET",
+    path: "/api/v1/institution/mentor-workload",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-STANJE-APP: step 8 lets every account through here, but the database
   // itself checks the operator (identity.platform_operator) and the actor is
   // not on it, so a live session is 403 and the old cookie still 401.
@@ -4230,6 +4239,7 @@ const FACTORIES = [
   "createCourseAggregateRouteFor",
   "createPilotMetricsRouteFor",
   "createInstitutionUsageMetricsRouteFor",
+  "createMentorWorkloadRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
@@ -4459,6 +4469,7 @@ const MOUNTED = [
   createCourseAggregateRouteFor(databases.main),
   createPilotMetricsRouteFor(databases.main),
   createInstitutionUsageMetricsRouteFor(databases.main),
+  createMentorWorkloadRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
