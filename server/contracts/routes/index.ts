@@ -700,3 +700,5 @@ export {
   opsAppStatePut,
   PublicAppState,
 } from "./stanje-app.ts";
+// SRV-GDOCS: import from and export to Google Docs, off behind a switch.
+export { gdocsConnectPost, gdocsRoutes, gdocsStatusGet, workGdocsExportPost } from "./gdocs.ts";

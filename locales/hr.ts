@@ -2070,6 +2070,7 @@ export const hr = {
     closed: "Rok za ovu radnju je istekao.",
     cloudImportDisabled: "Uvoz iz oblaka trenutačno nije uključen.",
     cloudNotConnected: "Veza s oblakom nije otvorena ili je istekla. Povežite se ponovno.",
+    gdocsDisabled: "Uvoz iz Google Docsa i izvoz u Google Docs trenutačno nisu uključeni.",
     unknownAnalysisVersion: "Ta verzija analize više nije dostupna. Odaberite analizu iz popisa.",
     tooFewSubmissions:
       "Predanih radova je premalo da bi recenzija ostala anonimna. Pričekajte više predaja.",

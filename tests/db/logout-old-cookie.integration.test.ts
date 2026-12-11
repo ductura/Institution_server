@@ -83,6 +83,8 @@ import {
   createImportRoutesFor,
   createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
+  createCloudSessionStore,
+  createGdocsRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
@@ -928,6 +930,24 @@ const SESSION_ROUTES = {
     path: `/api/v1/works/${randomUUID()}/milestone-versions/${IMPORT_ID}/cloud-source`,
     body: () => undefined,
     live: 404,
+  },
+  // SRV-GDOCS: the switch is off in production, so a live session reads enabled false
+  // and the consent and the export are 503 gdocs_disabled.
+  "gdocs.status.get": {
+    method: "GET",
+    path: "/api/v1/gdocs",
+    body: () => undefined,
+    live: 200,
+  },
+  "gdocs.connect.post": {
+    path: "/api/v1/gdocs/connect",
+    body: () => ({ returnPath: "/" }),
+    live: 503,
+  },
+  "work.gdocs-export.post": {
+    path: `/api/v1/works/${randomUUID()}/gdocs-export`,
+    body: () => ({}),
+    live: 503,
   },
   // SRV-18: a live session naming a work it does not own gets 404 and submits nothing.
   "submission.submit.post": {
@@ -4238,6 +4258,7 @@ const FACTORIES = [
   "createImportRoutesFor",
   "createMilestoneVersionRoutesFor",
   "createCloudImportRoutesFor",
+  "createGdocsRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
   "createEventExplanationRoutesFor",
@@ -4469,6 +4490,11 @@ const MOUNTED = [
   ...createCloudImportRoutesFor(databases.main, ENV, {
     fetch: () => Promise.reject(new Error("no provider in this test")),
     appOrigin: ORIGIN,
+  }),
+  ...createGdocsRoutesFor(databases.main, ENV, {
+    fetch: () => Promise.reject(new Error("no provider in this test")),
+    appOrigin: ORIGIN,
+    store: createCloudSessionStore(),
   }),
   ...createConsultationRecordRoutesFor(databases.main),
   ...createEventDisputeRoutesFor(databases.main),
@@ -4908,6 +4934,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("student-work.") ||
         id.startsWith("work.") ||
         id.startsWith("cloud-imports.") ||
+        id.startsWith("gdocs.") ||
         id.startsWith("mentorship.") ||
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||
