@@ -16,6 +16,7 @@ export {
 } from "./work-sources/index.ts";
 export { CROSSREF_GATE } from "./crossref-gate.ts";
 export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
+export { createSourceAnnotationRoutesFor } from "./source-annotations/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
