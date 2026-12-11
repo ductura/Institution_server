@@ -44,7 +44,7 @@ export type ResearchAttachmentRecord = ResearchAttachment & {
   readonly studentId: string;
 };
 
-/** One file of a submission package, with the description in force at the request. */
+/** One file of a submission package, with its newest description (fixed while the request is live). */
 export type ResearchPackageItem = {
   readonly id: string;
   readonly kind: ResearchAttachmentKind;

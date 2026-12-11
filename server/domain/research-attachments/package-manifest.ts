@@ -1,7 +1,7 @@
 // The manifest of the research attachments that go with a submission
 // (SRV-PRILOZI-ISTR): which files, by their SHA-256, and with which
-// description, as the database fixed them at the time of the submission
-// request (institution.research_attachment_package, migration 20261222200000).
+// description, as the database holds them fixed while the submission
+// request is live (institution.research_attachment_package, migration 20261222200000).
 // Its digest is the SHA-256 (lower-case hex) of the UTF-8 bytes of the JCS
 // (RFC 8785) of the object
 //   {format, submittedAt, attachments: [{attachmentId, authors, byteSize,

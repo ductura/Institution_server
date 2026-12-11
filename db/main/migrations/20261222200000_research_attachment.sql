@@ -11,9 +11,8 @@
 --
 -- Both tables are append-only. A file is never changed or removed, and its
 -- description is a chain of versions: a change adds the next version, never
--- edits one. So the package of a submission is exact: it is every attachment
--- whose newest version recorded at or before the time of the submission
--- request says "included", with that version's description. While the work
+-- edits one. The package of a submission is every attachment whose newest
+-- version says "included", with that version's description. While the work
 -- has a live submission request (from the click, before its submission is
 -- recorded, until a withdrawal), nothing is added and no version is recorded
 -- (ZD423), and a write and a request of the same work are serialized on the
@@ -60,10 +59,11 @@ GRANT CREATE ON SCHEMA app TO ductus_evidence;
 -- role of the institution functions below.
 --
 -- app.research_attachment_live_request: the request time of the newest live
--- submission request of a student's work in the caller's institution (a
--- request whose submission was not withdrawn, recorded or not yet), or null.
--- A request locks the package from the click on, before its submission is
--- recorded.
+-- submission request of a student's work in the caller's institution, or
+-- null. Live is the canonical evidence.request_live (20261220910000): not
+-- withdrawn, not returned for revision, not replaced by a later attempt, not
+-- a request still waiting for a required declaration. A request locks the
+-- package from the click on, before its submission is recorded.
 --
 -- app.research_attachment_hold: the caller's documents of the assignment held
 -- FOR SHARE until the transaction ends, then the live request time.
@@ -81,10 +81,7 @@ AS $$
     FROM app.current_actor() a
     JOIN evidence.submission_request r ON r.institution_id = a.institution_id
    WHERE r.assignment_id = p_assignment_id AND r.principal_id = p_student_id
-     AND NOT EXISTS (
-       SELECT 1 FROM evidence.submission s
-         JOIN evidence.submission_withdrawal w ON w.submission_id = s.id AND w.institution_id = s.institution_id
-        WHERE s.submission_request_id = r.id AND s.institution_id = r.institution_id)
+     AND evidence.request_live(r.id, r.institution_id)
 $$;
 CREATE FUNCTION app.research_attachment_hold(p_assignment_id uuid) RETURNS timestamptz
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -449,8 +446,10 @@ $$;
 -- work: 'none' (no live submission or request), 'ceka' (requested, recorded or
 -- not, receipt pending) or
 -- 'potvrdeno' (confirmed). For a live submission, requested_at is its request
--- time and attachments the files whose newest version recorded at or before
--- it says included, with that version, oldest file first; otherwise both are
+-- time and attachments the files whose newest version says included, with
+-- that version, oldest file first (no version can be recorded while the
+-- request is live, and a write that committed before the request took the
+-- document belongs to the package); otherwise both are
 -- null and an empty list. The student reads the own; a reader of the work
 -- reads it only once confirmed (else 'none', as the teacher's view of a
 -- submission). One STABLE read; writes nothing.
@@ -496,7 +495,6 @@ BEGIN
       FROM institution.research_attachment a
       JOIN LATERAL (SELECT * FROM institution.research_attachment_version x
                      WHERE x.attachment_id = a.id AND x.institution_id = a.institution_id
-                       AND x.recorded_at <= v_requested
                      ORDER BY x.version DESC LIMIT 1) v ON true
      WHERE a.institution_id = v_institution AND a.assignment_id = p_assignment_id AND a.student_id = v_student
        AND v.included;

@@ -10,7 +10,7 @@ BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 
-SELECT plan(88);
+SELECT plan(92);
 
 -- 'ok' (new), 'same' (the row already there) or the SQLSTATE of the refusal.
 CREATE FUNCTION pg_temp.add(p_actor text, p_assignment text, p_sha text,
@@ -209,17 +209,9 @@ SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_ver
   FROM evidence.submission_request q WHERE q.id = '00000000-0000-4000-8000-0000000000e3';
 SET CONSTRAINTS ALL IMMEDIATE;
 RESET ROLE;
--- A description recorded after the request (as one racing the submission
--- would be) is not part of the package: written by the owner, past the lock.
-SET LOCAL ROLE ductus_identity;
-INSERT INTO institution.research_attachment_version
-  (attachment_id, version, institution_id, title, authors, year, included, recorded_at)
-SELECT id, 2, institution_id, 'Kasnija verzija', ARRAY['Horvat, A.'], 2026, false, clock_timestamp() + interval '1 second'
-  FROM institution.research_attachment WHERE sha256 = repeat('a', 64);
-RESET ROLE;
 
 SELECT is(pg_temp.pack('ana', '{z1}', 'NULL'), 'ceka: aaaaav1|bbbbbv2 @',
-  'Ana''s package: both files with the descriptions in force at her request, not the later one');
+  'Ana''s package: both files with their newest descriptions');
 SELECT is(pg_temp.pack('vesna', '{z1}', '{ana}'), 'none: -', 'before the receipt the teacher sees no package');
 SELECT is(pg_temp.add('ana', '{z1}', repeat('c', 64)), 'ZD423', 'submitted: no new file');
 SELECT is(pg_temp.describe('ana', '{ra_b}', 2), 'ZD423', 'submitted: no new description');
@@ -240,6 +232,21 @@ SELECT is(pg_temp.pack('vesna', '{z1}', '{ana}'), 'potvrdeno: aaaaav1|bbbbbv2 @'
   'confirmed: the teacher reads the same package');
 SELECT is(pg_temp.pack('ana', '{z1}', 'NULL'), 'potvrdeno: aaaaav1|bbbbbv2 @', 'and so does Ana');
 SELECT is(pg_temp.pack('marko', '{z1}', '{ana}'), 'ZD403', 'a teacher without a relation reads none');
+
+-- Returned for revision (evidence.submission_return): the request is no
+-- longer live (evidence.request_live), so the package is open again.
+SET LOCAL session_replication_role = replica;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.submission_return (submission_id, institution_id, principal_id, assignment_id, document_id,
+                                        returned_by, comment)
+SELECT s.id, s.institution_id, s.principal_id, s.assignment_id, 'doc-a', pg_temp.id('vesna'), 'Izmišljena dorada.'
+  FROM evidence.submission s WHERE s.submission_request_id = '00000000-0000-4000-8000-0000000000e3';
+RESET ROLE;
+SET LOCAL session_replication_role = origin;
+SELECT is(pg_temp.pack('ana', '{z1}', 'NULL'), 'none: -', 'returned for revision: no live package');
+SELECT is(pg_temp.pack('vesna', '{z1}', '{ana}'), 'none: -', 'returned for revision: the teacher sees none');
+SELECT is(pg_temp.describe('ana', '{ra_b}', 2), '3', 'returned for revision: Ana describes again');
+SELECT is(pg_temp.add('ana', '{z1}', repeat('c', 64)), 'ok', 'returned for revision: Ana adds again');
 
 -- 7. At most 50 files and 200 MiB per work; the same bytes still pass.
 INSERT INTO institution.research_attachment (institution_id, assignment_id, student_id, kind, file_name, media_type,
