@@ -1,6 +1,6 @@
 # Ugovor: tempo pisanja (writing-pace-v1)
 
-SRV-TEMPO-PISANJA-RUTA (Ductus#2071; Daniel 11. 12. 2026. kroz Graditelja, c.7627669847). Nastavak SRV-TEMPO-PISANJA (domena `server/domain/writing-pace`). API 1.294.0, aditivno uz `openapi/v1.json`.
+SRV-TEMPO-PISANJA-RUTA (Ductus#2071; Daniel 11. 12. 2026. kroz Graditelja, c.7627669847). Nastavak SRV-TEMPO-PISANJA (domena `server/domain/writing-pace`). API 1.295.0, aditivno uz `openapi/v1.json`.
 
 ## Ruta
 
