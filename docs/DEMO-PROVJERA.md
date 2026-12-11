@@ -46,16 +46,19 @@ Redom. Ako korak padne, stani i javi orkestratoru; ne nastavljaj demo na tom dij
 
 ## B. Ponovni seed prije FPZ demoa 14. 12. (radi Daniel)
 
-Izvor istine je [STAGING.md](STAGING.md), koraci 6 i 6c. Ovo je samo redoslijed; naredbe se uzimaju iz tog dokumenta, iz korijena SRV repoa na commitu koji je objavljen na stagingu.
+Izvor istine je [STAGING.md](STAGING.md), koraci 6, 6b i 6c. Ovo je samo redoslijed; naredbe se uzimaju iz tog dokumenta, iz korijena SRV repoa na commitu koji je objavljen na stagingu.
 
 1. Provjeri da je staging na commitu koji želiš pokazati i da je popis A.1 zelen.
-2. **Korak 6 (seed):** `bash scripts/staging/baze.sh 6`. Skripta skriveno traži adresu baze i issuer lažnog pružatelja prijave; ništa ne zapisuje na disk. Drugo pokretanje ne dodaje ništa.
+2. **Korak 6 (seed), cijeli postupak iz [STAGING.md](STAGING.md).** Prvo provjeri `rolbypassrls` vlasnika (korak 3):
+   - `t`: `bash scripts/staging/baze.sh 6` pušta cijeli seed. Skripta skriveno traži adresu baze i issuer lažnog pružatelja prijave i ništa ne zapisuje na disk.
+   - `f` (vjerojatno na Renderu): `baze.sh 6` pušta samo prvi dio (ustanove i issuer). Demo blok (administrator `demo-operater`, nastavnici, kolegiji, zadaci) ide zatim posebnom transakcijom s privremenim pravilom iz koraka 6, s provjerom pravila na tablici poslije. Bez tog bloka korak 6c ne prolazi.
+   - Drugo pokretanje ne dodaje ništa.
 3. **Korak 6c (bogati demo):** naredbe iz odlomka 6c (`db/main/local/demo-bogato.sql`). Skripta `baze.sh` ovaj korak nema. Ako naredba padne, ne upisuje se ništa. Drugo pokretanje dodaje samo 92 zatvorene sesije.
 4. **Provjera brojki, prije `REVOKE`:** upit iz 6c mora vratiti `16|80|4|13|4` (kolegiji, popis, grupe, mentorstva, rokovi).
 5. **`REVOKE`** iz 6c pokreni uvijek, i kad korak ili provjera padne.
 6. Ponovi popis A.2 do A.4 s `demo-student`, `demo-teacher` i `demo-operater`.
 
-Što ponovni seed **ne** radi: ništa ne briše i ništa ne vraća na početno stanje. Predani radovi ostaju predani, a kolegiji i upisi nastali probama ostaju. Ako prije demoa treba čisto stanje, to je nova baza po koracima 3, 4, 6 i 6c, i to je Danielova odluka.
+Što ponovni seed **ne** radi: ništa ne briše i ništa ne vraća na početno stanje. Predani radovi ostaju predani, a kolegiji i upisi nastali probama ostaju. Ako prije demoa treba čisto stanje, to je nova baza po koracima 3, 4, 6, 6b i 6c, i to je Danielova odluka. Korak 6b (ključ potpisa u registru) nova baza ne nasljeđuje: bez njega predaja vraća 503 `signing` iako `/ready` javlja `signing: ok`. Naredbe za 6b nisu u `STAGING.md` na `main` (vidi odlomak 6b), pa ih prije nove baze treba prenijeti.
 
 ## Ograničenja
 
