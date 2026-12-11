@@ -21,7 +21,7 @@ export const ACCOUNT_KEYS = [
   "bez-uloge",
 ] as const;
 export type AccountKey = (typeof ACCOUNT_KEYS)[number];
-export type Role = "student" | "teacher" | "institution_admin";
+export type Role = "student" | "teacher" | "institution_admin" | "network_engineer";
 export type AiPolicy = "prohibited" | "partially_allowed" | "encouraged";
 export type Language = "hr" | "en";
 
@@ -666,6 +666,15 @@ export function fakeSessionTag(token: string): string {
   return createHash("sha256").update(`ductura-fake-session-tag-v1\n${token}`, "utf8").digest("hex");
 }
 
+/**
+ * The operator's side of the fake: a network engineer (the operator account),
+ * or an administrator, who stood in for the operator before OP-LAZNI-RACUN and
+ * still may. Nobody else.
+ */
+export function isOperatorAccount(account: Account): boolean {
+  return account.roles.includes("network_engineer") || account.roles.includes("institution_admin");
+}
+
 function account(
   key: AccountKey,
   id: string,
@@ -690,9 +699,11 @@ export function createState(
       account("nastavnik", IDS.teacher, "Petar", "Kranjčec", ["teacher"]),
       account("nastavnik-2", IDS.teacher2, "Maja", "Džombić", ["teacher"]),
       account("administrator", IDS.admin, "Vesna", "Upravić", ["institution_admin"]),
-      // SEED-OIDC-OPERATER: demo-operater of the seed, a second administrator
-      // who stands in for the operator (ops-routes.ts); no role of its own.
-      account("operater", IDS.operator, "Oto", "Operić", ["institution_admin"]),
+      // OP-LAZNI-RACUN: the invented operator, a real operator account of its
+      // own: network_engineer, never an administrator (that is "administrator"
+      // above). The operator's strip (ops-routes.ts and the routes next to it)
+      // opens for it, so it can be seen and recorded locally.
+      account("operater", IDS.operator, "Oto", "Operić", ["network_engineer"]),
       account("bez-uloge", IDS.noRole, "Iva", "Neimenić", []),
     ],
     sessions: new Map(),
