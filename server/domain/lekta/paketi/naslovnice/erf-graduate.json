@@ -1,0 +1,83 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "erf-graduate",
+  "fakultet": "erf",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Edukacijsko-rehabilitacijski fakultet: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.erf.unizg.hr/_download/repository/erfunizg_upute_za_pisanje_diplomskog_rada.pdf",
+  "sourcePage": 3,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Naziv Sveučilišta"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Naziv Fakulteta"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Times New Roman",
+      "label": "Oznaka vrste rada",
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "font": "Times New Roman",
+      "label": "Naslov rada"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "align": "left",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Mjesto, mjesec i godina obrane"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+      "sha256": "ba5b786114e83db3df96ae9994c4a00bce4ff2197f6ac43e1a68821d64402896",
+      "sourceId": "erf-upute-diplomski"
+    }
+  ],
+  "lokator": "erf-graduate"
+}
