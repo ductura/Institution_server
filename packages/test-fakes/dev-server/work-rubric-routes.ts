@@ -43,6 +43,28 @@ function badFeedback(feedback: string | null): boolean {
 type GradeEntry = Operations["teacher.work-grade.get"]["success"]["body"]["history"][number];
 const grades = new WeakMap<object, Map<string, GradeEntry[]>>();
 
+// OCJ-BODOVI-SRV: points next to the grade, as 20261222250000_work_grade_points.sql bounds them.
+type Points = { value: number; max: number } | null;
+const tenths = (x: number) =>
+  Number.isFinite(x) && Math.abs(Math.round(x * 10) - x * 10) < 1e-6 ? Math.round(x * 10) : null;
+/** The points in tenths checked, or undefined when not 0 to 1000 in tenths, value above max. */
+function checkedPoints(points: Points): Points | undefined {
+  if (points === null) return null;
+  const value = tenths(points.value);
+  const max = tenths(points.max);
+  if (value === null || max === null || value < 0 || max <= 0 || max > 10000 || value > max) {
+    return undefined;
+  }
+  return { value: value / 10, max: max / 10 };
+}
+const samePoints = (a: Points, b: Points) =>
+  a === null || b === null ? a === b : a.value === b.value && a.max === b.max;
+/** A change of the grade, or of points already written (the first points need no reason). */
+const changes = (entry: GradeEntry | undefined, grade: string, points: Points) =>
+  entry !== undefined &&
+  (entry.grade !== grade ||
+    ((entry.points ?? null) !== null && !samePoints(entry.points ?? null, points)));
+
 function teacherGrade(history: readonly GradeEntry[]) {
   return {
     official: false as const,
@@ -362,18 +384,25 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     if (badFeedback(body.reason) || !gradeScale(state, params.documentId).includes(body.grade)) {
       return { error: "invalid_input" };
     }
+    const sent = body.points === undefined ? null : checkedPoints(body.points);
+    if (sent === undefined) return { error: "invalid_input" };
     if (work.state !== "submitted") return { error: "conflict" };
     const rows = grades.get(state.assignments) ?? new Map<string, GradeEntry[]>();
     const history = rows.get(params.documentId) ?? [];
     const latest = history.at(-1);
-    if (latest?.grade === body.grade && (!body.publish || latest.published)) {
+    // Without the field the points of the latest entry stay.
+    const points = body.points === undefined ? (latest?.points ?? null) : sent;
+    if (
+      latest?.grade === body.grade &&
+      samePoints(latest.points ?? null, points) &&
+      (!body.publish || latest.published)
+    ) {
       return { status: 200, body: teacherGrade(history) };
     }
     const shown = history.findLast(({ published }) => published);
     if (
       body.reason === null &&
-      ((latest !== undefined && latest.grade !== body.grade) ||
-        (body.publish && shown !== undefined && shown.grade !== body.grade))
+      (changes(latest, body.grade, points) || (body.publish && changes(shown, body.grade, points)))
     ) {
       return { error: "invalid_input" };
     }
@@ -390,6 +419,8 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       justificationId: body.publish ? justification!.id : null,
       authorId: account.id,
       recordedAt: new Date().toISOString(),
+      points,
+      previousPoints: latest?.points ?? null,
     };
     rows.set(params.documentId, [...history, entry]);
     grades.set(state.assignments, rows);
@@ -410,14 +441,18 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     const published = (grades.get(state.assignments)?.get(params.documentId) ?? []).filter(
       ({ published }) => published,
     );
-    const history = published.map(({ id, grade, reason, justificationId, recordedAt }, index) => ({
-      id,
-      grade,
-      previousGrade: published[index - 1]?.grade ?? null,
-      reason,
-      justificationId: justificationId!,
-      publishedAt: recordedAt,
-    }));
+    const history = published.map(
+      ({ id, grade, reason, justificationId, recordedAt, points }, index) => ({
+        id,
+        grade,
+        previousGrade: published[index - 1]?.grade ?? null,
+        reason,
+        justificationId: justificationId!,
+        publishedAt: recordedAt,
+        points: points ?? null,
+        previousPoints: published[index - 1]?.points ?? null,
+      }),
+    );
     return { status: 200, body: { official: false, grade: history.at(-1) ?? null, history } };
   },
 };

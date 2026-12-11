@@ -365,6 +365,30 @@ const GradeValue = Type.Union([
 ]);
 const NotOfficial = Type.Literal(false);
 const GRADE_HISTORY_MAX = 100;
+// OCJ-BODOVI-SRV (Ductus#2071): points next to the working grade, as the teacher writes them.
+/**
+ * Points the teacher wrote next to the grade: value of max, each 0 to 1000 with at most one
+ * decimal (another is 422), value never above max and max above 0. Never computed from the
+ * rubric, the levels, the evidence or the process; no sum, average or rank is made of them.
+ */
+// The bounds are checked by the route (422), as course-syllabus hours: the generated validator
+// does not bound a number inside a nested object.
+export const WorkPoints = closed({
+  value: Type.Number({ description: "0 to 1000, at most one decimal, never above max" }),
+  max: Type.Number({ description: "above 0 to 1000, at most one decimal" }),
+});
+export type WorkPoints = Static<typeof WorkPoints>;
+const EntryPoints = Type.Optional(
+  Type.Union([WorkPoints, Type.Null()], {
+    description: "The points of this entry; null when the teacher wrote none.",
+  }),
+);
+const EntryPreviousPoints = Type.Optional(
+  Type.Union([WorkPoints, Type.Null()], {
+    description:
+      "The points of the entry before this one; null when it had none or for the first one.",
+  }),
+);
 
 export const WorkGradeInput = closed({
   grade: GradeValue,
@@ -372,6 +396,13 @@ export const WorkGradeInput = closed({
   reason: Note,
   /** True shows the grade to the student; it needs a published justification of the work. */
   publish: Type.Boolean(),
+  /** The points; null removes them, and without the field the points of the latest entry stay. */
+  points: Type.Optional(
+    Type.Union([WorkPoints, Type.Null()], {
+      description:
+        "OCJ-BODOVI-SRV: the points next to the grade, or null for none. Without the field the points of the latest entry stay. The first points need no reason; a change or removal of points needs one, as a change of the grade.",
+    }),
+  ),
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 
@@ -387,6 +418,8 @@ export const WorkGradeEntry = closed({
   /** Who wrote the entry: a teacher of the work. */
   authorId: Type.String({ pattern: UUID }),
   recordedAt: ExercisePublishedAt,
+  points: EntryPoints,
+  previousPoints: EntryPreviousPoints,
 });
 export type WorkGradeEntry = Static<typeof WorkGradeEntry>;
 
@@ -409,6 +442,9 @@ export const StudentWorkGradeEntry = closed({
   reason: Note,
   justificationId: PublicationId,
   publishedAt: ExercisePublishedAt,
+  points: EntryPoints,
+  /** The points published before these; null for the first publication or none. */
+  previousPoints: EntryPreviousPoints,
 });
 export type StudentWorkGradeEntry = Static<typeof StudentWorkGradeEntry>;
 

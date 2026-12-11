@@ -5,6 +5,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  createActorReader,
   createSettingsWriter,
   createWithActor,
   type WithActor,
@@ -14,6 +15,7 @@ import {
   createDatabases,
   createLayers,
   createSettingsValuesPutRoute,
+  operatorTrailFor,
   type Running,
   startServer,
 } from "../../server/http/index.ts";
@@ -126,7 +128,13 @@ beforeAll(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createSettingsValuesPutRoute({ writer: createSettingsWriter(withActor) })],
+    routes: [
+      createSettingsValuesPutRoute({
+        writer: createSettingsWriter(withActor),
+        // SIG-OPERATER-TRAG: the institution level runs through the trail.
+        trail: operatorTrailFor({ actorReader: createActorReader(withActor) }, undefined),
+      }),
+    ],
   });
 });
 
