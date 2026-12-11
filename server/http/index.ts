@@ -569,6 +569,11 @@ export {
 } from "./student-access-log.ts";
 export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
 export { createWorkExportRoute, createWorkExportRouteFor } from "./work-export/index.ts";
+// NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+export {
+  createRepositoryPackageRoute,
+  createRepositoryPackageRouteFor,
+} from "./work-export/index.ts";
 export {
   createWorkExportSlidesRoute,
   createWorkExportSlidesRouteFor,

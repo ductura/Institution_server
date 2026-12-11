@@ -1,0 +1,3 @@
+# Paket za repozitorij: što se čita
+
+`createRepositoryPackageReader` (NF-S-REPOZITORIJ-SRV) čita u jednoj transakciji studenta vlasnika sve od čega se slaže paket obranjenog rada: rad i zadatak (vlasnik se provjerava s `app.work_document_in_assignment`), fazu rada, temu, povjerenstvo i spremljeni tekst predane verzije, sve kroz postojeće RPC-e. Ništa ne piše i nema novog RPC-a ni tablice. Rad koji nije student vlasnik, tuđi rad i rad koji nije završni ili diplomski čitaju se jednako kao nepostojeći (C-23); prije obrane je `not_defended`.

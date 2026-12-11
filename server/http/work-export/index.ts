@@ -119,3 +119,9 @@ export function createWorkExportRoute(read: WorkExportReader): Route {
 export function createWorkExportRouteFor(main: Pick<Databases["main"], "withActor">): Route {
   return createWorkExportRoute(createWorkExportReader(main.withActor));
 }
+
+// NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+export {
+  createRepositoryPackageRoute,
+  createRepositoryPackageRouteFor,
+} from "./repository-package.ts";

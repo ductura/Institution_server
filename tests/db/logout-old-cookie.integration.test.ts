@@ -94,6 +94,7 @@ import {
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkPdfRouteFor,
+  createRepositoryPackageRouteFor,
   createWorkVersionRouteFor,
   createWorkCompareRouteFor,
   createStudentAssignmentWorkRouteFor,
@@ -1546,6 +1547,13 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: "/api/v1/works/izmisljeni-rad-0001/thesis-committee",
     body: () => ({ members: [] }),
+    live: 404,
+  },
+  // NF-S-REPOZITORIJ-SRV: a live session with no part in any thesis reads 404.
+  "work.repository-package.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/repository-package",
+    body: () => undefined,
     live: 404,
   },
   // SRV-V16-POPIS-FAKULTET: a live session of an account that is no administrator reads 403.
@@ -4075,6 +4083,7 @@ const FACTORIES = [
   "createEvidenceExportRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
+  "createRepositoryPackageRouteFor",
   "createWorkVersionRouteFor",
   "createWorkCompareRouteFor",
   "createConsultationSlotRoutesFor",
@@ -4298,6 +4307,7 @@ const MOUNTED = [
   createEvidenceExportRouteFor(databases.main, evidenceDeps),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
+  createRepositoryPackageRouteFor(databases.main, undefined),
   createWorkVersionRouteFor(databases.main, evidenceDeps),
   createWorkCompareRouteFor(databases.main, evidenceDeps),
   ...createConsultationSlotRoutesFor(databases.main),
