@@ -155,6 +155,7 @@ import {
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
+  createOpsBackupsRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -2556,6 +2557,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-O-KOPIJE-SRV: the same door as ops.status.get, and this server names no
+  // backup journal, so a live session is 404 and the old cookie still 401.
+  "ops.backups.get": {
+    method: "GET",
+    path: "/api/v1/ops/backups",
+    body: () => undefined,
+    live: 404,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -4288,6 +4297,7 @@ const FACTORIES = [
   "createOpsEventsRouteFor",
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
+  "createOpsBackupsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
@@ -4526,6 +4536,8 @@ const MOUNTED = [
     serverVersion: "0.0.0",
     release: { tag: null, commit: null, builtAt: null },
   }),
+  // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
+  createOpsBackupsRouteFor(databases.main, {}),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),

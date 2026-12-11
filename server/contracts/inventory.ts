@@ -1126,6 +1126,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584925065",
   },
+  // NF-O-KOPIJE-SRV (Ductus#2071): the operator's read of the backups; no
+  // Ductus route.
+  "app/api/ops/backups/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7628079958",
+  },
   // SRV-1406: the versioned rules of the institution; no Ductus route.
   "app/api/institution/config/route.ts": {
     methods: ["GET"],
