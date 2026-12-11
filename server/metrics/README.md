@@ -14,6 +14,8 @@ Brojači i trajanja za nadzor (zahtjevi, odbijanja, trajanje RPC-a).
 
 `createConnectionSource(health)` (`connection-source.ts`, DAN-834-4a) je dio `collect` za stanje veza na baze: iz izvješća `health()` registra baza daje uzorke `database_connections` s oznakom `database` redom `main`, `logs`, `legal`, vrijednost `1` za `ok` i `0` za sve ostalo; za bazu s `nije_konfigurirano` nema uzorka. Čita samo vlastita podatkovna svojstva (getter, naslijeđeni ključ i zamka daju `0`), a greška, odbijanje ili ne-objekt iz `health` daju sve tri `0`; obećanje se nikad ne odbija. Uzorak je od samih konstanti, pa niz za spajanje, korisnik ni tekst greške ne mogu ući u njega. `health` mora biti funkcija, inače `RangeError`. Rok nosi `health()` registra (2 s); sastavljač ga predaje u DAN-834-5.
 
+`usageMonthStart(month)` i `toInstitutionUsage(raw, month)` (`institution-usage.ts`, NF-O-POTROSNJA-SRV) su čisti servis potrošnje ustanove za operatera: prvi čita mjesec iz upita (bez njega `null`, pa tekući mjesec u Zagrebu bira baza, ne sat servera; neispravan mjesec je `undefined`, a budući odbija baza), drugi iz jsonb objekta `app.institution_usage` gradi odgovor i odbija svaki neispravan ili nedostajući zbroj (nikad ga ne pretvara u nulu). Polja koja baza možda doda kasnije ne prolaze u odgovor. Samo zbrojevi ustanove, bez broja po osobi.
+
 ## Tko ga zove
 
 `database`, `external/srce-auth`, `external/storage`, `external/keys`, `external/email`, `traffic`, `session`, `roles`, `legal`, `backup`, `deletion`, `downloads`, `profile`, `support` i `http`.
@@ -30,7 +32,8 @@ Metrika u memoriji i njezin izvoz za nadzor; uzorke upisuje u `metric_sample` ba
 - `createExternalCaller`, `EXTERNAL_SERVICES`, `EXTERNAL_CALL_OUTCOMES` i tipovi obrasca (`external-call.ts`);
 - `createMetricsCollector`, `METRICS_SKIP_REASONS` i tipovi `MetricsCollector`, `MetricsCollectorOptions`, `MetricsSkipReason` (`collector.ts`);
 - `createMetricSampleWriter`, `METRIC_SAMPLE_INSERT`, `METRICS_WRITE_DEADLINE_MS` i tipovi `MetricName`, `MetricSample`, `MetricSampleStore`, `MetricSampleWriterOptions` (`sample-writer.ts`);
-- `createConnectionSource` (`connection-source.ts`).
+- `createConnectionSource` (`connection-source.ts`);
+- `toInstitutionUsage`, `usageMonthStart`, `USAGE_SEAT_ROLES`, `USAGE_MAX_PROVIDERS` i tipovi odgovora (`institution-usage.ts`).
 
 ## Što ne smije uvoziti
 
