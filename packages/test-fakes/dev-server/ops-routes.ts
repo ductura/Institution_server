@@ -8,9 +8,11 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Context, Handlers } from "./server.ts";
-import type { State } from "./state.ts";
+import { teachesCourse, type State } from "./state.ts";
 
 const MIN_GROUP = 5;
+/** The longest window of the action-log reads: 31 days, exactly 31 allowed. */
+const ACTION_LOG_WINDOW_MS = 31 * 24 * 60 * 60 * 1000;
 /** The longest window of ops.events.get: 24 hours, exactly 24 allowed. */
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 /** The one invented institution of the fake. */
@@ -26,6 +28,13 @@ const SESSION_ROLE_ORDER = [
 const CURSOR_KEYS = ["afterIssuedAt", "afterSessionId"];
 const shown = (count: number): 0 | number | null =>
   count > 0 && count < MIN_GROUP ? null : count - (count % MIN_GROUP);
+
+const actionLogPage = (query: { from: string; to: string }) => {
+  const from = Date.parse(query.from);
+  const to = Date.parse(query.to);
+  if (!(from < to) || to - from > ACTION_LOG_WINDOW_MS) return { error: "invalid_input" as const };
+  return { status: 200 as const, body: { entries: [], next: null } };
+};
 
 // SRV-OP-SESIJE-UZIVO: the live sessions. Every signed-in session of the fake
 // is live, in one invented institution, issued at the fake's now; the
@@ -207,6 +216,30 @@ export const OPS_HANDLERS: Handlers = {
     const to = Date.parse(query.to);
     if (!(from < to) || to - from > WINDOW_MS) return { error: "invalid_input" };
     return { status: 200, body: { events: [], next: null } };
+  },
+  // KONZ-CITANJE-SRV (Ductus#2064): the reads of the action record. The fake
+  // keeps no record, so a valid window is an empty page; the window keeps the
+  // contract's bounds (from before to, at most 31 days apart). The
+  // administrator stands in for the operator on the operator path.
+  "ops.action-log.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthenticated" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    return actionLogPage(query);
+  },
+  "institution.action-log.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    return actionLogPage(query);
+  },
+  "teacher.course-action-log.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const course = state.courses.find((c) => c.id === params.courseId.toLowerCase());
+    if (course === undefined || !teachesCourse(course, account)) return { error: "not_found" };
+    return actionLogPage(query);
+  },
+  "student.action-log.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    return actionLogPage(query);
   },
   // NF-O-VERZIJA-SRV: the build and its release; the fake is no build, so the
   // release is invented and the administrator stands in for the operator.
