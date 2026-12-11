@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/vub.json",
+      "sha256": "da6c626bea6cba66a58427d3ede9443d763b57e14052ad7f4cc4fba4b4b79026"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "vub",
+  "fakultet": "vub",
+  "stil": "vancouver",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Vancouver (službene upute VUB)",
+  "sourceId": "vub-upute-diplomski-2025",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/vub.json"
+}

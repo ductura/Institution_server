@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/ttf-vancouver.json",
+      "sha256": "eb125225cbf5bcb3f08b8fc5ab65e62d102d362e21dd4af6afebf68b8bc2b9db"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "ttf-vancouver",
+  "fakultet": "ttf",
+  "stil": "vancouver",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Vancouver (službene upute TTF)",
+  "sourceId": "ttf-upute-zavrsni-diplomski",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/ttf-vancouver.json"
+}

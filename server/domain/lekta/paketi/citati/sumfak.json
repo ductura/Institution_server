@@ -1,0 +1,68 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/sumfak.json",
+      "sha256": "4d63bd3251b7f43b5f0228a68832ac557b4360a4f4479c8eb124e60e6644107a"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "sumfak",
+  "fakultet": "sumfak",
+  "stil": "sumfak",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Autor-godina (službene upute Fakulteta šumarstva i drvne tehnologije)",
+  "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "firstAuthorOnlyInverted": false,
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}, {year}: {title}, {publisher}, {place}[[, {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "publisher", "place"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}, {year}: {title}. U: {editor} (ur.), {container}. {publisher}, {place}[[, {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "editor", "container", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}, {year}: {title}. {container}, {volume}: {pages}.[[ {url}.]]",
+      "obaveznaPolja": ["authors", "title", "year", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}[[ {year}:]] {title}. {url} (Pristupljeno {accessed})",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}, {year}: {title}. {institution}, {place}.",
+      "obaveznaPolja": ["authors", "title", "year", "institution", "place"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}[[, {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/sumfak.json"
+}

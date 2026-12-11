@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/veleknin.json",
+      "sha256": "607992e66617b679799fd3693c21328a391d871d451cf5cbe41ca57667adee05"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "veleknin",
+  "fakultet": "veleknin",
+  "stil": "veleknin",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Autor-godina (službene upute Veleučilišta Marko Marulić u Kninu)",
+  "sourceId": "veleknin-upute-zavrsni-2020",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}): {title}. {publisher}, {place}.",
+      "obaveznaPolja": ["authors", "year", "title", "publisher", "place"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}): {title}. Dostupno na: {url} (pristupljeno {accessed}).",
+      "obaveznaPolja": ["title", "url", "accessed"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}): {title}. {container}[[, {volume}]][[({issue})]][[: {pages}]].",
+      "obaveznaPolja": ["authors", "year", "title", "container", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}): {title}. U: {editor} (ur.), {container}. {publisher}, {place}.",
+      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "publisher", "place"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}): {title}. Zavrsni rad. {institution}, {place}.",
+      "obaveznaPolja": ["authors", "year", "title", "institution", "place"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({year}): {container}[[, {issue}]].",
+      "obaveznaPolja": ["title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/veleknin.json"
+}

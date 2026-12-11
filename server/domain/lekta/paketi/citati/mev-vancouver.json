@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/mev-vancouver.json",
+      "sha256": "1396cad340e73bf69b12470683c1e4aac495a6405619d838b1cac52a8c85a313"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "mev-vancouver",
+  "fakultet": "mev",
+  "stil": "vancouver",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Vancouver numerički (službene upute MEV)",
+  "sourceId": "mev-upute-zavrsni",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": "; ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "bracket-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}). {title}.[[ {volume}. izd.]] {place}, {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "place", "publisher"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}). {title}. U: {editor} (ur.), {container}. {place}, {publisher}.[[ {pages}.]]",
+      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}). \"{title}\", {container}, vol. {volume}[[({issue})]], {pages}.",
+      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors} ]]{title}. {url} ({accessed})",
+      "obaveznaPolja": ["title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}). {title}. Zavrsni rad. {place}, {institution}.",
+      "obaveznaPolja": ["authors", "year", "title", "place", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({year}). {container}[[, {issue}]].",
+      "obaveznaPolja": ["title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/mev-vancouver.json"
+}

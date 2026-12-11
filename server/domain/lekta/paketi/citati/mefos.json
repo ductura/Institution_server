@@ -1,0 +1,73 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/mefos.json",
+      "sha256": "16ec95d7ba198acfe4ab991942489663fc54c8f76f2a15f8f414d4589baa19c0"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "mefos",
+  "fakultet": "mefos",
+  "stil": "mefos",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Vancouver numeričko (službene upute MEFOS)",
+  "sourceId": "mefos-upute-radovi-2025",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "plain-compact",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": 6,
+    "etAlKeep": 6,
+    "etAlJoiner": ", ",
+    "etAlText": "i sur."
+  },
+  "uTekstu": {
+    "nacin": "paren-number"
+  },
+  "numeriranje": {
+    "referenceMarker": "({n})"
+  },
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}. {title}.[[ {volume}. izd.]] {place}: {publisher}; {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}. {title}. U: {editor}, ur. {container}.[[ {volume}. izd.]] {place}: {publisher}; {year}.[[ str. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}. {title}. {container}. {year};{volume}[[({issue})]]:{pages}.[[ doi: {doi}.]]",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors}. ]]{title}. Dostupno na adresi: {url}. Datum pristupa: {accessed}.",
+      "obaveznaPolja": ["title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}. {title} [diplomski rad].[[ {place}:]] {institution}; {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/mefos.json"
+}

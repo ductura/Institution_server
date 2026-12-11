@@ -1,0 +1,69 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/pmfst.json",
+      "sha256": "ae7e9447fa5ccef705d97fbff71f0c1495b17c1b0d6ae0db7a091c8b90b397db"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "pmfst",
+  "fakultet": "pmfst",
+  "stil": "pmfst",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "PMFST autor-godina (upute Odjela za biologiju i kemiju)",
+  "sourceId": "pmfst-upute-zavrsni",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "firstAuthorOnlyInverted": false,
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}). {title}. {publisher}[[, {place}]].",
+      "obaveznaPolja": ["authors", "title", "year", "publisher", "place"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}). {title}. U: {editor} (ur.) {container}. {place}, {publisher}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "editor", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}). {title}. {container}[[ {volume}]][[: {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}[[ ({year})]] {title}.[[ {container}.]] {url} Pristupljeno {accessed}.",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}). {title}. {institution}[[, {place}]].",
+      "obaveznaPolja": ["authors", "title", "year", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}[[ ({year})]]. {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "container", "issue"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/pmfst.json"
+}
