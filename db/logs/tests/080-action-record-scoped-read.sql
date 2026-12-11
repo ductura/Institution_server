@@ -12,7 +12,8 @@
 --   own: the reader's own logins and sessions and what others did to its
 --     account, sessions and works; another student unnamed, no refusal, no
 --     request id, a session id only for its own events.
--- It also holds the subject kind `course` in the closed list. Rows other
+-- It also holds the subject kind `course` in the closed list, and that the
+-- institution's view leaves out sessions_viewed on an account (20261118120000). Rows other
 -- runs left may be there: the rows of this file are those after the last seq
 -- found. The file rolls back, so nothing stays.
 --
@@ -72,7 +73,7 @@ BEGIN
 END
 $$;
 
-SELECT plan(19);
+SELECT plan(22);
 
 CREATE TABLE pg_temp.found_before AS SELECT coalesce(max(seq), 0) AS seq FROM public.action_record;
 GRANT SELECT ON pg_temp.found_before TO PUBLIC;
@@ -202,5 +203,28 @@ SELECT is(pg_temp.try_as('ductus_logs_writer',
   $$ SELECT * FROM public.scoped_action_records('own', '00000000-0000-4000-8000-0000000000b1', '{}', '{}', now() - interval '1 hour', now()) $$),
   '42501', 'the writer may not read');
 
-SELECT * FROM finish();
-ROLLBACK;
+-- 8. KONZ-PREGLED-VIDLJIV-SRV (logs 20261118120000, owner decision of 11 Dec
+-- 2026): a live sessions read leaves sessions_viewed on the institution and on
+-- each account it showed. The institution's view keeps the read and never the
+-- rows on an account; the account still sees the row about it in its own view.
+CREATE TABLE pg_temp.read_before AS SELECT max(seq) AS seq FROM public.action_record;
+SELECT is(pg_temp.try_as('ductus_logs_writer', $$
+  INSERT INTO public.action_record (actor_kind, actor_id, actor_role, action, subject_kind, subject_id, request_id)
+  VALUES ('account', pg_temp.id('b4'), 'institution_admin', 'sessions_viewed', 'institution', pg_temp.id('e1')::text, pg_temp.id('cd')),
+         ('account', pg_temp.id('b4'), 'institution_admin', 'sessions_viewed', 'account', pg_temp.id('b1')::text, pg_temp.id('cd')),
+         ('account', pg_temp.id('b4'), 'institution_admin', 'sessions_viewed', 'account', pg_temp.id('b3')::text, pg_temp.id('cd')) $$),
+  'ok', 'the writer appends one live sessions read and its rows on two accounts');
+SELECT is((SELECT array_agg(r.action || ' ' || r.subject_kind || ':' || pg_catalog.right(r.subject_id, 2) ORDER BY r.seq)
+             FROM pg_temp.window_args w, pg_temp.read_before b,
+                  public.scoped_action_records('institution', pg_temp.id('b4'),
+                    ARRAY[pg_temp.id('b1'), pg_temp.id('b3'), pg_temp.id('b4')], ARRAY[pg_temp.id('e1')::text],
+                    w.f, w.t, b.seq) r),
+  ARRAY['sessions_viewed institution:e1'],
+  'the institution''s view shows the read, never sessions_viewed on an account');
+SELECT is((SELECT array_agg(r.action || ' ' || r.subject_kind || ':' || pg_catalog.right(r.subject_id, 2) ORDER BY r.seq)
+             FROM pg_temp.window_args w, pg_temp.read_before b,
+                  public.scoped_action_records('own', pg_temp.id('b1'), ARRAY[pg_temp.id('b1')], '{}', w.f, w.t, b.seq) r),
+  ARRAY['sessions_viewed account:b1'],
+  'the account still sees, in its own view, the read of its sessions');
+
+SELECT * FROM finish();ROLLBACK;
