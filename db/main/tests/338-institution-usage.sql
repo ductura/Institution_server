@@ -99,7 +99,10 @@ SELECT ok(
   'usage: the current month carries the size of the shared database'
 );
 
--- Requests: p_state is a ledger state, or 'rejected' (no provider, no ledger).
+-- Requests: p_state is a ledger state; 'rejected' is a refusal as the request
+-- RPCs write it (the provider kept when given, no ledger); 'rejected_reserved'
+-- a reservation turned rejected (request_outcome_unknown), whose provider stays
+-- and whose ledger row is released.
 SET LOCAL session_replication_role = replica;
 CREATE FUNCTION pg_temp.req(p_faculty text, p_provider text, p_state text, p_reserved bigint, p_actual bigint,
   p_at timestamptz) RETURNS void
@@ -115,20 +118,22 @@ BEGIN
   VALUES (v_id, v_inst, v_student, pg_temp.id('z1'), 1,
     CASE WHEN p_state <> 'rejected' THEN gen_random_uuid() END, gen_random_uuid(), repeat('a', 64), 1,
     'proofreading',
-    CASE WHEN p_state <> 'rejected' THEN p_provider END,
-    CASE WHEN p_state <> 'rejected' THEN 'izmisljeni-model' END,
-    CASE WHEN p_state <> 'rejected' THEN 'v1' END,
-    CASE p_state WHEN 'rejected' THEN 'rejected' WHEN 'reserved' THEN 'sent' ELSE 'settled' END,
-    CASE WHEN p_state = 'rejected' THEN 'budget_exceeded' END,
+    p_provider,
+    CASE WHEN p_provider IS NOT NULL THEN 'izmisljeni-model' END,
+    CASE WHEN p_provider IS NOT NULL THEN 'v1' END,
+    CASE WHEN p_state IN ('rejected', 'rejected_reserved') THEN 'rejected'
+         WHEN p_state = 'reserved' THEN 'sent' ELSE 'settled' END,
+    CASE p_state WHEN 'rejected' THEN 'budget_exceeded' WHEN 'rejected_reserved' THEN 'request_outcome_unknown' END,
     p_at,
-    CASE WHEN p_state <> 'rejected' THEN p_at END,
-    CASE WHEN p_state IN ('rejected', 'settled', 'released') THEN p_at END);
+    CASE WHEN p_state NOT IN ('rejected', 'rejected_reserved') THEN p_at END,
+    CASE WHEN p_state IN ('rejected', 'rejected_reserved', 'settled', 'released') THEN p_at END);
   IF p_state = 'rejected' THEN RETURN; END IF;
     INSERT INTO assistant.cost_ledger (request_id, institution_id, student_id, assignment_id, budget_day,
       institution_cap_period_start, service_cap_period_start, reserved_micro, actual_micro, state, reserved_at,
       settled_at)
     VALUES (v_id, v_inst, v_student, pg_temp.id('z1'), p_at::date, p_at::date, p_at::date, p_reserved,
-      CASE WHEN p_state = 'settled' THEN p_actual END, p_state, p_at,
+      CASE WHEN p_state = 'settled' THEN p_actual END,
+      CASE WHEN p_state = 'rejected_reserved' THEN 'released' ELSE p_state END, p_at,
       CASE WHEN p_state <> 'reserved' THEN p_at END);
 END
 $$;
@@ -143,6 +148,10 @@ SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'reserved', 500, NULL, pg_temp.at(2,
 SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'released', 400, NULL, pg_temp.at(2, 5));
 SELECT pg_temp.req('fak_a', 'izmisljeni-b', 'settled', 300, 250, pg_temp.at(2, 28));
 SELECT pg_temp.req('fak_a', NULL, 'rejected', NULL, NULL, pg_temp.at(2, 6));
+-- Refusals that name a provider, as the RPCs write them: refused, never the
+-- provider's requests or cost.
+SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'rejected', NULL, NULL, pg_temp.at(2, 7));
+SELECT pg_temp.req('fak_a', 'izmisljeni-b', 'rejected_reserved', 600, NULL, pg_temp.at(2, 8));
 -- Another month, another institution: not counted.
 SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'settled', 900, 800, pg_temp.at(1, 1));
 SELECT pg_temp.req('fak_b', 'izmisljeni-a', 'settled', 900, 800, pg_temp.at(2, 3));
@@ -156,10 +165,10 @@ SELECT is(
     'seats', NULL,
     'providers', '[{"provider": "izmisljeni-a", "requests": 3, "costMicro": 1200},
                    {"provider": "izmisljeni-b", "requests": 1, "costMicro": 250}]'::jsonb,
-    'refusedRequests', 1,
+    'refusedRequests', 3,
     'databaseBytes', NULL,
     'objectBytes', NULL),
-  'usage: a past month: requests and estimated cost per provider, no seats and no storage'
+  'usage: a past month: requests and estimated cost per provider, refusals apart even with a provider, no seats and no storage'
 );
 SELECT is(
   (pg_temp.usage('petra', 'fak-a', pg_temp.month(2))::jsonb ->> 'asOf')::timestamptz,

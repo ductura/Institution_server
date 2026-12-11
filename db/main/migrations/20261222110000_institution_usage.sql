@@ -34,7 +34,9 @@
 -- counted under both.
 --
 -- Requests: every assistant request of the month (requested_at); a refused
--- one has no provider and is counted apart. The estimated cost (micro-euros)
+-- one (state rejected) is counted apart and never under a provider, even when
+-- the refusal row names one (the request RPCs keep p_provider_id on a refusal,
+-- and a stale reservation turned rejected keeps its provider). The estimated cost (micro-euros)
 -- is the settled amount, else the open reservation; a released reservation
 -- costs nothing.
 --
@@ -134,13 +136,13 @@ BEGIN
                                         ELSE 0 END), 0) AS cost_micro
         FROM assistant.request q
         LEFT JOIN assistant.cost_ledger l ON l.request_id = q.id
-       WHERE q.institution_id = v_institution AND q.provider_id IS NOT NULL
+       WHERE q.institution_id = v_institution AND q.state <> 'rejected'
          AND q.requested_at >= v_from AND q.requested_at < v_to
        GROUP BY q.provider_id
     ) p;
   SELECT count(*) INTO v_refused
     FROM assistant.request q
-   WHERE q.institution_id = v_institution AND q.provider_id IS NULL
+   WHERE q.institution_id = v_institution AND q.state = 'rejected'
      AND q.requested_at >= v_from AND q.requested_at < v_to;
 
   RETURN pg_catalog.jsonb_build_object(
