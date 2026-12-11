@@ -1,0 +1,127 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "mefst",
+  "profil": "mefst-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mefst/drafts/mefst-doktorski.json",
+      "sha256": "88b8436dc41991f2ddfe6a77e6da3cdc6540f5d024011d35bd59fc03e21fd714"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+      "sha256": "930d1e86e82a924fcbaeb3fb9971f6757da8b161d544379688bc69623adf59dc",
+      "sourceId": "mefst-naputak-doktorski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mefst-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "lokator": "PDF str. 1, prva natuknica pod naslovom Naputak za izradu doktorskog rada"
+      },
+      "ruleId": "mefst-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Format radova je A4",
+      "sourceId": "mefst-naputak-doktorski",
+      "sourcePage": "PDF str. 1, prva natuknica pod naslovom Naputak za izradu doktorskog rada",
+      "scored": true
+    },
+    {
+      "id": "mefst-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "lokator": "PDF str. 1, natuknica o stranicama"
+      },
+      "ruleId": "mefst-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice označiti brojevima",
+      "sourceId": "mefst-naputak-doktorski",
+      "sourcePage": "PDF str. 1, natuknica o stranicama",
+      "scored": true
+    },
+    {
+      "id": "mefst-doktorski--font",
+      "podrucje": "format",
+      "opis": "Preporučeni font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "lokator": "PDF str. 1, završne natuknice"
+      },
+      "ruleId": "mefst-doktorski--font",
+      "checkId": "font",
+      "label": "Preporučeni font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporuča se koristiti prored 1.5, Times New Roman font veličine 12.",
+      "sourceId": "mefst-naputak-doktorski",
+      "sourcePage": "PDF str. 1, završne natuknice",
+      "scored": true
+    },
+    {
+      "id": "mefst-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Preporučena veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "lokator": "PDF str. 1, završne natuknice"
+      },
+      "ruleId": "mefst-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Preporučena veličina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporuča se koristiti prored 1.5, Times New Roman font veličine 12.",
+      "sourceId": "mefst-naputak-doktorski",
+      "sourcePage": "PDF str. 1, završne natuknice",
+      "scored": true
+    },
+    {
+      "id": "mefst-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Preporučeni prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "lokator": "PDF str. 1, završne natuknice"
+      },
+      "ruleId": "mefst-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Preporučeni prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporuča se koristiti prored 1.5, Times New Roman font veličine 12.",
+      "sourceId": "mefst-naputak-doktorski",
+      "sourcePage": "PDF str. 1, završne natuknice",
+      "scored": true
+    }
+  ]
+}

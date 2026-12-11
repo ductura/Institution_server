@@ -1,0 +1,193 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "mvi",
+  "profil": "mvi-prijediplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mvi/drafts/mvi-prijediplomski.json",
+      "sha256": "b79ad82eaa3171132091d40ce809103f884c05560f22e81e94a301b0c015f509"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+      "sha256": "9a00bf590aa0e183368391942bf51d6433f9cf57a0a58387ad1d72af17b1a61e",
+      "sourceId": "mvi-upute-pismeni-radovi-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mvi-prijediplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "odjeljak Format"
+      },
+      "ruleId": "mvi-prijediplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst rada treba biti otisnut jednostrano tamnom tintom, na bijelom papiru formata A4.",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "odjeljak Format",
+      "scored": true
+    },
+    {
+      "id": "mvi-prijediplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "odjeljak Format"
+      },
+      "ruleId": "mvi-prijediplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst treba imati obostrano poravnanje.",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "odjeljak Format",
+      "scored": true
+    },
+    {
+      "id": "mvi-prijediplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Calibri", "Times New Roman", "Courier New", "Arial", "Bookman Old Style"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "odjeljak Format"
+      },
+      "ruleId": "mvi-prijediplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučeni fontovi su Calibri, Times New Roman, Courier New, Arial i Bookman Old Style.",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "odjeljak Format",
+      "scored": true
+    },
+    {
+      "id": "mvi-prijediplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "odjeljak Format"
+      },
+      "ruleId": "mvi-prijediplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Preporučena veličina fonta je 12 točaka (osim kod fusnota gdje je propisana veličina od 10 točaka).",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "odjeljak Format",
+      "scored": true
+    },
+    {
+      "id": "mvi-prijediplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova u fusnotama",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "odjeljak Format"
+      },
+      "ruleId": "mvi-prijediplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova u fusnotama",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "osim kod fusnota gdje je propisana veličina od 10 točaka",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "odjeljak Format",
+      "scored": true
+    },
+    {
+      "id": "mvi-prijediplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "minimum": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "odjeljak Format"
+      },
+      "ruleId": "mvi-prijediplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Margine na sve četiri strane trebaju biti minimalno 2.5 cm, a maksimalno 3.5 cm.",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "odjeljak Format",
+      "scored": true
+    },
+    {
+      "id": "mvi-prijediplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "odjeljak Numeriranje"
+      },
+      "ruleId": "mvi-prijediplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice trebaju biti numerirane arapskim brojčanim sustavom",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "odjeljak Numeriranje",
+      "scored": true
+    },
+    {
+      "id": "mvi-prijediplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Chicago, biljeske)",
+      "vrijednost": "chicago-notes",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "mvi-prijediplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Chicago, biljeske)",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "oslanja se na Čikaški stil citiranja, 17. izdanje priručnika (The Chicago Manual of Style",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    }
+  ]
+}
