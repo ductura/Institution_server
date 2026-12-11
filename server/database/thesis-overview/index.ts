@@ -89,7 +89,7 @@ async function page(
 }
 
 // NF-A-IZVJESCE-DEKANAT-SRV: the report for the dean's office, only through
-// app.read_thesis_report of 20261222050000_thesis_report.sql. The RPC returns
+// app.read_thesis_report of 20261222060000_thesis_report.sql. The RPC returns
 // raw counts per group; here every count below five becomes "<5" and a group
 // with no work, course or assignment is left out. Nothing names a person.
 const MIN_GROUP = 5;
