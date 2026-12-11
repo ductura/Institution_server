@@ -195,6 +195,21 @@ describe("uploadBackupSet", () => {
     expect(result.removed).toEqual(["ductura-backup-20261120T031500Z"]);
   });
 
+  it("with retention off lists nothing and deletes nothing: the bucket's rule expires sets", async () => {
+    const s3 = await fake();
+    s3.objects.set("ductura/ductura-backup-20261001T031500Z/manifest.json", Buffer.from("old"));
+    const result = await uploadBackupSet({
+      set: localSet(),
+      destination: destination(s3, { [S3_OFFSITE_ENV.retentionDays]: "off" }),
+      now: () => NOW,
+      retryDelaysMs: [],
+    });
+    expect(result).toMatchObject({ verified: true, removed: [] });
+    expect(s3.objects.has("ductura/ductura-backup-20261001T031500Z/manifest.json")).toBe(true);
+    expect(s3.requests.filter((r) => r.method === "DELETE")).toEqual([]);
+    expect(s3.requests.filter((r) => r.query["list-type"] !== undefined)).toEqual([]);
+  });
+
   it("fails the check when the store returns other bytes, and removes nothing old", async () => {
     const s3 = await fake({
       store: (key, body) => (key.endsWith("logs.dump.age") ? body.subarray(1) : body),

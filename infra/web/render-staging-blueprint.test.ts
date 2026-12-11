@@ -34,11 +34,14 @@ const production = parse(read("render.yaml")) as Blueprint;
 const SERVER = "ductura-institution-server-staging";
 /** STG-OIDC: the fake OIDC provider of the staging, its own service (U9). */
 const FAKE_OIDC = "ductura-fake-oidc-staging";
+/** POGON-BACKUP-RASPORED: the nightly backup, held by infra/backup/render-cron.test.ts. */
+const BACKUP = "ductura-institution-backup-staging";
 const byName = (name: string) => staging.services.find((s) => s.name === name)!;
 const service = byName(SERVER);
 const fakeOidc = byName(FAKE_OIDC);
 const keys = service.envVars.map((v) => v.key);
-const productionKeys = production.services[0]!.envVars.map((v) => v.key);
+const productionWeb = production.services.find((s) => s.type === "web")!;
+const productionKeys = productionWeb.envVars.map((v) => v.key);
 
 /** The switch of STG-PRIJAVA that lets the production build take the fake provider. */
 const STAGING_SWITCH = "DUCTURA_DEPLOYMENT";
@@ -46,13 +49,9 @@ const BRANCH = "main";
 
 describe("render.staging.yaml", () => {
   it("is the production stage of infra/web/Dockerfile from main, never deployed by a push", () => {
-    expect(staging.services.map((s) => s.name)).toEqual([SERVER, FAKE_OIDC]);
+    expect(staging.services.map((s) => s.name)).toEqual([SERVER, FAKE_OIDC, BACKUP]);
     const { branch, autoDeployTrigger, name, envVars, ...image } = service;
-    const {
-      name: productionName,
-      envVars: productionVars,
-      ...productionImage
-    } = production.services[0]!;
+    const { name: productionName, envVars: productionVars, ...productionImage } = productionWeb;
     // The same image, region and health check as production; no dockerTarget,
     // so the test-server stage never reaches Render (D-09).
     expect(image).toEqual(productionImage);
